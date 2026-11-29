@@ -1,0 +1,48 @@
+{
+  "task": "CHATGPT-WUA-AGENT-A1D-20261129-001",
+  "stage": "AG-0005",
+  "parent": "702ffa710d54dae1783c7f338edc9bfa83ae2dc7",
+  "baseline": {
+    "server.py": "79c71a520a3619d5a119921973108a0ec1e36c7e",
+    "web_alarm/agent_tool_runtime.py": "b9f16f99ce93091b43042910db95e3844092e0ce",
+    "web_alarm/agent_loop.py": "b321dabf02c67d89f9012a4abb6a511c3970ce8a",
+    "web_alarm/agent_legacy_read.py": "dd1f47f197ee0d38db2d9139bc37e4cd98fee895",
+    "test_web_alarm_agent_tool_runtime.py": "7ca7a43016f6ff74b43112eb1bb6c1615c001b8b",
+    "test_web_alarm_agent_loop.py": "9e249a41ded8ea82a8175de933b3e4713accd23c",
+    "test_web_alarm_agent_legacy_read.py": "6bf70294cc6c34cbb475d9b812da3a7872a3feb2"
+  },
+  "tests": {
+    "pass": 93,
+    "skip": 1,
+    "fail": 0,
+    "new": 30,
+    "negative": "EXPECTED RED",
+    "independent": "NOT RUN"
+  },
+  "files": [
+    {
+      "path": "web_alarm/agent_provider_codec.py",
+      "sha256": "eedafe53bd96b76cc704802ed4a858320205b7fc2311d4d3ed502a1ec1f6ebd2",
+      "bytes": 8605,
+      "git_sha": "6ef3dc21cc0a4dd18f866ad882800dba80876810"
+    },
+    {
+      "path": "test_web_alarm_agent_provider_codec.py",
+      "sha256": "45e8ced0154a3ffce6aec47d8f13ae46d27f16b3adbe61c94269286f9bbdf1d4",
+      "bytes": 8357,
+      "git_sha": "7862607f7bb2f54b43779c313ac07c6693a65fd5"
+    },
+    {
+      "path": "evidence/A1d/author_tests.log",
+      "sha256": "fdbd7394735db1173ee339a3982aac07984c1a94fa01b54bf1a134fa182957b0",
+      "bytes": 11640,
+      "git_sha": "2728bef58466771dcc1145a8ded5f1ebe11ab100"
+    },
+    {
+      "path": "evidence/A1d/negative_control.log",
+      "sha256": "3b398a35a1c2b9e0c53e278c17b6927f9aef81056a0f1d27d47257fa3a6ea7ae",
+      "bytes": 1183,
+      "git_sha": "eb17b17b586d884bf7fd787b99d8340407d748ad"
+    }
+  ]
+}
