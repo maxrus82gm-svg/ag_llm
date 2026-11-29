@@ -194,6 +194,68 @@ class ReadOnlyCatalogTests(unittest.TestCase):
         self.assertEqual(self.transport.catalog()["targets"], self.targets)
         self.assertEqual(self.calls, [("GET", "/bridge/v1/health"), ("GET", "/bridge/v1/models")])
 
+    def _wire_catalog_response(self, *, health=None, catalog=None):
+        # Real transport + pinned schema; only the HTTP boundary is synthetic.
+        common = dict(bridge_id=self.bridge_id, protocol_version="1.0.0",
+                      catalog_revision="mock-r1")
+        if self.calls[-1][1] == "/bridge/v1/health":
+            value = dict(common, status="READY", permissions=["read", "chat"],
+                         capabilities=dict.fromkeys(("detached_generation", "replay", "model_control"), "unsupported"))
+            value.update(health or {})
+        else:
+            self.assertEqual(self.calls[-1][1], "/bridge/v1/models")
+            value = dict(common, targets=self.targets)
+            value.update(catalog or {})
+        return httpx.Response(200, headers={"content-type": "application/json"},
+                              stream=httpx.ByteStream(canonical(value)))
+
+    def test_bridge_v1_rejects_injected_occupancy_at_wire_boundary(self):
+        # READY is not an occupancy proof; raw scheduler fields are not Bridge v1.
+        for route in ("health", "models"):
+            for field in ("active", "queued", "capacity", "active_request_count", "queued_request_count"):
+                with self.subTest(route=route, field=field):
+                    self.calls.clear()
+                    self.respond = lambda: self._wire_catalog_response(
+                        health={field: 0} if route == "health" else None,
+                        catalog={field: 0} if route == "models" else None)
+                    with self.assertRaisesRegex(BridgeFault, "^protocol_error$"):
+                        self.transport.catalog()
+                    expected = [("GET", "/bridge/v1/health")]
+                    if route == "models":
+                        expected.append(("GET", "/bridge/v1/models"))
+                    self.assertEqual(self.calls, expected)
+
+    def test_catalog_refuses_missing_read_grant_before_models(self):
+        self.respond = lambda: self._wire_catalog_response(health={"permissions": ["chat"]})
+        with self.assertRaisesRegex(BridgeFault, "^identity_mismatch$"):
+            self.transport.catalog()
+        self.assertEqual(self.calls, [("GET", "/bridge/v1/health")])
+
+    def test_catalog_refuses_chat_without_chat_grant(self):
+        self.respond = lambda: self._wire_catalog_response(health={"permissions": ["read"]})
+        with self.assertRaisesRegex(BridgeFault, "^identity_mismatch$"):
+            self.transport.catalog()
+        self.assertEqual(self.calls, [("GET", "/bridge/v1/health"), ("GET", "/bridge/v1/models")])
+
+    def test_catalog_refuses_duplicate_target(self):
+        self.respond = lambda: self._wire_catalog_response(catalog={"targets": [self.targets[0], self.targets[0]]})
+        with self.assertRaisesRegex(BridgeFault, "^identity_mismatch$"):
+            self.transport.catalog()
+        self.assertEqual(self.calls, [("GET", "/bridge/v1/health"), ("GET", "/bridge/v1/models")])
+
+    def test_catalog_refuses_target_key_not_bound_to_identity(self):
+        forged = dict(self.targets[0], manager_id="another-manager")
+        self.respond = lambda: self._wire_catalog_response(catalog={"targets": [forged]})
+        with self.assertRaisesRegex(BridgeFault, "^identity_mismatch$"):
+            self.transport.catalog()
+        self.assertEqual(self.calls, [("GET", "/bridge/v1/health"), ("GET", "/bridge/v1/models")])
+
+    def test_degraded_health_may_include_ready_targets(self):
+        # Other Managers can be offline while a specific target is READY.
+        self.respond = lambda: self._wire_catalog_response(health={"status": "DEGRADED"})
+        self.assertEqual(self.transport.catalog()["targets"], self.targets)
+        self.assertEqual(self.calls, [("GET", "/bridge/v1/health"), ("GET", "/bridge/v1/models")])
+
     @unittest.skipUnless(os.name == "nt", "Windows security descriptors")
     def test_windows_fixture_owner_and_protected_dacl_match_process_user(self):
         import win32security as acl

@@ -5,8 +5,8 @@
   "agent": "codex",
   "title": "Завершение проверки готовности локальных LLM к подключению чата Нейрополис",
   "date": "2026-11-29",
-  "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "status": "SUBMITTED / REVIEW PARTIAL",
+  "review": "PARTIAL / independent transfer integrity 17/17 + manifest PASS; HOME author evidence and source hashes 7/7 corroborated; unresolved evidence/coherence gates; Windows candidate CI NOT RUN; M1-11 HOLD",
   "sources": {
     "assignment": {
       "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/handoff_task.md",
@@ -15,7 +15,46 @@
     "report": {
       "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/report.md",
       "sha256": "b5e339827d47bbd55a600e00b20d76738f4c2cc4737790e6e32b4ff813c67849"
+    },
+    "review": {
+      "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/review_web39.md",
+      "sha256": "8dce0699422551972a7fd1eaa2f28fedd5e32b0f08eb512c0b0bbc044ae36710"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002",
+      "history_id": "H-CODEX-000049",
+      "agent": "codex",
+      "title": "Завершение проверки готовности локальных LLM к подключению чата Нейрополис",
+      "date": "2026-11-29",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/handoff_task.md",
+          "sha256": "4ecdb47bb4dd869d486cf7d6cbb803536e0d685fd0118b713190b2fcfac9a75c"
+        },
+        "report": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/report.md",
+          "sha256": "b5e339827d47bbd55a600e00b20d76738f4c2cc4737790e6e32b4ff813c67849"
+        }
+      }
+    }
+  ],
+  "independent_review": {
+    "date": "2026-11-29",
+    "source_commit": "aa3b05b50d60e35eca126aaf9e3ee6cacea105a4",
+    "review_path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/review_web39.md",
+    "verdict": "PARTIAL / independent transfer integrity 17/17 + manifest PASS; HOME author evidence and source hashes 7/7 corroborated; unresolved evidence/coherence gates; Windows candidate CI NOT RUN; M1-11 HOLD",
+    "not_run": [
+      "full independent Windows CI on new candidate",
+      "new physical browser/GUI and LIVE",
+      "M1-11 generation",
+      "full private-RAW S1 independent",
+      "complete journal and neighbor-slot evidence"
+    ],
+    "real_authorized": false
+  }
 }

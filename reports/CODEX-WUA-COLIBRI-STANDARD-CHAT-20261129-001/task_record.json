@@ -5,8 +5,8 @@
   "agent": "codex",
   "title": "Подключение локальных LLM к чату Нейрополис STANDARD и динамическим карточкам EVM",
   "date": "2026-11-29",
-  "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "status": "SUBMITTED / REVIEW PARTIAL",
+  "review": "PARTIAL / independent transfer integrity 35/35 + manifest PASS; source and bounded excerpt review; author OFFLINE results corroborated; full suite independently NOT RUN; M1-10 PARTIAL",
   "sources": {
     "assignment": {
       "path": "reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/handoff_task.md",
@@ -15,7 +15,46 @@
     "report": {
       "path": "reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/report.md",
       "sha256": "7d26d2f1b0ddfc937bb9cd668c8f83cc96956d5d1a01fc9b282e74e2fbdb277d"
+    },
+    "review": {
+      "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/review_web39.md",
+      "sha256": "8dce0699422551972a7fd1eaa2f28fedd5e32b0f08eb512c0b0bbc044ae36710"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001",
+      "history_id": "H-CODEX-000048",
+      "agent": "codex",
+      "title": "Подключение локальных LLM к чату Нейрополис STANDARD и динамическим карточкам EVM",
+      "date": "2026-11-29",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/handoff_task.md",
+          "sha256": "39a2588dbf45939a041a40a5f03f27923ffdce04f41413761c133e1083f4f62d"
+        },
+        "report": {
+          "path": "reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/report.md",
+          "sha256": "7d26d2f1b0ddfc937bb9cd668c8f83cc96956d5d1a01fc9b282e74e2fbdb277d"
+        }
+      }
+    }
+  ],
+  "independent_review": {
+    "date": "2026-11-29",
+    "source_commit": "aa3b05b50d60e35eca126aaf9e3ee6cacea105a4",
+    "review_path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/review_web39.md",
+    "verdict": "PARTIAL / independent transfer integrity 35/35 + manifest PASS; source and bounded excerpt review; author OFFLINE results corroborated; full suite independently NOT RUN; M1-10 PARTIAL",
+    "not_run": [
+      "full independent Windows CI on new candidate",
+      "new physical browser/GUI and LIVE",
+      "M1-11 generation",
+      "full private-RAW S1 independent",
+      "complete journal and neighbor-slot evidence"
+    ],
+    "real_authorized": false
+  }
 }
