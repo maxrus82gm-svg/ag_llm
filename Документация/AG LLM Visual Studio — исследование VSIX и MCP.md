@@ -2,7 +2,7 @@
 
 **RES-NEUROPOLIS-IDE-MCP-001 · 26.11.2026 · OWNER RESEARCH GO · DOCUMENTARY RESEARCH PARTIAL / IMPLEMENTATION NOT RUN / PLANNED, UNASSIGNED.**
 
-Связи: [[AG LLM Connect]], [[43.3_Архитектура агентской системы Blueprint LLM]], [[43_План работ по Blueprint LLM]], [[19_Архитектура внешних AI-интеграций - Codex CLI и ChatGPT MCP]]. Публичный бренд: «Нейрополис» / Neuropolis; технические пути сохраняются. LOCAL-PLAN-01 12:36:32+05, PLAN_SHA256 b215ef9882542d5e38590965b8635b8c8039320eaf87f7626f9c7137c97831ee, общий план не изменён. Не новая coding TASK, LIVE GO, установка или разрешение на сетевой доступ. Заморозка ChatGPT Desktop MCP №39 остаётся в силе.
+Связи: [[AG LLM Connect]], [[19_Архитектура внешних AI-интеграций - Codex CLI и ChatGPT MCP]]. Смежные материалы (без связи в графе): №43.3 «Архитектура агентской системы Blueprint LLM», №43 «План работ по Blueprint LLM». Публичный бренд: «Нейрополис» / Neuropolis; технические пути сохраняются. LOCAL-PLAN-01 12:36:32+05, PLAN_SHA256 b215ef9882542d5e38590965b8635b8c8039320eaf87f7626f9c7137c97831ee, общий план не изменён. Не новая coding TASK, LIVE GO, установка или разрешение на сетевой доступ. Заморозка ChatGPT Desktop MCP №39 остаётся в силе.
 
 ## 1. Цель владельца
 
