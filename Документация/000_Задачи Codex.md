@@ -48,7 +48,30 @@ python -B tools/task_slot_rotate.py finish --card "Документация/000_
 # БЛОК 1 — ТЕКУЩАЯ ЗАДАЧА
 
 ###### ▼ НАЧАЛО ЗАДАЧИ — строку-маркер не удалять · TASK-SLOT:BLOCK-1:BEGIN
-**ОЖИДАНИЕ НОВОЙ ЗАДАЧИ.**
+Уважаемый агент 007 (Codex)!
+
+# M1-11 — завершение STANDARD local chat после H50
+
+**TASK ID:** `CODEX-WUA-COLIBRI-M1-11-STANDARD-WIRING-20261129-004`
+
+**Дата:** 29.11.2026. Приоритет P0. Координатор WEB39. Предшественник H-CODEX-000050 / CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003, #705 `35feece47e87b884d38462ed28e1e0a21b82269d`; [review](../reports/CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003/review_web39.md). Действующий OWNER scope: M1-11 source implementation + OFFLINE verification ONLY. Новая постановка вступает в работу после owner merge/sync. Прочитать LOCAL-PLAN-01 и применимые №08/18/34/36.1–36.4/40, исходную H50 постановку и отчёт, профильное описание «Локальные LLM — подключение и статистика.md». Colibri pinned v1 #184; producer/contract не менять.
+
+## 1. Цель и обязательная вертикаль
+
+Не начинать очередную изолированную транспортную реализацию. H50 уже добавил StandardColibriTransport; продолжить от #705. Сначала обеспечить один полный STANDARD ordinary-chat сценарий через существующие фабрику/Turn/RAW/Run/history и fake bridge, затем завершить UI селектор. Технический PASS возможен только при реально связанном пути и сквозной проверке, не при отдельном transport unit test. Если блокер доказан, сохранить PARTIAL/FAIL/BLOCKED и конкретную причину, не выдавать за готовый чат.
+
+- Разделить production local execution scope от TEMP/TEST/OFFLINE fixture. Сервер владеет durable per-chat grant и точным scope bridge/launch, chat, target, instance, request; по умолчанию fail closed. Не выдавать реальный grant в этой TASK. UI поля/выбор модели, READY или наличие токена сами по себе не разрешают физический send. Разрешение будущего первого LIVE — отдельный one-request owner permit, одноразовый, с expiry/revocation и атомарной фиксацией до dispatch. Только синтетическое разрешение в изолированной тестовой среде. Не использовать переменные/браузерный флаг/отключение guard как обход.
+- При prepare зафиксировать точные chat/Turn/Run/request, target/manager/slot/instance/bridge/launch, immutable ordered context; в STANDARD expected_instance обязателен. Непосредственно перед физическим dispatch проверить актуальный binding и launch, действующий scoped grant (включая отзыв между prepare/run), текущие chat permission и target/instance/READY, доступный admission; если сведения о занятости неизвестны — не выдавать их за idle, producer atomically admits/refuses; future real preflight отдельно. Нормальная смена revision после /models допустима; coherent read по согласованному models→health. Не разрешать наследованный run или alternative route в обход server guard. Сохранить fail-closed и producer idempotency, no automatic retry/fallback, no duplicate POST on UNKNOWN, exactly-once history and RAW/Run.
+- Подключить адаптер к существующему STANDARD factory/service и durable local provenance, reuse common v1 parsing/stream/cancel/status; не подменять production путь disposable Workspace. SSE answer/reasoning/usage/terminal, partial/UNKNOWN semantics, cancellation, восстановление истории после рестарта без повторной отправки; API/GigaChat и текущий TEST isolation без регрессии.
+- Единый selector: группы Local/API; имя + Manager/slot и CPU/CUDA при известности, AVG только реальная доступная Client telemetry, иначе «—». Per-chat persistence и explicit target selection, недоступный target не заменять, active Turn не менять, distinct same-name models. В dropdown показывать только доступные запущенные chat-capable цели с корректным состоянием допуска; отсутствие разрешения явно объяснять, не предлагать автоматическую выдачу. Сохранить API UX. EVM не делает тестовую генерацию; данные только через Client. Не добавлять telemetry storage/control/polling/loaded-build attestation/restore fix или новый контракт.
+
+## 2. Критерии проверки (обязательны)
+
+Сквозной тест реального STANDARD factory/ordinary application routing, не offline_application под другим именем. Изолированные temporary storage, mocked HTTP boundary/explicit fake endpoint, запрет обращений к реальным loopback Client/Manager и внешним API. Синтетический grant без права реального send. В успешном случае один explicit send → ровно один fake POST → validated SSE → один terminal/RAW/Run/history; проверка сохранения после reload и selector. Отрицательные: no grant/expired/revoked/scope mismatch, stale binding/launch, stale or absent instance, target disappeared/disabled/busy, wrong chat, forged browser authority, malformed SSE/ambiguous loss/UNKNOWN, cancel, repeated dispatch; запрещённые операции дают 0 POST, допустимая попытка не дублируется. Verify no direct manager, no auto-start, no fallback or retry. Add negative control that actually fails when dispatch guard disabled. UI select and reload of two same-name targets, switching mid-turn, existing API/launcher/TEST regressions. Preserve 75 H50 tests as author historical evidence; rerun affected and mandatory safety suites for changed code per registry 36.4, not whole unchanged inventory without rationale. Include source/test/dependency hashes, selector, env, initial RED, exact counts, logs, skips/not-run. Independent Windows CI coordinator after publication; not author VERIFIED.
+
+## 3. Ограничения, checkpoints и сдача
+
+OFFLINE ONLY. Не подключаться к реальным Client/Manager/API, не активировать настоящий grant, не запускать генерацию, не менять live settings/history, не перезапускать, не выкладывать STANDARD. Git/GitHub publication — владелец; не менять чужие репо/branches/contract/CI без отдельного scope. В рамках одной TASK: (A) связанный STANDARD backend + end-to-end fake send с deny path; (B) per-chat selector/history + negative controls/regression; (C) report/manifest/evidence. При реальном блокере не обходить guard. Сохранить report и sanitized _transfer/Codex/CODEX-WUA-COLIBRI-M1-11-STANDARD-WIRING-20261129-004/, exact commands, test evidence, OPEN/NEXT/DOC IMPACT. Штатный finish при любом конечном результате после готовности пакета. Не редактировать B1.1 вручную. Реальный M1-11 остаётся HOLD до независимой CI приёмки и отдельного точного OWNER GO на один запрос с fresh preflight.
 ###### ▲ КОНЕЦ ЗАДАЧИ — строку-маркер не удалять · TASK-SLOT:BLOCK-1:END
 
 ---
@@ -105,6 +128,11 @@ OFFLINE ONLY. Никаких live POST/инференса/оплачиваемы
 ---
 
 # БЛОК 4 — НЕЗАВИСИМАЯ ПРИЁМКА
+
+## WEB39 — H50 / REVIEW PARTIAL
+
+**WEB39 / 29.11.2026 — H50 source/evidence review PARTIAL.** #705 35feece47e87b884d38462ed28e1e0a21b82269d: 11/11 transfer payloads verified (2 CRLF logs reconstructed), 8/8 reported source/test hashes matched; author 75 PASS + expected RED corroborated from logs, independent execution NOT RUN, exact #705 Actions runs 0 at check. StandardColibriTransport source candidate only; real STANDARD factory/Turn/selector not wired, dispatch-time explicit grant and exact instance guard remain mandatory. reports/CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003/review_web39.md. M1-10 owner limited acceptance unchanged; M1-11 LIVE HOLD. Successor proposed CODEX-WUA-COLIBRI-M1-11-STANDARD-WIRING-20261129-004, OFFLINE only, owner merge/sync. LOCAL-PLAN-01 read 5f90d40eec346f6d1483b4434997c141ff7ff9502716d04a7d0b32bca4780948; overall MVP1 IN_PROGRESS. No source, tests or runtime changed by review. H50 transfer retained. **DOC INCIDENT:** WEB39 #704 accidentally blanked unaffected lines in 05/001; restored exact #703 baseline and reapplied H49 acceptance/H50 updates; compare unaffected lines and all full registry IDs before publishing; history preserved.
+
 
 ## WEB39 — H49 / OWNER ACCEPTED WITH LIMITATIONS
 

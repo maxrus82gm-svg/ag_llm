@@ -5,8 +5,8 @@
   "agent": "codex",
   "title": "M1-11 — локальные LLM в стандартном чате Нейрополис",
   "date": "2026-11-29",
-  "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "status": "SUBMITTED / REVIEW PARTIAL",
+  "review": "PARTIAL / independent source and package integrity review PASS (11/11 payloads, 8/8 reported source/test hashes); author 75 PASS and expected launch negative RED log corroborated; independent execution NOT RUN; STANDARD wiring/selector missing; M1-11 LIVE HOLD",
   "sources": {
     "assignment": {
       "path": "reports/CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003/handoff_task.md",
@@ -15,7 +15,46 @@
     "report": {
       "path": "reports/CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003/report.md",
       "sha256": "17e244c783c41fa2e9fc858480601cde2a7c52f39d3bb3b09578d7b1b91ed395"
+    },
+    "review": {
+      "path": "reports/CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003/review_web39.md",
+      "sha256": "7241417358b6e90bfca395f17cfc3783151028a823bf9bff11ab65657ddd73c5"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003",
+      "history_id": "H-CODEX-000050",
+      "agent": "codex",
+      "title": "M1-11 — локальные LLM в стандартном чате Нейрополис",
+      "date": "2026-11-29",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003/handoff_task.md",
+          "sha256": "a7420c2602806e9990b17584741245e2bad980be2b0b62d6d0162a810b9d056d"
+        },
+        "report": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003/report.md",
+          "sha256": "17e244c783c41fa2e9fc858480601cde2a7c52f39d3bb3b09578d7b1b91ed395"
+        }
+      }
+    }
+  ],
+  "independent_review": {
+    "date": "2026-11-29",
+    "source_commit": "35feece47e87b884d38462ed28e1e0a21b82269d",
+    "review_path": "reports/CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003/review_web39.md",
+    "verdict": "PARTIAL / independent source and package integrity review PASS (11/11 payloads, 8/8 reported source/test hashes); author 75 PASS and expected launch negative RED log corroborated; independent execution NOT RUN; STANDARD wiring/selector missing; M1-11 LIVE HOLD",
+    "not_run": [
+      "independent test execution",
+      "exact #705 hosted CI (0 runs observed)",
+      "integrated STANDARD chat and selector",
+      "LIVE generation"
+    ],
+    "real_authorized": false
+  },
+  "successor_task_id": "CODEX-WUA-COLIBRI-M1-11-STANDARD-WIRING-20261129-004"
 }
