@@ -124,6 +124,7 @@ class OrdinaryProviderFactory:
         self._colibri_transport = None
         self._colibri_grants = None
         self._colibri_api = None
+        self._agent_binding = None
 
     @classmethod
     def for_session(cls, registry, session):
@@ -136,7 +137,7 @@ class OrdinaryProviderFactory:
         return factory
 
     @classmethod
-    def offline_application(cls, registry, root, fixture, *, colibri_transport=None):
+    def offline_application(cls, registry, root, fixture, *, colibri_transport=None, agent_binding=None):
         root = Path(root).absolute()
         if (cls is not OrdinaryProviderFactory or type(fixture) is not OfflineHTTPFixture
                 or root.resolve() != root or Path(tempfile.gettempdir()).resolve() not in root.parents
@@ -151,6 +152,12 @@ class OrdinaryProviderFactory:
             if type(colibri_transport) is not OfflineColibriTransport:
                 raise ValueError("Explicit isolated Colibri transport required")
         factory._colibri_transport=colibri_transport
+        if agent_binding is not None:
+            from .agent_loop import OfflineAgentBinding
+            if (type(agent_binding) is not OfflineAgentBinding or agent_binding.registry is not registry
+                    or agent_binding.base != root):
+                raise ValueError('Exact offline agent binding required')
+        factory._agent_binding = agent_binding
         return factory
 
     @classmethod
@@ -382,6 +389,9 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 'provider_state': state, 'provider_reason': reason, 'real_available': active and not session.synthetic if session else False,
                 'mode': 'ORDINARY', 'core_bridge': True, 'chat_preferences': True, 'compact_sidebar': True,
                 'execution_mode': ('PROTOCOL_TEST' if session.synthetic else 'REAL') if active else 'OFFLINE_APPLICATION' if fixture else 'HOLD',
+                'agent_read': {'available':self._factory._agent_binding is not None,
+                    'models':[self._factory._agent_binding.model] if self._factory._agent_binding else [],
+                    'mode':'OFFLINE_ONLY'},
                 'models': models,
                 **({'colibri_offline':True} if self._colibri_transport is not None and not self._colibri_standard else {}),
                 **({'colibri_standard':True} if self._colibri_standard and self._colibri_transport is not None else {}),
@@ -661,6 +671,15 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             raise UltraChatError(503, "ordinary_model_unavailable", "Chat model could not be verified") from None
 
     def submit_turn(self, wa_workspace_id, chat_id, body, *, diagnostic=False):
+        if type(body) is dict and 'agent_mode' in body:
+            if body.get('agent_mode') != 'READ' or set(body) != {'idempotency_key','model_ref','text','agent_mode'}:
+                raise UltraChatError(400, 'invalid_turn_request', 'Invalid agent mode')
+            return self._submit_agent(wa_workspace_id, chat_id, body)
+        root, wid = self._writable_workspace(_core(), wa_workspace_id)
+        with self._owner_lock:
+            active = self._owners.get((wid, chat_id))
+            if active is not None and active[3] == 'agent-read-offline:v1':
+                raise UltraChatError(409, 'test_chat_busy', 'Wait for the active agent Turn')
         self._ensure_standard_transport()
         if type(body) is not dict or set(body) != {"idempotency_key", "model_ref", "text"}:
             raise UltraChatError(400, "invalid_turn_request", "Expected model, text and retry key")
@@ -753,6 +772,54 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 # the secondary EVM indicator store needs repair.
                 result = {**result, 'evm_status_sync': 'UNAVAILABLE'}
         return self._application_view(result)
+
+    def _submit_agent(self, wa_workspace_id, chat_id, body):
+        root, wid = self._writable_workspace(_core(), wa_workspace_id)
+        scope = (wid, chat_id)
+        with self._owner_lock:
+            if scope in self._owners:
+                raise UltraChatError(409, 'test_chat_busy', 'Wait for the active Chat Turn')
+            from .turn_service import TurnService
+            self._owners[scope] = (body.get('idempotency_key'), TurnService(test_roots=[root]), 'agent:'+chat_id, 'agent-read-offline:v1')
+        try:
+            return self._submit_agent_bound(wa_workspace_id, chat_id, body)
+        finally:
+            with self._owner_lock:
+                self._owners.pop(scope, None)
+
+    def _submit_agent_bound(self, wa_workspace_id, chat_id, body):
+        from .turn_service import TurnService, KEY, identities
+        clean = {k:body[k] for k in ('idempotency_key','model_ref','text')}
+        key = clean['idempotency_key']
+        if type(key) is not str or not KEY.fullmatch(key):
+            raise UltraChatError(400, 'invalid_turn_request', 'Invalid retry key')
+        root, wid = self._writable_workspace(_core(), wa_workspace_id)
+        # A restarted/default server may inspect a prior agent Turn without a grant.
+        reader = TurnService(test_roots=[root])
+        try:
+            with reader._session(root, wid, chat_id):
+                previous = reader._load(root,wid,chat_id,identities(wid,chat_id,key)['turn_id'])
+        except UltraChatError as exc:
+            if exc.code not in ('turn_not_found','turn_acceptance_incomplete'): raise
+            previous = None
+        if previous is not None:
+            if previous['schema_version'] != 4:
+                raise UltraChatError(409, 'idempotency_conflict', 'Retry mode differs')
+            turns = reader
+        else:
+            binding = self._factory._agent_binding
+            if binding is None or binding.model != clean['model_ref']:
+                raise UltraChatError(403,'agent_capability_unavailable','Provider Tool Calling is not admitted')
+            if self._api is not None and not self._api.model_cards.is_enabled(clean['model_ref']):
+                raise UltraChatError(403,'ordinary_model_disabled','Model is disabled in EVM')
+            binding.check(root,wid,chat_id)
+            # Shared history validation refuses any nonterminal Chat Turn.
+            turns = TurnService(test_roots=[root],agent_binding=binding)
+            turns._agent_context_loader = lambda: self._chat_context(root,chat_id)
+        with self._owner_lock:
+            self._owners[(wid,chat_id)] = (key,turns,'agent:'+chat_id,'agent-read-offline:v1')
+        return turns.submit(root,wid,chat_id,{**clean,'context_ref':'agent:'+chat_id,
+                                              'config_ref':'agent-read-offline:v1'})
 
     def _standard_grant(self,root,wid,chat_id,target_id):
         from .colibri_binding import BindingStore

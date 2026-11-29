@@ -106,9 +106,12 @@ class _TurnAdmission:
             raise chat.PreSendUncertain('physical_admission_not_verified') from None
 
 
-class TurnService:
+from .agent_loop import AgentTurnSupport
+
+
+class TurnService(AgentTurnSupport):
     def __init__(self, *, test_roots=(), offline_adapter=None, provider_session=None,
-                 provider_workspace=None, colibri_adapter=None, colibri_scope=None):
+                 provider_workspace=None, colibri_adapter=None, colibri_scope=None, agent_binding=None):
         self.test_roots = frozenset(Path(p).resolve() for p in test_roots)
         if offline_adapter is not None:
             from .ordinary_chat_test_adapter import OfflineTestAdapter
@@ -148,6 +151,13 @@ class TurnService:
                 raise ValueError('Colibri adapter requires a verified Workspace scope')
         elif colibri_scope is not None:
             raise ValueError('Colibri scope without adapter')
+        if agent_binding is not None:
+            from .agent_loop import OfflineAgentBinding
+            if (type(agent_binding) is not OfflineAgentBinding or not self.test_roots
+                    or any(agent_binding.base / "projects" != p.parent for p in self.test_roots)
+                    or offline_adapter is not None or colibri_adapter is not None or provider_session is not None):
+                raise ValueError('Isolated agent binding required')
+        self._agent_binding = agent_binding
         self._colibri_adapter = colibri_adapter
         self._colibri_scope = colibri_scope
         self._provider_session = provider_session
@@ -201,6 +211,10 @@ class TurnService:
             if any(type(body[k]) is not str or not body[k].strip() or len(body[k]) > 256
                    for k in ('model_ref', 'context_ref')):
                 raise UltraChatError(400, 'invalid_turn_reference', 'Invalid offline reference')
+        elif body['config_ref'] == 'agent-read-offline:v1':
+            if (type(body['model_ref']) is not str or not 0 < len(body['model_ref']) <= 256
+                    or type(body['context_ref']) is not str or not body['context_ref'].startswith('agent:chat_')):
+                raise UltraChatError(400, 'invalid_turn_reference', 'Invalid agent reference')
         elif body['config_ref'] in ('colibri-offline:v1', 'colibri-standard:v1'):
             from .colibri_turn import model_ref
             if (not model_ref(body['model_ref']) or type(body['context_ref']) is not str
@@ -224,7 +238,7 @@ class TurnService:
         if turn is None:
             raise UltraChatError(409, 'turn_acceptance_incomplete', 'Repeat the original request to finish acceptance')
         if (not isinstance(turn, dict) or type(turn.get('schema_version')) is not int
-                or turn['schema_version'] not in (1, 2, 3)
+                or turn['schema_version'] not in (1, 2, 3, 4)
                 or summary.get('workspace_id') != workspace_id or turn.get('workspace_id') != workspace_id
                 or turn.get('chat_id') != chat_id or not isinstance(turn.get('state'), str)
                 or turn['state'] not in STATES
@@ -238,6 +252,8 @@ class TurnService:
                 raise ValueError('Damaged TEST references')
         elif turn['schema_version'] == 2:
             self._verify_offline_binding(root, summary, turn)
+        elif turn['schema_version'] == 4:
+            self._agent_verify(root, summary, turn)
         else:
             from .colibri_turn import CONFIG_REF, STANDARD_CONFIG_REF, restore
             refs = turn.get('references')
@@ -299,6 +315,11 @@ class TurnService:
 
     @staticmethod
     def _producer(turn):
+        if turn['schema_version'] == 4:
+            return {'kind':'ordinary_chat_provider', 'provider':'agent_offline',
+                    'run_id':turn['run_id'], 'turn_id':turn['turn_id'],
+                    'model_id':turn['references']['model_ref'], 'model_display_name':'Агент · READ · OFFLINE',
+                    'binding_sha256':turn['binding_sha256']}
         if turn['schema_version'] == 3:
             binding = turn['prepared']['binding']
             standard = turn['references']['config_ref'] == 'colibri-standard:v1'
@@ -322,7 +343,7 @@ class TurnService:
         if (not isinstance(value, dict) or value.get('workspace_id') != turn['workspace_id'] or value.get('chat_id') != turn['chat_id']
                 or value.get('message_id') != message_id or value.get('role') != ('user' if role == 'user' else 'assistant')
                 or value.get('producer') != TurnService._producer(turn) or value.get('task_block_id') != turn['task_block_id']
-                or (turn['schema_version'] in (2,3) and value.get('schema_version') != core.SCHEMA_VERSION)):
+                or (turn['schema_version'] in (2,3,4) and value.get('schema_version') != core.SCHEMA_VERSION)):
             raise ValueError('RAW identity mismatch')
         return value
 
@@ -344,6 +365,9 @@ class TurnService:
 
     @staticmethod
     def _started(turn):
+        if turn['schema_version'] == 4:
+            return {'attempt_id':turn['attempt_id'], 'mode':'AGENT_READ_OFFLINE',
+                    'binding_sha256':turn['binding_sha256']}
         if turn['schema_version'] == 3:
             from .colibri_turn import start
             return start(turn)
@@ -445,6 +469,8 @@ class TurnService:
         state = turn['state']
         if records is None:
             records = self._records(root, turn)  # verify checksums/tails even in a terminal projection
+        if turn['schema_version'] == 4:
+            return self._agent_view(root, turn, records)
         if turn['schema_version'] == 3:
             return self._colibri_view(root, turn, records)
         offline = turn['schema_version'] == 2
@@ -624,6 +650,7 @@ class TurnService:
         ids = identities(workspace_id, chat_id, body['idempotency_key'])
         offline = body['config_ref'] == OFFLINE_REF
         local = body['config_ref'] in ('colibri-offline:v1', 'colibri-standard:v1')
+        agent = body['config_ref'] == 'agent-read-offline:v1'
         with self._session(root, workspace_id, chat_id):
             summary = runs.load_run_summary(root, ids['run_id'], chat_id)
             if summary is not None and not isinstance(summary, dict):
@@ -638,6 +665,19 @@ class TurnService:
                 if self._colibri_adapter is None:
                     raise UltraChatError(403,'local_provider_unavailable','Local provider is not enabled')
                 snapshot = self._colibri_adapter.freeze(body, ids, chat_id)
+            if agent and (summary is None or summary.get('turn') is None):
+                if self._agent_binding is None or self._agent_binding.model != body['model_ref']:
+                    raise UltraChatError(403, 'agent_capability_unavailable', 'Tool Calling is not admitted')
+                index = runs.load_workspace_run_index(root)
+                for other_id, entry in index['runs'].items():
+                    if entry.get('chat_id') != chat_id or other_id == ids['run_id']:
+                        continue
+                    other = runs.load_run_summary(root, other_id, chat_id)
+                    if other and other.get('turn', {}).get('state') in ('ACCEPTING','READY','ATTEMPTING'):
+                        raise UltraChatError(409, 'test_chat_busy', 'Wait for the active Chat Turn')
+                permit = self._agent_binding.check(root, workspace_id, chat_id)
+                snapshot = dict(model=body['model_ref'], scope=permit['scope'], revision=permit['revision'],
+                                context=self._agent_context_loader())
             if summary is None:
                 # A crash here has accepted no body/RAW yet; a retry can finish the empty reservation.
                 runs.create_run_summary(root, workspace_id, chat_id, ids['task_block_id'], ids['run_id'])
@@ -654,6 +694,9 @@ class TurnService:
                         prepared = self._offline_adapter.restore(snapshot, turn['references'], body['text'])
                         turn['ordinary_admission'] = self._offline_adapter.admission_snapshot(prepared)
                     turn['binding_sha256'] = self._binding(turn)
+                elif agent:
+                    turn.update(schema_version=4, prepared=snapshot, references={k: body[k] for k in REFERENCES})
+                    turn['binding_sha256'] = self._binding(turn)
                 elif local:
                     turn.update(schema_version=3, prepared=snapshot, references={k: body[k] for k in REFERENCES})
                     turn['binding_sha256'] = self._binding(turn)
@@ -664,11 +707,13 @@ class TurnService:
             # This explicit repeat may repair an interrupted append, never execute a started attempt again.
             runs.recover_run_records(root,turn['run_id'])
             if turn['state'] == 'ACCEPTING':
-                if offline or local:
+                if offline or local or agent:
                     self._view(root, turn)
                 self._commit(root,turn,'user',body['text'])
                 turn['state']='READY'; self._save(root,turn)
             if turn['state'] == 'ATTEMPTING':
+                if agent:
+                    return self._settle_agent(root, turn)
                 if local:
                     return self._settle_colibri(root, turn)
                 if offline:
@@ -691,7 +736,7 @@ class TurnService:
         # crashed process loses its lock, not its immutable request identity.
         with self._session(root,workspace_id,chat_id):
             turn=self._load(root,workspace_id,chat_id,turn_id)
-            local=turn['schema_version']==3
+            local=turn['schema_version'] in (3,4)
         if local:
             from .colibri_owner_lease import claim,OwnerLeaseBusy,OwnerLeaseUnavailable
             try:
@@ -713,7 +758,13 @@ class TurnService:
             self._view(root,turn)  # validate the accepted RAW again immediately before reserving execution
             offline = turn['schema_version'] == 2
             local = turn['schema_version'] == 3
-            if local:
+            agent = turn['schema_version'] == 4
+            if agent:
+                if self._agent_binding is None:
+                    raise UltraChatError(403, 'agent_capability_unavailable', 'Tool Calling is not admitted')
+                self._agent_binding.check(root, workspace_id, chat_id, turn['prepared']['revision'])
+                prepared = None
+            elif local:
                 from .colibri_turn import restore
                 if self._colibri_adapter is None:
                     raise UltraChatError(403,'local_provider_unavailable','Local provider is not enabled')
@@ -726,6 +777,8 @@ class TurnService:
             self._event(root,turn,'turn_started',start)
             with self._active_lock: self._active.add(active_key)
         try:
+            if agent:
+                return self._execute_agent(root, workspace_id, chat_id, turn_id)
             if local:
                 return self._execute_colibri(root, workspace_id, chat_id, turn_id, start, prepared)
             if offline:
@@ -1181,5 +1234,5 @@ class TurnService:
                 raise UltraChatError(409,'turn_acceptance_incomplete','Complete acceptance before cancellation')
             turn['state']='UNKNOWN' if turn['state']=='ATTEMPTING' else 'CANCELLED'
             self._save(root,turn)
-            self._event(root,turn,'turn_cancel_requested',self._started(turn) if offline else {'attempt_id':turn['attempt_id']})
+            self._event(root,turn,'turn_cancel_requested',self._started(turn) if offline or turn['schema_version']==4 else {'attempt_id':turn['attempt_id']})
             return self._view(root,turn)

@@ -1855,3 +1855,40 @@ test('Compact sections independently collapse and persist; inline rename Enter/E
   assert.equal(posts().length,5);assert.equal(project.chats[0].title,'Мой вариант');
   assert.equal(input(),null);assert.equal(h.run('chat.chat'),active);assert.equal(h.run('chat.epoch'),epoch);
 });
+
+
+test('Agent READ mode is explicit, scoped, frozen in retry and renders tool results as text',async()=>{
+  const storage=new Map();let body;
+  const routes=ordinaryRoutes(true,{
+    [S5_TURN]:opts=>{body=JSON.parse(opts.body);return {...offlineTurn(body,'SUCCEEDED'),
+      mode:'ORDINARY',execution_mode:'AGENT_READ_OFFLINE',tools:[{name:'read_file',status:'RESULT',
+        result:{content:'<script>untrusted file</script>'}}]}}
+  });
+  const h=harness({routes,storage});await settle();
+  assert.equal(h.el('chatAgentMode').getAttribute('aria-pressed'),'false');
+  assert.equal(h.el('chatAgentTools').hidden,true);
+  h.el('chatAgentMode').onclick();
+  assert.equal(h.el('chatAgentMode').getAttribute('aria-pressed'),'true');
+  assert.equal(h.calls.filter(c=>c.method==='POST').length,0,'mode alone issues no grant/request');
+  h.el('chatInput').value='Read approved file';await h.el('chatSend').onclick();await settle();
+  assert.equal(body.agent_mode,'READ');
+  assert.deepEqual(Object.keys(body).sort(),['agent_mode','idempotency_key','model_ref','text']);
+  assert.match(h.el('chatTurnStatus').textContent,/Агент: ответ сохранён/);
+  assert.equal(h.el('chatAgentTools').hidden,false);
+  assert.match(h.el('chatAgentTools').textContent,/<script>untrusted file<\/script>/);
+  assert.equal(h.el('chatAgentTools').children.length,0,'file content never becomes markup');
+  const reopened=harness({routes,storage});await settle();
+  assert.equal(reopened.el('chatAgentMode').getAttribute('aria-pressed'),'true');
+  reopened.run("chat.chat='chat_b';renderTurnComposer()");
+  assert.equal(reopened.el('chatAgentMode').getAttribute('aria-pressed'),'false');
+  assert.equal(reopened.el('chatAgentTools').hidden,true);
+  assert.equal(reopened.el('chatAgentTools').textContent,'');
+});
+
+test('Agent rejection shows explicit denial and does not grant permissions',async()=>{
+  const h=harness({routes:ordinaryRoutes(true,{[S5_TURN]:()=>refused(403,'agent_permission_required')})});
+  await settle();h.el('chatAgentMode').onclick();h.el('chatInput').value='read';
+  await h.el('chatSend').onclick();await settle();
+  assert.match(h.el('chatTurnStatus').textContent,/нет разрешения на READ/);
+  assert.equal(h.run('turnPending()'),null);
+});

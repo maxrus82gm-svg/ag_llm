@@ -1,0 +1,20 @@
+test_revoked_after_catalog (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_revoked_after_catalog) ... FAIL
+
+======================================================================
+FAIL: test_revoked_after_catalog (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_revoked_after_catalog)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmptc68c4kl/test_web_alarm_agent_tool_runtime.py", line 84, in test_revoked_after_catalog
+    self.deny('grant_denied','a','read_file',{'path':'docs/a.md'})
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmptc68c4kl/test_web_alarm_agent_tool_runtime.py", line 57, in deny
+    with self.assertRaisesRegex(AgentToolDenied, reason):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AgentToolDenied not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+
+exit=1; expected failure=True
