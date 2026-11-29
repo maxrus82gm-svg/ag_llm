@@ -14,6 +14,7 @@ import httpx
 
 from web_alarm.colibri_bridge_transport import (
     BridgeFault, Contract, SSEDecoder, OfflineColibriTransport, ReadOnlyColibriTransport,
+    StandardColibriTransport,
     strict_json, canonical,
     _discover,
 )
@@ -161,6 +162,52 @@ class ReadOnlyCatalogTests(unittest.TestCase):
         path.write_bytes(canonical({**self.discovery, **changes}))
         protect(path)
 
+    def test_standard_execution_primitive_requires_pinned_launch_and_private_discovery(self):
+        launch = (self.discovery["origin"], self.discovery["launch_identity"])
+        protect(self.profile / "bridge-discovery.json")
+        with self.assertRaisesRegex(BridgeFault, "identity_mismatch"):
+            StandardColibriTransport(self.profile, expected_bridge_id=self.bridge_id,
+                                     expected_launch=(launch[0], "c" * 32))
+        self.assertEqual(self.calls, [])
+        self.respond = lambda: self._wire_catalog_response(health={"permissions": ["read"]})
+        with self.assertRaisesRegex(BridgeFault, "chat_permission_required"):
+            StandardColibriTransport(self.profile, expected_bridge_id=self.bridge_id,
+                                     expected_launch=launch)
+        self.assertEqual(self.calls, [("GET", "/bridge/v1/health")])
+        self.calls.clear()
+        self.respond = None
+        transport = StandardColibriTransport(self.profile, expected_bridge_id=self.bridge_id,
+                                             expected_launch=launch)
+        self.assertEqual(self.calls, [("GET", "/bridge/v1/health")])
+        self.assertTrue(callable(transport.prepare) and callable(transport.run))
+        self.calls.clear()
+        with self.assertRaisesRegex(BridgeFault, "model_disabled"):
+            transport.prepare(request_id="d" * 32, target_id=self.targets[0]["target_id"],
+                              messages=[{"role": "user", "content": "offline"}],
+                              conversation_id="chat-id", turn_id="turn-id", enabled_targets=set())
+        self.assertEqual(self.calls, [])
+        with self.assertRaisesRegex(BridgeFault, "stale_instance"):
+            transport.prepare(request_id="d" * 32, target_id=self.targets[0]["target_id"],
+                              messages=[{"role": "user", "content": "offline"}],
+                              conversation_id="chat-id", turn_id="turn-id",
+                              enabled_targets={self.targets[0]["target_id"]},
+                              expected_instance_id="f" * 32)
+        self.assertEqual(self.calls, [("GET", "/bridge/v1/health"), ("GET", "/bridge/v1/models")])
+        self.calls.clear()
+        self.write_discovery(launch_identity="c" * 32)
+        protect(self.profile / "bridge-discovery.json")
+        with self.assertRaisesRegex(BridgeFault, "identity_mismatch"):
+            transport.catalog()
+        self.assertEqual(self.calls, [])
+        self.write_discovery()
+        protect(self.profile / "bridge-discovery.json")
+        protect(self.token, public=True)
+        try:
+            with self.assertRaisesRegex(BridgeFault, "unsafe_discovery"):
+                transport.catalog()
+        finally:
+            protect(self.token)
+        self.assertEqual(self.calls, [])
     def handle(self, request):
         self.calls.append((request.method, request.url.path))
         self.assertEqual(request.url.host, "127.0.0.1")

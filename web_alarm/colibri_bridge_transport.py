@@ -679,3 +679,26 @@ class OfflineColibriTransport(_ColibriCatalog):
         result.reasoning = "".join(reasoning)
         result.elapsed_ms = (time.monotonic()-start)*1000
         return result
+
+
+class StandardColibriTransport(OfflineColibriTransport, ReadOnlyColibriTransport):
+    """Existing v1 execution protocol with the protected STANDARD discovery.
+
+    Construction is server-only after a durable Client binding and a separate
+    per-chat execution grant have been checked.  The READ_ONLY transport itself
+    never gains execution methods; the offline fixture keeps its temp guard.
+    """
+
+    _CATALOG_ONLY = False
+
+    def __init__(self, profile, *, expected_bridge_id, expected_launch, idle_timeout=300):
+        if (type(expected_launch) is not tuple or len(expected_launch) != 2
+                or type(idle_timeout) is not int or not 1 <= idle_timeout <= 3600):
+            raise BridgeFault("identity_mismatch")
+        ReadOnlyColibriTransport.__init__(
+            self, profile, expected_bridge_id=expected_bridge_id,
+            expected_launch=expected_launch)
+        self.idle_timeout = idle_timeout
+        health = self._health()
+        if health["status"] != "READY" or "chat" not in health["permissions"]:
+            raise BridgeFault("chat_permission_required")

@@ -1,0 +1,32 @@
+{
+  "schema": "test-registry-01-author-delta-v1",
+  "task_id": "CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003",
+  "source_commit_assigned": "#704",
+  "result": "AUTHOR_PARTIAL",
+  "verifier": "WEB39_PENDING",
+  "selector": [
+    "test_web_alarm_colibri_bridge_transport",
+    "test_web_alarm_ultra_connections",
+    "test_web_alarm_ordinary_application",
+    "test_web_alarm_launcher"
+  ],
+  "source_sha256": {
+    "web_alarm/colibri_bridge_transport.py": "811e2ead530fe1ff2480775c8a8e62b37a84a3cbc2727fe90797cc1d61e6e929",
+    "web_alarm/colibri_binding.py": "31d95a8f898d4026fcb78efd71861f54d98e72839b42b0a1bf3e5769ca21d5e7",
+    "web_alarm/colibri_turn.py": "6cc2dcddd688e9078605080bb328d661defe55f87e4708ff7196144643bacb54",
+    "web_alarm/turn_service.py": "fe662c9aaed952dadb4e1b3bde36e24d46e0d592b325e53bb5130df53d9d968a",
+    "web_alarm/ordinary_provider.py": "927522d9cefc68d2465ad41d73a13165ed093d3af375fa34e6ff6e41d1301944",
+    "web_alarm/ultra_connections.py": "b93a57b081d4991809058f77db5600cd82ac291f31587c53b05145a8818b19dd",
+    "web_alarm/colibri_contract_v1/openapi.yaml": "84e082cd3f5e4eacf384bd48f52b4c229381e68948aecbe43663399fe40895f4"
+  },
+  "test_sha256": {
+    "test_web_alarm_colibri_bridge_transport.py": "fa9a8c2d700c6cbd40376b70c65dcd07496bc560ad6e302c9c8e2c6fdd574168",
+    "offline_runner.py": "2f5eddf7047bd0697dcdbb61c828401cafb5d10b31058b8f560721f0cf5d1134"
+  },
+  "environment": "Windows; Python 3.12.10; Node 22.20.0; existing .venv; isolated temp/appdata; external socket and Git subprocess audit guard",
+  "run": {"collected": 75, "passed": 75, "failed": 0, "errors": 0, "skipped": 0, "exit": 0},
+  "negative_control": "expected RED: launch check removed in memory; assertion BridgeFault not raised",
+  "prior_evidence": "historical H48/H49/#701 retained; NOT RERUN and NOT promoted to new source PASS",
+  "new_standard_send_matrix": "NOT RUN: production path not wired",
+  "windows_ci": "NOT RUN: owner publication and independent coordinator gate pending"
+}

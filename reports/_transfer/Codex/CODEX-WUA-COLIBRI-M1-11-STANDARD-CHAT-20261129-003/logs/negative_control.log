@@ -1,0 +1,16 @@
+test_standard_execution_primitive_requires_pinned_launch_and_private_discovery (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_standard_execution_primitive_requires_pinned_launch_and_private_discovery) ... FAIL
+
+======================================================================
+FAIL: test_standard_execution_primitive_requires_pinned_launch_and_private_discovery (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_standard_execution_primitive_requires_pinned_launch_and_private_discovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_colibri_bridge_transport.py", line 168, in test_standard_execution_primitive_requires_pinned_launch_and_private_discovery
+    with self.assertRaisesRegex(BridgeFault, "identity_mismatch"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: BridgeFault not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.121s
+
+FAILED (failures=1)
+EXPECTED_RED=True
