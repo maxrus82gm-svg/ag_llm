@@ -6,7 +6,7 @@
   "title": "Завершение проверки готовности локальных LLM к подключению чата Нейрополис",
   "date": "2026-11-29",
   "status": "SUBMITTED / REVIEW PARTIAL",
-  "review": "PARTIAL / independent transfer integrity 17/17 + manifest PASS; HOME author evidence and source hashes 7/7 corroborated; unresolved evidence/coherence gates; Windows candidate CI NOT RUN; M1-11 HOLD",
+  "review": "PARTIAL / transfer integrity 17/17 + manifest PASS; independent HOME 2.45 s bounded PASS: 9 disk pins, ACL, 0/0/1, journal zero, two neighbor slot projections stable, post-refresh revision match; owner GUI refresh PASS; loaded source attestation/independent GUI trace OPEN; #701 author CI PASS observed; M1-11 HOLD",
   "sources": {
     "assignment": {
       "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/handoff_task.md",
@@ -17,8 +17,8 @@
       "sha256": "b5e339827d47bbd55a600e00b20d76738f4c2cc4737790e6e32b4ff813c67849"
     },
     "review": {
-      "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/review_web39.md",
-      "sha256": "8dce0699422551972a7fd1eaa2f28fedd5e32b0f08eb512c0b0bbc044ae36710"
+      "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/home_web39_20261129.md",
+      "sha256": "b1029a0e9055d15a9fac2633cde70c172b84600f847c749d2c8554b5d3eec06f"
     }
   },
   "previous": [
@@ -41,19 +41,58 @@
           "sha256": "b5e339827d47bbd55a600e00b20d76738f4c2cc4737790e6e32b4ff813c67849"
         }
       }
+    },
+    {
+      "schema": 1,
+      "id": "CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002",
+      "history_id": "H-CODEX-000049",
+      "agent": "codex",
+      "title": "Завершение проверки готовности локальных LLM к подключению чата Нейрополис",
+      "date": "2026-11-29",
+      "status": "SUBMITTED / REVIEW PARTIAL",
+      "review": "PARTIAL / independent transfer integrity 17/17 + manifest PASS; HOME author evidence and source hashes 7/7 corroborated; unresolved evidence/coherence gates; Windows candidate CI NOT RUN; M1-11 HOLD",
+      "sources": {
+        "assignment": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/handoff_task.md",
+          "sha256": "4ecdb47bb4dd869d486cf7d6cbb803536e0d685fd0118b713190b2fcfac9a75c"
+        },
+        "report": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/report.md",
+          "sha256": "b5e339827d47bbd55a600e00b20d76738f4c2cc4737790e6e32b4ff813c67849"
+        },
+        "review": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/review_web39.md",
+          "sha256": "8dce0699422551972a7fd1eaa2f28fedd5e32b0f08eb512c0b0bbc044ae36710"
+        }
+      },
+      "independent_review": {
+        "date": "2026-11-29",
+        "source_commit": "aa3b05b50d60e35eca126aaf9e3ee6cacea105a4",
+        "review_path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/review_web39.md",
+        "verdict": "PARTIAL / independent transfer integrity 17/17 + manifest PASS; HOME author evidence and source hashes 7/7 corroborated; unresolved evidence/coherence gates; Windows candidate CI NOT RUN; M1-11 HOLD",
+        "not_run": [
+          "full independent Windows CI on new candidate",
+          "new physical browser/GUI and LIVE",
+          "M1-11 generation",
+          "full private-RAW S1 independent",
+          "complete journal and neighbor-slot evidence"
+        ],
+        "real_authorized": false
+      }
     }
   ],
   "independent_review": {
     "date": "2026-11-29",
-    "source_commit": "aa3b05b50d60e35eca126aaf9e3ee6cacea105a4",
-    "review_path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/review_web39.md",
-    "verdict": "PARTIAL / independent transfer integrity 17/17 + manifest PASS; HOME author evidence and source hashes 7/7 corroborated; unresolved evidence/coherence gates; Windows candidate CI NOT RUN; M1-11 HOLD",
+    "source_commit": "c0b411c96b68fac75ab550362da2ef7d4fded23c",
+    "review_path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/home_web39_20261129.md",
+    "verdict": "PARTIAL / transfer integrity 17/17 + manifest PASS; independent HOME 2.45 s bounded PASS: 9 disk pins, ACL, 0/0/1, journal zero, two neighbor slot projections stable, post-refresh revision match; owner GUI refresh PASS; loaded source attestation/independent GUI trace OPEN; #701 author CI PASS observed; M1-11 HOLD",
     "not_run": [
-      "full independent Windows CI on new candidate",
-      "new physical browser/GUI and LIVE",
-      "M1-11 generation",
+      "exact loaded-source/build attestation",
+      "independent automated browser GUI trace; owner manual refresh PASS",
+      "independent review of WEB39 own six tests; hosted #701 author CI PASS",
       "full private-RAW S1 independent",
-      "complete journal and neighbor-slot evidence"
+      "broad restart/rebind/disconnect recovery",
+      "M1-11 generation"
     ],
     "real_authorized": false
   }
