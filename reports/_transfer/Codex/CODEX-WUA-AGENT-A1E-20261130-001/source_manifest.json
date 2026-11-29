@@ -1,0 +1,228 @@
+{
+  "schema": "codex-source-manifest-v1",
+  "task_id": "CODEX-WUA-AGENT-A1E-20261130-001",
+  "base": "fa76646416a6ae9aed8dec92344c951ca71ec5ce",
+  "merge": "934fc44d9e37858171067af1addabb0ec3864ce5",
+  "parents": [
+    "fa76646416a6ae9aed8dec92344c951ca71ec5ce",
+    "0bd7236260af76d45def09a75dba8872f910b456"
+  ],
+  "files": [
+    {
+      "path": "web_alarm/agent_tool_runtime.py",
+      "bytes": 10021,
+      "sha256": "9f026c03e78dbd9e34b21d0abefe8b9f31adb3d2b409a40b420bcc934c549abd",
+      "git_blob": "8eaf3ec494fccd37173f133b621dc300426e8583"
+    },
+    {
+      "path": "web_alarm/agent_loop.py",
+      "bytes": 21740,
+      "sha256": "e442deecd33c16bd3a32121464fb8986dc5c56d6980799d0393fcbfb0bc89070",
+      "git_blob": "20a17f88d6559d50dac8c2c5aa47fe82b9815621"
+    },
+    {
+      "path": "web_alarm/agent_legacy_read.py",
+      "bytes": 7429,
+      "sha256": "f385fe161af4b38ecda235f23236d37e042e6ec27c9d2be1fa6e01b452657724",
+      "git_blob": "dd1f47f197ee0d38db2d9139bc37e4cd98fee895"
+    },
+    {
+      "path": "web_alarm/agent_provider_codec.py",
+      "bytes": 9225,
+      "sha256": "581dba9b11f6255ebbb3b919d7bc1e2cbd13d3c5f2246d34f500a4475fd50416",
+      "git_blob": "616cb195f2a6509c39033c12c28eea7de4453e05"
+    },
+    {
+      "path": "web_alarm/ordinary_provider.py",
+      "bytes": 60579,
+      "sha256": "52c8a81592b9907ace2bdda38475d61177a4d14df7e0f7ec15e3ca2fc7d90a08",
+      "git_blob": "1331e8df71a9e87737364f51ca834243004abd8f"
+    },
+    {
+      "path": "web_alarm/turn_service.py",
+      "bytes": 76537,
+      "sha256": "f0a118766f784f92e1b6c7420b5d17631c547ebc2e519e2d664b838cab4b7359",
+      "git_blob": "2854876ed63a839b9bdd080cd9b6bfa7c6323c06"
+    },
+    {
+      "path": "web_alarm/ultra_chat.py",
+      "bytes": 66943,
+      "sha256": "297f1d0cf686037e7f73ef17193037462531a5a57a79cef348abbde0f3307e8d",
+      "git_blob": "43208c0757b5fd95df47314575d9d40f7bcae998"
+    },
+    {
+      "path": "web_alarm/ui.py",
+      "bytes": 303452,
+      "sha256": "c80a37e05047360099b2855262d2faaf212e206b5daa482c9810eb74e2a99dbc",
+      "git_blob": "86501b35f72fe130b8bdb693d8dc7a23b6d281ff"
+    },
+    {
+      "path": "test_web_alarm_agent_chat.py",
+      "bytes": 16093,
+      "sha256": "10bf899d199cb2a628e02bccab14f893b085dcd6eaa7fa88314b1b3eacc2b9a4",
+      "git_blob": "9f03f5f6f08d9eee9801176c6855c1d302f021c3"
+    },
+    {
+      "path": "test_web_alarm_ultra_chat_ui.js",
+      "bytes": 125824,
+      "sha256": "41c7d30fe1f8be6dea48a71b75fd2e2ba3aa0e38c65f400da8f213a85b4e9a6c",
+      "git_blob": "ec45af246823a0c4eb51fcc1b0c684422e05b833"
+    },
+    {
+      "path": "test_web_alarm_agent_tool_runtime.py",
+      "bytes": 8848,
+      "sha256": "ff61855af74977225d4dbffcc346127e81555a058bddfcfdecc563eeda006f2e",
+      "git_blob": "7ca7a43016f6ff74b43112eb1bb6c1615c001b8b"
+    },
+    {
+      "path": "test_web_alarm_agent_loop.py",
+      "bytes": 13422,
+      "sha256": "97bc4eef9a7e05328f69422e41bdcffe05772128751aedcde072811fd48933cb",
+      "git_blob": "9e249a41ded8ea82a8175de933b3e4713accd23c"
+    },
+    {
+      "path": "test_web_alarm_agent_legacy_read.py",
+      "bytes": 10573,
+      "sha256": "fceeeddc77219e68d59d3e1b6161cdfd3ba788a7e174fcf7ddf232e9f9905f2d",
+      "git_blob": "6bf70294cc6c34cbb475d9b812da3a7872a3feb2"
+    },
+    {
+      "path": "test_web_alarm_agent_provider_codec.py",
+      "bytes": 8557,
+      "sha256": "30626482484b7a3131b2d76094db6de7685a33e82e35a0cf8627d095afdd03ff",
+      "git_blob": "7862607f7bb2f54b43779c313ac07c6693a65fd5"
+    },
+    {
+      "path": "test_web_alarm_colibri_standard_wiring.py",
+      "bytes": 21812,
+      "sha256": "6840abc8fb1485f036e34c1077d8559564b7a9b73fbc06e5eff834a5c739019d",
+      "git_blob": "f8be8a1ffecf06e0eb87df882cafbe904a2c4d63"
+    },
+    {
+      "path": "test_web_alarm_colibri_bridge_transport.py",
+      "bytes": 31347,
+      "sha256": "fa9a8c2d700c6cbd40376b70c65dcd07496bc560ad6e302c9c8e2c6fdd574168",
+      "git_blob": "aa17d77c90a0725bfe6a48dd9d83704140db99c9"
+    },
+    {
+      "path": "test_web_alarm_ordinary_application.py",
+      "bytes": 22973,
+      "sha256": "81d340afb5fd3c1768ceeb621a1d78d26d44798bac1587a2285cc8d8db5e726f",
+      "git_blob": "90590a42909aa4a51b75f282949e4680e72a3c8c"
+    },
+    {
+      "path": "test_web_alarm_ultra_chat_turn_service.py",
+      "bytes": 14834,
+      "sha256": "e419a70bb0b1bcbf9359e8194eb9f56e78f12eac61c6dad165599d71da9fa5f9",
+      "git_blob": "9b660b1ae0673b676b5aab7b4f2d59757b937c82"
+    },
+    {
+      "path": "test_web_alarm_ordinary_core_bridge.py",
+      "bytes": 15533,
+      "sha256": "a2e8c7771557f1822aa0f361ed994744dc7a38de94d87ac06d41d15136c29de9",
+      "git_blob": "ea8d726e877b3d5b2fb1ef89afc048fbcd085c07"
+    },
+    {
+      "path": "test_web_alarm_ultra_connections.py",
+      "bytes": 20462,
+      "sha256": "624b4f69f9070c427a9b33c55b7ca7e5a81bdce22f9b216977c6477be83ce229",
+      "git_blob": "b17a093afb65a6f0419ecf11c56d882b0cfc2d13"
+    },
+    {
+      "path": "test_web_alarm_launcher.py",
+      "bytes": 30068,
+      "sha256": "d7ce665b9c96f685ca4ce846cf723a79414a4286b339db4c2cf260916f0cf098",
+      "git_blob": "9df47c9c3b6f5834e1c5544ea9af1b86865f090c"
+    },
+    {
+      "path": "server.py",
+      "bytes": 328112,
+      "sha256": "2c2d203cb23b8296a38d0075f85d0222cd93b8fe415c85359debcac0d0545227",
+      "git_blob": "79c71a520a3619d5a119921973108a0ec1e36c7e"
+    },
+    {
+      "path": "context_storage.py",
+      "bytes": 102033,
+      "sha256": "ca58867239cfa6423bb109578848fd01072713ec342fa98c072ae869ef0c69a7",
+      "git_blob": "f463e03ca361f59ccc1e6b8af38d579ffce0b39a"
+    },
+    {
+      "path": "run_store.py",
+      "bytes": 40042,
+      "sha256": "32e99b8a4071030cec683c547bb8ecf6e756238b02e3116e61e1e68dd3c1daf1",
+      "git_blob": "86c76d58dfdb9427f43b10a74e43dff5cfd5e678"
+    },
+    {
+      "path": "model_registry.py",
+      "bytes": 3897,
+      "sha256": "2feb6ed4252c58f99057c37185f06ddd5b519878fbe4d600c1abc735930408ac",
+      "git_blob": "6d626efc303c4a8964d53e27d3bd07ed84ded297"
+    },
+    {
+      "path": "ordinary_chat_service.py",
+      "bytes": 16172,
+      "sha256": "3560e48bf186314f46142ed60ec1579b8e77451eedeaac82577659881c52ffe0",
+      "git_blob": "23dcd97eb5e05518179a83d5057c76b400ae031c"
+    },
+    {
+      "path": "web_alarm/ordinary_chat_bridge.py",
+      "bytes": 10026,
+      "sha256": "0ac32318bac3b20e3fb687eebece1b532108bf8e5b2312e7be56be72e18fa057",
+      "git_blob": "ac2dbfed49e6daba60c4a24c08975686b60c2283"
+    },
+    {
+      "path": "web_alarm/colibri_owner_lease.py",
+      "bytes": 2997,
+      "sha256": "b4b5e10cb5cee0ff87172bb13cecf7c92657ace67c2212efbd72b1e11425fc98",
+      "git_blob": "b8bed8e21d3be38661f9a6bed02240cd52cdaced"
+    },
+    {
+      "path": "web_alarm/workspace_registry.py",
+      "bytes": 6806,
+      "sha256": "ef7c89e3c756e00b3cfb7e3f1d583beacb0bac65bef36317bafef9959f6e6ba6",
+      "git_blob": "2fb1151f7208eddc677a69b64b09709db6c28541"
+    },
+    {
+      "path": "web_alarm/server.py",
+      "bytes": 86940,
+      "sha256": "f099ba534644d0f8ee1d058271663cb975eb64a2ce3e9b3e90095e7b765a1da2",
+      "git_blob": "1b24a65c6c6c8a9da3a87d6766fb1547544d045e"
+    },
+    {
+      "path": "web_alarm/colibri_contract_v1/openapi.yaml",
+      "bytes": 44506,
+      "sha256": "84e082cd3f5e4eacf384bd48f52b4c229381e68948aecbe43663399fe40895f4",
+      "git_blob": "e578c496aee64ccd0dba1279000e7e0ab12a764a"
+    },
+    {
+      "path": "Start_WebAlarm_Standard.cmd",
+      "bytes": 926,
+      "sha256": "d078f557930a0428790a1fdf4ba565f2c048f48ba8afc38ebd282218ff2f80e4",
+      "git_blob": "abe88ee2dde662465d866936f7afa927c39df163"
+    },
+    {
+      "path": "Start_WebAlarm_Test.cmd",
+      "bytes": 1203,
+      "sha256": "70259cf25d8f4a907133761585ef3572008edb88809c175396da3d21cc323df6",
+      "git_blob": "ea59d8a4d876db3de272f062d5c0ce9f7097d116"
+    },
+    {
+      "path": "Документация/Агентская система Студии Нейрополис.md",
+      "bytes": 38480,
+      "sha256": "8aa3d3303dce2f0142b45bca0cd50a079a423c2b162599a6f092e6832262ff9d",
+      "git_blob": "e29f67e4ac84fd06f031db1beaf6628b176816c1"
+    },
+    {
+      "path": "Документация/План исполнения агентской системы.md",
+      "bytes": 11854,
+      "sha256": "dea7d69b8888356ce5d8db4aecec07b62610cf471c8a27751c2596f51e3cf3b0",
+      "git_blob": "113886e36316b872b45491d837b70d93d1f33f73"
+    },
+    {
+      "path": "Документация/Реестр задач агентской системы.md",
+      "bytes": 6692,
+      "sha256": "1ca24d983a08674748c616251b1de538275c828d04f17399217aec44f1408593",
+      "git_blob": "4743bfb57ff7ffc7a058df5918fb98766f175cb7"
+    }
+  ]
+}

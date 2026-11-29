@@ -189,16 +189,22 @@ class OpenAIReadStep:
     Only complete, decoded JSON is accepted. Transport failure propagates so the
     loop reports UNKNOWN; protocol rejection returns an invalid reply (no dispatch).
     """
-    def __init__(self, *, model, supports_tools, transport):
+    def __init__(self, *, model, supports_tools, transport, context=()):
         self._model = _text(model, 256)
         _require(supports_tools is True and callable(transport))
         self._transport = transport
+        _require(type(context) in (tuple, list) and len(context) <= 128)
+        self._context = []
+        for msg in context:
+            _require(type(msg) is dict and set(msg) == {"role", "content"}
+                     and msg["role"] in ("system", "user", "assistant"))
+            self._context.append({"role":msg["role"], "content":_text(msg["content"])})
 
     def __call__(self, messages, schemas):
         try:
             tools = encode_tools(schemas)
             wire, seen = encode_messages(messages)
-            payload = {"model": self._model, "messages": wire, "stream": False}
+            payload = {"model": self._model, "messages": deepcopy(self._context)+wire, "stream": False}
             if tools:
                 payload["tools"] = tools
                 payload["tool_choice"] = "auto"

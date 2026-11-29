@@ -1,0 +1,19 @@
+test_acl_denial_and_hardlink_block_before_model (test_web_alarm_agent_chat.AgentChatTests.test_acl_denial_and_hardlink_block_before_model) ... ok
+test_cancel_active_unknown_and_no_restart_execution (test_web_alarm_agent_chat.AgentChatTests.test_cancel_active_unknown_and_no_restart_execution) ... ok
+test_grant_revoked_inside_backend_hides_tool_result (test_web_alarm_agent_chat.AgentChatTests.test_grant_revoked_inside_backend_hides_tool_result) ... ok
+test_http_all_four_reads_one_turn_history_and_restart (test_web_alarm_agent_chat.AgentChatTests.test_http_all_four_reads_one_turn_history_and_restart) ... [11/30/26 00:32:25] INFO     HTTP Request: POST                 _client.py:1740
+                             https://api.giga.chat/v1/chat/comp                
+                             letions "HTTP/1.1 200 OK"                         
+ok
+test_no_grant_browser_forgery_unsupported_and_cross_chat (test_web_alarm_agent_chat.AgentChatTests.test_no_grant_browser_forgery_unsupported_and_cross_chat) ... ok
+test_parallel_ordinary_and_agent_requests_do_not_share_executor (test_web_alarm_agent_chat.AgentChatTests.test_parallel_ordinary_and_agent_requests_do_not_share_executor) ... ok
+test_real_child_loss_after_tool_reopens_unknown_without_execution (test_web_alarm_agent_chat.AgentChatTests.test_real_child_loss_after_tool_reopens_unknown_without_execution) ... ok
+test_revoke_and_concurrent_change_discard_result (test_web_alarm_agent_chat.AgentChatTests.test_revoke_and_concurrent_change_discard_result) ... ok
+test_transport_unknown_is_durable_and_never_replayed (test_web_alarm_agent_chat.AgentChatTests.test_transport_unknown_is_durable_and_never_replayed) ... ok
+test_workspace_isolation_expiry_and_ordinary_mode_cannot_dispatch (test_web_alarm_agent_chat.AgentChatTests.test_workspace_isolation_expiry_and_ordinary_mode_cannot_dispatch) ... ok
+test_write_delete_scope_and_duplicate_call_denied (test_web_alarm_agent_chat.AgentChatTests.test_write_delete_scope_and_duplicate_call_denied) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 53.127s
+
+OK

@@ -460,12 +460,13 @@ class OfflineUltraChatService(UltraChatService):
             for item in tracked:
                 raw = core.read_ultra_json_bounded(root, ("chats", chat_id, "messages", item["message_id"] + ".json"),
                                                   max_bytes=1048576)
-                if item["role"] == "user" and raw.get("producer", {}).get("kind") != "offline_chat_fixture":
+                agent = raw.get("producer", {}).get("provider") == "agent_offline"
+                if item["role"] == "user" and raw.get("producer", {}).get("kind") != "offline_chat_fixture" and not agent:
                     continue
                 run_id = raw["producer"]["run_id"]
                 turn = turns.get(root, workspace_id, chat_id, run_id)
                 if item["role"] == "user":
-                    if turn["mode"] != "TEST_OFFLINE" or turn["user_message_id"] != item["message_id"]:
+                    if (turn["mode"] != "TEST_OFFLINE" and not (agent and turn.get("execution_mode")=="AGENT_READ_OFFLINE")) or turn["user_message_id"] != item["message_id"]:
                         raise ValueError("TEST user RAW has no matching Turn")
                     # RUNNING in the durable index alone cannot prove that an owner is alive.
                     # The same TurnService used for execution distinguishes active from lost-owner UNKNOWN.
@@ -474,7 +475,7 @@ class OfflineUltraChatService(UltraChatService):
                                        "SUCCEEDED": "request", "FAILED": "request_failed",
                                        "CANCELLED": "cancelled", "UNKNOWN": "unknown"}[turn["state"]]
                     continue
-                if (turn["mode"] != "TEST_OFFLINE" or turn["state"] != "SUCCEEDED"
+                if ((turn["mode"] != "TEST_OFFLINE" and not (agent and turn.get("execution_mode")=="AGENT_READ_OFFLINE")) or turn["state"] != "SUCCEEDED"
                         or turn["assistant_message_id"] != item["message_id"] or turn["answer"] != item["text"]):
                     raise ValueError("TEST assistant RAW has no confirmed result")
         except (KeyError, TypeError, ValueError, core.StorageReadError, UltraChatError):

@@ -1,0 +1,29 @@
+test_cancel_active_unknown_and_no_restart_execution (test_web_alarm_agent_chat.AgentChatTests.test_cancel_active_unknown_and_no_restart_execution) ... ok
+test_http_all_four_reads_one_turn_history_and_restart (test_web_alarm_agent_chat.AgentChatTests.test_http_all_four_reads_one_turn_history_and_restart) ... FAIL
+test_no_grant_browser_forgery_unsupported_and_cross_chat (test_web_alarm_agent_chat.AgentChatTests.test_no_grant_browser_forgery_unsupported_and_cross_chat) ... ok
+test_revoke_and_concurrent_change_discard_result (test_web_alarm_agent_chat.AgentChatTests.test_revoke_and_concurrent_change_discard_result) ... ok
+test_transport_unknown_is_durable_and_never_replayed (test_web_alarm_agent_chat.AgentChatTests.test_transport_unknown_is_durable_and_never_replayed) ... ok
+test_write_delete_scope_and_duplicate_call_denied (test_web_alarm_agent_chat.AgentChatTests.test_write_delete_scope_and_duplicate_call_denied) ... ok
+
+======================================================================
+FAIL: test_http_all_four_reads_one_turn_history_and_restart (test_web_alarm_agent_chat.AgentChatTests.test_http_all_four_reads_one_turn_history_and_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<USER_PROFILE>\.codex\worktrees\agent-chat-ag0006\ag_llm\test_web_alarm_agent_chat.py", line 78, in test_http_all_four_reads_one_turn_history_and_restart
+    self.assertEqual(result['tools'][1]['result']['content'],'alpha\nneedle\nomega')
+AssertionError: 'alpha\r\nneedle\r\nomega' != 'alpha\nneedle\nomega'
+- alpha
+
+?      -
++ alpha
+- needle
+
+?       -
++ needle
+  omega
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 25.191s
+
+FAILED (failures=1)

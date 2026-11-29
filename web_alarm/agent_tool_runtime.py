@@ -189,6 +189,7 @@ class ReadOnlyToolSession:
             if call_id in self._seen:
                 raise AgentToolDenied("duplicate_call_id")
             self._seen.add(call_id)
+            self.current_call_id = call_id
             if type(name) is not str or name not in READ_TOOLS:
                 raise AgentToolDenied("tool_denied")
             args = _validate_arguments(name, arguments)

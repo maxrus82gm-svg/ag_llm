@@ -1,0 +1,7 @@
+# Адресные дельты для WEB40 — не применены к общим документам
+
+№34: AG-0006 / CODEX-WUA-AGENT-A1E-20261130-001, main fa766464 + WEB40 0bd7236 → local merge 934fc44. Явный READ agent mode в существующем HTTP Chat/Turn/Run/RAW, synthetic provider и полный legacy READ dispatcher; AUTHOR bounded OFFLINE PASS, independent/GUI/REAL NOT RUN. LIVE HOLD, production file race/revocation и реальные provider Tool Calling остаются gate. Публикация/merge владельцем; evidence reports/CODEX-WUA-AGENT-A1E-20261130-001/report.md. LOCAL-PLAN-01 SHA 5f90d40e…; общий этап не менялся.
+
+№05: зарегистрировать единственную строку TASK с HISTORY ID штатного finish, AG-0006, AUTHOR OFFLINE PASS / NOT VERIFIED. OPEN: независимый scoped Windows CI, физический TEST GUI, handle-based OS read/revocation contract для реальных Workspace, проверенные native provider adapters/capabilities. Предшественник H-CODEX-000051 и WEB40 AG-0003..0005; не стирать их PARTIAL/NOT VERIFIED. Successor UNASSIGNED, LIVE HOLD.
+
+№36.4: affected selector и конкретные source/test/dependency blob+SHA256 — registry_delta.json/source_manifest.json. 224 collected, 223 PASS, 1 POSIX SKIP; финальный agent-only 11 PASS после narrow fingerprint hardening; UI 214 PASS после panel-scope cleanup; два expected RED. Затронутые test groups STALE до independent review, author evidence не превращать в VERIFIED. Не суммировать пересекающиеся runs. Неизменённые RT002 gates НЕ ПЕРЕЗАПУСКАЛИСЬ; old evidence сохранено.

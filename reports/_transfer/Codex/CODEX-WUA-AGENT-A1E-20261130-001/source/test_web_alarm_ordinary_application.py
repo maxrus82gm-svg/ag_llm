@@ -1,0 +1,350 @@
+"""H35: actual STANDARD application entrypoint, isolated H33 HTTP boundary only."""
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import os
+import threading
+from pathlib import Path
+from unittest.mock import patch
+from uuid import uuid4
+
+import httpx
+import context_storage as core
+import gigachat_transport as legacy
+import ordinary_gigachat_transport as transport
+import ordinary_chat_service as chat
+import run_store as runs
+import ultra_budget_policy as policy
+from ultra_budget_ledger import BudgetLedger
+from web_alarm.server import WebAlarmApi, create_server
+from web_alarm.ordinary_provider import (OrdinaryApplicationChatService, OrdinaryProviderFactory,
+                                       MODEL_ID, RELEASE_HOLDS)
+from web_alarm.ultra_chat import OrdinaryCoreChatService, UltraChatError
+import test_web_alarm_ultra_chat_s5 as s5
+
+
+class ApplicationTests(s5.Fixture):
+    serve = s5.HttpAndTkTests.serve
+    http = s5.HttpAndTkTests.http
+    tokens = s5.HttpAndTkTests.tokens
+
+    def setUp(self):
+        super().setUp()
+        self.api = WebAlarmApi(self.root / 'registry')
+        self.service = OrdinaryCoreChatService(self.api.registry, self.root)
+        self.fixture = transport.OfflineHTTPFixture(body=json.dumps({
+            'choices':[{'message':{'role':'assistant','content':'H35 synthetic answer'}}],
+            'usage':{'prompt_tokens':7,'completion_tokens':5,'total_tokens':12}}).encode())
+        self.factory = OrdinaryProviderFactory.offline_application(self.api.registry, self.root, self.fixture)
+        oauth = patch.object(legacy, 'get_access_token', side_effect=AssertionError('REAL OAuth forbidden'))
+        self.oauth = oauth.start(); self.addCleanup(oauth.stop)
+        self.addCleanup(self.oauth.assert_not_called)
+
+    def application(self, **kwargs):
+        _,workspace=self.service.create_workspace({'title':'H35 isolated normal application'})
+        ws,cid=workspace['wa_workspace_id'],'chat_'+uuid4().hex
+        server = self.serve(ordinary_factory=self.factory, **kwargs)
+        cap,read,write = self.tokens(server)
+        self.assertEqual(self.http(server,'POST',f'/ultra/chat/workspaces/{ws}/chats',
+            {'chat_id':cid,'initialize_workspace':True},write)[0],201)
+        base = f'/ultra/chat/workspaces/{ws}/chats/{cid}'
+        root = Path(self.api.registry.get(ws).workspace_root)
+        wid = core.read_workspace_identity_bounded(root)['workspace_id']
+        return ws,cid,server,cap,read,write,base,root,wid
+
+    def test_standard_exact_wire_terminal_history_usage_model_and_reopen(self):
+        ws,cid,server,cap,read,write,base,root,wid = self.application()
+        self.assertIsNone(server.web_alarm_offline_chat)
+        self.assertIs(type(server.web_alarm_ultra_chat), OrdinaryApplicationChatService)
+        self.assertNotIn('data-stage5-offline="true"', self.http(server,'GET','/')[1])
+        self.assertEqual(self.http(server,'GET','/status')[0],200)
+        self.assertEqual(cap['mode'],'ORDINARY'); self.assertFalse(cap['real_available'])
+        self.assertEqual(cap['release_holds'],list(RELEASE_HOLDS))
+        self.assertEqual(self.http(server,'POST','/ultra/chat/workspaces',{'title':'forbidden'},write)[0],405)
+        self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':MODEL_ID},write)[0],200)
+        self.assertTrue(self.http(server,'GET',base+'/model',headers=read)[1]['persisted'])
+        body = self.body('Hello 🌍')
+        seen=[]; original=httpx.MockTransport.handle_async_request
+        async def observe(mock, request):
+            ledger=BudgetLedger(root,wid); saved=ledger.recover().attempts[-1]
+            self.assertEqual(saved.state,policy.SENT)
+            _,env=ledger.reservation(saved.attempt_id)
+            self.assertEqual(env['wire_utf8'].encode(),request.content)
+            self.assertEqual(json.loads(request.content)['model'],'GigaChat-2-Pro')
+            seen.append(hashlib.sha256(request.content).hexdigest())
+            return await original(mock,request)
+        with patch.object(httpx.MockTransport,'handle_async_request',observe):
+            status,result=self.http(server,'POST',base+'/turns',body,write)
+        self.assertEqual((status,result['state'],result['mode']),(200,'SUCCEEDED','ORDINARY'))
+        self.assertEqual(result['execution_mode'],'OFFLINE_APPLICATION')
+        self.assertEqual(self.fixture.token_calls,1); self.assertEqual(len(seen),1)
+        page=self.http(server,'GET',base+'/messages?limit=50',headers=read)[1]
+        self.assertEqual([m['text'] for m in page['messages']],['Hello 🌍','H35 synthetic answer'])
+        self.assertEqual(page['usage_summary']['known']['total_tokens'],12)
+        self.assertTrue(page['usage_summary']['synthetic'])
+        self.assertEqual(BudgetLedger(root,wid).recover().attempts[-1].state,policy.KNOWN_TERMINAL)
+        # New server/service instance: durable Turn, model, RAW and usage, no resend.
+        second=self.serve(ordinary_factory=self.factory)
+        _,r2,w2=self.tokens(second)
+        self.assertEqual(self.http(second,'POST',base+'/turns',body,w2)[1],result)
+        self.assertEqual(self.http(second,'GET',base+'/model',headers=r2)[1]['model_ref'],MODEL_ID)
+        self.assertEqual(self.http(second,'GET',base+'/turns/latest',headers=r2)[1]['turn'],result)
+        self.assertEqual(self.fixture.token_calls,1)
+        if os.environ.get('H35_TRACE'):
+            Path(os.environ['H35_TRACE']).write_text(json.dumps(dict(entrypoint='web_alarm.server.create_server',
+                normal_dom=True,mode=cap['mode'],physical_synthetic_posts=len(seen),wire_sha256=seen,
+                terminal='KNOWN_TERMINAL',history_messages=2,usage_total=12,reopen_no_resend=True)),encoding='utf-8')
+
+    def test_evm_disable_blocks_new_send_but_keeps_chat_history_and_accepted_replay(self):
+        ws,cid,server,cap,read,write,base,root,wid = self.application()
+        model = self.body('first offline answer')
+        self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':MODEL_ID},write)[0],200)
+        first_status,first = self.http(server,'POST',base+'/turns',model,write)
+        self.assertEqual((first_status,first['state']),(200,'SUCCEEDED'))
+        api = server.web_alarm_api
+        rev = api.model_cards.catalog()['settings']['revision']
+        api.dispatch('POST', '/ultra/model-cards/'+MODEL_ID+'/enabled',
+                     {'base_revision':rev,'enabled':False})
+        self.assertFalse(self.http(server,'GET',base+'/model',headers=read)[1]['enabled'])
+        self.assertNotIn(MODEL_ID,{m['model_id'] for m in self.http(server,'GET','/ui/ultra-chat/capability')[1]['turn_test']['models']})
+        denied = self.body('must not send')
+        self.assertEqual(self.http(server,'POST',base+'/turns',denied,write)[0],403)
+        self.assertEqual(self.fixture.token_calls,1)
+        self.assertEqual(self.http(server,'POST',base+'/turns',model,write)[1]['turn_id'],first['turn_id'])
+        self.assertEqual(self.fixture.token_calls,1)
+        page = self.http(server,'GET',base+'/messages?limit=50',headers=read)[1]
+        self.assertEqual([m['text'] for m in page['messages']],['first offline answer','H35 synthetic answer'])
+        for spec in api.model_cards.catalog()['cards']:
+            if spec['enabled']:
+                api.model_cards.set_enabled(spec['model_id'],
+                    {'base_revision':api.model_cards.catalog()['settings']['revision'],'enabled':False})
+        reopened = self.serve(ordinary_factory=self.factory)
+        _,read2,write2 = self.tokens(reopened)
+        self.assertEqual(reopened.web_alarm_api.model_cards.catalog()['cards'][0]['enabled'],False)
+        self.assertEqual(self.http(reopened,'GET','/ui/ultra-chat/capability')[1]['turn_test']['models'],[])
+        self.assertEqual(self.http(reopened,'GET',base+'/messages?limit=50',headers=read2)[1]['messages'],page['messages'])
+        reopened.web_alarm_api.model_cards.set_enabled('gigachat_2',
+            {'base_revision':reopened.web_alarm_api.model_cards.catalog()['settings']['revision'],'enabled':True})
+        self.assertEqual(self.http(reopened,'POST',base+'/model',{'model_ref':'gigachat_2'},write2)[0],200)
+        self.assertEqual(self.http(reopened,'POST',base+'/turns',self.body('continue','gigachat_2'),write2)[0],200)
+        self.assertEqual(self.fixture.token_calls,2)
+
+    def test_all_models_off_refuses_provider_start_before_oauth(self):
+        for spec in self.api.model_cards.catalog()['cards']:
+            self.api.model_cards.set_enabled(spec['model_id'],
+                {'base_revision':self.api.model_cards.catalog()['settings']['revision'],'enabled':False})
+        service = OrdinaryApplicationChatService(self.api.registry, OrdinaryProviderFactory(), api=self.api)
+        with self.assertRaises(UltraChatError) as caught:
+            service.start_live({'confirmation':'GIGACHAT 6'})
+        self.assertEqual(caught.exception.code,'no_enabled_models')
+        self.oauth.assert_not_called()
+
+    def test_standard_personal_chat_without_live_is_local_and_durable(self):
+        server = self.serve()
+        cap, read, write = self.tokens(server)
+        root = self.api.registry.storage_root / 'personal_chats'
+        self.assertFalse(root.exists())
+        self.assertFalse(cap['available'])
+        self.assertIsNone(cap['personal_workspace_id'])
+        self.assertEqual(self.http(server, 'POST', '/ultra/chat/personal', {})[0], 403)
+        self.assertFalse(root.exists())
+        self.assertEqual(self.http(server, 'POST', '/ultra/chat/personal', {'real': True}, write)[0], 400)
+        self.assertFalse(root.exists())
+        status, created = self.http(server, 'POST', '/ultra/chat/personal', {}, write)
+        self.assertEqual(status, 201)
+        self.assertTrue(created['created'])
+        ws = created['wa_workspace_id']
+        self.assertEqual(self.http(server, 'GET', '/ui/ultra-chat/capability')[1]['turn_test']['personal_workspace_id'], ws)
+        self.assertEqual(self.http(server, 'POST', '/ultra/chat/personal', {}, write),
+                         (200, {'wa_workspace_id': ws, 'created': False}))
+        chats = self.http(server, 'GET', '/ultra/chat/workspaces/' + ws + '/chats', headers=read)[1]
+        self.assertEqual(len(chats['chats']), 1)
+        cid = chats['chats'][0]['chat_id']
+        self.assertEqual(self.http(server, 'POST', f'/ultra/chat/workspaces/{ws}/chats/{cid}/turns',
+                         self.body('never send'), write)[0], 403)
+        self.oauth.assert_not_called()
+        reopened = self.serve()
+        _, second_read, _ = self.tokens(reopened)
+        other = self.http(reopened, 'GET', '/ultra/chat/workspaces/' + ws + '/chats', headers=second_read)[1]
+        self.assertEqual(other['chats'], chats['chats'])
+        self.assertEqual(len(core.list_chats_bounded(root)['chats']), 1)
+
+    def test_standard_legacy_history_without_test_turn_is_readable_and_unchanged(self):
+        # Reproduce old Tk/Ultra RAW with no TEST_OFFLINE Turn, producer or
+        # optional audit enrollment. Before the fix STANDARD returned HTTP 503.
+        ws, cid = self.create_chat('legacy read only')
+        root = Path(self.api.registry.get(ws).workspace_root)
+        core.append_raw_message(root, cid, 'user', 'Старый вопрос')
+        core.append_raw_message(root, cid, 'assistant', 'Старый ответ')
+        core.append_raw_message(root, cid, 'assistant', 'RUN STATUS: FAILED\nLegacy failure')
+        files = list((root / '.ultra' / 'chats' / cid / 'messages').glob('*.json'))
+        raw_before = {p.name: p.read_bytes() for p in files}
+        server = self.serve()
+        cap, read, write = self.tokens(server)
+        self.assertFalse(cap['real_available'])
+        base = f'/ultra/chat/workspaces/{ws}/chats/{cid}'
+        status, page = self.http(server, 'GET', base + '/messages?limit=50', headers=read)
+        self.assertEqual(status, 200)
+        self.assertEqual(page['history_state'], 'complete')
+        self.assertEqual([m['text'] for m in page['messages']],
+                         ['Старый вопрос', 'Старый ответ', 'RUN STATUS: FAILED\nLegacy failure'])
+        self.assertEqual([m['outcome'] for m in page['messages']], ['request', 'legacy', 'failed'])
+        self.assertFalse(page['usage_summary']['available'])
+        self.assertFalse(page['usage_summary']['synthetic'])
+        self.assertEqual({p.name: p.read_bytes() for p in files}, raw_before)
+        # A second process reads the same RAW without a migration or provider call.
+        second = self.serve()
+        _, read2, _ = self.tokens(second)
+        self.assertEqual(self.http(second, 'GET', base + '/messages?limit=50', headers=read2),
+                         (200, page))
+        self.assertEqual(self.http(second, 'POST', base + '/turns',
+                                  self.body('no REAL'), write)[0], 403)
+        # Stage 5 itself must still reject unverified old RAW as TEST evidence.
+        strict = self.serve(offline_chat=s5.OfflineUltraChatService(self.api.registry, self.root))
+        _, test_read, _ = self.tokens(strict)
+        rejected, detail = self.http(strict, 'GET', base + '/messages?limit=50', headers=test_read)
+        self.assertEqual(rejected, 503)
+        self.assertEqual(detail['error']['code'], 'offline_history_invalid')
+        self.oauth.assert_not_called()
+
+    def test_standard_partial_legacy_history_keeps_good_raw_visible(self):
+        ws, cid = self.create_chat('legacy partial')
+        root = Path(self.api.registry.get(ws).workspace_root)
+        core.append_raw_message(root, cid, 'user', 'Сохранившееся сообщение')
+        broken = root / '.ultra' / 'chats' / cid / 'messages' / ('msg_' + 'f' * 32 + '.json')
+        broken.write_text('{corrupted', encoding='utf-8')
+        server = self.serve()
+        _, read, _ = self.tokens(server)
+        status, page = self.http(server, 'GET',
+                                 f'/ultra/chat/workspaces/{ws}/chats/{cid}/messages?limit=50',
+                                 headers=read)
+        self.assertEqual(status, 200)
+        self.assertEqual(page['history_state'], 'partial')
+        self.assertEqual([m['text'] for m in page['messages']], ['Сохранившееся сообщение'])
+        self.assertTrue(page['excluded'])
+        self.assertEqual(broken.read_text(encoding='utf-8'), '{corrupted')
+        self.oauth.assert_not_called()
+
+    def test_default_standard_hold_before_turn_raw_token_or_network(self):
+        ws,cid = self.create_chat('HOLD')
+        server=self.serve();cap,read,write=self.tokens(server)
+        base=f'/ultra/chat/workspaces/{ws}/chats/{cid}'
+        root=Path(self.api.registry.get(ws).workspace_root)
+        before={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+        for extra in ({},{'real':True},{'scope':'GIGACHAT_API_PERS'}, {'authority':{}}, {'endpoint':legacy.CHAT_URL}):
+            with self.subTest(extra=extra):
+                status,result=self.http(server,'POST',base+'/turns',{**self.body('hold'),**extra},write)
+                self.assertIn(status,(400,403))
+        after={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+        self.assertEqual(before,after); self.assertEqual(self.fixture.token_calls,0)
+        self.assertFalse(cap['available']); self.assertEqual(cap['real_factory'],'BLOCKED')
+        self.assertIsNone(cap['context_tokens']);self.assertIsNone(cap['output_tokens'])
+        status, page = self.http(server,'GET',base+'/messages',headers=read)
+        self.assertEqual(status,200)
+        self.assertEqual(page['messages'], [])
+        self.assertFalse(page['usage_summary']['available'])
+        self.assertEqual(page['usage_summary']['attempts'], 0)
+        self.assertFalse(page['usage_summary']['synthetic'])
+        self.assertEqual(self.fixture.requests, [])
+
+    def test_model_settings_and_workspace_isolation(self):
+        ws,cid,server,_,read,write,base,root,wid=self.application()
+        ws2,cid2=self.create_chat('neighbour')
+        base2=f'/ultra/chat/workspaces/{ws2}/chats/{cid2}'
+        # Multimodel MVP: STANDARD preferences now cover all registry entries.
+        self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':'gigachat_ultra'},write)[0],200)
+        self.assertEqual(self.http(server,'GET',base+'/model',headers=read)[1]['model_ref'],'gigachat_ultra')
+        for bad in ('unregistered','local-test:v1','GigaChat-2-Pro'):
+            self.assertEqual(self.http(server,'POST',base+'/turns',self.body('no',bad),write)[0],400)
+        self.assertEqual(self.fixture.token_calls,0)
+        settings={'compression_threshold_tokens':3000,'answer_tokens':20000}
+        self.assertEqual(self.http(server,'POST',base+'/settings',settings,write)[0],200)
+        saved=self.http(server,'GET',base+'/settings',headers=read)[1]
+        self.assertFalse(saved['applied_to_provider']);self.assertEqual(saved['settings'],settings)
+        self.assertNotEqual(self.http(server,'GET',base2+'/settings',headers=read)[1]['settings'],settings)
+        self.assertEqual(self.http(server,'POST',base+'/turns',self.body('one'),write)[0],200)
+        self.assertEqual(self.http(server,'GET',base2+'/messages',headers=read)[1]['messages'],[])
+        self.assertEqual(len(BudgetLedger(root,wid).recover().attempts),1)
+
+    def test_timeout_unknown_reopen_retains_liability_without_resend(self):
+        _,_,server,_,read,write,base,root,wid=self.application()
+        self.fixture.error='timeout';body=self.body('timeout')
+        result=self.http(server,'POST',base+'/turns',body,write)[1]
+        self.assertEqual(result['state'],'UNKNOWN')
+        before=BudgetLedger(root,wid).recover().attempts[-1]
+        second=self.serve(ordinary_factory=self.factory);_,r2,w2=self.tokens(second)
+        self.assertEqual(self.http(second,'GET',base+'/turns/latest',headers=r2)[1]['turn']['state'],'UNKNOWN')
+        self.assertEqual(self.http(second,'POST',base+'/turns',body,w2)[1]['state'],'UNKNOWN')
+        self.assertEqual(self.fixture.token_calls,1);self.assertEqual(len(self.fixture.requests),1)
+        self.assertEqual(BudgetLedger(root,wid).recover().attempts[-1],before)
+        usage=self.http(second,'GET',base+'/messages',headers=r2)[1]['usage_summary']
+        self.assertTrue(usage['available'])
+        self.assertEqual(usage['attempts'], 1)
+        self.assertFalse(usage['complete'])
+        self.assertEqual(usage['missing']['total_tokens'],1)
+
+    def test_http_auth_rate_server_and_bad_json_are_not_retried(self):
+        for status in (401,403,429,500,200):
+            with self.subTest(status=status):
+                _,_,server,_,_,write,base,_,_=self.application()
+                self.fixture.status=status;self.fixture.body=b'not json'
+                old=len(self.fixture.requests);body=self.body('failure')
+                reply=self.http(server,'POST',base+'/turns',body,write)[1]
+                self.assertIn(reply['state'],('FAILED','UNKNOWN'))
+                self.http(server,'POST',base+'/turns',body,write)
+                self.assertEqual(len(self.fixture.requests),old+1)
+
+    def test_synthetic_oauth_boundary_failure_is_not_real_and_not_retried(self):
+        _,_,server,_,_,write,base,_,_=self.application()
+        self.fixture.token_error=True;body=self.body('token boundary')
+        result=self.http(server,'POST',base+'/turns',body,write)[1]
+        self.assertIn(result['state'],('FAILED','UNKNOWN'))
+        self.http(server,'POST',base+'/turns',body,write)
+        self.assertEqual(self.fixture.token_calls,1);self.assertEqual(self.fixture.requests,[])
+
+    def test_factory_scope_and_forged_real_authority_denied(self):
+        for value in (True,{},object(),lambda:None):
+            with self.assertRaises(ValueError):create_server(self.api,port=0,ordinary_factory=value)
+        with self.assertRaises(ValueError):
+            OrdinaryProviderFactory.offline_application(self.api.registry,Path.cwd(),self.fixture)
+        for value in (None,{},True,object()):
+            with self.assertRaises(chat.PreSendDenied):transport.GigaChatTransport(value)
+        with self.assertRaises(chat.PreSendDenied):OrdinaryProviderFactory().require_real()
+        self.assertEqual(self.fixture.token_calls,0)
+
+    def test_application_cancel_during_http_keeps_unknown_and_no_retry(self):
+        _,_,server,_,read,write,base,root,wid=self.application()
+        entered,release=threading.Event(),threading.Event()
+        original=httpx.MockTransport.handle_async_request
+        async def hold(mock, request):
+            entered.set()
+            if not release.wait(6):raise TimeoutError('synthetic barrier')
+            return await original(mock,request)
+        body=self.body('cancel')
+        with patch.object(httpx.MockTransport,'handle_async_request',hold), ThreadPoolExecutor() as pool:
+            future=pool.submit(self.http,server,'POST',base+'/turns',body,write)
+            try:
+                self.assertTrue(entered.wait(5))
+                turn=self.http(server,'GET',base+'/turns/latest',headers=read)[1]['turn']
+                self.assertEqual(turn['state'],'ATTEMPTING')
+                status,_=self.http(server,'POST',base+'/turns/'+turn['turn_id']+'/cancel',{},write)
+                self.assertEqual(status,200)
+            finally:release.set()
+            result=future.result()[1]
+        self.assertEqual(result['state'],'UNKNOWN')
+        self.assertEqual(self.http(server,'POST',base+'/turns',body,write)[1]['state'],'UNKNOWN')
+        self.assertEqual(self.fixture.token_calls,1)
+        self.assertLessEqual(len(self.fixture.requests),1)
+        self.assertNotEqual(BudgetLedger(root,wid).recover().attempts[-1].state,policy.KNOWN_TERMINAL)
+
+    def test_application_terminal_failure_does_not_publish_or_resend(self):
+        _,_,server,_,read,write,base,root,wid=self.application()
+        body=self.body('terminal storage failure')
+        with patch.object(BudgetLedger,'terminal',side_effect=OSError('synthetic disk')):
+            self.assertEqual(self.http(server,'POST',base+'/turns',body,write)[0],503)
+        page=self.http(server,'GET',base+'/messages',headers=read)[1]
+        self.assertEqual([m['role'] for m in page['messages']],['user'])
+        self.assertEqual(self.http(server,'POST',base+'/turns',body,write)[1]['state'],'UNKNOWN')
+        self.assertEqual(len(self.fixture.requests),1)
+        self.assertEqual(BudgetLedger(root,wid).recover().attempts[-1].state,policy.SENT)

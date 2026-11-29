@@ -484,6 +484,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div class="row"><label for="chatInput">Сообщение</label><span class="composer-actions"><span id="chatModelError" class="chat-model-error" role="alert" hidden></span><span class="chat-model-picker"><button type="button" id="chatModelPick" aria-haspopup="listbox" aria-expanded="false" aria-controls="chatModelMenu" title="Выбрать модель для следующего сообщения">Выбрать модель ▾</button><div id="chatModelMenu" class="chat-model-menu" role="listbox" aria-label="Модель Чата Нейрополис" hidden></div></span><button type="button" id="chatMic" disabled data-extension="voice-input" aria-label="Голосовой ввод — появится позже" title="Голосовой ввод появится позже">🎤</button></span></div>
 <p id="chatComposerNote" class="muted">Отправка сообщений появится на следующем этапе. Сейчас Чат Нейрополис читает сохранённую историю, создаёт и переименовывает диалоги.</p>
 <button type="button" id="chatComposerGrip" class="chat-resize" role="separator" aria-label="Высота поля сообщения" aria-orientation="horizontal" aria-valuemin="72" aria-valuemax="420" aria-valuenow="140" title="Потяните вверх или вниз; стрелки клавиатуры меняют высоту"></button>
+<button type="button" id="chatAgentMode" aria-pressed="false" title="Только разрешённые READ-инструменты">Обычный чат</button><pre id="chatAgentTools" class="msg-text" hidden></pre>
 <div class="chat-input-wrap"><textarea id="chatInput" disabled aria-describedby="chatComposerNote" placeholder="Отправка появится на следующем этапе"></textarea><button type="button" id="chatSend" disabled data-recover="false" title="Отправить (Enter)">Отправить</button></div>
 </form>
 </div>
@@ -2429,7 +2430,26 @@ async function saveChatPreferences(){
   }catch(_){if(epoch===chat.epoch&&revision===chatPreferencesRevision)text('chatPreferencesStatus','Сохранение не подтверждено. Проверьте настройки повторным открытием.');}
   finally{if(epoch===chat.epoch&&revision===chatPreferencesRevision)preferencesBusy(false)}
 }
+function agentReadSelected(){try{return localStorage.getItem(turnScope()+'.agentRead')==='READ'}catch(_){return false}}
+function renderAgentMode(){
+  if(chatTurn.agentToolScope!==turnScope())renderAgentTools(null);
+  const on=agentReadSelected(),pending=turnPending();
+  $('chatAgentMode').hidden=!chatTurn.ordinary;
+  $('chatAgentMode').textContent=on?'Агент · READ':'Обычный чат';
+  $('chatAgentMode').setAttribute('aria-pressed',String(on));
+  $('chatAgentMode').disabled=chatTurn.busy||!!pending||!chat.workspace||!chat.chat;
+  $('chatAgentMode').title=chatTurn.provider?.agent_read?.available?
+    'Агент читает только разрешённые файлы Workspace':'Tool Calling пока недоступен для этой модели';
+}
+function renderAgentTools(result){
+  chatTurn.agentToolScope=turnScope();
+  const tools=Array.isArray(result?.tools)?result.tools:[];
+  $('chatAgentTools').hidden=result?.execution_mode!=='AGENT_READ_OFFLINE';
+  $('chatAgentTools').textContent=tools.map(t=>t.name+' · '+t.status+
+    (t.result==null?'':'\n'+JSON.stringify(t.result))).join('\n');
+}
 function renderTurnComposer(){
+  renderAgentMode();
   const liveVisible=chatTurn.ordinary&&!stage5Offline;
   const enabled=chatTurn.available&&!!chat.workspace&&!!chat.chat;
   const pending=turnPending();
@@ -2528,10 +2548,10 @@ function pollColibriProgress(base,scope,key){
     try{
       const result=await chatGet(base+'/by-key/'+encodeURIComponent(key));
       if(!current())return;
-      if(isColibriTurn(result)&&result.idempotency_key===key){
+      if((isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&result.idempotency_key===key){
         if(['ACCEPTING','READY','ATTEMPTING'].includes(result.state)){
-          chatTurn.state=result.state;renderColibriProgress(result);renderTurnComposer();
-          text('chatTurnStatus','Локальная модель обрабатывает запрос…');
+          chatTurn.state=result.state;renderColibriProgress(result);renderAgentTools(result);renderTurnComposer();
+          text('chatTurnStatus',result.execution_mode==='AGENT_READ_OFFLINE'?'Агент выполняет задачу…':'Локальная модель обрабатывает запрос…');
         }else if(!chatTurn.busy){
           showTurn(result);await loadChatHistory(false);return;
         }
@@ -2546,13 +2566,15 @@ function showTurn(result){
   chatTurn.revision++;
   chatTurn.state=result.state;
   renderColibriProgress(result);
+  renderAgentTools(result);
   if(!['ACCEPTING','READY','ATTEMPTING'].includes(result.state))clearColibriProgressTimer();
-  else if(isColibriTurn(result)&&!chatTurn.busy&&turnPending()?.key)
+  else if((isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&!chatTurn.busy&&turnPending()?.key)
     pollColibriProgress(turnBase(),turnScope(),turnPending().key);
   const labels={ACCEPTING:'Приём не завершён. Для продолжения нужен исходный текст.',READY:'Принято. Ожидает явного продолжения.',ATTEMPTING:'Выполняется: TEST-имитатор обрабатывает запрос…',SUCCEEDED:'TEST: ответ сохранён.',FAILED:'TEST: выполнение завершилось ошибкой.',CANCELLED:'Отменено до выполнения.',UNKNOWN:'Исход неизвестен. Повтор ключа проверит сохранённые факты; повторного исполнения нет.'};
   if(result.execution_mode==='COLIBRI_OFFLINE')Object.assign(labels,{ATTEMPTING:'Локальная модель обрабатывает запрос…',SUCCEEDED:'Ответ локальной модели сохранён (OFFLINE).',FAILED:'Запрос к локальной модели завершился ошибкой.'});
   if(result.execution_mode==='COLIBRI_STANDARD')Object.assign(labels,{ATTEMPTING:'Локальная модель обрабатывает запрос…',SUCCEEDED:'Ответ локальной модели сохранён.',FAILED:'Запрос к локальной модели завершился ошибкой.'});
   if(result.execution_mode==='REAL')Object.assign(labels,{ATTEMPTING:'GigaChat обрабатывает запрос…',SUCCEEDED:'Ответ GigaChat сохранён.',FAILED:'Запрос GigaChat завершился ошибкой.'});
+  if(result.execution_mode==='AGENT_READ_OFFLINE')Object.assign(labels,{ATTEMPTING:'Агент выполняет задачу…',SUCCEEDED:'Агент: ответ сохранён.',FAILED:'Агент: выполнение запрещено или завершилось ошибкой.',CANCELLED:'Агент: отменено.'});
   const detail=modelChat()?' · '+result.references.model_ref+(result.usage?.total_tokens==null?'':' · usage '+result.usage.total_tokens):'';
   text('chatTurnStatus',labels[result.state]+detail+(typeof result.diagnostic_code==='string'?' · '+result.diagnostic_code:'')+
     (result.evm_status_sync==='UNAVAILABLE'?' · Статус EVM не обновлён; проверьте подключение.':''));
@@ -2624,13 +2646,14 @@ async function sendTurn(){
   const epoch=chat.epoch,scope=turnScope(),base=turnBase(),value=$('chatInput').value;
   if(chatTurn.models.find(m=>m.model_id===chatTurn.model)?.is_local&&
      chatTurn.models.find(m=>m.model_id===chatTurn.model)?.availability!=='AVAILABLE'&&!turnPending())return;
+  const agentRequest=turnPending()?.agent===true||(!turnPending()&&agentReadSelected());
   const localRequest=chatTurn.colibri&&String(turnPending()?.model||chatTurn.model||'').startsWith('tgt_');
   if(localRequest)renderColibriProgress(null);
   chatTurn.busy=true;renderTurnComposer();text('chatTurnStatus',localRequest?'Принимаем запрос к локальной модели…':'Принимаем TEST-запрос…');
   try{
     let pending=JSON.parse(localStorage.getItem(scope)||'null');
     if(!pending){
-      pending=modelChat()?{key:crypto.randomUUID(),text:value,model:chatTurn.model}:{key:crypto.randomUUID()};
+      pending=modelChat()?{key:crypto.randomUUID(),text:value,model:chatTurn.model,...(agentRequest?{agent:true}:{})}:{key:crypto.randomUUID()};
       localStorage.setItem(scope,JSON.stringify(pending));
       if(modelChat()){chatTurn.state=null;$('chatTurnNew').hidden=true;renderTurnComposer()}
     }
@@ -2644,7 +2667,8 @@ async function sendTurn(){
     }
     const request=modelChat()?{idempotency_key:pending.key,text:pending.text??value,model_ref:pending.model}:
       {idempotency_key:pending.key,text:value,model_ref:'local-test:v1',context_ref:'empty:v1',config_ref:'test-only:v1'};
-    if(localRequest)pollColibriProgress(base,scope,pending.key);
+    if(agentRequest)request.agent_mode='READ';
+    if(localRequest||agentRequest)pollColibriProgress(base,scope,pending.key);
     const result=await chatPost(base,request);
     if(epoch===chat.epoch){showTurn(result);await loadChatHistory(false)}
     if(chatTurn.ordinary){evmChannel?.postMessage({kind:'model_state'});await loadChatAccess().catch(()=>{})}
@@ -2654,13 +2678,14 @@ async function sendTurn(){
     // A local admission rejection happens before creation of a Turn. Do not
     // discard a saved key for ambiguous post-dispatch errors.
     const preflight=localRequest&&['unsupported_capability','model_disabled','ordinary_model_disabled','local_provider_unavailable','local_permission_required','local_binding_changed','local_scope_changed','stale_target'].includes(e.code);
-    if(invalid||preflight||providerHold)localStorage.removeItem(scope);
-    if(epoch===chat.epoch)text('chatTurnStatus',providerHold?providerReason(String(e.message||e.code).replace(/^GigaChat: /,'')):preflight?(e.code==='unsupported_capability'?
+    const agentDenied=['agent_permission_required','agent_capability_unavailable'].includes(e.code);
+    if(invalid||preflight||providerHold||agentDenied)localStorage.removeItem(scope);
+    if(epoch===chat.epoch)text('chatTurnStatus',agentDenied?'Агент: нет разрешения на READ или подтверждённой поддержки Tool Calling. Запрос не выполнен.':providerHold?providerReason(String(e.message||e.code).replace(/^GigaChat: /,'')):preflight?(e.code==='unsupported_capability'?
       'Клиент Нейрополис не поддерживает системные инструкции этого контекста. Текст запроса не отправлен.':
       'Локальная модель недоступна или отключена. Текст запроса не отправлен.'):invalid?'TEST · исправьте текст или выбор модели.':
       e.code==='idempotency_conflict'?'Конфликт ключа: верните исходный текст. Перезаписи нет.':'Ответ не подтверждён. Ключ сохранён. Проверьте состояние запроса перед повтором.')
   }
-  finally{if(localRequest&&epoch===chat.epoch)clearColibriProgressTimer();chatTurn.busy=false;renderTurnComposer()}
+  finally{if((localRequest||agentRequest)&&epoch===chat.epoch)clearColibriProgressTimer();chatTurn.busy=false;renderTurnComposer()}
 }
 async function cancelTurn(){
   const pending=turnPending();if(!pending)return;const epoch=chat.epoch;
@@ -3540,6 +3565,11 @@ function setupChatComposerResize(){
 }
 
 setupChatComposerResize();
+$('chatAgentMode').onclick=()=>{
+  if(chatTurn.busy||turnPending()||!chat.workspace||!chat.chat)return;
+  localStorage.setItem(turnScope()+'.agentRead',agentReadSelected()?'CHAT':'READ');
+  renderTurnComposer();
+};
 $('chatSend').onclick=sendTurn;
 $('evmTopmost').onclick=toggleTopmost;
 $('evmExternalRefresh').onclick=()=>loadEvm();

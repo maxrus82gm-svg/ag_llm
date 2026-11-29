@@ -1,0 +1,143 @@
+{
+  "schema": "codex-transfer-manifest-v1",
+  "task_id": "CODEX-WUA-AGENT-A1E-20261130-001",
+  "status": "AUTHOR BOUNDED OFFLINE PASS / LIVE HOLD",
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "commands.md",
+      "bytes": 3659,
+      "sha256": "a2a04441a7df894b7907aec5755c3234c4a3f26405869106f0133ecbd479cb79"
+    },
+    {
+      "path": "evidence/affected_final.log",
+      "bytes": 111261,
+      "sha256": "525d94edfd08f41a99ba9cb6f1ddc8e8d8a664de1fc3f7c7cc8dda4a9cfe4755"
+    },
+    {
+      "path": "evidence/agent_final.log",
+      "bytes": 2131,
+      "sha256": "516d519e79d1a5dc159986d331f72edf8984815fa6dc6d5a42770a153eb4b9f1"
+    },
+    {
+      "path": "evidence/agent_initial.log",
+      "bytes": 1792,
+      "sha256": "d6efc4c85c18fdab65b7b33935cd4de335d810e2ec9b5323fb5e2a9a2bd2a31a"
+    },
+    {
+      "path": "evidence/agent_v2.log",
+      "bytes": 13925,
+      "sha256": "f12960e8313e83cd128983cf1bd8965595ab6fb09a394e82a0ecf28e36860f65"
+    },
+    {
+      "path": "evidence/agent_v3.log",
+      "bytes": 2115,
+      "sha256": "e8df3f737ce317d84151d5953734030bbd17e8053691042c7f45993fb6eeba5c"
+    },
+    {
+      "path": "evidence/agent_v4.log",
+      "bytes": 13187,
+      "sha256": "f30127c45475cd01731705b366ca7c7cfd4786fae323c5d0be5d16e58f2734d9"
+    },
+    {
+      "path": "evidence/finish.json",
+      "bytes": 4951,
+      "sha256": "8bdfcca77947dda43b8cb2662ff70fb38b4c383f7b17ec0055928c5b62506718"
+    },
+    {
+      "path": "evidence/finish_check.json",
+      "bytes": 701,
+      "sha256": "85ac8a164c3008cbb08d020eb2edf6af6db81296612d6ffc44a194ceb868dbba"
+    },
+    {
+      "path": "evidence/negative_control.log",
+      "bytes": 2167,
+      "sha256": "6c899c24c52d7fee999e3a9c048669d920ec6a081c1d2f59c7164e89c9436f19"
+    },
+    {
+      "path": "evidence/relocation_smoke.log",
+      "bytes": 504,
+      "sha256": "9de2efaabaede481908382576a7521425bdeb74c8efa64571535f57bdeabb986"
+    },
+    {
+      "path": "evidence/ui_final.log",
+      "bytes": 52804,
+      "sha256": "cac10e9c706a59f142d25fdc849b15e46a9b9da6953174857cb503564d48b120"
+    },
+    {
+      "path": "evidence/ui_final_v2.log",
+      "bytes": 52803,
+      "sha256": "d24c1cc114276a7be2abc4831f902384820d9cce15422631e415eeea2441e64b"
+    },
+    {
+      "path": "evidence/ui_initial.log",
+      "bytes": 52339,
+      "sha256": "425df37da885c1bbcb1d87f842dc2bfe4986078d9be6b299567019114bb5e549"
+    },
+    {
+      "path": "final-local.diff",
+      "bytes": 202496,
+      "sha256": "5ba079323ee5a19601e3cf823f06ed22e8a5f81ab9027a9050616f7241ca179b"
+    },
+    {
+      "path": "finish_card.diff",
+      "bytes": 25468,
+      "sha256": "c45c220bc18cc9d335d89f550ad5c37509d7fbf3425a287638f90fd6094ddc4b"
+    },
+    {
+      "path": "finish_receipt.md",
+      "bytes": 854,
+      "sha256": "0b9e0a986def5a9313f95d76b176067e5905e100817915538b81c10d79ea6c57"
+    },
+    {
+      "path": "finish_sequences.diff",
+      "bytes": 303,
+      "sha256": "3748fcd8faee46ef958e033b554e1e434d42b87bcc8c8337e635d436a77810a7"
+    },
+    {
+      "path": "handoff_task.md",
+      "bytes": 13814,
+      "sha256": "b931eb34e20b608275578fc1f4e8a7df6ce2fa6f9c74f42dfd9790fbb9ef8ea4"
+    },
+    {
+      "path": "integration-only.diff",
+      "bytes": 86504,
+      "sha256": "08a2add3c1d1efda26de69c0e917eb84d0c959bce97edde265aeae06b55344a6"
+    },
+    {
+      "path": "log_provenance.json",
+      "bytes": 3569,
+      "sha256": "044ea1443427cb844c2706fd6fec71a2252ad085ea60857a62483260a97dc910"
+    },
+    {
+      "path": "merge_result.json",
+      "bytes": 1842,
+      "sha256": "a612568070be65a96453029aac6f651d20ffd0c01c97d06ee3ba4732399dc58c"
+    },
+    {
+      "path": "registry_delta.json",
+      "bytes": 1425,
+      "sha256": "911821673773b45e6a76d3be44f6f683590d88a0f24b555756e6e05c9f8980c5"
+    },
+    {
+      "path": "report.md",
+      "bytes": 17270,
+      "sha256": "d8528451a476ae76585a3e284174a0de25f10b29d842ce55a35f00e6b6edf865"
+    },
+    {
+      "path": "shared_doc_delta.md",
+      "bytes": 1847,
+      "sha256": "c395d7da1fc629692cda2e861cb52e8d8bb2696de072812a195582d6f4848c86"
+    },
+    {
+      "path": "source_manifest.json",
+      "bytes": 8679,
+      "sha256": "7fa1d1665f3a729c24e7715456ab981c4b6fcc853a3951b2a07b0abb9cda2036"
+    },
+    {
+      "path": "task_record.json",
+      "bytes": 746,
+      "sha256": "fd16bee6f19294a70045b9c0add53d9fb2f50a680030610b7e65e43a4f72629b"
+    }
+  ]
+}

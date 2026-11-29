@@ -1,0 +1,22 @@
+test_cancel_active_unknown_and_no_restart_execution (test_web_alarm_agent_chat.AgentChatTests.test_cancel_active_unknown_and_no_restart_execution) ... ok
+test_http_all_four_reads_one_turn_history_and_restart (test_web_alarm_agent_chat.AgentChatTests.test_http_all_four_reads_one_turn_history_and_restart) ... ERROR
+test_no_grant_browser_forgery_unsupported_and_cross_chat (test_web_alarm_agent_chat.AgentChatTests.test_no_grant_browser_forgery_unsupported_and_cross_chat) ... ok
+test_real_child_loss_after_tool_reopens_unknown_without_execution (test_web_alarm_agent_chat.AgentChatTests.test_real_child_loss_after_tool_reopens_unknown_without_execution) ... ok
+test_revoke_and_concurrent_change_discard_result (test_web_alarm_agent_chat.AgentChatTests.test_revoke_and_concurrent_change_discard_result) ... ok
+test_transport_unknown_is_durable_and_never_replayed (test_web_alarm_agent_chat.AgentChatTests.test_transport_unknown_is_durable_and_never_replayed) ... ok
+test_workspace_isolation_expiry_and_ordinary_mode_cannot_dispatch (test_web_alarm_agent_chat.AgentChatTests.test_workspace_isolation_expiry_and_ordinary_mode_cannot_dispatch) ... ok
+test_write_delete_scope_and_duplicate_call_denied (test_web_alarm_agent_chat.AgentChatTests.test_write_delete_scope_and_duplicate_call_denied) ... ok
+
+======================================================================
+ERROR: test_http_all_four_reads_one_turn_history_and_restart (test_web_alarm_agent_chat.AgentChatTests.test_http_all_four_reads_one_turn_history_and_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<USER_PROFILE>\.codex\worktrees\agent-chat-ag0006\ag_llm\test_web_alarm_agent_chat.py", line 85, in test_http_all_four_reads_one_turn_history_and_restart
+    self.assertEqual([m['text'] for m in history['messages']],['Inspect docs','agent final: needle'])
+                                         ~~~~~~~^^^^^^^^^^^^
+KeyError: 'messages'
+
+----------------------------------------------------------------------
+Ran 8 tests in 32.011s
+
+FAILED (errors=1)
