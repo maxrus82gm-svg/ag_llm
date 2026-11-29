@@ -1,6 +1,6 @@
 # Рабочая карточка исполнителя — Codex 007
 
-**USER GO 04.11.2026 / история по ID:** порядок общего №000 и нового №18 имеет приоритет над старыми указаниями о полном №001. После итогового пакета исполнитель или пользователь запускает штатный `finish`: сохранение источников и HISTORY ID → проверка → перенос БЛОК 1 в 1.1. Номер и адрес записи видны в 1.1/протоколе; повтор не создаёт новый номер. Веб-координатор проверяет запись по этому ID и ведёт короткие индексы №001/05. Полные постановки в №001 больше не вставлять; последние десять строк не заменяют очередь всех OPEN. Для старой 1.1 без H-номера использовать точный TASK ID и протокол, не переписывать постановку.
+**USER GO 04.11.2026 / история по ID; уточнено распоряжением владельца 29.11.2026:** порядок общего №000 и №18 имеет приоритет над старыми рабочими формулировками. После завершения доступного объёма и готовности итогового пакета исполнитель или пользователь запускает штатный `finish` при любом исходе — PASS, PARTIAL, FAIL, BLOCKED или NOT RUN: сохранение источников и HISTORY ID → проверка → перенос БЛОК 1 в 1.1. Независимая приёмка координатором выполняется после сдачи и не является условием `finish`. Номер и адрес записи видны в 1.1/протоколе; повтор не создаёт новый номер. Веб-координатор проверяет запись по этому ID и ведёт короткие индексы №001/05. Полные постановки в №001 больше не вставлять; последние десять строк не заменяют очередь всех OPEN. Для старой 1.1 без H-номера использовать точный TASK ID и протокол, не переписывать постановку.
 
 **Назначение:** персональная TASK и factual результаты Codex 007. Текущее состояние определяется только фактическими БЛОКАМИ1/1.1 ниже и штатной проверкой скрипта; пролог не дублирует статус. БЛОКИ2–4 содержат историю и независимые verdict. Правила скриптовой сдачи уточнены USER GO 2026-11-04; новых implementation GO этот пролог не даёт.
 
@@ -10,14 +10,14 @@
 2. Читать собственные Правила, относящиеся БЛОКИ 1/4; применимые разделы №08/34/профиля и тестовых контрактов по read matrix. Нормы №18 получать адресно со всеми requires при пробеле/конфликте. Общий №000 и весь №18/05 не загружать механически; архивы №001 не читать/искать рекурсивно. INDEPENDENT_PLAN сохраняет BLIND-START.
 3. Git/GitHub запрещены без отдельного явного разрешения на операции и scope, включая чтение через CLI/UI/API/скрипты. Работать с локальными исходниками. Не менять чужие scope, live-storage, права, секреты, runtime/CI вне назначения. Публикация обычно за пользователем. Подробно: №18 → DOC-GIT-01/DOC-PARALLEL-01.
 4. Исследовать причины и существующие механизмы; самостоятельно проверить релевантные edge cases и соседние инварианты. Исправлять подтверждённое внутри scope; находки вне scope сохранять с evidence и предложением. Не повторять одинаковые неудачные действия без новой диагностики. Проверки по риску и профилю №36.1/36.2/36.3; для чистой документации — смысл/сохранность/адреса/граф.
-5. По каждой TASK, включая исследование/PARTIAL/FAIL/BLOCKED, сохранить внутри разрешённой публикуемой части проекта полный report, manifest и безопасные evidence. Указать версии, изменения, команды/exit/counts, исходные FAIL, NOT RUN, риски и DOC IMPACT. Не оставлять результат только в TEMP/переписке. Перед RESULT READY закончить обязательные проверки; незаконченный отчёт явно DRAFT.
-6. Исполнитель не ротирует БЛОКИ 2–4 и не пишет №001 или общую документацию. Только исключение DOC-BLOCK1-SLOT-01@2 позволяет после финальной сдачи локально и дословно перенести свою завершённую TASK из БЛОКА 1 в один БЛОК 1.1 без Git, при подтверждённой сохранности старого слота. После пользовательской публикации ChatGPT независимо проверяет, сохраняет историю/readback и закрывает TASK. БЛОК 4 READ-ONLY для автора результата; self-PASS не является VERIFIED. Обнаруженный риск передать по форме №07; не объявлять его закрытым собственным предположением.
+5. По каждой TASK при любом исходе — PASS, PARTIAL, FAIL, BLOCKED или NOT RUN — сохранить внутри разрешённой публикуемой части проекта полный report, manifest и безопасные evidence. Указать версии, изменения, команды/exit/counts, исходные FAIL, NOT RUN, риски, причины блокировки, OPEN, NEXT и DOC IMPACT. Не оставлять результат только в TEMP/переписке. Когда весь доступный в действующем scope объём завершён и итоговый пакет готов, исполнитель обязан выполнить штатный `finish` независимо от результата. Пока работа фактически продолжается либо пакет ещё DRAFT, преждевременно не ротировать.
+6. Завершение и механическая сдача исполнителем отделены от независимой приёмки координатором. `finish` сохраняет исходную постановку, AMENDMENT, отчёт, evidence, OPEN/причины блокировки и историю, переносит TASK в БЛОК 1.1 и освобождает БЛОК 1. Ожидание independent review, внешнего разрешения или следующего этапа после готовности пакета не является причиной удерживать БЛОК 1 занятым. Координатор проверяет уже сданный результат и при недостатках или необходимости продолжения назначает новую корректирующую/продолжающую TASK с новым TASK ID и ссылкой на предыдущую. PARTIAL/BLOCKED/FAIL/NOT RUN не означают техническую приёмку, снятие ограничений или разрешение следующего этапа. Исполнитель не ротирует БЛОКИ 2–4 и не пишет №001/общую документацию вне прямого поручения; БЛОК 4 READ-ONLY для автора результата, self-PASS не является VERIFIED. Противоречащий текст внутри исторической постановки сохраняется как история и не заменяет этот постоянный рабочий порядок.
 7. Для каждой технической TASK проверить launcher: один Start_WebAlarm.bat, штатный STANDARD; разрешённый TEST с TASK ID/целью; автор переключения возвращает STANDARD. При недоказанном восстановлении RESTORE_BLOCKED, без ложного зелёного. Не ослаблять backup/rollback или безопасность данных. №18 → DOC-WUA-LAUNCH-01.
 8. Финал в чате — один самодостаточный копируемый text-блок: TASK, статус, изменения, проверки/NOT RUN, риски, DOC IMPACT, NEXT и отчётный путь. Полный фактический пакет остаётся в проекте. Прямая отправка другому чату/агенту требует разрешения на эту передачу; старый транспортный smoke не даёт постоянного права.
 
 Локальный исполнитель не создаёт Remote-continuity сессии Alarm/ALARM_TASK_SESSION и пооперационные INTENT/DONE-журналы по привычке. Специальный аудит/защита — только если отдельно предусмотрены задачей; штатные runtime backup/rollback и существующая история при этом сохраняются.
 
-**Обязательная сдача слота / №18 → DOC-BLOCK1-SLOT-01@2:** после финального пакета запустить одну команду:
+**Обязательная сдача слота / распоряжение владельца 29.11.2026 / №18 → DOC-BLOCK1-SLOT-01:** после завершения доступного объёма и готовности финального пакета запустить `finish` при любом результате, не ожидая независимой приёмки. Не запускать его только пока работа фактически продолжается или пакет не готов:
 
 ```powershell
 python -B tools/task_slot_rotate.py finish --card "Документация/000_Задачи Codex.md" --task-id TASK-ID --no-chat-amendment --apply
@@ -41,11 +41,21 @@ python -B tools/task_slot_rotate.py finish --card "Документация/000_
 
 [[001_История выполненных задач Codex]]
 
-**USER GO 2026-11-04 / обязательный автоматизм:** после финального пакета запускать `tools/task_slot_rotate.py finish` (check→dry-run→apply→readback). Ручной перенос и очистка БЛОКОВ1/1.1 запрещены. Канон @2 разрешает скрипту сначала создать/проверить отсутствующий локальный снимок прежнего 1.1, не объявляя публикацию. Старые требования опубликованного snapshot/ручного previous-archive ниже уступают @2. Повторный запуск не переносит ожидание и не дублирует сданную TASK. Watch/ярлык открывает локальное наблюдение, обновление каждые30 минут; отдельные кнопки запускают finish/назначение пользователем через assign. Новая TASK допускается только в WAITING, без замены занятого слота.
+**РАСПОРЯЖЕНИЕ ВЛАДЕЛЬЦА 29.11.2026 / единый обязательный автоматизм:** после завершения доступного объёма и готовности пакета запускать `tools/task_slot_rotate.py finish` (check→dry-run→apply→readback) при PASS, PARTIAL, FAIL, BLOCKED или NOT RUN. Independent review, внешний GO и следующий этап ожидаются уже после сдачи и не удерживают БЛОК 1; преждевременная ротация запрещена только при реально продолжающейся работе или неготовом пакете. Ручной перенос и очистка БЛОКОВ1/1.1 запрещены. Скрипт сначала сохраняет/проверяет снимки и историю; повтор не переносит ожидание и не дублирует TASK. Watch/ярлык только наблюдает, а отдельные кнопки запускают `finish`/`assign`. Новая TASK допускается только в WAITING, без замены занятого слота; продолжение/коррекция получает новый TASK ID и ссылку на предыдущую.
 
 # БЛОК 1 — ТЕКУЩАЯ ЗАДАЧА
 
 ###### ▼ НАЧАЛО ЗАДАЧИ — строку-маркер не удалять · TASK-SLOT:BLOCK-1:BEGIN
+**ОЖИДАНИЕ НОВОЙ ЗАДАЧИ.**
+###### ▲ КОНЕЦ ЗАДАЧИ — строку-маркер не удалять · TASK-SLOT:BLOCK-1:END
+
+---
+
+# БЛОК 1.1 — ПОСЛЕДНЯЯ СДАННАЯ ЗАДАЧА
+
+###### ▼ НАЧАЛО КОПИИ СДАННОЙ ЗАДАЧИ — заполняет только скрипт · TASK-SLOT:BLOCK-1.1:BEGIN
+**SUBMITTED / REVIEW PENDING** · TASK ID `CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001` · перенесено 2026-11-29 · SHA-256 копии `418bc768d5bc5ed38b28d6658b3e45fdad39d1d9c61fe7c6eca2c263235ac720` · CHAT-ONLY AMENDMENT: 1 в снимке · снимок `reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/handoff_task.md` · отчёт `reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/report.md` · HISTORY ID `H-CODEX-000048` · запись `reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/task_record.json`
+
 Уважаемый агент 007 (Codex), исполнитель ChatGPT 5.6 Sol!
 
 # Подключение локальных LLM к чату Нейрополис STANDARD и динамическим карточкам EVM
@@ -73,323 +83,6 @@ EVM displays all catalogued models/slots (filter of inactive slots may be provid
 Read scope: relevant Studio sources and existing tests/docs above, contract fixtures, existing launcher; read-only shared storage. Write scope after gate: web_alarm/colibri_binding.py, colibri_bridge_transport.py, colibri_turn.py, ultra_connections.py, ordinary_provider.py, ordinary_chat_bridge.py, turn_service.py, model_cards.py, launcher.py, ui.py only as needed; existing related root tests: test_web_alarm_colibri_bridge_transport.py, test_web_alarm_ultra_connections.py, test_web_alarm_model_cards.py, test_web_alarm_ordinary_admission.py, test_web_alarm_ordinary_application.py, test_web_alarm_ordinary_core_bridge.py, test_web_alarm_ultra_chat_turn_service.py, test_web_alarm_ultra_chat_turn_http.py, test_web_alarm_evm_ui.js, test_web_alarm_evm_unified.py, test_web_alarm_ultra_chat_ui.js, test_web_alarm_launcher.py; new focused test_web_alarm_colibri_standard.py only if justified. Before gate, only isolated test preparation and report, no production wiring. Outside scope ask coordinator before write. Claude active Run Store task: do NOT modify run_store.py, context_storage.py, web_alarm/store_lock.py, test_run_store_v2.py or shared storage. No Colibri repo changes, no shared runner/CI modifications, no new user documents, no live storage. Own report/evidence/manifest at reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/; own card only through script finish.
 Test in disposable roots/mock Bridge, no real LLM or cloud calls. Demonstrate dynamic addition/removal, duplicate names, CPU/CUDA, per-chat persisted selection, unavailable/busy/unauthorised/stale/mismatched target rejected, READ_ONLY cannot dispatch, explicit admission, streaming/terminal/history/usage, no auto-retry/fallback, GigaChat regression, polling/no request generation and no secrets. Test responsive selector/EVM and actual model route, not merely DOM labels. TEST-ENG-01 and 36.1/36.3: review triggers/oracles, negative controls, tests beyond happy path; record commands/results/counts and NOT RUN. Existing STANDARD launcher preserved; TEST isolation; no live paid calls, rollout, model restart or Git/GitHub operations by executor without separate permission. User publishes; WEB38 runs independent GitHub CI.
 If gate remains open, report PARTIAL / WAITING GATE, do not claim M1-11 accepted. If temporarily waiting for approval, do not rotate ongoing TASK. At final factual handoff, use штатный finish (check→dry-run→apply→readback) for own card, with exact TASK ID and evidence; no manual rotation. Return single factual result with scope, evidence, open gates, risks, DOC IMPACT, NEXT. No new standalone documentation or broad refactor.
-###### ▲ КОНЕЦ ЗАДАЧИ — строку-маркер не удалять · TASK-SLOT:BLOCK-1:END
-
----
-
-# БЛОК 1.1 — ПОСЛЕДНЯЯ СДАННАЯ ЗАДАЧА
-
-###### ▼ НАЧАЛО КОПИИ СДАННОЙ ЗАДАЧИ — заполняет только скрипт · TASK-SLOT:BLOCK-1.1:BEGIN
-**SUBMITTED / REVIEW PENDING** · TASK ID `CODEX-WUA-WINDOWS-CI-ACL-REPAIR-001` · перенесено 2026-11-26 · SHA-256 копии `b974d4f5edab099b11bb5b24e2104cca981663ca8fb1b762ec124bed2d3d5696` · CHAT-ONLY AMENDMENT: нет · снимок `reports/CODEX-WUA-WINDOWS-CI-ACL-REPAIR-001/handoff_task.md` · отчёт `reports/CODEX-WUA-WINDOWS-CI-ACL-REPAIR-001/report.md` · HISTORY ID `H-CODEX-000047` · запись `reports/CODEX-WUA-WINDOWS-CI-ACL-REPAIR-001/task_record.json`
-
-Уважаемый агент 007 (Codex)!
-
-# Исправление Windows CI — ACL и подключение Client
-
-**TASK ID:** `CODEX-WUA-WINDOWS-CI-ACL-REPAIR-001`
-
-**Дата:** 26.11.2026.
-
-**Приоритет:** P0 — блокирует независимую техническую приёмку.
-
-**Исполнитель:** Codex 007.
-
-**Координатор:** ChatGPT / WEB 36.
-
-**Источник назначения:** OWNER GO 26.11.2026.
-
-**Рабочая директория:** `M:\GitHub\ag_llm`
-
-**PRIMARY PROFILE:** Web Alarm Ultra / Windows CI.
-
-**SECONDARY PROFILE:** EVM / Colibri Client Bridge.
-
-## 1. Исходное состояние
-
-Координатор выполнил анализ через GitHub.
-
-- main: №677 — `3ee748e19dc0ad1f28f4ed2344c79978b3145bac`.
-- GPT: №682 — `4f2d6cb5240f51ff98b1e052e4b104bcacfc61ec`.
-- Последний технический коммит: №681 — `d0d8927c94673ea22b675fc1751e3274b31ce170`.
-- №682 содержит документационные изменения.
-
-Независимый Windows CI:
-
-- Run ID: `45702959182`.
-- Attempt: 2.
-- Job ID: `139714802863`.
-- Результат: FAILURE.
-
-Две попытки завершились одинаковым результатом:
-
-- 28 PASS.
-- 4 FAIL.
-- 5 ERROR.
-- JavaScript regression — NOT RUN.
-
-Первоначальные отрицательные результаты сохранить.
-
-## 2. Координация и общий план
-
-LOCAL-PLAN-01 выполнен координатором 26.11.2026.
-
-PLAN_READ SHA256:
-
-`b215ef9882542d5e38590965b8635b8c8039320eaf87f7626f9c7137c97831ee`
-
-Integration ID: `WUA-COLIBRI-BRIDGE-001/MVP1`.
-
-Общий этап остаётся IN_PROGRESS.
-
-M1-10 LIVE — HOLD.
-
-Настоящая задача не разрешает изменение общего плана или переход к LIVE.
-
-## 3. Цель
-
-Установить точную причину воспроизводимых ошибок Windows CI и устранить её без ослабления существующих механизмов безопасности.
-
-Восстановить полный проход адресного Windows OFFLINE workflow, включая ранее пропущенную JavaScript-регрессию.
-
-Не проводить повторное исследование всей архитектуры проекта.
-
-## 4. REUSE CHECK
-
-Координатор предварительно проверил существующие механизмы:
-
-**web_alarm/colibri_bridge_transport.py**
-
-- `_windows_private_acl`
-- `_private_temp_file`
-- `_discover`
-- `ReadOnlyColibriTransport`
-- `catalog`
-- `_fresh`
-
-**test_web_alarm_colibri_bridge_transport.py**
-
-- `protect`
-- `DecodeTests`
-- `ReadOnlyCatalogTests`
-
-**web_alarm/colibri_binding.py**
-
-- `_read`
-- `act`
-
-**web_alarm/launcher.py**
-
-- `_profile`
-- `load_launch`
-
-**CI:**
-
-`.github/workflows/gpt-wua-666-safety-gates.yml`
-
-Переиспользовать существующие механизмы. Не создавать новый транспорт, отдельный реестр, альтернативную систему авторизации или параллельную базу тестов.
-
-## 5. Проблема A — Windows ACL
-
-Подтверждённые сообщения CI:
-
-`BridgeFault: unsafe_discovery`
-
-`AssertionError: "identity_mismatch" does not match "unsafe_discovery"`
-
-`AssertionError: "redirect_refused" does not match "unsafe_discovery"`
-
-`AssertionError: 409 != 200`
-
-Восемь неуспешных тестов относятся к Bridge Transport:
-
-- test_discovery_strict_loopback_and_expected_identity
-- test_failed_rebind_and_corrupt_store_never_overwrite
-- test_managed_binding_restart_stale_reconnect_and_disconnect
-- test_only_health_and_models_get_with_empty_body
-- test_catalog_projection_is_read_only_and_keeps_stale_targets
-- test_discovery_acl_origin_and_launch_identity_refuse_before_http
-- test_managed_http_requires_registered_standard_origin_and_write_token
-- test_redirect_and_invalid_instance_are_refused
-
-Предварительное направление диагностики:
-
-Функция `protect()` формирует Windows DACL на основании владельца объекта, тогда как `_windows_private_acl()` сравнивает владельца с SID текущего процесса.
-
-Проверить:
-
-- SID текущего процесса.
-- Фактического владельца временного каталога.
-- Владельцев discovery и token-файлов.
-- DACL и наследование разрешений.
-- Различия между локальной Windows и GitHub-hosted Windows.
-- Момент установки и повторной проверки ACL.
-
-Несовпадение владельцев является рабочей гипотезой, а не доказанной первопричиной.
-
-Сначала воспроизвести проблему на синтетических файлах. Затем установить конкретное условие отказа.
-
-Если ошибка находится исключительно в подготовке тестового окружения — исправлять тестовые fixtures, не production-защиту.
-
-Если доказан дефект production-кода — выполнить минимальное адресное исправление с сохранением всех защитных инвариантов.
-
-Не разрешать посторонние SID ради прохождения теста.
-
-Не отключать ACL-проверку и не подменять её безусловным mock PASS.
-
-## 6. Проблема B — неполный sparse checkout
-
-Подтверждённая ошибка:
-
-`LaunchConfigError: Профиль 'ultra-chat-demo': скрипт не найден внутри проекта.`
-
-Отсутствующий путь:
-
-`reports/CLAUDE-WUA-CHAT-S1-READONLY-UI-001/tools/demo_ultra_chat.py`
-
-Координатор подтвердил наличие этого файла в репозитории.
-
-Исправить состав sparse checkout в:
-
-`.github/workflows/gpt-wua-666-safety-gates.yml`
-
-Добавить минимальную необходимую область файлов с учётом фактических зависимостей скрипта.
-
-Сохранить:
-
-- Поддержку Windows Long Paths.
-- Изолированную CI-среду.
-- Ограничение выборки исторических архивов.
-- `persist-credentials: false`.
-- Минимальные permissions.
-- Все существующие проверки.
-
-Не заменять sparse checkout необоснованным полным checkout.
-
-Не удалять проверку профиля `ultra-chat-demo`.
-
-## 7. Разрешённая область чтения
-
-- Персональная карточка Codex и её правила.
-- №36.1 — TEST-ENG-01 и TEST-FULL-CYCLE-01.
-- №36.2 — применимые проверки Web Alarm.
-- №18 — изоляция, отчётность и сдача слота.
-- Указанные исходники, тесты и workflow.
-- Непосредственные зависимости указанных компонентов.
-
-Полные исторические архивы и чужие проекты не исследовать без необходимости.
-
-## 8. Разрешённая область записи
-
-Основная:
-
-- `test_web_alarm_colibri_bridge_transport.py`
-- `.github/workflows/gpt-wua-666-safety-gates.yml`
-
-Условная, только при доказанной необходимости:
-
-- `web_alarm/colibri_bridge_transport.py`
-- `rt002_multimodel_reconciliation.json` — только при подтверждённом изменении соответствующего source fingerprint, с объяснением и повторной проверкой S1.
-
-Отчётная:
-
-- `reports/CODEX-WUA-WINDOWS-CI-ACL-REPAIR-001/`
-
-Персональная карточка:
-
-- `Документация/000_Задачи Codex.md` — исключительно штатная скриптовая сдача собственной TASK.
-
-Расширение write scope — только после согласования.
-
-## 9. Обязательные проверки
-
-Выполнить самостоятельный инженерный анализ по TEST-ENG-01, не ограничиваясь существующими автотестами.
-
-Обязательные группы:
-
-1. Bridge Transport и managed Client Binding — все применимые тесты.
-2. Launcher — все применимые тесты.
-3. Windows ACL — реальные синтетические DACL и owner SID.
-4. Отрицательные проверки неправильного владельца и публичных разрешений.
-5. Запрет неизвестной identity, внешних origin, redirect, POST и недопустимого body.
-6. Сохранение каталога и UNKNOWN при потере соединения.
-7. Сохранение binding при ошибочном reconnect.
-8. S1 — статические проверки и применимые полные проверки при наличии защищённых fixtures.
-9. S2 FULL — 73 случая.
-10. D8 и существующие negative controls.
-11. Ultra Chat HTTP и Ordinary Application.
-12. JavaScript UI regression.
-13. Изолированный launcher smoke согласно штатному регламенту.
-
-Обязательно сохранить ожидаемые отрицательные результаты.
-
-Нельзя исключать падающие тесты или ослаблять assertions для получения зелёного статуса.
-
-Для недоступных проверок указать NOT RUN и причину.
-
-## 10. Ограничения
-
-Строго OFFLINE.
-
-Запрещается:
-
-- Изменять рабочий STANDARD.
-- Изменять работающий Client или Manager.
-- Запускать, останавливать или перенастраивать реальные модели.
-- Менять существующие подключения и пользовательские данные.
-- Использовать реальные Bridge-токены.
-- Выполнять платные запросы или OAuth.
-- Активировать M1-10 LIVE.
-- Изменять общий план №34.1.
-- Работать с Git/GitHub без отдельного разрешения.
-- Выполнять merge или push самостоятельно.
-
-Синтетические рабочие материалы размещать согласно WORKSPACE-ISOLATION-01.
-
-При несовпадении локальной версии с указанным baseline — сообщить BLOCKED, не исправлять устаревшую копию вслепую.
-
-## 11. Критерии завершения
-
-RESULT READY допускается после выполнения разрешённого объёма работ и сохранения:
-
-- Доказанной причины каждого исправленного дефекта.
-- Первоначальных FAIL и результатов повторных проверок.
-- Точных изменённых файлов и функций.
-- Команд, версий среды, exit codes и количества тестов.
-- Доказательств сохранения защитных механизмов.
-- Перечня OPEN, ограничений и NOT RUN.
-- DOC IMPACT.
-
-Отчёт сохранить:
-
-`reports/CODEX-WUA-WINDOWS-CI-ACL-REPAIR-001/report.md`
-
-Также сохранить manifest и безопасные evidence.
-
-При невозможности полного исправления подготовить честный PARTIAL/BLOCKED с установленными фактами.
-
-## 12. Сдача задачи
-
-После завершения итогового пакета выполнить штатную команду:
-
-```powershell
-python -B -X utf8 tools/task_slot_rotate.py finish --card "Документация/000_Задачи Codex.md" --task-id CODEX-WUA-WINDOWS-CI-ACL-REPAIR-001 --no-chat-amendment --headless --apply
-```
-
-При наличии AMENDMENT использовать установленный регламент их сохранения.
-
-Не переносить БЛОК 1 вручную.
-
-Не присваивать HISTORY ID самостоятельно.
-
-Не изменять БЛОКИ 2–4 и общие реестры.
-
-Итоговый статус:
-
-RESULT READY / AWAITING INDEPENDENT VERIFICATION
-
-NEXT: передать пакет координатору WEB 36 для публикации в установленном порядке и независимой проверки GitHub Actions на новом точном SHA.
-
-Нового LIVE GO данная задача не предоставляет.
 ###### ▲ КОНЕЦ КОПИИ СДАННОЙ ЗАДАЧИ — заполняет только скрипт · TASK-SLOT:BLOCK-1.1:END
 
 # БЛОК 2 — ПЯТЬ ПОСЛЕДНИХ ЗАДАЧ (КОМПАКТНО)
