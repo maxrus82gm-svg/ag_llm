@@ -1,0 +1,98 @@
+{
+  "schema": "codex-transfer-manifest-v1",
+  "task_id": "CODEX-WUA-COLIBRI-M1-11-STANDARD-WIRING-20261129-004",
+  "status": "PARTIAL",
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "commands.md",
+      "bytes": 2028,
+      "sha256": "7d56eada699492b7687f2eeb91efcbf9473f35b2290e9fc0fb3a95f738ae0df3"
+    },
+    {
+      "path": "diagnostics/negative_control.py",
+      "bytes": 1414,
+      "sha256": "075090e18ed1f02bee15e6907ecf9754dd1f812179e97a5774dafa92b91d8022"
+    },
+    {
+      "path": "diagnostics/offline_runner.py",
+      "bytes": 2210,
+      "sha256": "3f828637463cbd810bdcc583a8895b835c5879381a3a828b6a8c17bbebf523bf"
+    },
+    {
+      "path": "diagnostics/package_evidence.py",
+      "bytes": 3936,
+      "sha256": "32288839d06b1bdc8a867579f4f17f4bf92d3aa43c63090b26cf5488362b8359"
+    },
+    {
+      "path": "finish/finish_receipt.md",
+      "bytes": 1234,
+      "sha256": "751992617ce4cc5611de5671e219f0067c58f69d5e2f41e0ba046340db253add"
+    },
+    {
+      "path": "finish/handoff_task.md",
+      "bytes": 11992,
+      "sha256": "1d608c4eaaa940f2e68c55ec20d243ff7690530143651c6c51c949dd698e5061"
+    },
+    {
+      "path": "finish/task_record.json",
+      "bytes": 745,
+      "sha256": "f569055ffeb27589da8c2989b3c6d1552db7c30d645816ad00d4de6dfc7a84db"
+    },
+    {
+      "path": "logs/affected.log",
+      "bytes": 20810,
+      "sha256": "c5b0e065563eab17dd619f4db373ec8479e505824d501489510fdf4ad89019dd"
+    },
+    {
+      "path": "logs/busy.log",
+      "bytes": 313,
+      "sha256": "06f1b01bfaaf5aeea49725db3d94dc543a28acae4049c35351ee22088e933db2"
+    },
+    {
+      "path": "logs/negative_control.log",
+      "bytes": 925,
+      "sha256": "daa96298060ff5da2a48a0c9e1cd7f89638dcafe2c59718197f125d8aa4c9650"
+    },
+    {
+      "path": "logs/new_tests.log",
+      "bytes": 2257,
+      "sha256": "f5df5b5bc894e42770f0b98c81bf6c8cccee5a441c243d5459ea6ff34b6c2e8c"
+    },
+    {
+      "path": "logs/reopen.log",
+      "bytes": 331,
+      "sha256": "953ade41e9f6dfaba1194f4f874cd494c0619e6018bf1c3672ced84b74ac7ad1"
+    },
+    {
+      "path": "logs/ui.log",
+      "bytes": 52336,
+      "sha256": "6bdc09005ab857ad37bb92387ec097715575c024b3f29965718a0491769426e0"
+    },
+    {
+      "path": "registry_delta.json",
+      "bytes": 1737,
+      "sha256": "86c6661d537a4c3327dcc811f7be42ec60e145fdaf69cf7543b759968d09549a"
+    },
+    {
+      "path": "report.md",
+      "bytes": 10538,
+      "sha256": "a100908b91447e55341ac694536369c7614924991df33e745783d8f5a7e1762b"
+    },
+    {
+      "path": "source_manifest.json",
+      "bytes": 3022,
+      "sha256": "a7559e58b5285322ebb116e12a895dca620860e15f7ab11f63e3827f36c01055"
+    },
+    {
+      "path": "tests/test_web_alarm_colibri_standard_wiring.py",
+      "bytes": 21444,
+      "sha256": "531dc918039c80bbb8feedf3dbe065b3d50ee6bf17e58270aa5c74d6597994a4"
+    },
+    {
+      "path": "tests/test_web_alarm_ultra_chat_ui.js",
+      "bytes": 121664,
+      "sha256": "f3df55e971a54d9ff4ff5aa0edaf16673fe7439c2ecbfccca90b6881db0cf6ee"
+    }
+  ]
+}

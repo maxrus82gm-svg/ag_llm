@@ -1,0 +1,94 @@
+{
+  "schema": "codex-source-manifest-v1",
+  "task_id": "CODEX-WUA-COLIBRI-M1-11-STANDARD-WIRING-20261129-004",
+  "assignment_source": "#705 35feece47e87b884d38462ed28e1e0a21b82269d",
+  "assignment_source_verified_with_git": false,
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "web_alarm/colibri_bridge_transport.py",
+      "bytes": 34274,
+      "sha256": "49a77069670489abbd5944d1bc3e12956273160e2fabb209b2fc8398ed14f5fb"
+    },
+    {
+      "path": "web_alarm/colibri_turn.py",
+      "bytes": 13403,
+      "sha256": "2eece2be53f92514ea6a0158af20ab1fa87e361d0ac1ebf890aa1c8f4932d928"
+    },
+    {
+      "path": "web_alarm/turn_service.py",
+      "bytes": 72857,
+      "sha256": "487b405a36eef3bb11c498032a093e8c264c7670ac36acab2a6d2ef2e5bf98bc"
+    },
+    {
+      "path": "web_alarm/ordinary_provider.py",
+      "bytes": 56372,
+      "sha256": "41d39e29eeb41c60e95294b46494c050dba4c8560bb973ce73509879e909c8a1"
+    },
+    {
+      "path": "web_alarm/ultra_chat.py",
+      "bytes": 65567,
+      "sha256": "b7bcab9f831233b285e8c7cf42d30fc5661d263485fc97e850819504c5640804"
+    },
+    {
+      "path": "web_alarm/ui.py",
+      "bytes": 300776,
+      "sha256": "febde05a6afd115b11ddaa087e6a72b26b845983aa8265f9129247cb5f533ac8"
+    },
+    {
+      "path": "test_web_alarm_colibri_standard_wiring.py",
+      "bytes": 21444,
+      "sha256": "531dc918039c80bbb8feedf3dbe065b3d50ee6bf17e58270aa5c74d6597994a4"
+    },
+    {
+      "path": "test_web_alarm_ultra_chat_ui.js",
+      "bytes": 121664,
+      "sha256": "f3df55e971a54d9ff4ff5aa0edaf16673fe7439c2ecbfccca90b6881db0cf6ee"
+    },
+    {
+      "path": "web_alarm/colibri_contract_v1/openapi.yaml",
+      "bytes": 44506,
+      "sha256": "84e082cd3f5e4eacf384bd48f52b4c229381e68948aecbe43663399fe40895f4"
+    },
+    {
+      "path": "web_alarm/colibri_binding.py",
+      "bytes": 9314,
+      "sha256": "31d95a8f898d4026fcb78efd71861f54d98e72839b42b0a1bf3e5769ca21d5e7"
+    },
+    {
+      "path": "web_alarm/model_cards.py",
+      "bytes": 71638,
+      "sha256": "d7eb4d64ec4abcbf2acf36ef1c4d1108511d6c5af700975da1e5895a12db01ef"
+    },
+    {
+      "path": "web_alarm/server.py",
+      "bytes": 86940,
+      "sha256": "f099ba534644d0f8ee1d058271663cb975eb64a2ce3e9b3e90095e7b765a1da2"
+    },
+    {
+      "path": "web_alarm/launcher.py",
+      "bytes": 29914,
+      "sha256": "63627463896a43be1c004d9d7648435dcd7a6ca6a5c39fff2734d0f3a0a82c2e"
+    },
+    {
+      "path": "web_alarm/standard_live.py",
+      "bytes": 12388,
+      "sha256": "765db819e2fb05e9c0b2283be8bb6cd6f099118571419e7688505cca948359a8"
+    },
+    {
+      "path": "model_registry.py",
+      "bytes": 3897,
+      "sha256": "2feb6ed4252c58f99057c37185f06ddd5b519878fbe4d600c1abc735930408ac"
+    },
+    {
+      "path": "run_store.py",
+      "bytes": 40042,
+      "sha256": "32e99b8a4071030cec683c547bb8ecf6e756238b02e3116e61e1e68dd3c1daf1"
+    },
+    {
+      "path": "context_storage.py",
+      "bytes": 102033,
+      "sha256": "ca58867239cfa6423bb109578848fd01072713ec342fa98c072ae869ef0c69a7"
+    }
+  ]
+}

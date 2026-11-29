@@ -207,6 +207,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 .chat-model-picker>button{max-width:min(42vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-model-menu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:6;min-width:240px;max-height:300px;overflow:auto;padding:6px;display:grid;gap:4px;background:#17212c;border:1px solid #6aa9dc;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .chat-model-menu button{overflow-wrap:anywhere;white-space:normal}
+.chat-model-menu button[data-group-start]::before{content:attr(data-group-start);display:block;font-size:11px;color:#b9c9da;margin-bottom:3px}
 .chat-model-menu[hidden]{display:none}.chat-model-menu button{text-align:left}.chat-model-menu button[aria-selected=true]{border-color:var(--blue);background:#213b50}
 .chat-model-error{font-size:12px;color:#ffbbbb}
 @media(max-width:850px){.chat-model-menu{right:auto;left:0;max-width:calc(100vw - 24px)}}
@@ -3212,16 +3213,14 @@ function renderModelOptions(focus=true){
       finally{picker.busy=false;renderTurnComposer()}
     };return button
   });
-  const grouped=[];
-  for(const local of [true,false]){
-    const members=options.filter((_,i)=>Boolean(chatTurn.models[i].is_local)===local);
-    if(members.length){
-      const title=element('p',local?'Локальные LLM':'API','muted');
-      title.setAttribute('role','presentation');
-      grouped.push(title,...members);
-    }
-  }
-  $('chatModelMenu').replaceChildren(...grouped);
+  let previous=null;
+  options.forEach((button,i)=>{
+    const group=chatTurn.models[i].is_local?'Локальные LLM':'API';
+    if(group!==previous)button.setAttribute('data-group-start',group);
+    button.setAttribute('aria-label',group+': '+button.textContent);
+    previous=group;
+  });
+  $('chatModelMenu').replaceChildren(...options);
   if(focus)(options.find(b=>b.getAttribute('aria-selected')==='true'&&!b.disabled)||options.find(b=>!b.disabled))?.focus();
 }
 async function openPicker(){

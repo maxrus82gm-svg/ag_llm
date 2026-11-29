@@ -1368,6 +1368,30 @@ test('STANDARD delayed per-chat model cannot replace the next chat selection',as
   assert.equal(h.run('chatTurn.model'),null);
 });
 
+test('STANDARD local and API choices remain one accessible grouped picker',async()=>{
+  const local='tgt_'+'a'.repeat(64),model='/ultra/chat/workspaces/ws_a/chats/chat_a/model';
+  let selected=local;
+  const routes=ordinaryRoutes(true,{
+    '/ui/ultra-chat/capability':()=>({...cap(),turn_test:{available:true,mode:'ORDINARY',
+      execution_mode:'HOLD',colibri_standard:true,chat_preferences:true,
+      models:[{model_id:'gigachat_2_pro',display_name:'GigaChat Pro',availability:'UNVERIFIED'},
+        {model_id:local,display_name:'Shared model',is_local:true,manager_name:'Manager 1',
+         slot_id:'slot-2',execution_mode:'CUDA',decode_tokens_per_second:null,
+         availability:'AVAILABLE'}]}}),
+    [model]:opts=>{if(opts.method==='POST')selected=JSON.parse(opts.body).model_ref;
+      return {model_ref:selected,persisted:true,enrolled:true}}});
+  const h=harness({routes});await settle();
+  assert.match(h.el('chatModelPick').textContent,/Manager 1 \/ slot-2 · CUDA · — tok\/s/);
+  await h.el('chatModelPick').onclick();
+  const buttons=h.el('chatModelMenu').children;
+  assert.equal(buttons.length,2);
+  assert.equal(buttons[0].getAttribute('data-group-start'),'API');
+  assert.equal(buttons[1].getAttribute('data-group-start'),'Локальные LLM');
+  assert.match(buttons[1].getAttribute('aria-label'),/Локальные LLM: Shared model/);
+  assert.equal(h.calls.filter(c=>c.method==='POST').length,0);
+  assert.match(h.el('chatComposerNote').textContent,/отдельного разрешения/);
+});
+
 // TEST model state is server-owned Chat metadata; recreating this harness is F5.
 function testModelRoutes(store, extra={}) {
   const routes=offlineRoutes({

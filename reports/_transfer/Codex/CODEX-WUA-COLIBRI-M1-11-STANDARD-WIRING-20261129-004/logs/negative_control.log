@@ -1,0 +1,15 @@
+test_one_standard_turn_one_post_one_history_and_reopen (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_one_standard_turn_one_post_one_history_and_reopen) ... FAIL
+
+======================================================================
+FAIL: test_one_standard_turn_one_post_one_history_and_reopen (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_one_standard_turn_one_post_one_history_and_reopen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_colibri_standard_wiring.py", line 128, in test_one_standard_turn_one_post_one_history_and_reopen
+    self.assertEqual(self.http(server,'POST',base+'/turns',body,write)[0],403)
+AssertionError: 200 != 403
+
+----------------------------------------------------------------------
+Ran 1 test in 2.475s
+
+FAILED (failures=1)
+EXPECTED_RED=True

@@ -1,0 +1,17 @@
+{
+  "schema": "TEST-REGISTRY-01-author-delta-v1",
+  "task_id": "CODEX-WUA-COLIBRI-M1-11-STANDARD-WIRING-20261129-004",
+  "source_base": "#705 35feece47e87b884d38462ed28e1e0a21b82269d (assignment; no Git operation by author)",
+  "author_verdict": "PARTIAL",
+  "new_selector": "test_web_alarm_colibri_standard_wiring.StandardWiringTests",
+  "new_selector_final": {"collected": 11, "passed": 11, "failed": 0, "errors": 0, "skipped": 0, "exit": 0, "evidence": "new_tests.log"},
+  "affected_selector": "test_web_alarm_colibri_standard_wiring.StandardWiringTests test_web_alarm_colibri_bridge_transport test_web_alarm_ordinary_application test_web_alarm_ultra_chat_turn_service test_web_alarm_ordinary_core_bridge test_web_alarm_ultra_connections test_web_alarm_launcher",
+  "affected_run": {"collected": 116, "passed": 116, "failed": 0, "errors": 0, "skipped": 0, "exit": 0, "evidence": "affected.log", "note": "Run preceded three added test methods; production source unchanged afterwards."},
+  "ui_selector": "test_web_alarm_ultra_chat_ui.js test_web_alarm_evm_ui.js test_web_alarm_operator_ui.js",
+  "ui_run": {"collected": 212, "passed": 212, "failed": 0, "skipped": 0, "exit": 0, "evidence": "ui.log"},
+  "negative_control": {"mutation": "Bypass StandardColibriGrants.check only in memory", "expected_red": true, "reason": "Missing grant sends 200 instead of 403", "evidence": "negative_control.log"},
+  "historical": {"H50_75": "Historical AUTHOR PASS; affected Bridge/ordinary/launcher subset rerun because source changed", "RT002_S1_S2": "NOT RERUN; unrelated runtime/policy source unchanged"},
+  "independent_windows_ci": "NOT RUN; WEB39 after owner publication",
+  "dependency_manifest": "source_manifest.json",
+  "real_calls": 0
+}
