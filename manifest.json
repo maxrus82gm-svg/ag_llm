@@ -1,0 +1,104 @@
+{
+  "status": "AUTHOR TESTED / LOCAL CANDIDATE / NOT PUBLISHED",
+  "task_id": "CHATGPT-WUA-AGENT-A1B-20261129-001",
+  "stage": "AG-0003",
+  "tests": {
+    "pass": 48,
+    "new": 28,
+    "existing": 20,
+    "negative_control": "EXPECTED RED",
+    "independent_windows": "NOT RUN"
+  },
+  "files": [
+    {
+      "path": "evidence/A1a/README.md",
+      "bytes": 1464,
+      "sha256": "eaa1bcc215deedbd01d0b21d6db1c3eb2d34f661b7027f83580a84dd0bd48a45"
+    },
+    {
+      "path": "evidence/A1a/author_tests.log",
+      "bytes": 2699,
+      "sha256": "dcfb050b752acadf9c4fea71ef86ef021608d59026f458d128dac0c8ca20cb1c"
+    },
+    {
+      "path": "evidence/A1a/manifest.json",
+      "bytes": 1301,
+      "sha256": "b0bb566766ab0fc3c83919cac8636a4a01f5c6f14f4b088bb5958a70b06eb46e"
+    },
+    {
+      "path": "evidence/A1a/negative_control.log",
+      "bytes": 1042,
+      "sha256": "b7537935c59d64da5be06cd5074f89743acfc52364aa7fc72e83b7e7f4a857f3"
+    },
+    {
+      "path": "evidence/A1b/34_TACTICAL_CONTEXT_delta.md",
+      "bytes": 3142,
+      "sha256": "5988ac35b9e73d8d6db7ec5b31682dbd5e4b0335954a9777d652f213ac4ba3c0"
+    },
+    {
+      "path": "evidence/A1b/34_update_receipt.json",
+      "bytes": 674,
+      "sha256": "e151fd1fa26c32ad911aafdb3b1f1a50a20d20c5a658009c9ba2a0f3f9491c1f"
+    },
+    {
+      "path": "evidence/A1b/author_tests.log",
+      "bytes": 6113,
+      "sha256": "90bb79b447344765769f5752bff081ebffa64223621db9cb7c2353da113e405d"
+    },
+    {
+      "path": "evidence/A1b/author_tests_initial_47.log",
+      "bytes": 5958,
+      "sha256": "9077ff8d959ed70e004e1cfefb7f5c6db212b2b1ec3adcd41b1b6c5fa61985b6"
+    },
+    {
+      "path": "evidence/A1b/negative_control.log",
+      "bytes": 1356,
+      "sha256": "9275a7a52d7ebb5398d80e01fd9f9a396b94237622793aec5ab049e354de5d0d"
+    },
+    {
+      "path": "evidence/A1b/report.md",
+      "bytes": 3672,
+      "sha256": "3f2c868c34ce4d9919cb1370b20d5b605fc4e72a7644d2082622f0557de28b30"
+    },
+    {
+      "path": "graph-color-proposal.json",
+      "bytes": 144,
+      "sha256": "b1788491f16b83957ce48562cf9d6fb78b8b797d6677f3515b07d731a69a7339"
+    },
+    {
+      "path": "test_web_alarm_agent_loop.py",
+      "bytes": 13133,
+      "sha256": "f246e315ec27dbfa0e2a323b497b0dfd9e5d2aed9ec45a532c21f296c75cadbd"
+    },
+    {
+      "path": "test_web_alarm_agent_tool_runtime.py",
+      "bytes": 8657,
+      "sha256": "0316a324b98cf5420bfebcea8142146aa6d4c8364f5eae20d86c67c5401d9f21"
+    },
+    {
+      "path": "web_alarm/agent_loop.py",
+      "bytes": 6547,
+      "sha256": "4118e2922e08b7286eefc98128e50d74fdc7d731f232c979bd57da9ef96b3c55"
+    },
+    {
+      "path": "web_alarm/agent_tool_runtime.py",
+      "bytes": 9758,
+      "sha256": "38c541f96d1b190fc2403f54caad12b5e7ea4521b6c217a230b8ed8aff7efd6f"
+    },
+    {
+      "path": "Документация/Агентская система Студии Нейрополис.md",
+      "bytes": 34750,
+      "sha256": "b377d7b26cabc98f035f02337c5dfb16187fabd2538b088df7aa462fd71b0503"
+    },
+    {
+      "path": "Документация/План исполнения агентской системы.md",
+      "bytes": 8271,
+      "sha256": "eebe0260cc164e95536ac6b4c0381d807a6b11065bf014fae903abbd2cbcaf56"
+    },
+    {
+      "path": "Документация/Реестр задач агентской системы.md",
+      "bytes": 2743,
+      "sha256": "49b648e4b2d7128d3882ed78b87a5f6e9ce641f3fff209bb4519bd109030fedd"
+    }
+  ]
+}

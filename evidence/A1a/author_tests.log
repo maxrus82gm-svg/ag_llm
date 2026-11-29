@@ -1,0 +1,25 @@
+test_authorizer_exception_fails_closed (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_authorizer_exception_fails_closed) ... ok
+test_backend_error_is_not_success (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_backend_error_is_not_success) ... ok
+test_backend_refusal_and_no_secret (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_backend_refusal_and_no_secret) ... ok
+test_bad_arguments (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_bad_arguments) ... ok
+test_bad_catalog_and_policy (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_bad_catalog_and_policy) ... ok
+test_call_budget_counts_denials (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_call_budget_counts_denials) ... ok
+test_closed_session (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_closed_session) ... ok
+test_duplicate_id_never_reexecutes (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_duplicate_id_never_reexecutes) ... ok
+test_event_projection_does_not_leak_args (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_event_projection_does_not_leak_args) ... ok
+test_four_read_commands (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_four_read_commands) ... ok
+test_four_schemas_and_defensive_copy (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_four_schemas_and_defensive_copy) ... ok
+test_mutation_and_verification_denied (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_mutation_and_verification_denied) ... ok
+test_no_truthy_grant (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_no_truthy_grant) ... ok
+test_oversize_and_malformed_result (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_oversize_and_malformed_result) ... ok
+test_oversize_arguments (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_oversize_arguments) ... ok
+test_path_escape_and_namespaces (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_path_escape_and_namespaces) ... ok
+test_revoked_after_catalog (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_revoked_after_catalog) ... ok
+test_revoked_before_creation (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_revoked_before_creation) ... ok
+test_scope_denial_before_backend (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_scope_denial_before_backend) ... ok
+test_sessions_have_independent_ids_and_budgets (test_web_alarm_agent_tool_runtime.TestReadOnlyToolSession.test_sessions_have_independent_ids_and_budgets) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.013s
+
+OK
