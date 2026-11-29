@@ -1,0 +1,1165 @@
+diff --git a/test_web_alarm_ultra_chat_ui.js b/test_web_alarm_ultra_chat_ui.js
+index f7c87062..ec45af24 100644
+--- a/test_web_alarm_ultra_chat_ui.js
++++ b/test_web_alarm_ultra_chat_ui.js
+@@ -1855,3 +1855,40 @@ test('Compact sections independently collapse and persist; inline rename Enter/E
+   assert.equal(posts().length,5);assert.equal(project.chats[0].title,'Мой вариант');
+   assert.equal(input(),null);assert.equal(h.run('chat.chat'),active);assert.equal(h.run('chat.epoch'),epoch);
+ });
++
++
++test('Agent READ mode is explicit, scoped, frozen in retry and renders tool results as text',async()=>{
++  const storage=new Map();let body;
++  const routes=ordinaryRoutes(true,{
++    [S5_TURN]:opts=>{body=JSON.parse(opts.body);return {...offlineTurn(body,'SUCCEEDED'),
++      mode:'ORDINARY',execution_mode:'AGENT_READ_OFFLINE',tools:[{name:'read_file',status:'RESULT',
++        result:{content:'<script>untrusted file</script>'}}]}}
++  });
++  const h=harness({routes,storage});await settle();
++  assert.equal(h.el('chatAgentMode').getAttribute('aria-pressed'),'false');
++  assert.equal(h.el('chatAgentTools').hidden,true);
++  h.el('chatAgentMode').onclick();
++  assert.equal(h.el('chatAgentMode').getAttribute('aria-pressed'),'true');
++  assert.equal(h.calls.filter(c=>c.method==='POST').length,0,'mode alone issues no grant/request');
++  h.el('chatInput').value='Read approved file';await h.el('chatSend').onclick();await settle();
++  assert.equal(body.agent_mode,'READ');
++  assert.deepEqual(Object.keys(body).sort(),['agent_mode','idempotency_key','model_ref','text']);
++  assert.match(h.el('chatTurnStatus').textContent,/Агент: ответ сохранён/);
++  assert.equal(h.el('chatAgentTools').hidden,false);
++  assert.match(h.el('chatAgentTools').textContent,/<script>untrusted file<\/script>/);
++  assert.equal(h.el('chatAgentTools').children.length,0,'file content never becomes markup');
++  const reopened=harness({routes,storage});await settle();
++  assert.equal(reopened.el('chatAgentMode').getAttribute('aria-pressed'),'true');
++  reopened.run("chat.chat='chat_b';renderTurnComposer()");
++  assert.equal(reopened.el('chatAgentMode').getAttribute('aria-pressed'),'false');
++  assert.equal(reopened.el('chatAgentTools').hidden,true);
++  assert.equal(reopened.el('chatAgentTools').textContent,'');
++});
++
++test('Agent rejection shows explicit denial and does not grant permissions',async()=>{
++  const h=harness({routes:ordinaryRoutes(true,{[S5_TURN]:()=>refused(403,'agent_permission_required')})});
++  await settle();h.el('chatAgentMode').onclick();h.el('chatInput').value='read';
++  await h.el('chatSend').onclick();await settle();
++  assert.match(h.el('chatTurnStatus').textContent,/нет разрешения на READ/);
++  assert.equal(h.run('turnPending()'),null);
++});
+diff --git a/web_alarm/agent_loop.py b/web_alarm/agent_loop.py
+index b321dabf..20a17f88 100644
+--- a/web_alarm/agent_loop.py
++++ b/web_alarm/agent_loop.py
+@@ -151,3 +151,264 @@ class AgentLoop:
+         finally:
+             if claimed:
+                 self._session.close()
++
++
++# AG-0006 integration authority. Deliberately restricted to disposable OFFLINE
++# application roots; a browser mode selection never mints file permission.
++class OfflineAgentBinding:
++    def __init__(self, registry, base, *, model, transport, legacy, supports_tools):
++        from pathlib import Path
++        import tempfile
++        from .agent_provider_codec import OpenAIReadStep
++        self.base = Path(base).resolve(strict=True)
++        if (Path(tempfile.gettempdir()).resolve() not in self.base.parents
++                or registry.storage_root != self.base / "registry"):
++            raise ValueError("isolated_agent_workspace_required")
++        OpenAIReadStep(model=model, transport=transport, supports_tools=supports_tools)
++        self.registry, self.model, self.transport, self.legacy = registry, model, transport, legacy
++        self._lock = Lock()
++        self._grants = {}
++
++    def issue(self, root, workspace_id, chat_id, *, read_scope, ttl=300):
++        import time
++        from pathlib import Path
++        from uuid import uuid4
++        from .agent_tool_runtime import ReadGrant
++        from .agent_legacy_read import LegacyReadAdapter
++        root = Path(root).absolute()
++        record = self.registry.find_by_root(root)
++        if (record is None or root.parent != self.base / "projects"
++                or type(ttl) is not int or not 0 < ttl <= 600):
++            raise ValueError("isolated_agent_workspace_required")
++        from .ultra_chat import _core
++        with _core()._existing_workspace_writer(root, workspace_id) as writer:
++            _core()._require_chat_for_write(writer, chat_id)
++        grant = ReadGrant("preflight", workspace_id, str(root), read_scope)
++        adapter = LegacyReadAdapter(self.legacy)
++        adapter._validate_workspace_root(str(root))
++        fingerprint = self._fingerprint(root, grant.read_scope)
++        with self._lock:
++            self._grants[(str(root), workspace_id, chat_id)] = dict(
++                revision=uuid4().hex, scope=grant.read_scope, expires=time.monotonic()+ttl,
++                fingerprint=fingerprint)
++
++    def revoke(self, root, workspace_id, chat_id):
++        with self._lock:
++            self._grants.pop((str(root), workspace_id, chat_id), None)
++
++    @staticmethod
++    def _fingerprint(root, scope):
++        import hashlib
++        from pathlib import Path
++        from .agent_legacy_read import _walk, _inspect
++        path = _walk(Path(root), scope)
++        rows = []
++        # Bounded immutable fixture proof; no following links during enumeration.
++        pending = [path]
++        inspected = 0
++        while pending:
++            item = pending.pop()
++            _walk(Path(root), item.relative_to(root))
++            inspected += 1
++            if inspected > 500: raise PermissionError("fixture limit")
++            info = _inspect(item)
++            if info.st_nlink != 1 and not item.is_dir():
++                raise PermissionError("linked file")
++            if item.is_dir():
++                pending.extend(item.iterdir())
++            else:
++                rows.append((str(item.relative_to(root)), info.st_dev, info.st_ino,
++                             info.st_size, info.st_mtime_ns, hashlib.sha256(item.read_bytes()).hexdigest()))
++            if len(rows)+len(pending) > 500 or sum(r[3] for r in rows) > 2*1024*1024:
++                raise PermissionError("fixture limit")
++        return hashlib.sha256(repr(sorted(rows)).encode()).hexdigest()
++
++    def check(self, root, workspace_id, chat_id, revision=None):
++        import time
++        from pathlib import Path
++        from .ultra_chat import _core
++        try:
++            with self._lock:
++                value = dict(self._grants[(str(root), workspace_id, chat_id)])
++            record = self.registry.find_by_root(root)
++            if (record is None or Path(record.workspace_root) != Path(root)
++                    or _core().read_workspace_identity_bounded(root).get("workspace_id") != workspace_id
++                    or time.monotonic() >= value["expires"]
++                    or revision is not None and revision != value["revision"]
++                    or self._fingerprint(root, value["scope"]) != value["fingerprint"]):
++                raise ValueError()
++            return value
++        except Exception:
++            from .ultra_chat import UltraChatError
++            raise UltraChatError(403, "agent_permission_required", "Current scoped READ permission required") from None
++
++
++class AgentTurnSupport:
++    """Glue to the existing Turn journal/RAW/Run; no second scheduler or store."""
++    def _agent_verify(self, root, summary, turn):
++        import run_store as runs
++        refs, snap = turn.get("references", {}), turn.get("prepared", {})
++        if (refs.get("config_ref") != "agent-read-offline:v1"
++                or refs.get("context_ref") != "agent:"+turn["chat_id"]
++                or set(snap) != {"model", "scope", "revision", "context"}
++                or snap["model"] != refs.get("model_ref")
++                or type(snap["context"]) is not list
++                or turn.get("binding_sha256") != self._binding(turn)):
++            raise ValueError("Invalid agent binding")
++        entry = runs.get_run_index_entry(root, turn["run_id"])
++        if (not entry or any(summary.get(k) != turn[k] or entry.get(k) != turn[k]
++                              for k in ("run_id", "chat_id", "task_block_id"))
++                or summary.get("run_status") != self._run_status(turn["state"])):
++            raise ValueError("Invalid agent Run identity")
++
++    def _agent_view(self, root, turn, records):
++        from .turn_service import _digest
++        from .agent_tool_runtime import READ_TOOLS
++        import context_storage as core
++        if turn["state"] != "ACCEPTING":
++            user = self._raw(root, turn, "user")
++            if _digest(dict(idempotency_key=turn["idempotency_key"],
++                            text=user["original_text"], **turn["references"])) != turn["request_sha256"]:
++                raise ValueError("Invalid agent RAW")
++        started = terminal = None
++        tools, seen, current = [], set(), None
++        for record in records:
++            event, payload = record["event"], record["payload"]
++            if type(payload) is not dict:
++                raise ValueError("Invalid agent event")
++            if event == "turn_started":
++                if started or payload != self._started(turn):
++                    raise ValueError("Invalid agent start")
++                started = payload
++            elif event in ("agent_tool_started", "agent_tool_result"):
++                if not started or terminal or payload.get("attempt_id") != turn["attempt_id"]:
++                    raise ValueError("Invalid agent correlation")
++                cid = payload.get("call_id")
++                if type(cid) is not str or not _CALL_ID.fullmatch(cid):
++                    raise ValueError("Invalid agent call ID")
++                expected = {"attempt_id", "call_id", "name"}
++                if event == "agent_tool_result": expected |= {"status", "result"}
++                if set(payload) != expected:
++                    raise ValueError("Invalid agent event fields")
++                if event == "agent_tool_started":
++                    if current or cid in seen or payload.get("name") not in READ_TOOLS:
++                        raise ValueError("Invalid agent call")
++                    current = dict(payload); seen.add(cid)
++                    tools.append({"call_id": cid, "name": payload["name"], "status": "RUNNING"})
++                else:
++                    if (not current or cid != current["call_id"] or payload.get("name") != current["name"]
++                            or payload.get("status") not in ("RESULT", "REFUSED")):
++                        raise ValueError("Invalid agent result")
++                    tools[-1].update(status=payload["status"], result=payload.get("result"))
++                    current = None
++            elif event == "agent_terminal":
++                if not started or terminal or payload.get("attempt_id") != turn["attempt_id"]:
++                    raise ValueError("Invalid agent terminal")
++                if set(payload) != {"attempt_id", "state", "reason", "answer"}:
++                    raise ValueError("Invalid agent terminal fields")
++                terminal = payload
++            elif event == "turn_cancel_requested":
++                if payload != self._started(turn) or not turn["cancel_requested"]:
++                    raise ValueError("Invalid agent cancellation")
++            else:
++                raise ValueError("Unexpected agent event")
++        state = turn["state"]
++        answer = None
++        if terminal:
++            if terminal["state"] not in ("SUCCEEDED", "FAILED", "CANCELLED", "UNKNOWN"):
++                raise ValueError("Invalid agent outcome")
++            if state not in ("ATTEMPTING", "UNKNOWN", terminal["state"]):
++                raise ValueError("Invalid agent projection")
++            if terminal["state"] == "SUCCEEDED":
++                answer = terminal["answer"]
++                if type(answer) is not str or not answer.strip() or current or turn["cancel_requested"]:
++                    raise ValueError("Invalid agent success")
++        if state in ("READY", "ACCEPTING") and records:
++            raise ValueError("Unstarted agent has events")
++        if state in ("FAILED", "SUCCEEDED") and not terminal:
++            raise ValueError("Terminal agent lacks durable evidence")
++        if state == "ATTEMPTING" and not started:
++            raise ValueError("Attempting agent lacks start")
++        try:
++            assistant = self._raw(root, turn, "assistant")
++        except core.StorageReadError as exc:
++            if exc.code != "missing": raise
++            assistant = None
++        if assistant is not None and (not terminal or terminal["state"] != "SUCCEEDED"
++                                     or assistant["original_text"] != answer):
++            raise ValueError("Agent assistant lacks matching result")
++        if state == "SUCCEEDED" and (not terminal or terminal["state"] != state
++                or self._raw(root, turn, "assistant")["original_text"] != answer):
++            raise ValueError("Unproven agent success")
++        if state == "ATTEMPTING" and not self._is_active(root, turn):
++            state = "UNKNOWN"
++        return {**{k:turn[k] for k in ("turn_id", "run_id", "attempt_id", "user_message_id",
++                    "assistant_message_id", "idempotency_key")},
++                "state":state, "cancel_requested":turn["cancel_requested"],
++                "references":dict(turn["references"]), "answer":answer if state=="SUCCEEDED" else None,
++                "mode":"ORDINARY", "execution_mode":"AGENT_READ_OFFLINE", "tools":tools,
++                "diagnostic_code": terminal["reason"] if terminal else None, "usage":None}
++
++    def _settle_agent(self, root, turn):
++        records = self._records(root, turn)
++        view = self._agent_view(root, turn, records)
++        terminal = next((r["payload"] for r in records if r["event"] == "agent_terminal"), None)
++        if terminal and not turn["cancel_requested"]:
++            if terminal["state"] == "SUCCEEDED":
++                self._commit(root, turn, "assistant", terminal["answer"])
++            turn["state"] = terminal["state"]; self._save(root, turn)
++        return self._agent_view(root, turn, records)
++
++    def _execute_agent(self, root, workspace_id, chat_id, turn_id):
++        from .agent_tool_runtime import ReadGrant, ReadOnlyToolSession
++        from .agent_legacy_read import LegacyReadAdapter
++        from .agent_provider_codec import OpenAIReadStep
++        binding = self._agent_binding
++        with self._session(root, workspace_id, chat_id):
++            turn = self._load(root, workspace_id, chat_id, turn_id)
++            prompt = self._raw(root, turn, "user")["original_text"]
++        def cancelled():
++            with self._session(root, workspace_id, chat_id):
++                return self._load(root, workspace_id, chat_id, turn_id)["cancel_requested"]
++        def authorize(grant):
++            if cancelled(): return False
++            binding.check(root, workspace_id, chat_id, turn["prepared"]["revision"])
++            return grant.run_id == turn_id and grant.workspace_id == workspace_id
++        owner = self
++        class ObservedLegacy(LegacyReadAdapter):
++            def _execute_agent_function(self, rt, call, policy, backup):
++                # Correlation is set by ReadOnlyToolSession after argument/scope checks.
++                cid = session.current_call_id
++                base = {"attempt_id":turn["attempt_id"], "call_id":cid, "name":call["name"]}
++                with owner._session(root, workspace_id, chat_id):
++                    owner._event(root, turn, "agent_tool_started", base)
++                try:
++                    if not authorize(grant): raise PermissionError("revoked")
++                    result = super()._execute_agent_function(rt, call, policy, backup)
++                    if not authorize(grant): raise PermissionError("revoked")
++                except Exception:
++                    with owner._session(root, workspace_id, chat_id):
++                        owner._event(root, turn, "agent_tool_result", {**base, "status":"REFUSED", "result":None})
++                    raise
++                with owner._session(root, workspace_id, chat_id):
++                    owner._event(root, turn, "agent_tool_result", {**base, "status":"RESULT", "result":result})
++                return result
++        try:
++            grant = ReadGrant(turn_id, workspace_id, str(root), turn["prepared"]["scope"])
++            session = ReadOnlyToolSession(grant, ObservedLegacy(binding.legacy), authorize)
++            step = OpenAIReadStep(model=binding.model, supports_tools=True,
++                transport=binding.transport, context=turn["prepared"]["context"])
++            result = AgentLoop(session, step, cancelled).run(prompt)
++            state = {"COMPLETED":"SUCCEEDED", "CANCELLED":"CANCELLED", "UNKNOWN":"UNKNOWN"}.get(result.status,"FAILED")
++            reason, answer = result.reason, result.text
++        except Exception:
++            state, reason, answer = "UNKNOWN", "agent_execution_unverified", None
++        with self._session(root, workspace_id, chat_id):
++            current = self._load(root, workspace_id, chat_id, turn_id)
++            if current["cancel_requested"]:
++                state, reason, answer = "CANCELLED", "cancel_requested", None
++            self._event(root, current, "agent_terminal", {"attempt_id":current["attempt_id"],
++                "state":state,"reason":reason,"answer":answer})
++            if state == "SUCCEEDED": self._commit(root, current, "assistant", answer)
++            current["state"] = state; self._save(root, current)
++            return self._view(root, current)
+diff --git a/web_alarm/agent_provider_codec.py b/web_alarm/agent_provider_codec.py
+index 6ef3dc21..616cb195 100644
+--- a/web_alarm/agent_provider_codec.py
++++ b/web_alarm/agent_provider_codec.py
+@@ -189,16 +189,22 @@ class OpenAIReadStep:
+     Only complete, decoded JSON is accepted. Transport failure propagates so the
+     loop reports UNKNOWN; protocol rejection returns an invalid reply (no dispatch).
+     """
+-    def __init__(self, *, model, supports_tools, transport):
++    def __init__(self, *, model, supports_tools, transport, context=()):
+         self._model = _text(model, 256)
+         _require(supports_tools is True and callable(transport))
+         self._transport = transport
++        _require(type(context) in (tuple, list) and len(context) <= 128)
++        self._context = []
++        for msg in context:
++            _require(type(msg) is dict and set(msg) == {"role", "content"}
++                     and msg["role"] in ("system", "user", "assistant"))
++            self._context.append({"role":msg["role"], "content":_text(msg["content"])})
+ 
+     def __call__(self, messages, schemas):
+         try:
+             tools = encode_tools(schemas)
+             wire, seen = encode_messages(messages)
+-            payload = {"model": self._model, "messages": wire, "stream": False}
++            payload = {"model": self._model, "messages": deepcopy(self._context)+wire, "stream": False}
+             if tools:
+                 payload["tools"] = tools
+                 payload["tool_choice"] = "auto"
+diff --git a/web_alarm/agent_tool_runtime.py b/web_alarm/agent_tool_runtime.py
+index b9f16f99..8eaf3ec4 100644
+--- a/web_alarm/agent_tool_runtime.py
++++ b/web_alarm/agent_tool_runtime.py
+@@ -189,6 +189,7 @@ class ReadOnlyToolSession:
+             if call_id in self._seen:
+                 raise AgentToolDenied("duplicate_call_id")
+             self._seen.add(call_id)
++            self.current_call_id = call_id
+             if type(name) is not str or name not in READ_TOOLS:
+                 raise AgentToolDenied("tool_denied")
+             args = _validate_arguments(name, arguments)
+diff --git a/web_alarm/ordinary_provider.py b/web_alarm/ordinary_provider.py
+index 791c9094..1331e8df 100644
+--- a/web_alarm/ordinary_provider.py
++++ b/web_alarm/ordinary_provider.py
+@@ -124,6 +124,7 @@ class OrdinaryProviderFactory:
+         self._colibri_transport = None
+         self._colibri_grants = None
+         self._colibri_api = None
++        self._agent_binding = None
+ 
+     @classmethod
+     def for_session(cls, registry, session):
+@@ -136,7 +137,7 @@ class OrdinaryProviderFactory:
+         return factory
+ 
+     @classmethod
+-    def offline_application(cls, registry, root, fixture, *, colibri_transport=None):
++    def offline_application(cls, registry, root, fixture, *, colibri_transport=None, agent_binding=None):
+         root = Path(root).absolute()
+         if (cls is not OrdinaryProviderFactory or type(fixture) is not OfflineHTTPFixture
+                 or root.resolve() != root or Path(tempfile.gettempdir()).resolve() not in root.parents
+@@ -151,6 +152,12 @@ class OrdinaryProviderFactory:
+             if type(colibri_transport) is not OfflineColibriTransport:
+                 raise ValueError("Explicit isolated Colibri transport required")
+         factory._colibri_transport=colibri_transport
++        if agent_binding is not None:
++            from .agent_loop import OfflineAgentBinding
++            if (type(agent_binding) is not OfflineAgentBinding or agent_binding.registry is not registry
++                    or agent_binding.base != root):
++                raise ValueError('Exact offline agent binding required')
++        factory._agent_binding = agent_binding
+         return factory
+ 
+     @classmethod
+@@ -382,6 +389,9 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
+                 'provider_state': state, 'provider_reason': reason, 'real_available': active and not session.synthetic if session else False,
+                 'mode': 'ORDINARY', 'core_bridge': True, 'chat_preferences': True, 'compact_sidebar': True,
+                 'execution_mode': ('PROTOCOL_TEST' if session.synthetic else 'REAL') if active else 'OFFLINE_APPLICATION' if fixture else 'HOLD',
++                'agent_read': {'available':self._factory._agent_binding is not None,
++                    'models':[self._factory._agent_binding.model] if self._factory._agent_binding else [],
++                    'mode':'OFFLINE_ONLY'},
+                 'models': models,
+                 **({'colibri_offline':True} if self._colibri_transport is not None and not self._colibri_standard else {}),
+                 **({'colibri_standard':True} if self._colibri_standard and self._colibri_transport is not None else {}),
+@@ -661,6 +671,15 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
+             raise UltraChatError(503, "ordinary_model_unavailable", "Chat model could not be verified") from None
+ 
+     def submit_turn(self, wa_workspace_id, chat_id, body, *, diagnostic=False):
++        if type(body) is dict and 'agent_mode' in body:
++            if body.get('agent_mode') != 'READ' or set(body) != {'idempotency_key','model_ref','text','agent_mode'}:
++                raise UltraChatError(400, 'invalid_turn_request', 'Invalid agent mode')
++            return self._submit_agent(wa_workspace_id, chat_id, body)
++        root, wid = self._writable_workspace(_core(), wa_workspace_id)
++        with self._owner_lock:
++            active = self._owners.get((wid, chat_id))
++            if active is not None and active[3] == 'agent-read-offline:v1':
++                raise UltraChatError(409, 'test_chat_busy', 'Wait for the active agent Turn')
+         self._ensure_standard_transport()
+         if type(body) is not dict or set(body) != {"idempotency_key", "model_ref", "text"}:
+             raise UltraChatError(400, "invalid_turn_request", "Expected model, text and retry key")
+@@ -754,6 +773,54 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
+                 result = {**result, 'evm_status_sync': 'UNAVAILABLE'}
+         return self._application_view(result)
+ 
++    def _submit_agent(self, wa_workspace_id, chat_id, body):
++        root, wid = self._writable_workspace(_core(), wa_workspace_id)
++        scope = (wid, chat_id)
++        with self._owner_lock:
++            if scope in self._owners:
++                raise UltraChatError(409, 'test_chat_busy', 'Wait for the active Chat Turn')
++            from .turn_service import TurnService
++            self._owners[scope] = (body.get('idempotency_key'), TurnService(test_roots=[root]), 'agent:'+chat_id, 'agent-read-offline:v1')
++        try:
++            return self._submit_agent_bound(wa_workspace_id, chat_id, body)
++        finally:
++            with self._owner_lock:
++                self._owners.pop(scope, None)
++
++    def _submit_agent_bound(self, wa_workspace_id, chat_id, body):
++        from .turn_service import TurnService, KEY, identities
++        clean = {k:body[k] for k in ('idempotency_key','model_ref','text')}
++        key = clean['idempotency_key']
++        if type(key) is not str or not KEY.fullmatch(key):
++            raise UltraChatError(400, 'invalid_turn_request', 'Invalid retry key')
++        root, wid = self._writable_workspace(_core(), wa_workspace_id)
++        # A restarted/default server may inspect a prior agent Turn without a grant.
++        reader = TurnService(test_roots=[root])
++        try:
++            with reader._session(root, wid, chat_id):
++                previous = reader._load(root,wid,chat_id,identities(wid,chat_id,key)['turn_id'])
++        except UltraChatError as exc:
++            if exc.code not in ('turn_not_found','turn_acceptance_incomplete'): raise
++            previous = None
++        if previous is not None:
++            if previous['schema_version'] != 4:
++                raise UltraChatError(409, 'idempotency_conflict', 'Retry mode differs')
++            turns = reader
++        else:
++            binding = self._factory._agent_binding
++            if binding is None or binding.model != clean['model_ref']:
++                raise UltraChatError(403,'agent_capability_unavailable','Provider Tool Calling is not admitted')
++            if self._api is not None and not self._api.model_cards.is_enabled(clean['model_ref']):
++                raise UltraChatError(403,'ordinary_model_disabled','Model is disabled in EVM')
++            binding.check(root,wid,chat_id)
++            # Shared history validation refuses any nonterminal Chat Turn.
++            turns = TurnService(test_roots=[root],agent_binding=binding)
++            turns._agent_context_loader = lambda: self._chat_context(root,chat_id)
++        with self._owner_lock:
++            self._owners[(wid,chat_id)] = (key,turns,'agent:'+chat_id,'agent-read-offline:v1')
++        return turns.submit(root,wid,chat_id,{**clean,'context_ref':'agent:'+chat_id,
++                                              'config_ref':'agent-read-offline:v1'})
++
+     def _standard_grant(self,root,wid,chat_id,target_id):
+         from .colibri_binding import BindingStore
+         binding=BindingStore(self._api.ultra_connections.path.parent.parent).load()
+diff --git a/web_alarm/turn_service.py b/web_alarm/turn_service.py
+index 788e294c..2854876e 100644
+--- a/web_alarm/turn_service.py
++++ b/web_alarm/turn_service.py
+@@ -106,9 +106,12 @@ class _TurnAdmission:
+             raise chat.PreSendUncertain('physical_admission_not_verified') from None
+ 
+ 
+-class TurnService:
++from .agent_loop import AgentTurnSupport
++
++
++class TurnService(AgentTurnSupport):
+     def __init__(self, *, test_roots=(), offline_adapter=None, provider_session=None,
+-                 provider_workspace=None, colibri_adapter=None, colibri_scope=None):
++                 provider_workspace=None, colibri_adapter=None, colibri_scope=None, agent_binding=None):
+         self.test_roots = frozenset(Path(p).resolve() for p in test_roots)
+         if offline_adapter is not None:
+             from .ordinary_chat_test_adapter import OfflineTestAdapter
+@@ -148,6 +151,13 @@ class TurnService:
+                 raise ValueError('Colibri adapter requires a verified Workspace scope')
+         elif colibri_scope is not None:
+             raise ValueError('Colibri scope without adapter')
++        if agent_binding is not None:
++            from .agent_loop import OfflineAgentBinding
++            if (type(agent_binding) is not OfflineAgentBinding or not self.test_roots
++                    or any(agent_binding.base / "projects" != p.parent for p in self.test_roots)
++                    or offline_adapter is not None or colibri_adapter is not None or provider_session is not None):
++                raise ValueError('Isolated agent binding required')
++        self._agent_binding = agent_binding
+         self._colibri_adapter = colibri_adapter
+         self._colibri_scope = colibri_scope
+         self._provider_session = provider_session
+@@ -201,6 +211,10 @@ class TurnService:
+             if any(type(body[k]) is not str or not body[k].strip() or len(body[k]) > 256
+                    for k in ('model_ref', 'context_ref')):
+                 raise UltraChatError(400, 'invalid_turn_reference', 'Invalid offline reference')
++        elif body['config_ref'] == 'agent-read-offline:v1':
++            if (type(body['model_ref']) is not str or not 0 < len(body['model_ref']) <= 256
++                    or type(body['context_ref']) is not str or not body['context_ref'].startswith('agent:chat_')):
++                raise UltraChatError(400, 'invalid_turn_reference', 'Invalid agent reference')
+         elif body['config_ref'] in ('colibri-offline:v1', 'colibri-standard:v1'):
+             from .colibri_turn import model_ref
+             if (not model_ref(body['model_ref']) or type(body['context_ref']) is not str
+@@ -224,7 +238,7 @@ class TurnService:
+         if turn is None:
+             raise UltraChatError(409, 'turn_acceptance_incomplete', 'Repeat the original request to finish acceptance')
+         if (not isinstance(turn, dict) or type(turn.get('schema_version')) is not int
+-                or turn['schema_version'] not in (1, 2, 3)
++                or turn['schema_version'] not in (1, 2, 3, 4)
+                 or summary.get('workspace_id') != workspace_id or turn.get('workspace_id') != workspace_id
+                 or turn.get('chat_id') != chat_id or not isinstance(turn.get('state'), str)
+                 or turn['state'] not in STATES
+@@ -238,6 +252,8 @@ class TurnService:
+                 raise ValueError('Damaged TEST references')
+         elif turn['schema_version'] == 2:
+             self._verify_offline_binding(root, summary, turn)
++        elif turn['schema_version'] == 4:
++            self._agent_verify(root, summary, turn)
+         else:
+             from .colibri_turn import CONFIG_REF, STANDARD_CONFIG_REF, restore
+             refs = turn.get('references')
+@@ -299,6 +315,11 @@ class TurnService:
+ 
+     @staticmethod
+     def _producer(turn):
++        if turn['schema_version'] == 4:
++            return {'kind':'ordinary_chat_provider', 'provider':'agent_offline',
++                    'run_id':turn['run_id'], 'turn_id':turn['turn_id'],
++                    'model_id':turn['references']['model_ref'], 'model_display_name':'Агент · READ · OFFLINE',
++                    'binding_sha256':turn['binding_sha256']}
+         if turn['schema_version'] == 3:
+             binding = turn['prepared']['binding']
+             standard = turn['references']['config_ref'] == 'colibri-standard:v1'
+@@ -322,7 +343,7 @@ class TurnService:
+         if (not isinstance(value, dict) or value.get('workspace_id') != turn['workspace_id'] or value.get('chat_id') != turn['chat_id']
+                 or value.get('message_id') != message_id or value.get('role') != ('user' if role == 'user' else 'assistant')
+                 or value.get('producer') != TurnService._producer(turn) or value.get('task_block_id') != turn['task_block_id']
+-                or (turn['schema_version'] in (2,3) and value.get('schema_version') != core.SCHEMA_VERSION)):
++                or (turn['schema_version'] in (2,3,4) and value.get('schema_version') != core.SCHEMA_VERSION)):
+             raise ValueError('RAW identity mismatch')
+         return value
+ 
+@@ -344,6 +365,9 @@ class TurnService:
+ 
+     @staticmethod
+     def _started(turn):
++        if turn['schema_version'] == 4:
++            return {'attempt_id':turn['attempt_id'], 'mode':'AGENT_READ_OFFLINE',
++                    'binding_sha256':turn['binding_sha256']}
+         if turn['schema_version'] == 3:
+             from .colibri_turn import start
+             return start(turn)
+@@ -445,6 +469,8 @@ class TurnService:
+         state = turn['state']
+         if records is None:
+             records = self._records(root, turn)  # verify checksums/tails even in a terminal projection
++        if turn['schema_version'] == 4:
++            return self._agent_view(root, turn, records)
+         if turn['schema_version'] == 3:
+             return self._colibri_view(root, turn, records)
+         offline = turn['schema_version'] == 2
+@@ -624,6 +650,7 @@ class TurnService:
+         ids = identities(workspace_id, chat_id, body['idempotency_key'])
+         offline = body['config_ref'] == OFFLINE_REF
+         local = body['config_ref'] in ('colibri-offline:v1', 'colibri-standard:v1')
++        agent = body['config_ref'] == 'agent-read-offline:v1'
+         with self._session(root, workspace_id, chat_id):
+             summary = runs.load_run_summary(root, ids['run_id'], chat_id)
+             if summary is not None and not isinstance(summary, dict):
+@@ -638,6 +665,19 @@ class TurnService:
+                 if self._colibri_adapter is None:
+                     raise UltraChatError(403,'local_provider_unavailable','Local provider is not enabled')
+                 snapshot = self._colibri_adapter.freeze(body, ids, chat_id)
++            if agent and (summary is None or summary.get('turn') is None):
++                if self._agent_binding is None or self._agent_binding.model != body['model_ref']:
++                    raise UltraChatError(403, 'agent_capability_unavailable', 'Tool Calling is not admitted')
++                index = runs.load_workspace_run_index(root)
++                for other_id, entry in index['runs'].items():
++                    if entry.get('chat_id') != chat_id or other_id == ids['run_id']:
++                        continue
++                    other = runs.load_run_summary(root, other_id, chat_id)
++                    if other and other.get('turn', {}).get('state') in ('ACCEPTING','READY','ATTEMPTING'):
++                        raise UltraChatError(409, 'test_chat_busy', 'Wait for the active Chat Turn')
++                permit = self._agent_binding.check(root, workspace_id, chat_id)
++                snapshot = dict(model=body['model_ref'], scope=permit['scope'], revision=permit['revision'],
++                                context=self._agent_context_loader())
+             if summary is None:
+                 # A crash here has accepted no body/RAW yet; a retry can finish the empty reservation.
+                 runs.create_run_summary(root, workspace_id, chat_id, ids['task_block_id'], ids['run_id'])
+@@ -654,6 +694,9 @@ class TurnService:
+                         prepared = self._offline_adapter.restore(snapshot, turn['references'], body['text'])
+                         turn['ordinary_admission'] = self._offline_adapter.admission_snapshot(prepared)
+                     turn['binding_sha256'] = self._binding(turn)
++                elif agent:
++                    turn.update(schema_version=4, prepared=snapshot, references={k: body[k] for k in REFERENCES})
++                    turn['binding_sha256'] = self._binding(turn)
+                 elif local:
+                     turn.update(schema_version=3, prepared=snapshot, references={k: body[k] for k in REFERENCES})
+                     turn['binding_sha256'] = self._binding(turn)
+@@ -664,11 +707,13 @@ class TurnService:
+             # This explicit repeat may repair an interrupted append, never execute a started attempt again.
+             runs.recover_run_records(root,turn['run_id'])
+             if turn['state'] == 'ACCEPTING':
+-                if offline or local:
++                if offline or local or agent:
+                     self._view(root, turn)
+                 self._commit(root,turn,'user',body['text'])
+                 turn['state']='READY'; self._save(root,turn)
+             if turn['state'] == 'ATTEMPTING':
++                if agent:
++                    return self._settle_agent(root, turn)
+                 if local:
+                     return self._settle_colibri(root, turn)
+                 if offline:
+@@ -691,7 +736,7 @@ class TurnService:
+         # crashed process loses its lock, not its immutable request identity.
+         with self._session(root,workspace_id,chat_id):
+             turn=self._load(root,workspace_id,chat_id,turn_id)
+-            local=turn['schema_version']==3
++            local=turn['schema_version'] in (3,4)
+         if local:
+             from .colibri_owner_lease import claim,OwnerLeaseBusy,OwnerLeaseUnavailable
+             try:
+@@ -713,7 +758,13 @@ class TurnService:
+             self._view(root,turn)  # validate the accepted RAW again immediately before reserving execution
+             offline = turn['schema_version'] == 2
+             local = turn['schema_version'] == 3
+-            if local:
++            agent = turn['schema_version'] == 4
++            if agent:
++                if self._agent_binding is None:
++                    raise UltraChatError(403, 'agent_capability_unavailable', 'Tool Calling is not admitted')
++                self._agent_binding.check(root, workspace_id, chat_id, turn['prepared']['revision'])
++                prepared = None
++            elif local:
+                 from .colibri_turn import restore
+                 if self._colibri_adapter is None:
+                     raise UltraChatError(403,'local_provider_unavailable','Local provider is not enabled')
+@@ -726,6 +777,8 @@ class TurnService:
+             self._event(root,turn,'turn_started',start)
+             with self._active_lock: self._active.add(active_key)
+         try:
++            if agent:
++                return self._execute_agent(root, workspace_id, chat_id, turn_id)
+             if local:
+                 return self._execute_colibri(root, workspace_id, chat_id, turn_id, start, prepared)
+             if offline:
+@@ -1181,5 +1234,5 @@ class TurnService:
+                 raise UltraChatError(409,'turn_acceptance_incomplete','Complete acceptance before cancellation')
+             turn['state']='UNKNOWN' if turn['state']=='ATTEMPTING' else 'CANCELLED'
+             self._save(root,turn)
+-            self._event(root,turn,'turn_cancel_requested',self._started(turn) if offline else {'attempt_id':turn['attempt_id']})
++            self._event(root,turn,'turn_cancel_requested',self._started(turn) if offline or turn['schema_version']==4 else {'attempt_id':turn['attempt_id']})
+             return self._view(root,turn)
+diff --git a/web_alarm/ui.py b/web_alarm/ui.py
+index c03a605d..86501b35 100644
+--- a/web_alarm/ui.py
++++ b/web_alarm/ui.py
+@@ -484,6 +484,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
+ <div class="row"><label for="chatInput">Сообщение</label><span class="composer-actions"><span id="chatModelError" class="chat-model-error" role="alert" hidden></span><span class="chat-model-picker"><button type="button" id="chatModelPick" aria-haspopup="listbox" aria-expanded="false" aria-controls="chatModelMenu" title="Выбрать модель для следующего сообщения">Выбрать модель ▾</button><div id="chatModelMenu" class="chat-model-menu" role="listbox" aria-label="Модель Чата Нейрополис" hidden></div></span><button type="button" id="chatMic" disabled data-extension="voice-input" aria-label="Голосовой ввод — появится позже" title="Голосовой ввод появится позже">🎤</button></span></div>
+ <p id="chatComposerNote" class="muted">Отправка сообщений появится на следующем этапе. Сейчас Чат Нейрополис читает сохранённую историю, создаёт и переименовывает диалоги.</p>
+ <button type="button" id="chatComposerGrip" class="chat-resize" role="separator" aria-label="Высота поля сообщения" aria-orientation="horizontal" aria-valuemin="72" aria-valuemax="420" aria-valuenow="140" title="Потяните вверх или вниз; стрелки клавиатуры меняют высоту"></button>
++<button type="button" id="chatAgentMode" aria-pressed="false" title="Только разрешённые READ-инструменты">Обычный чат</button><pre id="chatAgentTools" class="msg-text" hidden></pre>
+ <div class="chat-input-wrap"><textarea id="chatInput" disabled aria-describedby="chatComposerNote" placeholder="Отправка появится на следующем этапе"></textarea><button type="button" id="chatSend" disabled data-recover="false" title="Отправить (Enter)">Отправить</button></div>
+ </form>
+ </div>
+@@ -2429,7 +2430,26 @@ async function saveChatPreferences(){
+   }catch(_){if(epoch===chat.epoch&&revision===chatPreferencesRevision)text('chatPreferencesStatus','Сохранение не подтверждено. Проверьте настройки повторным открытием.');}
+   finally{if(epoch===chat.epoch&&revision===chatPreferencesRevision)preferencesBusy(false)}
+ }
++function agentReadSelected(){try{return localStorage.getItem(turnScope()+'.agentRead')==='READ'}catch(_){return false}}
++function renderAgentMode(){
++  if(chatTurn.agentToolScope!==turnScope())renderAgentTools(null);
++  const on=agentReadSelected(),pending=turnPending();
++  $('chatAgentMode').hidden=!chatTurn.ordinary;
++  $('chatAgentMode').textContent=on?'Агент · READ':'Обычный чат';
++  $('chatAgentMode').setAttribute('aria-pressed',String(on));
++  $('chatAgentMode').disabled=chatTurn.busy||!!pending||!chat.workspace||!chat.chat;
++  $('chatAgentMode').title=chatTurn.provider?.agent_read?.available?
++    'Агент читает только разрешённые файлы Workspace':'Tool Calling пока недоступен для этой модели';
++}
++function renderAgentTools(result){
++  chatTurn.agentToolScope=turnScope();
++  const tools=Array.isArray(result?.tools)?result.tools:[];
++  $('chatAgentTools').hidden=result?.execution_mode!=='AGENT_READ_OFFLINE';
++  $('chatAgentTools').textContent=tools.map(t=>t.name+' · '+t.status+
++    (t.result==null?'':'\n'+JSON.stringify(t.result))).join('\n');
++}
+ function renderTurnComposer(){
++  renderAgentMode();
+   const liveVisible=chatTurn.ordinary&&!stage5Offline;
+   const enabled=chatTurn.available&&!!chat.workspace&&!!chat.chat;
+   const pending=turnPending();
+@@ -2528,10 +2548,10 @@ function pollColibriProgress(base,scope,key){
+     try{
+       const result=await chatGet(base+'/by-key/'+encodeURIComponent(key));
+       if(!current())return;
+-      if(isColibriTurn(result)&&result.idempotency_key===key){
++      if((isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&result.idempotency_key===key){
+         if(['ACCEPTING','READY','ATTEMPTING'].includes(result.state)){
+-          chatTurn.state=result.state;renderColibriProgress(result);renderTurnComposer();
+-          text('chatTurnStatus','Локальная модель обрабатывает запрос…');
++          chatTurn.state=result.state;renderColibriProgress(result);renderAgentTools(result);renderTurnComposer();
++          text('chatTurnStatus',result.execution_mode==='AGENT_READ_OFFLINE'?'Агент выполняет задачу…':'Локальная модель обрабатывает запрос…');
+         }else if(!chatTurn.busy){
+           showTurn(result);await loadChatHistory(false);return;
+         }
+@@ -2546,13 +2566,15 @@ function showTurn(result){
+   chatTurn.revision++;
+   chatTurn.state=result.state;
+   renderColibriProgress(result);
++  renderAgentTools(result);
+   if(!['ACCEPTING','READY','ATTEMPTING'].includes(result.state))clearColibriProgressTimer();
+-  else if(isColibriTurn(result)&&!chatTurn.busy&&turnPending()?.key)
++  else if((isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&!chatTurn.busy&&turnPending()?.key)
+     pollColibriProgress(turnBase(),turnScope(),turnPending().key);
+   const labels={ACCEPTING:'Приём не завершён. Для продолжения нужен исходный текст.',READY:'Принято. Ожидает явного продолжения.',ATTEMPTING:'Выполняется: TEST-имитатор обрабатывает запрос…',SUCCEEDED:'TEST: ответ сохранён.',FAILED:'TEST: выполнение завершилось ошибкой.',CANCELLED:'Отменено до выполнения.',UNKNOWN:'Исход неизвестен. Повтор ключа проверит сохранённые факты; повторного исполнения нет.'};
+   if(result.execution_mode==='COLIBRI_OFFLINE')Object.assign(labels,{ATTEMPTING:'Локальная модель обрабатывает запрос…',SUCCEEDED:'Ответ локальной модели сохранён (OFFLINE).',FAILED:'Запрос к локальной модели завершился ошибкой.'});
+   if(result.execution_mode==='COLIBRI_STANDARD')Object.assign(labels,{ATTEMPTING:'Локальная модель обрабатывает запрос…',SUCCEEDED:'Ответ локальной модели сохранён.',FAILED:'Запрос к локальной модели завершился ошибкой.'});
+   if(result.execution_mode==='REAL')Object.assign(labels,{ATTEMPTING:'GigaChat обрабатывает запрос…',SUCCEEDED:'Ответ GigaChat сохранён.',FAILED:'Запрос GigaChat завершился ошибкой.'});
++  if(result.execution_mode==='AGENT_READ_OFFLINE')Object.assign(labels,{ATTEMPTING:'Агент выполняет задачу…',SUCCEEDED:'Агент: ответ сохранён.',FAILED:'Агент: выполнение запрещено или завершилось ошибкой.',CANCELLED:'Агент: отменено.'});
+   const detail=modelChat()?' · '+result.references.model_ref+(result.usage?.total_tokens==null?'':' · usage '+result.usage.total_tokens):'';
+   text('chatTurnStatus',labels[result.state]+detail+(typeof result.diagnostic_code==='string'?' · '+result.diagnostic_code:'')+
+     (result.evm_status_sync==='UNAVAILABLE'?' · Статус EVM не обновлён; проверьте подключение.':''));
+@@ -2624,13 +2646,14 @@ async function sendTurn(){
+   const epoch=chat.epoch,scope=turnScope(),base=turnBase(),value=$('chatInput').value;
+   if(chatTurn.models.find(m=>m.model_id===chatTurn.model)?.is_local&&
+      chatTurn.models.find(m=>m.model_id===chatTurn.model)?.availability!=='AVAILABLE'&&!turnPending())return;
++  const agentRequest=turnPending()?.agent===true||(!turnPending()&&agentReadSelected());
+   const localRequest=chatTurn.colibri&&String(turnPending()?.model||chatTurn.model||'').startsWith('tgt_');
+   if(localRequest)renderColibriProgress(null);
+   chatTurn.busy=true;renderTurnComposer();text('chatTurnStatus',localRequest?'Принимаем запрос к локальной модели…':'Принимаем TEST-запрос…');
+   try{
+     let pending=JSON.parse(localStorage.getItem(scope)||'null');
+     if(!pending){
+-      pending=modelChat()?{key:crypto.randomUUID(),text:value,model:chatTurn.model}:{key:crypto.randomUUID()};
++      pending=modelChat()?{key:crypto.randomUUID(),text:value,model:chatTurn.model,...(agentRequest?{agent:true}:{})}:{key:crypto.randomUUID()};
+       localStorage.setItem(scope,JSON.stringify(pending));
+       if(modelChat()){chatTurn.state=null;$('chatTurnNew').hidden=true;renderTurnComposer()}
+     }
+@@ -2644,7 +2667,8 @@ async function sendTurn(){
+     }
+     const request=modelChat()?{idempotency_key:pending.key,text:pending.text??value,model_ref:pending.model}:
+       {idempotency_key:pending.key,text:value,model_ref:'local-test:v1',context_ref:'empty:v1',config_ref:'test-only:v1'};
+-    if(localRequest)pollColibriProgress(base,scope,pending.key);
++    if(agentRequest)request.agent_mode='READ';
++    if(localRequest||agentRequest)pollColibriProgress(base,scope,pending.key);
+     const result=await chatPost(base,request);
+     if(epoch===chat.epoch){showTurn(result);await loadChatHistory(false)}
+     if(chatTurn.ordinary){evmChannel?.postMessage({kind:'model_state'});await loadChatAccess().catch(()=>{})}
+@@ -2654,13 +2678,14 @@ async function sendTurn(){
+     // A local admission rejection happens before creation of a Turn. Do not
+     // discard a saved key for ambiguous post-dispatch errors.
+     const preflight=localRequest&&['unsupported_capability','model_disabled','ordinary_model_disabled','local_provider_unavailable','local_permission_required','local_binding_changed','local_scope_changed','stale_target'].includes(e.code);
+-    if(invalid||preflight||providerHold)localStorage.removeItem(scope);
+-    if(epoch===chat.epoch)text('chatTurnStatus',providerHold?providerReason(String(e.message||e.code).replace(/^GigaChat: /,'')):preflight?(e.code==='unsupported_capability'?
++    const agentDenied=['agent_permission_required','agent_capability_unavailable'].includes(e.code);
++    if(invalid||preflight||providerHold||agentDenied)localStorage.removeItem(scope);
++    if(epoch===chat.epoch)text('chatTurnStatus',agentDenied?'Агент: нет разрешения на READ или подтверждённой поддержки Tool Calling. Запрос не выполнен.':providerHold?providerReason(String(e.message||e.code).replace(/^GigaChat: /,'')):preflight?(e.code==='unsupported_capability'?
+       'Клиент Нейрополис не поддерживает системные инструкции этого контекста. Текст запроса не отправлен.':
+       'Локальная модель недоступна или отключена. Текст запроса не отправлен.'):invalid?'TEST · исправьте текст или выбор модели.':
+       e.code==='idempotency_conflict'?'Конфликт ключа: верните исходный текст. Перезаписи нет.':'Ответ не подтверждён. Ключ сохранён. Проверьте состояние запроса перед повтором.')
+   }
+-  finally{if(localRequest&&epoch===chat.epoch)clearColibriProgressTimer();chatTurn.busy=false;renderTurnComposer()}
++  finally{if((localRequest||agentRequest)&&epoch===chat.epoch)clearColibriProgressTimer();chatTurn.busy=false;renderTurnComposer()}
+ }
+ async function cancelTurn(){
+   const pending=turnPending();if(!pending)return;const epoch=chat.epoch;
+@@ -3540,6 +3565,11 @@ function setupChatComposerResize(){
+ }
+ 
+ setupChatComposerResize();
++$('chatAgentMode').onclick=()=>{
++  if(chatTurn.busy||turnPending()||!chat.workspace||!chat.chat)return;
++  localStorage.setItem(turnScope()+'.agentRead',agentReadSelected()?'CHAT':'READ');
++  renderTurnComposer();
++};
+ $('chatSend').onclick=sendTurn;
+ $('evmTopmost').onclick=toggleTopmost;
+ $('evmExternalRefresh').onclick=()=>loadEvm();
+diff --git a/web_alarm/ultra_chat.py b/web_alarm/ultra_chat.py
+index 84974e1a..43208c07 100644
+--- a/web_alarm/ultra_chat.py
++++ b/web_alarm/ultra_chat.py
+@@ -460,12 +460,13 @@ class OfflineUltraChatService(UltraChatService):
+             for item in tracked:
+                 raw = core.read_ultra_json_bounded(root, ("chats", chat_id, "messages", item["message_id"] + ".json"),
+                                                   max_bytes=1048576)
+-                if item["role"] == "user" and raw.get("producer", {}).get("kind") != "offline_chat_fixture":
++                agent = raw.get("producer", {}).get("provider") == "agent_offline"
++                if item["role"] == "user" and raw.get("producer", {}).get("kind") != "offline_chat_fixture" and not agent:
+                     continue
+                 run_id = raw["producer"]["run_id"]
+                 turn = turns.get(root, workspace_id, chat_id, run_id)
+                 if item["role"] == "user":
+-                    if turn["mode"] != "TEST_OFFLINE" or turn["user_message_id"] != item["message_id"]:
++                    if (turn["mode"] != "TEST_OFFLINE" and not (agent and turn.get("execution_mode")=="AGENT_READ_OFFLINE")) or turn["user_message_id"] != item["message_id"]:
+                         raise ValueError("TEST user RAW has no matching Turn")
+                     # RUNNING in the durable index alone cannot prove that an owner is alive.
+                     # The same TurnService used for execution distinguishes active from lost-owner UNKNOWN.
+@@ -474,7 +475,7 @@ class OfflineUltraChatService(UltraChatService):
+                                        "SUCCEEDED": "request", "FAILED": "request_failed",
+                                        "CANCELLED": "cancelled", "UNKNOWN": "unknown"}[turn["state"]]
+                     continue
+-                if (turn["mode"] != "TEST_OFFLINE" or turn["state"] != "SUCCEEDED"
++                if ((turn["mode"] != "TEST_OFFLINE" and not (agent and turn.get("execution_mode")=="AGENT_READ_OFFLINE")) or turn["state"] != "SUCCEEDED"
+                         or turn["assistant_message_id"] != item["message_id"] or turn["answer"] != item["text"]):
+                     raise ValueError("TEST assistant RAW has no confirmed result")
+         except (KeyError, TypeError, ValueError, core.StorageReadError, UltraChatError):
+diff --git a/Документация/Агентская система Студии Нейрополис.md b/Документация/Агентская система Студии Нейрополис.md
+index c6883baf..e29f67e4 100644
+--- a/Документация/Агентская система Студии Нейрополис.md	
++++ b/Документация/Агентская система Студии Нейрополис.md	
+@@ -1,5 +1,7 @@
+ # Агентская система Студии Нейрополис
+ 
++**30.11.2026 · Codex 007 · AG-0006 / CODEX-WUA-AGENT-A1E-20261130-001.** Назначено владельцем; локально объединены main `fa76646416a6ae9aed8dec92344c951ca71ec5ce` и WEB40 `0bd7236260af76d45def09a75dba8872f910b456` (общий предок `06c5fde44484251cffbf0cfb782b826964068f34`). Merge `934fc44d9e37858171067af1addabb0ec3864ce5`, ветка `integration/agent-chat-ag0006`; публикации нет. Явный режим «Агент · READ» подключён к существующим HTTP Chat / Turn / Run Store / RAW, ядру AgentLoop и полному legacy server module. Четыре READ-команды выполняются на временном Workspace через существующий dispatcher. Durable события сохраняют call/result и принадлежность run/chat/Workspace; restart после потери процесса даёт UNKNOWN без повторного исполнения. Пустой grant store и отсутствие доказанной capability закрывают доступ; обычный чат остаётся режимом по умолчанию. Агентский transport доступен только через явно внедрённый OFFLINE factory. Bridge v1, Client и Manager не менялись. **OFFLINE candidate; INDEPENDENT NOT VERIFIED; LIVE HOLD.** Снимок файлов до/после READ обнаруживает проверенные изменения, но не является атомарной OS-защитой от враждебной замены пути или отзыва в точке I/O. Эксплуатационный доступ не открыт; новые provider adapters, GUI/REAL и независимая Windows CI — отдельные gates. Фактические команды, counts, исходные FAIL, negative controls и пределы — `reports/CODEX-WUA-AGENT-A1E-20261130-001/report.md`. №34/05/36.4 получают адресные дельты в пакете; исторические результаты ниже сохранены.
++
+ **Дата:** 29.11.2026. **Редакция:** 1 — инвентаризация исходников / проектное предложение. **Состояние:** SOURCE REVIEW / NOT RUN. Отдельная точка входа для развития агентской инфраструктуры всей Студии, не только Blueprint. Создание документа разрешено владельцем. Внутренние связи Obsidian не добавляются по его распоряжению.
+ 
+ ## 1. Цель и границы
+diff --git a/Документация/План исполнения агентской системы.md b/Документация/План исполнения агентской системы.md
+index c6f4ae4c..113886e3 100644
+--- a/Документация/План исполнения агентской системы.md	
++++ b/Документация/План исполнения агентской системы.md	
+@@ -1,5 +1,7 @@
+ # План исполнения агентской системы
+ 
++**30.11.2026 · Codex 007 · AG-0006 / CODEX-WUA-AGENT-A1E-20261130-001.** Назначено владельцем; локально объединены main `fa76646416a6ae9aed8dec92344c951ca71ec5ce` и WEB40 `0bd7236260af76d45def09a75dba8872f910b456` (общий предок `06c5fde44484251cffbf0cfb782b826964068f34`). Merge `934fc44d9e37858171067af1addabb0ec3864ce5`, ветка `integration/agent-chat-ag0006`; публикации нет. Явный режим «Агент · READ» подключён к существующим HTTP Chat / Turn / Run Store / RAW, ядру AgentLoop и полному legacy server module. Четыре READ-команды выполняются на временном Workspace через существующий dispatcher. Durable события сохраняют call/result и принадлежность run/chat/Workspace; restart после потери процесса даёт UNKNOWN без повторного исполнения. Пустой grant store и отсутствие доказанной capability закрывают доступ; обычный чат остаётся режимом по умолчанию. Агентский transport доступен только через явно внедрённый OFFLINE factory. Bridge v1, Client и Manager не менялись. **OFFLINE candidate; INDEPENDENT NOT VERIFIED; LIVE HOLD.** Снимок файлов до/после READ обнаруживает проверенные изменения, но не является атомарной OS-защитой от враждебной замены пути или отзыва в точке I/O. Эксплуатационный доступ не открыт; новые provider adapters, GUI/REAL и независимая Windows CI — отдельные gates. Фактические команды, counts, исходные FAIL, negative controls и пределы — `reports/CODEX-WUA-AGENT-A1E-20261130-001/report.md`. №34/05/36.4 получают адресные дельты в пакете; исторические результаты ниже сохранены.
++
+ **29.11.2026 · WEB40 · OWNER GO — параллельная изолированная разработка.** Корневой документ: «Агентская система Студии Нейрополис». В графе Obsidian единственная связь этого плана — входящая ссылка из корневого документа. Реестр: `Документация/Реестр задач агентской системы.md` (текстовый адрес). План фиксирует порядок, не назначает задачи Codex и не открывает LIVE. AG-ID постоянны; полноценный TASK ID и HISTORY ID учитываются по штатному процессу.
+ 
+ ## Цель
+@@ -15,7 +17,7 @@
+ | A1b / AG-0003 | Цикл model → call → validation/dispatch → result → model → final; ограничения, отмена, UNKNOWN | LOCAL AUTHOR PASS 48/48 (20+28); negative control RED; publication HOLD |
+ | A1c / AG-0004 | Подключить существующий legacy READ toolbox на синтетическом Workspace, не копировать файловые операции | AUTHOR WINDOWS 63 PASS / 1 POSIX SKIP; negative RED; independent/full import NOT RUN |
+ | A1d / AG-0005 | Провайдер-адаптер tool calls/results, одна последовательность fake provider ↔ runtime, schema/capability validation | AUTHOR WINDOWS 93 PASS / 1 POSIX SKIP; negative RED; OpenAI-compatible synthetic only; independent NOT RUN |
+-| A1e / AG-0006 | Единый agent-mode в существующем Chat/Workspace и Run/Turn/RAW/Evidence, durable ID и отмена | HOLD на интеграцию до сверки M1-11 и отдельного согласования shared scope |
++| A1e / AG-0006 | Единый agent-mode в существующем Chat/Workspace и Run/Turn/RAW/Evidence, durable ID и отмена | OFFLINE integrated candidate AG-0006; авторская проверка в отчёте; independent/GUI/REAL HOLD |
+ | A2a / AG-0007 | Контролируемый VERIFY: verify_file_content, python_compile, git_status, git_diff, ui_smoke_test | PLANNED; проверка точной семантики и разрешений; никаких реальных Git/UI операций без соответствующего допуска |
+ | A2b / AG-0008 | WRITE/replace/insert: разрешённая область, backup/hash, stale guard, rollback | PLANNED; сначала синтетические файлы, отдельные негативные тесты |
+ | A2c / AG-0009 | DELETE: отдельное право, проверка версии, резервная копия/восстановление | PLANNED; explicit owner scope; не включать автоматически вместе с WRITE |
+@@ -36,7 +38,7 @@
+ 
+ Codex M1-11 владеет интеграцией STANDARD Chat → Client → Manager → LLM; WEB40 — отдельными кандидатами `agent_tool_runtime.py`, `agent_loop.py` и их тестами, документацией агентского направления. Общие точки (`ordinary_provider.py`, `turn_service.py`, `colibri_turn.py`, UI, Run/RAW/history) закрыты для параллельной правки WEB40 до сдачи и сверки. Не менять B1/1.1. Прямого пересечения отдельных файлов A1a/A1b с опубликованным main diff не обнаружено; незавершённые локальные изменения Codex неизвестны. Ветки diverged #708, merge HOLD по решению владельца. Новый коммит не публиковать до безопасной сверки и атомарного пакета. №34: адресное дополнение без удаления истории; №05 и №36.4 — штатное накопительное обновление после регистрации и приёмки. LOCAL-PLAN-01 read подтверждён; этап общего плана не изменён.
+ 
+-**Текущая точка:** AG-0003 — кандидат с авторскими тестами готов. Следующий технический шаг AG-0004. Не путать подготовку ядра с доступностью агента в рабочей Студии.
++**Историческая точка WEB40 (до AG-0006):** AG-0003 — кандидат с авторскими тестами готов. Следующий технический шаг AG-0004. Не путать подготовку ядра с доступностью агента в рабочей Студии.
+ 
+ 
+ **WEB40 / AG-0004 (29.11.2026):** авторский Windows-прогон 63 PASS / 1 POSIX SKIP; negative control RED. Реальные legacy READ определения из точного server.py, изолированные fixtures, без полного импорта сервера. Сохранено в отдельной ветке-кандидате; отчёт `evidence/A1c/report.md`. Независимая приёмка, HISTORY и общий реестр тестов OPEN. NEXT AG-0005; интеграция HOLD M1-11. Старые записи выше — исторические.
+diff --git a/Документация/Реестр задач агентской системы.md b/Документация/Реестр задач агентской системы.md
+index b49bbfca..4743bfb5 100644
+--- a/Документация/Реестр задач агентской системы.md	
++++ b/Документация/Реестр задач агентской системы.md	
+@@ -1,5 +1,7 @@
+ # Реестр задач агентской системы
+ 
++**30.11.2026 · Codex 007 · AG-0006 / CODEX-WUA-AGENT-A1E-20261130-001.** Назначено владельцем; локально объединены main `fa76646416a6ae9aed8dec92344c951ca71ec5ce` и WEB40 `0bd7236260af76d45def09a75dba8872f910b456` (общий предок `06c5fde44484251cffbf0cfb782b826964068f34`). Merge `934fc44d9e37858171067af1addabb0ec3864ce5`, ветка `integration/agent-chat-ag0006`; публикации нет. Явный режим «Агент · READ» подключён к существующим HTTP Chat / Turn / Run Store / RAW, ядру AgentLoop и полному legacy server module. Четыре READ-команды выполняются на временном Workspace через существующий dispatcher. Durable события сохраняют call/result и принадлежность run/chat/Workspace; restart после потери процесса даёт UNKNOWN без повторного исполнения. Пустой grant store и отсутствие доказанной capability закрывают доступ; обычный чат остаётся режимом по умолчанию. Агентский transport доступен только через явно внедрённый OFFLINE factory. Bridge v1, Client и Manager не менялись. **OFFLINE candidate; INDEPENDENT NOT VERIFIED; LIVE HOLD.** Снимок файлов до/после READ обнаруживает проверенные изменения, но не является атомарной OS-защитой от враждебной замены пути или отзыва в точке I/O. Эксплуатационный доступ не открыт; новые provider adapters, GUI/REAL и независимая Windows CI — отдельные gates. Фактические команды, counts, исходные FAIL, negative controls и пределы — `reports/CODEX-WUA-AGENT-A1E-20261130-001/report.md`. №34/05/36.4 получают адресные дельты в пакете; исторические результаты ниже сохранены.
++
+ **WEB40 · 29.11.2026.** Краткий накопительный индекс агентского направления. Связь графа только с корневым документом «Агентская система Студии Нейрополис». AG-ID — постоянные идентификаторы этапов, не HISTORY ID. Не стирать прежние результаты; новые попытки получают новый TASK ID, при необходимости сохраняются отдельными строками под тем же AG-ID. Полные TASK/история и evidence остаются в штатном №05 и reports; №36.4 — тестовый реестр. Неполученные HISTORY ID не придумывать. `PLANNED` не означает назначение.
+ 
+ | AG-ID | TASK ID / HISTORY ID | Краткое название | Фактический статус |
+@@ -9,7 +11,7 @@
+ | AG-0003 | CHATGPT-WUA-AGENT-A1B-20261129-001 / H PENDING | Ограниченный агентский цикл | AUTHOR PASS 48/48, negative RED; LOCAL ONLY; independent Windows NOT RUN |
+ | AG-0004 | CHATGPT-WUA-AGENT-A1C-20261129-001 / H PENDING | Legacy READ toolbox / fixtures | AUTHOR WINDOWS 63 PASS / 1 POSIX SKIP (48+15); negative RED; candidate; independent NOT RUN |
+ | AG-0005 | CHATGPT-WUA-AGENT-A1D-20261129-001 / H PENDING | Адаптер tool calling | AUTHOR WINDOWS 93 PASS / 1 POSIX SKIP (30 new); negative RED; OpenAI-compatible synthetic only; independent NOT RUN |
+-| AG-0006 | UNASSIGNED | Chat/Workspace/Run интеграция | HOLD M1-11 |
++| AG-0006 | CODEX-WUA-AGENT-A1E-20261130-001 / HISTORY: task_record.json | Chat/Workspace/Run интеграция | OFFLINE integrated candidate; independent NOT VERIFIED; LIVE HOLD |
+ | AG-0007 | UNASSIGNED | VERIFY инструменты | PLANNED |
+ | AG-0008 | UNASSIGNED | WRITE + backup/hash | PLANNED |
+ | AG-0009 | UNASSIGNED | DELETE + rollback | PLANNED |
+--- /dev/null
++++ b/test_web_alarm_agent_chat.py
+@@ -0,0 +1,279 @@
++import json
++from pathlib import Path
++import threading
++from concurrent.futures import ThreadPoolExecutor
++from unittest.mock import patch
++from uuid import uuid4
++import context_storage as core
++import run_store as runs
++from web_alarm.agent_loop import OfflineAgentBinding
++from web_alarm.ordinary_provider import OrdinaryProviderFactory, MODEL_ID
++import test_web_alarm_ordinary_application as app
++
++
++class AgentChatTests(app.s5.Fixture):
++    serve=app.s5.HttpAndTkTests.serve
++    http=app.s5.HttpAndTkTests.http
++    tokens=app.s5.HttpAndTkTests.tokens
++
++    def setUp(self):
++        super().setUp()
++        self.api=app.WebAlarmApi(self.root/'registry')
++        self.service=app.OrdinaryCoreChatService(self.api.registry,self.root)
++        # Full production legacy import, including MCP registration, under the offline guard.
++        import server
++        self.legacy=server
++        self.seen=[]
++        self.calls=[('list_dir',{'path':'docs'}),('read_file',{'path':'docs/sample.txt'}),
++                    ('find_text',{'path':'docs/sample.txt','text':'needle'}),
++                    ('read_file_range',{'path':'docs/sample.txt','start_line':1,'end_line':2})]
++        self.hook=None
++        self.binding=OfflineAgentBinding(self.api.registry,self.root,model=MODEL_ID,
++                       supports_tools=True,transport=self.model,legacy=server)
++        self.fixture=app.transport.OfflineHTTPFixture(body=json.dumps({
++            'choices':[{'message':{'role':'assistant','content':'ordinary answer'}}],
++            'usage':{'prompt_tokens':7,'completion_tokens':5,'total_tokens':12}}).encode())
++        self.factory=OrdinaryProviderFactory.offline_application(self.api.registry,self.root,self.fixture,
++                                                               agent_binding=self.binding)
++
++    def model(self,payload):
++        self.seen.append(payload)
++        if self.hook: self.hook(payload)
++        prior=[m for m in payload['messages'] if m['role']=='tool']
++        if len(prior)<len(self.calls):
++            name,args=self.calls[len(prior)]
++            msg={'role':'assistant','content':None,'tool_calls':[{'id':'call_'+str(len(prior)),
++                   'type':'function','function':{'name':name,'arguments':json.dumps(args)}}]}
++            finish='tool_calls'
++        else:
++            msg={'role':'assistant','content':'agent final: needle'};finish='stop'
++        return {'model':MODEL_ID,'choices':[{'message':msg,'finish_reason':finish}]}
++
++    def application(self):
++        _,v=self.service.create_workspace({'title':'AG0006 offline'})
++        ws=v['wa_workspace_id'];cid='chat_'+uuid4().hex
++        server=self.serve(ordinary_factory=self.factory)
++        cap,read,write=self.tokens(server)
++        base=f'/ultra/chat/workspaces/{ws}/chats/{cid}'
++        self.assertEqual(self.http(server,'POST',base.rsplit('/',1)[0],
++            {'chat_id':cid,'initialize_workspace':True},write)[0],201)
++        root=Path(self.api.registry.get(ws).workspace_root)
++        (root/'docs').mkdir();(root/'docs/sample.txt').write_bytes(b'alpha\nneedle\nomega')
++        wid=core.read_workspace_identity_bounded(root)['workspace_id']
++        self.binding.issue(root,wid,cid,read_scope='docs')
++        return ws,cid,server,cap,read,write,base,root,wid
++
++    @staticmethod
++    def body():
++        return dict(idempotency_key=uuid4().hex,model_ref=MODEL_ID,text='Inspect docs',agent_mode='READ')
++
++    def test_http_all_four_reads_one_turn_history_and_restart(self):
++        ws,cid,s,cap,r,w,b,root,wid=self.application();body=self.body()
++        before=(root/'docs/sample.txt').read_bytes()
++        status,result=self.http(s,'POST',b+'/turns',body,w)
++        self.assertEqual((status,result.get('state')),(200,'SUCCEEDED'),result)
++        self.assertEqual(result['execution_mode'],'AGENT_READ_OFFLINE')
++        self.assertEqual([t['name'] for t in result['tools']],[c[0] for c in self.calls])
++        self.assertTrue(all(t['status']=='RESULT' for t in result['tools']))
++        self.assertEqual(result['tools'][1]['result']['content'],'alpha\nneedle\nomega')
++        self.assertEqual(result['tools'][2]['result']['count'],1)
++        self.assertEqual(len(self.seen),5)
++        self.assertEqual(len([m for m in self.seen[-1]['messages'] if m['role']!='system']),9)
++        self.assertEqual(self.fixture.token_calls,0)
++        self.assertEqual((root/'docs/sample.txt').read_bytes(),before)
++        history=self.http(s,'GET',b+'/messages?limit=50',headers=r)[1]
++        self.assertEqual([m['text'] for m in history['messages']],['Inspect docs','agent final: needle'])
++        index=runs.load_workspace_run_index(root)
++        self.assertEqual(len(index['runs']),1)
++        # No binding after restart: persisted evidence only, never execute again.
++        restart=self.serve();_,r2,w2=self.tokens(restart)
++        self.assertEqual(self.http(restart,'POST',b+'/turns',body,w2)[1],result)
++        self.assertEqual(self.http(restart,'GET',b+'/turns/latest',headers=r2)[1]['turn'],result)
++        self.assertEqual(len(self.seen),5)
++        # Ordinary path still uses its own verified transport, on the same chat/history.
++        ordinary=self.body();ordinary.pop('agent_mode');ordinary['text']='Continue normally'
++        ordinary_result=self.http(s,'POST',b+'/turns',ordinary,w)
++        self.assertEqual((ordinary_result[0],ordinary_result[1].get('state')),(200,'SUCCEEDED'),ordinary_result)
++        self.assertEqual(self.fixture.token_calls,1)
++
++    def test_no_grant_browser_forgery_unsupported_and_cross_chat(self):
++        ws,cid,s,cap,r,w,b,root,wid=self.application()
++        self.binding.revoke(root,wid,cid)
++        self.assertEqual(self.http(s,'POST',b+'/turns',self.body(),w)[0],403)
++        forged={**self.body(),'grant':True}
++        self.assertEqual(self.http(s,'POST',b+'/turns',forged,w)[0],400)
++        self.assertEqual(self.http(s,'POST',b+'/turns',self.body())[0],403)
++        unsupported=self.body();unsupported['model_ref']='tgt_'+'a'*64
++        self.assertEqual(self.http(s,'POST',b+'/turns',unsupported,w)[0],403)
++        cid2='chat_'+uuid4().hex
++        self.assertEqual(self.http(s,'POST',b.rsplit('/',1)[0],{'chat_id':cid2},w)[0],201)
++        self.assertEqual(self.http(s,'POST',b.rsplit('/',1)[0]+'/'+cid2+'/turns',self.body(),w)[0],403)
++        self.assertFalse(self.seen)
++
++    def test_write_delete_scope_and_duplicate_call_denied(self):
++        ws,cid,s,cap,r,w,b,root,wid=self.application()
++        for name,args in [('write_file',{'path':'docs/sample.txt'}),('delete_file',{'path':'docs/sample.txt'}),
++                          ('read_file',{'path':'../outside.txt'}),('read_file',{'path':'.ultra/workspace.json'})]:
++            self.calls=[(name,args)];self.seen.clear()
++            result=self.http(s,'POST',b+'/turns',self.body(),w)
++            self.assertEqual((result[0],result[1].get('state')),(200,'FAILED'),result)
++            self.assertEqual(result[1]['tools'],[])
++        self.assertEqual((root/'docs/sample.txt').read_text(),'alpha\nneedle\nomega')
++
++    def test_revoke_and_concurrent_change_discard_result(self):
++        ws,cid,s,cap,r,w,b,root,wid=self.application()
++        self.hook=lambda _:self.binding.revoke(root,wid,cid)
++        result=self.http(s,'POST',b+'/turns',self.body(),w)[1]
++        self.assertEqual(result['state'],'FAILED');self.assertFalse(result['tools'])
++        self.binding.issue(root,wid,cid,read_scope='docs');self.hook=None
++        original=self.legacy._agent_read_file
++        def mutate(*args,**kwargs):
++            result=original(*args,**kwargs)
++            (root/'docs/sample.txt').write_text('changed',encoding='utf-8')
++            return result
++        self.calls=[('read_file',{'path':'docs/sample.txt'})]
++        with patch.object(self.legacy,'_agent_read_file',mutate):
++            result=self.http(s,'POST',b+'/turns',self.body(),w)[1]
++        self.assertNotEqual(result['state'],'SUCCEEDED')
++        self.assertEqual(result['tools'][0]['status'],'REFUSED')
++        self.assertIsNone(result['tools'][0]['result'])
++
++    def test_cancel_active_unknown_and_no_restart_execution(self):
++        ws,cid,s,cap,r,w,b,root,wid=self.application();body=self.body()
++        entered,release=threading.Event(),threading.Event()
++        def block(_): entered.set();self.assertTrue(release.wait(8))
++        self.hook=block
++        with ThreadPoolExecutor(1) as pool:
++            pending=pool.submit(self.http,s,'POST',b+'/turns',body,w)
++            self.assertTrue(entered.wait(5))
++            latest=self.http(s,'GET',b+'/turns/latest',headers=r)[1]['turn']
++            cancelled=self.http(s,'POST',b+'/turns/'+latest['turn_id']+'/cancel',{},w)[1]
++            self.assertEqual(cancelled['state'],'UNKNOWN')
++            release.set();result=pending.result()[1]
++        self.assertEqual(result['state'],'CANCELLED');self.assertFalse(result['tools'])
++        self.assertEqual(len(self.seen),1)
++        self.assertEqual(self.http(s,'POST',b+'/turns',body,w)[1]['state'],'CANCELLED')
++        self.assertEqual(len(self.seen),1)
++
++    def test_transport_unknown_is_durable_and_never_replayed(self):
++        ws,cid,s,cap,r,w,b,root,wid=self.application();body=self.body()
++        def fail(_): raise OSError('synthetic transport loss')
++        self.hook=fail
++        result=self.http(s,'POST',b+'/turns',body,w)[1]
++        self.assertEqual(result['state'],'UNKNOWN')
++        self.assertEqual(self.http(s,'POST',b+'/turns',body,w)[1],result)
++        self.assertEqual(len(self.seen),1)
++
++
++    def test_real_child_loss_after_tool_reopens_unknown_without_execution(self):
++        import subprocess
++        import sys
++        ws,cid,s,cap,r,w,b,root,wid=self.application();body=self.body()
++        code = r"""
++import os,sys,json
++from pathlib import Path
++import httpx
++from web_alarm.server import WebAlarmApi
++from web_alarm.ordinary_provider import OrdinaryProviderFactory,OrdinaryApplicationChatService,MODEL_ID
++from web_alarm.agent_loop import OfflineAgentBinding
++from ordinary_gigachat_transport import OfflineHTTPFixture
++import server
++base=Path(sys.argv[1]);ws,cid,wid=sys.argv[2:5];body=json.loads(sys.argv[5])
++def deny(event,args):
++ if event=='socket.connect': raise RuntimeError('child external I/O denied')
++sys.addaudithook(deny)
++api=WebAlarmApi(base/'registry')
++def model(payload):
++ if any(m['role']=='tool' for m in payload['messages']): os._exit(77)
++ return {'model':MODEL_ID,'choices':[{'finish_reason':'tool_calls','message':{
++  'role':'assistant','content':None,'tool_calls':[{'id':'lost_call','type':'function',
++  'function':{'name':'read_file','arguments':json.dumps({'path':'docs/sample.txt'})}}]}}]}
++binding=OfflineAgentBinding(api.registry,base,model=MODEL_ID,transport=model,legacy=server,supports_tools=True)
++binding.issue(Path(api.registry.get(ws).workspace_root),wid,cid,read_scope='docs')
++f=OrdinaryProviderFactory.offline_application(api.registry,base,OfflineHTTPFixture(body=b'{}'),agent_binding=binding)
++OrdinaryApplicationChatService(api.registry,f,api=api).submit_turn(ws,cid,body)
++os._exit(78)
++"""
++        child=subprocess.run([sys.executable,'-c',code,str(self.root),ws,cid,wid,json.dumps(body)],
++                             capture_output=True,timeout=20)
++        self.assertEqual(child.returncode,77,child.stderr.decode(errors='replace'))
++        reopened=self.serve();_,r2,w2=self.tokens(reopened)
++        recovered=self.http(reopened,'POST',b+'/turns',body,w2)[1]
++        self.assertEqual(recovered['state'],'UNKNOWN')
++        self.assertEqual(len(recovered['tools']),1)
++        self.assertEqual(recovered['tools'][0]['call_id'],'lost_call')
++        self.assertEqual(recovered['tools'][0]['status'],'RESULT')
++        self.assertFalse(self.seen)
++        self.assertEqual(self.http(reopened,'POST',b+'/turns',body,w2)[1],recovered)
++        summary=runs.load_run_summary(root,recovered['run_id'],cid)
++        self.assertEqual(summary['turn']['state'],'ATTEMPTING')
++        self.assertEqual(len([x for x in runs.load_stream_records(root,recovered['run_id'],'SERVER')
++                              if x['event']=='agent_tool_started']),1)
++
++    def test_workspace_isolation_expiry_and_ordinary_mode_cannot_dispatch(self):
++        ws,cid,s,cap,r,w,b,root,wid=self.application()
++        _,other=self.service.create_workspace({'title':'second isolated'})
++        other_id=other['wa_workspace_id'];cid2='chat_'+uuid4().hex
++        other_base=f'/ultra/chat/workspaces/{other_id}/chats/{cid2}'
++        self.assertEqual(self.http(s,'POST',other_base.rsplit('/',1)[0],
++            {'chat_id':cid2,'initialize_workspace':True},w)[0],201)
++        self.assertEqual(self.http(s,'POST',other_base+'/turns',self.body(),w)[0],403)
++        with self.binding._lock:
++            self.binding._grants[(str(root),wid,cid)]['expires']=0
++        self.assertEqual(self.http(s,'POST',b+'/turns',self.body(),w)[0],403)
++        self.assertFalse(self.seen)
++        self.binding.issue(root,wid,cid,read_scope='docs')
++        body=self.body();result=self.http(s,'POST',b+'/turns',body,w)[1]
++        count=len(self.seen)
++        plain=dict(body);plain.pop('agent_mode')
++        self.assertEqual(self.http(s,'POST',b+'/turns',plain,w)[0],409)
++        self.assertEqual(len(self.seen),count)
++        # Full legacy startup has registered functions, but created no backup directory.
++        self.assertTrue(hasattr(self.legacy,'mcp'))
++        self.assertFalse(self.legacy.BACKUP_BASE.exists())
++
++
++    def test_acl_denial_and_hardlink_block_before_model(self):
++        import os
++        import csv
++        import subprocess
++        ws,cid,s,cap,r,w,b,root,wid=self.application()
++        file=root/'docs/sample.txt'
++        os.link(file,root/'outside-alias.txt')
++        self.assertEqual(self.http(s,'POST',b+'/turns',self.body(),w)[0],403)
++        (root/'outside-alias.txt').unlink()
++        sid=next(csv.reader(subprocess.check_output(['whoami','/user','/fo','csv','/nh'],text=True).strip().splitlines()))[1]
++        token='*'+sid
++        self.assertEqual(subprocess.run(['icacls',str(file),'/deny',token+':(RD)'],capture_output=True).returncode,0)
++        try:
++            self.assertEqual(self.http(s,'POST',b+'/turns',self.body(),w)[0],403)
++        finally:
++            self.assertEqual(subprocess.run(['icacls',str(file),'/remove:d',token],capture_output=True).returncode,0)
++        self.assertFalse(self.seen)
++        self.assertEqual(file.read_bytes(),b'alpha\nneedle\nomega')
++
++    def test_parallel_ordinary_and_agent_requests_do_not_share_executor(self):
++        ws,cid,s,cap,r,w,b,root,wid=self.application();body=self.body()
++        entered,release=threading.Event(),threading.Event()
++        def block(_): entered.set();self.assertTrue(release.wait(8))
++        self.hook=block
++        with ThreadPoolExecutor(1) as pool:
++            pending=pool.submit(self.http,s,'POST',b+'/turns',body,w)
++            self.assertTrue(entered.wait(5))
++            ordinary=self.body();ordinary.pop('agent_mode')
++            self.assertEqual(self.http(s,'POST',b+'/turns',ordinary,w)[0],409)
++            self.assertEqual(self.http(s,'POST',b+'/turns',self.body(),w)[0],409)
++            self.hook=None;release.set();self.assertEqual(pending.result()[1]['state'],'SUCCEEDED')
++        self.assertEqual(self.fixture.token_calls,0)
++
++    def test_grant_revoked_inside_backend_hides_tool_result(self):
++        ws,cid,s,cap,r,w,b,root,wid=self.application()
++        self.calls=[('read_file',{'path':'docs/sample.txt'})]
++        original=self.legacy._agent_read_file
++        def revoke(*args,**kwargs):
++            answer=original(*args,**kwargs);self.binding.revoke(root,wid,cid);return answer
++        with patch.object(self.legacy,'_agent_read_file',revoke):
++            result=self.http(s,'POST',b+'/turns',self.body(),w)[1]
++        self.assertNotEqual(result['state'],'SUCCEEDED')
++        self.assertEqual(result['tools'][0]['status'],'REFUSED')
++        self.assertIsNone(result['tools'][0]['result'])

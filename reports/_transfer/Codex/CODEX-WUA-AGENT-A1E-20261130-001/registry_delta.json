@@ -1,0 +1,52 @@
+{
+  "schema": "TEST-REGISTRY-01-author-delta-v1",
+  "task_id": "CODEX-WUA-AGENT-A1E-20261130-001",
+  "author_verdict": "BOUNDED OFFLINE PASS",
+  "independent": "NOT VERIFIED",
+  "source_merge": "934fc44d9e37858171067af1addabb0ec3864ce5",
+  "source_parents": [
+    "fa76646416a6ae9aed8dec92344c951ca71ec5ce",
+    "0bd7236260af76d45def09a75dba8872f910b456"
+  ],
+  "affected": {
+    "collected": 224,
+    "passed": 223,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "exit": 0,
+    "log": "affected_final.log",
+    "note": "Prior to narrow bounded fingerprint scan hardening; unchanged kernel tests 93 pass+1 skip included"
+  },
+  "final_new_tests": {
+    "selector": "test_web_alarm_agent_chat.AgentChatTests",
+    "collected": 11,
+    "passed": 11,
+    "exit": 0,
+    "log": "agent_final.log"
+  },
+  "ui": {
+    "selectors": [
+      "test_web_alarm_ultra_chat_ui.js",
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_operator_ui.js"
+    ],
+    "collected": 214,
+    "passed": 214,
+    "exit": 0,
+    "log": "ui_final_v2.log"
+  },
+  "negative_controls": {
+    "count": 2,
+    "expected_red": true,
+    "log": "negative_control.log"
+  },
+  "dependency_manifest": "source_manifest.json",
+  "not_run": [
+    "independent Windows CI",
+    "physical GUI",
+    "REAL provider tool protocols",
+    "unchanged RT002 S1/S2 broad suites"
+  ],
+  "real_model_calls": 0
+}
