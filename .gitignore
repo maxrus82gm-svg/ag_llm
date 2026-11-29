@@ -63,4 +63,8 @@ logs/
 # WORKSPACE-ISOLATION-01: project-local retained backups and raw evidence; never publish.
 /Backups/
 /reports/_local/
+# OWNER GO 29.11.2026: sanitized per-TASK transfer packages, including test logs,
+# are intentionally publishable until the coordinator reviews and removes them.
+!/reports/_transfer/
+!/reports/_transfer/**
 # Existing _ultra_agent_test/ ignore also covers local worktrees and scratch.

@@ -1,0 +1,95 @@
+{
+  "command": "finish",
+  "card": "Документация/000_Задачи Codex.md",
+  "steps": [
+    {
+      "command": "check",
+      "card_sha256": "14e27150f210214f3200bc52c43091b5b224a1baf2c081e3af3a5bddb8c6dd78",
+      "eol": "CRLF",
+      "block1": {"state": "TASK", "task_id": "CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001", "problems": [], "lines": 27},
+      "block1_1": {"state": "FILLED", "task_id": "CODEX-WUA-WINDOWS-CI-ACL-REPAIR-001", "history_id": "H-CODEX-000047", "problems": []},
+      "problems": [],
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "mode": "dry-run",
+      "task_id": "CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "old_card_sha256": "14e27150f210214f3200bc52c43091b5b224a1baf2c081e3af3a5bddb8c6dd78",
+      "history_id": "H-CODEX-000048",
+      "new_card_sha256": "a6cc742ca349d02ed25a8cf83acfe458c09c274fcc5252731835810cb01e1a58",
+      "copy_sha256_lf": "418bc768d5bc5ed38b28d6658b3e45fdad39d1d9c61fe7c6eca2c263235ac720",
+      "copy_lines": 27,
+      "copied_exact": true,
+      "outside_slots_unchanged": true,
+      "block1_after": "WAITING",
+      "eol": "CRLF",
+      "snapshot": "reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/handoff_task.md",
+      "snapshot_state": "NEW",
+      "chat_amendments": 1,
+      "result": "DRY RUN OK",
+      "planned_action": "ROTATED"
+    },
+    {
+      "command": "apply",
+      "mode": "apply",
+      "task_id": "CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "old_card_sha256": "14e27150f210214f3200bc52c43091b5b224a1baf2c081e3af3a5bddb8c6dd78",
+      "previous_slot": {
+        "task_id": "CODEX-WUA-WINDOWS-CI-ACL-REPAIR-001",
+        "action": "REUSED",
+        "locator": "reports/CODEX-WUA-WINDOWS-CI-ACL-REPAIR-001/handoff_task.md",
+        "archive_sha256": "d8eaf711c038b7cf87e9e3692e2d889a5a839e2570d2475639bfb45a79309a8b"
+      },
+      "history_id": "H-CODEX-000048",
+      "new_card_sha256": "a6cc742ca349d02ed25a8cf83acfe458c09c274fcc5252731835810cb01e1a58",
+      "copy_sha256_lf": "418bc768d5bc5ed38b28d6658b3e45fdad39d1d9c61fe7c6eca2c263235ac720",
+      "copy_lines": 27,
+      "copied_exact": true,
+      "outside_slots_unchanged": true,
+      "block1_after": "WAITING",
+      "eol": "CRLF",
+      "snapshot": "reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/handoff_task.md",
+      "snapshot_state": "NEW",
+      "chat_amendments": 1,
+      "history": {
+        "id": "CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001",
+        "history_id": "H-CODEX-000048",
+        "record": "reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/task_record.json",
+        "status": "SUBMITTED / REVIEW PENDING",
+        "review": "NOT VERIFIED"
+      },
+      "snapshot_sha256": "39a2588dbf45939a041a40a5f03f27923ffdce04f41413761c133e1083f4f62d",
+      "result": "ROTATED",
+      "card_unchanged": false
+    },
+    {
+      "command": "readback",
+      "card_sha256": "a6cc742ca349d02ed25a8cf83acfe458c09c274fcc5252731835810cb01e1a58",
+      "eol": "CRLF",
+      "block1": {"state": "WAITING", "problems": [], "lines": 1},
+      "block1_1": {
+        "state": "FILLED",
+        "task_id": "CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001",
+        "copy_sha256": "418bc768d5bc5ed38b28d6658b3e45fdad39d1d9c61fe7c6eca2c263235ac720",
+        "history_id": "H-CODEX-000048",
+        "history_record": "reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/task_record.json",
+        "problems": []
+      },
+      "problems": [],
+      "result": "OK"
+    }
+  ],
+  "result": "ROTATED",
+  "task_id": "CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001",
+  "history": {
+    "id": "CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001",
+    "history_id": "H-CODEX-000048",
+    "record": "reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+  },
+  "capture_note": "All decision, identity, hash and readback fields preserved from exact stdout; repeated presentation-only fields omitted."
+}

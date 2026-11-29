@@ -1,0 +1,66 @@
+{
+  "schema": "wua.transfer.source-versions.v1",
+  "task_id": "CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001",
+  "history_id": "H-CODEX-000048",
+  "execution_status": "PARTIAL / WAITING GATE",
+  "history_status": "SUBMITTED / REVIEW PENDING",
+  "history_review": "NOT VERIFIED",
+  "declared_baselines": {
+    "studio": "9ea44e937698379641fec8444fb4191bfc2530fa",
+    "colibri": "cdc98cf9f507198beb14d62f7e97a60a69493017",
+    "bridge_protocol": "1.0.0"
+  },
+  "identity_limit": "Declared Git revisions came from the assignment. Executor used no Git; local source identity is file SHA-256 only.",
+  "task_record_sources": {
+    "assignment": {
+      "path": "reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/handoff_task.md",
+      "sha256": "39a2588dbf45939a041a40a5f03f27923ffdce04f41413761c133e1083f4f62d"
+    },
+    "report": {
+      "path": "reports/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/report.md",
+      "sha256": "7d26d2f1b0ddfc937bb9cd668c8f83cc96956d5d1a01fc9b282e74e2fbdb277d"
+    }
+  },
+  "source_hashes": [
+    {
+      "path": "web_alarm/colibri_contract_v1/openapi.yaml",
+      "sha256": "84e082cd3f5e4eacf384bd48f52b4c229381e68948aecbe43663399fe40895f4"
+    },
+    {
+      "path": "web_alarm/colibri_bridge_transport.py",
+      "sha256": "3669bac4871a03990a4f56e4ac3a0382b5fc7b880c9c9997f1ed07f98b85e39e"
+    },
+    {
+      "path": "web_alarm/colibri_binding.py",
+      "sha256": "31d95a8f898d4026fcb78efd71861f54d98e72839b42b0a1bf3e5769ca21d5e7"
+    },
+    {
+      "path": "web_alarm/colibri_turn.py",
+      "sha256": "6cc2dcddd688e9078605080bb328d661defe55f87e4708ff7196144643bacb54"
+    },
+    {
+      "path": "web_alarm/ultra_connections.py",
+      "sha256": "b93a57b081d4991809058f77db5600cd82ac291f31587c53b05145a8818b19dd"
+    },
+    {
+      "path": "web_alarm/ordinary_provider.py",
+      "sha256": "927522d9cefc68d2465ad41d73a13165ed093d3af375fa34e6ff6e41d1301944"
+    },
+    {
+      "path": "<COLIBRI_WORKSPACE>/Manager_Ultra_LLM/live_manager.py",
+      "sha256": "ce69532192956aa5f5cae25fa03a6bad39feed30bae2f76fa13e4289173317a6"
+    },
+    {
+      "path": "<COLIBRI_WORKSPACE>/Client_Ultra_LLM/bridge_runtime.py",
+      "sha256": "fb6ef95d4a069d8aec24419d27bdb9fb9d2b5286b36df6196a8ec01fb0cfcf82"
+    },
+    {
+      "path": "<COLIBRI_WORKSPACE>/Client_Ultra_LLM/chat_client.py",
+      "sha256": "c546e62f8e5b46d4fdc7ba835b5b511b4318d07c36ce477558367cac98f9ad93"
+    }
+  ],
+  "isolated_test": {
+    "path": "_ultra_agent_test/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/test_m1_10_preflight.py",
+    "sha256": "233e3b7bf42bf2242cfa3588a521771a86c53bfa28553169bf7ede9707ddce4f"
+  }
+}
