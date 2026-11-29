@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="E1 Ultra Chat is the default view; at load the catalog is not asked, only the saved choice for the chat badge" time="0.015394" classname="test"/>
+	<testcase name="E2 the board: four columns, compact cards in server order, honest empty columns, a closed card holds no full card" time="0.025094" classname="test"/>
+	<testcase name="EVM controls reuse personal creation and Ultra Chat LIVE routes, then retain state on F5" time="0.007899" classname="test"/>
+	<testcase name="EVM control stays closed in TEST and an uncertain connect is never retried" time="0.007059" classname="test"/>
+	<testcase name="E3 the chat-model picker next to the composer: reads the list only when opened, saves only the preference" time="0.005283" classname="test"/>
+	<testcase name="E4 a refused or unavailable picker is told and saves nothing locally" time="0.005005" classname="test"/>
+	<testcase name="E5 malformed or failed catalog answers show an error and no invented models" time="0.009327" classname="test"/>
+	<testcase name="E6 saved-choice states are told honestly in the EVM summary" time="0.012838" classname="test"/>
+	<testcase name="E7 server text is never markup, in the compact card, in place, in a pinned window and in the preview" time="0.013505" classname="test"/>
+	<testcase name="E8 the way back restores the operator panel; refresh reloads the catalog" time="0.003730" classname="test"/>
+	<testcase name="E9 the shipped page carries no model list of its own" time="0.000527" classname="test"/>
+	<testcase name="E10 role marks and hints in the full card are exactly the server facts, in place, in a pinned window and in the preview" time="0.018798" classname="test"/>
+	<testcase name="E11 one API status component: compact card, card in place, preview, pinned window and diagnostic window show the same server status" time="0.008035" classname="test"/>
+	<testcase name="E12 full card: parameter count as given, description box editable by a visible command (in place, pinned, preview)" time="0.009881" classname="test"/>
+	<testcase name="E13 settings from the card in place: server facts, never the key value, the exact edited values" time="0.003649" classname="test"/>
+	<testcase name="E14 settings from a pinned window: a bad count is refused locally, a revision conflict keeps the draft" time="0.002804" classname="test"/>
+	<testcase name="E15 one dialog keeps the state of the other; closing gives the keyboard back to the command that opened it (in place and in a pinned window)" time="0.004432" classname="test"/>
+	<testcase name="E16 the check: disconnected state is read-only; connected check needs consent and one POST" time="0.023386" classname="test"/>
+	<testcase name="E17 without card data the compact cards show names only and nothing can be reordered, dragged or starred" time="0.008915" classname="test"/>
+	<testcase name="E18 the roles source is told: defaults, unreadable and not connected Ultra settings" time="0.007152" classname="test"/>
+	<testcase name="E19 the chat composer: the model picker, a disabled voice place and a disabled send" time="0.002119" classname="test"/>
+	<testcase name="E20 damaged stores are reported, and a damaged settings file can still be saved over on purpose" time="0.002937" classname="test"/>
+	<testcase name="E21 plain hover shows nothing; Ctrl + hover shows the preview, switches without a blink, closes on Ctrl release; a press inside pins it" time="0.797930" classname="test"/>
+	<testcase name="E22 a click opens the full card in place under its row; several stay open; a second click closes; Enter / Space the same" time="0.004623" classname="test"/>
+	<testcase name="E23 removed move buttons leave Alt+arrows as a keyboard order control" time="0.007987" classname="test"/>
+	<testcase name="E24 a press becomes a drag only beyond the threshold; the release never opens the card; first, middle and last cards move" time="0.010791" classname="test"/>
+	<testcase name="E25 buttons never start a drag; Escape, a release outside, another column, a lost pointer cancel without saving" time="0.005506" classname="test"/>
+	<testcase name="E26 favourites by mouse: a reference is added at the place shown, never twice; the source column keeps the model" time="0.008120" classname="test"/>
+	<testcase name="E27 favourites by star: a reference, its own order, its source as it is now" time="0.005715" classname="test"/>
+	<testcase name="E28 «Изменить описание» opens Настройки → Модель with the cursor in the field; a click on the box does the same" time="0.004253" classname="test"/>
+	<testcase name="E29 layout rules: four columns on a wide screen, one on a narrow one, no scroll anchoring jumps, no horizontal scroll" time="0.000406" classname="test"/>
+	<testcase name="E30 the Ctrl preview stands beside the column of its card: right of the left columns, left of the right ones, a sheet on a narrow screen" time="0.004606" classname="test"/>
+	<testcase name="E31 keyboard: «⧉» opens the window with the focus in it, arrows move it by its title, «×» returns the keyboard; Escape never closes it" time="0.458382" classname="test"/>
+	<testcase name="E32 a card drag closes the preview and keeps it closed; pinned windows stay where they are, faded and transparent to the pointer" time="0.005567" classname="test"/>
+	<testcase name="E33 a refused drag order is not kept: the saved state is read again and the reason told" time="0.011580" classname="test"/>
+	<testcase name="E34 one constructor for every kind: MCP and local entries, same tail of different kinds kept apart" time="0.003103" classname="test"/>
+	<testcase name="E35 near the edge of the board the list scrolls by itself during a drag, and the place is found again" time="0.003219" classname="test"/>
+	<testcase name="E36 messages are toasts outside the flow: a drop that tells something never moves the board; success goes away by itself" time="0.004391" classname="test"/>
+	<testcase name="E37 the drag label follows the pointer at its lower right and flips near the window edges, never hiding the place pointed at" time="0.003339" classname="test"/>
+	<testcase name="E38 three independent windows: one per model (stable connection_id), the same one from «Избранное», a press raises it" time="0.004939" classname="test"/>
+	<testcase name="E39 a window moves by its title only, stays reachable at every edge, is saved once on release; Escape puts it back" time="0.004578" classname="test"/>
+	<testcase name="E40 a pinned window closes only with its own «×»: not by Ctrl, Escape, blur, another model, a card drag or another view" time="0.005442" classname="test"/>
+	<testcase name="E41 the preview is above every pinned window; a pinned model gets no second copy; a press inside the preview (a button too) pins it" time="0.016268" classname="test"/>
+	<testcase name="E42 the saved windows come back once, where they were left; a redraw keeps the same windows; an absent model leaves no broken window" time="0.010671" classname="test"/>
+	<testcase name="E43 layout writes are queued in order; a refused write is told and the window stays where the user put it" time="0.003437" classname="test"/>
+	<testcase name="E44 browser size and zoom: windows are shown inside the window with the title reachable; the kept position comes back" time="0.002887" classname="test"/>
+	<testcase name="E45 one EVM switch updates only its model and survives a fresh page without LIVE calls" time="0.005978" classname="test"/>
+	<testcase name="E46 three named external popups, blocked popup and one topmost PiP are handled explicitly" time="0.008133" classname="test"/>
+	<testcase name="E47 model permission, provider session and API proof stay separate after server reload" time="0.006653" classname="test"/>
+	<testcase name="E48 check dialog connects through existing EVM route and duplicate click sends one Turn" time="0.003678" classname="test"/>
+	<testcase name="global thresholds validate, save and reset with revision; all card surfaces read the same indicator" time="0.012173" classname="test"/>
+	<testcase name="read-only local catalog shows both Managers without generation controls and preserves stale cards" time="0.003472" classname="test"/>
+	<testcase name="open chat picker refreshes indicators and keeps selection independent of age" time="0.002576" classname="test"/>
+	<testcase name="managed Client binding uses explicit authenticated actions; F5 reads metadata only" time="0.003139" classname="test"/>
+	<!-- tests 54 -->
+	<!-- suites 0 -->
+	<!-- pass 54 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 1709.3999 -->
+</testsuites>

@@ -1,0 +1,92 @@
+{
+  "schema": "codex.transfer.manifest.v1",
+  "task_id": "CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002",
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "commands.md",
+      "bytes": 1586,
+      "sha256": "58fcebb6c5ab7c606f1468ee3d912224ae58c62b75c6ac30144cec317dc58cf8"
+    },
+    {
+      "path": "diagnostics/home_readonly_probe.py",
+      "bytes": 23529,
+      "sha256": "a17d8e54da5aa667c887f0ebc35cdbb3bf65aea0ef8772dbbc8daaffd5c4e821"
+    },
+    {
+      "path": "diagnostics/offline_runner.py",
+      "bytes": 1656,
+      "sha256": "cf25b8881c2899f81a324cf7bcdfdaa4c5468cf10d5065e5072490694078ea5b"
+    },
+    {
+      "path": "diagnostics/package_evidence.py",
+      "bytes": 3084,
+      "sha256": "b866149be59d44c92e977719067de7e9f31db6a7a139d8bbd5dc2b93e3f7ccf8"
+    },
+    {
+      "path": "evidence.json",
+      "bytes": 2664,
+      "sha256": "4cd591c0394c362f7edc1f2768c40576d2edbe3cfa4b7ea2bccde9c259c2e02a"
+    },
+    {
+      "path": "finish/finish_readback.json",
+      "bytes": 682,
+      "sha256": "79876522eb4735099b936134093d8f6b757fa070f5d2c9e76c74fab4524cb263"
+    },
+    {
+      "path": "finish/finish_receipt.md",
+      "bytes": 1070,
+      "sha256": "44d5ca18fb74e7e02b27c172e3ad80bb9c286ce6701eadf0a91626ea4344211f"
+    },
+    {
+      "path": "finish/handoff_task.md",
+      "bytes": 8479,
+      "sha256": "4ecdb47bb4dd869d486cf7d6cbb803536e0d685fd0118b713190b2fcfac9a75c"
+    },
+    {
+      "path": "finish/task_record.json",
+      "bytes": 787,
+      "sha256": "27bb44b0693917d6eaaaac896bacc039c5d54816d89231968b8acc45862f775c"
+    },
+    {
+      "path": "logs/home_probe_after.json",
+      "bytes": 4927,
+      "sha256": "bb0fd135c7d0458d03664bcf810898517f15780dff226c5acdd6a505d85c3c6c"
+    },
+    {
+      "path": "logs/home_probe_before.json",
+      "bytes": 4857,
+      "sha256": "f24d601b10c1834778f077ac8d56bb7aad2c9410ab81b500f594bf7e4aa1a5c7"
+    },
+    {
+      "path": "logs/home_probe_offline-check.json",
+      "bytes": 2419,
+      "sha256": "07657918e8485b2b63f57e1d20cb123b6e6c4c4f9f950e3b5c80706d1e827749"
+    },
+    {
+      "path": "logs/node_evm_junit.xml",
+      "bytes": 8709,
+      "sha256": "5a61e7e0971ff0eb2ddedc89c3c9970200aab2f54633a25de90af2a079c93d95"
+    },
+    {
+      "path": "logs/pytest_evm_unified.xml",
+      "bytes": 827,
+      "sha256": "2871d91c273988f87edc0ce870744d6d59cd42400d62752740fc18bf5f7143f3"
+    },
+    {
+      "path": "logs/pytest_focused.xml",
+      "bytes": 10227,
+      "sha256": "9e7aaca2378166318bc29d50c78df745da013156105c1f3dc7f7095162809b8b"
+    },
+    {
+      "path": "report.md",
+      "bytes": 6870,
+      "sha256": "b5e339827d47bbd55a600e00b20d76738f4c2cc4737790e6e32b4ff813c67849"
+    },
+    {
+      "path": "tests.md",
+      "bytes": 2009,
+      "sha256": "1ec1b97528a7845c6242f5e00bde537bef203897ed0f48b4af86d23e74bebc23"
+    }
+  ]
+}

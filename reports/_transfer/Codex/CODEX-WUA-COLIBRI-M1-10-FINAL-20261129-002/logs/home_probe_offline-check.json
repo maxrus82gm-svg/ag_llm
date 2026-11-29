@@ -1,0 +1,72 @@
+{
+  "local": {
+    "binding_profile_matches_running_client": true,
+    "bridge_files_private_acl": true,
+    "bridge_fingerprint": "6675c483e2f71fc7",
+    "client_profile_private_acl": true,
+    "configured_manager_count": 3,
+    "credential_files_private_acl": true,
+    "home_profile_unique": true,
+    "profile_fingerprint": "9202cd510c541c8d",
+    "studio_binding_no_untrusted_write": true,
+    "studio_binding_owner_current": true
+  },
+  "network_requests": 0,
+  "phase": "offline-check",
+  "process": {
+    "all_checked_sources_not_newer_than_process": true,
+    "command_fingerprint": "97b6b49f71fcfb83",
+    "command_matches_expected_source": true,
+    "started_at": "2026-11-29T16:37:17+05:00",
+    "unique_running_client": true
+  },
+  "source": {
+    "files": {
+      "client_bridge_runtime": {
+        "mtime_ns": 1795947417772722600,
+        "sha256": "fb6ef95d4a069d8aec24419d27bdb9fb9d2b5286b36df6196a8ec01fb0cfcf82"
+      },
+      "client_chat_transport": {
+        "mtime_ns": 1795464535527527100,
+        "sha256": "c546e62f8e5b46d4fdc7ba835b5b511b4318d07c36ce477558367cac98f9ad93"
+      },
+      "client_profile_loader": {
+        "mtime_ns": 1795714873076372200,
+        "sha256": "3ed3d1520e4fc6529a40626bdcf41eb53a91fdf533da92225786c78b406bd502"
+      },
+      "client_web_runtime": {
+        "mtime_ns": 1795947417847520500,
+        "sha256": "1194bd46f3c1b513fb8b21fa6d74a3d75d28b6e7ca6943df8ceb95d53deb5aea"
+      },
+      "studio_binding": {
+        "mtime_ns": 1795677202377920700,
+        "sha256": "31d95a8f898d4026fcb78efd71861f54d98e72839b42b0a1bf3e5769ca21d5e7"
+      },
+      "studio_connections": {
+        "mtime_ns": 1795677203688766100,
+        "sha256": "b93a57b081d4991809058f77db5600cd82ac291f31587c53b05145a8818b19dd"
+      },
+      "studio_transport": {
+        "mtime_ns": 1795677202541732300,
+        "sha256": "3669bac4871a03990a4f56e4ac3a0382b5fc7b880c9c9997f1ed07f98b85e39e"
+      }
+    },
+    "h48_hashes_equal": {
+      "client_bridge_runtime": true,
+      "client_chat_transport": true,
+      "studio_binding": true,
+      "studio_transport": true
+    }
+  },
+  "status": "READY",
+  "task_id": "CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002",
+  "tracked_state_labels": [
+    "client_bridge_discovery",
+    "client_bridge_history",
+    "client_bridge_identity",
+    "client_chat_history",
+    "client_manager_settings",
+    "client_studio_opt_in",
+    "studio_binding"
+  ]
+}

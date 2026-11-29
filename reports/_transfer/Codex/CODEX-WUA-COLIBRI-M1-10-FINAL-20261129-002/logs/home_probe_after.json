@@ -1,0 +1,150 @@
+{
+  "bridge": {
+    "allowed_operations": [
+      "chat"
+    ],
+    "catalog_revision_fingerprint": "d57b3fa688580fbc",
+    "catalog_target_count": 11,
+    "identity_verified": true,
+    "launch_identity_verified": true,
+    "permissions": [
+      "chat",
+      "read"
+    ],
+    "protocol_version": "1.0.0",
+    "qwen_slot2_target_unique": true,
+    "status": "READY",
+    "target_status": "READY"
+  },
+  "completed_at": "2026-11-29T19:03:34+05:00",
+  "forbidden_requests_sent": 0,
+  "local": {
+    "binding_profile_matches_running_client": true,
+    "bridge_files_private_acl": true,
+    "bridge_fingerprint": "6675c483e2f71fc7",
+    "client_profile_private_acl": true,
+    "configured_manager_count": 3,
+    "credential_files_private_acl": true,
+    "home_profile_unique": true,
+    "profile_fingerprint": "9202cd510c541c8d",
+    "studio_binding_no_untrusted_write": true,
+    "studio_binding_owner_current": true
+  },
+  "owner_window_deadline_epoch": 1795961567.3612776,
+  "owner_window_started_at": "2026-11-29T19:02:47+05:00",
+  "phase": "after",
+  "process": {
+    "all_checked_sources_not_newer_than_process": true,
+    "command_fingerprint": "97b6b49f71fcfb83",
+    "command_matches_expected_source": true,
+    "started_at": "2026-11-29T16:37:17+05:00",
+    "unique_running_client": true
+  },
+  "producer": {
+    "admission_enabled": false,
+    "availability": "ready_unreserved",
+    "instance_fingerprint": "a6043a13b94cf496",
+    "manager_identity_verified": true,
+    "model_family": "Qwen",
+    "model_fingerprint": "ff8dea676da2d389",
+    "reservation_granted": false,
+    "scheduler": {
+      "active": 0,
+      "capacity": 1,
+      "queued": 0
+    },
+    "schema": "ultra.manager.live.v1",
+    "slot_number": 2,
+    "source": "LIVE_HOST",
+    "streaming": "supported",
+    "target_fingerprint": "a54062dc20e3fd8f",
+    "target_status": "READY",
+    "viewer_identity_verified": true
+  },
+  "source": {
+    "files": {
+      "client_bridge_runtime": {
+        "mtime_ns": 1795947417772722600,
+        "sha256": "fb6ef95d4a069d8aec24419d27bdb9fb9d2b5286b36df6196a8ec01fb0cfcf82"
+      },
+      "client_chat_transport": {
+        "mtime_ns": 1795464535527527100,
+        "sha256": "c546e62f8e5b46d4fdc7ba835b5b511b4318d07c36ce477558367cac98f9ad93"
+      },
+      "client_profile_loader": {
+        "mtime_ns": 1795714873076372200,
+        "sha256": "3ed3d1520e4fc6529a40626bdcf41eb53a91fdf533da92225786c78b406bd502"
+      },
+      "client_web_runtime": {
+        "mtime_ns": 1795947417847520500,
+        "sha256": "1194bd46f3c1b513fb8b21fa6d74a3d75d28b6e7ca6943df8ceb95d53deb5aea"
+      },
+      "studio_binding": {
+        "mtime_ns": 1795677202377920700,
+        "sha256": "31d95a8f898d4026fcb78efd71861f54d98e72839b42b0a1bf3e5769ca21d5e7"
+      },
+      "studio_connections": {
+        "mtime_ns": 1795677203688766100,
+        "sha256": "b93a57b081d4991809058f77db5600cd82ac291f31587c53b05145a8818b19dd"
+      },
+      "studio_transport": {
+        "mtime_ns": 1795677202541732300,
+        "sha256": "3669bac4871a03990a4f56e4ac3a0382b5fc7b880c9c9997f1ed07f98b85e39e"
+      }
+    },
+    "h48_hashes_equal": {
+      "client_bridge_runtime": true,
+      "client_chat_transport": true,
+      "studio_binding": true,
+      "studio_transport": true
+    }
+  },
+  "status": "PASS",
+  "studio_refreshed_at": "2026-11-29T14:03:23+00:00",
+  "task_id": "CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002",
+  "tracked_state_after": {
+    "client_bridge_discovery": {
+      "bytes": 198,
+      "mtime_ns": 1795952239198111600,
+      "sha256": "8bbe60caec89f08ce48225c850f947ec8140e6b0f82ef5325d346289ac368e18"
+    },
+    "client_bridge_history": {
+      "bytes": 16384,
+      "mtime_ns": 1795875943486110100,
+      "sha256": "29a5d2c7dcb8cbfacb1d1c85b9825ae2728221aa96e4f5c0312ba130b381d84a"
+    },
+    "client_bridge_identity": {
+      "bytes": 128,
+      "mtime_ns": 1795875943454712900,
+      "sha256": "ed6a1d7f0b69ccce4b97d7cd0c9a31898443c77a23a7a397888ea6bcbc66c817"
+    },
+    "client_chat_history": {
+      "bytes": 327680,
+      "mtime_ns": 1795953435488993900,
+      "sha256": "d78f0f033571dde5418ad891fcfa72df8d6ddd09e7b57ead06ed5179fdd741cb"
+    },
+    "client_manager_settings": {
+      "bytes": 900,
+      "mtime_ns": 1795716278334998100,
+      "sha256": "9c1a3c4cf535dafc6e7f37c2b3519ad9a6ff9333ea649374fb2bde6943847fab"
+    },
+    "client_studio_opt_in": {
+      "bytes": 16,
+      "mtime_ns": 1795897656058882500,
+      "sha256": "26b3426b2593763c96d0890b4a77a0bbf66d13fc512b0c6b138a23c290f30a2a"
+    },
+    "studio_binding": {
+      "bytes": 256,
+      "mtime_ns": 1795952347079290700,
+      "sha256": "b093ab20856efb78ccfd030c25e090feea16578ddbdf7faa0767a92a6db6e4b4"
+    }
+  },
+  "unchanged": {
+    "bridge_request_history": true,
+    "chat_history": true,
+    "client_and_studio_binding": true,
+    "manager_settings": true,
+    "running_models_and_instance": true,
+    "source_and_process_identity": true
+  }
+}

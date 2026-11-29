@@ -1,0 +1,91 @@
+{
+  "schema": "codex.m1_10.final.evidence.v1",
+  "task_id": "CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002",
+  "date": "2026-11-29",
+  "assignment_source": {
+    "studio_number": 698,
+    "studio_revision": "9125320e4cfb4d8d60b17c7c7faa9287727b188d",
+    "verification_note": "assignment provenance plus tested file SHA-256; no Git operation performed"
+  },
+  "result": "AUTHOR_PASS_RESULT_READY",
+  "independent_review": "PENDING_WEB38",
+  "m1_11": "HOLD",
+  "owner_window": {
+    "started_at": "2026-11-29T19:02:47+05:00",
+    "studio_refreshed_at": "2026-11-29T19:03:23+05:00",
+    "completed_at": "2026-11-29T19:03:34+05:00",
+    "within_ten_minutes": true
+  },
+  "runtime": {
+    "unique_client": true,
+    "client_started_at": "2026-11-29T16:37:17+05:00",
+    "expected_command_source": true,
+    "checked_sources_not_newer_than_process": true,
+    "home_profile_unique": true,
+    "slot_number": 2,
+    "model_family": "Qwen",
+    "target_and_instance_stable": true
+  },
+  "bridge": {
+    "protocol_version": "1.0.0",
+    "status": "READY",
+    "identity_verified": true,
+    "launch_identity_verified": true,
+    "permissions": ["chat", "read"],
+    "get_health": "PASS",
+    "get_models": "PASS",
+    "matching_target_unique": true,
+    "target_status": "READY",
+    "streaming": "supported"
+  },
+  "producer_before": {
+    "schema": "ultra.manager.live.v1",
+    "source": "LIVE_HOST",
+    "manager_identity_verified": true,
+    "viewer_identity_verified": true,
+    "admission_enabled": false,
+    "reservation_granted": false,
+    "active": 0,
+    "queued": 0,
+    "capacity": 1,
+    "availability": "ready_unreserved"
+  },
+  "producer_after": {
+    "active": 0,
+    "queued": 0,
+    "capacity": 1,
+    "availability": "ready_unreserved",
+    "same_target": true,
+    "same_instance": true
+  },
+  "acl": {
+    "client_profile_private": true,
+    "credential_files_private": true,
+    "bridge_files_private": true,
+    "studio_binding_owner_current": true,
+    "studio_binding_no_untrusted_write": true
+  },
+  "unchanged": {
+    "models_and_instance": true,
+    "manager_settings": true,
+    "bridge_identity_and_discovery": true,
+    "studio_binding": true,
+    "chat_history": true,
+    "bridge_request_history": true,
+    "production_source": true
+  },
+  "tests": {
+    "pytest_focused": {"passed": 62, "subtests_passed": 124},
+    "pytest_evm_unified": {"passed": 4},
+    "node_evm": {"passed": 54, "failed": 0}
+  },
+  "forbidden": {
+    "generation_requests": 0,
+    "post_or_control_requests": 0,
+    "restarts": 0,
+    "disconnect_or_rebind": 0,
+    "settings_or_model_changes": 0,
+    "git_or_github_operations": 0
+  },
+  "secrets_present": false
+}
