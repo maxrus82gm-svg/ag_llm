@@ -1,0 +1,23 @@
+test_junction_denied_before_legacy_dispatch (test_web_alarm_agent_legacy_read.LegacyReadTests.test_junction_denied_before_legacy_dispatch) ... FAIL
+
+======================================================================
+FAIL: test_junction_denied_before_legacy_dispatch (test_web_alarm_agent_legacy_read.LegacyReadTests.test_junction_denied_before_legacy_dispatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\REX\AppData\Local\Temp\ag0004-negative-uwi_5pke\test_web_alarm_agent_legacy_read.py", line 168, in test_junction_denied_before_legacy_dispatch
+    self.assertEqual(calls, [])
+AssertionError: Lists differ: [1] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+1
+
+- [1]
+?  -
+
++ []
+
+----------------------------------------------------------------------
+Ran 1 test in 0.122s
+
+FAILED (failures=1)
