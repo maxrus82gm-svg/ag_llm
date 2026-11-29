@@ -1,0 +1,78 @@
+{
+  "schema": "codex.task.evidence.v1",
+  "task_id": "CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001",
+  "created_at": "2026-11-29T17:52:43+05:00",
+  "status": "PARTIAL / WAITING GATE",
+  "stage": {
+    "m1_10": "PARTIAL",
+    "m1_11": "HOLD",
+    "stage_a_offline": "COMPLETE"
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "node": "22.20.0",
+    "timezone": "Asia/Yekaterinburg"
+  },
+  "guardrails": {
+    "git_or_github_used": false,
+    "real_http_used": false,
+    "real_llm_or_cloud_used": false,
+    "production_source_modified": false,
+    "colibri_source_modified": false,
+    "working_standard_or_user_data_modified": false,
+    "client_manager_or_models_restarted": false,
+    "finish_run": false,
+    "task_rotated": false
+  },
+  "task_card": {
+    "path": "Документация/000_Задачи Codex.md",
+    "sha256": "14e27150f210214f3200bc52c43091b5b224a1baf2c081e3af3a5bddb8c6dd78",
+    "eol": "CRLF",
+    "block_1_task_id_verified": true,
+    "previous_history_id": "H-CODEX-000047"
+  },
+  "source_findings": {
+    "bridge_v1_has_raw_occupancy": false,
+    "readonly_bridge_routes": ["GET /health", "GET /models"],
+    "producer_source": "existing Client authenticated TLS GET Manager /v1/snapshot",
+    "producer_fields": ["scheduler.active", "scheduler.queued", "scheduler.capacity"],
+    "producer_is_lease": false,
+    "client_drops_raw_counts_from_canonical_target": true,
+    "required_decision": "WEB38 M1-10 ACCEPTED"
+  },
+  "source_hashes": [
+    {"path": "web_alarm/colibri_contract_v1/openapi.yaml", "sha256": "84e082cd3f5e4eacf384bd48f52b4c229381e68948aecbe43663399fe40895f4"},
+    {"path": "web_alarm/colibri_bridge_transport.py", "sha256": "3669bac4871a03990a4f56e4ac3a0382b5fc7b880c9c9997f1ed07f98b85e39e"},
+    {"path": "web_alarm/colibri_binding.py", "sha256": "31d95a8f898d4026fcb78efd71861f54d98e72839b42b0a1bf3e5769ca21d5e7"},
+    {"path": "web_alarm/colibri_turn.py", "sha256": "6cc2dcddd688e9078605080bb328d661defe55f87e4708ff7196144643bacb54"},
+    {"path": "web_alarm/ultra_connections.py", "sha256": "b93a57b081d4991809058f77db5600cd82ac291f31587c53b05145a8818b19dd"},
+    {"path": "web_alarm/ordinary_provider.py", "sha256": "927522d9cefc68d2465ad41d73a13165ed093d3af375fa34e6ff6e41d1301944"},
+    {"path": "M:/GitHub/local_LLM/Manager_Ultra_LLM/live_manager.py", "sha256": "ce69532192956aa5f5cae25fa03a6bad39feed30bae2f76fa13e4289173317a6"},
+    {"path": "M:/GitHub/local_LLM/Client_Ultra_LLM/bridge_runtime.py", "sha256": "fb6ef95d4a069d8aec24419d27bdb9fb9d2b5286b36df6196a8ec01fb0cfcf82"},
+    {"path": "M:/GitHub/local_LLM/Client_Ultra_LLM/chat_client.py", "sha256": "c546e62f8e5b46d4fdc7ba835b5b511b4318d07c36ce477558367cac98f9ad93"}
+  ],
+  "isolated_test": {
+    "path": "_ultra_agent_test/CODEX-WUA-COLIBRI-STANDARD-CHAT-20261129-001/test_m1_10_preflight.py",
+    "sha256": "233e3b7bf42bf2242cfa3588a521771a86c53bfa28553169bf7ede9707ddce4f"
+  },
+  "tests": [
+    {"name": "m1_10_preflight", "passed": 8, "subtests_passed": 11, "exit_code": 0, "log": "focused.log"},
+    {"name": "producer_occupancy_selected", "passed": 5, "deselected": 33, "exit_code": 0, "log": "producer.log"},
+    {"name": "required_python_root", "passed": 169, "subtests_passed": 275, "exit_code": 0, "log": "root.log"},
+    {"name": "required_javascript", "passed": 134, "exit_code": 0, "log": "js.log"},
+    {"name": "s1_full", "passed": 69, "gate": "PASS", "isolation_violations": 0, "evidence_problems": 0, "exit_code": 0, "log": "s1.log"},
+    {"name": "s2_full", "passed": 73, "gate": "PASS", "isolation_violations": 0, "problems": 0, "exit_code": 0, "log": "s2.log"},
+    {"name": "launcher_smoke", "standard": "PASS", "test": "PASS", "provider_calls": 0, "exit_code": 0, "log": "launcher_smoke.log"}
+  ],
+  "not_run": [
+    "real Bridge or Manager HTTP",
+    "real inference or cloud API",
+    "HOME ACL/runtime/identity acceptance",
+    "disconnect/restart/recovery simulation",
+    "M1-11 production wiring",
+    "first LIVE request",
+    "independent WEB38 GitHub CI"
+  ],
+  "next": "Obtain precise OWNER GO, execute sanitized M1-10 checklist, and obtain explicit WEB38 M1-10 ACCEPTED before M1-11."
+}
