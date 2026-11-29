@@ -1,0 +1,39 @@
+{
+  "task": "CHATGPT-WUA-AGENT-A1C-20261129-001",
+  "stage": "AG-0004",
+  "parent": "6630626da6ec138f82dfaa2f2924049ebfbec0bb",
+  "server_git_blob": "79c71a520a3619d5a119921973108a0ec1e36c7e",
+  "tests": {
+    "pass": 63,
+    "skip": 1,
+    "fail": 0,
+    "negative": "EXPECTED RED",
+    "independent": "NOT RUN"
+  },
+  "files": [
+    {
+      "path": "web_alarm/agent_legacy_read.py",
+      "sha256": "5d1229c6e1c88d2c856b5404026b480ca170bc332aba8662d0e28264cbec6e83",
+      "bytes": 7267,
+      "git_sha": "dd1f47f197ee0d38db2d9139bc37e4cd98fee895"
+    },
+    {
+      "path": "test_web_alarm_agent_legacy_read.py",
+      "sha256": "07d38f117c2489adac2e99cab3305be899dff6cd8b5daa5997e3adc51e50c186",
+      "bytes": 10350,
+      "git_sha": "6bf70294cc6c34cbb475d9b812da3a7872a3feb2"
+    },
+    {
+      "path": "evidence/A1c/author_tests.log",
+      "sha256": "efa3692368f118953b40a687233bf4912835d3553f9da01398400c509222eebd",
+      "bytes": 8128,
+      "git_sha": "3b9ab874fb8bf9341b7eb1e9c1f6774b55558469"
+    },
+    {
+      "path": "evidence/A1c/negative_control.log",
+      "sha256": "7f60a4b4568cc377f0fa13b88a81321a208ed66a77b94dca40615cb6ea6457c3",
+      "bytes": 927,
+      "git_sha": "0b1c47d836226cfa77d8c2754f47d9ca04ba255b"
+    }
+  ]
+}

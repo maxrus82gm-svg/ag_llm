@@ -1,0 +1,1 @@
+WEB40 AG-0004 / CHATGPT-WUA-AGENT-A1C-20261129-001: isolated actual legacy READ definitions, author Windows 63 PASS / 1 POSIX skip, negative expected RED. Candidate only; full import and independent CI NOT RUN; no shared code changes. AG-0005 NEXT; integration HOLD M1-11. LOCAL-PLAN-01 reread unchanged. Apply additive delta only after reconciliation; no new Obsidian link.

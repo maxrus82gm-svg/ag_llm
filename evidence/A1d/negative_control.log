@@ -1,0 +1,23 @@
+test_duplicate_json_argument_keys (test_web_alarm_agent_provider_codec.CodecTests.test_duplicate_json_argument_keys) ... FAIL
+
+======================================================================
+FAIL: test_duplicate_json_argument_keys (test_web_alarm_agent_provider_codec.CodecTests.test_duplicate_json_argument_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\REX\AppData\Local\Temp\ag0005-negative-738_x92h\test_web_alarm_agent_provider_codec.py", line 92, in test_duplicate_json_argument_keys
+    self.assert_invalid(call(args='{"path":"docs/sample.txt","path":"other/secret.txt"}'))
+  File "C:\Users\REX\AppData\Local\Temp\ag0005-negative-738_x92h\test_web_alarm_agent_provider_codec.py", line 84, in assert_invalid
+    self.assertEqual((r.status,r.tool_attempts),("INVALID_RESPONSE",0))
+AssertionError: Tuples differ: ('DENIED', 1) != ('INVALID_RESPONSE', 0)
+
+First differing element 0:
+'DENIED'
+'INVALID_RESPONSE'
+
+- ('DENIED', 1)
++ ('INVALID_RESPONSE', 0)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.098s
+
+FAILED (failures=1)

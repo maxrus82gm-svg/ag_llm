@@ -1,0 +1,12 @@
+# AG-0004 / CHATGPT-WUA-AGENT-A1C-20261129-001
+
+AUTHOR TESTED / ISOLATED WINDOWS CANDIDATE / INDEPENDENT REVIEW PENDING. Parent 6630626da6ec138f82dfaa2f2924049ebfbec0bb; exact server.py Git blob 79c71a520a3619d5a119921973108a0ec1e36c7e; HOME Windows Python 3.12.10 (existing .venv), isolated TEMP; no live startup. LOCAL-PLAN-01 reread before/after: PLAN_SHA256=5f90d40eec346f6d1483b4434997c141ff7ff9502716d04a7d0b32bca4780948; MVP1 unchanged, LIVE HOLD.
+
+## Implementation
+New web_alarm/agent_legacy_read.py delegates four real legacy READ calls without reimplementing file-content operations. Trusted module injection; tests execute exact AST-selected production definitions (no full server import). Scope/regular-file checks, deny known reparse/junction and hardlink reads, Windows device names, protected .git/.ultra names, legacy backup restriction; directory listings with any linked child refused conservatively before legacy dispatch. Result shape and resolved path checks; errors fail closed. No changes to shared chat, UI, provider, Run/RAW, existing source or Codex card.
+
+## Tests
+Command: python -B -m unittest -v test_web_alarm_agent_tool_runtime test_web_alarm_agent_loop test_web_alarm_agent_legacy_read. 64 discovered, 63 PASS, 1 POSIX-only symlink skip; 48 prior tests + 15 new executed PASS. Windows junction, actual ACL deny/restore on disposable fixture, hardlink refusal, CRLF/UTF16, real read/find/range/list, fake model roundtrip and unchanged fixture bytes PASS. Negative control removes reparse check in separate temp copy: expected RED exit 1, assertion catches backend invocation on listing with junction. Final source unmutated. Initial source transfer failure was caught by SHA/AST; replaced from HOME read-only LF-normalized bytes matching published server blob. No other project files changed.
+
+## Limits / NEXT
+Full server import, Windows symlink (as distinct from junction), POSIX symlink, hostile concurrent filesystem mutation/TOCTOU and atomic revocation, independent verifier, CI, durable Run/RAW, real provider, GUI, LIVE NOT RUN. Adapter intentionally denies listing directories with a reparse child and reading multi-hardlink files, not a general OS sandbox. Trusted injection is not production wiring. No registration HISTORY ID assigned. AG-0005 next: normalized provider tool-call/result adapter, synthetic only. Shared integration remains HOLD M1-11. #34/#05/#36.4 active documents not updated; delta archived for reconciliation.

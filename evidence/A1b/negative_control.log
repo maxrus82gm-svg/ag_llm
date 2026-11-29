@@ -1,0 +1,25 @@
+Temporary copy only; remove assert_active from checkpoint.
+Command: /opt/pyvenv/bin/python -B -m unittest -v test_web_alarm_agent_loop.TestAgentLoop.test_revoke_after_last_tool_even_when_budget_empty
+Exit code: 1
+test_revoke_after_last_tool_even_when_budget_empty (test_web_alarm_agent_loop.TestAgentLoop.test_revoke_after_last_tool_even_when_budget_empty) ... FAIL
+
+======================================================================
+FAIL: test_revoke_after_last_tool_even_when_budget_empty (test_web_alarm_agent_loop.TestAgentLoop.test_revoke_after_last_tool_even_when_budget_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmpxslc_41m/test_web_alarm_agent_loop.py", line 174, in test_revoke_after_last_tool_even_when_budget_empty
+    self.assertEqual((r.status,r.reason,r.model_steps,r.tool_attempts),('DENIED','grant_denied',1,1))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('COMPLETED', 'final_reply', 2, 1) != ('DENIED', 'grant_denied', 1, 1)
+
+First differing element 0:
+'COMPLETED'
+'DENIED'
+
+- ('COMPLETED', 'final_reply', 2, 1)
++ ('DENIED', 'grant_denied', 1, 1)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
