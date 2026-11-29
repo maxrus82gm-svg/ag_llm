@@ -5,8 +5,8 @@
   "agent": "codex",
   "title": "Завершение проверки готовности локальных LLM к подключению чата Нейрополис",
   "date": "2026-11-29",
-  "status": "SUBMITTED / REVIEW PARTIAL",
-  "review": "PARTIAL / transfer integrity 17/17 + manifest PASS; independent HOME 2.45 s bounded PASS: 9 disk pins, ACL, 0/0/1, journal zero, two neighbor slot projections stable, post-refresh revision match; owner GUI refresh PASS; loaded source attestation/independent GUI trace OPEN; #701 author CI PASS observed; M1-11 HOLD",
+  "status": "SUBMITTED / OWNER ACCEPTED WITH LIMITATIONS",
+  "review": "OWNER ACCEPTED WITH LIMITATIONS / independent HOME bounded PASS and owner GUI refresh PASS; exact loaded build NOT AVAILABLE and independent automated GUI NOT RUN explicitly deferred; Colibri source/architecture agreement; M1-11 OFFLINE implementation authorized, LIVE HOLD",
   "sources": {
     "assignment": {
       "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/handoff_task.md",
@@ -79,6 +79,45 @@
         ],
         "real_authorized": false
       }
+    },
+    {
+      "schema": 1,
+      "id": "CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002",
+      "history_id": "H-CODEX-000049",
+      "agent": "codex",
+      "title": "Завершение проверки готовности локальных LLM к подключению чата Нейрополис",
+      "date": "2026-11-29",
+      "status": "SUBMITTED / REVIEW PARTIAL",
+      "review": "PARTIAL / transfer integrity 17/17 + manifest PASS; independent HOME 2.45 s bounded PASS: 9 disk pins, ACL, 0/0/1, journal zero, two neighbor slot projections stable, post-refresh revision match; owner GUI refresh PASS; loaded source attestation/independent GUI trace OPEN; #701 author CI PASS observed; M1-11 HOLD",
+      "sources": {
+        "assignment": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/handoff_task.md",
+          "sha256": "4ecdb47bb4dd869d486cf7d6cbb803536e0d685fd0118b713190b2fcfac9a75c"
+        },
+        "report": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/report.md",
+          "sha256": "b5e339827d47bbd55a600e00b20d76738f4c2cc4737790e6e32b4ff813c67849"
+        },
+        "review": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/home_web39_20261129.md",
+          "sha256": "b1029a0e9055d15a9fac2633cde70c172b84600f847c749d2c8554b5d3eec06f"
+        }
+      },
+      "independent_review": {
+        "date": "2026-11-29",
+        "source_commit": "c0b411c96b68fac75ab550362da2ef7d4fded23c",
+        "review_path": "reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/home_web39_20261129.md",
+        "verdict": "PARTIAL / transfer integrity 17/17 + manifest PASS; independent HOME 2.45 s bounded PASS: 9 disk pins, ACL, 0/0/1, journal zero, two neighbor slot projections stable, post-refresh revision match; owner GUI refresh PASS; loaded source attestation/independent GUI trace OPEN; #701 author CI PASS observed; M1-11 HOLD",
+        "not_run": [
+          "exact loaded-source/build attestation",
+          "independent automated browser GUI trace; owner manual refresh PASS",
+          "independent review of WEB39 own six tests; hosted #701 author CI PASS",
+          "full private-RAW S1 independent",
+          "broad restart/rebind/disconnect recovery",
+          "M1-11 generation"
+        ],
+        "real_authorized": false
+      }
     }
   ],
   "independent_review": {
@@ -94,6 +133,19 @@
       "broad restart/rebind/disconnect recovery",
       "M1-11 generation"
     ],
+    "real_authorized": false
+  },
+  "owner_acceptance": {
+    "event": "EVT-WUA-WEB39-M1-10-OWNER-ACCEPTANCE-20261129",
+    "date": "2026-11-29",
+    "scope": "M1-10 READ_ONLY only",
+    "limitations": [
+      "exact loaded-source attestation NOT AVAILABLE",
+      "independent automated GUI trace NOT RUN; owner manual accepted"
+    ],
+    "source_commit": "b4f3785f07d7b21df770364c892482d198d86b43",
+    "coordination_id": "CHATGPT-WUA-UL-M1-10-COORDINATION-20261129-001",
+    "successor_task_id": "CODEX-WUA-COLIBRI-M1-11-STANDARD-CHAT-20261129-003",
     "real_authorized": false
   }
 }
