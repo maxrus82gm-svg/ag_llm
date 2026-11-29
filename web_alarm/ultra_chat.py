@@ -606,6 +606,8 @@ class OfflineUltraChatService(UltraChatService):
                     context, context_ref = (), previous["references"]["context_ref"]
                 answer = "TEST · локальный имитатор\nОтвет на: " + body["text"][:256]
                 turns, config_ref = self._submission_turns(root, context, context_ref, answer, body, previous)
+                if config_ref == 'colibri-standard:v1' and previous is None:
+                    context_ref = 'standard:' + chat_id
                 self._owners[scope] = (key, turns, context_ref, config_ref)
                 owns_entry = True
         try:

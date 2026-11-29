@@ -108,7 +108,7 @@ class _TurnAdmission:
 
 class TurnService:
     def __init__(self, *, test_roots=(), offline_adapter=None, provider_session=None,
-                 provider_workspace=None, colibri_adapter=None):
+                 provider_workspace=None, colibri_adapter=None, colibri_scope=None):
         self.test_roots = frozenset(Path(p).resolve() for p in test_roots)
         if offline_adapter is not None:
             from .ordinary_chat_test_adapter import OfflineTestAdapter
@@ -137,12 +137,19 @@ class TurnService:
             raise ValueError('Provider Workspace cannot exist without provider session')
         if colibri_adapter is not None:
             from .colibri_turn import ColibriTurnAdapter
+            from .ordinary_provider import StandardColibriScope
             temp_root = Path(tempfile.gettempdir()).resolve()
             if (type(colibri_adapter) is not ColibriTurnAdapter or provider_session is not None
                     or provider_workspace is not None or not self.test_roots
-                    or any(temp_root not in p.parents for p in self.test_roots)):
-                raise ValueError('Colibri adapter requires an explicit disposable Workspace scope')
+                    or (colibri_adapter.standard and (type(colibri_scope) is not StandardColibriScope
+                        or self.test_roots != {colibri_scope.root}))
+                    or (not colibri_adapter.standard and (colibri_scope is not None
+                        or any(temp_root not in p.parents for p in self.test_roots)))):
+                raise ValueError('Colibri adapter requires a verified Workspace scope')
+        elif colibri_scope is not None:
+            raise ValueError('Colibri scope without adapter')
         self._colibri_adapter = colibri_adapter
+        self._colibri_scope = colibri_scope
         self._provider_session = provider_session
         self._provider_workspace = provider_workspace
         self._offline_adapter = offline_adapter
@@ -157,6 +164,8 @@ class TurnService:
         # Explicit synthetic root allowlist; registration by itself grants no TEST execution permission.
         if self._provider_workspace is not None:
             self._provider_workspace.check()  # registry + identity + audit + live authority on every operation
+        if self._colibri_scope is not None:
+            self._colibri_scope.check()
         if Path(root).resolve() not in self.test_roots:
             raise UltraChatError(403, 'test_turn_unavailable', 'TEST sending is disabled for this Workspace')
 
@@ -192,10 +201,12 @@ class TurnService:
             if any(type(body[k]) is not str or not body[k].strip() or len(body[k]) > 256
                    for k in ('model_ref', 'context_ref')):
                 raise UltraChatError(400, 'invalid_turn_reference', 'Invalid offline reference')
-        elif body['config_ref'] == 'colibri-offline:v1':
+        elif body['config_ref'] in ('colibri-offline:v1', 'colibri-standard:v1'):
             from .colibri_turn import model_ref
             if (not model_ref(body['model_ref']) or type(body['context_ref']) is not str
-                    or not body['context_ref'].startswith('stage5:') or len(body['context_ref']) > 256):
+                    or not body['context_ref'].startswith(
+                        'standard:' if body['config_ref']=='colibri-standard:v1' else 'stage5:')
+                    or len(body['context_ref']) > 256):
                 raise UltraChatError(400, 'invalid_turn_reference', 'Invalid local reference')
         elif any(body[k] != v for k, v in REFERENCES.items()):
             raise UltraChatError(409, 'invalid_turn_reference', 'Only the explicit TEST references are allowed')
@@ -228,11 +239,12 @@ class TurnService:
         elif turn['schema_version'] == 2:
             self._verify_offline_binding(root, summary, turn)
         else:
-            from .colibri_turn import CONFIG_REF, restore
+            from .colibri_turn import CONFIG_REF, STANDARD_CONFIG_REF, restore
             refs = turn.get('references')
             if (type(refs) is not dict or set(refs) != set(REFERENCES)
-                    or refs['config_ref'] != CONFIG_REF
-                    or refs['context_ref'] != 'stage5:' + chat_id
+                    or refs['config_ref'] not in (CONFIG_REF, STANDARD_CONFIG_REF)
+                    or refs['context_ref'] != ('standard:' if refs['config_ref'] == STANDARD_CONFIG_REF
+                                               else 'stage5:') + chat_id
                     or turn.get('binding_sha256') != self._binding(turn)):
                 raise ValueError('Damaged local Turn binding')
             restore(turn['prepared'], turn)
@@ -289,7 +301,9 @@ class TurnService:
     def _producer(turn):
         if turn['schema_version'] == 3:
             binding = turn['prepared']['binding']
-            return {'kind':'offline_chat_fixture','provider':'colibri','run_id':turn['run_id'],
+            standard = turn['references']['config_ref'] == 'colibri-standard:v1'
+            return {'kind':'ordinary_chat_provider' if standard else 'offline_chat_fixture',
+                    'provider':'colibri','run_id':turn['run_id'],
                     'turn_id':turn['turn_id'],'model_id':binding['target_id'],
                     'model_display_name':binding['model_id'],'request_ref':turn['prepared']['request_ref'],
                     'binding_sha256':turn['binding_sha256']}
@@ -524,7 +538,9 @@ class TurnService:
                     'assistant_message_id','idempotency_key')},
                 'state':state,'cancel_requested':turn['cancel_requested'],
                 'owner_unverified':owner_unverified,
-                'references':dict(turn['references']),'mode':'TEST_OFFLINE','execution_mode':'COLIBRI_OFFLINE',
+                'references':dict(turn['references']),
+                'mode':'ORDINARY' if turn['references']['config_ref']=='colibri-standard:v1' else 'TEST_OFFLINE',
+                'execution_mode':'COLIBRI_STANDARD' if turn['references']['config_ref']=='colibri-standard:v1' else 'COLIBRI_OFFLINE',
                 'provider':'colibri','request_ref':turn['prepared']['request_ref'],
                 'target_id':f.target_id,'instance_id':f.instance_id,
                 'answer':ev['answer'] if state == 'SUCCEEDED' else None,
@@ -607,7 +623,7 @@ class TurnService:
         body = self._body(body)
         ids = identities(workspace_id, chat_id, body['idempotency_key'])
         offline = body['config_ref'] == OFFLINE_REF
-        local = body['config_ref'] == 'colibri-offline:v1'
+        local = body['config_ref'] in ('colibri-offline:v1', 'colibri-standard:v1')
         with self._session(root, workspace_id, chat_id):
             summary = runs.load_run_summary(root, ids['run_id'], chat_id)
             if summary is not None and not isinstance(summary, dict):

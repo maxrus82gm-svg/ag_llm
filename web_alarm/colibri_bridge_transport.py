@@ -702,3 +702,20 @@ class StandardColibriTransport(OfflineColibriTransport, ReadOnlyColibriTransport
         health = self._health()
         if health["status"] != "READY" or "chat" not in health["permissions"]:
             raise BridgeFault("chat_permission_required")
+
+    def run(self, f, *, on_event=None, before_dispatch=None):
+        """Recheck the exact live target immediately before the inherited v1 POST."""
+        def guarded():
+            catalog = self.catalog()
+            target = next((item for item in catalog["targets"] if item["target_id"] == f.target_id), None)
+            if (target is None or target["status"] != "READY" or
+                    "chat" not in target["allowed_operations"] or
+                    any(target[key] != getattr(f, key) for key in
+                        ("bridge_id", "manager_id", "slot_id", "model_id", "instance_id"))):
+                raise BridgeFault("stale_target")
+            health = self._health()  # coherent post-refresh permission check
+            if health["status"] != "READY" or "chat" not in health["permissions"]:
+                raise BridgeFault("chat_permission_required")
+            if before_dispatch is not None:
+                before_dispatch()
+        return super().run(f, on_event=on_event, before_dispatch=guarded)

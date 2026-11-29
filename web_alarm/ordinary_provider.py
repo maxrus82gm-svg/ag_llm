@@ -7,6 +7,7 @@ All execution, persistence and accounting remain in the accepted H32/H33 core.
 from pathlib import Path
 import tempfile
 import threading
+import time
 
 from model_registry import get_model_spec, list_model_specs
 from ordinary_gigachat_transport import OfflineHTTPFixture
@@ -45,6 +46,66 @@ class RegisteredProviderWorkspace:
                                  'Workspace identity or audit requires review') from None
 
 
+class StandardColibriScope:
+    """Registered STANDARD Workspace, current Client binding and existing audit."""
+    def __init__(self, registry, api, root, workspace_id, binding):
+        self.registry, self.api = registry, api
+        self.root = Path(root).absolute()
+        self.workspace_id, self.binding = workspace_id, binding
+        self.check()
+
+    def check(self):
+        from ultra_budget_ledger import BudgetLedger, LedgerDenied
+        from .colibri_binding import BindingStore, BindingError
+        try:
+            record = self.registry.find_by_root(self.root)
+            if (record is None or Path(record.workspace_root) != self.root
+                    or self.root.resolve(strict=True) != self.root
+                    or _core().read_workspace_identity_bounded(self.root).get('workspace_id') != self.workspace_id
+                    or BindingStore(self.api.ultra_connections.path.parent.parent).load() != self.binding):
+                raise ValueError('STANDARD Colibri scope changed')
+            BudgetLedger(self.root, self.workspace_id).recover()
+        except (OSError, ValueError, LedgerDenied, BindingError):
+            raise UltraChatError(409, 'local_scope_changed', 'Client or Chat storage needs review') from None
+
+
+class StandardColibriGrants:
+    """Server-owned, one-use permits. No browser route or implicit owner GO."""
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._grants = {}
+
+    def issue(self, *, workspace_id, chat_id, bridge_id, launch_identity,
+              target_id, instance_id, ttl_seconds):
+        from .colibri_turn import model_ref
+        if (type(workspace_id) is not str or not workspace_id or type(chat_id) is not str
+                or not chat_id.startswith('chat_') or type(bridge_id) is not str or len(bridge_id) != 32
+                or type(launch_identity) is not str or len(launch_identity) != 32
+                or not model_ref(target_id) or type(instance_id) is not str or not instance_id
+                or type(ttl_seconds) is not int or not 0 < ttl_seconds <= 600):
+            raise ValueError('Invalid scoped local permission')
+        with self._lock:
+            self._grants[(workspace_id, chat_id)] = (
+                bridge_id, launch_identity, target_id, instance_id,
+                time.monotonic() + ttl_seconds, False)
+
+    def revoke(self, workspace_id, chat_id):
+        with self._lock:
+            self._grants.pop((workspace_id, chat_id), None)
+
+    def check(self, workspace_id, chat_id, f=None, *, consume=False):
+        with self._lock:
+            grant = self._grants.get((workspace_id, chat_id))
+            if (grant is None or grant[5] or time.monotonic() >= grant[4]
+                    or f is not None and (f.bridge_id, f.launch_identity,
+                        f.target_id, f.instance_id) != grant[:4]):
+                raise UltraChatError(403, 'local_permission_required',
+                                     'Explicit scoped local permission is required')
+            if consume:
+                self._grants[(workspace_id, chat_id)] = (*grant[:5], True)
+            return grant
+
+
 MODEL_ID = "gigachat_2_pro"  # Reference to the existing registry, not a second catalog.
 RELEASE_HOLDS = ("provider_caps_unverified", "account_scope_availability_unverified",
                  "usage_cost_tls_contract_unverified", "S3b_open", "S3c_open",
@@ -61,6 +122,8 @@ class OrdinaryProviderFactory:
         self._registry = self._root = self._fixture = None
         self._session = None
         self._colibri_transport = None
+        self._colibri_grants = None
+        self._colibri_api = None
 
     @classmethod
     def for_session(cls, registry, session):
@@ -90,6 +153,19 @@ class OrdinaryProviderFactory:
         factory._colibri_transport=colibri_transport
         return factory
 
+    @classmethod
+    def standard_colibri(cls, registry, api, transport, grants):
+        """Explicit STANDARD server authority, never selected from browser JSON."""
+        from .colibri_bridge_transport import StandardColibriTransport
+        if (cls is not OrdinaryProviderFactory or api.registry is not registry
+                or type(transport) is not StandardColibriTransport
+                or type(grants) is not StandardColibriGrants):
+            raise ValueError('Verified STANDARD Client and grants required')
+        factory = cls()
+        factory._registry, factory._colibri_api = registry, api
+        factory._colibri_transport, factory._colibri_grants = transport, grants
+        return factory
+
     def preflight(self):
         model = get_model_spec(MODEL_ID)
         return {"model_id": model.model_id, "provider_model_id": model.provider_model_id,
@@ -108,6 +184,9 @@ class OrdinaryProviderFactory:
         if self._session is not None:
             if registry is not self._registry:
                 raise ValueError('Provider registry changed')
+        if self._colibri_grants is not None and (registry is not self._registry
+                or self._colibri_api.registry is not registry):
+            raise ValueError('STANDARD Colibri registry changed')
         if self._fixture is not None:
             if registry is not self._registry or type(self._fixture) is not OfflineHTTPFixture:
                 raise ValueError("Application fixture scope changed")
@@ -168,14 +247,68 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         self._factory = factory
         self._colibri_transport=factory._colibri_transport
         self._colibri_enabled=None
+        self._auto_colibri=factory._fixture is None and factory._colibri_transport is None
+        self._colibri_standard=factory._colibri_grants is not None or self._auto_colibri
+        self._colibri_grants=factory._colibri_grants or (StandardColibriGrants() if self._auto_colibri else None)
+        if self._auto_colibri:
+            self._colibri_enabled=self._standard_enabled_targets
         if self._colibri_transport is not None:
-            if api is None or factory._fixture is None:
-                raise ValueError("Colibri requires isolated application and shared EVM")
-            api.ultra_connections.bind_offline_colibri(self._colibri_transport)
-            self._colibri_enabled=api.ultra_connections.enabled_local_targets
+            if api is None:
+                raise ValueError("Colibri requires shared EVM")
+            if self._colibri_standard:
+                if factory._colibri_api is not api or factory._fixture is not None:
+                    raise ValueError('STANDARD Colibri server changed')
+                self._colibri_enabled=self._standard_enabled_targets
+            else:
+                if factory._fixture is None:
+                    raise ValueError("Offline Colibri requires isolated application")
+                api.ultra_connections.bind_offline_colibri(self._colibri_transport)
+                self._colibri_enabled=api.ultra_connections.enabled_local_targets
         self._http_fixture = factory._fixture
         self._owners = {}
         self._owner_lock = threading.Lock()
+
+    def _standard_catalog(self):
+        from .colibri_bridge_transport import BridgeFault
+        self._ensure_standard_transport()
+        if self._colibri_transport is None:
+            return None
+        try:
+            return self._colibri_transport.catalog()
+        except BridgeFault:
+            return None
+
+    def _ensure_standard_transport(self):
+        if not self._auto_colibri or self._api is None:
+            return
+        from .colibri_binding import BindingError
+        from .colibri_bridge_transport import BridgeFault, StandardColibriTransport
+        try:
+            controller=self._api.ultra_connections.managed_client()
+            status=controller.status()
+            binding=controller.current if status['state']!='ERROR' else None
+        except (ValueError, BindingError):
+            binding=None
+        if binding is None:
+            self._colibri_transport=None
+            return
+        current=self._colibri_transport
+        if (current is not None and str(current.profile)==binding.profile
+                and current.expected==binding.bridge_id
+                and current._expected_launch==(binding.origin,binding.launch_identity)):
+            return
+        try:
+            self._colibri_transport=StandardColibriTransport(
+                binding.profile,expected_bridge_id=binding.bridge_id,
+                expected_launch=(binding.origin,binding.launch_identity))
+        except BridgeFault:
+            self._colibri_transport=None
+
+    def _standard_enabled_targets(self):
+        catalog=self._standard_catalog()
+        return {t['target_id'] for t in catalog['targets']
+                if t['status']=='READY' and t['instance_id'] and 'chat' in t['allowed_operations']
+                and self._api.model_cards.is_enabled(t['target_id'])} if catalog else set()
 
     _registration = UltraChatService._registration
     workspaces = UltraChatService.workspaces
@@ -198,10 +331,18 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
 
     def capability(self):
         from .standard_live import personal_chat_registration
+        self._ensure_standard_transport()
         contract = self._factory.preflight()
         fixture = self._factory._fixture is not None
         personal = personal_chat_registration(self.registry)
         local_context = self._api.model_cards._context() if self._api is not None else None
+        if self._colibri_standard:
+            catalog=self._standard_catalog()
+            if catalog is not None:
+                from model_registry import ModelRegistryView
+                targets=tuple(catalog['targets'])
+                local_context=self._api.model_cards._context(
+                    snapshot=(ModelRegistryView(targets),targets,'AVAILABLE'))
         state, reason, session, _ = (local_context.get('gigachat_runtime') if local_context is not None else None) or self._connection_state()
         active = state == 'ACTIVE'
         selected_root = self.registry.find_by_root(session.root) if active and not session.synthetic else None
@@ -220,7 +361,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             models.append(dict(model_id=m.model_id, display_name=m.display_name,
                                provider_model_id=m.provider_model_id, availability=availability,
                                api=card['api'] if card is not None else None))
-        if self._colibri_transport is not None:
+        if self._colibri_transport is not None and local_context is not None:
             registry,targets,_state=local_context["snapshot"]
             local={t["target_id"]:t for t in targets}
             # Same EVM switch, no shadow enabled list.
@@ -231,15 +372,19 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 instance_id=local[s.model_id]["instance_id"],
                 manager_name=local[s.model_id]["manager_name"],
                 slot_id=local[s.model_id]["slot_id"],
-                local_status=local[s.model_id]["status"])
+                local_status=local[s.model_id]["status"],
+                execution_mode=local[s.model_id]["execution_mode"],
+                decode_tokens_per_second=None)
                 for s in registry.list_model_specs() if s.is_local
                 and self._api.model_cards.is_enabled(s.model_id))
-        return {**contract, 'available': fixture or active or state == 'RESTORE_REQUIRED',
+        return {**contract, 'available': fixture or active or state == 'RESTORE_REQUIRED' or
+                self._colibri_standard and self._colibri_transport is not None,
                 'provider_state': state, 'provider_reason': reason, 'real_available': active and not session.synthetic if session else False,
                 'mode': 'ORDINARY', 'core_bridge': True, 'chat_preferences': True, 'compact_sidebar': True,
                 'execution_mode': ('PROTOCOL_TEST' if session.synthetic else 'REAL') if active else 'OFFLINE_APPLICATION' if fixture else 'HOLD',
                 'models': models,
-                **({'colibri_offline':True} if self._colibri_transport is not None else {}),
+                **({'colibri_offline':True} if self._colibri_transport is not None and not self._colibri_standard else {}),
+                **({'colibri_standard':True} if self._colibri_standard and self._colibri_transport is not None else {}),
                 'personal_workspace_id': personal.workspace_id if personal else None,
                 'live_workspace_id': selected_root.workspace_id if selected_root else None}
 
@@ -464,11 +609,17 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         return MODEL_ID
 
     def chat_model(self, wa_workspace_id, chat_id, update=...):
+        self._ensure_standard_transport()
         allowed = {m.model_id for m in list_model_specs() if m.enabled and m.provider == 'gigachat' and not m.is_local}
         local_ids=set()
         if self._colibri_transport is not None:
-            reg,_,_=self._api.ultra_connections.registry_snapshot()
-            local_ids={s.model_id for s in reg.list_model_specs() if s.is_local and s.enabled}
+            if self._colibri_standard:
+                catalog=self._standard_catalog()
+                local_ids={t['target_id'] for t in catalog['targets'] if t['status']=='READY'
+                    and t['instance_id'] and 'chat' in t['allowed_operations']} if catalog else set()
+            else:
+                reg,_,_=self._api.ultra_connections.registry_snapshot()
+                local_ids={s.model_id for s in reg.list_model_specs() if s.is_local and s.enabled}
         if update is not ... and (type(update) is not dict or set(update) != {'model_ref'}
                 or type(update['model_ref']) is not str or update['model_ref'] not in allowed|local_ids
                 or self._api is not None and not self._api.model_cards.is_enabled(update['model_ref'])):
@@ -510,6 +661,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             raise UltraChatError(503, "ordinary_model_unavailable", "Chat model could not be verified") from None
 
     def submit_turn(self, wa_workspace_id, chat_id, body, *, diagnostic=False):
+        self._ensure_standard_transport()
         if type(body) is not dict or set(body) != {"idempotency_key", "model_ref", "text"}:
             raise UltraChatError(400, "invalid_turn_request", "Expected model, text and retry key")
         registry_allowed = {m.model_id for m in list_model_specs() if m.enabled and m.provider == 'gigachat' and not m.is_local}
@@ -533,6 +685,27 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                         raise UltraChatError(403,"local_provider_unavailable","Local provider is not enabled")
             except UltraChatError:
                 raise UltraChatError(403,"local_provider_unavailable","Local provider is not enabled") from None
+        if local and self._colibri_standard:
+            from .turn_service import KEY, TurnService, identities
+            key=body.get('idempotency_key')
+            if type(key) is not str or not KEY.fullmatch(key):
+                raise UltraChatError(400,'invalid_turn_request','Invalid retry key')
+            root,wid=self._writable_workspace(_core(),wa_workspace_id)
+            reader=TurnService(test_roots=[root])
+            try:
+                with reader._session(root,wid,chat_id):
+                    previous=reader._load(root,wid,chat_id,identities(wid,chat_id,key)['turn_id'])
+            except UltraChatError as exc:
+                if exc.code not in ('turn_not_found','turn_acceptance_incomplete'):
+                    raise
+                previous=None
+            if previous is None:
+                selected=self.chat_model(wa_workspace_id,chat_id)
+                if selected['model_ref']!=ref or not selected['enabled']:
+                    raise UltraChatError(409,'ordinary_model_selection_changed','Saved model is unavailable')
+                self._standard_grant(root,wid,chat_id,ref)
+            elif previous['schema_version']!=3 or previous['references']['config_ref']!='colibri-standard:v1':
+                raise UltraChatError(409,'idempotency_conflict','Retry key belongs to another Turn')
         replay = None
         if self._factory._fixture is None and not local:
             replay = self._prepare_standard_turn(wa_workspace_id, chat_id, body)
@@ -580,6 +753,42 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 # the secondary EVM indicator store needs repair.
                 result = {**result, 'evm_status_sync': 'UNAVAILABLE'}
         return self._application_view(result)
+
+    def _standard_grant(self,root,wid,chat_id,target_id):
+        from .colibri_binding import BindingStore
+        binding=BindingStore(self._api.ultra_connections.path.parent.parent).load()
+        if (binding is None or str(self._colibri_transport.profile)!=binding.profile
+                or self._colibri_transport.expected!=binding.bridge_id
+                or self._colibri_transport._expected_launch!=(binding.origin,binding.launch_identity)):
+            raise UltraChatError(403,'local_binding_changed','Client binding requires review')
+        grant=self._colibri_grants.check(wid,chat_id)
+        if grant[:3]!=(binding.bridge_id,binding.launch_identity,target_id):
+            raise UltraChatError(403,'local_permission_required','Scoped local permission changed')
+        StandardColibriScope(self.registry,self._api,root,wid,binding)
+        return binding,grant
+
+    def _submission_turns(self,root,context,context_ref,response,body,previous):
+        from .colibri_turn import ColibriTurnAdapter, STANDARD_CONFIG_REF, model_ref
+        from .turn_service import TurnService
+        local=(previous['schema_version']==3 if previous is not None else model_ref(body['model_ref']))
+        if not self._colibri_standard or not local:
+            return super()._submission_turns(root,context,context_ref,response,body,previous)
+        if previous is not None:
+            if previous['references']['config_ref']!=STANDARD_CONFIG_REF:
+                raise UltraChatError(409,'idempotency_conflict','Retry mode changed')
+            return TurnService(test_roots=[root]),STANDARD_CONFIG_REF
+        chat_id=context_ref.removeprefix('stage5:')
+        wid=_core().read_workspace_identity_bounded(root)['workspace_id']
+        binding,grant=self._standard_grant(root,wid,chat_id,body['model_ref'])
+        scope=StandardColibriScope(self.registry,self._api,root,wid,binding)
+        def authorize(f):
+            scope.check()
+            self._colibri_grants.check(wid,chat_id,f,consume=True)
+        adapter=ColibriTurnAdapter(self._colibri_transport,
+            lambda:self._chat_context(root,chat_id),self._colibri_enabled,
+            authorize=authorize,expected_instance=grant[3])
+        return TurnService(test_roots=[root],colibri_adapter=adapter,
+                           colibri_scope=scope),STANDARD_CONFIG_REF
 
     def _prepare_standard_turn(self, wa_workspace_id, chat_id, body):
         from .turn_service import TurnService

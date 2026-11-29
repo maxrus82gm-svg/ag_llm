@@ -203,8 +203,10 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 .evm-pin.moving{opacity:.92}.evm.dragging .evm-pins{opacity:.25}.evm.dragging .evm-pin{pointer-events:none}
 .mcard .link{background:none;border:0;padding:0 2px;color:var(--blue);text-decoration:underline;font-size:13px}
 .strengths.editable{cursor:text}.strengths.editable:hover{border-color:#6aa9dc}
-.chat-model-picker{position:relative;display:inline-flex}
+.chat-model-picker{position:relative;display:inline-flex;min-width:0;max-width:100%}
+.chat-model-picker>button{max-width:min(42vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-model-menu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:6;min-width:240px;max-height:300px;overflow:auto;padding:6px;display:grid;gap:4px;background:#17212c;border:1px solid #6aa9dc;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.chat-model-menu button{overflow-wrap:anywhere;white-space:normal}
 .chat-model-menu[hidden]{display:none}.chat-model-menu button{text-align:left}.chat-model-menu button[aria-selected=true]{border-color:var(--blue);background:#213b50}
 .chat-model-error{font-size:12px;color:#ffbbbb}
 @media(max-width:850px){.chat-model-menu{right:auto;left:0;max-width:calc(100vw - 24px)}}
@@ -2356,9 +2358,14 @@ const chatTurn={available:false,busy:false,state:null,models:[],model:null,revis
 const modelChat=()=>stage5Offline||chatTurn.ordinary===true;
 function chatModelLabel(m){
   if(!m)return 'Выбрать модель';
-  return m.is_local&&typeof m.manager_name==='string'&&typeof m.slot_id==='string'?
-    m.display_name+' · '+m.manager_name+' / '+m.slot_id:m.display_name;
+  if(m.is_local&&typeof m.manager_name==='string'&&typeof m.slot_id==='string'){
+    const mode=['CPU','CUDA'].includes(m.execution_mode)?m.execution_mode:'—';
+    const speed=Number.isFinite(m.decode_tokens_per_second)?m.decode_tokens_per_second.toFixed(1):'—';
+    return m.display_name+' · '+m.manager_name+' / '+m.slot_id+' · '+mode+' · '+speed+' tok/s';
+  }
+  return m.display_name;
 }
+const isColibriTurn=r=>['COLIBRI_OFFLINE','COLIBRI_STANDARD'].includes(r?.execution_mode);
 function turnScope(){return chat.workspace&&chat.chat?(chatTurn.ordinary?'webAlarm.ordinaryTurn.':'webAlarm.testTurn.')+chat.workspace+'.'+chat.chat:null}
 function chatDraftKey(){return turnScope()+'.draft'}
 function saveChatDraft(value){
@@ -2458,7 +2465,9 @@ function renderTurnComposer(){
       }
       if(selected?.is_local){
         $('chatInput').placeholder='Сообщение локальной модели';
-        text('chatComposerNote','Клиент Нейрополис · изолированный OFFLINE Bridge. История хранится общим ядром.');
+        text('chatComposerNote',chatTurn.colibriStandard?
+          'Клиент Нейрополис · отправка требует отдельного разрешения для этого чата.':
+          'Клиент Нейрополис · изолированный OFFLINE Bridge. История хранится общим ядром.');
       }
       if(selected?.availability==='UNAVAILABLE'){
         $('chatSend').disabled=true;
@@ -2503,8 +2512,8 @@ function clearColibriProgressTimer(){
 }
 function renderColibriProgress(result){
   const panel=$('chatColibriProgress');if(!panel)return;
-  const reasoning=result?.execution_mode==='COLIBRI_OFFLINE'&&typeof result.reasoning==='string'?result.reasoning:'';
-  const answer=result?.execution_mode==='COLIBRI_OFFLINE'&&result.state!=='SUCCEEDED'&&typeof result.partial_answer==='string'?result.partial_answer:'';
+  const reasoning=isColibriTurn(result)&&typeof result.reasoning==='string'?result.reasoning:'';
+  const answer=isColibriTurn(result)&&result.state!=='SUCCEEDED'&&typeof result.partial_answer==='string'?result.partial_answer:'';
   panel.hidden=!reasoning&&!answer;
   text('chatColibriReasoning',reasoning);text('chatColibriPartial',answer);
   $('chatColibriPartial').hidden=!answer;$('chatColibriPartialLabel').hidden=!answer;
@@ -2518,7 +2527,7 @@ function pollColibriProgress(base,scope,key){
     try{
       const result=await chatGet(base+'/by-key/'+encodeURIComponent(key));
       if(!current())return;
-      if(result?.execution_mode==='COLIBRI_OFFLINE'&&result.idempotency_key===key){
+      if(isColibriTurn(result)&&result.idempotency_key===key){
         if(['ACCEPTING','READY','ATTEMPTING'].includes(result.state)){
           chatTurn.state=result.state;renderColibriProgress(result);renderTurnComposer();
           text('chatTurnStatus','Локальная модель обрабатывает запрос…');
@@ -2537,10 +2546,11 @@ function showTurn(result){
   chatTurn.state=result.state;
   renderColibriProgress(result);
   if(!['ACCEPTING','READY','ATTEMPTING'].includes(result.state))clearColibriProgressTimer();
-  else if(result.execution_mode==='COLIBRI_OFFLINE'&&!chatTurn.busy&&turnPending()?.key)
+  else if(isColibriTurn(result)&&!chatTurn.busy&&turnPending()?.key)
     pollColibriProgress(turnBase(),turnScope(),turnPending().key);
   const labels={ACCEPTING:'Приём не завершён. Для продолжения нужен исходный текст.',READY:'Принято. Ожидает явного продолжения.',ATTEMPTING:'Выполняется: TEST-имитатор обрабатывает запрос…',SUCCEEDED:'TEST: ответ сохранён.',FAILED:'TEST: выполнение завершилось ошибкой.',CANCELLED:'Отменено до выполнения.',UNKNOWN:'Исход неизвестен. Повтор ключа проверит сохранённые факты; повторного исполнения нет.'};
   if(result.execution_mode==='COLIBRI_OFFLINE')Object.assign(labels,{ATTEMPTING:'Локальная модель обрабатывает запрос…',SUCCEEDED:'Ответ локальной модели сохранён (OFFLINE).',FAILED:'Запрос к локальной модели завершился ошибкой.'});
+  if(result.execution_mode==='COLIBRI_STANDARD')Object.assign(labels,{ATTEMPTING:'Локальная модель обрабатывает запрос…',SUCCEEDED:'Ответ локальной модели сохранён.',FAILED:'Запрос к локальной модели завершился ошибкой.'});
   if(result.execution_mode==='REAL')Object.assign(labels,{ATTEMPTING:'GigaChat обрабатывает запрос…',SUCCEEDED:'Ответ GigaChat сохранён.',FAILED:'Запрос GigaChat завершился ошибкой.'});
   const detail=modelChat()?' · '+result.references.model_ref+(result.usage?.total_tokens==null?'':' · usage '+result.usage.total_tokens):'';
   text('chatTurnStatus',labels[result.state]+detail+(typeof result.diagnostic_code==='string'?' · '+result.diagnostic_code:'')+
@@ -2642,7 +2652,7 @@ async function sendTurn(){
     const invalid=modelChat()&&['invalid_turn_request','invalid_offline_request','request_too_large'].includes(e.code);
     // A local admission rejection happens before creation of a Turn. Do not
     // discard a saved key for ambiguous post-dispatch errors.
-    const preflight=localRequest&&['unsupported_capability','model_disabled','ordinary_model_disabled','local_provider_unavailable'].includes(e.code);
+    const preflight=localRequest&&['unsupported_capability','model_disabled','ordinary_model_disabled','local_provider_unavailable','local_permission_required','local_binding_changed','local_scope_changed','stale_target'].includes(e.code);
     if(invalid||preflight||providerHold)localStorage.removeItem(scope);
     if(epoch===chat.epoch)text('chatTurnStatus',providerHold?providerReason(String(e.message||e.code).replace(/^GigaChat: /,'')):preflight?(e.code==='unsupported_capability'?
       'Клиент Нейрополис не поддерживает системные инструкции этого контекста. Текст запроса не отправлен.':
@@ -2666,6 +2676,8 @@ async function loadChatAccess(){
   chatTurn.ordinary=access?.turn_test?.mode==='ORDINARY';
   chatTurn.compact=access?.turn_test?.compact_sidebar===true;
   chatTurn.colibri=access?.turn_test?.colibri_offline===true;
+  chatTurn.colibriStandard=access?.turn_test?.colibri_standard===true;
+  chatTurn.colibri=chatTurn.colibri||chatTurn.colibriStandard;
   chatTurn.executionMode=access?.turn_test?.execution_mode;
   chatTurn.provider=access?.turn_test;
   chatTurn.personalWorkspaceId=typeof access?.turn_test?.personal_workspace_id==='string'?access.turn_test.personal_workspace_id:null;
@@ -2680,15 +2692,7 @@ async function loadChatAccess(){
       chatTurn.model=chatTurn.models[0]?.model_id??null;
     if(chatTurn.testModelPreferences){chatTurn.model=null;chatTurn.testModelLoaded=false;}
   }
-  if(picker.open&&chatTurn.ordinary){
-    const options=Array.from($('chatModelMenu').children);
-    if(!options.length||options[0].getAttribute('data-model-id')){
-      if(options.length!==chatTurn.models.length||
-          options.some((option,i)=>option.getAttribute('data-model-id')!==chatTurn.models[i].model_id)){
-        renderModelOptions(options.includes(document.activeElement));
-      }else options.forEach((option,i)=>renderModelOption(option,chatTurn.models[i]));
-    }
-  }
+  if(picker.open&&chatTurn.ordinary)renderModelOptions(false);
   renderTurnComposer();
   if(!c||typeof c.available!=='boolean'||c.header!==CHAT_TOKEN_HEADER)throw Error('Некорректный ответ сервера о доступе к истории');
   chat.token=c.available&&typeof c.token==='string'&&c.token.length>=32?c.token:null;
@@ -3208,7 +3212,16 @@ function renderModelOptions(focus=true){
       finally{picker.busy=false;renderTurnComposer()}
     };return button
   });
-  $('chatModelMenu').replaceChildren(...options);
+  const grouped=[];
+  for(const local of [true,false]){
+    const members=options.filter((_,i)=>Boolean(chatTurn.models[i].is_local)===local);
+    if(members.length){
+      const title=element('p',local?'Локальные LLM':'API','muted');
+      title.setAttribute('role','presentation');
+      grouped.push(title,...members);
+    }
+  }
+  $('chatModelMenu').replaceChildren(...grouped);
   if(focus)(options.find(b=>b.getAttribute('aria-selected')==='true'&&!b.disabled)||options.find(b=>!b.disabled))?.focus();
 }
 async function openPicker(){

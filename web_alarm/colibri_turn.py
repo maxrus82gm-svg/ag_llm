@@ -11,11 +11,12 @@ import math
 import re
 
 from .colibri_bridge_transport import (
-    BridgeFault, Contract, FrozenBridgeRequest, OfflineColibriTransport,
+    BridgeFault, Contract, FrozenBridgeRequest, OfflineColibriTransport, StandardColibriTransport,
     MAX_BODY, canonical, strict_json,
 )
 
 CONFIG_REF = "colibri-offline:v1"
+STANDARD_CONFIG_REF = "colibri-standard:v1"
 TARGET = re.compile(r"tgt_[0-9a-f]{64}")
 # Existing shared RAW/read projection limits, not model token limits.
 # Oversized replies remain partial UNKNOWN, never silently truncated.
@@ -92,12 +93,19 @@ def restore(snapshot, turn):
 class ColibriTurnAdapter:
     """Server-created, exact offline authority. Registry admission is a callable
     from the owning service, never a browser-provided set or credential."""
-    def __init__(self, transport, context_loader, enabled_targets):
-        if type(transport) is not OfflineColibriTransport or not callable(context_loader) or not callable(enabled_targets):
-            raise ValueError("Explicit offline transport and server admission required")
+    def __init__(self, transport, context_loader, enabled_targets, *, authorize=None, expected_instance=None):
+        standard = type(transport) is StandardColibriTransport
+        if (type(transport) not in (OfflineColibriTransport, StandardColibriTransport)
+                or not callable(context_loader) or not callable(enabled_targets)
+                or (standard and (not callable(authorize) or type(expected_instance) is not str or not expected_instance))
+                or (not standard and (authorize is not None or expected_instance is not None))):
+            raise ValueError("Explicit Colibri transport and server admission required")
         self.transport=transport
         self.context_loader=context_loader
         self.enabled_targets=enabled_targets
+        self.authorize=authorize
+        self.expected_instance=expected_instance
+        self.standard=standard
 
     def freeze(self, body, ids, chat_id):
         try:
@@ -114,7 +122,7 @@ class ColibriTurnAdapter:
                 target_id=body["model_ref"],
                 messages=[*messages,{"role":"user","content":body["text"]}],
                 conversation_id=chat_id,turn_id=ids["turn_id"],
-                enabled_targets=self.enabled_targets())
+                enabled_targets=self.enabled_targets(), expected_instance_id=self.expected_instance)
             b=asdict(f);b.pop("wire")
             return dict(wire_utf8=f.wire.decode("utf-8"),request_ref="sha256:"+f.sha256,binding=b)
         except BridgeFault as exc:
@@ -122,14 +130,19 @@ class ColibriTurnAdapter:
             raise UltraChatError(409, exc.code, "Local model admission refused") from None
 
     def execute(self, f, *, on_event, before_dispatch):
-        return self.transport.run(f,on_event=on_event,before_dispatch=before_dispatch)
+        def guarded():
+            if self.standard:
+                self.authorize(f)
+            before_dispatch()
+        return self.transport.run(f,on_event=on_event,before_dispatch=guarded)
 
     def cancel(self, f):
         return self.transport.cancel(f)
 
 
 def start(turn):
-    return dict(attempt_id=turn["attempt_id"],mode="COLIBRI_OFFLINE",
+    mode = "COLIBRI_STANDARD" if turn["references"]["config_ref"] == STANDARD_CONFIG_REF else "COLIBRI_OFFLINE"
+    return dict(attempt_id=turn["attempt_id"],mode=mode,
                 request_ref=turn["prepared"]["request_ref"],binding_sha256=turn["binding_sha256"])
 
 
