@@ -1644,3 +1644,97 @@ test('managed Client binding uses explicit authenticated actions; F5 reads metad
   assert.equal(h.el('evmClientRefresh').disabled,true);
   assert.equal(h.posts('/ui/colibri/disconnect').length,1);
 });
+
+test('External API button: server template, masked secret, protected save, no implicit send', async () => {
+  const h=harness(); await settle();
+  const url='/ultra/model-cards/external-api';
+  let stored=null, revision=0;
+  h.routes.set(url, opts=>{
+    if(opts.method==='POST'){
+      const body=JSON.parse(opts.body);
+      assert.equal(body.base_revision,revision);
+      assert.equal(body.api_key,'SYNTHETIC-ONLY');
+      assert.equal(body.title,'Cloud demo');
+      assert.equal(body.timeout_seconds,45);
+      assert.equal(opts.headers['X-WebAlarm-Ultra-Chat-Write-Token'],'synthetic-local-write-token-00000000000000000000');
+      stored={title:body.title,timeout_seconds:body.timeout_seconds,credential_present:true};revision++;
+    }
+    return {revision,provider:'Cloud.ru',base_url:'https://example.invalid/v1',provider_model_id:'SERVER-MODEL',
+      generation_allowed:false,connection:stored};
+  });
+  await h.openEvm([conn('alpha','Alpha')]);
+  assert.equal(h.el('externalApiPanel').hidden,true);
+  assert.equal(h.el('externalApiKey').getAttribute('type'),'password');
+  await h.el('externalApiOpen').onclick();
+  assert.equal(h.el('externalApiPanel').hidden,false);
+  assert.equal(h.el('externalApiModel').value,'SERVER-MODEL');
+  h.el('externalApiName').value='Cloud demo';
+  h.el('externalApiTimeout').value='45';
+  h.el('externalApiKey').value='SYNTHETIC-ONLY';
+  await h.el('externalApiSave').onclick();
+  assert.equal(revision,1);
+  assert.equal(h.el('externalApiKey').value,'');
+  assert.equal(h.posts(url).length,1);
+  assert.equal(h.calls.filter(c=>c.url.includes('chat/completions')).length,0);
+  h.el('externalApiCancel').onclick();
+  assert.equal(h.el('externalApiPanel').hidden,true);
+  await h.el('externalApiOpen').onclick();
+  assert.equal(h.el('externalApiName').value,'Cloud demo');
+  assert.equal(h.el('externalApiKey').value,'');
+});
+
+test('External API clears a failed write and suppresses duplicate submits', async () => {
+  const h=harness(); await settle();
+  const url='/ultra/model-cards/external-api';
+  let complete;
+  let writes=0;
+  h.routes.set(url, opts=>{
+    if(opts.method==='POST'){
+      writes++;
+      return new Promise(resolve=>{complete=resolve});
+    }
+    return {revision:0,base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',
+      generation_allowed:false,connection:null};
+  });
+  await h.openEvm([conn('alpha','Alpha')]);
+  await h.el('externalApiOpen').onclick();
+  const key=h.el('externalApiKey');
+  const save=h.el('externalApiSave');
+  key.value='OFFLINE-ONLY';
+  const request=save.onclick();
+  await settle();
+  assert.equal(save.disabled,true);
+  assert.equal(key.value,'');
+  await save.onclick();
+  assert.equal(writes,1);
+  complete({httpError:true,status:409,data:{error:{code:'settings_conflict',message:'stale'}}});
+  await request;
+  assert.match(h.el('externalApiStatus').textContent,/Не удалось сохранить/);
+  assert.equal(save.disabled,true);
+  key.value='OFFLINE-CANCEL';
+  h.el('externalApiCancel').onclick();
+  assert.equal(key.value,'');
+  assert.equal(h.el('externalApiPanel').hidden,true);
+  await h.el('externalApiOpen').onclick();
+  assert.equal(save.disabled,false);
+});
+
+test('External API delete requires confirmation and sends no secret', async () => {
+  const url='/ultra/model-cards/external-api';
+  for(const confirm of [false,true]){
+    const h=harness({confirm}); await settle();
+    const template={revision:2,base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',
+      generation_allowed:false,connection:{title:'Offline configuration',timeout_seconds:30,credential_present:true}};
+    h.routes.set(url, opts=>opts.method==='POST'?{...template,revision:3,connection:null}:template);
+    await h.openEvm([conn('alpha','Alpha')]);
+    await h.el('externalApiOpen').onclick();
+    h.el('externalApiKey').value='OFFLINE-ONLY';
+    await h.el('externalApiDelete').onclick();
+    assert.equal(h.confirms.length,1);
+    assert.deepEqual(h.posts(url),confirm?[{base_revision:2,delete:true}]:[]);
+    if(confirm){
+      assert.equal(h.el('externalApiKey').value,'');
+      assert.equal(h.el('externalApiDelete').hidden,true);
+    }
+  }
+});

@@ -22,6 +22,12 @@ on:
       - 'web_alarm/ui.py'
       - 'test_web_alarm_colibri_bridge_transport.py'
       - 'test_web_alarm_evm_ui.js'
+      - 'test_web_alarm_external_api.py'
+      - 'web_alarm/external_api_secrets.py'
+      - 'web_alarm/model_cards.py'
+      - 'model_registry.py'
+      - 'reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/test_independent_external_api.py'
+      - 'reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -52,6 +58,7 @@ jobs:
             reports/CLAUDE-WUA-CHAT-S1-READONLY-UI-001/tools
             reports/CODEX-WUA-CHAT-ORDINARY-CORE-BRIDGE-001/guard
             reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001
+            reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001
           sparse-checkout-cone-mode: true
       - uses: actions/setup-python@v5
         with:
@@ -95,6 +102,15 @@ jobs:
         shell: pwsh
         run: |
           python -B -X utf8 -m unittest -v test_web_alarm_colibri_bridge_transport test_web_alarm_launcher
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: External API DPAPI and HTTP authorization OFFLINE
+        shell: pwsh
+        env:
+          GIGACHAT_CREDENTIALS: ''
+          GIGACHAT_SCOPE: ''
+        run: |
+          $env:CODEX_REVIEW_SANDBOX = Join-Path $env:GITHUB_WORKSPACE '.ci-external-api'
+          python -B -X utf8 reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py tests test_web_alarm_external_api test_web_alarm_model_cards test_web_alarm_ultra_connections test_independent_external_api.IndependentExternalApiTests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Browser UI JavaScript regression
         shell: pwsh

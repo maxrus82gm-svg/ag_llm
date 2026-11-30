@@ -101,8 +101,13 @@ class ModelRegistryView:
     Dynamic targets are supplied by the authenticated server connection, never
     enrolled globally and never persisted as a competing registry.
     """
-    def __init__(self, targets=()):
+    def __init__(self, targets=(), *, external=()):
         models = dict(MODEL_REGISTRY)
+        for spec in external:
+            if (type(spec) is not ModelSpec or spec.model_id in models
+                    or spec.provider != "cloudru" or spec.enabled or spec.is_local):
+                raise ValueError("Invalid external configuration-only model")
+            models[spec.model_id] = spec
         for target in targets:
             model_id = target["target_id"]
             if model_id in models:

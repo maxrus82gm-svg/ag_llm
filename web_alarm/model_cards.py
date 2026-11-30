@@ -483,6 +483,135 @@ class ModelCards:
             raise ModelCardsStoreError("model cards lock not acquired") from exc
         return lock
 
+    # --- External API configuration-only stage: no network or execution permission --------------------
+    EXTERNAL_MODEL_ID = "cloudru_gigachat4_708b"
+    EXTERNAL_WIRE_ID = "GigaChat/GigaChat-4-708B-A41"
+    EXTERNAL_URL = "https://foundation-models.api.cloud.ru/v1"
+
+    def _external_entry(self, raw):
+        entry = raw.get("external_api")
+        if entry is None:
+            return None
+        if (type(entry) is not dict or set(entry) != {"title", "credential_id", "timeout_seconds"}
+                or type(entry["title"]) is not str or _clean_title(entry["title"]) != entry["title"]
+                or type(entry["credential_id"]) is not str
+                or not re.fullmatch(r"[0-9a-f]{32}", entry["credential_id"])
+                or type(entry["timeout_seconds"]) is not int
+                or not 5 <= entry["timeout_seconds"] <= 120):
+            raise ModelCardsStoreError("External API configuration requires review")
+        return entry
+
+    def external_specs(self):
+        from model_registry import ModelSpec
+        loaded = self._load(self.settings_path, SETTINGS_SCHEMA)
+        if loaded["state"] != "SAVED":
+            return ()
+        try:
+            entry = self._external_entry(loaded["data"])
+        except (ModelCardsStoreError, ModelCardRequestError):
+            return ()
+        if entry is None:
+            return ()
+        return (ModelSpec(self.EXTERNAL_MODEL_ID, "GigaChat 4 Ultra", "cloudru",
+                          self.EXTERNAL_WIRE_ID, enabled=False),)
+
+    def external_api(self):
+        from .external_api_secrets import SecretError, credential_state, verify_profile_paths
+        try:
+            verify_profile_paths(self.settings_path, self.lock_path)
+        except SecretError:
+            raise ModelCardsStoreError("External API storage requires review") from None
+        loaded = self._load(self.settings_path, SETTINGS_SCHEMA)
+        if loaded["state"] == "CORRUPT":
+            raise ModelCardsStoreError("EVM settings require review")
+        raw = loaded["data"]
+        revision = raw.get("revision", 0)
+        if type(revision) is not int or revision < 0:
+            raise ModelCardsStoreError("EVM settings require review")
+        entry = self._external_entry(raw)
+        credential = None if entry is None else credential_state(self.settings_path.parent, entry["credential_id"])
+        return {"revision": revision, "provider": "Cloud.ru", "base_url": self.EXTERNAL_URL,
+                "provider_model_id": self.EXTERNAL_WIRE_ID, "generation_allowed": False,
+                "connection": None if entry is None else {
+                    "title": entry["title"], "timeout_seconds": entry["timeout_seconds"],
+                    "credential_present": credential == "VALID",
+                    "state": "CONFIGURED_NOT_VERIFIED" if credential == "VALID" else "CREDENTIAL_REQUIRES_REVIEW"}}
+
+    def save_external_api(self, body):
+        from .external_api_secrets import (SecretError, protect_secret, secret_path,
+                                           remove_credential, verify_profile_paths)
+        import uuid
+        if type(body) is not dict or type(body.get("base_revision")) is not int:
+            raise ModelCardRequestError("Expected base_revision")
+        delete = body.keys() == {"base_revision", "delete"} and body["delete"] is True
+        if not delete and set(body) != {"base_revision", "title", "api_key", "timeout_seconds"}:
+            raise ModelCardRequestError("Invalid external API fields")
+        try:
+            verify_profile_paths(self.settings_path, self.lock_path)
+        except SecretError:
+            raise ModelCardsStoreError("External API storage requires review") from None
+        lock = self._locked()
+        try:
+            try:
+                verify_profile_paths(self.settings_path, self.lock_path)
+            except SecretError:
+                raise ModelCardsStoreError("External API storage requires review") from None
+            current = self._settings()
+            if current["state"] == "CORRUPT" or current["invalid_enabled"]:
+                raise ModelCardsStoreError("EVM settings require review")
+            if current["revision"] != body["base_revision"]:
+                raise SettingsConflictError("Settings changed; reload and repeat")
+            raw = self._load(self.settings_path, SETTINGS_SCHEMA)["data"]
+            previous = self._external_entry(raw)
+            new_path = None
+            created = False
+            if delete:
+                if previous is None:
+                    return self.external_api()
+                raw = {k: v for k, v in raw.items() if k != "external_api"}
+            else:
+                title = _clean_title(body["title"])
+                key = body["api_key"]
+                timeout = body["timeout_seconds"]
+                if type(timeout) is not int or not 5 <= timeout <= 120:
+                    raise ModelCardRequestError("Timeout must be 5 to 120 seconds")
+                if type(key) is not str or (key and key in title):
+                    raise ModelCardRequestError("Invalid API key or title")
+                try:
+                    sealed = protect_secret(key)
+                    identity = uuid.uuid4().hex
+                    new_path = secret_path(self.settings_path.parent, identity, create=True)
+                    with new_path.open("xb") as handle:
+                        created = True
+                        handle.write(sealed)
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                except (SecretError, OSError):
+                    if created:
+                        try:
+                            new_path.unlink(missing_ok=True)
+                        except OSError:
+                            pass
+                    raise ModelCardsStoreError("Protected API key storage failed") from None
+                raw = {**raw, "external_api": {"title": title, "credential_id": identity,
+                                                "timeout_seconds": timeout}}
+            try:
+                self._write(self.settings_path, {**raw, "schema": SETTINGS_SCHEMA,
+                    "version": SCHEMA_VERSION, "revision": current["revision"] + 1})
+            except ModelCardsStoreError:
+                if new_path is not None:
+                    try:
+                        new_path.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                raise
+            cleanup = True
+            if previous is not None:
+                cleanup = remove_credential(self.settings_path.parent, previous["credential_id"])
+            return {**self.external_api(), "old_credential_cleanup": cleanup}
+        finally:
+            lock.release()
+
     # --- settings ---------------------------------------------------------------------------------------
 
     @staticmethod
@@ -838,6 +967,8 @@ class ModelCards:
                                  adapter_state=_adapter_state(provider) if provider else "MISSING")
         enabled = (settings["state"] != "CORRUPT" and spec.model_id not in settings["invalid_enabled"]
                    and bool(entry.get("enabled", True)))
+        if spec.model_id == self.EXTERNAL_MODEL_ID:
+            enabled = False
         availability = None
         if runtime is not None:
             state, reason, session, _ = runtime
@@ -939,6 +1070,8 @@ class ModelCards:
     def is_enabled(self, model_id: str) -> bool:
         """One durable EVM switch; corrupt settings fail closed for new sends."""
         settings = self._settings()
+        if model_id == self.EXTERNAL_MODEL_ID:
+            return False
         return (settings["state"] != "CORRUPT" and model_id not in settings["invalid_enabled"]
                 and settings["models"].get(model_id, {}).get("enabled", True) is True)
 
@@ -948,6 +1081,8 @@ class ModelCards:
             raise ModelCardRequestError("expected base_revision and boolean enabled")
         snapshot=self.connections.registry_snapshot()
         spec = self._spec(snapshot[0],model_id)
+        if spec.model_id == self.EXTERNAL_MODEL_ID:
+            raise CheckRefusedError("External API generation is not available")
         lock = self._locked()
         try:
             current = self._settings()
@@ -1009,6 +1144,8 @@ class ModelCards:
         if set(body) - allowed:
             raise ModelCardRequestError("unknown fields: " + ", ".join(sorted(set(body) - allowed)))
         spec = self._spec(self.connections.registry_snapshot()[0], model_id)
+        if spec.model_id == self.EXTERNAL_MODEL_ID:
+            raise ModelCardRequestError("Use the external API configuration route")
         if spec.is_local:
             raise ModelCardRequestError("Local execution profile is owned by Colibri")
         description = _clean_description(body.get("description", ""))

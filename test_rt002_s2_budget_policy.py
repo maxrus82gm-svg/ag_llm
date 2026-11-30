@@ -1584,6 +1584,13 @@ OFFLINE_ADMISSION_GATES = {'web_alarm.ordinary_provider': '2471366340563da38afa7
 # only exact pinned authority gates may reach the existing policy/ledger.
 # This author reconciliation does not grant independent release or LIVE GO.
 OFFLINE_ADMISSION_GATES.update(s1._MVP_RECON.get('policy_gates', {}))
+# Reviewed #708 STANDARD Colibri and #711 Agent READ OFFLINE wiring.
+# Full-module pins only. The underlying dependency graph and traversal stay intact.
+OFFLINE_ADMISSION_GATES.update({
+    "web_alarm.ordinary_provider": "144674bc5af412431070f96a819785dced977be074ba373bc7669a80fe473b31",
+    "web_alarm.turn_service": "59180b40d8b4532e4c45bc7b0ca112c9438b716ef9b46bf583f00a6010eb4f1d",
+    "web_alarm.ultra_chat": "8086f975938b7f7d5ad5b8209337abe48ecf5358cc0a73a307fa964461f92cdd",
+})
 OFFLINE_GUARD_BOOTSTRAPS = {
     "web_alarm.ordinary_test_fixture": "1713c014cb87affb17411ee7df97e1ede6ec7c7fbaa83389d7a11d2a585dc76a",
 }

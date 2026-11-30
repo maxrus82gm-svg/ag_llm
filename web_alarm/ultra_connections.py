@@ -143,8 +143,9 @@ class UltraConnections:
         registry = _registry()
         from .colibri_bridge_transport import BridgeFault
         with self._catalog_lock:
+            external = self.model_cards.external_specs() if self.model_cards is not None else ()
             if not self.has_colibri:
-                return registry, (), "NOT_CONNECTED"
+                return (registry.ModelRegistryView(external=external) if external else registry), (), "NOT_CONNECTED"
             if refresh and self._managed_colibri is None:
                 try:
                     catalog = self._colibri_transport.catalog()
@@ -161,7 +162,7 @@ class UltraConnections:
                     self._local_catalog = (targets, "UNAVAILABLE", exc.code)
             targets, state, _ = self._local_catalog
             targets = deepcopy(targets)
-            return registry.ModelRegistryView(targets), targets, state
+            return registry.ModelRegistryView(targets, external=external), targets, state
 
     def local_target(self, model_id, *, refresh=True):
         _reg,targets,_state=self.registry_snapshot(refresh=refresh)
