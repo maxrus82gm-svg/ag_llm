@@ -698,7 +698,19 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 </div></div>
 <div class="evm-columns evm-board">
 <section class="evm-col" aria-labelledby="evmFavTitle" id="evmFavCol"><div class="section-head"><h3 id="evmFavTitle">★ Избранное</h3><span id="evmFavState" class="tag">0</span></div><div id="evmFavList" class="evm-list" aria-label="Избранное"></div><p id="evmFavEmpty" class="muted">Перетащите модель сюда или отметьте её звёздочкой ☆. Здесь хранится ссылка: модель остаётся в своей колонке.</p></section>
-<section class="evm-col" aria-labelledby="evmApiTitle" id="evmApiCol"><div class="section-head"><h3 id="evmApiTitle">API</h3><span id="evmApiState" class="tag">—</span></div><div id="evmApiList" class="evm-list" aria-label="Модели API"></div><p class="evm-add" aria-disabled="true">+ Добавить — следующий этап</p></section>
+<section class="evm-col" aria-labelledby="evmApiTitle" id="evmApiCol"><div class="section-head"><h3 id="evmApiTitle">API</h3><span id="evmApiState" class="tag">—</span></div><div id="evmApiList" class="evm-list" aria-label="Модели API"></div><button type="button" class="evm-add" id="externalApiOpen">+ Добавить API</button>
+<div id="externalApiPanel" hidden class="form-panel" aria-labelledby="externalApiTitle">
+<h3 id="externalApiTitle">Подключение внешнего API</h3>
+<p class="muted">Cloud.ru · OpenAI Compatible · настройка без сетевых запросов</p>
+<label>Название подключения<input id="externalApiName" maxlength="100" autocomplete="off"></label>
+<label>Base URL<input id="externalApiUrl" readonly></label>
+<label>Модель<input id="externalApiModel" readonly></label>
+<label>API Key<input id="externalApiKey" type="password" autocomplete="new-password" maxlength="4096" spellcheck="false"></label>
+<label>Тайм-аут, сек.<input id="externalApiTimeout" type="number" min="5" max="120" value="30"></label>
+<p id="externalApiStatus" role="status" class="muted"></p>
+<div class="row"><button type="button" id="externalApiSave" disabled>Сохранить</button><button type="button" id="externalApiDelete" hidden>Удалить</button><button type="button" id="externalApiCancel">Закрыть</button></div>
+<p class="muted">Ключ защищён Windows DPAPI. Каталог, проверка связи и отправка сообщений — следующий этап (HOLD). Сохранение не запускает модель.</p>
+</div></section>
 <section class="evm-col" aria-labelledby="evmMcpTitle" id="evmMcpCol"><div class="section-head"><h3 id="evmMcpTitle">MCP / Агенты</h3><span id="evmMcpState" class="tag">—</span></div><div id="evmMcpList" class="evm-list" aria-label="Подключения MCP и агентов"></div><p id="evmMcpEmpty" class="muted">Подключений пока нет: источник MCP и агентов не подключён. Здесь ничего не запускается.</p><p class="evm-add" aria-disabled="true">+ Добавить — следующий этап</p></section>
 <section class="evm-col" aria-labelledby="evmLocalTitle" id="evmLocalCol"><div class="section-head"><h3 id="evmLocalTitle">Локальные LLM</h3><span id="evmLocalState" class="tag">—</span></div><div id="evmClientBinding" class="panel" hidden><p class="side-title">Клиент Нейрополис</p><p id="evmClientState" role="status" class="muted">Не подключён</p><label for="evmClientProfile">Защищённый профиль Client</label><div class="path-row"><input id="evmClientProfile" type="text" maxlength="2048" autocomplete="off" placeholder="Абсолютный путь"><button id="evmClientBrowse" type="button">Обзор…</button></div><label for="evmClientId">Bridge ID (32 символа)</label><input id="evmClientId" type="text" maxlength="32" autocomplete="off" spellcheck="false"><div class="row"><button id="evmClientConnect" type="button" disabled>Подключить</button><button id="evmClientRefresh" type="button" disabled>Обновить каталог</button><button id="evmClientDisconnect" type="button" disabled>Отключить</button></div><p id="evmClientError" role="status" class="muted"></p><p class="muted">Только каталог; управление моделями и генерация недоступны.</p></div><p id="evmLocalCatalogStatus" class="muted" role="status" hidden></p><div id="evmLocalList" class="evm-list" aria-label="Локальные модели"></div><p id="evmLocalEmpty" class="muted">Локальных моделей пока нет: их источник не подключён. Здесь ничего не запускается.</p></section>
 </div>
@@ -1372,6 +1384,9 @@ function modelCard(c,data,section,inst){
     edit.disabled=true;strengths.onclick=null;strengths.removeAttribute('tabindex');
     if(!catalogOnly)actions.append(toggle);
     actions.append(external);
+  }else if(c.provider_id==='cloudru'){
+    edit.disabled=true;strengths.onclick=null;strengths.removeAttribute('tabindex');
+    actions.append(element('p','Генерация HOLD · настройка через «Добавить API»','muted'),external);
   }else actions.append(settings,check,toggle,external);
   card.append(head,stateLine,sub,roles,label,strengths,actions);
   if(evm.drafts[c.model_id])card.append(element('p','Есть несохранённые изменения настроек.','mcard-note'));
@@ -2297,6 +2312,59 @@ async function sendCheck(){
 $('viewEvm').onclick=()=>showView('evm');
 $('viewOperator').onclick=()=>showView('operator');
 $('evmRefresh').onclick=()=>loadEvm();
+let externalApiState=null,externalApiBusy=false,externalApiEpoch=0;
+function externalApiControls(){
+  $('externalApiSave').disabled=externalApiBusy||!externalApiState;
+  $('externalApiDelete').hidden=!externalApiState?.connection;
+  $('externalApiDelete').disabled=externalApiBusy;
+  $('externalApiCancel').disabled=externalApiBusy;
+}
+async function openExternalApi(){
+  if(externalApiBusy||stage5Offline)return;
+  const epoch=++externalApiEpoch;
+  $('externalApiPanel').hidden=false;$('externalApiKey').value='';
+  externalApiState=null;externalApiControls();
+  text('externalApiStatus','Читаем настройки…');
+  try{
+    const state=await api('/ultra/model-cards/external-api');
+    if(epoch!==externalApiEpoch)return;
+    if(!Number.isInteger(state?.revision)||state.generation_allowed!==false)throw Error('invalid state');
+    externalApiState=state;
+    $('externalApiUrl').value=state.base_url;
+    $('externalApiModel').value=state.provider_model_id;
+    $('externalApiName').value=state.connection?.title||'Neuropolis Cloud.ru';
+    $('externalApiTimeout').value=String(state.connection?.timeout_seconds||30);
+    text('externalApiStatus',state.connection?
+      (state.connection.credential_present?'Ключ сохранён.':'Ключ недоступен. Проверьте хранилище или замените ключ.'): 'Новое подключение. Генерация запрещена.');
+    $('externalApiName').focus();
+  }catch(e){if(epoch===externalApiEpoch)text('externalApiStatus','Не удалось прочитать настройки подключения.')}
+  finally{if(epoch===externalApiEpoch)externalApiControls()}
+}
+async function saveExternalApi(remove=false){
+  if(!externalApiState||externalApiBusy)return;
+  if(remove&&!window.confirm('Удалить подключение Cloud.ru? История чатов останется.'))return;
+  const key=$('externalApiKey').value;
+  if(!remove&&!key){text('externalApiStatus','Введите API-ключ.');return}
+  const body=remove?{base_revision:externalApiState.revision,delete:true}:
+    {base_revision:externalApiState.revision,title:$('externalApiName').value,
+     api_key:key,timeout_seconds:Number($('externalApiTimeout').value)};
+  $('externalApiKey').value='';externalApiBusy=true;externalApiControls();
+  text('externalApiStatus','Сохраняем…');
+  try{
+    const state=await chatPost('/ultra/model-cards/external-api',body);
+    externalApiState=state;
+    text('externalApiStatus',state.old_credential_cleanup===false?
+      'Настройки сохранены; старый защищённый файл требует очистки.':
+      remove?'Подключение удалено.':'Ключ сохранён. Генерация HOLD.');
+    await loadEvm();
+  }catch(e){externalApiState=null;text('externalApiStatus','Не удалось сохранить. Откройте настройки повторно и проверьте состояние.')}
+  finally{externalApiBusy=false;externalApiControls()}
+}
+$('externalApiOpen').onclick=()=>openExternalApi();
+$('externalApiSave').onclick=()=>saveExternalApi();
+$('externalApiDelete').onclick=()=>saveExternalApi(true);
+$('externalApiCancel').onclick=()=>{if(!externalApiBusy){externalApiEpoch++;externalApiState=null;$('externalApiKey').value='';$('externalApiPanel').hidden=true;$('externalApiOpen').focus()}};
+
 $('evmPeek').onmouseenter=()=>clearTimeout(evm.peekTimer);
 $('evmPeek').onmouseleave=()=>peekLeave();
 $('evmPeek').onpointerdown=ev=>previewPress(ev);  // a press inside the preview pins it where it stands

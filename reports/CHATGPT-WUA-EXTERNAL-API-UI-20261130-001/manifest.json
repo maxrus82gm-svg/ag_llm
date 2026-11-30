@@ -1,0 +1,85 @@
+{
+  "python_pass": 110,
+  "base": "33244ba6a2322c8094d7a690777a8c5793b4a1b2",
+  "local_evidence": [
+    {
+      "path": "_ultra_agent_test/WEB40_API_BUTTON_20261130/combined-python.log",
+      "sha256": "0144751a16e3fcfb6aec20cb6b8a9884fcf893407c47922144c377a3be1b59b2",
+      "bytes": 41100
+    },
+    {
+      "path": "_ultra_agent_test/WEB40_API_BUTTON_20261130/combined-ui.log",
+      "sha256": "13e9dc53616d93bfe33d23ca7b5e3d619c842e19a842909116558141004a06e9",
+      "bytes": 106066
+    },
+    {
+      "path": "_ultra_agent_test/WEB40_API_BUTTON_20261130/H53_review.md",
+      "sha256": "9811d3dca213f7383281cd39da5c46e1e608272522c4d76c0928d4e9626b6fbf",
+      "bytes": 1621
+    }
+  ],
+  "files": [
+    {
+      "path": "model_registry.py",
+      "sha256": "01ce8ff24ecc85cd385ccbdb86184ebbfd07fc0e5d0bad4e207c2317612e5977",
+      "bytes": 4095,
+      "git_blob": "1e60efe1a711707bc408407b3874f5577279268b"
+    },
+    {
+      "path": "web_alarm/external_api_secrets.py",
+      "sha256": "29231575d8b543cd07ac2c5829969982ee6f5420319e8ea10cc9ab66afb0602a",
+      "bytes": 2479,
+      "git_blob": "03f175c47f14c98334befea2c8d23a2292fb2ed0"
+    },
+    {
+      "path": "web_alarm/model_cards.py",
+      "sha256": "867c4d044533919a2f552a200d46792631c0f087c63e43de55a366e8469e7971",
+      "bytes": 78915,
+      "git_blob": "596e84bfc64842842f881915b3f788ab4b35e335"
+    },
+    {
+      "path": "web_alarm/server.py",
+      "sha256": "2fcc860525e5719a0bbf1940e1ae363a8902dfae1b639556b86cf26c12839cf8",
+      "bytes": 85793,
+      "git_blob": "2c31d50db8f07951819873f3f061385a44925599"
+    },
+    {
+      "path": "web_alarm/ui.py",
+      "sha256": "25b84481ff83b8507cb5b2f277126264e02e336aff0769122f4cc8e378bf6082",
+      "bytes": 304715,
+      "git_blob": "c1477d87e452a5e9cfbec9996ff362c0e2e1aa6f"
+    },
+    {
+      "path": "web_alarm/ultra_connections.py",
+      "sha256": "5d19ce05080f7e5f743bc35571e014987185df8b3cb7716c6257b4b5e6462334",
+      "bytes": 17645,
+      "git_blob": "6af9ea53c97389cc2147597b9eb54539fabfeb8b"
+    },
+    {
+      "path": "test_web_alarm_external_api.py",
+      "sha256": "f8578502ff63665d17562d8048b02dd6cdbfb724645d2ca25b417f75b0d3caf6",
+      "bytes": 8075,
+      "git_blob": "7bf4e2bad2a82433d64edcc591db58068b6a6701"
+    },
+    {
+      "path": "test_web_alarm_evm_ui.js",
+      "sha256": "6e5ccb634fe7d81411b2eefec4c5c93f48b23899fd5349ebfddd10679e17018a",
+      "bytes": 123998,
+      "git_blob": "b7975b1c8b85ca1fedbadd294a45f0d67b21bf67"
+    }
+  ],
+  "schema": "web40-integration-candidate-v1",
+  "independent": "NOT_VERIFIED",
+  "task_id": "CHATGPT-WUA-EXTERNAL-API-UI-20261130-001",
+  "node_pass": 215,
+  "coverage_audit": {
+    "python_selector": "test_web_alarm_external_api",
+    "pass": 7,
+    "new": 3,
+    "exit_code": 0,
+    "author": "WEB40",
+    "independent": "NOT_VERIFIED",
+    "log_sha256": "edc4035400c9781d8f28e53cdf8cdb3f0fbb8112cccdb8e0751fe0762edc11e6",
+    "local_log": "_ultra_agent_test/WEB40_API_BUTTON_20261130/coverage-audit.log"
+  }
+}

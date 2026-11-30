@@ -10,8 +10,10 @@ import copy
 from dataclasses import asdict
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import stat
 import tempfile
 import threading
 import time
@@ -34,6 +36,80 @@ OFFLINE_OUTCOMES = {
 KEY = re.compile(r'^[A-Za-z0-9_-]{16,128}$')
 TURN = re.compile(r'^turn_[0-9a-f]{64}$')
 STATES = {'ACCEPTING', 'READY', 'ATTEMPTING', 'SUCCEEDED', 'FAILED', 'CANCELLED', 'UNKNOWN'}
+
+
+def _observed_writer_lock(anchor, parts):
+    try:
+        core._verify_directory(anchor, parts[:-1])
+        info = anchor.path(parts).lstat()
+    except FileNotFoundError:
+        return None
+    except core.StorageReadError as error:
+        if error.code == "missing":
+            return None
+        raise
+    if core._is_link_or_reparse(info) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise core.StorageReadError("unsafe_storage_link")
+    return info.st_dev, info.st_ino
+
+
+@contextlib.contextmanager
+def read_chat_snapshot(root, workspace_id, chat_id):
+    """Hold the existing Workspace lock through a read-only handle, or verify it stayed absent."""
+    try:
+        if not isinstance(chat_id, str) or not core._CHAT_ID_RE.fullmatch(chat_id):
+            raise UltraChatError(400, "invalid_ultra_chat_request", "Invalid chat_id")
+        if Path(root).resolve(strict=True) != Path(root):
+            raise core.StorageReadError("unsafe_storage_link")
+        limits = core.DEFAULT_READ_LIMITS
+        anchor, identity = core._open_workspace_bounded(root, limits)
+        if identity["workspace_id"] != workspace_id:
+            raise core.StorageReadError("workspace_identity_changed")
+        lock = (core.ULTRA_DIRNAME, core.LOCKS_DIRNAME, core.WRITER_LOCK_NAME)
+        observed = _observed_writer_lock(anchor, lock)
+        with contextlib.ExitStack() as cleanup:
+            if observed is not None and anchor.expected(lock) not in core._held_writer_locks():
+                fd = core._open_file_no_follow(anchor.path(lock))
+                handle = cleanup.enter_context(os.fdopen(fd, "rb"))
+                info = os.fstat(fd)
+                if (not stat.S_ISREG(info.st_mode) or core._is_link_or_reparse(info) or info.st_nlink != 1
+                        or (info.st_dev, info.st_ino) != observed
+                        or os.path.normcase(core._final_path_of_fd(fd)) != anchor.expected(lock)):
+                    raise core.StorageReadError("unsafe_storage_link")
+                deadline = time.monotonic() + core.WRITER_LOCK_TIMEOUT_SECONDS
+                while not core._try_lock_byte(handle):
+                    if time.monotonic() >= deadline:
+                        raise core.StorageReadError("workspace_busy")
+                    time.sleep(core._WRITER_LOCK_POLL_SECONDS)
+                cleanup.callback(core._release_lock_byte, handle)
+
+            def verify():
+                current, seen = core._open_workspace_bounded(root, limits)
+                if (current.final != anchor.final or seen["workspace_id"] != workspace_id
+                        or _observed_writer_lock(anchor, lock) != observed):
+                    raise core.StorageReadError("workspace_changed")
+                chat_parts = (core.ULTRA_DIRNAME, "chats", chat_id)
+                for depth in (2, 3):
+                    core._verify_directory(anchor, chat_parts[:depth])
+                data = core._read_json_bounded(anchor, (*chat_parts, "metadata.json"), limits.max_chat_metadata_bytes)
+                if (core._chat_metadata_problem(data, chat_id, workspace_id)
+                        or data.get("schema_version", core.SCHEMA_VERSION) != core.SCHEMA_VERSION):
+                    raise core.StorageReadError("chat_damaged")
+                return data
+
+            try:
+                metadata = verify()
+            except core.StorageReadError as error:
+                if error.code == "missing":
+                    raise UltraChatError(404, "chat_not_found", "Chat is not in this Workspace") from None
+                raise
+            yield metadata
+            if verify() != metadata:
+                raise core.StorageReadError("chat_changed")
+    except UltraChatError:
+        raise
+    except (OSError, ValueError, core.StorageReadError):
+        raise UltraChatError(503, "turn_storage_unavailable", "Chat storage could not be verified") from None
 DIAGNOSTICS = frozenset({'response_model_version_mismatch', 'invalid_json_response',
     'response_limit_exceeded', 'provider_http_status', 'admission_denied',
     'admission_commit_uncertain', 'transport_failed_after_start',
@@ -609,8 +685,23 @@ class TurnService(AgentTurnSupport):
     def _is_active(self, root, turn):
         with self._active_lock: return (str(Path(root).resolve()),turn['turn_id']) in self._active
 
+    @contextlib.contextmanager
+    def _read_session(self, root, workspace_id, chat_id):
+        from .workspace_registry import WorkspaceRegistryError
+        scope = self._provider_workspace or self._colibri_scope
+        try:
+            if (Path(root).resolve() not in self.test_roots
+                    or (scope is not None and (Path(root) != scope.root or workspace_id != scope.workspace_id
+                        or scope.registry.find_by_root(scope.root) is None))):
+                raise UltraChatError(403, 'test_turn_unavailable', 'Turn reading is disabled for this Workspace')
+            with read_chat_snapshot(root, workspace_id, chat_id):
+                yield
+        except (WorkspaceRegistryError, OSError, ValueError, TypeError, KeyError,
+                core.StorageReadError, core.StorageWriteError):
+            raise UltraChatError(503, "turn_storage_unavailable", "Turn could not be verified") from None
+
     def get(self, root, workspace_id, chat_id, turn_id):
-        with self._session(root, workspace_id, chat_id):
+        with self._read_session(root, workspace_id, chat_id):
             return self._view(root, self._load(root,workspace_id,chat_id,turn_id))
 
     def lookup(self, root, workspace_id, chat_id, key):

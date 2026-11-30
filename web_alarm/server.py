@@ -102,6 +102,21 @@ from .workspace_registry import (
 
 API_VERSION = 1
 MAX_REQUEST_BYTES = 1024 * 1024
+EXTERNAL_API_REQUEST_BYTES = 32 * 1024
+EXTERNAL_API_ROUTE = ["ultra", "model-cards", "external-api"]
+
+
+def _api_path_parts(path: str) -> list[str]:
+    return [part for part in path.split("/") if part]
+
+
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON field")
+        result[key] = value
+    return result
 LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
 
 
@@ -359,7 +374,7 @@ class WebAlarmApi:
         parsed = urlsplit(raw_path)
         path = parsed.path
         query = parse_qs(parsed.query, keep_blank_values=True)
-        parts = [part for part in path.split("/") if part]
+        parts = _api_path_parts(path)
 
         try:
             if method == "GET" and parts == ["status"]:
@@ -419,6 +434,14 @@ class WebAlarmApi:
                 if query:
                     raise ApiError(400, "invalid_model_card_request", "Query parameters are not supported")
                 return 200, self.model_cards.catalog()
+            if parts == EXTERNAL_API_ROUTE:
+                if query:
+                    raise ApiError(400, "invalid_model_card_request", "Query parameters are not supported")
+                if method == "GET":
+                    return 200, self.model_cards.external_api()
+                if method == "POST":
+                    return 200, self.model_cards.save_external_api(_require_object(body))
+                raise ApiError(405, "method_not_allowed", "external-api supports GET and POST")
             if parts == ["ultra", "model-cards", "view"]:  # manual order of the EVM columns and favourites
                 if method != "POST":
                     raise ApiError(405, "method_not_allowed", "the board arrangement is saved with POST")
@@ -1170,7 +1193,16 @@ class _JsonHandler(BaseHTTPRequestHandler):
     def api(self) -> WebAlarmApi:
         return self.server.web_alarm_api  # type: ignore[attr-defined]
 
-    def _read_body(self) -> Any:
+    def _read_body(self, *, external_api: bool = False) -> Any:
+        if external_api:
+            lengths = self.headers.get_all("Content-Length", [])
+            if (len(lengths) != 1 or not lengths[0].isascii()
+                    or not lengths[0].isdigit() or len(lengths[0]) > 10
+                    or self.headers.get("Transfer-Encoding") is not None):
+                raise ApiError(400, "invalid_content_length", "Expected one fixed JSON body")
+            media_type = self.headers.get("Content-Type", "").partition(";")[0].strip().lower()
+            if media_type != "application/json":
+                raise ApiError(415, "unsupported_media_type", "Content-Type must be application/json")
         length_raw = self.headers.get("Content-Length")
         if not length_raw:
             return {}
@@ -1178,7 +1210,8 @@ class _JsonHandler(BaseHTTPRequestHandler):
             length = int(length_raw)
         except ValueError as exc:
             raise ApiError(400, "invalid_content_length", "Content-Length must be an integer") from exc
-        if length < 0 or length > MAX_REQUEST_BYTES:
+        limit = EXTERNAL_API_REQUEST_BYTES if external_api else MAX_REQUEST_BYTES
+        if length < 0 or length > limit:
             raise ApiError(413, "request_too_large", "request body is too large")
         raw = self.rfile.read(length)
         if not raw:
@@ -1187,8 +1220,13 @@ class _JsonHandler(BaseHTTPRequestHandler):
         if "application/json" not in content_type.lower():
             raise ApiError(415, "unsupported_media_type", "Content-Type must be application/json")
         try:
-            return json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return json.loads(raw.decode("utf-8"),
+                              object_pairs_hook=_unique_json_object if external_api else None)
+        except (ValueError, RecursionError) as exc:
+            if external_api:
+                raise ApiError(400, "invalid_json", "request body is not valid UTF-8 JSON") from exc
+            if not isinstance(exc, (UnicodeDecodeError, json.JSONDecodeError)):
+                raise
             raise ApiError(400, "invalid_json", "request body is not valid UTF-8 JSON") from exc
 
     def _send_json(self, status: int, payload: Mapping[str, Any]) -> None:
@@ -1495,8 +1533,11 @@ class _JsonHandler(BaseHTTPRequestHandler):
                 tracker['condition'].notify_all()
 
     def _run_inner(self) -> None:
+        external_api = False
         try:
             path = urlsplit(self.path).path
+            parts = _api_path_parts(path)
+            external_api = parts == EXTERNAL_API_ROUTE
             if path in {'/ui/instance', '/ui/instances', '/ui/instances/cleanup'}:
                 self._instances_request(path)
                 return
@@ -1523,17 +1564,19 @@ class _JsonHandler(BaseHTTPRequestHandler):
             if self.command == "GET" and path in {"/", "/ui"}:
                 self._send_html(INDEX_HTML.replace('<body>', '<body data-stage5-offline="true">', 1) if offline else INDEX_HTML)
                 return
-            if path == '/ultra/model-cards' or path.startswith('/ultra/model-cards/'):
+            if parts[:2] == ['ultra', 'model-cards']:
                 # EVM model cards answer only the local page of this server; every write carries its Origin.
                 self._require_local_ui_origin('model_cards_forbidden', 'EVM model cards')
                 if self.command != 'GET' and len(self.headers.get_all('Origin', [])) != 1:
                     raise ApiError(403, 'model_cards_forbidden', 'A same-origin request is required')
-                if self.command == 'POST' and path.endswith(('/check', '/enabled', '/indication')):
+                if self.command == 'POST' and (external_api or parts[-1] in {'check', 'enabled', 'indication'}):
                     try:
                         self.server.web_alarm_ultra_chat_write_access.require(self.headers)
                     except UltraChatError as exc:
                         raise ApiError(exc.status, exc.code, exc.message) from None
-            body = self._read_body() if self.command in {"POST", "PUT", "PATCH"} else None
+            body = (self._read_body(external_api=external_api) if self.command == "POST"
+                    else self._read_body() if self.command in {"PUT", "PATCH"} and not external_api
+                    else None)
             status, payload = self.api.dispatch(self.command, self.path, body)
             self._send_json(status, payload)
         except ApiError as exc:
@@ -1557,7 +1600,8 @@ class _JsonHandler(BaseHTTPRequestHandler):
                     }
                 },
             )
-            print(f"Web Alarm server internal error: {exc}", file=sys.stderr)
+            detail = type(exc).__name__ if external_api else str(exc)
+            print(f"Web Alarm server internal error: {detail}", file=sys.stderr)
 
     def do_GET(self) -> None:
         self._run()

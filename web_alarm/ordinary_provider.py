@@ -291,10 +291,18 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         from .colibri_binding import BindingError
         from .colibri_bridge_transport import BridgeFault, StandardColibriTransport
         try:
-            controller=self._api.ultra_connections.managed_client()
-            status=controller.status()
-            binding=controller.current if status['state']!='ERROR' else None
-        except (ValueError, BindingError):
+            connections = self._api.ultra_connections
+            controller = connections.managed_client()
+            # BindingStore publishes by atomic replace. Reuse the bounded load
+            # and persisted-vs-cache comparison without creating a writer lock.
+            with connections._catalog_lock:
+                try:
+                    controller._check_store()
+                    binding = controller.current
+                except (BindingError, OSError) as exc:
+                    controller._mark_unavailable(str(exc) if isinstance(exc, BindingError) else "binding_unavailable")
+                    binding = None
+        except ValueError:
             binding=None
         if binding is None:
             self._colibri_transport=None
@@ -636,37 +644,48 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
         core = _core()
         root, wid = self._writable_workspace(core, wa_workspace_id)
+
+        def projection(metadata, enrolled):
+            selected = metadata.get("ordinary_chat_model", self._default_model()) if update is ... else update["model_ref"]
+            import re
+            saved_local = type(selected) is str and re.fullmatch(r"tgt_[a-f0-9]{64}", selected)
+            if selected not in allowed and not saved_local:
+                raise UltraChatError(409, "ordinary_model_invalid", "Saved model requires review")
+            return {"model_ref": selected, "persisted": "ordinary_chat_model" in metadata or update is not ...,
+                    "enabled": self._api is None or self._api.model_cards.is_enabled(selected),
+                    "enrolled": enrolled,
+                    **({"availability": "AVAILABLE" if selected in local_ids else "UNAVAILABLE"} if saved_local else {})}
+
+        if update is ...:
+            from .turn_service import read_chat_snapshot
+            with read_chat_snapshot(root, wid, chat_id) as metadata:
+                enrolled = True
+                if self._factory._fixture is None:
+                    from ultra_budget_ledger import BudgetLedger, LedgerDenied
+                    try:
+                        # Verify existing ledger facts without obtaining its writer lock.
+                        BudgetLedger(root, wid)._load()
+                    except (LedgerDenied, OSError, ValueError, TypeError, core.StorageWriteError):
+                        enrolled = False
+                return projection(metadata, enrolled)
         try:
             with core._existing_workspace_writer(root, wid) as writer:
                 parts, metadata = core._require_chat_for_write(writer, chat_id)
                 enrolled = True
                 if self._factory._fixture is None:
-                    # Reads never enroll. Explicit model selection is the local
-                    # consent point to initialize an empty audit, preserving all
-                    # old Run/RAW/UNKNOWN and rejecting a damaged audit.
+                    # Explicit model selection is the local consent point to
+                    # initialize an empty audit, preserving existing evidence.
                     from ultra_budget_ledger import BudgetLedger, LedgerDenied
                     try:
-                        ledger = BudgetLedger(root, wid)
-                        if update is ...:
-                            ledger.recover()
-                        else:
-                            ledger.initialize()
+                        BudgetLedger(root, wid).initialize()
                     except LedgerDenied:
                         enrolled = False
-                fallback = self._default_model()
-                selected = metadata.get("ordinary_chat_model", fallback) if update is ... else update['model_ref']
-                import re
-                saved_local=type(selected) is str and re.fullmatch(r"tgt_[a-f0-9]{64}",selected)
-                if selected not in allowed and not saved_local:
-                    raise UltraChatError(409, "ordinary_model_invalid", "Saved model requires review")
-                if update is not ... and metadata.get('ordinary_chat_model') != selected:
+                view = projection(metadata, enrolled)
+                selected = view["model_ref"]
+                if metadata.get('ordinary_chat_model') != selected:
                     core._replace_verified(writer.anchor, parts + ("metadata.json",),
                         core._json_bytes({**metadata, "ordinary_chat_model": selected}))
-                return {"model_ref": selected, "persisted": "ordinary_chat_model" in metadata or update is not ...,
-                        "enabled": self._api is None or self._api.model_cards.is_enabled(selected),
-                        "enrolled": enrolled,
-                        **({"availability":"AVAILABLE" if selected in local_ids else "UNAVAILABLE"}
-                           if saved_local else {})}
+                return view
         except (core.StorageWriteError, core.ChatNotFoundError, OSError, ValueError):
             raise UltraChatError(503, "ordinary_model_unavailable", "Chat model could not be verified") from None
 

@@ -1,0 +1,15 @@
+python.exe : test_route_authority_and_alternate_paths (__main__.IndependentReview.test_route_authority_and_alternate_pa
+ths) ... ok
+строка:86 знак:1
++ & $py -B -X utf8 (Join-Path $report 'offline_runner.py') script $prob ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_route_auth...e_paths) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+test_s2_exact_pins_and_red (__main__.IndependentReview.test_s2_exact_pins_and_red) ... ok
+test_secret_and_denial (__main__.IndependentReview.test_secret_and_denial) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 14.582s
+
+OK

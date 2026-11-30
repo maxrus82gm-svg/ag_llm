@@ -577,6 +577,50 @@ class DataTests(Base):
         index.unlink()
         self.assertEqual(self.call(server, url)[1]["outcome_source"], "no_run_index")
 
+    def test_d11_invalid_summary_locators_fail_closed_without_writes(self):
+        server = self.start()
+        root, wa_id, chat = self.project(server, "p")
+        run_id = self.run_block(root, chat, status="FAILED", answer="RUN STATUS: FAILED\nRuntimeError: x")
+        index = root / ".ultra" / "audit" / "index.json"
+        good = json.loads(index.read_text(encoding="utf-8"))
+        url = f"/ultra/chat/workspaces/{wa_id}/chats/{chat}/messages"
+        token = server.token()
+        before = snapshot(self.base)
+        status, data = server.get(url, token)
+        self.assertEqual((status, data["outcome_source"]), (200, "run_index"))
+        self.assertEqual(snapshot(self.base), before)
+        for field, bad in (("run_id", "wrong_run"), ("summary_path", "../summary.json"),
+                           ("chat_id", 123)):
+            for generation in (False, True):
+                with self.subTest(field=field, generation=generation):
+                    value = json.loads(json.dumps(good))
+                    value["runs"][run_id][field] = bad
+                    with self.assertRaises(ValueError):
+                        run_store._validate_index(value)
+                    target = index
+                    if generation:
+                        index.write_text(json.dumps(good), encoding="utf-8")
+                        value["revision"] += 1
+                        folder = index.parent / "index_generations"
+                        folder.mkdir(exist_ok=True)
+                        target = folder / f"index-{value['revision']:020d}-{'a' * 32}.json"
+                    target.write_text(json.dumps(value), encoding="utf-8")
+                    before = snapshot(self.base)
+                    status, data = server.get(url, token)
+                    self.assertEqual((status, data["history_state"], data["outcome_source"]),
+                                     (200, "complete", "run_index_unavailable"))
+                    self.assertEqual([m["outcome"] for m in data["messages"]], ["request", "failed"])
+                    self.assertIs(data["usage_summary"]["available"], False)
+                    self.assertNotIn("known", data["usage_summary"])
+                    self.assertNotIn("attempts", data["usage_summary"])
+                    code, refusal = server.get(url.removesuffix("/messages") + "/turns/latest", token)
+                    self.assertEqual((code, refusal["error"]["code"]), (503, "turn_storage_unavailable"))
+                    self.assertEqual(snapshot(self.base), before)
+                    if generation:
+                        target.unlink()
+                    else:
+                        index.write_text(json.dumps(good), encoding="utf-8")
+
     def test_d12_newer_index_generation_wins_as_in_run_store(self):
         server = self.start()
         root, wa_id, chat = self.project(server, "p")
