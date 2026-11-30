@@ -369,6 +369,8 @@ class WebAlarmApi:
         method: str,
         raw_path: str,
         body: Any = None,
+        *,
+        cloudru_check=None,
     ) -> tuple[int, dict[str, Any]]:
         method = method.upper()
         parsed = urlsplit(raw_path)
@@ -468,6 +470,9 @@ class WebAlarmApi:
                     return 200, {"card": self.model_cards.save_settings(parts[2], data)}
                 if data:
                     raise ApiError(400, "invalid_model_card_request", "the check accepts only an empty object")
+                if parts[2] == self.model_cards.EXTERNAL_MODEL_ID:
+                    if cloudru_check is not None:
+                        return 200, cloudru_check()
                 return 200, self.model_cards.run_check(parts[2])
 
             if parts == ["transport", "events"]:
@@ -1577,7 +1582,12 @@ class _JsonHandler(BaseHTTPRequestHandler):
             body = (self._read_body(external_api=external_api) if self.command == "POST"
                     else self._read_body() if self.command in {"PUT", "PATCH"} and not external_api
                     else None)
-            status, payload = self.api.dispatch(self.command, self.path, body)
+            if self.command == "POST" and parts == ["ultra", "model-cards",
+                                                      self.api.model_cards.EXTERNAL_MODEL_ID, "check"]:
+                status, payload = self.api.dispatch(self.command, self.path, body,
+                    cloudru_check=self.server.web_alarm_cloudru_catalog_check)
+            else:
+                status, payload = self.api.dispatch(self.command, self.path, body)
             self._send_json(status, payload)
         except ApiError as exc:
             self._send_json(
@@ -1682,6 +1692,9 @@ def create_server(
             test_turn_roots if enable_ultra_chat and enable_ultra_chat_write and host in LOOPBACK_HOSTS else ())
         if test_turn_roots else OrdinaryApplicationChatService(
             api.registry, ordinary_factory if ordinary_factory is not None else OrdinaryProviderFactory(), api=api))  # type: ignore[attr-defined]
+    server.web_alarm_cloudru_catalog_check = None
+    if ordinary_factory is not None and ordinary_factory._cloudru_fixture is not None:
+        server.web_alarm_cloudru_catalog_check = server.web_alarm_ultra_chat.check_cloudru
     return server
 
 

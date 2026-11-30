@@ -4,12 +4,13 @@ No REAL authority is minted by this revision. The only executable factory is an
 explicit TEMP-bound HTTP fixture used by author/independent application tests.
 All execution, persistence and accounting remain in the accepted H32/H33 core.
 """
+import asyncio
 from pathlib import Path
 import tempfile
 import threading
 import time
 
-from model_registry import get_model_spec, list_model_specs
+from model_registry import CLOUDRU_MODEL_ID, get_model_spec, list_model_specs
 from ordinary_gigachat_transport import OfflineHTTPFixture
 from ordinary_chat_service import PreSendDenied
 from .ultra_chat import OrdinaryCoreChatService, UltraChatError, UltraChatService, _core
@@ -125,6 +126,7 @@ class OrdinaryProviderFactory:
         self._colibri_grants = None
         self._colibri_api = None
         self._agent_binding = None
+        self._cloudru_fixture = None
 
     @classmethod
     def for_session(cls, registry, session):
@@ -137,7 +139,8 @@ class OrdinaryProviderFactory:
         return factory
 
     @classmethod
-    def offline_application(cls, registry, root, fixture, *, colibri_transport=None, agent_binding=None):
+    def offline_application(cls, registry, root, fixture, *, colibri_transport=None, agent_binding=None,
+                            cloudru_fixture=None):
         root = Path(root).absolute()
         if (cls is not OrdinaryProviderFactory or type(fixture) is not OfflineHTTPFixture
                 or root.resolve() != root or Path(tempfile.gettempdir()).resolve() not in root.parents
@@ -158,6 +161,11 @@ class OrdinaryProviderFactory:
                     or agent_binding.base != root):
                 raise ValueError('Exact offline agent binding required')
         factory._agent_binding = agent_binding
+        if cloudru_fixture is not None:
+            from .cloudru_transport import CloudRuFixture
+            if type(cloudru_fixture) is not CloudRuFixture:
+                raise ValueError("Exact offline Cloud.ru fixture required")
+            factory._cloudru_fixture = cloudru_fixture
         return factory
 
     @classmethod
@@ -188,6 +196,10 @@ class OrdinaryProviderFactory:
     def validate_server(self, registry):
         if type(self) is not OrdinaryProviderFactory:
             raise ValueError("Expected the exact server factory")
+        if self._cloudru_fixture is not None:
+            from .cloudru_transport import CloudRuFixture
+            if self._fixture is None or type(self._cloudru_fixture) is not CloudRuFixture:
+                raise ValueError("Cloud.ru requires the isolated application fixture")
         if self._session is not None:
             if registry is not self._registry:
                 raise ValueError('Provider registry changed')
@@ -252,6 +264,9 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             if factory._session is not None:
                 factory._session._model_enabled = api.model_cards.is_enabled
         self._factory = factory
+        self._cloudru_catalog_pin = None
+        self._cloudru_catalog_lock = threading.Lock()
+        self._cloudru_check_epoch = 0
         self._colibri_transport=factory._colibri_transport
         self._colibri_enabled=None
         self._auto_colibri=factory._fixture is None and factory._colibri_transport is None
@@ -274,6 +289,43 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         self._http_fixture = factory._fixture
         self._owners = {}
         self._owner_lock = threading.Lock()
+
+    def _cloudru_ready(self):
+        from .model_cards import ModelCardsError
+        if self._factory._cloudru_fixture is None or self._api is None:
+            return None
+        try:
+            with self._cloudru_catalog_lock:
+                pin = self._api.model_cards.external_pin()
+                return pin if pin == self._cloudru_catalog_pin else None
+        except ModelCardsError:
+            return None
+
+    def check_cloudru(self):
+        from .cloudru_transport import CloudRuTransport
+        from .model_cards import CheckRefusedError, ModelCardsError
+        fixture = self._factory._cloudru_fixture
+        if fixture is None or self._api is None:
+            raise CheckRefusedError("Cloud.ru network access requires separate authorization")
+        cards = self._api.model_cards
+        with self._cloudru_catalog_lock:
+            self._cloudru_check_epoch += 1
+            epoch = self._cloudru_check_epoch
+            self._cloudru_catalog_pin = None
+        try:
+            pin = cards.external_pin()
+            if pin is None:
+                raise ValueError("Cloud.ru profile unavailable")
+            transport = CloudRuTransport(fixture, cards.external_fixture_key, pin)
+            found = asyncio.run(transport.catalog(min(pin[2], 10)))
+            with self._cloudru_catalog_lock:
+                if epoch == self._cloudru_check_epoch and found and cards.external_pin() == pin:
+                    self._cloudru_catalog_pin = pin
+        except (ValueError, RuntimeError, OSError, ModelCardsError):
+            raise CheckRefusedError("Cloud.ru synthetic catalog could not be verified") from None
+        with self._cloudru_catalog_lock:
+            return {"outcome": "CATALOG_VERIFIED" if self._cloudru_catalog_pin else "MODEL_UNAVAILABLE",
+                    "provider": "cloudru", "synthetic": True, "network_calls": 0}
 
     def _standard_catalog(self):
         from .colibri_bridge_transport import BridgeFault
@@ -392,6 +444,12 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 decode_tokens_per_second=None)
                 for s in registry.list_model_specs() if s.is_local
                 and self._api.model_cards.is_enabled(s.model_id))
+        if local_context is not None:
+            spec = local_context["snapshot"][0].MODEL_REGISTRY.get(CLOUDRU_MODEL_ID)
+            if spec is not None:
+                models.append(dict(model_id=spec.model_id, display_name=spec.display_name,
+                    provider_model_id=spec.provider_model_id, provider_id="cloudru", is_local=False,
+                    availability="AVAILABLE" if self._cloudru_ready() else "NOT_APPROVED"))
         return {**contract, 'available': fixture or active or state == 'RESTORE_REQUIRED' or
                 self._colibri_standard and self._colibri_transport is not None,
                 'provider_state': state, 'provider_reason': reason, 'real_available': active and not session.synthetic if session else False,
@@ -629,6 +687,9 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
     def chat_model(self, wa_workspace_id, chat_id, update=...):
         self._ensure_standard_transport()
         allowed = {m.model_id for m in list_model_specs() if m.enabled and m.provider == 'gigachat' and not m.is_local}
+        cloudru_ready = self._cloudru_ready() is not None
+        if cloudru_ready:
+            allowed.add(CLOUDRU_MODEL_ID)
         local_ids=set()
         if self._colibri_transport is not None:
             if self._colibri_standard:
@@ -640,7 +701,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 local_ids={s.model_id for s in reg.list_model_specs() if s.is_local and s.enabled}
         if update is not ... and (type(update) is not dict or set(update) != {'model_ref'}
                 or type(update['model_ref']) is not str or update['model_ref'] not in allowed|local_ids
-                or self._api is not None and not self._api.model_cards.is_enabled(update['model_ref'])):
+                or self._api is not None and update['model_ref'] != CLOUDRU_MODEL_ID
+                and not self._api.model_cards.is_enabled(update['model_ref'])):
             raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
         core = _core()
         root, wid = self._writable_workspace(core, wa_workspace_id)
@@ -649,12 +711,14 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             selected = metadata.get("ordinary_chat_model", self._default_model()) if update is ... else update["model_ref"]
             import re
             saved_local = type(selected) is str and re.fullmatch(r"tgt_[a-f0-9]{64}", selected)
-            if selected not in allowed and not saved_local:
+            saved_cloud = selected == CLOUDRU_MODEL_ID
+            if selected not in allowed and not saved_local and not saved_cloud:
                 raise UltraChatError(409, "ordinary_model_invalid", "Saved model requires review")
             return {"model_ref": selected, "persisted": "ordinary_chat_model" in metadata or update is not ...,
-                    "enabled": self._api is None or self._api.model_cards.is_enabled(selected),
+                    "enabled": cloudru_ready if saved_cloud else self._api is None or self._api.model_cards.is_enabled(selected),
                     "enrolled": enrolled,
-                    **({"availability": "AVAILABLE" if selected in local_ids else "UNAVAILABLE"} if saved_local else {})}
+                    **({"availability": "AVAILABLE" if selected in local_ids else "UNAVAILABLE"} if saved_local else {}),
+                    **({"availability": "AVAILABLE" if cloudru_ready else "NOT_APPROVED"} if saved_cloud else {})}
 
         if update is ...:
             from .turn_service import read_chat_snapshot
@@ -694,6 +758,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             if body.get('agent_mode') != 'READ' or set(body) != {'idempotency_key','model_ref','text','agent_mode'}:
                 raise UltraChatError(400, 'invalid_turn_request', 'Invalid agent mode')
             return self._submit_agent(wa_workspace_id, chat_id, body)
+        if type(body) is dict and body.get("model_ref") == CLOUDRU_MODEL_ID:
+            return self._submit_cloudru(wa_workspace_id, chat_id, body)
         root, wid = self._writable_workspace(_core(), wa_workspace_id)
         with self._owner_lock:
             active = self._owners.get((wid, chat_id))
@@ -792,6 +858,38 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 result = {**result, 'evm_status_sync': 'UNAVAILABLE'}
         return self._application_view(result)
 
+    def _submit_cloudru(self, wa_workspace_id, chat_id, body):
+        from .cloudru_transport import MODE
+        from .turn_service import KEY, _digest, identities
+        if (set(body) != {"idempotency_key", "model_ref", "text"}
+                or type(body.get("idempotency_key")) is not str
+                or not KEY.fullmatch(body["idempotency_key"]) or type(body.get("text")) is not str):
+            raise UltraChatError(400, "invalid_turn_request", "Expected model, text and retry key")
+        root, wid = self._writable_workspace(_core(), wa_workspace_id)
+        reader = self._turns_for(root, wid, chat_id)
+        with reader._read_session(root, wid, chat_id):
+            turn_id = identities(wid, chat_id, body["idempotency_key"])["turn_id"]
+            try:
+                previous = reader._load(root, wid, chat_id, turn_id)
+            except UltraChatError as error:
+                if error.code != "turn_not_found":
+                    raise
+            else:
+                refs = previous["references"]
+                if (previous.get("ordinary_admission", {}).get("provider_mode") != MODE
+                        or refs["model_ref"] != CLOUDRU_MODEL_ID
+                        or previous["request_sha256"] != _digest({**body, **refs})):
+                    raise UltraChatError(409, "idempotency_conflict", "Retry key belongs to another request")
+                return self._application_view(reader._view(root, previous))
+        if self._cloudru_ready() is None:
+            raise UltraChatError(403, "cloudru_hold", "Cloud.ru generation requires separate authorization")
+        if self._factory._cloudru_fixture.key in body["text"]:
+            raise UltraChatError(400, "invalid_turn_request", "The message contains a credential")
+        selected = self.chat_model(wa_workspace_id, chat_id)
+        if selected["model_ref"] != CLOUDRU_MODEL_ID or not selected["enabled"]:
+            raise UltraChatError(409, "ordinary_model_selection_changed", "Select the available Cloud.ru model")
+        return self._application_view(super().submit_turn(wa_workspace_id, chat_id, body))
+
     def _submit_agent(self, wa_workspace_id, chat_id, body):
         root, wid = self._writable_workspace(_core(), wa_workspace_id)
         scope = (wid, chat_id)
@@ -855,7 +953,27 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
 
     def _submission_turns(self,root,context,context_ref,response,body,previous):
         from .colibri_turn import ColibriTurnAdapter, STANDARD_CONFIG_REF, model_ref
-        from .turn_service import TurnService
+        from .turn_service import OFFLINE_REF, TurnService
+        if body["model_ref"] == CLOUDRU_MODEL_ID:
+            from .ordinary_chat_bridge import OrdinaryCoreAdapter
+            from .turn_service import read_chat_snapshot
+            pin = self._cloudru_ready()
+            if previous is not None or pin is None:
+                raise UltraChatError(409, "cloudru_turn_changed", "Cloud.ru Turn or configuration changed")
+            chat_id = context_ref.removeprefix("stage5:")
+            core = _core()
+            wid = core.read_workspace_identity_bounded(root).get("workspace_id")
+
+            def context_loader():
+                with read_chat_snapshot(root, wid, chat_id) as metadata:
+                    if metadata.get("ordinary_chat_model") != CLOUDRU_MODEL_ID:
+                        raise UltraChatError(409, "ordinary_model_selection_changed", "Saved model changed")
+                    return self._chat_context(root, chat_id)
+
+            adapter = OrdinaryCoreAdapter.for_cloudru(self._factory._cloudru_fixture,
+                self._api.model_cards.external_fixture_key, pin, context_ref=context_ref,
+                context_loader=context_loader)
+            return TurnService(test_roots=[root], offline_adapter=adapter), OFFLINE_REF
         local=(previous['schema_version']==3 if previous is not None else model_ref(body['model_ref']))
         if not self._colibri_standard or not local:
             return super()._submission_turns(root,context,context_ref,response,body,previous)

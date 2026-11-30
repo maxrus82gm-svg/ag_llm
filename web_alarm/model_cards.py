@@ -484,22 +484,23 @@ class ModelCards:
         return lock
 
     # --- External API configuration-only stage: no network or execution permission --------------------
-    EXTERNAL_MODEL_ID = "cloudru_gigachat4_708b"
-    EXTERNAL_WIRE_ID = "GigaChat/GigaChat-4-708B-A41"
-    EXTERNAL_URL = "https://foundation-models.api.cloud.ru/v1"
+    from model_registry import CLOUDRU_BASE_URL as EXTERNAL_URL, CLOUDRU_MODEL_ID as EXTERNAL_MODEL_ID
+    from model_registry import CLOUDRU_WIRE_ID as EXTERNAL_WIRE_ID
 
     def _external_entry(self, raw):
         entry = raw.get("external_api")
         if entry is None:
             return None
-        if (type(entry) is not dict or set(entry) != {"title", "credential_id", "timeout_seconds"}
+        required = {"title", "credential_id", "timeout_seconds"}
+        if (type(entry) is not dict or set(entry) not in (required, required | {"enabled"})
+                or type(entry.get("enabled", True)) is not bool
                 or type(entry["title"]) is not str or _clean_title(entry["title"]) != entry["title"]
                 or type(entry["credential_id"]) is not str
                 or not re.fullmatch(r"[0-9a-f]{32}", entry["credential_id"])
                 or type(entry["timeout_seconds"]) is not int
                 or not 5 <= entry["timeout_seconds"] <= 120):
             raise ModelCardsStoreError("External API configuration requires review")
-        return entry
+        return {**entry, "enabled": entry.get("enabled", True)}
 
     def external_specs(self):
         from model_registry import ModelSpec
@@ -515,8 +516,8 @@ class ModelCards:
         return (ModelSpec(self.EXTERNAL_MODEL_ID, "GigaChat 4 Ultra", "cloudru",
                           self.EXTERNAL_WIRE_ID, enabled=False),)
 
-    def external_api(self):
-        from .external_api_secrets import SecretError, credential_state, verify_profile_paths
+    def _external_profile(self):
+        from .external_api_secrets import SecretError, verify_profile_paths
         try:
             verify_profile_paths(self.settings_path, self.lock_path)
         except SecretError:
@@ -528,23 +529,47 @@ class ModelCards:
         revision = raw.get("revision", 0)
         if type(revision) is not int or revision < 0:
             raise ModelCardsStoreError("EVM settings require review")
-        entry = self._external_entry(raw)
+        return revision, self._external_entry(raw)
+
+    def external_pin(self):
+        """Ephemeral internal reference; not serialized to the browser or Turn."""
+        revision, entry = self._external_profile()
+        if entry is None or not entry["enabled"]:
+            return None
+        return revision, entry["credential_id"], entry["timeout_seconds"]
+
+    def external_fixture_key(self, expected):
+        from .external_api_secrets import SecretError, read_credential
+        if expected is None or self.external_pin() != expected:
+            return None
+        try:
+            key = read_credential(self.settings_path.parent, expected[1])
+        except SecretError:
+            return None
+        return key if self.external_pin() == expected else None
+
+    def external_api(self):
+        from .external_api_secrets import credential_state
+        revision, entry = self._external_profile()
         credential = None if entry is None else credential_state(self.settings_path.parent, entry["credential_id"])
         return {"revision": revision, "provider": "Cloud.ru", "base_url": self.EXTERNAL_URL,
                 "provider_model_id": self.EXTERNAL_WIRE_ID, "generation_allowed": False,
                 "connection": None if entry is None else {
                     "title": entry["title"], "timeout_seconds": entry["timeout_seconds"],
+                    "enabled": entry["enabled"],
                     "credential_present": credential == "VALID",
                     "state": "CONFIGURED_NOT_VERIFIED" if credential == "VALID" else "CREDENTIAL_REQUIRES_REVIEW"}}
 
     def save_external_api(self, body):
         from .external_api_secrets import (SecretError, protect_secret, write_credential,
-                                           remove_credential, verify_profile_paths)
+                                           read_credential, remove_credential, verify_profile_paths)
         import uuid
         if type(body) is not dict or type(body.get("base_revision")) is not int:
             raise ModelCardRequestError("Expected base_revision")
         delete = body.keys() == {"base_revision", "delete"} and body["delete"] is True
-        if not delete and set(body) != {"base_revision", "title", "api_key", "timeout_seconds"}:
+        toggle = body.keys() == {"base_revision", "enabled"} and type(body["enabled"]) is bool
+        edit = {"base_revision", "title", "timeout_seconds"}
+        if not (delete or toggle or set(body) in (edit, edit | {"api_key"})):
             raise ModelCardRequestError("Invalid external API fields")
         try:
             verify_profile_paths(self.settings_path, self.lock_path)
@@ -568,22 +593,37 @@ class ModelCards:
                 if previous is None:
                     return self.external_api()
                 raw = {k: v for k, v in raw.items() if k != "external_api"}
+            elif toggle:
+                if previous is None:
+                    raise ModelCardRequestError("No external API connection")
+                raw = {**raw, "external_api": {**previous, "enabled": body["enabled"]}}
             else:
                 title = _clean_title(body["title"])
-                key = body["api_key"]
                 timeout = body["timeout_seconds"]
                 if type(timeout) is not int or not 5 <= timeout <= 120:
                     raise ModelCardRequestError("Timeout must be 5 to 120 seconds")
-                if type(key) is not str or (key and key in title):
-                    raise ModelCardRequestError("Invalid API key or title")
-                try:
-                    sealed = protect_secret(key)
-                    identity = uuid.uuid4().hex
-                    new_path = write_credential(self.settings_path.parent, identity, sealed)
-                except (SecretError, OSError):
-                    raise ModelCardsStoreError("Protected API key storage failed") from None
+                if "api_key" not in body:
+                    if previous is None:
+                        raise ModelCardRequestError("API key required for a new connection")
+                    identity = previous["credential_id"]
+                    try:
+                        if read_credential(self.settings_path.parent, identity) in title:
+                            raise ModelCardRequestError("Invalid API key or title")
+                    except SecretError:
+                        raise ModelCardsStoreError("Protected API key requires replacement") from None
+                else:
+                    key = body["api_key"]
+                    if type(key) is not str or (key and key in title):
+                        raise ModelCardRequestError("Invalid API key or title")
+                    try:
+                        sealed = protect_secret(key)
+                        identity = uuid.uuid4().hex
+                        new_path = write_credential(self.settings_path.parent, identity, sealed)
+                    except (SecretError, OSError):
+                        raise ModelCardsStoreError("Protected API key storage failed") from None
                 raw = {**raw, "external_api": {"title": title, "credential_id": identity,
-                                                "timeout_seconds": timeout}}
+                                               "timeout_seconds": timeout,
+                                               "enabled": previous["enabled"] if previous else True}}
             try:
                 self._write(self.settings_path, {**raw, "schema": SETTINGS_SCHEMA,
                     "version": SCHEMA_VERSION, "revision": current["revision"] + 1})
@@ -595,7 +635,7 @@ class ModelCards:
                         pass
                 raise
             cleanup = True
-            if previous is not None:
+            if previous is not None and (delete or new_path is not None):
                 cleanup = remove_credential(self.settings_path.parent, previous["credential_id"])
             return {**self.external_api(), "old_credential_cleanup": cleanup}
         finally:

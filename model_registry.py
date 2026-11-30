@@ -4,6 +4,10 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Mapping
 
+CLOUDRU_MODEL_ID = "cloudru_gigachat4_708b"
+CLOUDRU_WIRE_ID = "GigaChat/GigaChat-4-708B-A41"
+CLOUDRU_BASE_URL = "https://foundation-models.api.cloud.ru/v1"
+
 
 @dataclass(frozen=True)
 class ModelSpec:

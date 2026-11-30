@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import threading
+import unittest
 from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
@@ -22,6 +23,177 @@ from web_alarm.ordinary_provider import (OrdinaryApplicationChatService, Ordinar
                                        MODEL_ID, RELEASE_HOLDS)
 from web_alarm.ultra_chat import OrdinaryCoreChatService, UltraChatError
 import test_web_alarm_ultra_chat_s5 as s5
+
+
+@unittest.skipUnless(os.name == "nt", "Windows DPAPI profile")
+class CloudRuApplicationTests(s5.Fixture):
+    serve = s5.HttpAndTkTests.serve
+    http = s5.HttpAndTkTests.http
+    tokens = s5.HttpAndTkTests.tokens
+
+    def setUp(self):
+        super().setUp()
+        from web_alarm.cloudru_transport import BASE_URL, MODEL_ID, WIRE_MODEL, CloudRuFixture, FakeReply
+        self.api = WebAlarmApi(self.root / "registry")
+        self.service = OrdinaryCoreChatService(self.api.registry, self.root)
+        self.key = "OFFLINE-CLOUDRU-protocol-517"
+        self.model = MODEL_ID
+        self.calls = []
+        self.truncate = False
+        self.foreign_model = False
+        self.redirect = False
+        self.catalog_ids = [WIRE_MODEL]
+        self.chunk_gate = None
+
+        async def chunks(data):
+            for index in range(0, len(data), 7):
+                if self.chunk_gate is not None:
+                    await self.chunk_gate()
+                yield data[index:index + 7]
+
+        async def exchange(request):
+            self.assertTrue(request.headers["Authorization"] == "Bearer " + self.key)
+            self.calls.append((request.method, request.url, request.body))
+            if request.method == "GET":
+                self.assertEqual(request.url, BASE_URL + "/models")
+                return FakeReply(200, "application/json", chunks(json.dumps(
+                    {"data": [{"id": name} for name in self.catalog_ids]}).encode()))
+            self.assertEqual(request.url, BASE_URL + "/chat/completions")
+            if self.redirect:
+                return FakeReply(302, "text/event-stream", chunks(b""))
+            events = [
+                {"model": "unapproved" if self.foreign_model else WIRE_MODEL,
+                 "choices": [{"index": 0, "delta": {"role": "assistant", "content": "При"}, "finish_reason": None}]},
+                {"choices": [{"index": 0, "delta": {"content": "вет"}, "finish_reason": "stop"}]},
+                {"choices": [], "usage": {"prompt_tokens": 7, "completion_tokens": 5, "total_tokens": 12}},
+            ]
+            wire = b"".join(("data: " + json.dumps(event, ensure_ascii=False) + "\r\n\r\n").encode() for event in events)
+            return FakeReply(200, "text/event-stream", chunks(wire + (b"" if self.truncate else b"data: [DONE]\r\n\r\n")))
+
+        fixture = transport.OfflineHTTPFixture(body=b"{}")
+        self.factory = OrdinaryProviderFactory.offline_application(self.api.registry, self.root, fixture,
+                            cloudru_fixture=CloudRuFixture(self.key, exchange))
+        self.api.model_cards.save_external_api(dict(base_revision=0, title="Synthetic external connection",
+                                                    api_key=self.key, timeout_seconds=5))
+
+    def app(self, *, factory=True):
+        _, workspace = self.service.create_workspace({"title": "Synthetic"})
+        ws = workspace["wa_workspace_id"]
+        server = self.serve(**({"ordinary_factory": self.factory} if factory else {}))
+        _, read, write = self.tokens(server)
+        chat_id = "chat_" + uuid4().hex
+        self.assertEqual(self.http(server, "POST", f"/ultra/chat/workspaces/{ws}/chats",
+                                  {"chat_id": chat_id, "initialize_workspace": True}, write)[0], 201)
+        return server, read, write, f"/ultra/chat/workspaces/{ws}/chats/{chat_id}", ws, chat_id
+
+    def check_model(self, server, write):
+        return self.http(server, "POST", f"/ultra/model-cards/{self.model}/check", {}, write)
+
+    def select(self, server, write, base):
+        self.assertEqual(self.check_model(server, write)[1]["outcome"], "CATALOG_VERIFIED")
+        self.assertEqual(self.http(server, "POST", base + "/model", {"model_ref": self.model}, write)[0], 200)
+
+    def body(self):
+        return {"idempotency_key": uuid4().hex, "model_ref": self.model, "text": "Synthetic user message"}
+
+    def test_cloudru_stream_standard_turn_reopen_and_ledger(self):
+        server, read, write, base, ws, chat_id = self.app()
+        self.assertEqual(self.check_model(server, {})[0], 403)
+        self.assertEqual(self.http(server, "POST", base + "/turns", self.body(), write)[0], 403)
+        self.select(server, write, base)
+        caps, _, _ = self.tokens(server)
+        entries = [model for model in caps["models"] if model["model_id"] == self.model]
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["availability"], "AVAILABLE")
+        body = self.body()
+        status, result = self.http(server, "POST", base + "/turns", body, write)
+        self.assertEqual((status, result.get("state"), result.get("answer")), (200, "SUCCEEDED", "Привет"), result)
+        self.assertEqual(result["execution_mode"], "CLOUDRU_OFFLINE")
+        self.assertEqual(result["usage"]["total_tokens"], 12)
+        sent = json.loads(self.calls[1][2])
+        self.assertIs(sent["stream"], True)
+        self.assertEqual(sent["stream_options"], {"include_usage": True})
+        self.assertEqual([method for method, _, _ in self.calls], ["GET", "POST"])
+        root = Path(self.api.registry.get(ws).workspace_root)
+        wid = core.read_workspace_identity_bounded(root)["workspace_id"]
+        receipt, envelope = BudgetLedger(root, wid).reservation(result["attempt_id"])
+        self.assertEqual(receipt.record.state, policy.KNOWN_TERMINAL)
+        self.assertEqual(envelope["wire_utf8"].encode(), self.calls[1][2])
+        self.assertEqual(len(runs.load_workspace_run_index(root)["runs"]), 1)
+        # Reopen through normal STANDARD without a Cloud.ru execution fixture.
+        reopened = self.serve()
+        _, other_read, other_write = self.tokens(reopened)
+        status, page = self.http(reopened, "GET", base + "/messages", headers=other_read)
+        self.assertEqual(status, 200)
+        self.assertEqual([item["text"] for item in page["messages"]], [body["text"], "Привет"])
+        self.assertEqual(page["usage_summary"]["known"]["total_tokens"], 12)
+        self.assertEqual(self.http(reopened, "POST", base + "/turns", body, other_write)[1]["turn_id"], result["turn_id"])
+        self.assertEqual(len(self.calls), 2)
+        self.assertTrue(all(self.key.encode() not in path.read_bytes() for path in self.root.rglob("*") if path.is_file()))
+
+    def test_cloudru_truncated_stream_stays_unknown_without_resend(self):
+        server, read, write, base, _, _ = self.app()
+        self.select(server, write, base)
+        self.truncate = True
+        body = self.body()
+        status, result = self.http(server, "POST", base + "/turns", body, write)
+        self.assertEqual((status, result.get("state")), (200, "UNKNOWN"))
+        self.assertIsNone(result["answer"])
+        self.assertEqual(self.http(server, "POST", base + "/turns", body, write)[1]["state"], "UNKNOWN")
+        self.assertEqual(len(self.calls), 2)
+
+    def test_cloudru_no_catalog_or_authority_never_dispatches(self):
+        server, read, write, base, _, _ = self.app()
+        self.catalog_ids = ["unknown-model"]
+        self.assertEqual(self.check_model(server, write)[1]["outcome"], "MODEL_UNAVAILABLE")
+        self.assertEqual(self.http(server, "POST", base + "/model", {"model_ref": self.model}, write)[0], 400)
+        normal, _, normal_write, normal_base, _, _ = self.app(factory=False)
+        self.assertNotEqual(self.check_model(normal, normal_write)[0], 200)
+        self.assertEqual(self.http(normal, "POST", normal_base + "/turns", self.body(), normal_write)[0], 403)
+        self.assertEqual([method for method, _, _ in self.calls], ["GET"])
+
+    def test_cloudru_redirect_and_foreign_model_fail_closed(self):
+        for flag in ("redirect", "foreign_model"):
+            with self.subTest(flag=flag):
+                server, _, write, base, _, _ = self.app()
+                self.select(server, write, base)
+                setattr(self, flag, True)
+                try:
+                    before = len(self.calls)
+                    status, outcome = self.http(server, "POST", base + "/turns", self.body(), write)
+                    self.assertEqual((status, outcome.get("state")), (200, "FAILED"))
+                    self.assertIsNone(outcome["answer"])
+                    self.assertEqual(len(self.calls), before + 1)
+                finally:
+                    setattr(self, flag, False)
+
+    def test_cloudru_cancel_while_streaming_discards_answer(self):
+        server, read, write, base, _, _ = self.app()
+        self.select(server, write, base)
+        reached, release = threading.Event(), threading.Event()
+
+        async def hold():
+            reached.set()
+            await asyncio.to_thread(release.wait, 8)
+
+        self.chunk_gate = hold
+        body = self.body()
+        with ThreadPoolExecutor(1) as pool:
+            pending = pool.submit(self.http, server, "POST", base + "/turns", body, write)
+            try:
+                self.assertTrue(reached.wait(5))
+                status, state = self.http(server, "GET", base + "/turns/by-key/" + body["idempotency_key"],
+                                          headers=read)
+                self.assertEqual((status, state["state"]), (200, "ATTEMPTING"))
+                status, cancelled = self.http(server, "POST", base + "/turns/" + state["turn_id"] + "/cancel", {}, write)
+                self.assertEqual((status, cancelled["state"]), (200, "UNKNOWN"))
+            finally:
+                release.set()
+            status, result = pending.result(8)
+        self.assertEqual((status, result["state"]), (200, "UNKNOWN"))
+        self.assertIsNone(result["answer"])
+        self.assertEqual([item["role"] for item in self.http(server, "GET", base + "/messages", headers=read)[1]["messages"]],
+                         ["user"])
 
 
 class ApplicationTests(s5.Fixture):

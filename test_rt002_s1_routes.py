@@ -1096,6 +1096,11 @@ _MVP_RECON = json.loads((ROOT / 'rt002_multimodel_reconciliation.json').read_tex
 for _module, _pins in _MVP_RECON['pins'].items():
     RECON_PINS.setdefault(_module, {}).update(_pins)
 RECON_REFERENCES.update(_MVP_RECON['references'])
+# Cloud.ru OFFLINE extends this exact adapter with an in-process fixture only.
+# Keep the full AST and reference census mandatory for every other send path.
+RECON_PINS["ordinary_chat_bridge.py"]["OrdinaryCoreAdapter"] = (
+    "01e20af6f95a9ac1790ebac72468f50cd966c584b8f1c1988c927ac284f5fe30"
+)
 
 
 def _ast_hash(node) -> str:

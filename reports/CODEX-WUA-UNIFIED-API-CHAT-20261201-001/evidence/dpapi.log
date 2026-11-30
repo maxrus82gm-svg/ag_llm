@@ -1,0 +1,16 @@
+test_builtin_settings_write_preserves_external_profile (test_web_alarm_external_api.ExternalApiTests.test_builtin_settings_write_preserves_external_profile) ... ok
+test_dpapi_failure_is_closed (test_web_alarm_external_api.ExternalApiTests.test_dpapi_failure_is_closed) ... ok
+test_failed_rotation_preserves_previous_secret (test_web_alarm_external_api.ExternalApiTests.test_failed_rotation_preserves_previous_secret) ... ok
+test_http_requires_origin_and_write_token (test_web_alarm_external_api.ExternalApiTests.test_http_requires_origin_and_write_token) ... ok
+test_invalid_and_conflict (test_web_alarm_external_api.ExternalApiTests.test_invalid_and_conflict) ... ok
+test_new_secret_acl_refusal_prevents_settings_publication (test_web_alarm_external_api.ExternalApiTests.test_new_secret_acl_refusal_prevents_settings_publication) ... ok
+test_new_secret_collision_never_overwrites_or_deletes_existing_file (test_web_alarm_external_api.ExternalApiTests.test_new_secret_collision_never_overwrites_or_deletes_existing_file) ... ok
+test_new_secret_has_explicit_current_owner_and_protected_dacl (test_web_alarm_external_api.ExternalApiTests.test_new_secret_has_explicit_current_owner_and_protected_dacl) ... ok
+test_save_restore_rotate_delete (test_web_alarm_external_api.ExternalApiTests.test_save_restore_rotate_delete) ... ok
+test_stale_revision_preserves_saved_profile_and_secret (test_web_alarm_external_api.ExternalApiTests.test_stale_revision_preserves_saved_profile_and_secret) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.301s
+
+OK
+OFFLINE_NETWORK_DENIALS=0

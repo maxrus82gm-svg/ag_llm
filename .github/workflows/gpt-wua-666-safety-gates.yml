@@ -17,6 +17,8 @@ on:
       - 'reports/CODEX-WUA-D7-READONLY-RECOVERY-20261130-001/test_readonly_recovery.py'
       - 'reports/CODEX-WUA-D7-READONLY-RECOVERY-20261130-001/test_d7_negative_controls.py'
       - 'web_alarm/ordinary_provider.py'
+      - 'web_alarm/cloudru_transport.py'
+      - 'web_alarm/ordinary_chat_bridge.py'
       - 'test_web_alarm_ordinary_application.py'
       - 'web_alarm/test_model_selector.py'
       - 'web_alarm/colibri_binding.py'
@@ -101,7 +103,8 @@ jobs:
       - name: Ultra Chat HTTP and ordinary application regression
         shell: pwsh
         run: |
-          python -B -X utf8 -m unittest -v test_web_alarm_ultra_chat test_web_alarm_ordinary_application
+          $env:CODEX_REVIEW_SANDBOX = Join-Path $env:GITHUB_WORKSPACE '.ci-ordinary-api'
+          python -B -X utf8 reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py tests test_web_alarm_ultra_chat test_web_alarm_ordinary_application
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: D7 focused read-only recovery and expected RED controls
         shell: pwsh

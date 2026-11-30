@@ -152,10 +152,17 @@ class _TurnAdmission:
         import ordinary_chat_service as chat
         from ordinary_gigachat_transport import GigaChatTransport
         from gigachat_runtime import RealGigaChatTransport
+        from .cloudru_transport import CloudRuTransport
         if (type(self.owner) is not TurnService or not self.owner._ordinary()
-                or type(transport) not in (GigaChatTransport, RealGigaChatTransport)
+                or type(transport) not in (GigaChatTransport, RealGigaChatTransport, CloudRuTransport)
                 or self.owner._offline_adapter._transport is not transport):
             raise chat.PreSendDenied('server_transport_required')
+
+    def cancelled(self):
+        root, workspace_id, chat_id, turn_id, _, _ = self.args
+        with self.owner._read_session(root, workspace_id, chat_id):
+            turn = self.owner._load(root, workspace_id, chat_id, turn_id)
+            return turn["cancel_requested"] or turn["state"] != "ATTEMPTING"
 
     def authorize(self, wire, transport):
         self._transport(transport)
@@ -368,6 +375,14 @@ class TurnService(AgentTurnSupport):
                 or not re.fullmatch('sha256:[0-9a-f]{64}', snapshot['request_ref'])
                 or turn.get('binding_sha256') != self._binding(turn)):
             raise ValueError('Damaged offline request binding')
+        from .cloudru_transport import BASE_URL, MODEL, MODEL_ID, MODE
+        admission = turn.get("ordinary_admission", {})
+        if refs["model_ref"] == MODEL_ID or admission.get("provider_mode") == MODE:
+            if (refs["model_ref"] != MODEL_ID or snapshot["model"] != vars(MODEL)
+                    or admission.get("endpoint") != BASE_URL + "/chat/completions"
+                    or admission.get("provider_mode") != MODE
+                    or type(admission.get("profile_revision")) is not int):
+                raise ValueError("Damaged Cloud.ru binding")
         entry = runs.get_run_index_entry(root, turn['run_id'])
         for key in ('run_id', 'chat_id', 'task_block_id'):
             if summary.get(key) != turn[key] or not entry or entry.get(key) != turn[key]:
@@ -406,8 +421,11 @@ class TurnService(AgentTurnSupport):
                     'binding_sha256':turn['binding_sha256']}
         if turn['schema_version'] == 2:
             real = turn.get('ordinary_admission', {}).get('provider_mode') == 'REAL'
+            cloudru = turn.get('ordinary_admission', {}).get('provider_mode') == 'CLOUDRU_OFFLINE'
             return {'kind': 'ordinary_chat_provider' if real else 'offline_chat_fixture', 'run_id': turn['run_id'], 'turn_id': turn['turn_id'],
-                    'model_id': turn['references']['model_ref'], 'model_display_name': turn['references']['model_ref'] if real else 'TEST · S4A offline',
+                    'model_id': turn['references']['model_ref'],
+                    'model_display_name': turn['references']['model_ref'] if real else 'GigaChat 4 Ultra' if cloudru else 'TEST · S4A offline',
+                    **({'provider': 'cloudru'} if cloudru else {}),
                     'request_ref': turn['prepared']['request_ref'], 'binding_sha256': turn['binding_sha256']}
         return {'kind': 'test_imitation', 'run_id': turn['run_id'], 'turn_id': turn['turn_id'],
                 'model_display_name': 'TEST · локальный имитатор'}
@@ -590,8 +608,10 @@ class TurnService(AgentTurnSupport):
             view.update(mode='TEST_OFFLINE', request_ref=turn['prepared']['request_ref'],
                         usage=terminal[1]['usage'] if terminal else discarded['usage'] if discarded else None)
             provider_mode = turn.get('ordinary_admission', {}).get('provider_mode')
-            if provider_mode in ('REAL', 'PROTOCOL_TEST'):
+            if provider_mode in ('REAL', 'PROTOCOL_TEST', 'CLOUDRU_OFFLINE'):
                 view['execution_mode'] = provider_mode
+            if provider_mode == 'CLOUDRU_OFFLINE':
+                view['provider'] = 'cloudru'
             evm_profile = turn.get('ordinary_admission', {}).get('evm_profile')
             if provider_mode == 'REAL' and type(evm_profile) is dict:
                 view['evm_profile'] = evm_profile
@@ -898,14 +918,13 @@ class TurnService(AgentTurnSupport):
 
     def _ordinary_envelope(self, root, turn, prepared, wire):
         import ordinary_chat_service as chat
-        import ultra_budget_policy as policy
         accepted = turn.get('ordinary_admission')
         current = self._offline_adapter.admission_snapshot(prepared)
         restored = self._offline_adapter.restore(turn['prepared'], turn['references'],
                                                  self._raw(root, turn, 'user')['original_text'])
         if (type(wire) is not bytes or accepted != current or restored != prepared
-                or wire != policy.serialize_request_body(restored.payload)
-                or chat._model(prepared.model.model_id) != prepared.model):
+                or wire != self._offline_adapter.wire(restored)
+                or not self._offline_adapter.valid_model(prepared)):
             raise chat.PreSendDenied('ordinary_binding_changed')
         binding = dict(run_id=turn['run_id'], chat_id=turn['chat_id'], turn_id=turn['turn_id'],
                        logical_call_id='ordinary:'+_digest(dict(admission=accepted,
@@ -977,7 +996,7 @@ class TurnService(AgentTurnSupport):
         receipt, envelope = ledger.reservation(turn['attempt_id'])
         if receipt.record.state != 'SENT':
             raise ValueError('Ordinary terminal has no committed SENT')
-        expected_envelope = self._ordinary_envelope(root, turn, prepared, policy.serialize_request_body(prepared.payload))
+        expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))
         if envelope != expected_envelope:
             raise ValueError('Ordinary terminal envelope changed')
         usage = None

@@ -1667,6 +1667,11 @@ test('External API button: server template, masked secret, protected save, no im
   assert.equal(h.el('externalApiKey').getAttribute('type'),'password');
   await h.el('externalApiOpen').onclick();
   assert.equal(h.el('externalApiPanel').hidden,false);
+  for(const id of ['externalApiName','externalApiUrl','externalApiModel','externalApiKey','externalApiTimeout']){
+    assert.equal(h.el(id).value,'');
+  }
+  assert.equal(h.el('externalApiSave').disabled,true);
+  h.el('externalApiTemplate').onclick();
   assert.equal(h.el('externalApiModel').value,'SERVER-MODEL');
   h.el('externalApiName').value='Cloud demo';
   h.el('externalApiTimeout').value='45';
@@ -1679,6 +1684,9 @@ test('External API button: server template, masked secret, protected save, no im
   h.el('externalApiCancel').onclick();
   assert.equal(h.el('externalApiPanel').hidden,true);
   await h.el('externalApiOpen').onclick();
+  assert.equal(h.el('externalApiName').value,'');
+  assert.equal(h.el('externalApiSave').disabled,true);
+  await h.run("openExternalApi('edit')");
   assert.equal(h.el('externalApiName').value,'Cloud demo');
   assert.equal(h.el('externalApiKey').value,'');
 });
@@ -1698,6 +1706,7 @@ test('External API clears a failed write and suppresses duplicate submits', asyn
   });
   await h.openEvm([conn('alpha','Alpha')]);
   await h.el('externalApiOpen').onclick();
+  h.el('externalApiTemplate').onclick();
   const key=h.el('externalApiKey');
   const save=h.el('externalApiSave');
   key.value='OFFLINE-ONLY';
@@ -1716,6 +1725,7 @@ test('External API clears a failed write and suppresses duplicate submits', asyn
   assert.equal(key.value,'');
   assert.equal(h.el('externalApiPanel').hidden,true);
   await h.el('externalApiOpen').onclick();
+  h.el('externalApiTemplate').onclick();
   assert.equal(save.disabled,false);
 });
 
@@ -1727,7 +1737,7 @@ test('External API delete requires confirmation and sends no secret', async () =
       generation_allowed:false,connection:{title:'Offline configuration',timeout_seconds:30,credential_present:true}};
     h.routes.set(url, opts=>opts.method==='POST'?{...template,revision:3,connection:null}:template);
     await h.openEvm([conn('alpha','Alpha')]);
-    await h.el('externalApiOpen').onclick();
+    await h.run("openExternalApi('edit')");
     h.el('externalApiKey').value='OFFLINE-ONLY';
     await h.el('externalApiDelete').onclick();
     assert.equal(h.confirms.length,1);

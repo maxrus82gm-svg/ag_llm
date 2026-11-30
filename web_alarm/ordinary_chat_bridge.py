@@ -15,6 +15,7 @@ import ultra_budget_policy as policy
 from ordinary_gigachat_transport import GigaChatTransport
 from gigachat_runtime import RealGigaChatTransport
 from .ordinary_chat_test_adapter import OfflineTestAdapter, _FixtureTransport
+from . import cloudru_transport as cloudru
 
 FIXTURE_ENDPOINT = "fixture://ordinary/v1"
 _ADMISSION = ContextVar("ordinary_fake_admission", default=None)
@@ -108,17 +109,70 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
                 grant_id=session.approval.grant_id, model_contract={**vars(contract), 'response_models': list(contract.response_models)},
                 provider_mode='PROTOCOL_TEST' if session.synthetic else 'REAL',
                 **({'evm_profile': self._evm_profile} if self._evm_profile is not None else {}))
+        if type(self._transport) is cloudru.CloudRuTransport:
+            wire = self.wire(prepared)
+            raw = offline_policy()
+            return dict(endpoint=cloudru.BASE_URL + "/chat/completions", wire_bytes=len(wire),
+                        wire_sha256=hashlib.sha256(wire).hexdigest(), policy=raw,
+                        policy_sha256=policy.validate_policy(raw).revision_sha256,
+                        provider_mode=cloudru.MODE, profile_revision=self._transport.pin[0])
         endpoint = self._transport.endpoint if type(self._transport) is GigaChatTransport else None
         return admission_snapshot(prepared, endpoint=endpoint)
+
+    @classmethod
+    def for_cloudru(cls, fixture, key_for_pin, pin, *, context_ref, context_loader):
+        adapter = cls(context_ref=context_ref, response=None, context_loader=context_loader)
+        adapter._limits = replace(adapter._limits, timeout_seconds=pin[2])
+        adapter._transport = cloudru.CloudRuTransport(fixture, key_for_pin, pin)
+        return adapter
+
+    def wire(self, prepared):
+        payload = cloudru.payload(prepared) if type(self._transport) is cloudru.CloudRuTransport else prepared.payload
+        return policy.serialize_request_body(payload)
+
+    def valid_model(self, prepared):
+        if type(self._transport) is cloudru.CloudRuTransport:
+            return cloudru.verify(prepared)
+        return chat._model(prepared.model.model_id) == prepared.model
 
     def freeze(self, body):
         if body["context_ref"] != self._context_ref:
             raise chat.PreparationError("invalid_context_ref")
         if self._context_loader is not None:
             self._context = self._context_loader()
+        if type(self._transport) is cloudru.CloudRuTransport:
+            if any(self._transport.fixture.key in item["content"] for item in self._context):
+                raise chat.PreparationError("cloudru_sensitive_context")
+            prepared = cloudru.prepare(self._context, body["text"], self._context_ref, self._limits)
+            return {"model": vars(prepared.model), "limits": vars(prepared.limits),
+                    "context": [vars(message) for message in prepared.messages[:-1]],
+                    "request_ref": prepared.request_ref}
         return super().freeze(body)
 
+    def _execute_cloudru(self, prepared, guard):
+        from .turn_service import _TurnAdmission
+        if type(guard) is not _TurnAdmission or not self.valid_model(prepared):
+            return chat._result(prepared, chat.Outcome.REJECTED, chat.Execution.NOT_STARTED,
+                                code="admission_denied")
+        try:
+            response = asyncio.run(self._transport.completion(prepared, self.wire(prepared), guard))
+        except chat.PreSendDenied:
+            return chat._result(prepared, chat.Outcome.REJECTED, chat.Execution.NOT_STARTED,
+                                code="admission_denied")
+        except chat.PreSendUncertain:
+            return chat._result(prepared, chat.Outcome.UNKNOWN_AFTER_START, chat.Execution.MAY_HAVE_EXECUTED,
+                                code="admission_commit_uncertain")
+        except (TimeoutError, asyncio.CancelledError):
+            return chat._result(prepared, chat.Outcome.UNKNOWN_AFTER_START, chat.Execution.MAY_HAVE_EXECUTED,
+                                code="cancelled_or_timed_out_after_start")
+        except Exception:
+            return chat._result(prepared, chat.Outcome.TRANSPORT_ERROR, chat.Execution.MAY_HAVE_EXECUTED,
+                                code="transport_failed_after_start")
+        return chat.parse_response(prepared, response)
+
     def execute(self, prepared):
+        if type(self._transport) is cloudru.CloudRuTransport:
+            return self._execute_cloudru(prepared, _ADMISSION.get())
         # No Boolean, config_ref or injected object can activate a real sender.
         if type(self._transport) not in (_FixtureTransport, GigaChatTransport, RealGigaChatTransport):
             return chat.ChatResult(chat.Outcome.REJECTED, chat.Execution.NOT_STARTED,

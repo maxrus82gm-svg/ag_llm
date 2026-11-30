@@ -62,6 +62,23 @@ class ExternalApiTests(unittest.TestCase):
         self.assertIsNone(self.get()["connection"])
         self.assertEqual(len(list(self.root.rglob("*.dpapi"))),0)
         self.assertEqual(self.api.ultra_connections.catalog()["columns"]["api"]["connections"],before)
+    @unittest.skipUnless(os.name == "nt", "Windows DPAPI")
+    def test_metadata_edit_and_disconnect_preserve_the_encrypted_key(self):
+        self.save()
+        secret = next(self.root.rglob("*.dpapi"))
+        before = secret.read_bytes()
+        revision = self.get()["revision"]
+        response = self.api.dispatch("POST", URL, {"base_revision": revision,
+            "title": "New title", "timeout_seconds": 55})[1]
+        self.assertEqual(response["connection"]["title"], "New title")
+        self.assertEqual(response["connection"]["timeout_seconds"], 55)
+        changed = self.api.dispatch("POST", URL, {"base_revision":response["revision"],"enabled":False})[1]
+        self.assertFalse(changed["connection"]["enabled"])
+        self.assertTrue(changed["connection"]["credential_present"])
+        self.assertIs(changed["generation_allowed"], False)
+        self.assertEqual(secret.read_bytes(), before)
+        self.assertIsNone(self.api.model_cards.external_pin())
+
     def test_invalid_and_conflict(self):
         for changes in ({"base_revision":-1},{"timeout_seconds":1},{"api_key":"bad key"},
                         {"title":KEY},{"base_url":"http://evil.invalid"}):

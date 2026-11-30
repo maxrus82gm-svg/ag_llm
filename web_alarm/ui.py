@@ -701,15 +701,15 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <section class="evm-col" aria-labelledby="evmApiTitle" id="evmApiCol"><div class="section-head"><h3 id="evmApiTitle">API</h3><span id="evmApiState" class="tag">—</span></div><div id="evmApiList" class="evm-list" aria-label="Модели API"></div><button type="button" class="evm-add" id="externalApiOpen">+ Добавить API</button>
 <div id="externalApiPanel" hidden class="form-panel" aria-labelledby="externalApiTitle">
 <h3 id="externalApiTitle">Подключение внешнего API</h3>
-<p class="muted">Cloud.ru · OpenAI Compatible · настройка без сетевых запросов</p>
-<label>Название подключения<input id="externalApiName" maxlength="100" autocomplete="off"></label>
-<label>Base URL<input id="externalApiUrl" readonly></label>
-<label>Модель<input id="externalApiModel" readonly></label>
-<label>API Key<input id="externalApiKey" type="password" autocomplete="new-password" maxlength="4096" spellcheck="false"></label>
-<label>Тайм-аут, сек.<input id="externalApiTimeout" type="number" min="5" max="120" value="30"></label>
+<button type="button" id="externalApiTemplate" disabled>Применить шаблон Cloud.ru</button>
+<label>Название подключения<input id="externalApiName" maxlength="100" autocomplete="off" placeholder="Например, Cloud.ru"></label>
+<label>Base URL<input id="externalApiUrl" readonly placeholder="Заполняется шаблоном"></label>
+<label>Модель<input id="externalApiModel" readonly placeholder="Заполняется шаблоном"></label>
+<label>API Key<input id="externalApiKey" type="password" autocomplete="new-password" maxlength="4096" spellcheck="false" placeholder="Ключ провайдера"></label>
+<label>Тайм-аут, сек.<input id="externalApiTimeout" type="number" min="5" max="120" placeholder="5–120"></label>
 <p id="externalApiStatus" role="status" class="muted"></p>
-<div class="row"><button type="button" id="externalApiSave" disabled>Сохранить</button><button type="button" id="externalApiDelete" hidden>Удалить</button><button type="button" id="externalApiCancel">Закрыть</button></div>
-<p class="muted">Ключ защищён Windows DPAPI. Каталог, проверка связи и отправка сообщений — следующий этап (HOLD). Сохранение не запускает модель.</p>
+<div class="row"><button type="button" id="externalApiSave" disabled>Сохранить</button><button type="button" id="externalApiToggle" hidden>Отключить</button><button type="button" id="externalApiDelete" hidden>Удалить</button><button type="button" id="externalApiCancel">Закрыть</button></div>
+<p class="muted">Ключ хранится под Windows DPAPI. Реальные запросы требуют отдельного допуска. Инструменты и вложения для Cloud.ru недоступны.</p>
 </div></section>
 <section class="evm-col" aria-labelledby="evmMcpTitle" id="evmMcpCol"><div class="section-head"><h3 id="evmMcpTitle">MCP / Агенты</h3><span id="evmMcpState" class="tag">—</span></div><div id="evmMcpList" class="evm-list" aria-label="Подключения MCP и агентов"></div><p id="evmMcpEmpty" class="muted">Подключений пока нет: источник MCP и агентов не подключён. Здесь ничего не запускается.</p><p class="evm-add" aria-disabled="true">+ Добавить — следующий этап</p></section>
 <section class="evm-col" aria-labelledby="evmLocalTitle" id="evmLocalCol"><div class="section-head"><h3 id="evmLocalTitle">Локальные LLM</h3><span id="evmLocalState" class="tag">—</span></div><div id="evmClientBinding" class="panel" hidden><p class="side-title">Клиент Нейрополис</p><p id="evmClientState" role="status" class="muted">Не подключён</p><label for="evmClientProfile">Защищённый профиль Client</label><div class="path-row"><input id="evmClientProfile" type="text" maxlength="2048" autocomplete="off" placeholder="Абсолютный путь"><button id="evmClientBrowse" type="button">Обзор…</button></div><label for="evmClientId">Bridge ID (32 символа)</label><input id="evmClientId" type="text" maxlength="32" autocomplete="off" spellcheck="false"><div class="row"><button id="evmClientConnect" type="button" disabled>Подключить</button><button id="evmClientRefresh" type="button" disabled>Обновить каталог</button><button id="evmClientDisconnect" type="button" disabled>Отключить</button></div><p id="evmClientError" role="status" class="muted"></p><p class="muted">Только каталог; управление моделями и генерация недоступны.</p></div><p id="evmLocalCatalogStatus" class="muted" role="status" hidden></p><div id="evmLocalList" class="evm-list" aria-label="Локальные модели"></div><p id="evmLocalEmpty" class="muted">Локальных моделей пока нет: их источник не подключён. Здесь ничего не запускается.</p></section>
@@ -1386,7 +1386,9 @@ function modelCard(c,data,section,inst){
     actions.append(external);
   }else if(c.provider_id==='cloudru'){
     edit.disabled=true;strengths.onclick=null;strengths.removeAttribute('tabindex');
-    actions.append(element('p','Генерация HOLD · настройка через «Добавить API»','muted'),external);
+    settings.onclick=()=>openExternalApi('edit');
+    check.textContent='Проверить каталог';check.onclick=()=>checkExternalApi(c.model_id);
+    actions.append(settings,check,external);
   }else actions.append(settings,check,toggle,external);
   card.append(head,stateLine,sub,roles,label,strengths,actions);
   if(evm.drafts[c.model_id])card.append(element('p','Есть несохранённые изменения настроек.','mcard-note'));
@@ -2312,17 +2314,37 @@ async function sendCheck(){
 $('viewEvm').onclick=()=>showView('evm');
 $('viewOperator').onclick=()=>showView('operator');
 $('evmRefresh').onclick=()=>loadEvm();
-let externalApiState=null,externalApiBusy=false,externalApiEpoch=0;
+let externalApiState=null,externalApiBusy=false,externalApiEpoch=0,externalApiMode='add',externalApiTemplateReady=false;
 function externalApiControls(){
-  $('externalApiSave').disabled=externalApiBusy||!externalApiState;
-  $('externalApiDelete').hidden=!externalApiState?.connection;
+  const saved=externalApiMode==='edit'&&!!externalApiState?.connection;
+  $('externalApiSave').disabled=externalApiBusy||!externalApiState||!externalApiTemplateReady||
+    (externalApiMode==='add'&&!!externalApiState.connection);
+  $('externalApiTemplate').hidden=externalApiMode==='edit';
+  $('externalApiTemplate').disabled=externalApiBusy||!externalApiState||!!externalApiState?.connection;
+  $('externalApiDelete').hidden=!saved;
   $('externalApiDelete').disabled=externalApiBusy;
+  $('externalApiToggle').hidden=!saved;
+  $('externalApiToggle').disabled=externalApiBusy;
+  if(saved)text('externalApiToggle',externalApiState.connection.enabled===false?'Включить':'Отключить');
   $('externalApiCancel').disabled=externalApiBusy;
 }
-async function openExternalApi(){
+function fillExternalApiTemplate(connection){
+  if(!externalApiState)return;
+  externalApiTemplateReady=true;
+  $('externalApiUrl').value=externalApiState.base_url;
+  $('externalApiModel').value=externalApiState.provider_model_id;
+  $('externalApiName').value=connection?.title||'Neuropolis Cloud.ru';
+  $('externalApiTimeout').value=String(connection?.timeout_seconds||30);
+  externalApiControls();
+}
+async function openExternalApi(mode='add'){
   if(externalApiBusy||stage5Offline)return;
   const epoch=++externalApiEpoch;
-  $('externalApiPanel').hidden=false;$('externalApiKey').value='';
+  externalApiMode=mode;externalApiTemplateReady=false;
+  text('externalApiTitle',mode==='edit'?'Настройки Cloud.ru':'Новое подключение API');
+  $('externalApiPanel').hidden=false;
+  for(const id of ['externalApiName','externalApiUrl','externalApiModel','externalApiKey','externalApiTimeout'])$(id).value='';
+  $('externalApiKey').placeholder=mode==='edit'?'Оставьте пустым, чтобы сохранить ключ':'Ключ провайдера';
   externalApiState=null;externalApiControls();
   text('externalApiStatus','Читаем настройки…');
   try{
@@ -2330,39 +2352,65 @@ async function openExternalApi(){
     if(epoch!==externalApiEpoch)return;
     if(!Number.isInteger(state?.revision)||state.generation_allowed!==false)throw Error('invalid state');
     externalApiState=state;
-    $('externalApiUrl').value=state.base_url;
-    $('externalApiModel').value=state.provider_model_id;
-    $('externalApiName').value=state.connection?.title||'Neuropolis Cloud.ru';
-    $('externalApiTimeout').value=String(state.connection?.timeout_seconds||30);
-    text('externalApiStatus',state.connection?
-      (state.connection.credential_present?'Ключ сохранён.':'Ключ недоступен. Проверьте хранилище или замените ключ.'): 'Новое подключение. Генерация запрещена.');
-    $('externalApiName').focus();
+    if(mode==='edit'&&state.connection){
+      fillExternalApiTemplate(state.connection);
+      text('externalApiStatus',state.connection.credential_present?'Ключ сохранён.':'Ключ недоступен. Замените ключ.');
+      $('externalApiName').focus();
+    }else{
+      text('externalApiStatus',state.connection?'Cloud.ru уже настроен. Откройте настройки его карточки.':
+        'Выберите шаблон Cloud.ru, затем введите ключ.');
+      if(!state.connection)$('externalApiTemplate').focus();
+    }
   }catch(e){if(epoch===externalApiEpoch)text('externalApiStatus','Не удалось прочитать настройки подключения.')}
   finally{if(epoch===externalApiEpoch)externalApiControls()}
 }
-async function saveExternalApi(remove=false){
+async function saveExternalApi(action='save'){
   if(!externalApiState||externalApiBusy)return;
+  const remove=action==='delete',toggle=action==='toggle';
+  if(action==='save'&&$('externalApiSave').disabled)return;
+  if((remove||toggle)&&(externalApiMode!=='edit'||!externalApiState.connection))return;
   if(remove&&!window.confirm('Удалить подключение Cloud.ru? История чатов останется.'))return;
   const key=$('externalApiKey').value;
-  if(!remove&&!key){text('externalApiStatus','Введите API-ключ.');return}
+  if(action==='save'&&externalApiMode==='add'&&!key){text('externalApiStatus','Введите API-ключ.');return}
   const body=remove?{base_revision:externalApiState.revision,delete:true}:
+    toggle?{base_revision:externalApiState.revision,enabled:externalApiState.connection.enabled===false}:
     {base_revision:externalApiState.revision,title:$('externalApiName').value,
-     api_key:key,timeout_seconds:Number($('externalApiTimeout').value)};
+     ...(key?{api_key:key}:{}),timeout_seconds:Number($('externalApiTimeout').value)};
   $('externalApiKey').value='';externalApiBusy=true;externalApiControls();
   text('externalApiStatus','Сохраняем…');
   try{
     const state=await chatPost('/ultra/model-cards/external-api',body);
     externalApiState=state;
+    externalApiMode=state.connection?'edit':'add';
+    if(state.connection)fillExternalApiTemplate(state.connection);
+    else externalApiTemplateReady=false;
     text('externalApiStatus',state.old_credential_cleanup===false?
       'Настройки сохранены; старый защищённый файл требует очистки.':
-      remove?'Подключение удалено.':'Ключ сохранён. Генерация HOLD.');
+      remove?'Подключение удалено.':toggle?(state.connection.enabled?'Подключение включено.':'Подключение отключено.'):
+      'Настройки сохранены. Реальная генерация требует отдельного допуска.');
     await loadEvm();
   }catch(e){externalApiState=null;text('externalApiStatus','Не удалось сохранить. Откройте настройки повторно и проверьте состояние.')}
   finally{externalApiBusy=false;externalApiControls()}
 }
+async function checkExternalApi(modelId){
+  if(externalApiBusy)return;
+  await openExternalApi('edit');
+  if(!externalApiState?.connection||externalApiBusy)return;
+  externalApiBusy=true;externalApiControls();
+  text('externalApiStatus','Проверяем каталог…');
+  try{
+    const result=await chatPost('/ultra/model-cards/'+encodeURIComponent(modelId)+'/check',{});
+    text('externalApiStatus',result.outcome==='CATALOG_VERIFIED'?'Модель найдена в синтетическом каталоге.':
+      'Доступность модели не подтверждена.');
+    if(chat.started)await loadChatAccess();
+  }catch(_){text('externalApiStatus','Проверка Cloud.ru недоступна без отдельного допуска.')}
+  finally{externalApiBusy=false;externalApiControls()}
+}
 $('externalApiOpen').onclick=()=>openExternalApi();
+$('externalApiTemplate').onclick=()=>{if(!$('externalApiTemplate').disabled)fillExternalApiTemplate(null)};
 $('externalApiSave').onclick=()=>saveExternalApi();
-$('externalApiDelete').onclick=()=>saveExternalApi(true);
+$('externalApiDelete').onclick=()=>saveExternalApi('delete');
+$('externalApiToggle').onclick=()=>saveExternalApi('toggle');
 $('externalApiCancel').onclick=()=>{if(!externalApiBusy){externalApiEpoch++;externalApiState=null;$('externalApiKey').value='';$('externalApiPanel').hidden=true;$('externalApiOpen').focus()}};
 
 $('evmPeek').onmouseenter=()=>clearTimeout(evm.peekTimer);
@@ -2557,6 +2605,13 @@ function renderTurnComposer(){
         text('chatComposerNote',chatTurn.colibriStandard?
           'Клиент Нейрополис · отправка требует отдельного разрешения для этого чата.':
           'Клиент Нейрополис · изолированный OFFLINE Bridge. История хранится общим ядром.');
+      }
+      if(selected?.provider_id==='cloudru'){
+        $('chatInput').placeholder='Сообщение для GigaChat 4 Ultra';
+        text('chatComposerNote',selected.availability==='AVAILABLE'?
+          'Cloud.ru · синтетический OFFLINE-режим. История сохраняется в этом чате.':
+          'Cloud.ru · отправка недоступна до подтверждения каталога и допуска.');
+        $('chatSend').disabled=selected.availability!=='AVAILABLE'||$('chatSend').disabled;
       }
       if(selected?.availability==='UNAVAILABLE'){
         $('chatSend').disabled=true;
@@ -3273,7 +3328,7 @@ function renderModelOption(button,model){
     model.availability==='UNVERIFIED'?' · доступ не проверен':'';
   button.textContent=chatModelLabel(model)+suffix;
   if(model.api)button.append(apiDot(model.api));
-  button.disabled=chatTurn.ordinary&&(model.is_local||chatTurn.executionMode==='REAL')&&model.availability!=='AVAILABLE';
+  button.disabled=chatTurn.ordinary&&(model.is_local||model.provider_id==='cloudru'||chatTurn.executionMode==='REAL')&&model.availability!=='AVAILABLE';
   button.setAttribute('aria-disabled',String(button.disabled));
 }
 function renderModelOptions(focus=true){

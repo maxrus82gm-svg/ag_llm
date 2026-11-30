@@ -223,16 +223,24 @@ def secret_path(root, identity, *, create=False):
         raise SecretError("protected storage unavailable") from None
 
 
-def credential_state(root, identity):
+def read_credential(root, identity):
     try:
         path = secret_path(root, identity)
         with path.open("rb") as handle:
             encoded = _crypt(handle.read(65537), False)
         if 1 <= len(encoded) <= 4096 and all(33 <= char <= 126 for char in encoded):
-            return "VALID"
+            return encoded.decode("ascii")
     except (OSError, SecretError):
         pass
-    return "REVIEW"
+    raise SecretError("protected storage requires review")
+
+
+def credential_state(root, identity):
+    try:
+        read_credential(root, identity)
+    except SecretError:
+        return "REVIEW"
+    return "VALID"
 
 
 def remove_credential(root, identity):
