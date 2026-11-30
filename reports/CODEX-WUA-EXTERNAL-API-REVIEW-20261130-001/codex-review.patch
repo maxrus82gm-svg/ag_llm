@@ -1,0 +1,490 @@
+diff --git a/test_rt002_s2_budget_policy.py b/test_rt002_s2_budget_policy.py
+index aa02fec3..b173dcfb 100644
+--- a/test_rt002_s2_budget_policy.py
++++ b/test_rt002_s2_budget_policy.py
+@@ -1584,6 +1584,13 @@ OFFLINE_ADMISSION_GATES = {'web_alarm.ordinary_provider': '2471366340563da38afa7
+ # only exact pinned authority gates may reach the existing policy/ledger.
+ # This author reconciliation does not grant independent release or LIVE GO.
+ OFFLINE_ADMISSION_GATES.update(s1._MVP_RECON.get('policy_gates', {}))
++# Reviewed #708 STANDARD Colibri and #711 Agent READ OFFLINE wiring.
++# Full-module pins only. The underlying dependency graph and traversal stay intact.
++OFFLINE_ADMISSION_GATES.update({
++    "web_alarm.ordinary_provider": "144674bc5af412431070f96a819785dced977be074ba373bc7669a80fe473b31",
++    "web_alarm.turn_service": "59180b40d8b4532e4c45bc7b0ca112c9438b716ef9b46bf583f00a6010eb4f1d",
++    "web_alarm.ultra_chat": "8086f975938b7f7d5ad5b8209337abe48ecf5358cc0a73a307fa964461f92cdd",
++})
+ OFFLINE_GUARD_BOOTSTRAPS = {
+     "web_alarm.ordinary_test_fixture": "1713c014cb87affb17411ee7df97e1ede6ec7c7fbaa83389d7a11d2a585dc76a",
+ }
+diff --git a/test_web_alarm_evm_ui.js b/test_web_alarm_evm_ui.js
+index b7975b1c..57248218 100644
+--- a/test_web_alarm_evm_ui.js
++++ b/test_web_alarm_evm_ui.js
+@@ -1682,3 +1682,59 @@ test('External API button: server template, masked secret, protected save, no im
+   assert.equal(h.el('externalApiName').value,'Cloud demo');
+   assert.equal(h.el('externalApiKey').value,'');
+ });
++
++test('External API clears a failed write and suppresses duplicate submits', async () => {
++  const h=harness(); await settle();
++  const url='/ultra/model-cards/external-api';
++  let complete;
++  let writes=0;
++  h.routes.set(url, opts=>{
++    if(opts.method==='POST'){
++      writes++;
++      return new Promise(resolve=>{complete=resolve});
++    }
++    return {revision:0,base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',
++      generation_allowed:false,connection:null};
++  });
++  await h.openEvm([conn('alpha','Alpha')]);
++  await h.el('externalApiOpen').onclick();
++  const key=h.el('externalApiKey');
++  const save=h.el('externalApiSave');
++  key.value='OFFLINE-ONLY';
++  const request=save.onclick();
++  await settle();
++  assert.equal(save.disabled,true);
++  assert.equal(key.value,'');
++  await save.onclick();
++  assert.equal(writes,1);
++  complete({httpError:true,status:409,data:{error:{code:'settings_conflict',message:'stale'}}});
++  await request;
++  assert.match(h.el('externalApiStatus').textContent,/Не удалось сохранить/);
++  assert.equal(save.disabled,true);
++  key.value='OFFLINE-CANCEL';
++  h.el('externalApiCancel').onclick();
++  assert.equal(key.value,'');
++  assert.equal(h.el('externalApiPanel').hidden,true);
++  await h.el('externalApiOpen').onclick();
++  assert.equal(save.disabled,false);
++});
++
++test('External API delete requires confirmation and sends no secret', async () => {
++  const url='/ultra/model-cards/external-api';
++  for(const confirm of [false,true]){
++    const h=harness({confirm}); await settle();
++    const template={revision:2,base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',
++      generation_allowed:false,connection:{title:'Offline configuration',timeout_seconds:30,credential_present:true}};
++    h.routes.set(url, opts=>opts.method==='POST'?{...template,revision:3,connection:null}:template);
++    await h.openEvm([conn('alpha','Alpha')]);
++    await h.el('externalApiOpen').onclick();
++    h.el('externalApiKey').value='OFFLINE-ONLY';
++    await h.el('externalApiDelete').onclick();
++    assert.equal(h.confirms.length,1);
++    assert.deepEqual(h.posts(url),confirm?[{base_revision:2,delete:true}]:[]);
++    if(confirm){
++      assert.equal(h.el('externalApiKey').value,'');
++      assert.equal(h.el('externalApiDelete').hidden,true);
++    }
++  }
++});
+diff --git a/web_alarm/external_api_secrets.py b/web_alarm/external_api_secrets.py
+index 03f175c4..fa42e953 100644
+--- a/web_alarm/external_api_secrets.py
++++ b/web_alarm/external_api_secrets.py
+@@ -2,15 +2,24 @@
+ import ctypes
+ import os
+ import re
++import stat
+ from pathlib import Path
+ from ctypes import wintypes
+ 
++from .colibri_bridge_transport import BridgeFault, _windows_private_acl
++from .file_state import is_link_or_reparse_point
++
+ class SecretError(RuntimeError):
+     pass
+ 
+ class _Blob(ctypes.Structure):
+     _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_ubyte))]
+ 
++
++class _SecurityAttributes(ctypes.Structure):
++    _fields_ = [("nLength", wintypes.DWORD), ("lpSecurityDescriptor", ctypes.c_void_p),
++                ("bInheritHandle", wintypes.BOOL)]
++
+ def _crypt(data, protect):
+     if os.name != "nt" or not isinstance(data, bytes) or not 0 < len(data) <= 65536:
+         raise SecretError("protected storage unavailable")
+@@ -52,7 +61,116 @@ def protect_secret(key):
+         raise SecretError("protected storage verification failed")
+     return sealed
+ 
+-def secret_path(root, identity):
++def _verify_path(path, *, directory):
++    try:
++        info = path.lstat()
++    except FileNotFoundError:
++        return False
++    if is_link_or_reparse_point(path):
++        raise SecretError("protected storage path requires review")
++    if directory:
++        valid = stat.S_ISDIR(info.st_mode)
++    else:
++        valid = stat.S_ISREG(info.st_mode) and info.st_nlink == 1
++    if not valid:
++        raise SecretError("protected storage path requires review")
++    return True
++
++
++def verify_profile_paths(settings, lock):
++    try:
++        parents = {parent for target in (settings, lock)
++                   for parent in Path(os.path.abspath(target)).parents}
++        for path in sorted(parents, key=lambda path: len(path.parts)):
++            _verify_path(path, directory=True)
++        for path in (settings, lock):
++            _verify_path(path, directory=False)
++    except OSError:
++        raise SecretError("protected storage path requires review") from None
++
++
++def _create_private_directory(path):
++    import win32api
++    import win32con
++    import win32security as security
++
++    if os.name != "nt":
++        raise SecretError("protected storage unavailable")
++    token = security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY)
++    try:
++        actor = security.ConvertSidToStringSid(security.GetTokenInformation(token, security.TokenUser)[0])
++    finally:
++        token.Close()
++    sddl = f"O:{actor}D:P(A;OICI;FA;;;{actor})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)"
++    descriptor = ctypes.c_void_p()
++    parse_sddl = ctypes.WinDLL("advapi32", use_last_error=True).ConvertStringSecurityDescriptorToSecurityDescriptorW
++    parse_sddl.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p), ctypes.c_void_p]
++    parse_sddl.restype = wintypes.BOOL
++    if not parse_sddl(sddl, 1, ctypes.byref(descriptor), None):
++        raise ctypes.WinError(ctypes.get_last_error())
++    attributes = _SecurityAttributes(ctypes.sizeof(_SecurityAttributes), descriptor, False)
++    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
++    create_directory = kernel.CreateDirectoryW
++    create_directory.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(_SecurityAttributes)]
++    create_directory.restype = wintypes.BOOL
++    free = kernel.LocalFree
++    free.argtypes = [ctypes.c_void_p]
++    free.restype = ctypes.c_void_p
++    try:
++        if not create_directory(str(path), ctypes.byref(attributes)):
++            raise ctypes.WinError(ctypes.get_last_error())
++    finally:
++        free(descriptor)
++
++
++def secret_path(root, identity, *, create=False):
+     if type(identity) is not str or not re.fullmatch(r"[0-9a-f]{32}", identity):
+         raise SecretError("invalid protected storage identity")
+-    return Path(root) / ("external-api-" + identity + ".dpapi")
++    root = Path(root)
++    directory = root / "external-api-secrets"
++    name = "external-api-" + identity + ".dpapi"
++    try:
++        if create and not _verify_path(directory, directory=True):
++            root.mkdir(parents=True, exist_ok=True)
++            _verify_path(root, directory=True)
++            _create_private_directory(directory)
++        if _verify_path(directory, directory=True):
++            _windows_private_acl(directory)
++            path = directory / name
++            if _verify_path(path, directory=False):
++                _windows_private_acl(path)
++                return path
++        if create:
++            return directory / name
++        # A pre-review profile may have a DPAPI blob next to its settings.
++        # Validate its path and contents before showing the credential as present.
++        legacy = root / name
++        if _verify_path(legacy, directory=False):
++            return legacy
++        return directory / name
++    except (OSError, BridgeFault):
++        raise SecretError("protected storage path requires review") from None
++    except Exception as exc:
++        if isinstance(exc, SecretError):
++            raise
++        raise SecretError("protected storage unavailable") from None
++
++
++def credential_state(root, identity):
++    try:
++        path = secret_path(root, identity)
++        with path.open("rb") as handle:
++            encoded = _crypt(handle.read(65537), False)
++        if 1 <= len(encoded) <= 4096 and all(33 <= char <= 126 for char in encoded):
++            return "VALID"
++    except (OSError, SecretError):
++        pass
++    return "REVIEW"
++
++
++def remove_credential(root, identity):
++    try:
++        secret_path(root, identity).unlink(missing_ok=True)
++    except (OSError, SecretError):
++        return False
++    return True
+diff --git a/web_alarm/model_cards.py b/web_alarm/model_cards.py
+index 596e84bf..3bb7a80c 100644
+--- a/web_alarm/model_cards.py
++++ b/web_alarm/model_cards.py
+@@ -516,7 +516,11 @@ class ModelCards:
+                           self.EXTERNAL_WIRE_ID, enabled=False),)
+ 
+     def external_api(self):
+-        from .external_api_secrets import secret_path
++        from .external_api_secrets import SecretError, credential_state, verify_profile_paths
++        try:
++            verify_profile_paths(self.settings_path, self.lock_path)
++        except SecretError:
++            raise ModelCardsStoreError("External API storage requires review") from None
+         loaded = self._load(self.settings_path, SETTINGS_SCHEMA)
+         if loaded["state"] == "CORRUPT":
+             raise ModelCardsStoreError("EVM settings require review")
+@@ -525,23 +529,33 @@ class ModelCards:
+         if type(revision) is not int or revision < 0:
+             raise ModelCardsStoreError("EVM settings require review")
+         entry = self._external_entry(raw)
++        credential = None if entry is None else credential_state(self.settings_path.parent, entry["credential_id"])
+         return {"revision": revision, "provider": "Cloud.ru", "base_url": self.EXTERNAL_URL,
+                 "provider_model_id": self.EXTERNAL_WIRE_ID, "generation_allowed": False,
+                 "connection": None if entry is None else {
+                     "title": entry["title"], "timeout_seconds": entry["timeout_seconds"],
+-                    "credential_present": secret_path(self.settings_path.parent, entry["credential_id"]).is_file(),
+-                    "state": "CONFIGURED_NOT_VERIFIED"}}
++                    "credential_present": credential == "VALID",
++                    "state": "CONFIGURED_NOT_VERIFIED" if credential == "VALID" else "CREDENTIAL_REQUIRES_REVIEW"}}
+ 
+     def save_external_api(self, body):
+-        from .external_api_secrets import SecretError, protect_secret, secret_path
++        from .external_api_secrets import (SecretError, protect_secret, secret_path,
++                                           remove_credential, verify_profile_paths)
+         import uuid
+         if type(body) is not dict or type(body.get("base_revision")) is not int:
+             raise ModelCardRequestError("Expected base_revision")
+         delete = body.keys() == {"base_revision", "delete"} and body["delete"] is True
+         if not delete and set(body) != {"base_revision", "title", "api_key", "timeout_seconds"}:
+             raise ModelCardRequestError("Invalid external API fields")
++        try:
++            verify_profile_paths(self.settings_path, self.lock_path)
++        except SecretError:
++            raise ModelCardsStoreError("External API storage requires review") from None
+         lock = self._locked()
+         try:
++            try:
++                verify_profile_paths(self.settings_path, self.lock_path)
++            except SecretError:
++                raise ModelCardsStoreError("External API storage requires review") from None
+             current = self._settings()
+             if current["state"] == "CORRUPT" or current["invalid_enabled"]:
+                 raise ModelCardsStoreError("EVM settings require review")
+@@ -566,8 +580,7 @@ class ModelCards:
+                 try:
+                     sealed = protect_secret(key)
+                     identity = uuid.uuid4().hex
+-                    new_path = secret_path(self.settings_path.parent, identity)
+-                    new_path.parent.mkdir(parents=True, exist_ok=True)
++                    new_path = secret_path(self.settings_path.parent, identity, create=True)
+                     with new_path.open("xb") as handle:
+                         created = True
+                         handle.write(sealed)
+@@ -594,10 +607,7 @@ class ModelCards:
+                 raise
+             cleanup = True
+             if previous is not None:
+-                try:
+-                    secret_path(self.settings_path.parent, previous["credential_id"]).unlink(missing_ok=True)
+-                except OSError:
+-                    cleanup = False
++                cleanup = remove_credential(self.settings_path.parent, previous["credential_id"])
+             return {**self.external_api(), "old_credential_cleanup": cleanup}
+         finally:
+             lock.release()
+@@ -622,13 +632,6 @@ class ModelCards:
+         if self.connections.has_colibri:
+             builtins["colibri"]=Provider("colibri","Клиент Нейрополис","Локально",
+                 "web_alarm.colibri_bridge_transport","Bearer Token · защищённый локальный Bridge")
+-        try:
+-            external = self._external_entry(data)
+-        except (ModelCardsStoreError, ModelCardRequestError):
+-            external = None
+-        if external is not None:
+-            builtins["cloudru"] = Provider("cloudru", "Cloud.ru", "Россия", None,
+-                "Bearer API Key · локальное защищённое хранилище", api_url=self.EXTERNAL_URL + "/chat/completions")
+         result = {"state": loaded["state"], "revision": revision, "ignored": 0,
+                   "providers": builtins, "profiles": {}, "models": {}, "invalid_enabled": set()}
+         try:
+@@ -707,14 +710,6 @@ class ModelCards:
+     def _connection_facts(self, provider: Provider | None) -> dict[str, Any]:
+         if provider is None:
+             return {"credential": {"source": None, "present": False}, "scope": {"value": None, "label": "—"}}
+-        if provider.provider_id == "cloudru":
+-            try:
+-                entry = self.external_api()["connection"]
+-                present = bool(entry and entry["credential_present"])
+-            except (ModelCardsStoreError, ModelCardRequestError, OSError):
+-                present = False
+-            return {"credential": {"source": "Windows DPAPI", "present": present},
+-                    "scope": {"value": None, "label": "Только настройки · генерация HOLD"}}
+         present = bool(provider.credential_env) and provider.credential_env in self.environ  # presence only
+         scope = None
+         if provider.scope_env:
+@@ -1149,6 +1144,8 @@ class ModelCards:
+         if set(body) - allowed:
+             raise ModelCardRequestError("unknown fields: " + ", ".join(sorted(set(body) - allowed)))
+         spec = self._spec(self.connections.registry_snapshot()[0], model_id)
++        if spec.model_id == self.EXTERNAL_MODEL_ID:
++            raise ModelCardRequestError("Use the external API configuration route")
+         if spec.is_local:
+             raise ModelCardRequestError("Local execution profile is owned by Colibri")
+         description = _clean_description(body.get("description", ""))
+diff --git a/web_alarm/server.py b/web_alarm/server.py
+index 2c31d50d..edc39b6c 100644
+--- a/web_alarm/server.py
++++ b/web_alarm/server.py
+@@ -102,6 +102,21 @@ from .workspace_registry import (
+ 
+ API_VERSION = 1
+ MAX_REQUEST_BYTES = 1024 * 1024
++EXTERNAL_API_REQUEST_BYTES = 32 * 1024
++EXTERNAL_API_ROUTE = ["ultra", "model-cards", "external-api"]
++
++
++def _api_path_parts(path: str) -> list[str]:
++    return [part for part in path.split("/") if part]
++
++
++def _unique_json_object(pairs):
++    result = {}
++    for key, value in pairs:
++        if key in result:
++            raise ValueError("Duplicate JSON field")
++        result[key] = value
++    return result
+ LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
+ 
+ 
+@@ -359,7 +374,7 @@ class WebAlarmApi:
+         parsed = urlsplit(raw_path)
+         path = parsed.path
+         query = parse_qs(parsed.query, keep_blank_values=True)
+-        parts = [part for part in path.split("/") if part]
++        parts = _api_path_parts(path)
+ 
+         try:
+             if method == "GET" and parts == ["status"]:
+@@ -419,7 +434,7 @@ class WebAlarmApi:
+                 if query:
+                     raise ApiError(400, "invalid_model_card_request", "Query parameters are not supported")
+                 return 200, self.model_cards.catalog()
+-            if parts == ["ultra", "model-cards", "external-api"]:
++            if parts == EXTERNAL_API_ROUTE:
+                 if query:
+                     raise ApiError(400, "invalid_model_card_request", "Query parameters are not supported")
+                 if method == "GET":
+@@ -1178,7 +1193,16 @@ class _JsonHandler(BaseHTTPRequestHandler):
+     def api(self) -> WebAlarmApi:
+         return self.server.web_alarm_api  # type: ignore[attr-defined]
+ 
+-    def _read_body(self) -> Any:
++    def _read_body(self, *, external_api: bool = False) -> Any:
++        if external_api:
++            lengths = self.headers.get_all("Content-Length", [])
++            if (len(lengths) != 1 or not lengths[0].isascii()
++                    or not lengths[0].isdigit() or len(lengths[0]) > 10
++                    or self.headers.get("Transfer-Encoding") is not None):
++                raise ApiError(400, "invalid_content_length", "Expected one fixed JSON body")
++            media_type = self.headers.get("Content-Type", "").partition(";")[0].strip().lower()
++            if media_type != "application/json":
++                raise ApiError(415, "unsupported_media_type", "Content-Type must be application/json")
+         length_raw = self.headers.get("Content-Length")
+         if not length_raw:
+             return {}
+@@ -1186,7 +1210,8 @@ class _JsonHandler(BaseHTTPRequestHandler):
+             length = int(length_raw)
+         except ValueError as exc:
+             raise ApiError(400, "invalid_content_length", "Content-Length must be an integer") from exc
+-        if length < 0 or length > MAX_REQUEST_BYTES:
++        limit = EXTERNAL_API_REQUEST_BYTES if external_api else MAX_REQUEST_BYTES
++        if length < 0 or length > limit:
+             raise ApiError(413, "request_too_large", "request body is too large")
+         raw = self.rfile.read(length)
+         if not raw:
+@@ -1195,8 +1220,13 @@ class _JsonHandler(BaseHTTPRequestHandler):
+         if "application/json" not in content_type.lower():
+             raise ApiError(415, "unsupported_media_type", "Content-Type must be application/json")
+         try:
+-            return json.loads(raw.decode("utf-8"))
+-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
++            return json.loads(raw.decode("utf-8"),
++                              object_pairs_hook=_unique_json_object if external_api else None)
++        except (ValueError, RecursionError) as exc:
++            if external_api:
++                raise ApiError(400, "invalid_json", "request body is not valid UTF-8 JSON") from exc
++            if not isinstance(exc, (UnicodeDecodeError, json.JSONDecodeError)):
++                raise
+             raise ApiError(400, "invalid_json", "request body is not valid UTF-8 JSON") from exc
+ 
+     def _send_json(self, status: int, payload: Mapping[str, Any]) -> None:
+@@ -1503,8 +1533,11 @@ class _JsonHandler(BaseHTTPRequestHandler):
+                 tracker['condition'].notify_all()
+ 
+     def _run_inner(self) -> None:
++        external_api = False
+         try:
+             path = urlsplit(self.path).path
++            parts = _api_path_parts(path)
++            external_api = parts == EXTERNAL_API_ROUTE
+             if path in {'/ui/instance', '/ui/instances', '/ui/instances/cleanup'}:
+                 self._instances_request(path)
+                 return
+@@ -1531,17 +1564,19 @@ class _JsonHandler(BaseHTTPRequestHandler):
+             if self.command == "GET" and path in {"/", "/ui"}:
+                 self._send_html(INDEX_HTML.replace('<body>', '<body data-stage5-offline="true">', 1) if offline else INDEX_HTML)
+                 return
+-            if path == '/ultra/model-cards' or path.startswith('/ultra/model-cards/'):
++            if parts[:2] == ['ultra', 'model-cards']:
+                 # EVM model cards answer only the local page of this server; every write carries its Origin.
+                 self._require_local_ui_origin('model_cards_forbidden', 'EVM model cards')
+                 if self.command != 'GET' and len(self.headers.get_all('Origin', [])) != 1:
+                     raise ApiError(403, 'model_cards_forbidden', 'A same-origin request is required')
+-                if self.command == 'POST' and path.endswith(('/check', '/enabled', '/indication', '/external-api')):
++                if self.command == 'POST' and (external_api or parts[-1] in {'check', 'enabled', 'indication'}):
+                     try:
+                         self.server.web_alarm_ultra_chat_write_access.require(self.headers)
+                     except UltraChatError as exc:
+                         raise ApiError(exc.status, exc.code, exc.message) from None
+-            body = self._read_body() if self.command in {"POST", "PUT", "PATCH"} else None
++            body = (self._read_body(external_api=external_api) if self.command == "POST"
++                    else self._read_body() if self.command in {"PUT", "PATCH"} and not external_api
++                    else None)
+             status, payload = self.api.dispatch(self.command, self.path, body)
+             self._send_json(status, payload)
+         except ApiError as exc:
+@@ -1565,7 +1600,8 @@ class _JsonHandler(BaseHTTPRequestHandler):
+                     }
+                 },
+             )
+-            print(f"Web Alarm server internal error: {exc}", file=sys.stderr)
++            detail = type(exc).__name__ if external_api else str(exc)
++            print(f"Web Alarm server internal error: {detail}", file=sys.stderr)
+ 
+     def do_GET(self) -> None:
+         self._run()
+diff --git a/web_alarm/ui.py b/web_alarm/ui.py
+index c1477d87..503a4685 100644
+--- a/web_alarm/ui.py
++++ b/web_alarm/ui.py
+@@ -2335,7 +2335,7 @@ async function openExternalApi(){
+     $('externalApiName').value=state.connection?.title||'Neuropolis Cloud.ru';
+     $('externalApiTimeout').value=String(state.connection?.timeout_seconds||30);
+     text('externalApiStatus',state.connection?
+-      (state.connection.credential_present?'Ключ сохранён.':'Ключ отсутствует.'): 'Новое подключение. Генерация запрещена.');
++      (state.connection.credential_present?'Ключ сохранён.':'Ключ недоступен. Проверьте хранилище или замените ключ.'): 'Новое подключение. Генерация запрещена.');
+     $('externalApiName').focus();
+   }catch(e){if(epoch===externalApiEpoch)text('externalApiStatus','Не удалось прочитать настройки подключения.')}
+   finally{if(epoch===externalApiEpoch)externalApiControls()}

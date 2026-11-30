@@ -1,0 +1,1343 @@
+{
+  "task": "CLAUDE-RT002-S2-001",
+  "mode": "core",
+  "sandbox": "M:\\GitHub\\ag_llm\\_ultra_agent_test\\CODEX_EXTERNAL_API_REVIEW_20261130\\temp-s2-baseline\\claude-rt002-s2-49o0wnh1",
+  "python": "3.12.10",
+  "gate": {
+    "status": "FAIL",
+    "exit_code": 1,
+    "reasons": [
+      "FAILURES:1"
+    ]
+  },
+  "counts": {
+    "run": 73,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "manifest_size": 73,
+  "failures": [
+    "__main__.IsolationTests.test_no_production_module_imports_the_policy_yet"
+  ],
+  "errors": [],
+  "skipped": [],
+  "isolation_violations": [],
+  "problems": [],
+  "selected": null,
+  "dataset_sha256": "8a3ea10b75280ece550138af9a912b161997e17f5f3f17c894686961babf90ce",
+  "production_hashes": {
+    "server.py": "2c2d203cb23b8296a38d0075f85d0222cd93b8fe415c85359debcac0d0545227",
+    "planner_runtime.py": "de2e11894fca00e070fb06843318e59024137a516b3cc30d5746e0d8e3c844ee",
+    "task_planner.py": "c2ad7723b0ec51769e7fef8de87d97aa5e85cf50cbded2fc5f3082ec2b078346",
+    "verifier_runtime.py": "8c9ceb2c160d3a1ffc18d96cc16412f9338d8f8c189f249d898a7ef50777d6cb",
+    "compressor_runtime.py": "593a659faf3e9b7d797485d9e084f7ddb31b2668295b188d7795a9ae0792af37",
+    "provider_accounting.py": "a3979ffc66144a3a9e1652d7573f9b7604e2f60fc149848d08450ed774f92b53",
+    "gigachat_transport.py": "b128e4011b7724ac0eefcc52e36e088c9e8b9fd9b9d562604daef2ad2729b808",
+    "run_store.py": "32e99b8a4071030cec683c547bb8ecf6e756238b02e3116e61e1e68dd3c1daf1",
+    "audit_storage.py": "1cda2c6243b045b6210cdbe7ae0c5cfffb6dc444a1cbf008e3c4924becc3b0ad",
+    "workspace_runtime_settings.py": "9749cd84cc2f3277d49e336ccd52b6e4970f091acb97e3742d20c1659b7e27f3",
+    "model_registry.py": "2feb6ed4252c58f99057c37185f06ddd5b519878fbe4d600c1abc735930408ac",
+    "ultra_ui.py": "9b0b7fa52b82e9612f181ce4ec0620c1e6d37376bbe8f9e7ee92728875cb9033",
+    "context_storage.py": "ca58867239cfa6423bb109578848fd01072713ec342fa98c072ae869ef0c69a7",
+    "ultra_budget_policy.py": "6c23b0f9fb9e50e595a22704d2381c46dbc935548e646731e0ba91acb1853282"
+  },
+  "elapsed_seconds": 10.172,
+  "observations": {
+    "bytes_div_4": {
+      "underestimates": {
+        "dredd": 24
+      },
+      "worst_actual_over_estimate": 1.6147
+    },
+    "calibration_report_margin_0": [
+      {
+        "provider_model_id": "GigaChat-3-Pro",
+        "profile_key": "compressor",
+        "samples": 1,
+        "observed_min_bytes_per_token": 6.1322,
+        "observed_median_bytes_per_token": 6.1322,
+        "observed_max_bytes_per_token": 6.1322,
+        "bytes_per_token": 6.1321,
+        "status": "NEEDS_CALIBRATION"
+      },
+      {
+        "provider_model_id": "GigaChat-3-Ultra",
+        "profile_key": "dredd",
+        "samples": 37,
+        "observed_min_bytes_per_token": 2.4772,
+        "observed_median_bytes_per_token": 3.2156,
+        "observed_max_bytes_per_token": 4.9671,
+        "bytes_per_token": 2.4771,
+        "status": "CALIBRATED"
+      },
+      {
+        "provider_model_id": "GigaChat-3-Ultra",
+        "profile_key": "executor",
+        "samples": 203,
+        "observed_min_bytes_per_token": 4.5184,
+        "observed_median_bytes_per_token": 7.3635,
+        "observed_max_bytes_per_token": 7.7928,
+        "bytes_per_token": 4.5184,
+        "status": "CALIBRATED"
+      },
+      {
+        "provider_model_id": "GigaChat-3-Ultra",
+        "profile_key": "planner",
+        "samples": 99,
+        "observed_min_bytes_per_token": 4.4426,
+        "observed_median_bytes_per_token": 4.7118,
+        "observed_max_bytes_per_token": 5.0998,
+        "bytes_per_token": 4.4426,
+        "status": "CALIBRATED"
+      }
+    ],
+    "leave_one_out": {
+      "0.0/planner": [
+        1,
+        1.06
+      ],
+      "0.0/executor": [
+        1,
+        1.63
+      ],
+      "0.0/dredd": [
+        1,
+        1.3
+      ],
+      "0.1/planner": [
+        0,
+        1.17
+      ],
+      "0.1/executor": [
+        0,
+        1.79
+      ],
+      "0.1/dredd": [
+        0,
+        1.43
+      ],
+      "0.2/planner": [
+        0,
+        1.27
+      ],
+      "0.2/executor": [
+        0,
+        1.96
+      ],
+      "0.2/dredd": [
+        0,
+        1.56
+      ]
+    },
+    "policy_import_isolation": {
+      "issues": [
+        [
+          "compressor_runtime",
+          0,
+          "PRODUCTION_REACHES_POLICY:compressor_runtime -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "gigachat_admission",
+          0,
+          "PRODUCTION_REACHES_POLICY:gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "gigachat_runtime",
+          0,
+          "PRODUCTION_REACHES_POLICY:gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "gigachat_transport",
+          0,
+          "PRODUCTION_REACHES_POLICY:gigachat_transport -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "ordinary_chat_service",
+          0,
+          "PRODUCTION_REACHES_POLICY:ordinary_chat_service -> gigachat_transport -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "ordinary_gigachat_transport",
+          0,
+          "PRODUCTION_REACHES_POLICY:ordinary_gigachat_transport -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "planner_runtime",
+          0,
+          "PRODUCTION_REACHES_POLICY:planner_runtime -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "probe_gigachat_models",
+          0,
+          "PRODUCTION_REACHES_POLICY:probe_gigachat_models -> server -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "server",
+          0,
+          "PRODUCTION_REACHES_POLICY:server -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "task_planner",
+          0,
+          "PRODUCTION_REACHES_POLICY:task_planner -> planner_runtime -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "ultra_ui",
+          0,
+          "PRODUCTION_REACHES_POLICY:ultra_ui -> web_alarm.ultra_chat -> ultra_budget_ledger -> ultra_budget_policy"
+        ],
+        [
+          "verifier_runtime",
+          0,
+          "PRODUCTION_REACHES_POLICY:verifier_runtime -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "wa4a_acceptance",
+          0,
+          "PRODUCTION_REACHES_POLICY:wa4a_acceptance -> web_alarm.server -> web_alarm.ordinary_provider -> ultra_budget_ledger -> ultra_budget_policy"
+        ],
+        [
+          "wa4o_ui_demo",
+          0,
+          "PRODUCTION_REACHES_POLICY:wa4o_ui_demo -> web_alarm.server -> web_alarm.ordinary_provider -> ultra_budget_ledger -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.__main__",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.__main__ -> web_alarm.cli -> web_alarm.server -> web_alarm.ordinary_provider -> ultra_budget_ledger -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.agent_loop",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.agent_loop -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.agent_provider_codec",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.agent_provider_codec -> web_alarm.agent_loop -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.chat_sidebar",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.chat_sidebar -> web_alarm.ultra_chat -> ultra_budget_ledger -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.cli",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.cli -> web_alarm.server -> web_alarm.ordinary_provider -> ultra_budget_ledger -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.colibri_turn",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.colibri_turn -> web_alarm.ultra_chat -> ultra_budget_ledger -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.launcher",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.launcher -> web_alarm.ordinary_provider -> ultra_budget_ledger -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.live_bootstrap",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.live_bootstrap -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.ordinary_chat_bridge",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.ordinary_chat_bridge -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.ordinary_chat_test_adapter",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.ordinary_chat_test_adapter -> ordinary_chat_service -> gigachat_transport -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.ordinary_provider",
+          0,
+          "OFFLINE_ADMISSION_GATE_CHANGED"
+        ],
+        [
+          "web_alarm.ordinary_provider",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.ordinary_provider -> ultra_budget_ledger -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.ordinary_test_fixture",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.ordinary_test_fixture -> web_alarm.ultra_chat -> ultra_budget_ledger -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.server",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.server -> web_alarm.ordinary_provider -> ultra_budget_ledger -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.standard_live",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.standard_live -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.turn_service",
+          0,
+          "OFFLINE_ADMISSION_GATE_CHANGED"
+        ],
+        [
+          "web_alarm.turn_service",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.turn_service -> ultra_budget_policy"
+        ],
+        [
+          "web_alarm.ultra_chat",
+          0,
+          "OFFLINE_ADMISSION_GATE_CHANGED"
+        ],
+        [
+          "web_alarm.ultra_chat",
+          0,
+          "PRODUCTION_REACHES_POLICY:web_alarm.ultra_chat -> ultra_budget_ledger -> ultra_budget_policy"
+        ]
+      ],
+      "policy_paths": [
+        [
+          "compressor_runtime",
+          "gigachat_admission",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "gigachat_admission",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "gigachat_transport",
+          "gigachat_admission",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "ordinary_chat_service",
+          "gigachat_transport",
+          "gigachat_admission",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "ordinary_gigachat_transport",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "planner_runtime",
+          "gigachat_admission",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "probe_gigachat_models",
+          "server",
+          "gigachat_admission",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "server",
+          "gigachat_admission",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "task_planner",
+          "planner_runtime",
+          "gigachat_admission",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "ultra_ui",
+          "web_alarm.ultra_chat",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        [
+          "verifier_runtime",
+          "gigachat_admission",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "wa4a_acceptance",
+          "web_alarm.server",
+          "web_alarm.ordinary_provider",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        [
+          "wa4o_ui_demo",
+          "web_alarm.server",
+          "web_alarm.ordinary_provider",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.__main__",
+          "web_alarm.cli",
+          "web_alarm.server",
+          "web_alarm.ordinary_provider",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.agent_loop",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.agent_provider_codec",
+          "web_alarm.agent_loop",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.chat_sidebar",
+          "web_alarm.ultra_chat",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.cli",
+          "web_alarm.server",
+          "web_alarm.ordinary_provider",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.colibri_turn",
+          "web_alarm.ultra_chat",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.launcher",
+          "web_alarm.ordinary_provider",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.live_bootstrap",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.ordinary_chat_bridge",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.ordinary_chat_test_adapter",
+          "ordinary_chat_service",
+          "gigachat_transport",
+          "gigachat_admission",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.ordinary_provider",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.ordinary_test_fixture",
+          "web_alarm.ultra_chat",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.server",
+          "web_alarm.ordinary_provider",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.standard_live",
+          "gigachat_runtime",
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.turn_service",
+          "ultra_budget_policy"
+        ],
+        [
+          "web_alarm.ultra_chat",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ]
+      ],
+      "offline_capsules": [
+        "ultra_budget_ledger"
+      ],
+      "production_roots": [
+        "agent_global_context",
+        "apply_context_step1",
+        "apply_ultra_ui_visual_patch",
+        "audit_storage",
+        "compressor_runtime",
+        "compressor_settings",
+        "context_editor_ui",
+        "context_registry",
+        "context_storage",
+        "fix_chat_raw_display",
+        "gigachat_admission",
+        "gigachat_runtime",
+        "gigachat_transport",
+        "live_test_context_bridge",
+        "model_registry",
+        "ordinary_chat_service",
+        "ordinary_gigachat_transport",
+        "patch_allow_py",
+        "planner_runtime",
+        "probe_gigachat_models",
+        "provider_accounting",
+        "run_store",
+        "server",
+        "server_context_messages",
+        "task_planner",
+        "ui_state",
+        "ultra_ui",
+        "verifier_runtime",
+        "wa4a_acceptance",
+        "wa4o_ui_demo",
+        "wa4o_ui_launcher",
+        "web_alarm",
+        "web_alarm.__main__",
+        "web_alarm.agent_legacy_read",
+        "web_alarm.agent_loop",
+        "web_alarm.agent_provider_codec",
+        "web_alarm.agent_tool_runtime",
+        "web_alarm.blueprint_ui",
+        "web_alarm.blueprints",
+        "web_alarm.chat_sidebar",
+        "web_alarm.cli",
+        "web_alarm.closeout",
+        "web_alarm.colibri_binding",
+        "web_alarm.colibri_bridge_transport",
+        "web_alarm.colibri_owner_lease",
+        "web_alarm.colibri_turn",
+        "web_alarm.context_pack",
+        "web_alarm.event_checkpoint_store",
+        "web_alarm.evidence_sanitizer",
+        "web_alarm.file_state",
+        "web_alarm.folder_picker",
+        "web_alarm.instance_control",
+        "web_alarm.launcher",
+        "web_alarm.live_bootstrap",
+        "web_alarm.manifest_store",
+        "web_alarm.microtask_gate",
+        "web_alarm.model_cards",
+        "web_alarm.models",
+        "web_alarm.mutation_executor",
+        "web_alarm.observation",
+        "web_alarm.operation_contract",
+        "web_alarm.operation_store",
+        "web_alarm.operator_view",
+        "web_alarm.ordinary_chat_bridge",
+        "web_alarm.ordinary_chat_test_adapter",
+        "web_alarm.ordinary_provider",
+        "web_alarm.ordinary_test_fixture",
+        "web_alarm.payload_store",
+        "web_alarm.projection",
+        "web_alarm.reconciliation",
+        "web_alarm.reconciliation_decision",
+        "web_alarm.reconciliation_service",
+        "web_alarm.recovery_coordinator",
+        "web_alarm.recovery_report_builder",
+        "web_alarm.recovery_report_service",
+        "web_alarm.recovery_report_store",
+        "web_alarm.remote_entry",
+        "web_alarm.resolution_store",
+        "web_alarm.resolver_service",
+        "web_alarm.rollback_service",
+        "web_alarm.rollback_store",
+        "web_alarm.server",
+        "web_alarm.standard_live",
+        "web_alarm.state_machine",
+        "web_alarm.storage_policy",
+        "web_alarm.store_lock",
+        "web_alarm.target_claim_service",
+        "web_alarm.target_claim_store",
+        "web_alarm.target_identity",
+        "web_alarm.task_store",
+        "web_alarm.test_model_selector",
+        "web_alarm.transport_event_recovery",
+        "web_alarm.transport_event_store",
+        "web_alarm.turn_service",
+        "web_alarm.ui",
+        "web_alarm.ultra_chat",
+        "web_alarm.ultra_connections",
+        "web_alarm.workspace_registry",
+        "workspace_runtime_settings"
+      ],
+      "entrypoints": [
+        "server",
+        "ultra_ui",
+        "web_alarm.__main__",
+        "web_alarm.cli",
+        "web_alarm.launcher",
+        "web_alarm.server"
+      ],
+      "graph": {
+        "agent_global_context": [],
+        "apply_context_step1": [],
+        "apply_ultra_ui_visual_patch": [],
+        "audit_storage": [
+          "context_storage",
+          "run_store"
+        ],
+        "compressor_runtime": [
+          "agent_global_context",
+          "compressor_settings",
+          "context_storage",
+          "gigachat_admission",
+          "gigachat_transport",
+          "model_registry",
+          "provider_accounting",
+          "server"
+        ],
+        "compressor_settings": [
+          "agent_global_context"
+        ],
+        "context_editor_ui": [
+          "context_registry"
+        ],
+        "context_registry": [],
+        "context_storage": [],
+        "fix_chat_raw_display": [],
+        "gigachat_admission": [
+          "context_storage",
+          "gigachat_runtime",
+          "gigachat_transport",
+          "model_registry",
+          "ordinary_chat_service",
+          "ordinary_gigachat_transport",
+          "provider_accounting",
+          "run_store",
+          "ultra_budget_ledger",
+          "ultra_budget_policy"
+        ],
+        "gigachat_runtime": [
+          "context_storage",
+          "gigachat_transport",
+          "model_registry",
+          "ordinary_chat_service",
+          "ultra_budget_ledger",
+          "web_alarm",
+          "web_alarm.turn_service"
+        ],
+        "gigachat_transport": [
+          "gigachat_admission",
+          "model_registry",
+          "ordinary_chat_service"
+        ],
+        "live_test_context_bridge": [
+          "context_registry",
+          "server_context_messages"
+        ],
+        "model_registry": [],
+        "ordinary_chat_service": [
+          "gigachat_transport",
+          "model_registry",
+          "provider_accounting"
+        ],
+        "ordinary_gigachat_transport": [
+          "gigachat_admission",
+          "gigachat_runtime",
+          "gigachat_transport",
+          "ordinary_chat_service",
+          "web_alarm",
+          "web_alarm.turn_service"
+        ],
+        "patch_allow_py": [],
+        "planner_runtime": [
+          "context_registry",
+          "gigachat_admission",
+          "gigachat_transport",
+          "model_registry",
+          "provider_accounting"
+        ],
+        "probe_gigachat_models": [
+          "server"
+        ],
+        "provider_accounting": [],
+        "run_store": [
+          "context_storage"
+        ],
+        "server": [
+          "agent_global_context",
+          "audit_storage",
+          "context_storage",
+          "gigachat_admission",
+          "gigachat_transport",
+          "model_registry",
+          "planner_runtime",
+          "provider_accounting",
+          "run_store",
+          "server_context_messages",
+          "task_planner",
+          "verifier_runtime",
+          "workspace_runtime_settings"
+        ],
+        "server_context_messages": [
+          "context_registry"
+        ],
+        "task_planner": [
+          "planner_runtime"
+        ],
+        "ui_state": [],
+        "ultra_budget_ledger": [
+          "context_storage",
+          "run_store",
+          "ultra_budget_policy"
+        ],
+        "ultra_budget_policy": [],
+        "ultra_ui": [
+          "agent_global_context",
+          "audit_storage",
+          "compressor_runtime",
+          "compressor_settings",
+          "context_editor_ui",
+          "context_storage",
+          "model_registry",
+          "planner_runtime",
+          "run_store",
+          "server",
+          "ui_state",
+          "web_alarm",
+          "web_alarm.server",
+          "web_alarm.ultra_chat",
+          "workspace_runtime_settings"
+        ],
+        "verifier_runtime": [
+          "agent_global_context",
+          "gigachat_admission",
+          "gigachat_transport",
+          "model_registry",
+          "provider_accounting"
+        ],
+        "wa4a_acceptance": [
+          "web_alarm",
+          "web_alarm.event_checkpoint_store",
+          "web_alarm.models",
+          "web_alarm.mutation_executor",
+          "web_alarm.operation_store",
+          "web_alarm.reconciliation_service",
+          "web_alarm.resolver_service",
+          "web_alarm.server",
+          "web_alarm.state_machine",
+          "web_alarm.task_store",
+          "web_alarm.workspace_registry"
+        ],
+        "wa4o_ui_demo": [
+          "web_alarm",
+          "web_alarm.server"
+        ],
+        "wa4o_ui_launcher": [],
+        "web_alarm": [
+          "web_alarm",
+          "web_alarm.closeout",
+          "web_alarm.event_checkpoint_store",
+          "web_alarm.manifest_store",
+          "web_alarm.models",
+          "web_alarm.mutation_executor",
+          "web_alarm.operation_contract",
+          "web_alarm.operation_store",
+          "web_alarm.payload_store",
+          "web_alarm.projection",
+          "web_alarm.reconciliation",
+          "web_alarm.reconciliation_decision",
+          "web_alarm.reconciliation_service",
+          "web_alarm.recovery_coordinator",
+          "web_alarm.recovery_report_builder",
+          "web_alarm.recovery_report_service",
+          "web_alarm.recovery_report_store",
+          "web_alarm.resolution_store",
+          "web_alarm.resolver_service",
+          "web_alarm.rollback_service",
+          "web_alarm.rollback_store",
+          "web_alarm.target_claim_service",
+          "web_alarm.target_claim_store",
+          "web_alarm.target_identity",
+          "web_alarm.task_store",
+          "web_alarm.transport_event_store",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.__main__": [
+          "web_alarm",
+          "web_alarm.cli"
+        ],
+        "web_alarm.agent_legacy_read": [
+          "web_alarm",
+          "web_alarm.agent_tool_runtime"
+        ],
+        "web_alarm.agent_loop": [
+          "context_storage",
+          "run_store",
+          "web_alarm",
+          "web_alarm.agent_legacy_read",
+          "web_alarm.agent_provider_codec",
+          "web_alarm.agent_tool_runtime",
+          "web_alarm.turn_service",
+          "web_alarm.ultra_chat"
+        ],
+        "web_alarm.agent_provider_codec": [
+          "web_alarm",
+          "web_alarm.agent_loop",
+          "web_alarm.agent_tool_runtime"
+        ],
+        "web_alarm.agent_tool_runtime": [],
+        "web_alarm.blueprint_ui": [],
+        "web_alarm.blueprints": [
+          "web_alarm",
+          "web_alarm.store_lock"
+        ],
+        "web_alarm.chat_sidebar": [
+          "web_alarm",
+          "web_alarm.standard_live",
+          "web_alarm.store_lock",
+          "web_alarm.ultra_chat",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.cli": [
+          "web_alarm",
+          "web_alarm.closeout",
+          "web_alarm.event_checkpoint_store",
+          "web_alarm.manifest_store",
+          "web_alarm.models",
+          "web_alarm.mutation_executor",
+          "web_alarm.observation",
+          "web_alarm.projection",
+          "web_alarm.recovery_coordinator",
+          "web_alarm.remote_entry",
+          "web_alarm.server",
+          "web_alarm.task_store",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.closeout": [
+          "web_alarm",
+          "web_alarm.event_checkpoint_store",
+          "web_alarm.operation_store",
+          "web_alarm.projection",
+          "web_alarm.store_lock",
+          "web_alarm.task_store"
+        ],
+        "web_alarm.colibri_binding": [
+          "web_alarm",
+          "web_alarm.colibri_bridge_transport",
+          "web_alarm.models",
+          "web_alarm.store_lock"
+        ],
+        "web_alarm.colibri_bridge_transport": [],
+        "web_alarm.colibri_owner_lease": [
+          "run_store"
+        ],
+        "web_alarm.colibri_turn": [
+          "context_storage",
+          "web_alarm",
+          "web_alarm.colibri_bridge_transport",
+          "web_alarm.ultra_chat"
+        ],
+        "web_alarm.context_pack": [
+          "web_alarm",
+          "web_alarm.projection",
+          "web_alarm.recovery_report_store",
+          "web_alarm.task_store",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.event_checkpoint_store": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.store_lock",
+          "web_alarm.task_store"
+        ],
+        "web_alarm.evidence_sanitizer": [],
+        "web_alarm.file_state": [],
+        "web_alarm.folder_picker": [],
+        "web_alarm.instance_control": [],
+        "web_alarm.launcher": [
+          "web_alarm",
+          "web_alarm.colibri_bridge_transport",
+          "web_alarm.instance_control",
+          "web_alarm.ordinary_provider",
+          "web_alarm.server",
+          "web_alarm.standard_live",
+          "web_alarm.store_lock",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.live_bootstrap": [
+          "context_storage",
+          "gigachat_runtime",
+          "ordinary_chat_service",
+          "ultra_budget_ledger",
+          "web_alarm",
+          "web_alarm.ordinary_provider",
+          "web_alarm.server"
+        ],
+        "web_alarm.manifest_store": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.store_lock",
+          "web_alarm.task_store",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.microtask_gate": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.operation_store",
+          "web_alarm.resolution_store",
+          "web_alarm.resolver_service",
+          "web_alarm.rollback_store",
+          "web_alarm.task_store"
+        ],
+        "web_alarm.model_cards": [
+          "ui_state",
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.store_lock",
+          "web_alarm.ultra_connections"
+        ],
+        "web_alarm.models": [],
+        "web_alarm.mutation_executor": [
+          "web_alarm",
+          "web_alarm.file_state",
+          "web_alarm.manifest_store",
+          "web_alarm.models",
+          "web_alarm.operation_contract",
+          "web_alarm.operation_store",
+          "web_alarm.reconciliation",
+          "web_alarm.reconciliation_service",
+          "web_alarm.resolution_store",
+          "web_alarm.resolver_service",
+          "web_alarm.store_lock",
+          "web_alarm.target_claim_service",
+          "web_alarm.target_claim_store",
+          "web_alarm.target_identity",
+          "web_alarm.task_store",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.observation": [
+          "web_alarm",
+          "web_alarm.event_checkpoint_store",
+          "web_alarm.file_state",
+          "web_alarm.operation_store",
+          "web_alarm.reconciliation",
+          "web_alarm.task_store"
+        ],
+        "web_alarm.operation_contract": [
+          "web_alarm",
+          "web_alarm.file_state",
+          "web_alarm.models",
+          "web_alarm.storage_policy",
+          "web_alarm.target_identity"
+        ],
+        "web_alarm.operation_store": [
+          "web_alarm",
+          "web_alarm.event_checkpoint_store",
+          "web_alarm.file_state",
+          "web_alarm.models",
+          "web_alarm.operation_contract",
+          "web_alarm.payload_store",
+          "web_alarm.projection",
+          "web_alarm.storage_policy",
+          "web_alarm.store_lock",
+          "web_alarm.target_identity",
+          "web_alarm.task_store",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.operator_view": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.operation_store",
+          "web_alarm.recovery_report_store",
+          "web_alarm.task_store"
+        ],
+        "web_alarm.ordinary_chat_bridge": [
+          "gigachat_runtime",
+          "ordinary_chat_service",
+          "ordinary_gigachat_transport",
+          "ultra_budget_policy",
+          "web_alarm",
+          "web_alarm.ordinary_chat_test_adapter"
+        ],
+        "web_alarm.ordinary_chat_test_adapter": [
+          "ordinary_chat_service"
+        ],
+        "web_alarm.ordinary_provider": [
+          "gigachat_admission",
+          "gigachat_runtime",
+          "model_registry",
+          "ordinary_chat_service",
+          "ordinary_gigachat_transport",
+          "ultra_budget_ledger",
+          "web_alarm",
+          "web_alarm.agent_loop",
+          "web_alarm.chat_sidebar",
+          "web_alarm.colibri_binding",
+          "web_alarm.colibri_bridge_transport",
+          "web_alarm.colibri_turn",
+          "web_alarm.live_bootstrap",
+          "web_alarm.model_cards",
+          "web_alarm.ordinary_chat_bridge",
+          "web_alarm.standard_live",
+          "web_alarm.turn_service",
+          "web_alarm.ultra_chat",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.ordinary_test_fixture": [
+          "web_alarm",
+          "web_alarm.server",
+          "web_alarm.ultra_chat"
+        ],
+        "web_alarm.payload_store": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.storage_policy",
+          "web_alarm.task_store"
+        ],
+        "web_alarm.projection": [
+          "web_alarm",
+          "web_alarm.event_checkpoint_store",
+          "web_alarm.manifest_store",
+          "web_alarm.microtask_gate",
+          "web_alarm.models",
+          "web_alarm.operation_store",
+          "web_alarm.reconciliation",
+          "web_alarm.reconciliation_service",
+          "web_alarm.resolution_store",
+          "web_alarm.resolver_service",
+          "web_alarm.rollback_service",
+          "web_alarm.rollback_store",
+          "web_alarm.state_machine",
+          "web_alarm.target_claim_store",
+          "web_alarm.task_store"
+        ],
+        "web_alarm.reconciliation": [
+          "web_alarm",
+          "web_alarm.manifest_store",
+          "web_alarm.models",
+          "web_alarm.operation_store",
+          "web_alarm.target_identity",
+          "web_alarm.task_store",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.reconciliation_decision": [
+          "web_alarm",
+          "web_alarm.reconciliation"
+        ],
+        "web_alarm.reconciliation_service": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.operation_store",
+          "web_alarm.reconciliation",
+          "web_alarm.reconciliation_decision"
+        ],
+        "web_alarm.recovery_coordinator": [
+          "web_alarm",
+          "web_alarm.event_checkpoint_store",
+          "web_alarm.manifest_store",
+          "web_alarm.microtask_gate",
+          "web_alarm.models",
+          "web_alarm.operation_store",
+          "web_alarm.projection",
+          "web_alarm.resolution_store",
+          "web_alarm.resolver_service",
+          "web_alarm.rollback_service",
+          "web_alarm.rollback_store",
+          "web_alarm.target_claim_service",
+          "web_alarm.target_claim_store",
+          "web_alarm.target_identity",
+          "web_alarm.task_store",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.recovery_report_builder": [
+          "web_alarm",
+          "web_alarm.reconciliation",
+          "web_alarm.reconciliation_decision",
+          "web_alarm.recovery_report_store"
+        ],
+        "web_alarm.recovery_report_service": [
+          "web_alarm",
+          "web_alarm.event_checkpoint_store",
+          "web_alarm.models",
+          "web_alarm.reconciliation_service",
+          "web_alarm.recovery_report_builder",
+          "web_alarm.recovery_report_store",
+          "web_alarm.resolver_service",
+          "web_alarm.rollback_service",
+          "web_alarm.transport_event_store"
+        ],
+        "web_alarm.recovery_report_store": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.task_store",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.remote_entry": [
+          "web_alarm",
+          "web_alarm.context_pack",
+          "web_alarm.models",
+          "web_alarm.task_store"
+        ],
+        "web_alarm.resolution_store": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.task_store"
+        ],
+        "web_alarm.resolver_service": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.operation_store",
+          "web_alarm.reconciliation",
+          "web_alarm.reconciliation_decision",
+          "web_alarm.resolution_store"
+        ],
+        "web_alarm.rollback_service": [
+          "web_alarm",
+          "web_alarm.file_state",
+          "web_alarm.manifest_store",
+          "web_alarm.microtask_gate",
+          "web_alarm.models",
+          "web_alarm.operation_contract",
+          "web_alarm.operation_store",
+          "web_alarm.payload_store",
+          "web_alarm.resolution_store",
+          "web_alarm.resolver_service",
+          "web_alarm.rollback_store",
+          "web_alarm.storage_policy",
+          "web_alarm.store_lock",
+          "web_alarm.target_claim_store",
+          "web_alarm.target_identity",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.rollback_store": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.payload_store",
+          "web_alarm.task_store"
+        ],
+        "web_alarm.server": [
+          "model_registry",
+          "web_alarm",
+          "web_alarm.blueprints",
+          "web_alarm.closeout",
+          "web_alarm.colibri_binding",
+          "web_alarm.colibri_bridge_transport",
+          "web_alarm.context_pack",
+          "web_alarm.event_checkpoint_store",
+          "web_alarm.folder_picker",
+          "web_alarm.instance_control",
+          "web_alarm.manifest_store",
+          "web_alarm.model_cards",
+          "web_alarm.models",
+          "web_alarm.mutation_executor",
+          "web_alarm.observation",
+          "web_alarm.operation_contract",
+          "web_alarm.operation_store",
+          "web_alarm.operator_view",
+          "web_alarm.ordinary_provider",
+          "web_alarm.projection",
+          "web_alarm.reconciliation",
+          "web_alarm.reconciliation_service",
+          "web_alarm.recovery_coordinator",
+          "web_alarm.recovery_report_builder",
+          "web_alarm.recovery_report_service",
+          "web_alarm.recovery_report_store",
+          "web_alarm.resolution_store",
+          "web_alarm.resolver_service",
+          "web_alarm.rollback_service",
+          "web_alarm.rollback_store",
+          "web_alarm.state_machine",
+          "web_alarm.target_claim_service",
+          "web_alarm.target_claim_store",
+          "web_alarm.task_store",
+          "web_alarm.transport_event_store",
+          "web_alarm.ui",
+          "web_alarm.ultra_chat",
+          "web_alarm.ultra_connections",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.standard_live": [
+          "context_storage",
+          "gigachat_runtime",
+          "gigachat_transport",
+          "model_registry",
+          "ordinary_chat_service",
+          "ultra_budget_ledger",
+          "web_alarm",
+          "web_alarm.live_bootstrap",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.state_machine": [
+          "web_alarm",
+          "web_alarm.event_checkpoint_store",
+          "web_alarm.manifest_store",
+          "web_alarm.microtask_gate",
+          "web_alarm.models",
+          "web_alarm.projection",
+          "web_alarm.task_store"
+        ],
+        "web_alarm.storage_policy": [],
+        "web_alarm.store_lock": [],
+        "web_alarm.target_claim_service": [
+          "web_alarm",
+          "web_alarm.file_state",
+          "web_alarm.microtask_gate",
+          "web_alarm.models",
+          "web_alarm.operation_contract",
+          "web_alarm.operation_store",
+          "web_alarm.resolution_store",
+          "web_alarm.resolver_service",
+          "web_alarm.rollback_store",
+          "web_alarm.store_lock",
+          "web_alarm.target_claim_store",
+          "web_alarm.target_identity",
+          "web_alarm.task_store",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.target_claim_store": [
+          "web_alarm",
+          "web_alarm.models"
+        ],
+        "web_alarm.target_identity": [
+          "web_alarm",
+          "web_alarm.file_state"
+        ],
+        "web_alarm.task_store": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.store_lock",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.test_model_selector": [
+          "model_registry"
+        ],
+        "web_alarm.transport_event_recovery": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.store_lock",
+          "web_alarm.transport_event_store"
+        ],
+        "web_alarm.transport_event_store": [
+          "web_alarm",
+          "web_alarm.models",
+          "web_alarm.store_lock",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.turn_service": [
+          "context_storage",
+          "gigachat_runtime",
+          "ordinary_chat_service",
+          "ordinary_gigachat_transport",
+          "run_store",
+          "ultra_budget_ledger",
+          "ultra_budget_policy",
+          "web_alarm",
+          "web_alarm.agent_loop",
+          "web_alarm.colibri_bridge_transport",
+          "web_alarm.colibri_owner_lease",
+          "web_alarm.colibri_turn",
+          "web_alarm.ordinary_chat_bridge",
+          "web_alarm.ordinary_chat_test_adapter",
+          "web_alarm.ordinary_provider",
+          "web_alarm.ultra_chat"
+        ],
+        "web_alarm.ui": [
+          "web_alarm",
+          "web_alarm.blueprint_ui"
+        ],
+        "web_alarm.ultra_chat": [
+          "context_storage",
+          "ordinary_chat_service",
+          "ordinary_gigachat_transport",
+          "provider_accounting",
+          "run_store",
+          "ultra_budget_ledger",
+          "web_alarm",
+          "web_alarm.chat_sidebar",
+          "web_alarm.colibri_bridge_transport",
+          "web_alarm.colibri_turn",
+          "web_alarm.ordinary_chat_bridge",
+          "web_alarm.ordinary_chat_test_adapter",
+          "web_alarm.test_model_selector",
+          "web_alarm.turn_service",
+          "web_alarm.workspace_registry"
+        ],
+        "web_alarm.ultra_connections": [
+          "model_registry",
+          "web_alarm",
+          "web_alarm.colibri_binding",
+          "web_alarm.colibri_bridge_transport",
+          "web_alarm.models",
+          "web_alarm.store_lock"
+        ],
+        "web_alarm.workspace_registry": [
+          "web_alarm",
+          "web_alarm.models"
+        ],
+        "workspace_runtime_settings": []
+      },
+      "observations": [
+        [
+          "web_alarm.model_cards",
+          147,
+          "S1_PINNED_PROVIDER_SPEC_QUERY: builtin adapter or None"
+        ],
+        [
+          "web_alarm.ordinary_test_fixture",
+          29,
+          "PINNED_OFFLINE_GUARD_INSTALLATION"
+        ]
+      ]
+    },
+    "candidate_blocks": {
+      "A": {
+        "R-025": 3,
+        "R-026": 3,
+        "R-027": 3,
+        "R-031": 9
+      },
+      "B": {
+        "R-025": 4,
+        "R-026": 4,
+        "R-027": 4,
+        "R-031": 10
+      },
+      "C": {
+        "R-026": 8,
+        "R-027": 10,
+        "R-031": 13
+      }
+    }
+  },
+  "log": "M:\\GitHub\\ag_llm\\_ultra_agent_test\\CODEX_EXTERNAL_API_REVIEW_20261130\\temp-s2-baseline\\claude-rt002-s2-49o0wnh1\\unittest.log",
+  "log_sha256": "61bf4aede2a54503c1504d618850234e3144ac002992501fee85a7b22c8085be"
+}

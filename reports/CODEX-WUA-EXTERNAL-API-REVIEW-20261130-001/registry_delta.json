@@ -1,0 +1,29 @@
+{
+  "schema": "test-registry-delta-v1",
+  "task_id": "CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001",
+  "environment": "Windows, Python 3.12.10, Node 22.20.0, task-local profiles and guards",
+  "source_manifest": "source_manifest.json",
+  "selectors_and_commands": "commands.md",
+  "dependency_identity": "SHA-256 for every file in the scoped source snapshots",
+  "runs": [
+    {"selector": "test_rt002_s2_budget_policy.py", "source": "05496e32", "pass": 72, "fail": 1, "status": "INDEPENDENT_FAIL", "evidence": "evidence/s2-baseline-result.json"},
+    {"selector": "test_rt002_s2_budget_policy.py", "source": "WEB40 staged", "pass": 72, "fail": 1, "status": "INDEPENDENT_FAIL", "evidence": "evidence/s2-candidate-result.json"},
+    {"selector": "test_rt002_s2_budget_policy.py", "source": "Codex patch", "pass": 73, "fail": 0, "status": "AUTHOR_PASS", "evidence": "evidence/s2-verified-result.json"},
+    {"selector": "S1 StaticRouteInventoryTests", "source": "WEB40 staged", "pass": 14, "fail": 2, "status": "INDEPENDENT_FAIL", "evidence": "evidence/s1-static-candidate.log"},
+    {"selector": "S1 StaticRouteInventoryTests", "source": "Codex patch", "pass": 16, "fail": 0, "status": "AUTHOR_PASS", "evidence": "evidence/s1-verified.log"},
+    {"selector": "S1 FULL", "status": "NOT_RUN", "reason": "No approved pinned RAW supplied to isolated fixtures"},
+    {"selector": "ExternalApiTests, ModelCards, UltraConnections, Bridge, StandardWiring, OrdinaryApplication, AgentChat, D8, GateReview", "source": "Codex patch", "pass": 119, "fail": 0, "status": "AUTHOR_PASS", "evidence": "evidence/python-final.log"},
+    {"selector": "STANDARD OFFLINE / launcher", "source": "Codex patch", "pass": 83, "fail": 0, "status": "AUTHOR_PASS", "evidence": "evidence/standard-context.log"},
+    {"selector": "EVM / UltraChat / Operator JS", "source": "Codex patch", "pass": 217, "fail": 0, "status": "AUTHOR_PASS", "evidence": "evidence/ui-verified.log"},
+    {"selector": "IndependentExternalApiTests selected initial set", "source": "WEB40 staged", "pass": 10, "fail": 2, "status": "INDEPENDENT_FAIL", "evidence": "evidence/original-probes.log"},
+    {"selector": "IndependentExternalApiTests, then TEST profile supplemental", "source": "Codex patch", "pass_by_run": [14, 1], "status": "AUTHOR_PASS", "evidence": ["evidence/independent.log", "evidence/test-profile.log"]},
+    {"selector": "N01–N08", "source": "Codex patch", "expected_red": 8, "status": "AUTHOR_NEGATIVE_CONTROLS_PASS", "evidence": "evidence/negatives.log"},
+    {"selector": "Chromium physical UI18", "status": "NOT_RUN", "reason": "Chromium launch remained before page attachment"}
+  ],
+  "reuse": {
+    "WEB40": "8/8 source hash and blob checks, 4/4 evidence hash checks; author runs retained as evidence without independent promotion",
+    "H53": "Unchanged Bridge recovery conclusions; historical evidence retained, no live or restart rerun",
+    "prior_RT002": "Historical exact-SHA results retained. Current S1 static and S2 refreshed for changed policy gates and external configuration references"
+  },
+  "counts": "Do not add overlapping selector totals. Author fixes await independent WEB40 review."
+}

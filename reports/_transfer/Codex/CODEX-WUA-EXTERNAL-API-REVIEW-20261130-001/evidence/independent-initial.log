@@ -1,0 +1,241 @@
+test_body_and_methods (test_independent_external_api.IndependentExternalApiTests.test_body_and_methods) ... ok
+test_cleanup_failure_is_reported_after_commit (test_independent_external_api.IndependentExternalApiTests.test_cleanup_failure_is_reported_after_commit) ... ERROR
+test_cloud_connection_confers_no_generation (test_independent_external_api.IndependentExternalApiTests.test_cloud_connection_confers_no_generation) ... ERROR
+test_corrupt_encrypted_blob_and_private_dacl (test_independent_external_api.IndependentExternalApiTests.test_corrupt_encrypted_blob_and_private_dacl) ... ERROR
+test_failed_rotation_keeps_referenced_secret (test_independent_external_api.IndependentExternalApiTests.test_failed_rotation_keeps_referenced_secret) ... ERROR
+test_invalid_schema_and_identity_preserve_bytes (test_independent_external_api.IndependentExternalApiTests.test_invalid_schema_and_identity_preserve_bytes) ... ERROR
+test_local_write_capability (test_independent_external_api.IndependentExternalApiTests.test_local_write_capability) ... FAIL
+test_no_plaintext (test_independent_external_api.IndependentExternalApiTests.test_no_plaintext) ... ERROR
+test_no_response_or_diagnostic_echo (test_independent_external_api.IndependentExternalApiTests.test_no_response_or_diagnostic_echo) ... FAIL
+test_provider_destination_is_server_owned (test_independent_external_api.IndependentExternalApiTests.test_provider_destination_is_server_owned) ... ERROR
+test_reparse_storage_refused_before_secret_write (test_independent_external_api.IndependentExternalApiTests.test_reparse_storage_refused_before_secret_write) ... ok
+test_s2_policy_boundary (test_independent_external_api.IndependentExternalApiTests.test_s2_policy_boundary) ... ok
+test_stale_revision_does_not_write (test_independent_external_api.IndependentExternalApiTests.test_stale_revision_does_not_write) ... ERROR
+test_two_windows_only_one_revision_wins (test_independent_external_api.IndependentExternalApiTests.test_two_windows_only_one_revision_wins) ... FAIL
+
+======================================================================
+ERROR: test_cleanup_failure_is_reported_after_commit (test_independent_external_api.IndependentExternalApiTests.test_cleanup_failure_is_reported_after_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 187, in test_cleanup_failure_is_reported_after_commit
+    self.save()
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 31, in save
+    return self.api.dispatch("POST", URL, self.data(**extra))[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+ERROR: test_cloud_connection_confers_no_generation (test_independent_external_api.IndependentExternalApiTests.test_cloud_connection_confers_no_generation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 129, in test_cloud_connection_confers_no_generation
+    saved = self.save()
+            ^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 31, in save
+    return self.api.dispatch("POST", URL, self.data(**extra))[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+ERROR: test_corrupt_encrypted_blob_and_private_dacl (test_independent_external_api.IndependentExternalApiTests.test_corrupt_encrypted_blob_and_private_dacl)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 151, in test_corrupt_encrypted_blob_and_private_dacl
+    self.save()
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 31, in save
+    return self.api.dispatch("POST", URL, self.data(**extra))[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+ERROR: test_failed_rotation_keeps_referenced_secret (test_independent_external_api.IndependentExternalApiTests.test_failed_rotation_keeps_referenced_secret)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 116, in test_failed_rotation_keeps_referenced_secret
+    self.save()
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 31, in save
+    return self.api.dispatch("POST", URL, self.data(**extra))[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+ERROR: test_invalid_schema_and_identity_preserve_bytes (test_independent_external_api.IndependentExternalApiTests.test_invalid_schema_and_identity_preserve_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 174, in test_invalid_schema_and_identity_preserve_bytes
+    self.save()
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 31, in save
+    return self.api.dispatch("POST", URL, self.data(**extra))[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+ERROR: test_no_plaintext (test_independent_external_api.IndependentExternalApiTests.test_no_plaintext)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 83, in test_no_plaintext
+    self.save()
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 31, in save
+    return self.api.dispatch("POST", URL, self.data(**extra))[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+ERROR: test_provider_destination_is_server_owned (test_independent_external_api.IndependentExternalApiTests.test_provider_destination_is_server_owned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 147, in test_provider_destination_is_server_owned
+    self.assertEqual(self.save()["base_url"], "https://foundation-models.api.cloud.ru/v1")
+                     ^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 31, in save
+    return self.api.dispatch("POST", URL, self.data(**extra))[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+ERROR: test_stale_revision_does_not_write (test_independent_external_api.IndependentExternalApiTests.test_stale_revision_does_not_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 106, in test_stale_revision_does_not_write
+    self.save()
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 31, in save
+    return self.api.dispatch("POST", URL, self.data(**extra))[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+FAIL: test_local_write_capability (test_independent_external_api.IndependentExternalApiTests.test_local_write_capability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 68, in test_local_write_capability
+    self.assertEqual(request("POST", headers=auth, body=self.data())[0], 200)
+AssertionError: 409 != 200
+
+======================================================================
+FAIL: test_no_response_or_diagnostic_echo (test_independent_external_api.IndependentExternalApiTests.test_no_response_or_diagnostic_echo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 93, in test_no_response_or_diagnostic_echo
+    self.assertEqual(status, 200)
+AssertionError: 409 != 200
+
+======================================================================
+FAIL: test_two_windows_only_one_revision_wins (test_independent_external_api.IndependentExternalApiTests.test_two_windows_only_one_revision_wins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 102, in test_two_windows_only_one_revision_wins
+    self.assertEqual(sorted(outcomes), [200, 409])
+AssertionError: Lists differ: [409, 409] != [200, 409]
+
+First differing element 0:
+409
+200
+
+- [409, 409]
+?  ^ ^
+
++ [200, 409]
+?  ^ ^
+
+
+----------------------------------------------------------------------
+Ran 14 tests in 14.554s
+
+FAILED (failures=3, errors=8)
+OFFLINE_NETWORK_DENIALS=0

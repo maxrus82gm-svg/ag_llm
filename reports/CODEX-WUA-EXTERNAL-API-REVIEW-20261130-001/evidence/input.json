@@ -1,0 +1,165 @@
+{
+  "head": "33244ba6a2322c8094d7a690777a8c5793b4a1b2",
+  "branch": "web40/external-api-ui-20261130",
+  "index_sha256": "06a75a4dcb13a8e6b454a2f7a2c174c2475e5128668add60db547c800fe238cf",
+  "staged_patch_sha256": "1398fd90e57db98666e7868d123b2cb48265b4a863d5a8fbc98999b254571633",
+  "unstaged": false,
+  "files": [
+    {
+      "path": "model_registry.py",
+      "bytes": 4095,
+      "sha256": "01ce8ff24ecc85cd385ccbdb86184ebbfd07fc0e5d0bad4e207c2317612e5977",
+      "blob": "1e60efe1a711707bc408407b3874f5577279268b"
+    },
+    {
+      "path": "reports/CHATGPT-WUA-EXTERNAL-API-UI-20261130-001/manifest.json",
+      "bytes": 2996,
+      "sha256": "02d5865c4b466767bf1576f0e08d6881306382b94fda48e71d6f446e40328dc0",
+      "blob": "a2dd8ade68c1d475b34339db392c6b02d5c2f45c"
+    },
+    {
+      "path": "reports/CHATGPT-WUA-EXTERNAL-API-UI-20261130-001/report.md",
+      "bytes": 5027,
+      "sha256": "48198f2b86a7d05dfc323685666f63798c8fdd7f633f67ae764628339d103af1",
+      "blob": "42528ba6df5322156b0bf8b6333e0e656a8b73ec"
+    },
+    {
+      "path": "reports/CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001/review_web40.md",
+      "bytes": 1839,
+      "sha256": "2ad0e8329d93bebb9382a07c24a5867df4ed89b9ba960fec9b3a2af6bbd5f373",
+      "blob": "a290f15de6d72f884635f5d220cc014b82bd3bc1"
+    },
+    {
+      "path": "test_web_alarm_evm_ui.js",
+      "bytes": 123998,
+      "sha256": "6e5ccb634fe7d81411b2eefec4c5c93f48b23899fd5349ebfddd10679e17018a",
+      "blob": "b7975b1c8b85ca1fedbadd294a45f0d67b21bf67"
+    },
+    {
+      "path": "test_web_alarm_external_api.py",
+      "bytes": 8075,
+      "sha256": "f8578502ff63665d17562d8048b02dd6cdbfb724645d2ca25b417f75b0d3caf6",
+      "blob": "7bf4e2bad2a82433d64edcc591db58068b6a6701"
+    },
+    {
+      "path": "web_alarm/external_api_secrets.py",
+      "bytes": 2479,
+      "sha256": "29231575d8b543cd07ac2c5829969982ee6f5420319e8ea10cc9ab66afb0602a",
+      "blob": "03f175c47f14c98334befea2c8d23a2292fb2ed0"
+    },
+    {
+      "path": "web_alarm/model_cards.py",
+      "bytes": 78915,
+      "sha256": "867c4d044533919a2f552a200d46792631c0f087c63e43de55a366e8469e7971",
+      "blob": "596e84bfc64842842f881915b3f788ab4b35e335"
+    },
+    {
+      "path": "web_alarm/server.py",
+      "bytes": 85793,
+      "sha256": "2fcc860525e5719a0bbf1940e1ae363a8902dfae1b639556b86cf26c12839cf8",
+      "blob": "2c31d50db8f07951819873f3f061385a44925599"
+    },
+    {
+      "path": "web_alarm/ui.py",
+      "bytes": 304715,
+      "sha256": "25b84481ff83b8507cb5b2f277126264e02e336aff0769122f4cc8e378bf6082",
+      "blob": "c1477d87e452a5e9cfbec9996ff362c0e2e1aa6f"
+    },
+    {
+      "path": "web_alarm/ultra_connections.py",
+      "bytes": 17645,
+      "sha256": "5d19ce05080f7e5f743bc35571e014987185df8b3cb7716c6257b4b5e6462334",
+      "blob": "6af9ea53c97389cc2147597b9eb54539fabfeb8b"
+    },
+    {
+      "path": "Документация/05_Реестр задач.md",
+      "bytes": 113672,
+      "sha256": "4bafee99c70dd6ba23ca94a1102a3a8fc38894bbee58c7009e32ecf18372083f",
+      "blob": "1420b21567e442c0dc1423a174b1da8bd7045d0d"
+    },
+    {
+      "path": "Документация/06_Журнал выполнения и отчёты.md",
+      "bytes": 396460,
+      "sha256": "852f765de8988d953189c60238e98671de49fe723e22c1595c856a44f76bfeb3",
+      "blob": "f57b5bfead167d694abfa0acae08b6619b93531a"
+    },
+    {
+      "path": "Документация/34_TACTICAL_CONTEXT.md",
+      "bytes": 57557,
+      "sha256": "39252602bf496bfd2d012a7b4df523bdaa9af75b5eda5e987ba9187af7a52a3d",
+      "blob": "d3ea9fcfc56bd58ae41ac4ffc6fa069451f1e4b0"
+    },
+    {
+      "path": "Документация/36.4_Реестр тестов.md",
+      "bytes": 35183,
+      "sha256": "931ae0c6f85a606e74748c3d8faa10722f9831926534bcdc136040963484873b",
+      "blob": "70b6f4fcc90004bbce33f0237986f89e83df7964"
+    },
+    {
+      "path": "Документация/40_Оперативная координация направлений.md",
+      "bytes": 34718,
+      "sha256": "95495605742e0283f219d09d1496bf4a1eed7d877d7af022fa1cd957cf7a26be",
+      "blob": "f64885e8edcfabf9f33b2d2814f22342d40a702b"
+    }
+  ],
+  "author_sources": [
+    {
+      "path": "model_registry.py",
+      "raw_match": true,
+      "blob_match": true
+    },
+    {
+      "path": "web_alarm/external_api_secrets.py",
+      "raw_match": true,
+      "blob_match": true
+    },
+    {
+      "path": "web_alarm/model_cards.py",
+      "raw_match": true,
+      "blob_match": true
+    },
+    {
+      "path": "web_alarm/server.py",
+      "raw_match": true,
+      "blob_match": true
+    },
+    {
+      "path": "web_alarm/ui.py",
+      "raw_match": true,
+      "blob_match": true
+    },
+    {
+      "path": "web_alarm/ultra_connections.py",
+      "raw_match": true,
+      "blob_match": true
+    },
+    {
+      "path": "test_web_alarm_external_api.py",
+      "raw_match": true,
+      "blob_match": true
+    },
+    {
+      "path": "test_web_alarm_evm_ui.js",
+      "raw_match": true,
+      "blob_match": true
+    }
+  ],
+  "author_evidence": [
+    {
+      "path": "_ultra_agent_test/WEB40_API_BUTTON_20261130/combined-python.log",
+      "hash_match": true
+    },
+    {
+      "path": "_ultra_agent_test/WEB40_API_BUTTON_20261130/combined-ui.log",
+      "hash_match": true
+    },
+    {
+      "path": "_ultra_agent_test/WEB40_API_BUTTON_20261130/H53_review.md",
+      "hash_match": true
+    },
+    {
+      "path": "_ultra_agent_test/WEB40_API_BUTTON_20261130/coverage-audit.log",
+      "hash_match": true
+    }
+  ]
+}

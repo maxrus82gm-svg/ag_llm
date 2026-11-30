@@ -1,0 +1,15 @@
+OFFLINE_NETWORK_DENIALS=0
+test_standard_chromium_evm (test_chromium_external_api.BrowserReview.test_standard_chromium_evm) ... FAIL
+
+======================================================================
+FAIL: test_standard_chromium_evm (test_chromium_external_api.BrowserReview.test_standard_chromium_evm)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_chromium_external_api.py", line 95, in test_standard_chromium_evm
+    self.assertIsNotNone(proof, "Chromium did not return the review marker")
+AssertionError: unexpectedly None : Chromium did not return the review marker
+
+----------------------------------------------------------------------
+Ran 1 test in 6.450s
+
+FAILED (failures=1)

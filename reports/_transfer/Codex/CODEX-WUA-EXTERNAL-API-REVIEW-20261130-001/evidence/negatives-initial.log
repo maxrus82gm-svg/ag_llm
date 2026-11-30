@@ -1,0 +1,171 @@
+test_N01 (test_negative_controls.NegativeControls.test_N01) ... FAIL
+test_N02 (test_negative_controls.NegativeControls.test_N02) ... FAIL
+test_N03 (test_negative_controls.NegativeControls.test_N03) ... FAIL
+test_N04 (test_negative_controls.NegativeControls.test_N04) ... FAIL
+test_N05 (test_negative_controls.NegativeControls.test_N05) ... FAIL
+test_N06 (test_negative_controls.NegativeControls.test_N06) ... FAIL
+test_N07 (test_negative_controls.NegativeControls.test_N07) ... FAIL
+test_N08 (test_negative_controls.NegativeControls.test_N08) ... FAIL
+
+======================================================================
+FAIL: test_N01 (test_negative_controls.NegativeControls.test_N01)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 30, in test_N01
+    self.expect_red("N01", "test_local_write_capability",
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 20, in expect_red
+    self.assertEqual((len(baseline.errors), len(baseline.failures)), (0, 0))
+AssertionError: Tuples differ: (0, 1) != (0, 0)
+
+First differing element 1:
+1
+0
+
+- (0, 1)
+?     ^
+
++ (0, 0)
+?     ^
+
+
+======================================================================
+FAIL: test_N02 (test_negative_controls.NegativeControls.test_N02)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 34, in test_N02
+    self.expect_red("N02", "test_no_plaintext",
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 20, in expect_red
+    self.assertEqual((len(baseline.errors), len(baseline.failures)), (0, 0))
+AssertionError: Tuples differ: (1, 0) != (0, 0)
+
+First differing element 0:
+1
+0
+
+- (1, 0)
+?  ^
+
++ (0, 0)
+?  ^
+
+
+======================================================================
+FAIL: test_N03 (test_negative_controls.NegativeControls.test_N03)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 45, in test_N03
+    self.expect_red("N03", "test_no_response_or_diagnostic_echo",
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 20, in expect_red
+    self.assertEqual((len(baseline.errors), len(baseline.failures)), (0, 0))
+AssertionError: Tuples differ: (0, 1) != (0, 0)
+
+First differing element 1:
+1
+0
+
+- (0, 1)
+?     ^
+
++ (0, 0)
+?     ^
+
+
+======================================================================
+FAIL: test_N04 (test_negative_controls.NegativeControls.test_N04)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 55, in test_N04
+    self.expect_red("N04", "test_stale_revision_does_not_write",
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 20, in expect_red
+    self.assertEqual((len(baseline.errors), len(baseline.failures)), (0, 0))
+AssertionError: Tuples differ: (1, 0) != (0, 0)
+
+First differing element 0:
+1
+0
+
+- (1, 0)
+?  ^
+
++ (0, 0)
+?  ^
+
+
+======================================================================
+FAIL: test_N05 (test_negative_controls.NegativeControls.test_N05)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 66, in test_N05
+    self.expect_red("N05", "test_failed_rotation_keeps_referenced_secret",
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 20, in expect_red
+    self.assertEqual((len(baseline.errors), len(baseline.failures)), (0, 0))
+AssertionError: Tuples differ: (1, 0) != (0, 0)
+
+First differing element 0:
+1
+0
+
+- (1, 0)
+?  ^
+
++ (0, 0)
+?  ^
+
+
+======================================================================
+FAIL: test_N06 (test_negative_controls.NegativeControls.test_N06)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 76, in test_N06
+    self.expect_red("N06", "test_cloud_connection_confers_no_generation",
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 20, in expect_red
+    self.assertEqual((len(baseline.errors), len(baseline.failures)), (0, 0))
+AssertionError: Tuples differ: (1, 0) != (0, 0)
+
+First differing element 0:
+1
+0
+
+- (1, 0)
+?  ^
+
++ (0, 0)
+?  ^
+
+
+======================================================================
+FAIL: test_N07 (test_negative_controls.NegativeControls.test_N07)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 90, in test_N07
+    self.expect_red("N07", "test_provider_destination_is_server_owned",
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 20, in expect_red
+    self.assertEqual((len(baseline.errors), len(baseline.failures)), (0, 0))
+AssertionError: Tuples differ: (1, 0) != (0, 0)
+
+First differing element 0:
+1
+0
+
+- (1, 0)
+?  ^
+
++ (0, 0)
+?  ^
+
+
+======================================================================
+FAIL: test_N08 (test_negative_controls.NegativeControls.test_N08)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 102, in test_N08
+    self.expect_red("N08", "test_s2_policy_boundary",
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_negative_controls.py", line 26, in expect_red
+    self.assertIn(reason, failure)
+AssertionError: 'PRODUCTION_REACHES_POLICY:planner_runtime' not found in 'Traceback (most recent call last):\n  File "M:\\GitHub\\ag_llm\\reports\\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\\test_independent_external_api.py", line 207, in test_s2_policy_boundary\n    self.assertEqual(result["issues"], [])\nAssertionError: Lists differ: [(\'compressor_runtime\', 0, \'PRODUCTION_REA[600 chars]cy\')] != []\n\nFirst list contains 6 additional elements.\nFirst extra element 0:\n(\'compressor_runtime\', 0, \'PRODUCTION_REACHES_POLICY:compressor_runtime -> server -> planner_runtime -> ultra_budget_policy\')\n\nDiff is 746 characters long. Set self.maxDiff to None to see it.\n'
+
+----------------------------------------------------------------------
+Ran 8 tests in 22.978s
+
+FAILED (failures=8)
+OFFLINE_NETWORK_DENIALS=0

@@ -1,0 +1,137 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "3792dc32bf757850a8c3e7867b68c0dd8e39a6f39209d71833a817a12af770cb",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 617,
+    "b11b": 623,
+    "b11e": 996
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001",
+    "problems": [],
+    "title": "Независимая инженерная проверка оснастки внешних API и восстановление тестового барьера S2",
+    "lines": 564
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001",
+    "copy_sha256": "44b813c8af683ef704c91ce82d744c2ddcf6f5e54ce7e524b2b33e09573fe514",
+    "history_id": "H-CODEX-000053",
+    "history_record": "reports/CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "3792dc32bf757850a8c3e7867b68c0dd8e39a6f39209d71833a817a12af770cb",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001",
+    "copy_sha256": "44b813c8af683ef704c91ce82d744c2ddcf6f5e54ce7e524b2b33e09573fe514",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001/handoff_task.md",
+    "archive_sha256": "4f3e1cb9c563e57427d25a95e172669ed66d49dd4161fc37f06ce12748e7237f"
+   },
+   "history_id": "H-CODEX-000054",
+   "new_card_sha256": "052f1dbe4017d7a031d4bd21d4129f0f7396a83dddaceaea6da35f4457b3387b",
+   "copy_sha256_lf": "162892bd31df5c543f59d7f1b65d5882ac3d8ce5dc651be8c632caad73527586",
+   "copy_lines": 564,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  },
+  {
+   "command": "apply",
+   "mode": "apply",
+   "task_id": "CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "3792dc32bf757850a8c3e7867b68c0dd8e39a6f39209d71833a817a12af770cb",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001",
+    "copy_sha256": "44b813c8af683ef704c91ce82d744c2ddcf6f5e54ce7e524b2b33e09573fe514",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001/handoff_task.md",
+    "archive_sha256": "4f3e1cb9c563e57427d25a95e172669ed66d49dd4161fc37f06ce12748e7237f"
+   },
+   "history_id": "H-CODEX-000054",
+   "new_card_sha256": "052f1dbe4017d7a031d4bd21d4129f0f7396a83dddaceaea6da35f4457b3387b",
+   "copy_sha256_lf": "162892bd31df5c543f59d7f1b65d5882ac3d8ce5dc651be8c632caad73527586",
+   "copy_lines": 564,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "history": {
+    "id": "CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001",
+    "history_id": "H-CODEX-000054",
+    "record": "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+   },
+   "snapshot_sha256": "7f0819b18dab080033589dcf9158ad552306736f0b641640cad20b6dbdf73f30",
+   "result": "ROTATED",
+   "card_unchanged": false
+  },
+  {
+   "command": "readback",
+   "card_sha256": "052f1dbe4017d7a031d4bd21d4129f0f7396a83dddaceaea6da35f4457b3387b",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 54,
+    "b11b": 60,
+    "b11e": 627
+   },
+   "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001",
+    "copy_sha256": "162892bd31df5c543f59d7f1b65d5882ac3d8ce5dc651be8c632caad73527586",
+    "history_id": "H-CODEX-000054",
+    "history_record": "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  }
+ ],
+ "result": "ROTATED",
+ "task_id": "CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001",
+ "history": {
+  "id": "CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001",
+  "history_id": "H-CODEX-000054",
+  "record": "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/task_record.json",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED"
+ }
+}

@@ -1,0 +1,15 @@
+test_standard_chromium_evm (test_chromium_external_api.BrowserReview.test_standard_chromium_evm) ... FAIL
+
+OFFLINE_NETWORK_DENIALS=0
+======================================================================
+FAIL: test_standard_chromium_evm (test_chromium_external_api.BrowserReview.test_standard_chromium_evm)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_chromium_external_api.py", line 99, in test_standard_chromium_evm
+    self.assertTrue(endpoint.is_file(),
+AssertionError: False is not true : isolated Chromium did not expose DevTools; exit=None startup_log_bytes=975
+
+----------------------------------------------------------------------
+Ran 1 test in 18.262s
+
+FAILED (failures=1)

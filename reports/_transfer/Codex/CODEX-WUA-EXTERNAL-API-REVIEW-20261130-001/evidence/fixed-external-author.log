@@ -1,0 +1,116 @@
+test_builtin_settings_write_preserves_external_profile (test_web_alarm_external_api.ExternalApiTests.test_builtin_settings_write_preserves_external_profile) ... ERROR
+test_dpapi_failure_is_closed (test_web_alarm_external_api.ExternalApiTests.test_dpapi_failure_is_closed) ... ok
+test_failed_rotation_preserves_previous_secret (test_web_alarm_external_api.ExternalApiTests.test_failed_rotation_preserves_previous_secret) ... ERROR
+test_http_requires_origin_and_write_token (test_web_alarm_external_api.ExternalApiTests.test_http_requires_origin_and_write_token) ... FAIL
+test_invalid_and_conflict (test_web_alarm_external_api.ExternalApiTests.test_invalid_and_conflict) ... ok
+test_save_restore_rotate_delete (test_web_alarm_external_api.ExternalApiTests.test_save_restore_rotate_delete) ... ERROR
+test_stale_revision_preserves_saved_profile_and_secret (test_web_alarm_external_api.ExternalApiTests.test_stale_revision_preserves_saved_profile_and_secret) ... ERROR
+
+======================================================================
+ERROR: test_builtin_settings_write_preserves_external_profile (test_web_alarm_external_api.ExternalApiTests.test_builtin_settings_write_preserves_external_profile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\test_web_alarm_external_api.py", line 135, in test_builtin_settings_write_preserves_external_profile
+    saved=self.save()
+          ^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\test_web_alarm_external_api.py", line 24, in save
+    return self.api.dispatch("POST",URL,data)[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+ERROR: test_failed_rotation_preserves_previous_secret (test_web_alarm_external_api.ExternalApiTests.test_failed_rotation_preserves_previous_secret)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\test_web_alarm_external_api.py", line 123, in test_failed_rotation_preserves_previous_secret
+    self.save()
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\test_web_alarm_external_api.py", line 24, in save
+    return self.api.dispatch("POST",URL,data)[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+ERROR: test_save_restore_rotate_delete (test_web_alarm_external_api.ExternalApiTests.test_save_restore_rotate_delete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\test_web_alarm_external_api.py", line 30, in test_save_restore_rotate_delete
+    saved=self.save()
+          ^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\test_web_alarm_external_api.py", line 24, in save
+    return self.api.dispatch("POST",URL,data)[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+ERROR: test_stale_revision_preserves_saved_profile_and_secret (test_web_alarm_external_api.ExternalApiTests.test_stale_revision_preserves_saved_profile_and_secret)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 443, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\model_cards.py", line 595, in save_external_api
+    raise ModelCardsStoreError("Protected API key storage failed") from None
+web_alarm.model_cards.ModelCardsStoreError: Protected API key storage failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\test_web_alarm_external_api.py", line 109, in test_stale_revision_preserves_saved_profile_and_secret
+    saved=self.save()
+          ^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\test_web_alarm_external_api.py", line 24, in save
+    return self.api.dispatch("POST",URL,data)[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\web_alarm\server.py", line 1186, in dispatch
+    raise ApiError(409, "model_cards_state_error", str(exc)) from exc
+web_alarm.server.ApiError: Protected API key storage failed
+
+======================================================================
+FAIL: test_http_requires_origin_and_write_token (test_web_alarm_external_api.ExternalApiTests.test_http_requires_origin_and_write_token)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_EXTERNAL_API_REVIEW_20261130\fixed\test_web_alarm_external_api.py", line 102, in test_http_requires_origin_and_write_token
+    self.assertEqual(req("POST",URL,{**origin,**token},data)[0],200)
+AssertionError: 409 != 200
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.346s
+
+FAILED (failures=1, errors=4)
+OFFLINE_NETWORK_DENIALS=0

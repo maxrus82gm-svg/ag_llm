@@ -1,0 +1,1300 @@
+TAP version 13
+# Subtest: E1 Ultra Chat is the default view; at load the catalog is not asked, only the saved choice for the chat badge
+ok 1 - E1 Ultra Chat is the default view; at load the catalog is not asked, only the saved choice for the chat badge
+  ---
+  duration_ms: 20.1555
+  type: 'test'
+  ...
+# Subtest: E2 the board: four columns, compact cards in server order, honest empty columns, a closed card holds no full card
+ok 2 - E2 the board: four columns, compact cards in server order, honest empty columns, a closed card holds no full card
+  ---
+  duration_ms: 84.5054
+  type: 'test'
+  ...
+# Subtest: EVM controls reuse personal creation and Ultra Chat LIVE routes, then retain state on F5
+ok 3 - EVM controls reuse personal creation and Ultra Chat LIVE routes, then retain state on F5
+  ---
+  duration_ms: 11.9798
+  type: 'test'
+  ...
+# Subtest: EVM control stays closed in TEST and an uncertain connect is never retried
+ok 4 - EVM control stays closed in TEST and an uncertain connect is never retried
+  ---
+  duration_ms: 11.8406
+  type: 'test'
+  ...
+# Subtest: E3 the chat-model picker next to the composer: reads the list only when opened, saves only the preference
+ok 5 - E3 the chat-model picker next to the composer: reads the list only when opened, saves only the preference
+  ---
+  duration_ms: 7.7648
+  type: 'test'
+  ...
+# Subtest: E4 a refused or unavailable picker is told and saves nothing locally
+ok 6 - E4 a refused or unavailable picker is told and saves nothing locally
+  ---
+  duration_ms: 7.911
+  type: 'test'
+  ...
+# Subtest: E5 malformed or failed catalog answers show an error and no invented models
+ok 7 - E5 malformed or failed catalog answers show an error and no invented models
+  ---
+  duration_ms: 13.674
+  type: 'test'
+  ...
+# Subtest: E6 saved-choice states are told honestly in the EVM summary
+ok 8 - E6 saved-choice states are told honestly in the EVM summary
+  ---
+  duration_ms: 24.7453
+  type: 'test'
+  ...
+# Subtest: E7 server text is never markup, in the compact card, in place, in a pinned window and in the preview
+ok 9 - E7 server text is never markup, in the compact card, in place, in a pinned window and in the preview
+  ---
+  duration_ms: 22.2568
+  type: 'test'
+  ...
+# Subtest: E8 the way back restores the operator panel; refresh reloads the catalog
+ok 10 - E8 the way back restores the operator panel; refresh reloads the catalog
+  ---
+  duration_ms: 5.3047
+  type: 'test'
+  ...
+# Subtest: E9 the shipped page carries no model list of its own
+ok 11 - E9 the shipped page carries no model list of its own
+  ---
+  duration_ms: 0.6586
+  type: 'test'
+  ...
+# Subtest: E10 role marks and hints in the full card are exactly the server facts, in place, in a pinned window and in the preview
+ok 12 - E10 role marks and hints in the full card are exactly the server facts, in place, in a pinned window and in the preview
+  ---
+  duration_ms: 30.0026
+  type: 'test'
+  ...
+# Subtest: E11 one API status component: compact card, card in place, preview, pinned window and diagnostic window show the same server status
+ok 13 - E11 one API status component: compact card, card in place, preview, pinned window and diagnostic window show the same server status
+  ---
+  duration_ms: 14.7978
+  type: 'test'
+  ...
+# Subtest: E12 full card: parameter count as given, description box editable by a visible command (in place, pinned, preview)
+ok 14 - E12 full card: parameter count as given, description box editable by a visible command (in place, pinned, preview)
+  ---
+  duration_ms: 16.5086
+  type: 'test'
+  ...
+# Subtest: E13 settings from the card in place: server facts, never the key value, the exact edited values
+ok 15 - E13 settings from the card in place: server facts, never the key value, the exact edited values
+  ---
+  duration_ms: 5.8165
+  type: 'test'
+  ...
+# Subtest: E14 settings from a pinned window: a bad count is refused locally, a revision conflict keeps the draft
+ok 16 - E14 settings from a pinned window: a bad count is refused locally, a revision conflict keeps the draft
+  ---
+  duration_ms: 5.388
+  type: 'test'
+  ...
+# Subtest: E15 one dialog keeps the state of the other; closing gives the keyboard back to the command that opened it (in place and in a pinned window)
+ok 17 - E15 one dialog keeps the state of the other; closing gives the keyboard back to the command that opened it (in place and in a pinned window)
+  ---
+  duration_ms: 11.9178
+  type: 'test'
+  ...
+# Subtest: E16 the check: disconnected state is read-only; connected check needs consent and one POST
+ok 18 - E16 the check: disconnected state is read-only; connected check needs consent and one POST
+  ---
+  duration_ms: 46.4075
+  type: 'test'
+  ...
+# Subtest: E17 without card data the compact cards show names only and nothing can be reordered, dragged or starred
+ok 19 - E17 without card data the compact cards show names only and nothing can be reordered, dragged or starred
+  ---
+  duration_ms: 19.3011
+  type: 'test'
+  ...
+# Subtest: E18 the roles source is told: defaults, unreadable and not connected Ultra settings
+ok 20 - E18 the roles source is told: defaults, unreadable and not connected Ultra settings
+  ---
+  duration_ms: 17.1124
+  type: 'test'
+  ...
+# Subtest: E19 the chat composer: the model picker, a disabled voice place and a disabled send
+ok 21 - E19 the chat composer: the model picker, a disabled voice place and a disabled send
+  ---
+  duration_ms: 13.4408
+  type: 'test'
+  ...
+# Subtest: E20 damaged stores are reported, and a damaged settings file can still be saved over on purpose
+ok 22 - E20 damaged stores are reported, and a damaged settings file can still be saved over on purpose
+  ---
+  duration_ms: 7.9011
+  type: 'test'
+  ...
+# Subtest: E21 plain hover shows nothing; Ctrl + hover shows the preview, switches without a blink, closes on Ctrl release; a press inside pins it
+ok 23 - E21 plain hover shows nothing; Ctrl + hover shows the preview, switches without a blink, closes on Ctrl release; a press inside pins it
+  ---
+  duration_ms: 778.2054
+  type: 'test'
+  ...
+# Subtest: E22 a click opens the full card in place under its row; several stay open; a second click closes; Enter / Space the same
+ok 24 - E22 a click opens the full card in place under its row; several stay open; a second click closes; Enter / Space the same
+  ---
+  duration_ms: 8.1036
+  type: 'test'
+  ...
+# Subtest: E23 removed move buttons leave Alt+arrows as a keyboard order control
+ok 25 - E23 removed move buttons leave Alt+arrows as a keyboard order control
+  ---
+  duration_ms: 6.0193
+  type: 'test'
+  ...
+# Subtest: E24 a press becomes a drag only beyond the threshold; the release never opens the card; first, middle and last cards move
+ok 26 - E24 a press becomes a drag only beyond the threshold; the release never opens the card; first, middle and last cards move
+  ---
+  duration_ms: 9.9363
+  type: 'test'
+  ...
+# Subtest: E25 buttons never start a drag; Escape, a release outside, another column, a lost pointer cancel without saving
+ok 27 - E25 buttons never start a drag; Escape, a release outside, another column, a lost pointer cancel without saving
+  ---
+  duration_ms: 8.1559
+  type: 'test'
+  ...
+# Subtest: E26 favourites by mouse: a reference is added at the place shown, never twice; the source column keeps the model
+ok 28 - E26 favourites by mouse: a reference is added at the place shown, never twice; the source column keeps the model
+  ---
+  duration_ms: 16.4893
+  type: 'test'
+  ...
+# Subtest: E27 favourites by star: a reference, its own order, its source as it is now
+ok 29 - E27 favourites by star: a reference, its own order, its source as it is now
+  ---
+  duration_ms: 10.4258
+  type: 'test'
+  ...
+# Subtest: E28 «Изменить описание» opens Настройки → Модель with the cursor in the field; a click on the box does the same
+ok 30 - E28 «Изменить описание» opens Настройки → Модель with the cursor in the field; a click on the box does the same
+  ---
+  duration_ms: 7.0998
+  type: 'test'
+  ...
+# Subtest: E29 layout rules: four columns on a wide screen, one on a narrow one, no scroll anchoring jumps, no horizontal scroll
+ok 31 - E29 layout rules: four columns on a wide screen, one on a narrow one, no scroll anchoring jumps, no horizontal scroll
+  ---
+  duration_ms: 0.5522
+  type: 'test'
+  ...
+# Subtest: E30 the Ctrl preview stands beside the column of its card: right of the left columns, left of the right ones, a sheet on a narrow screen
+ok 32 - E30 the Ctrl preview stands beside the column of its card: right of the left columns, left of the right ones, a sheet on a narrow screen
+  ---
+  duration_ms: 9.9465
+  type: 'test'
+  ...
+# Subtest: E31 keyboard: «⧉» opens the window with the focus in it, arrows move it by its title, «×» returns the keyboard; Escape never closes it
+ok 33 - E31 keyboard: «⧉» opens the window with the focus in it, arrows move it by its title, «×» returns the keyboard; Escape never closes it
+  ---
+  duration_ms: 469.0266
+  type: 'test'
+  ...
+# Subtest: E32 a card drag closes the preview and keeps it closed; pinned windows stay where they are, faded and transparent to the pointer
+ok 34 - E32 a card drag closes the preview and keeps it closed; pinned windows stay where they are, faded and transparent to the pointer
+  ---
+  duration_ms: 9.9057
+  type: 'test'
+  ...
+# Subtest: E33 a refused drag order is not kept: the saved state is read again and the reason told
+ok 35 - E33 a refused drag order is not kept: the saved state is read again and the reason told
+  ---
+  duration_ms: 19.1038
+  type: 'test'
+  ...
+# Subtest: E34 one constructor for every kind: MCP and local entries, same tail of different kinds kept apart
+ok 36 - E34 one constructor for every kind: MCP and local entries, same tail of different kinds kept apart
+  ---
+  duration_ms: 7.1526
+  type: 'test'
+  ...
+# Subtest: E35 near the edge of the board the list scrolls by itself during a drag, and the place is found again
+ok 37 - E35 near the edge of the board the list scrolls by itself during a drag, and the place is found again
+  ---
+  duration_ms: 6.3914
+  type: 'test'
+  ...
+# Subtest: E36 messages are toasts outside the flow: a drop that tells something never moves the board; success goes away by itself
+ok 38 - E36 messages are toasts outside the flow: a drop that tells something never moves the board; success goes away by itself
+  ---
+  duration_ms: 8.2395
+  type: 'test'
+  ...
+# Subtest: E37 the drag label follows the pointer at its lower right and flips near the window edges, never hiding the place pointed at
+ok 39 - E37 the drag label follows the pointer at its lower right and flips near the window edges, never hiding the place pointed at
+  ---
+  duration_ms: 5.1286
+  type: 'test'
+  ...
+# Subtest: E38 three independent windows: one per model (stable connection_id), the same one from «Избранное», a press raises it
+ok 40 - E38 three independent windows: one per model (stable connection_id), the same one from «Избранное», a press raises it
+  ---
+  duration_ms: 8.5404
+  type: 'test'
+  ...
+# Subtest: E39 a window moves by its title only, stays reachable at every edge, is saved once on release; Escape puts it back
+ok 41 - E39 a window moves by its title only, stays reachable at every edge, is saved once on release; Escape puts it back
+  ---
+  duration_ms: 8.2676
+  type: 'test'
+  ...
+# Subtest: E40 a pinned window closes only with its own «×»: not by Ctrl, Escape, blur, another model, a card drag or another view
+ok 42 - E40 a pinned window closes only with its own «×»: not by Ctrl, Escape, blur, another model, a card drag or another view
+  ---
+  duration_ms: 10.3794
+  type: 'test'
+  ...
+# Subtest: E41 the preview is above every pinned window; a pinned model gets no second copy; a press inside the preview (a button too) pins it
+ok 43 - E41 the preview is above every pinned window; a pinned model gets no second copy; a press inside the preview (a button too) pins it
+  ---
+  duration_ms: 21.8343
+  type: 'test'
+  ...
+# Subtest: E42 the saved windows come back once, where they were left; a redraw keeps the same windows; an absent model leaves no broken window
+ok 44 - E42 the saved windows come back once, where they were left; a redraw keeps the same windows; an absent model leaves no broken window
+  ---
+  duration_ms: 8.5073
+  type: 'test'
+  ...
+# Subtest: E43 layout writes are queued in order; a refused write is told and the window stays where the user put it
+ok 45 - E43 layout writes are queued in order; a refused write is told and the window stays where the user put it
+  ---
+  duration_ms: 3.9743
+  type: 'test'
+  ...
+# Subtest: E44 browser size and zoom: windows are shown inside the window with the title reachable; the kept position comes back
+ok 46 - E44 browser size and zoom: windows are shown inside the window with the title reachable; the kept position comes back
+  ---
+  duration_ms: 3.3216
+  type: 'test'
+  ...
+# Subtest: E45 one EVM switch updates only its model and survives a fresh page without LIVE calls
+ok 47 - E45 one EVM switch updates only its model and survives a fresh page without LIVE calls
+  ---
+  duration_ms: 11.2378
+  type: 'test'
+  ...
+# Subtest: E46 three named external popups, blocked popup and one topmost PiP are handled explicitly
+ok 48 - E46 three named external popups, blocked popup and one topmost PiP are handled explicitly
+  ---
+  duration_ms: 8.8074
+  type: 'test'
+  ...
+# Subtest: E47 model permission, provider session and API proof stay separate after server reload
+ok 49 - E47 model permission, provider session and API proof stay separate after server reload
+  ---
+  duration_ms: 7.066
+  type: 'test'
+  ...
+# Subtest: E48 check dialog connects through existing EVM route and duplicate click sends one Turn
+ok 50 - E48 check dialog connects through existing EVM route and duplicate click sends one Turn
+  ---
+  duration_ms: 4.9497
+  type: 'test'
+  ...
+# Subtest: global thresholds validate, save and reset with revision; all card surfaces read the same indicator
+ok 51 - global thresholds validate, save and reset with revision; all card surfaces read the same indicator
+  ---
+  duration_ms: 11.5479
+  type: 'test'
+  ...
+# Subtest: read-only local catalog shows both Managers without generation controls and preserves stale cards
+ok 52 - read-only local catalog shows both Managers without generation controls and preserves stale cards
+  ---
+  duration_ms: 4.3993
+  type: 'test'
+  ...
+# Subtest: open chat picker refreshes indicators and keeps selection independent of age
+ok 53 - open chat picker refreshes indicators and keeps selection independent of age
+  ---
+  duration_ms: 2.9155
+  type: 'test'
+  ...
+# Subtest: managed Client binding uses explicit authenticated actions; F5 reads metadata only
+ok 54 - managed Client binding uses explicit authenticated actions; F5 reads metadata only
+  ---
+  duration_ms: 3.8998
+  type: 'test'
+  ...
+# Subtest: External API button: server template, masked secret, protected save, no implicit send
+ok 55 - External API button: server template, masked secret, protected save, no implicit send
+  ---
+  duration_ms: 4.3146
+  type: 'test'
+  ...
+# Subtest: O1 workspace filter and task selection never mix details
+ok 56 - O1 workspace filter and task selection never mix details
+  ---
+  duration_ms: 101.7365
+  type: 'test'
+  ...
+# Subtest: O2 timeline shows persisted DONE separately from VERIFIED
+ok 57 - O2 timeline shows persisted DONE separately from VERIFIED
+  ---
+  duration_ms: 5.9675
+  type: 'test'
+  ...
+# Subtest: O3 inconsistent read has no progress value or usable copy action
+ok 58 - O3 inconsistent read has no progress value or usable copy action
+  ---
+  duration_ms: 5.0524
+  type: 'test'
+  ...
+# Subtest: O4 absent current operation stays undetermined
+ok 59 - O4 absent current operation stays undetermined
+  ---
+  duration_ms: 3.9995
+  type: 'test'
+  ...
+# Subtest: O5 offline retains last snapshot visibly stale and disables copying NEXT
+ok 60 - O5 offline retains last snapshot visibly stale and disables copying NEXT
+  ---
+  duration_ms: 5.4346
+  type: 'test'
+  ...
+# Subtest: O5 ageing snapshot becomes stale without inventing runtime status
+ok 61 - O5 ageing snapshot becomes stale without inventing runtime status
+  ---
+  duration_ms: 4.024
+  type: 'test'
+  ...
+# Subtest: O6 server NEXT copied exactly; no client authority decisions
+ok 62 - O6 server NEXT copied exactly; no client authority decisions
+  ---
+  duration_ms: 5.9505
+  type: 'test'
+  ...
+# Subtest: O7 navigation refresh disclosure emit only GET
+ok 63 - O7 navigation refresh disclosure emit only GET
+  ---
+  duration_ms: 6.4558
+  type: 'test'
+  ...
+# Subtest: O8 restored browser selection still fetches server-owned state
+ok 64 - O8 restored browser selection still fetches server-owned state
+  ---
+  duration_ms: 4.5072
+  type: 'test'
+  ...
+# Subtest: O9 old task response cannot repaint new selected task
+ok 65 - O9 old task response cannot repaint new selected task
+  ---
+  duration_ms: 7.9466
+  type: 'test'
+  ...
+# Subtest: O9 loading clears old task details immediately
+ok 66 - O9 loading clears old task details immediately
+  ---
+  duration_ms: 5.5636
+  type: 'test'
+  ...
+# Subtest: O9 response identity mismatch is an error, never another workspace data
+ok 67 - O9 response identity mismatch is an error, never another workspace data
+  ---
+  duration_ms: 5.4907
+  type: 'test'
+  ...
+# Subtest: O9 HTML and script input remains text in rendered nodes
+ok 68 - O9 HTML and script input remains text in rendered nodes
+  ---
+  duration_ms: 3.6543
+  type: 'test'
+  ...
+# Subtest: O9 repeated refresh is single-flight and stable ordering survives update
+ok 69 - O9 repeated refresh is single-flight and stable ordering survives update
+  ---
+  duration_ms: 3.8325
+  type: 'test'
+  ...
+# Subtest: O9 server refusal shows exact reason and refreshes facts
+ok 70 - O9 server refusal shows exact reason and refreshes facts
+  ---
+  duration_ms: 7.6486
+  type: 'test'
+  ...
+# Subtest: O9 lost POST response never automatically reissues creation
+ok 71 - O9 lost POST response never automatically reissues creation
+  ---
+  duration_ms: 5.9759
+  type: 'test'
+  ...
+# Subtest: O9 repeated explicit registration submits once without a second form
+ok 72 - O9 repeated explicit registration submits once without a second form
+  ---
+  duration_ms: 5.4179
+  type: 'test'
+  ...
+# Subtest: O9 cancelled confirmation causes no POST
+ok 73 - O9 cancelled confirmation causes no POST
+  ---
+  duration_ms: 3.1954
+  type: 'test'
+  ...
+# Subtest: O9 empty navigator and unavailable clipboard are honest
+ok 74 - O9 empty navigator and unavailable clipboard are honest
+  ---
+  duration_ms: 3.5517
+  type: 'test'
+  ...
+# Subtest: O9 narrow selection closes side panels and focuses the central card
+ok 75 - O9 narrow selection closes side panels and focuses the central card
+  ---
+  duration_ms: 3.9005
+  type: 'test'
+  ...
+# Subtest: O6 context export is forbidden when server read is incoherent
+ok 76 - O6 context export is forbidden when server read is incoherent
+  ---
+  duration_ms: 5.302
+  type: 'test'
+  ...
+# Subtest: O5 context export is forbidden after offline response and restored on fresh read
+ok 77 - O5 context export is forbidden after offline response and restored on fresh read
+  ---
+  duration_ms: 4.2355
+  type: 'test'
+  ...
+# Subtest: O9 context export is forbidden after 45-second freshness timeout
+ok 78 - O9 context export is forbidden after 45-second freshness timeout
+  ---
+  duration_ms: 4.5106
+  type: 'test'
+  ...
+# Subtest: UX-C empty plus is ephemeral: no draft record, task or POST on leave
+ok 79 - UX-C empty plus is ephemeral: no draft record, task or POST on leave
+  ---
+  duration_ms: 11.1143
+  type: 'test'
+  ...
+# Subtest: UX-C autosave stores exact original text as browser draft, not server status
+ok 80 - UX-C autosave stores exact original text as browser draft, not server status
+  ---
+  duration_ms: 2.9586
+  type: 'test'
+  ...
+# Subtest: UX-C returning to draft and reload restore text without server creation
+ok 81 - UX-C returning to draft and reload restore text without server creation
+  ---
+  duration_ms: 6.9845
+  type: 'test'
+  ...
+# Subtest: UX-C drafts and task rows remain isolated across workspace switches
+ok 82 - UX-C drafts and task rows remain isolated across workspace switches
+  ---
+  duration_ms: 3.8213
+  type: 'test'
+  ...
+# Subtest: UX-C quota failure warns and prevents POST and accidental unsaved navigation
+ok 83 - UX-C quota failure warns and prevents POST and accidental unsaved navigation
+  ---
+  duration_ms: 4.4703
+  type: 'test'
+  ...
+# Subtest: UX-C saved or empty forms do not request beforeunload confirmation
+ok 84 - UX-C saved or empty forms do not request beforeunload confirmation
+  ---
+  duration_ms: 3.0401
+  type: 'test'
+  ...
+# Subtest: UX-C malformed draft bytes are retained and never overwritten
+ok 85 - UX-C malformed draft bytes are retained and never overwritten
+  ---
+  duration_ms: 3.1441
+  type: 'test'
+  ...
+# Subtest: UX-C storage read denial and missing Web Locks never authorize registration
+ok 86 - UX-C storage read denial and missing Web Locks never authorize registration
+  ---
+  duration_ms: 4.2118
+  type: 'test'
+  ...
+# Subtest: UX-C second tab cannot overwrite a locked draft; reopening reads latest text
+ok 87 - UX-C second tab cannot overwrite a locked draft; reopening reads latest text
+  ---
+  duration_ms: 7.1822
+  type: 'test'
+  ...
+# Subtest: UX-C draft snapshot is reread inside acquired lock, closing the read/acquire gap
+ok 88 - UX-C draft snapshot is reread inside acquired lock, closing the read/acquire gap
+  ---
+  duration_ms: 3.7574
+  type: 'test'
+  ...
+# Subtest: UX-C late lock callback cannot reopen a composer in another workspace
+ok 89 - UX-C late lock callback cannot reopen a composer in another workspace
+  ---
+  duration_ms: 4.0425
+  type: 'test'
+  ...
+# Subtest: UX-C registration uses one field, server ID and no planner or execution routes
+ok 90 - UX-C registration uses one field, server ID and no planner or execution routes
+  ---
+  duration_ms: 30.7228
+  type: 'test'
+  ...
+# Subtest: UX-C lost POST survives reload as unknown; never resubmit or delete automatically
+ok 91 - UX-C lost POST survives reload as unknown; never resubmit or delete automatically
+  ---
+  duration_ms: 10.781
+  type: 'test'
+  ...
+# Subtest: UX-C server 500 or malformed acknowledgement stays unknown without second POST
+ok 92 - UX-C server 500 or malformed acknowledgement stays unknown without second POST
+  ---
+  duration_ms: 8.8801
+  type: 'test'
+  ...
+# Subtest: UX-C in-flight registration cannot repaint or clear another workspace draft
+ok 93 - UX-C in-flight registration cannot repaint or clear another workspace draft
+  ---
+  duration_ms: 4.5651
+  type: 'test'
+  ...
+# Subtest: UX-C deleting browser draft never deletes a registered TASK or emits HTTP DELETE
+ok 94 - UX-C deleting browser draft never deletes a registered TASK or emits HTTP DELETE
+  ---
+  duration_ms: 13.9819
+  type: 'test'
+  ...
+# Subtest: UX-C missing workspace blocks registration while preserving local text
+ok 95 - UX-C missing workspace blocks registration while preserving local text
+  ---
+  duration_ms: 4.7976
+  type: 'test'
+  ...
+# Subtest: UX connection uses real health, ages explicitly and survives failure without changing enums
+ok 96 - UX connection uses real health, ages explicitly and survives failure without changing enums
+  ---
+  duration_ms: 4.3217
+  type: 'test'
+  ...
+# Subtest: UX catalog failure does not mislabel reachable server or authorize POST
+ok 97 - UX catalog failure does not mislabel reachable server or authorize POST
+  ---
+  duration_ms: 6.8946
+  type: 'test'
+  ...
+# Subtest: UX task source and human stage reports are complete inert text
+ok 98 - UX task source and human stage reports are complete inert text
+  ---
+  duration_ms: 13.1971
+  type: 'test'
+  ...
+# Subtest: UX task response arriving after plus never paints over the blank composer
+ok 99 - UX task response arriving after plus never paints over the blank composer
+  ---
+  duration_ms: 3.8854
+  type: 'test'
+  ...
+# Subtest: UX UNKNOWN recovery is human readable without changing the machine state
+ok 100 - UX UNKNOWN recovery is human readable without changing the machine state
+  ---
+  duration_ms: 3.4222
+  type: 'test'
+  ...
+# Subtest: UX workspace registration cannot discard an unsaved active draft
+ok 101 - UX workspace registration cannot discard an unsaved active draft
+  ---
+  duration_ms: 3.9645
+  type: 'test'
+  ...
+# Subtest: UX failed local cleanup after confirmed creation never enables duplicate registration
+ok 102 - UX failed local cleanup after confirmed creation never enables duplicate registration
+  ---
+  duration_ms: 8.8084
+  type: 'test'
+  ...
+# Subtest: UX new card resets old scroll while refresh preserves the current reading position
+ok 103 - UX new card resets old scroll while refresh preserves the current reading position
+  ---
+  duration_ms: 4.6384
+  type: 'test'
+  ...
+# Subtest: UX unplanned task has no invented completion progress and explains absent restore point
+ok 104 - UX unplanned task has no invented completion progress and explains absent restore point
+  ---
+  duration_ms: 4.9613
+  type: 'test'
+  ...
+# Subtest: UX incoherent empty plan never asserts that the plan is known empty
+ok 105 - UX incoherent empty plan never asserts that the plan is known empty
+  ---
+  duration_ms: 9.3615
+  type: 'test'
+  ...
+# Subtest: UX null health response clears the previously online signal
+ok 106 - UX null health response clears the previously online signal
+  ---
+  duration_ms: 3.2292
+  type: 'test'
+  ...
+# Subtest: UX malformed progress or coherence cannot become a fresh authoritative view
+ok 107 - UX malformed progress or coherence cannot become a fresh authoritative view
+  ---
+  duration_ms: 8.9154
+  type: 'test'
+  ...
+# Subtest: UX failed rendering hides the partial snapshot and never retains it for export
+ok 108 - UX failed rendering hides the partial snapshot and never retains it for export
+  ---
+  duration_ms: 2.9014
+  type: 'test'
+  ...
+# Subtest: UX-001-A empty draft keeps its workspace when catalog removes it; registration requires explicit selection
+ok 109 - UX-001-A empty draft keeps its workspace when catalog removes it; registration requires explicit selection
+  ---
+  duration_ms: 4.2929
+  type: 'test'
+  ...
+# Subtest: UX-001-A empty draft survives an empty catalog and resumes only when its own workspace returns
+ok 110 - UX-001-A empty draft survives an empty catalog and resumes only when its own workspace returns
+  ---
+  duration_ms: 3.6381
+  type: 'test'
+  ...
+# Subtest: UX-001-A changed root blocks old draft and preserves its text under the original key
+ok 111 - UX-001-A changed root blocks old draft and preserves its text under the original key
+  ---
+  duration_ms: 6.5572
+  type: 'test'
+  ...
+# Subtest: UX-001-A submit guard independently rejects stale selected-workspace binding
+ok 112 - UX-001-A submit guard independently rejects stale selected-workspace binding
+  ---
+  duration_ms: 3.5429
+  type: 'test'
+  ...
+# Subtest: UX-002-A workspace success is central green status with precise action and no execution claim
+ok 113 - UX-002-A workspace success is central green status with precise action and no execution claim
+  ---
+  duration_ms: 3.4687
+  type: 'test'
+  ...
+# Subtest: UX-002-A task success is a distinct exact registration result
+ok 114 - UX-002-A task success is a distinct exact registration result
+  ---
+  duration_ms: 3.3254
+  type: 'test'
+  ...
+# Subtest: UX-002-A server refusal is an error and a fresh manual catalog read clears the completed error
+ok 115 - UX-002-A server refusal is an error and a fresh manual catalog read clears the completed error
+  ---
+  duration_ms: 3.2962
+  type: 'test'
+  ...
+# Subtest: UX-002-A lost workspace response is a warning retained across GET without retry
+ok 116 - UX-002-A lost workspace response is a warning retained across GET without retry
+  ---
+  duration_ms: 3.7622
+  type: 'test'
+  ...
+# Subtest: UX-002-A task unknown stays protected while central warning describes the operation
+ok 117 - UX-002-A task unknown stays protected while central warning describes the operation
+  ---
+  duration_ms: 3.5879
+  type: 'test'
+  ...
+# Subtest: UX-002-A internal server error does not claim definitive failure or success
+ok 118 - UX-002-A internal server error does not claim definitive failure or success
+  ---
+  duration_ms: 3.1337
+  type: 'test'
+  ...
+# Subtest: UX-002-A a pending result is replaced once by success and repeated refresh does not make it red
+ok 119 - UX-002-A a pending result is replaced once by success and repeated refresh does not make it red
+  ---
+  duration_ms: 3.7366
+  type: 'test'
+  ...
+# Subtest: UX-002-A confirmed success survives a failed followup catalog read as a separate fact
+ok 120 - UX-002-A confirmed success survives a failed followup catalog read as a separate fact
+  ---
+  duration_ms: 4.0497
+  type: 'test'
+  ...
+# Subtest: UX-002-A malformed workspace acknowledgement cannot become success
+ok 121 - UX-002-A malformed workspace acknowledgement cannot become success
+  ---
+  duration_ms: 3.6422
+  type: 'test'
+  ...
+# Subtest: UX-002-A names in operation messages remain inert text
+ok 122 - UX-002-A names in operation messages remain inert text
+  ---
+  duration_ms: 3.4421
+  type: 'test'
+  ...
+# Subtest: UX-002-B unavailable picker is explicit and manual path remains usable
+ok 123 - UX-002-B unavailable picker is explicit and manual path remains usable
+  ---
+  duration_ms: 3.7894
+  type: 'test'
+  ...
+# Subtest: UX-002-B selected path uses protected JSON request and does not register before confirmation
+ok 124 - UX-002-B selected path uses protected JSON request and does not register before confirmation
+  ---
+  duration_ms: 5.5094
+  type: 'test'
+  ...
+# Subtest: UX-002-B cancellation leaves manual root and catalog untouched
+ok 125 - UX-002-B cancellation leaves manual root and catalog untouched
+  ---
+  duration_ms: 3.5076
+  type: 'test'
+  ...
+# Subtest: UX-002-B picker failure preserves input and offers manual alternative
+ok 126 - UX-002-B picker failure preserves input and offers manual alternative
+  ---
+  duration_ms: 3.3592
+  type: 'test'
+  ...
+# Subtest: UX-002-B late selection cannot replace manually edited path
+ok 127 - UX-002-B late selection cannot replace manually edited path
+  ---
+  duration_ms: 3.8644
+  type: 'test'
+  ...
+# Subtest: UX-002-B closed and reopened workspace form ignores old picker response
+ok 128 - UX-002-B closed and reopened workspace form ignores old picker response
+  ---
+  duration_ms: 4.5612
+  type: 'test'
+  ...
+# Subtest: UX-002-B duplicate pick and registration during dialog do not issue additional POST
+ok 129 - UX-002-B duplicate pick and registration during dialog do not issue additional POST
+  ---
+  duration_ms: 3.0308
+  type: 'test'
+  ...
+# Subtest: UX-002-B malformed capability or relative result never grants picker authority
+ok 130 - UX-002-B malformed capability or relative result never grants picker authority
+  ---
+  duration_ms: 3.427
+  type: 'test'
+  ...
+# Subtest: UX-002-B restarted server renews capability after refusal without automatic dialog retry
+ok 131 - UX-002-B restarted server renews capability after refusal without automatic dialog retry
+  ---
+  duration_ms: 3.0107
+  type: 'test'
+  ...
+# Subtest: UX-002-A late workspace acknowledgement cannot close a newer form
+ok 132 - UX-002-A late workspace acknowledgement cannot close a newer form
+  ---
+  duration_ms: 2.8562
+  type: 'test'
+  ...
+# Subtest: shutdown requires confirmation and sends one scoped POST
+ok 133 - shutdown requires confirmation and sends one scoped POST
+  ---
+  duration_ms: 41.5823
+  type: 'test'
+  ...
+# Subtest: S5 UX manual check acknowledges pending and repeated unchanged status without POST
+ok 134 - S5 UX manual check acknowledges pending and repeated unchanged status without POST
+  ---
+  duration_ms: 17.3337
+  type: 'test'
+  ...
+# Subtest: S5 UX manual check reports no request and a check error explicitly
+ok 135 - S5 UX manual check reports no request and a check error explicitly
+  ---
+  duration_ms: 13.4017
+  type: 'test'
+  ...
+# Subtest: S5 recovery late check history cannot replace a newer send history
+ok 136 - S5 recovery late check history cannot replace a newer send history
+  ---
+  duration_ms: 19.4367
+  type: 'test'
+  ...
+# Subtest: S5 recovery stale Turn GET cannot overwrite a newer POST result or restore its old key
+ok 137 - S5 recovery stale Turn GET cannot overwrite a newer POST result or restore its old key
+  ---
+  duration_ms: 18.666
+  type: 'test'
+  ...
+# Subtest: S5 recovery reload retains the selected cancelled Chat instead of silently opening the newest Chat
+ok 138 - S5 recovery reload retains the selected cancelled Chat instead of silently opening the newest Chat
+  ---
+  duration_ms: 34.6308
+  type: 'test'
+  ...
+# Subtest: S5 recovery obsolete history errors and older pages cannot damage a fresh same-chat snapshot
+ok 139 - S5 recovery obsolete history errors and older pages cannot damage a fresh same-chat snapshot
+  ---
+  duration_ms: 14.8211
+  type: 'test'
+  ...
+# Subtest: S5 recovery invalid stored selection is ignored and late check error preserves successful send
+ok 140 - S5 recovery invalid stored selection is ignored and late check error preserves successful send
+  ---
+  duration_ms: 23.212
+  type: 'test'
+  ...
+# Subtest: S5 recovery cancellation refreshes the message badge before the delayed POST returns
+ok 141 - S5 recovery cancellation refreshes the message badge before the delayed POST returns
+  ---
+  duration_ms: 15.4974
+  type: 'test'
+  ...
+# Subtest: Stage 5 model choice applies to new requests and retry keeps the original key, text and model
+ok 142 - Stage 5 model choice applies to new requests and retry keeps the original key, text and model
+  ---
+  duration_ms: 21.8197
+  type: 'test'
+  ...
+# Subtest: Stage 5 reopens durable UNKNOWN from the server without a new send
+ok 143 - Stage 5 reopens durable UNKNOWN from the server without a new send
+  ---
+  duration_ms: 14.1143
+  type: 'test'
+  ...
+# Subtest: Stage 5 Workspace creation sends a title to the TEST route without asking for a filesystem path
+ok 144 - Stage 5 Workspace creation sends a title to the TEST route without asking for a filesystem path
+  ---
+  duration_ms: 8.1005
+  type: 'test'
+  ...
+# Subtest: Stage 5 cancel stays accessible during send and late UNKNOWN never appears as success
+ok 145 - Stage 5 cancel stays accessible during send and late UNKNOWN never appears as success
+  ---
+  duration_ms: 15.3963
+  type: 'test'
+  ...
+# Subtest: Workspace create uses native picker in Ultra Chat and registers folder with its name; never opens operator view
+ok 146 - Workspace create uses native picker in Ultra Chat and registers folder with its name; never opens operator view
+  ---
+  duration_ms: 11.4122
+  type: 'test'
+  ...
+# Subtest: cancelled or unavailable folder picker does not register a workspace or reveal secret paths
+ok 147 - cancelled or unavailable folder picker does not register a workspace or reveal secret paths
+  ---
+  duration_ms: 36.2096
+  type: 'test'
+  ...
+# Subtest: Workspace selection nests chats under expanded group; clicking the current Workspace collapses it without clearing selection
+ok 148 - Workspace selection nests chats under expanded group; clicking the current Workspace collapses it without clearing selection
+  ---
+  duration_ms: 28.9517
+  type: 'test'
+  ...
+# Subtest: a failed catalog request hides raw server details and can be retried
+ok 149 - a failed catalog request hides raw server details and can be retried
+  ---
+  duration_ms: 24.3215
+  type: 'test'
+  ...
+# Subtest: U1 Ultra Chat opens by default and reads only: capability, Workspaces, history and the EVM badge
+ok 150 - U1 Ultra Chat opens by default and reads only: capability, Workspaces, history and the EVM badge
+  ---
+  duration_ms: 10.8358
+  type: 'test'
+  ...
+# Subtest: U2 the read token travels only in its own header to /ultra/chat/* and is stored nowhere
+ok 151 - U2 the read token travels only in its own header to /ultra/chat/* and is stored nowhere
+  ---
+  duration_ms: 10.6998
+  type: 'test'
+  ...
+# Subtest: U3 history renders server text as text, labels outcomes and never shows an old failure as an answer
+ok 152 - U3 history renders server text as text, labels outcomes and never shows an old failure as an answer
+  ---
+  duration_ms: 11.4762
+  type: 'test'
+  ...
+# Subtest: U4 every data state is told apart: workspaces, chats and history
+ok 153 - U4 every data state is told apart: workspaces, chats and history
+  ---
+  duration_ms: 58.8208
+  type: 'test'
+  ...
+# Subtest: U5 older pages are fetched with the cursor, prepended once, and the button hides at the start
+ok 154 - U5 older pages are fetched with the cursor, prepended once, and the button hides at the start
+  ---
+  duration_ms: 8.6696
+  type: 'test'
+  ...
+# Subtest: U6 after a server restart the page fetches one new capability and repeats once, then stops honestly
+ok 155 - U6 after a server restart the page fetches one new capability and repeats once, then stops honestly
+  ---
+  duration_ms: 18.676
+  type: 'test'
+  ...
+# Subtest: U7 an unavailable capability is explained and the other sections keep working
+ok 156 - U7 an unavailable capability is explained and the other sections keep working
+  ---
+  duration_ms: 17.9948
+  type: 'test'
+  ...
+# Subtest: U8 the composer is visibly read-only and nothing is ever posted
+ok 157 - U8 the composer is visibly read-only and nothing is ever posted
+  ---
+  duration_ms: 13.4709
+  type: 'test'
+  ...
+# Subtest: S3 TEST composer sends one stable key on double click and renders a saved reply
+ok 158 - S3 TEST composer sends one stable key on double click and renders a saved reply
+  ---
+  duration_ms: 9.4415
+  type: 'test'
+  ...
+# Subtest: S3 lost reply retains key across reload; GET restores result without POST
+ok 159 - S3 lost reply retains key across reload; GET restores result without POST
+  ---
+  duration_ms: 18.1188
+  type: 'test'
+  ...
+# Subtest: S3 unknown outcome is visible, Enter sends, Shift+Enter and IME do not send
+ok 160 - S3 unknown outcome is visible, Enter sends, Shift+Enter and IME do not send
+  ---
+  duration_ms: 10.4266
+  type: 'test'
+  ...
+# Subtest: U9 sections switch both ways and \#operator / \#evm open a section directly
+ok 161 - U9 sections switch both ways and \#operator / \#evm open a section directly
+  ---
+  duration_ms: 19.132
+  type: 'test'
+  ...
+# Subtest: U10 a late answer for a Workspace that is no longer selected is ignored
+ok 162 - U10 a late answer for a Workspace that is no longer selected is ignored
+  ---
+  duration_ms: 8.3856
+  type: 'test'
+  ...
+# Subtest: U11 malformed server answers show an error and invent nothing
+ok 163 - U11 malformed server answers show an error and invent nothing
+  ---
+  duration_ms: 23.5402
+  type: 'test'
+  ...
+# Subtest: U12 the EVM model badge tells every saved-choice state
+ok 164 - U12 the EVM model badge tells every saved-choice state
+  ---
+  duration_ms: 44.2977
+  type: 'test'
+  ...
+# Subtest: U13 a dialogue is created only on Save, with a page-made chat_id and the write token alone; the list is re-read
+ok 165 - U13 a dialogue is created only on Save, with a page-made chat_id and the write token alone; the list is re-read
+  ---
+  duration_ms: 14.3452
+  type: 'test'
+  ...
+# Subtest: U14 rename sends the title the user saw; a change made elsewhere is refused, re-read and replaced only on a second Save
+ok 166 - U14 rename sends the title the user saw; a change made elsewhere is refused, re-read and replaced only on a second Save
+  ---
+  duration_ms: 16.6307
+  type: 'test'
+  ...
+# Subtest: U15 a lost answer is repeated with the same chat_id, and Save pressed again while saving sends nothing
+ok 167 - U15 a lost answer is repeated with the same chat_id, and Save pressed again while saving sends nothing
+  ---
+  duration_ms: 9.4577
+  type: 'test'
+  ...
+# Subtest: U16 an unavailable write capability is explained and nothing is posted
+ok 168 - U16 an unavailable write capability is explained and nothing is posted
+  ---
+  duration_ms: 15.3395
+  type: 'test'
+  ...
+# Subtest: U17 after a server restart one new write capability is fetched and the refused request repeated once
+ok 169 - U17 after a server restart one new write capability is fetched and the refused request repeated once
+  ---
+  duration_ms: 15.6131
+  type: 'test'
+  ...
+# Subtest: U18 actions follow the selection: no history, no dialogue, Escape, Cancel and a Workspace switch
+ok 170 - U18 actions follow the selection: no history, no dialogue, Escape, Cancel and a Workspace switch
+  ---
+  duration_ms: 48.0831
+  type: 'test'
+  ...
+# Subtest: U19 a save refused after a Workspace switch closes its form there; a taken chat_id re-reads the list
+ok 171 - U19 a save refused after a Workspace switch closes its form there; a taken chat_id re-reads the list
+  ---
+  duration_ms: 15.7955
+  type: 'test'
+  ...
+# Subtest: Workspace pencil renames registry display name via write token and keeps the Ultra history, never the real path
+ok 172 - Workspace pencil renames registry display name via write token and keeps the Ultra history, never the real path
+  ---
+  duration_ms: 7.5543
+  type: 'test'
+  ...
+# Subtest: LIVE RED: a confirmed registration after collapse must not be reported as creation failure
+ok 173 - LIVE RED: a confirmed registration after collapse must not be reported as creation failure
+  ---
+  duration_ms: 8.6627
+  type: 'test'
+  ...
+# Subtest: LIVE RED: collapse and refresh keep all four nested nodes connected; never append literal null
+ok 174 - LIVE RED: collapse and refresh keep all four nested nodes connected; never append literal null
+  ---
+  duration_ms: 6.7311
+  type: 'test'
+  ...
+# Subtest: LIVE RED: both pencils open connected forms after collapsing and reopening the Workspace
+ok 175 - LIVE RED: both pencils open connected forms after collapsing and reopening the Workspace
+  ---
+  duration_ms: 12.3781
+  type: 'test'
+  ...
+# Subtest: LIVE RED: a dialogue pencil selects its own history before renaming; no stale messages from another dialogue
+ok 176 - LIVE RED: a dialogue pencil selects its own history before renaming; no stale messages from another dialogue
+  ---
+  duration_ms: 11.1698
+  type: 'test'
+  ...
+# Subtest: LIVE registration separates confirmation from catalog/list/history failure, rejection and an unknown POST outcome
+ok 177 - LIVE registration separates confirmation from catalog/list/history failure, rejection and an unknown POST outcome
+  ---
+  duration_ms: 47.8576
+  type: 'test'
+  ...
+# Subtest: LIVE empty, single and multiple dialogue trees survive repeated collapse, refresh and Workspace switches
+ok 178 - LIVE empty, single and multiple dialogue trees survive repeated collapse, refresh and Workspace switches
+  ---
+  duration_ms: 76.7561
+  type: 'test'
+  ...
+# Subtest: LIVE Workspace rename conflict refreshes the label and keeps the typed title for an explicit second Save
+ok 179 - LIVE Workspace rename conflict refreshes the label and keeps the typed title for an explicit second Save
+  ---
+  duration_ms: 12.8212
+  type: 'test'
+  ...
+# Subtest: LIVE both rename forms keep server errors as safe text and can be cancelled and reopened
+ok 180 - LIVE both rename forms keep server errors as safe text and can be cancelled and reopened
+  ---
+  duration_ms: 10.3717
+  type: 'test'
+  ...
+# Subtest: LIVE a failed Workspace-conflict readback never claims the list was refreshed
+ok 181 - LIVE a failed Workspace-conflict readback never claims the list was refreshed
+  ---
+  duration_ms: 10.5646
+  type: 'test'
+  ...
+# Subtest: LIVE a late plus-click for another Workspace cannot open an editor in the new selection
+ok 182 - LIVE a late plus-click for another Workspace cannot open an editor in the new selection
+  ---
+  duration_ms: 13.8357
+  type: 'test'
+  ...
+# Subtest: AMENDMENT first chat: missing_history allows plus, asks for explicit create, then refreshes identity and tree
+ok 183 - AMENDMENT first chat: missing_history allows plus, asks for explicit create, then refreshes identity and tree
+  ---
+  duration_ms: 18.2094
+  type: 'test'
+  ...
+# Subtest: AMENDMENT first chat: only ok and missing_history enable creation; unsafe states remain read-only
+ok 184 - AMENDMENT first chat: only ok and missing_history enable creation; unsafe states remain read-only
+  ---
+  duration_ms: 52.007
+  type: 'test'
+  ...
+# Subtest: AMENDMENT first chat: a lost reply keeps the pending id and consent; retry creates no second dialogue
+ok 185 - AMENDMENT first chat: a lost reply keeps the pending id and consent; retry creates no second dialogue
+  ---
+  duration_ms: 10.317
+  type: 'test'
+  ...
+# Subtest: per-chat usage: nested reasoning is displayed separately from total and marked synthetic
+ok 186 - per-chat usage: nested reasoning is displayed separately from total and marked synthetic
+  ---
+  duration_ms: 4.3881
+  type: 'test'
+  ...
+# Subtest: per-chat usage: missing stays UNKNOWN and clearing selection removes prior totals
+ok 187 - per-chat usage: missing stays UNKNOWN and clearing selection removes prior totals
+  ---
+  duration_ms: 5.4714
+  type: 'test'
+  ...
+# Subtest: per-chat preferences: save/reopen and model switch retain values without applying provider caps
+ok 188 - per-chat preferences: save/reopen and model switch retain values without applying provider caps
+  ---
+  duration_ms: 17.1855
+  type: 'test'
+  ...
+# Subtest: per-chat preferences: delayed response from old chat cannot overwrite new chat inputs
+ok 189 - per-chat preferences: delayed response from old chat cannot overwrite new chat inputs
+  ---
+  duration_ms: 14.9396
+  type: 'test'
+  ...
+# Subtest: per-chat preferences: ordinary history refresh preserves unsaved preference edits
+ok 190 - per-chat preferences: ordinary history refresh preserves unsaved preference edits
+  ---
+  duration_ms: 6.2358
+  type: 'test'
+  ...
+# Subtest: approved REAL labels and unavailable account model remain distinct from TEST
+ok 191 - approved REAL labels and unavailable account model remain distinct from TEST
+  ---
+  duration_ms: 14.586
+  type: 'test'
+  ...
+# Subtest: STANDARD Ordinary sends selected model without local-test refs through normal page
+ok 192 - STANDARD Ordinary sends selected model without local-test refs through normal page
+  ---
+  duration_ms: 14.8164
+  type: 'test'
+  ...
+# Subtest: STANDARD HOLD keeps per-chat model/preferences but sends nothing
+ok 193 - STANDARD HOLD keeps per-chat model/preferences but sends nothing
+  ---
+  duration_ms: 13.9273
+  type: 'test'
+  ...
+# Subtest: STANDARD model selection saves to this chat and is restored after page recreation
+ok 194 - STANDARD model selection saves to this chat and is restored after page recreation
+  ---
+  duration_ms: 27.3909
+  type: 'test'
+  ...
+# Subtest: STANDARD delayed per-chat model cannot replace the next chat selection
+ok 195 - STANDARD delayed per-chat model cannot replace the next chat selection
+  ---
+  duration_ms: 11.5256
+  type: 'test'
+  ...
+# Subtest: STANDARD local and API choices remain one accessible grouped picker
+ok 196 - STANDARD local and API choices remain one accessible grouped picker
+  ---
+  duration_ms: 14.0644
+  type: 'test'
+  ...
+# Subtest: TEST model choice: two chats restore their own selection after switching and F5
+ok 197 - TEST model choice: two chats restore their own selection after switching and F5
+  ---
+  duration_ms: 46.0138
+  type: 'test'
+  ...
+# Subtest: TEST model choice: F5 alone restores Lightning from durable state
+ok 198 - TEST model choice: F5 alone restores Lightning from durable state
+  ---
+  duration_ms: 20.9682
+  type: 'test'
+  ...
+# Subtest: TEST model errors: failed save never claims the new choice and reselect repairs it
+ok 199 - TEST model errors: failed save never claims the new choice and reselect repairs it
+  ---
+  duration_ms: 15.2679
+  type: 'test'
+  ...
+# Subtest: TEST model errors: corrupt or missing catalog choice is explicit, never a silent default
+ok 200 - TEST model errors: corrupt or missing catalog choice is explicit, never a silent default
+  ---
+  duration_ms: 28.1128
+  type: 'test'
+  ...
+# Subtest: TEST model race: late GET from A cannot replace B and loading blocks a new send
+ok 201 - TEST model race: late GET from A cannot replace B and loading blocks a new send
+  ---
+  duration_ms: 15.9433
+  type: 'test'
+  ...
+# Subtest: TEST model race: late save for A cannot select a model in B
+ok 202 - TEST model race: late save for A cannot select a model in B
+  ---
+  duration_ms: 18.7605
+  type: 'test'
+  ...
+# Subtest: TEST model replay: saved next model does not change pending key text or model
+ok 203 - TEST model replay: saved next model does not change pending key text or model
+  ---
+  duration_ms: 20.3776
+  type: 'test'
+  ...
+# Subtest: TEST model new base: browser selection does not import another server preference
+ok 204 - TEST model new base: browser selection does not import another server preference
+  ---
+  duration_ms: 26.6339
+  type: 'test'
+  ...
+# Subtest: REAL blocked model -> allowed model re-enables send without refreshing
+ok 205 - REAL blocked model -> allowed model re-enables send without refreshing
+  ---
+  duration_ms: 14.4463
+  type: 'test'
+  ...
+# Subtest: REAL old late model GET cannot re-block a newer approved choice
+ok 206 - REAL old late model GET cannot re-block a newer approved choice
+  ---
+  duration_ms: 12.3101
+  type: 'test'
+  ...
+# Subtest: REAL shared provider permits registered Workspace with own confirmed model and Turn
+ok 207 - REAL shared provider permits registered Workspace with own confirmed model and Turn
+  ---
+  duration_ms: 21.6303
+  type: 'test'
+  ...
+# Subtest: STANDARD HOLD creates first personal chat without LIVE or Workspace picker
+ok 208 - STANDARD HOLD creates first personal chat without LIVE or Workspace picker
+  ---
+  duration_ms: 22.1111
+  type: 'test'
+  ...
+# Subtest: Personal chat button creates direct chat without a Workspace picker or provider send
+ok 209 - Personal chat button creates direct chat without a Workspace picker or provider send
+  ---
+  duration_ms: 22.1408
+  type: 'test'
+  ...
+# Subtest: REAL starts in personal chats even when previous selection was a technical Workspace
+ok 210 - REAL starts in personal chats even when previous selection was a technical Workspace
+  ---
+  duration_ms: 14.0344
+  type: 'test'
+  ...
+# Subtest: Colibri composer resize and copy are local-only; message metrics reflect saved values
+ok 211 - Colibri composer resize and copy are local-only; message metrics reflect saved values
+  ---
+  duration_ms: 10.0376
+  type: 'test'
+  ...
+# Subtest: Compact sidebar creates personal and empty Workspace directly, renders all nested lists, archives by ID
+ok 212 - Compact sidebar creates personal and empty Workspace directly, renders all nested lists, archives by ID
+  ---
+  duration_ms: 50.2539
+  type: 'test'
+  ...
+# Subtest: Compact sections independently collapse and persist; inline rename Enter/Escape is scoped and never selects another chat
+ok 213 - Compact sections independently collapse and persist; inline rename Enter/Escape is scoped and never selects another chat
+  ---
+  duration_ms: 30.3646
+  type: 'test'
+  ...
+# Subtest: Agent READ mode is explicit, scoped, frozen in retry and renders tool results as text
+ok 214 - Agent READ mode is explicit, scoped, frozen in retry and renders tool results as text
+  ---
+  duration_ms: 26.6355
+  type: 'test'
+  ...
+# Subtest: Agent rejection shows explicit denial and does not grant permissions
+ok 215 - Agent rejection shows explicit denial and does not grant permissions
+  ---
+  duration_ms: 15.4015
+  type: 'test'
+  ...
+1..215
+# tests 215
+# suites 0
+# pass 215
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2011.1126
