@@ -620,25 +620,27 @@ class OfflineUltraChatService(UltraChatService):
                     self._owners.pop(scope, None)
 
     def latest_turn(self, wa_workspace_id, chat_id):
-        import run_store
         from .turn_service import TURN
         core = _core()
         root, workspace_id = self._writable_workspace(core, wa_workspace_id)
+        turns = self._turns_for(root, workspace_id, chat_id)
         try:
-            index = run_store.load_workspace_run_index(root)
-            entries = [(entry["display_id"], run_id) for run_id, entry in index["runs"].items()
-                       if entry.get("chat_id") == chat_id and TURN.fullmatch(run_id)]
-            if not entries:
-                return {"turn": None, "text": None}
-            _, run_id = max(entries, key=lambda item: int(item[0].split("-")[-1]))
-            turns = self._turns_for(root, workspace_id, chat_id)
-            turn = turns.get(root, workspace_id, chat_id, run_id)
-            text = None
-            if turn["state"] != "ACCEPTING":
-                raw = core.read_ultra_json_bounded(root, ("chats", chat_id, "messages", turn["user_message_id"] + ".json"),
-                                                  max_bytes=32768)
-                text = raw["original_text"]
-            return {"turn": turn, "text": text}
+            with turns._read_session(root, workspace_id, chat_id):
+                runs, _, source = _run_index(core, root)
+                if source == "run_index_unavailable":
+                    raise ValueError("Run index could not be verified")
+                entries = [(entry["display_id"], run_id) for run_id, entry in runs.items()
+                           if entry.get("chat_id") == chat_id and TURN.fullmatch(run_id)]
+                if not entries:
+                    return {"turn": None, "text": None}
+                _, run_id = max(entries, key=lambda item: int(item[0].split("-")[-1]))
+                turn = turns._view(root, turns._load(root, workspace_id, chat_id, run_id))
+                text = None
+                if turn["state"] != "ACCEPTING":
+                    raw = core.read_ultra_json_bounded(root, ("chats", chat_id, "messages", turn["user_message_id"] + ".json"),
+                                                      max_bytes=32768)
+                    text = raw["original_text"]
+                return {"turn": turn, "text": text}
         except UltraChatError as error:
             if error.code == "turn_acceptance_incomplete":
                 return {"turn": None, "text": None}
@@ -785,16 +787,22 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
             raise UltraChatError(400, "invalid_test_model", "Select an available TEST model")
         core = _core()
         root, workspace_id = self._writable_workspace(core, wa_workspace_id)
+
+        if update is ...:
+            from .turn_service import read_chat_snapshot
+            with read_chat_snapshot(root, workspace_id, chat_id) as metadata:
+                selected = metadata.get("test_chat_model", allowed[0])
+                if type(selected) is not str or selected not in allowed:
+                    raise UltraChatError(409, "test_chat_model_invalid", "Saved TEST model requires a new selection")
+                return {"model_ref": selected, "persisted": "test_chat_model" in metadata}
         try:
             with core._existing_workspace_writer(root, workspace_id) as writer:
                 parts, metadata = core._require_chat_for_write(writer, chat_id)
-                selected = metadata.get("test_chat_model", allowed[0]) if update is ... else update["model_ref"]
-                if type(selected) is not str or selected not in allowed:
-                    raise UltraChatError(409, "test_chat_model_invalid", "Saved TEST model requires a new selection")
-                if update is not ... and metadata.get("test_chat_model") != selected:
+                selected = update["model_ref"]
+                if metadata.get("test_chat_model") != selected:
                     core._replace_verified(writer.anchor, parts + ("metadata.json",),
                         core._json_bytes({**metadata, "test_chat_model": selected}))
-                return {"model_ref": selected, "persisted": "test_chat_model" in metadata or update is not ...}
+                return {"model_ref": selected, "persisted": True}
         except (core.ChatNotFoundError, core.StorageWriteError, ValueError, OSError) as error:
             raise _write_error(core, error) from None
 
@@ -806,13 +814,21 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
             raise UltraChatError(400, "invalid_chat_settings", "Use positive integer token preferences")
         core = _core()
         root, workspace_id = self._writable_workspace(core, wa_workspace_id)
+
+        if update is ...:
+            from .turn_service import read_chat_snapshot
+            with read_chat_snapshot(root, workspace_id, chat_id) as metadata:
+                settings = metadata.get("ordinary_chat_settings", defaults)
+                if not valid(settings):
+                    raise UltraChatError(503, "chat_settings_damaged", "Chat preferences could not be verified")
+                return {"settings": dict(settings), "applied_to_provider": False, "automatic_compression": False}
         try:
             with core._existing_workspace_writer(root, workspace_id) as writer:
                 parts, metadata = core._require_chat_for_write(writer, chat_id)
                 settings = metadata.get("ordinary_chat_settings", defaults)
                 if not valid(settings):
                     raise UltraChatError(503, "chat_settings_damaged", "Chat preferences could not be verified")
-                if update is not ... and (update != settings or "ordinary_chat_settings" not in metadata):
+                if update != settings or "ordinary_chat_settings" not in metadata:
                     core._replace_verified(writer.anchor, parts + ("metadata.json",),
                         core._json_bytes({**metadata, "ordinary_chat_settings": dict(update)}))
                     settings = update
@@ -831,6 +847,8 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         return page
 
     def _project_message_usage(self, wa_workspace_id, chat_id, page):
+        if page["history_state"] in {"unavailable", "too_large"}:
+            return {"available": False, "synthetic": True}
         ids = {m["message_id"] for m in page["messages"]
                if m["role"] == "assistant" and not m.get("too_large_for_page")}
         summary = self.chat_usage(wa_workspace_id, chat_id, message_ids=ids)
@@ -842,9 +860,9 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
 
     def chat_usage(self, wa_workspace_id, chat_id, *, message_ids=None):
         """Read existing durable attempts once each; no ledger or stored totals."""
-        import run_store
         from .turn_service import TURN
-        root, workspace_id = self._writable_workspace(_core(), wa_workspace_id)
+        core = _core()
+        root, workspace_id = self._writable_workspace(core, wa_workspace_id)
         turns = self._turns_for(root, workspace_id, chat_id)
         keys = ("prompt_tokens", "completion_tokens", "reasoning_tokens", "total_tokens")
         known, missing = dict.fromkeys(keys, 0), dict.fromkeys(keys, 0)
@@ -852,10 +870,12 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         last, seen = None, set()
         incomplete_local_usage = False
         message_metrics = {}
-        with turns._session(root, workspace_id, chat_id):
-            index = run_store.load_workspace_run_index(root)
+        with turns._read_session(root, workspace_id, chat_id):
+            runs, _, source = _run_index(core, root)
+            if source != "run_index":
+                return {"available": False, "synthetic": True}
             entries = [(int(entry["display_id"].split("-")[-1]), run_id)
-                       for run_id, entry in index["runs"].items()
+                       for run_id, entry in runs.items()
                        if entry.get("chat_id") == chat_id and TURN.fullmatch(run_id)]
             if len(entries) > 512:
                 raise ValueError("Usage projection exceeds bounded read")
@@ -1055,11 +1075,13 @@ def _run_index(core: Any, workspace_root: str) -> tuple[dict, dict, str]:
             if exc.code == "missing":
                 continue
             return {}, {}, "run_index_unavailable"
-        revision = value.get("revision", 0) if isinstance(value, dict) else None
-        if (not isinstance(value, dict) or not isinstance(value.get("runs"), dict)
-                or not isinstance(value.get("tasks"), dict) or not isinstance(revision, int)):
+        # Validate the already bounded JSON in memory; do not reopen the index or acquire a writer.
+        import run_store
+        try:
+            value = run_store._validate_index(value)
+        except ValueError:
             return {}, {}, "run_index_unavailable"
-        candidates.append((revision, canonical, value))
+        candidates.append((value["revision"], canonical, value))
     if not candidates:
         return {}, {}, "no_run_index"
     index = max(candidates, key=lambda item: (item[0], item[1]))[2]
