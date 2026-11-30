@@ -141,6 +141,67 @@ class ExternalApiTests(unittest.TestCase):
         self.assertEqual(len(list(self.root.rglob("*.dpapi"))),1)
         self.assertEqual(len(self.api.ultra_connections.catalog()["columns"]["api"]["connections"]),7)
 
+    @unittest.skipUnless(os.name=="nt","Windows DPAPI")
+    def test_new_secret_has_explicit_current_owner_and_protected_dacl(self):
+        import win32api
+        import win32con
+        import win32security as security
+        from web_alarm.colibri_bridge_transport import _windows_private_acl
+        self.assertTrue(self.save()["connection"]["credential_present"])
+        path = next(self.root.rglob("*.dpapi"))
+        token = security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY)
+        try:
+            actor = security.ConvertSidToStringSid(security.GetTokenInformation(token, security.TokenUser)[0])
+        finally:
+            token.Close()
+        desc = security.GetNamedSecurityInfo(str(path), security.SE_FILE_OBJECT,
+            security.OWNER_SECURITY_INFORMATION | security.DACL_SECURITY_INFORMATION)
+        self.assertEqual(security.ConvertSidToStringSid(desc.GetSecurityDescriptorOwner()), actor)
+        control, _ = desc.GetSecurityDescriptorControl()
+        self.assertTrue(control & 0x1000, "new credential DACL must be protected")
+        _windows_private_acl(path.parent)
+        _windows_private_acl(path)
+        self.assertEqual(_crypt(path.read_bytes(), False), KEY.encode())
+
+    @unittest.skipUnless(os.name=="nt","Windows DPAPI")
+    def test_new_secret_acl_refusal_prevents_settings_publication(self):
+        from web_alarm import external_api_secrets as secrets
+        from web_alarm.colibri_bridge_transport import BridgeFault
+        self.save()
+        previous = next(self.root.rglob("*.dpapi"))
+        before = self.api.model_cards.settings_path.read_bytes()
+        original = previous.read_bytes()
+        real_acl = secrets._windows_private_acl
+        refused = []
+
+        def reject_new_file(path):
+            if path.suffix == ".dpapi" and path != previous:
+                refused.append(path)
+                raise BridgeFault("unsafe_discovery")
+            return real_acl(path)
+
+        with patch.object(secrets, "_windows_private_acl", side_effect=reject_new_file):
+            with self.assertRaises(ApiError):
+                self.save(api_key="ROTATION-SYNTHETIC")
+        self.assertEqual(len(refused), 1)
+        self.assertFalse(refused[0].exists())
+        self.assertEqual(self.api.model_cards.settings_path.read_bytes(), before)
+        self.assertEqual(list(self.root.rglob("*.dpapi")), [previous])
+        self.assertEqual(previous.read_bytes(), original)
+        self.assertTrue(self.get()["connection"]["credential_present"])
+
+    @unittest.skipUnless(os.name=="nt","Windows DPAPI")
+    def test_new_secret_collision_never_overwrites_or_deletes_existing_file(self):
+        from web_alarm.external_api_secrets import SecretError, protect_secret, write_credential
+        self.save()
+        path = next(self.root.rglob("*.dpapi"))
+        before = path.read_bytes()
+        identity = path.stem.removeprefix("external-api-")
+        with self.assertRaises(SecretError):
+            write_credential(path.parent.parent, identity, protect_secret("COLLISION-SYNTHETIC"))
+        self.assertEqual(path.read_bytes(), before)
+        self.assertTrue(self.get()["connection"]["credential_present"])
+
     def test_dpapi_failure_is_closed(self):
         from web_alarm.external_api_secrets import SecretError
         with patch("web_alarm.external_api_secrets.protect_secret",side_effect=SecretError("fail")):

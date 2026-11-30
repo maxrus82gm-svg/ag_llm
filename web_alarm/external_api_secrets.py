@@ -1,4 +1,5 @@
 """Windows user-bound DPAPI storage. No provider requests, no plaintext on disk."""
+import contextlib
 import ctypes
 import os
 import re
@@ -89,7 +90,8 @@ def verify_profile_paths(settings, lock):
         raise SecretError("protected storage path requires review") from None
 
 
-def _create_private_directory(path):
+@contextlib.contextmanager
+def _private_security_attributes(*, directory):
     import win32api
     import win32con
     import win32security as security
@@ -101,26 +103,91 @@ def _create_private_directory(path):
         actor = security.ConvertSidToStringSid(security.GetTokenInformation(token, security.TokenUser)[0])
     finally:
         token.Close()
-    sddl = f"O:{actor}D:P(A;OICI;FA;;;{actor})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)"
+    inherit = "OICI" if directory else ""
+    sddl = f"O:{actor}D:P(A;{inherit};FA;;;{actor})(A;{inherit};FA;;;SY)(A;{inherit};FA;;;BA)"
     descriptor = ctypes.c_void_p()
     parse_sddl = ctypes.WinDLL("advapi32", use_last_error=True).ConvertStringSecurityDescriptorToSecurityDescriptorW
     parse_sddl.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p), ctypes.c_void_p]
     parse_sddl.restype = wintypes.BOOL
     if not parse_sddl(sddl, 1, ctypes.byref(descriptor), None):
         raise ctypes.WinError(ctypes.get_last_error())
-    attributes = _SecurityAttributes(ctypes.sizeof(_SecurityAttributes), descriptor, False)
-    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-    create_directory = kernel.CreateDirectoryW
-    create_directory.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(_SecurityAttributes)]
-    create_directory.restype = wintypes.BOOL
-    free = kernel.LocalFree
+    free = ctypes.WinDLL("kernel32", use_last_error=True).LocalFree
     free.argtypes = [ctypes.c_void_p]
     free.restype = ctypes.c_void_p
     try:
-        if not create_directory(str(path), ctypes.byref(attributes)):
-            raise ctypes.WinError(ctypes.get_last_error())
+        yield _SecurityAttributes(ctypes.sizeof(_SecurityAttributes), descriptor, False)
     finally:
         free(descriptor)
+
+
+def _create_private_directory(path):
+    create_directory = ctypes.WinDLL("kernel32", use_last_error=True).CreateDirectoryW
+    create_directory.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(_SecurityAttributes)]
+    create_directory.restype = wintypes.BOOL
+    with _private_security_attributes(directory=True) as attributes:
+        if not create_directory(str(path), ctypes.byref(attributes)):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+
+def write_credential(root, identity, sealed):
+    """Create a new encrypted file with its own explicit owner/DACL; verify before publication."""
+    if os.name != "nt" or type(sealed) is not bytes or not 0 < len(sealed) <= 65536:
+        raise SecretError("protected storage unavailable")
+    path = secret_path(root, identity, create=True)
+    created = False
+    try:
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        create = kernel.CreateFileW
+        create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                           ctypes.POINTER(_SecurityAttributes), wintypes.DWORD,
+                           wintypes.DWORD, wintypes.HANDLE]
+        create.restype = wintypes.HANDLE
+        write = kernel.WriteFile
+        write.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD,
+                          ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
+        write.restype = wintypes.BOOL
+        flush = kernel.FlushFileBuffers
+        flush.argtypes = [wintypes.HANDLE]
+        flush.restype = wintypes.BOOL
+        close = kernel.CloseHandle
+        close.argtypes = [wintypes.HANDLE]
+        close.restype = wintypes.BOOL
+        with _private_security_attributes(directory=False) as attributes:
+            # GENERIC_WRITE, no sharing, CREATE_NEW, NORMAL | OPEN_REPARSE_POINT.
+            # Never open, truncate, or change the ACL of a pre-existing file.
+            handle = create(str(path), 0x40000000, 0, ctypes.byref(attributes),
+                            1, 0x00200080, None)
+            if handle is None or handle == ctypes.c_void_p(-1).value:
+                raise ctypes.WinError(ctypes.get_last_error())
+            created = True
+            try:
+                written = wintypes.DWORD()
+                buffer = ctypes.create_string_buffer(sealed)
+                if not write(handle, buffer, len(sealed), ctypes.byref(written), None):
+                    raise ctypes.WinError(ctypes.get_last_error())
+                if written.value != len(sealed):
+                    raise SecretError("protected storage write incomplete")
+                if not flush(handle):
+                    raise ctypes.WinError(ctypes.get_last_error())
+            finally:
+                if not close(handle):
+                    raise ctypes.WinError(ctypes.get_last_error())
+        # A successful write is not enough: reject an unexpected owner/DACL or
+        # bytes before the settings transaction can reference this credential.
+        if not _verify_path(path, directory=False):
+            raise SecretError("protected storage verification failed")
+        _windows_private_acl(path)
+        with path.open("rb") as stream:
+            if stream.read(65537) != sealed:
+                raise SecretError("protected storage verification failed")
+        return path
+    except Exception:
+        if created:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass  # unreferenced encrypted file; never publish the failed credential
+        raise SecretError("protected storage write or verification failed") from None
 
 
 def secret_path(root, identity, *, create=False):

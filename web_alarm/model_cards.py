@@ -538,7 +538,7 @@ class ModelCards:
                     "state": "CONFIGURED_NOT_VERIFIED" if credential == "VALID" else "CREDENTIAL_REQUIRES_REVIEW"}}
 
     def save_external_api(self, body):
-        from .external_api_secrets import (SecretError, protect_secret, secret_path,
+        from .external_api_secrets import (SecretError, protect_secret, write_credential,
                                            remove_credential, verify_profile_paths)
         import uuid
         if type(body) is not dict or type(body.get("base_revision")) is not int:
@@ -564,7 +564,6 @@ class ModelCards:
             raw = self._load(self.settings_path, SETTINGS_SCHEMA)["data"]
             previous = self._external_entry(raw)
             new_path = None
-            created = False
             if delete:
                 if previous is None:
                     return self.external_api()
@@ -580,18 +579,8 @@ class ModelCards:
                 try:
                     sealed = protect_secret(key)
                     identity = uuid.uuid4().hex
-                    new_path = secret_path(self.settings_path.parent, identity, create=True)
-                    with new_path.open("xb") as handle:
-                        created = True
-                        handle.write(sealed)
-                        handle.flush()
-                        os.fsync(handle.fileno())
+                    new_path = write_credential(self.settings_path.parent, identity, sealed)
                 except (SecretError, OSError):
-                    if created:
-                        try:
-                            new_path.unlink(missing_ok=True)
-                        except OSError:
-                            pass
                     raise ModelCardsStoreError("Protected API key storage failed") from None
                 raw = {**raw, "external_api": {"title": title, "credential_id": identity,
                                                 "timeout_seconds": timeout}}
