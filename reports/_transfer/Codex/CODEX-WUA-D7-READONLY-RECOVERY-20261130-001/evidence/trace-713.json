@@ -1,0 +1,476 @@
+{
+  "unchanged": false,
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/ui/ultra-chat/capability",
+      "status": 200,
+      "created": {
+        "storage/locks": [
+          "dir",
+          1796059597998537500
+        ],
+        "storage/locks/ultra": [
+          "dir",
+          1796059598000049400
+        ],
+        "storage/locks/ultra/colibri_binding.lock": [
+          "file",
+          0,
+          1796059598000049400,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ]
+      },
+      "removed": {},
+      "changed": {
+        "storage": {
+          "before": [
+            "dir",
+            1796059596418519500
+          ],
+          "after": [
+            "dir",
+            1796059597998537500
+          ]
+        }
+      },
+      "write_attempts": [
+        {
+          "action": "os.mkdir",
+          "path": "storage/locks/ultra",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1306:_ultra_chat_request",
+            "ordinary_provider.py:341:capability",
+            "ordinary_provider.py:295:_ensure_standard_transport",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:55:acquire",
+            "pathlib.py:1311:mkdir"
+          ]
+        },
+        {
+          "action": "os.mkdir",
+          "path": "storage/locks",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1306:_ultra_chat_request",
+            "ordinary_provider.py:341:capability",
+            "ordinary_provider.py:295:_ensure_standard_transport",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:55:acquire",
+            "pathlib.py:1315:mkdir",
+            "pathlib.py:1311:mkdir"
+          ]
+        },
+        {
+          "action": "os.mkdir",
+          "path": "storage/locks/ultra",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1306:_ultra_chat_request",
+            "ordinary_provider.py:341:capability",
+            "ordinary_provider.py:295:_ensure_standard_transport",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:55:acquire",
+            "pathlib.py:1316:mkdir",
+            "pathlib.py:1311:mkdir"
+          ]
+        },
+        {
+          "action": "open",
+          "path": "storage/locks/ultra/colibri_binding.lock",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1306:_ultra_chat_request",
+            "ordinary_provider.py:341:capability",
+            "ordinary_provider.py:295:_ensure_standard_transport",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:56:acquire",
+            "pathlib.py:1013:open"
+          ]
+        },
+        {
+          "action": "os.mkdir",
+          "path": "storage/locks/ultra",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1306:_ultra_chat_request",
+            "ordinary_provider.py:347:capability",
+            "ordinary_provider.py:280:_standard_catalog",
+            "ordinary_provider.py:295:_ensure_standard_transport",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:55:acquire",
+            "pathlib.py:1311:mkdir"
+          ]
+        },
+        {
+          "action": "open",
+          "path": "storage/locks/ultra/colibri_binding.lock",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1306:_ultra_chat_request",
+            "ordinary_provider.py:347:capability",
+            "ordinary_provider.py:280:_standard_catalog",
+            "ordinary_provider.py:295:_ensure_standard_transport",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:56:acquire",
+            "pathlib.py:1013:open"
+          ]
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/ultra/chat/workspaces",
+      "status": 200,
+      "created": {},
+      "removed": {},
+      "changed": {},
+      "write_attempts": []
+    },
+    {
+      "method": "GET",
+      "path": "/ultra/chat/workspaces/ws_f7c9e62cca894c5c90427d99d3f31956/chats",
+      "status": 200,
+      "created": {},
+      "removed": {},
+      "changed": {},
+      "write_attempts": []
+    },
+    {
+      "method": "GET",
+      "path": "/ultra/chat/workspaces/ws_1bb6786f357249ae94daa5bf176a76b3/chats",
+      "status": 200,
+      "created": {},
+      "removed": {},
+      "changed": {},
+      "write_attempts": []
+    },
+    {
+      "method": "GET",
+      "path": "/ultra/chat/workspaces/ws_f7c9e62cca894c5c90427d99d3f31956/chats/chat_a1607af58ac149fcb98e1928a48e7fa8/messages",
+      "status": 200,
+      "created": {},
+      "removed": {},
+      "changed": {},
+      "write_attempts": [
+        {
+          "action": "os.mkdir",
+          "path": "p/.ultra/locks",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1314:_ultra_chat_request",
+            "ultra_chat.py:168:<lambda>",
+            "ordinary_provider.py:937:messages",
+            "ultra_chat.py:836:_project_message_usage",
+            "ultra_chat.py:855:chat_usage",
+            "contextlib.py:137:__enter__",
+            "turn_service.py:190:_session",
+            "contextlib.py:137:__enter__",
+            "context_storage.py:2067:_existing_workspace_writer",
+            "contextlib.py:137:__enter__",
+            "context_storage.py:1988:_workspace_writer_lock",
+            "context_storage.py:1927:_ensure_write_directory"
+          ]
+        },
+        {
+          "action": "open",
+          "path": "p/.ultra/locks/writer.lock",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1314:_ultra_chat_request",
+            "ultra_chat.py:168:<lambda>",
+            "ordinary_provider.py:937:messages",
+            "ultra_chat.py:836:_project_message_usage",
+            "ultra_chat.py:855:chat_usage",
+            "contextlib.py:137:__enter__",
+            "turn_service.py:190:_session",
+            "contextlib.py:137:__enter__",
+            "context_storage.py:2067:_existing_workspace_writer",
+            "contextlib.py:137:__enter__",
+            "context_storage.py:1995:_workspace_writer_lock"
+          ]
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/ultra/chat/workspaces/ws_f7c9e62cca894c5c90427d99d3f31956/chats/chat_dcf4d5f712da40be90e8edd1030dda1d/messages",
+      "status": 200,
+      "created": {},
+      "removed": {},
+      "changed": {},
+      "write_attempts": [
+        {
+          "action": "os.mkdir",
+          "path": "p/.ultra/locks",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1314:_ultra_chat_request",
+            "ultra_chat.py:168:<lambda>",
+            "ordinary_provider.py:937:messages",
+            "ultra_chat.py:836:_project_message_usage",
+            "ultra_chat.py:855:chat_usage",
+            "contextlib.py:137:__enter__",
+            "turn_service.py:190:_session",
+            "contextlib.py:137:__enter__",
+            "context_storage.py:2067:_existing_workspace_writer",
+            "contextlib.py:137:__enter__",
+            "context_storage.py:1988:_workspace_writer_lock",
+            "context_storage.py:1927:_ensure_write_directory"
+          ]
+        },
+        {
+          "action": "open",
+          "path": "p/.ultra/locks/writer.lock",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1314:_ultra_chat_request",
+            "ultra_chat.py:168:<lambda>",
+            "ordinary_provider.py:937:messages",
+            "ultra_chat.py:836:_project_message_usage",
+            "ultra_chat.py:855:chat_usage",
+            "contextlib.py:137:__enter__",
+            "turn_service.py:190:_session",
+            "contextlib.py:137:__enter__",
+            "context_storage.py:2067:_existing_workspace_writer",
+            "contextlib.py:137:__enter__",
+            "context_storage.py:1995:_workspace_writer_lock"
+          ]
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/ultra/chat/workspaces/ws_1bb6786f357249ae94daa5bf176a76b3/chats/chat_a1607af58ac149fcb98e1928a48e7fa8/messages",
+      "status": 200,
+      "created": {},
+      "removed": {},
+      "changed": {},
+      "write_attempts": []
+    },
+    {
+      "method": "GET",
+      "path": "/ultra/chat/workspaces?x=1",
+      "status": 400,
+      "created": {},
+      "removed": {},
+      "changed": {},
+      "write_attempts": []
+    },
+    {
+      "method": "GET",
+      "path": "/ui/ultra-chat/capability",
+      "status": 200,
+      "created": {},
+      "removed": {},
+      "changed": {},
+      "write_attempts": [
+        {
+          "action": "os.mkdir",
+          "path": "storage/locks/ultra",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1306:_ultra_chat_request",
+            "ordinary_provider.py:341:capability",
+            "ordinary_provider.py:295:_ensure_standard_transport",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:55:acquire",
+            "pathlib.py:1311:mkdir"
+          ]
+        },
+        {
+          "action": "open",
+          "path": "storage/locks/ultra/colibri_binding.lock",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1306:_ultra_chat_request",
+            "ordinary_provider.py:341:capability",
+            "ordinary_provider.py:295:_ensure_standard_transport",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:56:acquire",
+            "pathlib.py:1013:open"
+          ]
+        },
+        {
+          "action": "os.mkdir",
+          "path": "storage/locks/ultra",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1306:_ultra_chat_request",
+            "ordinary_provider.py:347:capability",
+            "ordinary_provider.py:280:_standard_catalog",
+            "ordinary_provider.py:295:_ensure_standard_transport",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:55:acquire",
+            "pathlib.py:1311:mkdir"
+          ]
+        },
+        {
+          "action": "open",
+          "path": "storage/locks/ultra/colibri_binding.lock",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1563:do_GET",
+            "server.py:1491:_run",
+            "server.py:1521:_run_inner",
+            "server.py:1306:_ultra_chat_request",
+            "ordinary_provider.py:347:capability",
+            "ordinary_provider.py:280:_standard_catalog",
+            "ordinary_provider.py:295:_ensure_standard_transport",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:56:acquire",
+            "pathlib.py:1013:open"
+          ]
+        }
+      ]
+    }
+  ]
+}

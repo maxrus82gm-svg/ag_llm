@@ -1,0 +1,32 @@
+{
+  "schema": "test-registry-delta-v1",
+  "task_id": "CODEX-WUA-D7-READONLY-RECOVERY-20261130-001",
+  "env": "Windows, Python 3.12.10, pytest 9.1.1, Node 22.20.0, task-local OFFLINE guards",
+  "source_manifest": "source_manifest.json",
+  "runner_selectors": "commands.md",
+  "verification": "AUTHOR PASS in D7 scope, pending independent WEB40 review",
+  "runs": [
+    {"selector": "test_web_alarm_ultra_chat.DataTests.test_d7_every_get_leaves_storage_and_workspaces_unchanged", "source": "713", "pass": 0, "fail": 1, "evidence": "evidence/d7-713.log"},
+    {"selector": "same unchanged D7", "source": "714", "pass": 0, "fail": 1, "evidence": "evidence/d7-714.log"},
+    {"selector": "same unchanged D7", "source": "714 + patch", "isolated_repeats": 10, "pass": 10, "fail": 0, "evidence": "evidence/d7-repeats.txt"},
+    {"selector": "D7 focused", "pass": 8, "fail": 0, "evidence": "evidence/d7-focused.log"},
+    {"selector": "D7 N01–N05", "expected_red": 5, "unexpected_outcome": 0, "evidence": "evidence/d7-negative-final.log"},
+    {"selector": "HTTP/ordinary including unchanged D7 and D8", "pass": 36, "fail": 0, "evidence": "evidence/http.log"},
+    {"selector": "External API/ModelCards/UltraConnections/Bridge/launcher", "pass": 107, "fail": 0, "evidence": "evidence/bindings.log"},
+    {"selector": "Turn/usage/Agent", "pass": 47, "fail": 0, "evidence": "evidence/turn-agent.log"},
+    {"selector": "STANDARD OFFLINE", "pass": 57, "fail": 0, "evidence": "evidence/standard.log"},
+    {"selector": "Run Store/Context Storage", "pass": 118, "fail": 0, "skip": 4, "subtest_pass": 161, "evidence": "evidence/storage-final.log"},
+    {"selector": "EVM/Ultra Chat/Operator JS", "pass": 217, "fail": 0, "evidence": "evidence/js.log"},
+    {"selector": "S1 STATIC", "pass": 16, "fail": 0, "evidence": "evidence/s1-final.log"},
+    {"selector": "S2 FULL", "pass": 73, "fail": 0, "evidence": "evidence/s2-result.json"},
+    {"selector": "test_wua_666_gates", "pass": 5, "fail": 0, "evidence": "evidence/safety-negatives.log"}
+  ],
+  "reuse": {
+    "H54": "Prior exact-snapshot verification and optional probes retained as historical evidence. Mandatory current source regression rerun; H54 source payloads compared using SHA-256.",
+    "historical_remote": "714 hosted 35/36 and skipped follow-on steps retained as historical. Revised local outputs are not hosted CI.",
+    "scope": "Only mandatory and impacted selectors repeated. Unrelated probes and full discovery not repeated."
+  },
+  "not_run": ["S1 historical RAW FULL", "hosted CI of final SHA", "product GUI or LIVE"],
+  "open": ["Standalone registered STANDARD GET /ui/colibri uses writer lock; outside this patch scope"],
+  "counts": "No sum across overlapping groups and repeats."
+}

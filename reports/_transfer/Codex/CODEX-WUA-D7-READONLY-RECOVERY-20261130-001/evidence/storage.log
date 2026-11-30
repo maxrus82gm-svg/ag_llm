@@ -1,0 +1,66 @@
+-p (unittest.loader._FailedTest.-p) ... ERROR
+no:cacheprovider (unittest.loader._FailedTest.no:cacheprovider) ... ERROR
+--basetemp=M:\GitHub\ag_llm\_ultra_agent_test\CODEX_D7_RECOVERY_20261130\runtime\storage/pytest-tmp (unittest.loader._FailedTest.--basetemp=M:\GitHub\ag_llm\_ultra_agent_test\CODEX_D7_RECOVERY_20261130\runtime\storage/pytest-tmp) ... ERROR
+-q (unittest.loader._FailedTest.-q) ... ERROR
+py (unittest.loader._FailedTest.py) ... ERROR
+py (unittest.loader._FailedTest.py) ... ERROR
+
+======================================================================
+ERROR: -p (unittest.loader._FailedTest.-p)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: -p
+Traceback (most recent call last):
+  File "<USERPROFILE>\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '-p'
+
+
+======================================================================
+ERROR: no:cacheprovider (unittest.loader._FailedTest.no:cacheprovider)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: no:cacheprovider
+Traceback (most recent call last):
+  File "<USERPROFILE>\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 137, in loadTestsFromName
+OFFLINE_NETWORK_DENIALS=0
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'no:cacheprovider'
+
+
+======================================================================
+ERROR: --basetemp=M:\GitHub\ag_llm\_ultra_agent_test\CODEX_D7_RECOVERY_20261130\runtime\storage/pytest-tmp (unittest.loader._FailedTest.--basetemp=M:\GitHub\ag_llm\_ultra_agent_test\CODEX_D7_RECOVERY_20261130\runtime\storage/pytest-tmp)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: --basetemp=M:\GitHub\ag_llm\_ultra_agent_test\CODEX_D7_RECOVERY_20261130\runtime\storage/pytest-tmp
+Traceback (most recent call last):
+  File "<USERPROFILE>\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '--basetemp=M:\\GitHub\\ag_llm\\_ultra_agent_test\\CODEX_D7_RECOVERY_20261130\\runtime\\storage/pytest-tmp'
+
+
+======================================================================
+ERROR: -q (unittest.loader._FailedTest.-q)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: -q
+Traceback (most recent call last):
+  File "<USERPROFILE>\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '-q'
+
+
+======================================================================
+ERROR: py (unittest.loader._FailedTest.py)
+----------------------------------------------------------------------
+AttributeError: module 'test_run_store_v2' has no attribute 'py'
+
+======================================================================
+ERROR: py (unittest.loader._FailedTest.py)
+----------------------------------------------------------------------
+AttributeError: module 'test_ultra_chat_storage' has no attribute 'py'
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (errors=6)

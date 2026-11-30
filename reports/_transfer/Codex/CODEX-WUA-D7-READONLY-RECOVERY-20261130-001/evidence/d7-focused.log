@@ -1,0 +1,14 @@
+test_capability_creates_no_store_lock (test_readonly_recovery.ReadOnlyRecoveryTests.test_capability_creates_no_store_lock) ... ok
+test_first_writer_that_creates_lock_refuses_optimistic_read (test_readonly_recovery.ReadOnlyRecoveryTests.test_first_writer_that_creates_lock_refuses_optimistic_read) ... ok
+test_foreign_chat_metadata_is_refused (test_readonly_recovery.ReadOnlyRecoveryTests.test_foreign_chat_metadata_is_refused) ... ok
+test_history_with_existing_lock_is_read_only (test_readonly_recovery.ReadOnlyRecoveryTests.test_history_with_existing_lock_is_read_only) ... ok
+test_invalid_index_has_no_zero_counters_or_repair (test_readonly_recovery.ReadOnlyRecoveryTests.test_invalid_index_has_no_zero_counters_or_repair) ... ok
+test_missing_writer_lock_stays_absent (test_readonly_recovery.ReadOnlyRecoveryTests.test_missing_writer_lock_stays_absent) ... ok
+test_read_only_handle_serializes_the_real_writer (test_readonly_recovery.ReadOnlyRecoveryTests.test_read_only_handle_serializes_the_real_writer) ... ok
+test_reparse_lock_directory_is_refused (test_readonly_recovery.ReadOnlyRecoveryTests.test_reparse_lock_directory_is_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 13.576s
+
+OK
+OFFLINE_NETWORK_DENIALS=0

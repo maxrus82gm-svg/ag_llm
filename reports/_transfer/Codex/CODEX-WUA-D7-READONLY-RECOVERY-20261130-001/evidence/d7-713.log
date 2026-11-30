@@ -1,0 +1,16 @@
+test_d7_every_get_leaves_storage_and_workspaces_unchanged (test_web_alarm_ultra_chat.DataTests.test_d7_every_get_leaves_storage_and_workspaces_unchanged) ... FAIL
+
+OFFLINE_NETWORK_DENIALS=0
+======================================================================
+FAIL: test_d7_every_get_leaves_storage_and_workspaces_unchanged (test_web_alarm_ultra_chat.DataTests.test_d7_every_get_leaves_storage_and_workspaces_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\_ultra_agent_test\CODEX_D7_RECOVERY_20261130\baseline_713\test_web_alarm_ultra_chat.py", line 486, in test_d7_every_get_leaves_storage_and_workspaces_unchanged
+    self.assertEqual(snapshot(self.base), before)
+AssertionError: {'bar[130 chars]6059540266436700), 'storage/locks': ('dir', 17[3587 chars]800)} != {'bar[130 chars]6059538855677900), 'storage/tasks': ('dir', 17[3341 chars]800)}
+Diff is 6664 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 2.078s
+
+FAILED (failures=1)

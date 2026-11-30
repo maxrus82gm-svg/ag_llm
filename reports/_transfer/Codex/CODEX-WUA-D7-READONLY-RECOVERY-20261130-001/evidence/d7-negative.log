@@ -1,0 +1,16 @@
+test_N01 (test_d7_negative_controls.D7NegativeControls.test_N01) ... ok
+test_N02 (test_d7_negative_controls.D7NegativeControls.test_N02) ... ok
+test_N03 (test_d7_negative_controls.D7NegativeControls.test_N03) ... ok
+test_N04 (test_d7_negative_controls.D7NegativeControls.test_N04) ... ok
+test_N05 (test_d7_negative_controls.D7NegativeControls.test_N05) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 16.742s
+
+OK
+N01 EXPECTED RED: capability changed storage
+N02 EXPECTED RED: history changed storage
+N03 EXPECTED RED: missing writer lock was created by GET
+N04 EXPECTED RED: foreign chat metadata was accepted
+N05 EXPECTED RED: reparse lock directory was accepted
+OFFLINE_NETWORK_DENIALS=0

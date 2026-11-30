@@ -1,0 +1,381 @@
+diff --git a/test_rt002_s2_budget_policy.py b/test_rt002_s2_budget_policy.py
+--- a/test_rt002_s2_budget_policy.py
++++ b/test_rt002_s2_budget_policy.py
+@@ -1586,10 +1586,11 @@
+ OFFLINE_ADMISSION_GATES.update(s1._MVP_RECON.get('policy_gates', {}))
+ # Reviewed #708 STANDARD Colibri and #711 Agent READ OFFLINE wiring.
+ # Full-module pins only. The underlying dependency graph and traversal stay intact.
++# D7: observational Chat/Turn reads reuse bounded storage checks and no execution admission.
+ OFFLINE_ADMISSION_GATES.update({
+-    "web_alarm.ordinary_provider": "144674bc5af412431070f96a819785dced977be074ba373bc7669a80fe473b31",
+-    "web_alarm.turn_service": "59180b40d8b4532e4c45bc7b0ca112c9438b716ef9b46bf583f00a6010eb4f1d",
+-    "web_alarm.ultra_chat": "8086f975938b7f7d5ad5b8209337abe48ecf5358cc0a73a307fa964461f92cdd",
++    "web_alarm.ordinary_provider": "97b87788f6083747ac28f6dacbf892d292f6cb8f08df3fbe223655a9508e358e",
++    "web_alarm.turn_service": "6b91d76efdc2862bbb3d3a2dc3e19b11a507c150d5900025c91e354f77c8104b",
++    "web_alarm.ultra_chat": "cfc929d931b37d6c3c1c63ebf26be56eddd91bb1561e4692329db9d52d60808c",
+ })
+ OFFLINE_GUARD_BOOTSTRAPS = {
+     "web_alarm.ordinary_test_fixture": "1713c014cb87affb17411ee7df97e1ede6ec7c7fbaa83389d7a11d2a585dc76a",
+diff --git a/web_alarm/ordinary_provider.py b/web_alarm/ordinary_provider.py
+--- a/web_alarm/ordinary_provider.py
++++ b/web_alarm/ordinary_provider.py
+@@ -291,10 +291,18 @@
+         from .colibri_binding import BindingError
+         from .colibri_bridge_transport import BridgeFault, StandardColibriTransport
+         try:
+-            controller=self._api.ultra_connections.managed_client()
+-            status=controller.status()
+-            binding=controller.current if status['state']!='ERROR' else None
+-        except (ValueError, BindingError):
++            connections = self._api.ultra_connections
++            controller = connections.managed_client()
++            # BindingStore publishes by atomic replace. Reuse the bounded load
++            # and persisted-vs-cache comparison without creating a writer lock.
++            with connections._catalog_lock:
++                try:
++                    controller._check_store()
++                    binding = controller.current
++                except (BindingError, OSError) as exc:
++                    controller._mark_unavailable(str(exc) if isinstance(exc, BindingError) else "binding_unavailable")
++                    binding = None
++        except ValueError:
+             binding=None
+         if binding is None:
+             self._colibri_transport=None
+@@ -636,37 +644,48 @@
+             raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
+         core = _core()
+         root, wid = self._writable_workspace(core, wa_workspace_id)
++
++        def projection(metadata, enrolled):
++            selected = metadata.get("ordinary_chat_model", self._default_model()) if update is ... else update["model_ref"]
++            import re
++            saved_local = type(selected) is str and re.fullmatch(r"tgt_[a-f0-9]{64}", selected)
++            if selected not in allowed and not saved_local:
++                raise UltraChatError(409, "ordinary_model_invalid", "Saved model requires review")
++            return {"model_ref": selected, "persisted": "ordinary_chat_model" in metadata or update is not ...,
++                    "enabled": self._api is None or self._api.model_cards.is_enabled(selected),
++                    "enrolled": enrolled,
++                    **({"availability": "AVAILABLE" if selected in local_ids else "UNAVAILABLE"} if saved_local else {})}
++
++        if update is ...:
++            from .turn_service import read_chat_snapshot
++            with read_chat_snapshot(root, wid, chat_id) as metadata:
++                enrolled = True
++                if self._factory._fixture is None:
++                    from ultra_budget_ledger import BudgetLedger, LedgerDenied
++                    try:
++                        # Verify existing ledger facts without obtaining its writer lock.
++                        BudgetLedger(root, wid)._load()
++                    except (LedgerDenied, OSError, ValueError, TypeError, core.StorageWriteError):
++                        enrolled = False
++                return projection(metadata, enrolled)
+         try:
+             with core._existing_workspace_writer(root, wid) as writer:
+                 parts, metadata = core._require_chat_for_write(writer, chat_id)
+                 enrolled = True
+                 if self._factory._fixture is None:
+-                    # Reads never enroll. Explicit model selection is the local
+-                    # consent point to initialize an empty audit, preserving all
+-                    # old Run/RAW/UNKNOWN and rejecting a damaged audit.
++                    # Explicit model selection is the local consent point to
++                    # initialize an empty audit, preserving existing evidence.
+                     from ultra_budget_ledger import BudgetLedger, LedgerDenied
+                     try:
+-                        ledger = BudgetLedger(root, wid)
+-                        if update is ...:
+-                            ledger.recover()
+-                        else:
+-                            ledger.initialize()
++                        BudgetLedger(root, wid).initialize()
+                     except LedgerDenied:
+                         enrolled = False
+-                fallback = self._default_model()
+-                selected = metadata.get("ordinary_chat_model", fallback) if update is ... else update['model_ref']
+-                import re
+-                saved_local=type(selected) is str and re.fullmatch(r"tgt_[a-f0-9]{64}",selected)
+-                if selected not in allowed and not saved_local:
+-                    raise UltraChatError(409, "ordinary_model_invalid", "Saved model requires review")
+-                if update is not ... and metadata.get('ordinary_chat_model') != selected:
++                view = projection(metadata, enrolled)
++                selected = view["model_ref"]
++                if metadata.get('ordinary_chat_model') != selected:
+                     core._replace_verified(writer.anchor, parts + ("metadata.json",),
+                         core._json_bytes({**metadata, "ordinary_chat_model": selected}))
+-                return {"model_ref": selected, "persisted": "ordinary_chat_model" in metadata or update is not ...,
+-                        "enabled": self._api is None or self._api.model_cards.is_enabled(selected),
+-                        "enrolled": enrolled,
+-                        **({"availability":"AVAILABLE" if selected in local_ids else "UNAVAILABLE"}
+-                           if saved_local else {})}
++                return view
+         except (core.StorageWriteError, core.ChatNotFoundError, OSError, ValueError):
+             raise UltraChatError(503, "ordinary_model_unavailable", "Chat model could not be verified") from None
+ 
+diff --git a/web_alarm/turn_service.py b/web_alarm/turn_service.py
+--- a/web_alarm/turn_service.py
++++ b/web_alarm/turn_service.py
+@@ -10,8 +10,10 @@
+ from dataclasses import asdict
+ import hashlib
+ import json
++import os
+ from pathlib import Path
+ import re
++import stat
+ import tempfile
+ import threading
+ import time
+@@ -34,6 +36,80 @@
+ KEY = re.compile(r'^[A-Za-z0-9_-]{16,128}$')
+ TURN = re.compile(r'^turn_[0-9a-f]{64}$')
+ STATES = {'ACCEPTING', 'READY', 'ATTEMPTING', 'SUCCEEDED', 'FAILED', 'CANCELLED', 'UNKNOWN'}
++
++
++def _observed_writer_lock(anchor, parts):
++    try:
++        core._verify_directory(anchor, parts[:-1])
++        info = anchor.path(parts).lstat()
++    except FileNotFoundError:
++        return None
++    except core.StorageReadError as error:
++        if error.code == "missing":
++            return None
++        raise
++    if core._is_link_or_reparse(info) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
++        raise core.StorageReadError("unsafe_storage_link")
++    return info.st_dev, info.st_ino
++
++
++@contextlib.contextmanager
++def read_chat_snapshot(root, workspace_id, chat_id):
++    """Hold the existing Workspace lock through a read-only handle, or verify it stayed absent."""
++    try:
++        if not isinstance(chat_id, str) or not core._CHAT_ID_RE.fullmatch(chat_id):
++            raise UltraChatError(400, "invalid_ultra_chat_request", "Invalid chat_id")
++        if Path(root).resolve(strict=True) != Path(root):
++            raise core.StorageReadError("unsafe_storage_link")
++        limits = core.DEFAULT_READ_LIMITS
++        anchor, identity = core._open_workspace_bounded(root, limits)
++        if identity["workspace_id"] != workspace_id:
++            raise core.StorageReadError("workspace_identity_changed")
++        lock = (core.ULTRA_DIRNAME, core.LOCKS_DIRNAME, core.WRITER_LOCK_NAME)
++        observed = _observed_writer_lock(anchor, lock)
++        with contextlib.ExitStack() as cleanup:
++            if observed is not None and anchor.expected(lock) not in core._held_writer_locks():
++                fd = core._open_file_no_follow(anchor.path(lock))
++                handle = cleanup.enter_context(os.fdopen(fd, "rb"))
++                info = os.fstat(fd)
++                if (not stat.S_ISREG(info.st_mode) or core._is_link_or_reparse(info) or info.st_nlink != 1
++                        or (info.st_dev, info.st_ino) != observed
++                        or os.path.normcase(core._final_path_of_fd(fd)) != anchor.expected(lock)):
++                    raise core.StorageReadError("unsafe_storage_link")
++                deadline = time.monotonic() + core.WRITER_LOCK_TIMEOUT_SECONDS
++                while not core._try_lock_byte(handle):
++                    if time.monotonic() >= deadline:
++                        raise core.StorageReadError("workspace_busy")
++                    time.sleep(core._WRITER_LOCK_POLL_SECONDS)
++                cleanup.callback(core._release_lock_byte, handle)
++
++            def verify():
++                current, seen = core._open_workspace_bounded(root, limits)
++                if (current.final != anchor.final or seen["workspace_id"] != workspace_id
++                        or _observed_writer_lock(anchor, lock) != observed):
++                    raise core.StorageReadError("workspace_changed")
++                chat_parts = (core.ULTRA_DIRNAME, "chats", chat_id)
++                for depth in (2, 3):
++                    core._verify_directory(anchor, chat_parts[:depth])
++                data = core._read_json_bounded(anchor, (*chat_parts, "metadata.json"), limits.max_chat_metadata_bytes)
++                if (core._chat_metadata_problem(data, chat_id, workspace_id)
++                        or data.get("schema_version", core.SCHEMA_VERSION) != core.SCHEMA_VERSION):
++                    raise core.StorageReadError("chat_damaged")
++                return data
++
++            try:
++                metadata = verify()
++            except core.StorageReadError as error:
++                if error.code == "missing":
++                    raise UltraChatError(404, "chat_not_found", "Chat is not in this Workspace") from None
++                raise
++            yield metadata
++            if verify() != metadata:
++                raise core.StorageReadError("chat_changed")
++    except UltraChatError:
++        raise
++    except (OSError, ValueError, core.StorageReadError):
++        raise UltraChatError(503, "turn_storage_unavailable", "Chat storage could not be verified") from None
+ DIAGNOSTICS = frozenset({'response_model_version_mismatch', 'invalid_json_response',
+     'response_limit_exceeded', 'provider_http_status', 'admission_denied',
+     'admission_commit_uncertain', 'transport_failed_after_start',
+@@ -609,8 +685,23 @@
+     def _is_active(self, root, turn):
+         with self._active_lock: return (str(Path(root).resolve()),turn['turn_id']) in self._active
+ 
++    @contextlib.contextmanager
++    def _read_session(self, root, workspace_id, chat_id):
++        from .workspace_registry import WorkspaceRegistryError
++        scope = self._provider_workspace or self._colibri_scope
++        try:
++            if (Path(root).resolve() not in self.test_roots
++                    or (scope is not None and (Path(root) != scope.root or workspace_id != scope.workspace_id
++                        or scope.registry.find_by_root(scope.root) is None))):
++                raise UltraChatError(403, 'test_turn_unavailable', 'Turn reading is disabled for this Workspace')
++            with read_chat_snapshot(root, workspace_id, chat_id):
++                yield
++        except (WorkspaceRegistryError, OSError, ValueError, TypeError, KeyError,
++                core.StorageReadError, core.StorageWriteError):
++            raise UltraChatError(503, "turn_storage_unavailable", "Turn could not be verified") from None
++
+     def get(self, root, workspace_id, chat_id, turn_id):
+-        with self._session(root, workspace_id, chat_id):
++        with self._read_session(root, workspace_id, chat_id):
+             return self._view(root, self._load(root,workspace_id,chat_id,turn_id))
+ 
+     def lookup(self, root, workspace_id, chat_id, key):
+diff --git a/web_alarm/ultra_chat.py b/web_alarm/ultra_chat.py
+--- a/web_alarm/ultra_chat.py
++++ b/web_alarm/ultra_chat.py
+@@ -620,25 +620,27 @@
+                     self._owners.pop(scope, None)
+ 
+     def latest_turn(self, wa_workspace_id, chat_id):
+-        import run_store
+         from .turn_service import TURN
+         core = _core()
+         root, workspace_id = self._writable_workspace(core, wa_workspace_id)
+-        try:
+-            index = run_store.load_workspace_run_index(root)
+-            entries = [(entry["display_id"], run_id) for run_id, entry in index["runs"].items()
+-                       if entry.get("chat_id") == chat_id and TURN.fullmatch(run_id)]
+-            if not entries:
+-                return {"turn": None, "text": None}
+-            _, run_id = max(entries, key=lambda item: int(item[0].split("-")[-1]))
+-            turns = self._turns_for(root, workspace_id, chat_id)
+-            turn = turns.get(root, workspace_id, chat_id, run_id)
+-            text = None
+-            if turn["state"] != "ACCEPTING":
+-                raw = core.read_ultra_json_bounded(root, ("chats", chat_id, "messages", turn["user_message_id"] + ".json"),
+-                                                  max_bytes=32768)
+-                text = raw["original_text"]
+-            return {"turn": turn, "text": text}
++        turns = self._turns_for(root, workspace_id, chat_id)
++        try:
++            with turns._read_session(root, workspace_id, chat_id):
++                runs, _, source = _run_index(core, root)
++                if source == "run_index_unavailable":
++                    raise ValueError("Run index could not be verified")
++                entries = [(entry["display_id"], run_id) for run_id, entry in runs.items()
++                           if entry.get("chat_id") == chat_id and TURN.fullmatch(run_id)]
++                if not entries:
++                    return {"turn": None, "text": None}
++                _, run_id = max(entries, key=lambda item: int(item[0].split("-")[-1]))
++                turn = turns._view(root, turns._load(root, workspace_id, chat_id, run_id))
++                text = None
++                if turn["state"] != "ACCEPTING":
++                    raw = core.read_ultra_json_bounded(root, ("chats", chat_id, "messages", turn["user_message_id"] + ".json"),
++                                                      max_bytes=32768)
++                    text = raw["original_text"]
++                return {"turn": turn, "text": text}
+         except UltraChatError as error:
+             if error.code == "turn_acceptance_incomplete":
+                 return {"turn": None, "text": None}
+@@ -785,16 +787,22 @@
+             raise UltraChatError(400, "invalid_test_model", "Select an available TEST model")
+         core = _core()
+         root, workspace_id = self._writable_workspace(core, wa_workspace_id)
++
++        if update is ...:
++            from .turn_service import read_chat_snapshot
++            with read_chat_snapshot(root, workspace_id, chat_id) as metadata:
++                selected = metadata.get("test_chat_model", allowed[0])
++                if type(selected) is not str or selected not in allowed:
++                    raise UltraChatError(409, "test_chat_model_invalid", "Saved TEST model requires a new selection")
++                return {"model_ref": selected, "persisted": "test_chat_model" in metadata}
+         try:
+             with core._existing_workspace_writer(root, workspace_id) as writer:
+                 parts, metadata = core._require_chat_for_write(writer, chat_id)
+-                selected = metadata.get("test_chat_model", allowed[0]) if update is ... else update["model_ref"]
+-                if type(selected) is not str or selected not in allowed:
+-                    raise UltraChatError(409, "test_chat_model_invalid", "Saved TEST model requires a new selection")
+-                if update is not ... and metadata.get("test_chat_model") != selected:
++                selected = update["model_ref"]
++                if metadata.get("test_chat_model") != selected:
+                     core._replace_verified(writer.anchor, parts + ("metadata.json",),
+                         core._json_bytes({**metadata, "test_chat_model": selected}))
+-                return {"model_ref": selected, "persisted": "test_chat_model" in metadata or update is not ...}
++                return {"model_ref": selected, "persisted": True}
+         except (core.ChatNotFoundError, core.StorageWriteError, ValueError, OSError) as error:
+             raise _write_error(core, error) from None
+ 
+@@ -806,13 +814,21 @@
+             raise UltraChatError(400, "invalid_chat_settings", "Use positive integer token preferences")
+         core = _core()
+         root, workspace_id = self._writable_workspace(core, wa_workspace_id)
++
++        if update is ...:
++            from .turn_service import read_chat_snapshot
++            with read_chat_snapshot(root, workspace_id, chat_id) as metadata:
++                settings = metadata.get("ordinary_chat_settings", defaults)
++                if not valid(settings):
++                    raise UltraChatError(503, "chat_settings_damaged", "Chat preferences could not be verified")
++                return {"settings": dict(settings), "applied_to_provider": False, "automatic_compression": False}
+         try:
+             with core._existing_workspace_writer(root, workspace_id) as writer:
+                 parts, metadata = core._require_chat_for_write(writer, chat_id)
+                 settings = metadata.get("ordinary_chat_settings", defaults)
+                 if not valid(settings):
+                     raise UltraChatError(503, "chat_settings_damaged", "Chat preferences could not be verified")
+-                if update is not ... and (update != settings or "ordinary_chat_settings" not in metadata):
++                if update != settings or "ordinary_chat_settings" not in metadata:
+                     core._replace_verified(writer.anchor, parts + ("metadata.json",),
+                         core._json_bytes({**metadata, "ordinary_chat_settings": dict(update)}))
+                     settings = update
+@@ -831,6 +847,8 @@
+         return page
+ 
+     def _project_message_usage(self, wa_workspace_id, chat_id, page):
++        if page["history_state"] in {"unavailable", "too_large"}:
++            return {"available": False, "synthetic": True}
+         ids = {m["message_id"] for m in page["messages"]
+                if m["role"] == "assistant" and not m.get("too_large_for_page")}
+         summary = self.chat_usage(wa_workspace_id, chat_id, message_ids=ids)
+@@ -842,9 +860,9 @@
+ 
+     def chat_usage(self, wa_workspace_id, chat_id, *, message_ids=None):
+         """Read existing durable attempts once each; no ledger or stored totals."""
+-        import run_store
+         from .turn_service import TURN
+-        root, workspace_id = self._writable_workspace(_core(), wa_workspace_id)
++        core = _core()
++        root, workspace_id = self._writable_workspace(core, wa_workspace_id)
+         turns = self._turns_for(root, workspace_id, chat_id)
+         keys = ("prompt_tokens", "completion_tokens", "reasoning_tokens", "total_tokens")
+         known, missing = dict.fromkeys(keys, 0), dict.fromkeys(keys, 0)
+@@ -852,10 +870,12 @@
+         last, seen = None, set()
+         incomplete_local_usage = False
+         message_metrics = {}
+-        with turns._session(root, workspace_id, chat_id):
+-            index = run_store.load_workspace_run_index(root)
++        with turns._read_session(root, workspace_id, chat_id):
++            runs, _, source = _run_index(core, root)
++            if source != "run_index":
++                return {"available": False, "synthetic": True}
+             entries = [(int(entry["display_id"].split("-")[-1]), run_id)
+-                       for run_id, entry in index["runs"].items()
++                       for run_id, entry in runs.items()
+                        if entry.get("chat_id") == chat_id and TURN.fullmatch(run_id)]
+             if len(entries) > 512:
+                 raise ValueError("Usage projection exceeds bounded read")
+@@ -1056,8 +1076,10 @@
+                 continue
+             return {}, {}, "run_index_unavailable"
+         revision = value.get("revision", 0) if isinstance(value, dict) else None
+-        if (not isinstance(value, dict) or not isinstance(value.get("runs"), dict)
+-                or not isinstance(value.get("tasks"), dict) or not isinstance(revision, int)):
++        if (not isinstance(value, dict) or value.get("schema_version") != 2
++                or not isinstance(value.get("runs"), dict) or not isinstance(value.get("tasks"), dict)
++                or type(revision) is not int or revision < 0
++                or any(not isinstance(entry, dict) for entry in value["runs"].values())):
+             return {}, {}, "run_index_unavailable"
+         candidates.append((revision, canonical, value))
+     if not candidates:

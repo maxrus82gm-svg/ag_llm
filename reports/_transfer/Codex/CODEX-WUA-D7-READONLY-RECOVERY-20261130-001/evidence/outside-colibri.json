@@ -1,0 +1,140 @@
+{
+  "unchanged": false,
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/ui/ultra-chat/capability",
+      "status": 200,
+      "created": {},
+      "removed": {},
+      "changed": {},
+      "write_attempts": []
+    },
+    {
+      "method": "GET",
+      "path": "/ui/colibri",
+      "status": 200,
+      "created": {
+        "storage/locks": [
+          "dir",
+          1796060365401590700
+        ],
+        "storage/locks/ultra": [
+          "dir",
+          1796060365404671600
+        ],
+        "storage/locks/ultra/colibri_binding.lock": [
+          "file",
+          0,
+          1796060365404671600,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ]
+      },
+      "removed": {},
+      "changed": {
+        "storage": {
+          "before": [
+            "dir",
+            1796060364385312800
+          ],
+          "after": [
+            "dir",
+            1796060365401590700
+          ]
+        }
+      },
+      "write_attempts": [
+        {
+          "action": "os.mkdir",
+          "path": "storage/locks/ultra",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1607:do_GET",
+            "server.py:1529:_run",
+            "server.py:1548:_run_inner",
+            "server.py:1480:_colibri_request",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:55:acquire",
+            "pathlib.py:1311:mkdir"
+          ]
+        },
+        {
+          "action": "os.mkdir",
+          "path": "storage/locks",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1607:do_GET",
+            "server.py:1529:_run",
+            "server.py:1548:_run_inner",
+            "server.py:1480:_colibri_request",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:55:acquire",
+            "pathlib.py:1315:mkdir",
+            "pathlib.py:1311:mkdir"
+          ]
+        },
+        {
+          "action": "os.mkdir",
+          "path": "storage/locks/ultra",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1607:do_GET",
+            "server.py:1529:_run",
+            "server.py:1548:_run_inner",
+            "server.py:1480:_colibri_request",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:55:acquire",
+            "pathlib.py:1316:mkdir",
+            "pathlib.py:1311:mkdir"
+          ]
+        },
+        {
+          "action": "open",
+          "path": "storage/locks/ultra/colibri_binding.lock",
+          "stack": [
+            "threading.py:1032:_bootstrap",
+            "threading.py:1075:_bootstrap_inner",
+            "threading.py:1012:run",
+            "socketserver.py:697:process_request_thread",
+            "socketserver.py:362:finish_request",
+            "socketserver.py:766:__init__",
+            "server.py:436:handle",
+            "server.py:424:handle_one_request",
+            "server.py:1607:do_GET",
+            "server.py:1529:_run",
+            "server.py:1548:_run_inner",
+            "server.py:1480:_colibri_request",
+            "colibri_binding.py:154:status",
+            "store_lock.py:79:__enter__",
+            "store_lock.py:56:acquire",
+            "pathlib.py:1013:open"
+          ]
+        }
+      ]
+    }
+  ]
+}

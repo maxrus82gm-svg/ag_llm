@@ -1,0 +1,56 @@
+test_adapter_failure_is_failed_and_does_not_replay (test_web_alarm_ultra_chat_turn_service.TurnTests.test_adapter_failure_is_failed_and_does_not_replay) ... ok
+test_conflict_and_distinct_keys (test_web_alarm_ultra_chat_turn_service.TurnTests.test_conflict_and_distinct_keys) ... ok
+test_corrupt_raw_or_event_is_refused_without_mutation (test_web_alarm_ultra_chat_turn_service.TurnTests.test_corrupt_raw_or_event_is_refused_without_mutation) ... ok
+test_damaged_ready_raw_prevents_execution (test_web_alarm_ultra_chat_turn_service.TurnTests.test_damaged_ready_raw_prevents_execution) ... ok
+test_foreign_chat_and_workspace_identity_refused (test_web_alarm_ultra_chat_turn_service.TurnTests.test_foreign_chat_and_workspace_identity_refused) ... ok
+test_get_never_starts_ready_turn_and_cancel_before_start (test_web_alarm_ultra_chat_turn_service.TurnTests.test_get_never_starts_ready_turn_and_cancel_before_start) ... ok
+test_invalid_references_schema_and_test_roots_do_not_write (test_web_alarm_ultra_chat_turn_service.TurnTests.test_invalid_references_schema_and_test_roots_do_not_write) ... ok
+test_invalid_unicode_is_rejected_before_storage (test_web_alarm_ultra_chat_turn_service.TurnTests.test_invalid_unicode_is_rejected_before_storage) ... ok
+test_late_result_after_cancel_is_not_success (test_web_alarm_ultra_chat_turn_service.TurnTests.test_late_result_after_cancel_is_not_success) ... ok
+test_preexisting_raw_is_preserved_byte_for_byte (test_web_alarm_ultra_chat_turn_service.TurnTests.test_preexisting_raw_is_preserved_byte_for_byte) ... ok
+test_process_exit_recovery_and_raw_identity (test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity) ... ok
+test_raw_crash_before_and_after_commit (test_web_alarm_ultra_chat_turn_service.TurnTests.test_raw_crash_before_and_after_commit) ... ok
+test_result_fsync_lost_ack_recovers_without_second_execution (test_web_alarm_ultra_chat_turn_service.TurnTests.test_result_fsync_lost_ack_recovers_without_second_execution) ... ok
+test_roundtrip_replay_and_reopen (test_web_alarm_ultra_chat_turn_service.TurnTests.test_roundtrip_replay_and_reopen) ... ok
+test_stale_ready_projection_cannot_execute_a_started_turn_again (test_web_alarm_ultra_chat_turn_service.TurnTests.test_stale_ready_projection_cannot_execute_a_started_turn_again) ... ok
+test_started_without_result_is_unknown_after_reopen (test_web_alarm_ultra_chat_turn_service.TurnTests.test_started_without_result_is_unknown_after_reopen) ... ok
+test_turn_audit_junction_refused_without_external_bytes (test_web_alarm_ultra_chat_turn_service.TurnTests.test_turn_audit_junction_refused_without_external_bytes) ... ok
+test_two_processes_one_turn (test_web_alarm_ultra_chat_turn_service.TurnTests.test_two_processes_one_turn) ... ok
+test_two_service_writers_share_one_attempt (test_web_alarm_ultra_chat_turn_service.TurnTests.test_two_service_writers_share_one_attempt) ... ok
+test_auth_origin_size_schema_and_unknown_references_do_not_write (test_web_alarm_ultra_chat_turn_http.TurnHttpTests.test_auth_origin_size_schema_and_unknown_references_do_not_write) ... ok
+test_foreign_chat_registered_root_not_allowlisted_and_methods (test_web_alarm_ultra_chat_turn_http.TurnHttpTests.test_foreign_chat_registered_root_not_allowlisted_and_methods) ... ok
+test_http_cancel_rejects_late_result (test_web_alarm_ultra_chat_turn_http.TurnHttpTests.test_http_cancel_rejects_late_result) ... ok
+test_lost_physical_http_reply_replays_saved_turn (test_web_alarm_ultra_chat_turn_http.TurnHttpTests.test_lost_physical_http_reply_replays_saved_turn) ... ok
+test_send_read_tokens_history_and_restart (test_web_alarm_ultra_chat_turn_http.TurnHttpTests.test_send_read_tokens_history_and_restart) ... ok
+test_standard_has_no_send_and_read_capability_cannot_cancel (test_web_alarm_ultra_chat_turn_http.TurnHttpTests.test_standard_has_no_send_and_read_capability_cannot_cancel) ... ok
+test_turn_read_requires_read_authority_and_valid_scope (test_web_alarm_ultra_chat_turn_http.TurnHttpTests.test_turn_read_requires_read_authority_and_valid_scope) ... ok
+test_two_clients_one_key_one_attempt (test_web_alarm_ultra_chat_turn_http.TurnHttpTests.test_two_clients_one_key_one_attempt) ... ok
+test_settings_http_requires_write_capability_and_is_reopenable (test_web_alarm_perchat_usage_settings.PerChatHttpTests.test_settings_http_requires_write_capability_and_is_reopenable) ... ok
+test_error_is_unknown_not_zero_and_cancel_before_start_costs_no_attempt (test_web_alarm_perchat_usage_settings.PerChatTests.test_error_is_unknown_not_zero_and_cancel_before_start_costs_no_attempt) ... ok
+test_invalid_settings_do_not_write_or_reset_existing_values (test_web_alarm_perchat_usage_settings.PerChatTests.test_invalid_settings_do_not_write_or_reset_existing_values) ... ok
+test_known_nested_usage_replay_reopen_and_chat_isolation (test_web_alarm_perchat_usage_settings.PerChatTests.test_known_nested_usage_replay_reopen_and_chat_isolation) ... ok
+test_late_cancel_preserves_known_usage_without_success_or_double_count (test_web_alarm_perchat_usage_settings.PerChatTests.test_late_cancel_preserves_known_usage_without_success_or_double_count) ... ok
+test_missing_usage_stays_unknown_and_partial_sum_is_explicit (test_web_alarm_perchat_usage_settings.PerChatTests.test_missing_usage_stays_unknown_and_partial_sum_is_explicit) ... ok
+test_per_message_metrics_are_from_exact_attempt_and_not_last_chat_total (test_web_alarm_perchat_usage_settings.PerChatTests.test_per_message_metrics_are_from_exact_attempt_and_not_last_chat_total) ... ok
+test_preferences_persist_in_existing_chat_metadata_and_are_not_provider_caps (test_web_alarm_perchat_usage_settings.PerChatTests.test_preferences_persist_in_existing_chat_metadata_and_are_not_provider_caps) ... ok
+test_preflight_rejection_is_not_an_unknown_paid_attempt (test_web_alarm_perchat_usage_settings.PerChatTests.test_preflight_rejection_is_not_an_unknown_paid_attempt) ... ok
+test_acl_denial_and_hardlink_block_before_model (test_web_alarm_agent_chat.AgentChatTests.test_acl_denial_and_hardlink_block_before_model) ... ok
+test_cancel_active_unknown_and_no_restart_execution (test_web_alarm_agent_chat.AgentChatTests.test_cancel_active_unknown_and_no_restart_execution) ... ok
+test_grant_revoked_inside_backend_hides_tool_result (test_web_alarm_agent_chat.AgentChatTests.test_grant_revoked_inside_backend_hides_tool_result) ... ok
+test_http_all_four_reads_one_turn_history_and_restart (test_web_alarm_agent_chat.AgentChatTests.test_http_all_four_reads_one_turn_history_and_restart) ... [11/30/26 22:35:14] INFO     HTTP Request: POST                 _client.py:1740
+                             https://api.giga.chat/v1/chat/comp                
+                             letions "HTTP/1.1 200 OK"                         
+ok
+test_no_grant_browser_forgery_unsupported_and_cross_chat (test_web_alarm_agent_chat.AgentChatTests.test_no_grant_browser_forgery_unsupported_and_cross_chat) ... ok
+test_parallel_ordinary_and_agent_requests_do_not_share_executor (test_web_alarm_agent_chat.AgentChatTests.test_parallel_ordinary_and_agent_requests_do_not_share_executor) ... ok
+test_real_child_loss_after_tool_reopens_unknown_without_execution (test_web_alarm_agent_chat.AgentChatTests.test_real_child_loss_after_tool_reopens_unknown_without_execution) ... ok
+test_revoke_and_concurrent_change_discard_result (test_web_alarm_agent_chat.AgentChatTests.test_revoke_and_concurrent_change_discard_result) ... ok
+test_transport_unknown_is_durable_and_never_replayed (test_web_alarm_agent_chat.AgentChatTests.test_transport_unknown_is_durable_and_never_replayed) ... ok
+test_workspace_isolation_expiry_and_ordinary_mode_cannot_dispatch (test_web_alarm_agent_chat.AgentChatTests.test_workspace_isolation_expiry_and_ordinary_mode_cannot_dispatch) ... ok
+test_write_delete_scope_and_duplicate_call_denied (test_web_alarm_agent_chat.AgentChatTests.test_write_delete_scope_and_duplicate_call_denied) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 190.606s
+
+OK
+OFFLINE_NETWORK_DENIALS=0
