@@ -1,0 +1,73 @@
+{
+  "schema": "studio-bridge-readonly-diagnostic-v1",
+  "task_id": "CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001",
+  "mode": "READ_ONLY",
+  "scope": "loopback GET and protected local metadata only",
+  "studio": {
+    "single_logical_instance": true,
+    "process_shape": "one parent/child pair; one listener",
+    "endpoints": {
+      "/status": 200,
+      "/ui/instance": 200,
+      "/ui/colibri": 200,
+      "/ultra/connections": 200,
+      "/ultra/model-cards": 200,
+      "/ui/ultra-chat/capability": 200
+    }
+  },
+  "saved_binding": {
+    "present": true,
+    "state": "UNAVAILABLE",
+    "reason": "identity_mismatch",
+    "last_success_present": false,
+    "metadata_matches_server_response": true,
+    "modified_at_local": "2026-11-30T01:21:14+05:00"
+  },
+  "current_discovery": {
+    "protected_metadata_read": true,
+    "same_stable_bridge_id": true,
+    "expected_credential_reference": true,
+    "protocol": "1.0.0",
+    "same_origin_as_saved_binding": false,
+    "same_launch_identity_as_saved_binding": false,
+    "modified_at_local": "2026-11-30T12:27:07+05:00"
+  },
+  "timeline": {
+    "studio_started_local": "2026-11-30T11:23:19+05:00",
+    "client_started_local": "2026-11-30T12:27:04+05:00",
+    "ordering": "Studio before Client"
+  },
+  "evm": {
+    "api_entries": 6,
+    "local_entries": 0,
+    "local_state": "UNAVAILABLE",
+    "local_mode": "READ_ONLY",
+    "reason": "identity_mismatch",
+    "model_cards": 6,
+    "local_model_cards": 0
+  },
+  "standard_chat": {
+    "transport_constructed": false,
+    "local_models": 0,
+    "reason": "saved launch identity does not match current Discovery"
+  },
+  "client_listener": {
+    "single_client_process": true,
+    "current_discovery_origin_has_listener": true,
+    "saved_origin_has_listener": false,
+    "unauthenticated_config_http_status": 200,
+    "unauthenticated_health_http_status": 401,
+    "authenticated_health": "timeout_after_3_seconds",
+    "authenticated_catalog": "timeout_after_20_seconds"
+  },
+  "immutability": {
+    "binding_metadata_unchanged": true,
+    "discovery_metadata_unchanged": true,
+    "credential_metadata_unchanged": true,
+    "generation_calls": 0,
+    "process_control_calls": 0,
+    "settings_changes": 0,
+    "binding_actions": 0
+  },
+  "redaction": "ports, paths, raw identities, tokens, model names and PIDs omitted"
+}

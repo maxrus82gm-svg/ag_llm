@@ -1,0 +1,17 @@
+test_health_should_remain_responsive_during_slow_manager_refresh ... FAIL
+test_saved_binding_should_refresh_when_client_is_available ... FAIL
+
+FAIL: test_health_should_remain_responsive_during_slow_manager_refresh
+AssertionError: False is not true : health is serialized behind Manager network I/O
+
+FAIL: test_saved_binding_should_refresh_when_client_is_available
+AssertionError: 'UNAVAILABLE' != 'AVAILABLE'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.405s
+
+FAILED (failures=2)
+DESIRED_EXIT=1
+
+This is an intentional expected-red target-invariant control.  The product
+sources were not modified to make the test pass.

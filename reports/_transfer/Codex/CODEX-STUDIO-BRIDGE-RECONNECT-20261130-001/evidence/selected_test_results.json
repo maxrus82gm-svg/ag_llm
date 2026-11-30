@@ -1,0 +1,41 @@
+{
+  "task_id": "CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001",
+  "mode": "OFFLINE",
+  "network_guard": "non-loopback denied for Python process tree",
+  "runtime_root": "_ultra_agent_test/CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001/runtime",
+  "results": [
+    {
+      "name": "offline_python_selected",
+      "command": [
+        "M:\\GitHub\\ag_llm\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "-v",
+        "test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests",
+        "test_web_alarm_colibri_standard_wiring.StandardWiringTests",
+        "test_web_alarm_ultra_connections",
+        "test_web_alarm_model_cards",
+        "test_web_alarm_ordinary_application",
+        "test_web_alarm_agent_chat.AgentChatTests"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 144.86,
+      "log": "reports/CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001/evidence/offline_python_selected.log"
+    },
+    {
+      "name": "offline_node_evm_ui",
+      "command": [
+        "node",
+        "--test",
+        "test_web_alarm_evm_ui.js"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 1.984,
+      "log": "reports/CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001/evidence/offline_node_evm_ui.log"
+    }
+  ],
+  "all_passed": true
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "test-registry-delta-v1",
+  "task_id": "CODEX-STUDIO-BRIDGE-RECONNECT-20261130-001",
+  "author_status": "PASS",
+  "independent_status": "NOT_VERIFIED",
+  "product_recovery_status": "FAIL",
+  "runs": [
+    {
+      "name": "current_behavior_repro",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "classification": "diagnostic"
+    },
+    {
+      "name": "desired_invariants_expected_red",
+      "tests": 2,
+      "passed": 0,
+      "failed": 2,
+      "classification": "expected_red_negative_control"
+    },
+    {
+      "name": "affected_python",
+      "tests": 106,
+      "passed": 106,
+      "failed": 0,
+      "classification": "offline_regression"
+    },
+    {
+      "name": "evm_ui_node",
+      "tests": 54,
+      "passed": 54,
+      "failed": 0,
+      "classification": "offline_regression"
+    }
+  ],
+  "reuse": {
+    "prior_task": "CODEX-WUA-AGENT-A1E-20261130-001",
+    "agent_core_and_nine_tests_exact": true,
+    "shared_dependencies_changed": 6,
+    "decision": "rerun bounded AgentChatTests; do not rerun unrelated RT002 gates"
+  },
+  "affected_groups_state": "AUTHOR_PASS_INDEPENDENT_STALE",
+  "matrix": "test_matrix.md",
+  "dependency_manifest": "source_manifest.json",
+  "non_overlapping_totals_warning": "Runs have different purposes and must not be summed as one suite."
+}
