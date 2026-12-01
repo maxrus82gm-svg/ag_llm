@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "task_id": "ASTRA-WUA-COLIBRI-EVM-ARCH-20261201-001",
+  "package_version": 1,
+  "reviewer": "Astra",
+  "review_date": "2026-12-01",
+  "timezone": "Asia/Yekaterinburg",
+  "mode": "ANALYSIS ONLY",
+  "status": "RESULT READY",
+  "scope": "Независимая экспертиза архитектуры Studio/Colibri по B1–B3 и E1–E3. Ревизии исходников и имеющиеся свидетельства проверены адресно.",
+  "assignment": {
+    "path": "Документация/000_Задачи ChatGPT.md",
+    "location": "локальная рабочая копия Studio, БЛОК 1, строки 39–100",
+    "card_sha256_raw": "d5c885549ca31257047494db70bbb408111de595f478f29b8b226a3cfeffef9c",
+    "block_body_sha256": "efb051102fd0a44eeb01bb859acdc31729803cb8389ed590491948c9d193293f",
+    "block_digest_encoding": "UTF-8, LF. Со следующей строки после BEGIN до начала строки END, включая последний LF.",
+    "coordinator_plan_read": {
+      "source": "Постановка и опубликованный №36.5 §3.8, строка 99. Чтение плана зафиксировал координатор.",
+      "rule": "LOCAL-PLAN-01",
+      "reported_at": "2026-12-01T16:40:44+05:00",
+      "reported_sha256": "5f90d40eec346f6d1483b4434997c141ff7ff9502716d04a7d0b32bca4780948"
+    }
+  },
+  "source_versions": {
+    "studio_722": {
+      "repository": "maxrus82gm-svg/ag_llm",
+      "ref": "GPT",
+      "number": 722,
+      "commit": "9e8c7df9fa87fed41fe39fb72fdeca72bf7e9347",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/commit/9e8c7df9fa87fed41fe39fb72fdeca72bf7e9347",
+      "role": "Опубликованный первоисточник №36.5 §3.7–3.8 и проверенные исходники Studio."
+    },
+    "studio_721_diagnostics": {
+      "repository": "maxrus82gm-svg/ag_llm",
+      "ref": "main",
+      "number": 721,
+      "commit": "a41cdab3f3cc3752b31daad85b6630625576be5c",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/commit/a41cdab3f3cc3752b31daad85b6630625576be5c",
+      "role": "Checkout диагностики WEB42 и HEAD локального размещения отчёта. В сравнении №721→722 пять изменений документации."
+    },
+    "colibri_185": {
+      "repository": "maxrus82gm-svg/local_LLM",
+      "number": 185,
+      "commit": "1e416ec2020091e29e2d06f1558be3c376e62633",
+      "url": "https://github.com/maxrus82gm-svg/local_LLM/commit/1e416ec2020091e29e2d06f1558be3c376e62633",
+      "role": "Checkout HOME, указанный диагностикой. Базовые каталог, Discovery и запуск Client."
+    },
+    "colibri_186": {
+      "repository": "maxrus82gm-svg/local_LLM",
+      "ref": "GPT_2_local",
+      "number": 186,
+      "commit": "ac329e6e768558edaefd8b06f475fe7f1e6cc860",
+      "url": "https://github.com/maxrus82gm-svg/local_LLM/commit/ac329e6e768558edaefd8b06f475fe7f1e6cc860",
+      "role": "Следующая ревизия. Проверены BUSY, атомарный допуск, сохранение сетевого ожидания под catalog_lock и тестовые оракулы."
+    }
+  },
+  "provenance": {
+    "primary": "GitHub connector, чтение файлов по полным SHA. Локальные Git-объекты использованы также для поиска точных участков и селекторов. Поле lines указывает просмотренные окна, нумерация с 1.",
+    "studio_compare": "https://github.com/maxrus82gm-svg/ag_llm/compare/a41cdab3f3cc3752b31daad85b6630625576be5c...9e8c7df9fa87fed41fe39fb72fdeca72bf7e9347",
+    "colibri_compare": "https://github.com/maxrus82gm-svg/local_LLM/compare/1e416ec2020091e29e2d06f1558be3c376e62633...ac329e6e768558edaefd8b06f475fe7f1e6cc860",
+    "runtime_loaded_modules": "NOT ATTESTED",
+    "observations": "Тайминги B1 принадлежат WEB42, блокировка health при refresh и три тайминга Manager — Colibri. Наблюдения STANDARD UI принадлежат владельцу. Источник этих наблюдений — №36.5, новая live-диагностика не проводилась.",
+    "historical_ci": {
+      "reported_revision": "colibri_186",
+      "association_source": "№36.5 §3.8",
+      "run_id": 46303370440,
+      "job_id": 141473098245,
+      "job_name": "Windows Manager + Client + TLS Chrome mock P0/P1",
+      "job_conclusion_read_from_github": "success",
+      "url": "https://github.com/maxrus82gm-svg/local_LLM/actions/runs/46303370440/job/141473098245",
+      "use": "Прочитан статус имеющегося job. Логи и артефакты прогона отдельно не аттестованы, новый CI не запускался."
+    }
+  },
+  "findings": {
+    "B1": {
+      "evidence": "SOURCE CONFIRMED + WEB42 READ_ONLY",
+      "decision": "Принять с доработкой. Долговременное согласие на чтение, отдельный проверенный launch, CAS по ревизии и запрет переноса старого grant или отправленной попытки."
+    },
+    "B2": {
+      "evidence": "SOURCE CONFIRMED №185/186 + COLIBRI REPRODUCED",
+      "decision": "Принять с доработкой. Частичные immutable snapshots, ограниченный по времени refresh каждого Manager, актуальное наложение BUSY. STANDARD при общей DEGRADED допускает чтение, отправка закрыта."
+    },
+    "B3": {
+      "evidence": "SOURCE CONFIRMED startup order / HYPOTHESIS incident causality",
+      "decision": "Сначала проверить окно готовности отдельно. Изменение момента публикации — по результату."
+    },
+    "E1": {
+      "evidence": "SOURCE CONFIRMED + OWNER UI",
+      "decision": "Принять штатный конструктор, профиль и реестр. Расширить защищённую запись и мигрировать DPAPI ссылки. Удаление дублирующей формы после эквивалентности и решения владельца."
+    },
+    "E2": {
+      "evidence": "SOURCE CONFIRMED + OWNER UI",
+      "decision": "Развести configured, enabled, available, authorized в единой серверной проекции, сохранить карточку и исторический выбор."
+    },
+    "E3": {
+      "evidence": "SOURCE FINDING / runtime NOT RUN",
+      "decision": "Собирать базовые, внешние и локальные модели одним ModelRegistryView через UltraConnections для всех состояний Bridge."
+    }
+  },
+  "examined_files": [
+    {
+      "source": "studio_722",
+      "path": "model_registry.py",
+      "git_blob_sha1": "e64bcb4d748c3d5fddb04022d7e59e742c6072e5",
+      "lines": "1-132"
+    },
+    {
+      "source": "studio_722",
+      "path": "test_web_alarm_colibri_bridge_transport.py",
+      "git_blob_sha1": "aa17d77c90a0725bfe6a48dd9d83704140db99c9",
+      "lines": "445-514"
+    },
+    {
+      "source": "studio_722",
+      "path": "test_web_alarm_colibri_standard_wiring.py",
+      "git_blob_sha1": "f8be8a1ffecf06e0eb87df882cafbe904a2c4d63",
+      "lines": "227-325"
+    },
+    {
+      "source": "studio_722",
+      "path": "test_web_alarm_evm_ui.js",
+      "git_blob_sha1": "7a64e86f8a2faa54486761b43d2fb97b57992e26",
+      "lines": "1648-1750"
+    },
+    {
+      "source": "studio_722",
+      "path": "test_web_alarm_external_api.py",
+      "git_blob_sha1": "124b1a4c56ebf0ba9bfa378dbf48bf521de848c9",
+      "lines": "66-225"
+    },
+    {
+      "source": "studio_722",
+      "path": "test_web_alarm_model_cards.py",
+      "git_blob_sha1": "6e0e9e9e0cc45bf16a49c82ea0763fba92eb0de3",
+      "lines": "974-1017"
+    },
+    {
+      "source": "studio_722",
+      "path": "test_web_alarm_ordinary_application.py",
+      "git_blob_sha1": "a35b3178a286499b9db6584ecd3c935d37539290",
+      "lines": "95-173"
+    },
+    {
+      "source": "studio_722",
+      "path": "test_web_alarm_ultra_chat_ui.js",
+      "git_blob_sha1": "ec45af246823a0c4eb51fcc1b0c684422e05b833",
+      "lines": "1-11, 1371-1434"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/cloudru_transport.py",
+      "git_blob_sha1": "1833495780119c6853c8a5e56223d04511947850",
+      "lines": "181-241"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/colibri_binding.py",
+      "git_blob_sha1": "f6d444ca35e34b48ed3bed91afd82d3c510cfa50",
+      "lines": "1-216"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/colibri_bridge_transport.py",
+      "git_blob_sha1": "54ca349a5fbd79848fcabb05aa00b15e0eb164d6",
+      "lines": "145-468, 491-547, 560-621, 684-721"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/colibri_turn.py",
+      "git_blob_sha1": "1e0195848c830fc4955f7e86f5b84e7232f9db52",
+      "lines": "93-146"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/external_api_secrets.py",
+      "git_blob_sha1": "dc803bdf2fc123eeac1dc55e81192521f25fa3d8",
+      "lines": "56-100, 132-251"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/model_cards.py",
+      "git_blob_sha1": "75c52f3a1b13ae334586930a1ec4c7134b68a529",
+      "lines": "96-154, 421-469, 478-770, 957-1138, 1169-1216, 1365-1418"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/ordinary_chat_bridge.py",
+      "git_blob_sha1": "33ac927b6c0ea998e819e0ba8db6b86cb4372bb0",
+      "lines": "96-176"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/ordinary_provider.py",
+      "git_blob_sha1": "1f737dc1ebb3cf8bf59fe504db8eeb21c73dad23",
+      "lines": "234-480, 670-742, 750-814, 861-999"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/server.py",
+      "git_blob_sha1": "0e3601776188cf7086e79cac6580ad18e572d901",
+      "lines": "434-479, 1199-1242, 1537-1617"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/turn_service.py",
+      "git_blob_sha1": "9d5b76b92ef59e317f2b29a83d49ae613cd77adf",
+      "lines": "1100-1153"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/ui.py",
+      "git_blob_sha1": "a5d01ad6bad4b7da85fa8a3179062a830826b61f",
+      "lines": "129-135, 241-253, 497-504, 690-738, 1370-1406, 2187-2414, 2597-2619, 3315-3408"
+    },
+    {
+      "source": "studio_722",
+      "path": "web_alarm/ultra_connections.py",
+      "git_blob_sha1": "6af9ea53c97389cc2147597b9eb54539fabfeb8b",
+      "lines": "66-80, 121-215"
+    },
+    {
+      "source": "studio_722",
+      "path": "Документация/000_Задачи для агента.md",
+      "git_blob_sha1": "e3bd63895d0b75e6f86fd5e99e25b912b889eaee",
+      "lines": "1-11"
+    },
+    {
+      "source": "studio_722",
+      "path": "Документация/07_Шаблоны задач, отчётов и решений.md",
+      "git_blob_sha1": "0c2c8210a79a4ec04ef0ee56e03e2bca2a4c3d49",
+      "lines": "9-44, 50-92"
+    },
+    {
+      "source": "studio_722",
+      "path": "Документация/08_Старт.md",
+      "git_blob_sha1": "b241bced59d1c8c4201edbe3066ee3446fffdcdf",
+      "lines": "40-80"
+    },
+    {
+      "source": "studio_722",
+      "path": "Документация/36.1_Обязательный регламент тестирования для LLM.md",
+      "git_blob_sha1": "48991453b143c52f28e5bcdfa4e3e54373c3b440",
+      "lines": "10-28"
+    },
+    {
+      "source": "studio_722",
+      "path": "Документация/36.4_Реестр тестов.md",
+      "git_blob_sha1": "be88bec97c89c94aca666a8c4c4ce333cc9bdf2c",
+      "lines": "1-17, 67-95, 101-133"
+    },
+    {
+      "source": "studio_722",
+      "path": "Документация/36.5_Тактический регламент и чек-лист тестирования.md",
+      "git_blob_sha1": "735c6de2c45f60be0ca3ae4a1172b6db39662903",
+      "lines": "1-15, 19-37, 74-82, 84-113"
+    },
+    {
+      "source": "colibri_185",
+      "path": "Client_Ultra_LLM/bridge_runtime.py",
+      "git_blob_sha1": "c031e7ff28faa05c7bc7d96e5e97e922634babca",
+      "lines": "151-244, 281-471, 881-1070"
+    },
+    {
+      "source": "colibri_185",
+      "path": "Client_Ultra_LLM/web_client.py",
+      "git_blob_sha1": "bb4312ad844965aa567375a3f43cc4855e3b460d",
+      "lines": "1022-1110"
+    },
+    {
+      "source": "colibri_186",
+      "path": "_transfer/ChatGPT/CHATGPT-UL-BRIDGE-OCCUPANCY-20261130-001/compat_probe.py",
+      "git_blob_sha1": "490e66ca40761439eee5770f61995cce1a59dfbc",
+      "lines": "1-78"
+    },
+    {
+      "source": "colibri_186",
+      "path": "Client_Ultra_LLM/bridge_runtime.py",
+      "git_blob_sha1": "6e686b27adfca608fb35b4f2bd6ba49ba776d794",
+      "lines": "281-548, 1097-1140"
+    },
+    {
+      "source": "colibri_186",
+      "path": "Client_Ultra_LLM/test_client_bridge.py",
+      "git_blob_sha1": "8e5c8d0c6011057a07027b0bac864fdf573ab5f6",
+      "lines": "198-286"
+    },
+    {
+      "source": "colibri_186",
+      "path": "Client_Ultra_LLM/test_studio_bridge_control.py",
+      "git_blob_sha1": "1dcf2318d2a18f6e6c9c1667b2f9aeee0592e5d5",
+      "lines": "136-180, 256-282"
+    },
+    {
+      "source": "colibri_186",
+      "path": "Contracts/ClientBridge/v1/openapi.yaml",
+      "git_blob_sha1": "e578c496aee64ccd0dba1279000e7e0ab12a764a",
+      "lines": "1185-1208, 1607-1702"
+    },
+    {
+      "source": "colibri_186",
+      "path": "Contracts/ClientBridge/v1/README.md",
+      "git_blob_sha1": "679d399a685093969e06d06e9612036777a10d8d",
+      "lines": "5-25"
+    },
+    {
+      "source": "colibri_186",
+      "path": "Contracts/ClientBridge/v1/request-states.md",
+      "git_blob_sha1": "5b15183b8436fa7d116face2961621a88f9b6e37",
+      "lines": "1-26"
+    },
+    {
+      "source": "colibri_186",
+      "path": "Documents/25_Реестр программных тестов.md",
+      "git_blob_sha1": "5f5a8eb1ba28f49c0b88509a87e85d94d9944569",
+      "lines": "78-93, 176-190"
+    },
+    {
+      "source": "colibri_186",
+      "path": "Manager_Ultra_LLM/live_manager.py",
+      "git_blob_sha1": "60643027a8080fb753ffe2766ed9ab31e28f4408",
+      "lines": "51-86, 799-901, 1034-1109, 1170-1241, 1260-1325"
+    },
+    {
+      "source": "colibri_186",
+      "path": "Manager_Ultra_LLM/test_chat_runtime.py",
+      "git_blob_sha1": "250a37137ee70c70a5a562291a9c1b2a480693e1",
+      "lines": "134-202"
+    },
+    {
+      "source": "colibri_186",
+      "path": "Manager_Ultra_LLM/test_live_manager.py",
+      "git_blob_sha1": "b0e8416dd1983b41d9ab7d265c7c6e72bbecaed0",
+      "lines": "15-48"
+    }
+  ],
+  "gates": {
+    "product_recovery_per_diagnostics": "FAIL",
+    "m1_11_live": "HOLD",
+    "cloudru_real_paid": "HOLD",
+    "implementation": "NOT RUN",
+    "new_runtime_and_ci_tests": "NOT RUN",
+    "independent_product_acceptance": "PENDING",
+    "verification_gaps": [
+      "Причинность исходной ручной попытки и причина недоступности WORK.",
+      "Причинная роль B3 при запуске и очистке Discovery.",
+      "Runtime E3 и редактируемость тайм-аута в настоящем окне STANDARD.",
+      "Миграция, регрессии, общий Windows CI и ручная приёмка на будущей паре исправленных SHA."
+    ],
+    "work_performed": {
+      "static_source_review": true,
+      "existing_ci_metadata_read": true,
+      "live_probes": false,
+      "real_generations": false,
+      "paid_api_calls": false,
+      "code_test_config_changes": false,
+      "commit_push_merge": false
+    }
+  },
+  "artifacts": [
+    {
+      "path": "reports/ASTRA-WUA-COLIBRI-EVM-ARCH-20261201-001/report.md",
+      "bytes": 44328,
+      "sha256": "987aae9c3dcf7afd134bc193a1fc8c8f985edeb7c9409ea9888e0d8d51772078",
+      "encoding": "UTF-8"
+    },
+    {
+      "path": "reports/ASTRA-WUA-COLIBRI-EVM-ARCH-20261201-001/manifest.json",
+      "encoding": "UTF-8"
+    }
+  ],
+  "handoff": {
+    "publication": "LOCAL ONLY",
+    "publisher": "WEB42",
+    "decision_owner": "Владелец и координаторы Studio/Colibri",
+    "next": "Рассмотрение заключения, затем отдельное согласование реализации и проверка исправлений.",
+    "doc_impact": "Аналитический пакет в папке TASK. Индексы, реестры, общий план и рабочие карточки ведут координаторы."
+  }
+}
