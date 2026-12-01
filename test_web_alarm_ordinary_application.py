@@ -96,6 +96,67 @@ class CloudRuApplicationTests(s5.Fixture):
     def body(self):
         return {"idempotency_key": uuid4().hex, "model_ref": self.model, "text": "Synthetic user message"}
 
+    def test_external_and_local_catalogs_keep_independent_choices(self):
+        server, read, write, base, _, _ = self.app()
+        service = server.web_alarm_ultra_chat
+        self.assertEqual(self.check_model(server, write)[1]["outcome"], "CATALOG_VERIFIED")
+        local_id = "tgt_" + "a" * 64
+        target = {
+            "target_id": local_id, "display_name": "Local fixture", "model_id": "local-model",
+            "instance_id": "b" * 32, "manager_name": "Manager", "slot_id": "slot1",
+            "status": "READY", "allowed_operations": ["chat"], "execution_mode": "CPU",
+            "capabilities": {}, "limits": {},
+        }
+        service._colibri_standard = True
+        service._colibri_transport = object()
+        with patch.object(service, "_standard_catalog", return_value={"targets": [target]}) as catalog:
+            models = service.capability()["models"]
+            self.assertEqual([m["model_id"] for m in models].count(self.model), 1)
+            self.assertEqual([m["model_id"] for m in models].count(local_id), 1)
+            degraded = {**target, "status": "UNAVAILABLE", "allowed_operations": []}
+            catalog.return_value = {"targets": [degraded]}
+            self.assertIn(self.model, {m["model_id"] for m in service.capability()["models"]})
+            catalog.return_value = None
+            self.assertIn(self.model, {m["model_id"] for m in service.capability()["models"]})
+            catalog.return_value = {"targets": [target]}
+            with patch.object(self.api.model_cards, "external_fixture_key", return_value=None):
+                models = service.capability()["models"]
+                self.assertIn(local_id, {m["model_id"] for m in models})
+                self.assertEqual(next(m for m in models if m["model_id"] == self.model)["availability"], "NOT_APPROVED")
+            revision = self.api.model_cards.external_api()["revision"]
+            self.api.model_cards.save_external_api({"base_revision": revision, "enabled": False})
+            models = service.capability()["models"]
+            self.assertNotIn(self.model, {m["model_id"] for m in models})
+            self.assertIn(local_id, {m["model_id"] for m in models})
+            revision = self.api.model_cards.external_api()["revision"]
+            self.api.model_cards.save_external_api({"base_revision": revision, "enabled": True})
+            models = service.capability()["models"]
+            self.assertEqual([m["model_id"] for m in models].count(self.model), 1)
+            self.assertEqual(next(m for m in models if m["model_id"] == self.model)["availability"], "NOT_APPROVED")
+
+    def test_disabled_external_model_keeps_history_and_refuses_new_send(self):
+        server, read, write, base, _, _ = self.app()
+        self.select(server, write, base)
+        saved = self.http(server, "GET", base + "/model", headers=read)[1]
+        before = len(self.calls)
+        revision = self.api.model_cards.external_api()["revision"]
+        self.api.model_cards.save_external_api({"base_revision": revision, "enabled": False})
+        current = self.http(server, "GET", base + "/model", headers=read)[1]
+        self.assertEqual(current["model_ref"], saved["model_ref"])
+        self.assertFalse(current["enabled"])
+        self.assertEqual(self.http(server, "POST", base + "/model", {"model_ref": self.model}, write)[0], 400)
+        self.assertEqual(self.http(server, "POST", base + "/turns", self.body(), write)[0], 403)
+        self.assertEqual(len(self.calls), before)
+
+    def test_disabled_external_model_is_not_offered_to_new_chat(self):
+        server, _, _, _, _, _ = self.app()
+        revision = self.api.model_cards.external_api()["revision"]
+        self.api.model_cards.save_external_api({"base_revision": revision, "enabled": False})
+        models = server.web_alarm_ultra_chat.capability()["models"]
+        self.assertNotIn(self.model, {m["model_id"] for m in models})
+        card = self.api.model_cards.card(self.model)
+        self.assertFalse(card["enabled"])
+
     def test_cloudru_stream_standard_turn_reopen_and_ledger(self):
         server, read, write, base, ws, chat_id = self.app()
         self.assertEqual(self.check_model(server, {})[0], 403)

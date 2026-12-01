@@ -309,7 +309,8 @@ test('EVM control stays closed in TEST and an uncertain connect is never retried
 test('E3 the chat-model picker next to the composer: reads the list only when opened, saves only the preference', async () => {
   const h = harness(); await settle();
   let saved = null;
-  h.routes.set('/ultra/connections', () => catalog([conn('alpha', 'Alpha'), conn('beta', 'Beta', {selectable: false})],
+  h.routes.set('/ultra/connections', () => catalog([conn('alpha', 'Alpha'), conn('beta', 'Beta', {selectable: false}),
+    conn('gamma', 'Gamma', {registry_enabled: false, status: 'DISABLED', selectable: false})],
     saved ? {role: 'chat', state: 'SAVED', connection_id: saved, display_name: 'Alpha'} : undefined));
   h.routes.set('/ultra/connections/selection?role=chat', () => ({selection: saved ? {role: 'chat', state: 'SAVED', connection_id: saved, display_name: 'Alpha', model_id: 'alpha', provider_model_id: 'P-alpha'} : {role: 'chat', state: 'NOT_SELECTED'}}));
   h.routes.set('/ultra/connections/selection', opts => {saved = JSON.parse(opts.body).connection_id; return {selection: {role: 'chat', state: 'SAVED', connection_id: saved, display_name: 'Alpha'}};});
@@ -320,7 +321,8 @@ test('E3 the chat-model picker next to the composer: reads the list only when op
   h.el('chatModelPick').onclick(); await settle();
   assert.equal(h.el('chatModelMenu').hidden, false); assert.equal(h.el('chatModelPick').getAttribute('aria-expanded'), 'true');
   const options = h.list('chatModelMenu');
-  assert.deepEqual(options.map(o => [o.textContent, o.disabled, o.getAttribute('role')]), [['Alpha', false, 'option'], ['Beta — отключена', true, 'option']]);
+  assert.deepEqual(options.map(o => [o.textContent, o.disabled, o.getAttribute('role')]),
+    [['Alpha', false, 'option'], ['Beta — недоступна', true, 'option'], ['Gamma — отключена', true, 'option']]);
   assert.equal(h.document.activeElement, options[0]);
   options[0].onclick(); await settle();
   assert.deepEqual(h.posts(), [{role: 'chat', connection_id: 'api:prov:alpha'}]);

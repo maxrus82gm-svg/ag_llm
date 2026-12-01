@@ -42,8 +42,9 @@ class ExternalApiTests(unittest.TestCase):
         cards=self.api.model_cards.catalog()
         card=next(c for c in cards["cards"] if c["provider_id"]=="cloudru")
         self.assertFalse(card["registry_enabled"])
-        self.assertFalse(card["enabled"])
-        self.assertFalse(self.api.model_cards.is_enabled(card["model_id"]))
+        self.assertTrue(card["enabled"])
+        self.assertEqual(card["api"]["reason"], "EXTERNAL_NOT_VERIFIED")
+        self.assertTrue(self.api.model_cards.is_enabled(card["model_id"]))
         with self.assertRaises(ApiError):
             self.api.dispatch("POST","/ultra/model-cards/"+card["model_id"]+"/enabled",
                               {"base_revision":self.get()["revision"],"enabled":True})
@@ -53,6 +54,7 @@ class ExternalApiTests(unittest.TestCase):
         self.assertEqual(len(after),7)
         new=next(c for c in after if c["provider"]=="cloudru")
         self.assertFalse(new["selectable"])
+        self.assertEqual(new["status"], "REGISTERED")
         self.assertEqual(after[:6],before)
         self.assertNotIn(KEY,json.dumps(cards))
         self.save(api_key="SECOND-SYNTHETIC-KEY")

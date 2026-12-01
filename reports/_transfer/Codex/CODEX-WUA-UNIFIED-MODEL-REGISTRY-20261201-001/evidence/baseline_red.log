@@ -1,0 +1,24 @@
+test_external_and_local_catalogs_keep_independent_choices (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_external_and_local_catalogs_keep_independent_choices) ... FAIL
+test_disabled_external_model_is_not_offered_to_new_chat (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_disabled_external_model_is_not_offered_to_new_chat) ... FAIL
+
+======================================================================
+FAIL: test_external_and_local_catalogs_keep_independent_choices (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_external_and_local_catalogs_keep_independent_choices)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_ordinary_application.py", line 114, in test_external_and_local_catalogs_keep_independent_choices
+    self.assertEqual([m["model_id"] for m in models].count(self.model), 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_disabled_external_model_is_not_offered_to_new_chat (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_disabled_external_model_is_not_offered_to_new_chat)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_ordinary_application.py", line 156, in test_disabled_external_model_is_not_offered_to_new_chat
+    self.assertNotIn(self.model, {m["model_id"] for m in models})
+AssertionError: 'cloudru_gigachat4_708b' unexpectedly found in {'gigachat_ultra', 'cloudru_gigachat4_708b', 'gigachat_2', 'gigachat_3_lightning', 'gigachat_2_max', 'gigachat_2_pro', 'gigachat_3_pro'}
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.226s
+
+FAILED (failures=2)
+BASELINE_RED_CONFIRMED: E2 offers disabled Cloud.ru, E3 drops Cloud.ru after local catalog

@@ -138,12 +138,15 @@ class UltraConnections:
         self._colibri_transport = transport
         self.colibri_mode = "READ_ONLY"
 
-    def registry_snapshot(self, *, refresh=True):
-        """Single registry; managed READ_ONLY refresh is explicitly controlled."""
+    def registry_snapshot(self, *, refresh=True, catalog=None):
+        """Compose builtin, external and local models in one registry view."""
         registry = _registry()
         from .colibri_bridge_transport import BridgeFault
         with self._catalog_lock:
             external = self.model_cards.external_specs() if self.model_cards is not None else ()
+            if catalog is not None:
+                targets = deepcopy(tuple(catalog["targets"]))
+                return registry.ModelRegistryView(targets, external=external), targets, "AVAILABLE"
             if not self.has_colibri:
                 return (registry.ModelRegistryView(external=external) if external else registry), (), "NOT_CONNECTED"
             if refresh and self._managed_colibri is None:
@@ -196,7 +199,9 @@ class UltraConnections:
 
     def _view(self, spec: Any, selected_id: str | None) -> dict[str, Any]:
         connection_id = connection_id_for(spec)
-        enabled = bool(spec.enabled) and (self.model_cards is None or self.model_cards.is_enabled(spec.model_id))
+        configured_external = spec.provider == "cloudru" and not spec.is_local
+        enabled = (bool(spec.enabled) or configured_external) and (
+            self.model_cards is None or self.model_cards.is_enabled(spec.model_id))
         return {
             "connection_id": connection_id,
             "kind": "local" if spec.is_local else API_KIND,
@@ -208,7 +213,7 @@ class UltraConnections:
             "registry_enabled": spec.enabled,
             "status": REGISTERED if enabled else DISABLED,
             "verification": UNVERIFIED,
-            "selectable": enabled,
+            "selectable": enabled and bool(spec.enabled),
             "selected": connection_id == selected_id,
         }
 

@@ -297,7 +297,9 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         try:
             with self._cloudru_catalog_lock:
                 pin = self._api.model_cards.external_pin()
-                return pin if pin == self._cloudru_catalog_pin else None
+                return (pin if pin is not None and pin == self._cloudru_catalog_pin
+                        and self._api.model_cards.external_fixture_key(pin) == self._factory._cloudru_fixture.key
+                        else None)
         except ModelCardsError:
             return None
 
@@ -406,10 +408,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         if self._colibri_standard:
             catalog=self._standard_catalog()
             if catalog is not None:
-                from model_registry import ModelRegistryView
-                targets=tuple(catalog['targets'])
                 local_context=self._api.model_cards._context(
-                    snapshot=(ModelRegistryView(targets),targets,'AVAILABLE'))
+                    snapshot=self._api.ultra_connections.registry_snapshot(catalog=catalog))
         state, reason, session, _ = (local_context.get('gigachat_runtime') if local_context is not None else None) or self._connection_state()
         active = state == 'ACTIVE'
         selected_root = self.registry.find_by_root(session.root) if active and not session.synthetic else None
@@ -446,7 +446,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 and self._api.model_cards.is_enabled(s.model_id))
         if local_context is not None:
             spec = local_context["snapshot"][0].MODEL_REGISTRY.get(CLOUDRU_MODEL_ID)
-            if spec is not None:
+            if spec is not None and self._api.model_cards.is_enabled(spec.model_id):
                 models.append(dict(model_id=spec.model_id, display_name=spec.display_name,
                     provider_model_id=spec.provider_model_id, provider_id="cloudru", is_local=False,
                     availability="AVAILABLE" if self._cloudru_ready() else "NOT_APPROVED"))

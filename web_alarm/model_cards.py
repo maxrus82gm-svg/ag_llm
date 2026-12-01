@@ -997,7 +997,7 @@ class ModelCards:
         enabled = (settings["state"] != "CORRUPT" and spec.model_id not in settings["invalid_enabled"]
                    and bool(entry.get("enabled", True)))
         if spec.model_id == self.EXTERNAL_MODEL_ID:
-            enabled = False
+            enabled = enabled and self.is_enabled(spec.model_id)
         availability = None
         if runtime is not None:
             state, reason, session, _ = runtime
@@ -1022,6 +1022,8 @@ class ModelCards:
             indicator, reason = "UNKNOWN", "STATE_CORRUPT"
         elif not enabled:
             indicator, reason = "GRAY", "MODEL_DISABLED"
+        elif spec.model_id == self.EXTERNAL_MODEL_ID:
+            indicator, reason = "UNKNOWN", "EXTERNAL_NOT_VERIFIED"
         elif catalog_only:
             indicator, reason = "UNKNOWN", "LOCAL_CATALOG_ONLY"
         elif spec.enabled and target is not None:
@@ -1100,7 +1102,12 @@ class ModelCards:
         """One durable EVM switch; corrupt settings fail closed for new sends."""
         settings = self._settings()
         if model_id == self.EXTERNAL_MODEL_ID:
-            return False
+            try:
+                _, external = self._external_profile()
+            except ModelCardsError:
+                return False
+            return (settings["state"] != "CORRUPT" and external is not None
+                    and external["enabled"])
         return (settings["state"] != "CORRUPT" and model_id not in settings["invalid_enabled"]
                 and settings["models"].get(model_id, {}).get("enabled", True) is True)
 

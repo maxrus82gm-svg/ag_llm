@@ -1293,7 +1293,7 @@ function validCards(d){
 const API_TEXT={AGE_YELLOW:'Достигнут жёлтый порог',AGE_ORANGE:'Достигнут оранжевый порог',LOCAL_CATALOG_ONLY:'Доступен только каталог. Ответ модели не подтверждён',LOCAL_OFFLINE_UNVERIFIED:'Ответ локальной модели не подтверждён',CONFIRMED:'Ответ модели подтверждён',STALE:'Подтверждение устарело',NEVER_CONFIRMED:'Успешной проверки ещё не было',LAST_OUTCOME_UNKNOWN:'Исход последнего обращения неизвестен',SETTINGS_CHANGED:'Настройки подключения изменились — нужна новая проверка',
   MODEL_DISABLED:'Модель отключена',PROVIDER_INACTIVE:'Разрешение на API отсутствует',PROVIDER_RESTORE_REQUIRED:'Подключение будет восстановлено при отправке',
   PROVIDER_BLOCKED:'Подключение заблокировано',MODEL_UNAVAILABLE:'Модели нет в каталоге аккаунта',MODEL_NOT_APPROVED:'Модель вне допуска текущей сессии',
-  LAST_CHECK_FAILED:'Последняя проверка завершилась отказом',STATE_CORRUPT:'Сведения о проверках повреждены',TIMESTAMP_INVALID:'Дата проверки некорректна',ADAPTER_MISSING:'Для провайдера нет адаптера',REGISTRY_DISABLED:'Модель отключена в реестре'};
+  LAST_CHECK_FAILED:'Последняя проверка завершилась отказом',STATE_CORRUPT:'Сведения о проверках повреждены',TIMESTAMP_INVALID:'Дата проверки некорректна',ADAPTER_MISSING:'Для провайдера нет адаптера',REGISTRY_DISABLED:'Модель отключена в реестре',EXTERNAL_NOT_VERIFIED:'Ответ внешней модели не подтверждён'};
 const API_MARK={GREEN:['green','✓'],YELLOW:['yellow','△'],ORANGE:['orange','!'],RED_CLOCK:['red','◷'],
   RED_CROSS:['red','×'],GRAY:['gray','○'],UNKNOWN:['unknown','?']};
 function apiIndicator(a){
@@ -3390,7 +3390,7 @@ async function openPicker(){
     if(!picker.open||epoch!==picker.epoch)return;
     if(!validEvm(data))throw new Error('Некорректный ответ сервера о моделях');
     const s=data.selection.chat,items=data.columns.api.connections.map(c=>{
-      const b=element('button',c.display_name+(c.selectable?'':' — отключена'));b.type='button';b.setAttribute('role','option');
+      const b=element('button',c.display_name+(c.selectable?'':c.status==='REGISTERED'?' — недоступна':' — отключена'));b.type='button';b.setAttribute('role','option');
       b.setAttribute('aria-selected',String(s.state==='SAVED'&&s.connection_id===c.connection_id));b.disabled=!c.selectable;
       b.onclick=()=>chooseChatModel(c.connection_id);return b});
     $('chatModelMenu').replaceChildren(...(items.length?items:[element('p','В реестре нет моделей.','muted')]));
