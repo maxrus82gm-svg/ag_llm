@@ -1,0 +1,137 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "75c704f83c88c6d6397b4a6972205f8df710aa8ec9cc045e131521f3f4bbb77e",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 107,
+    "b11b": 113,
+    "b11e": 271
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "CODEX-WUA-MODEL-PICKER-FILTER-20261201-001",
+    "problems": [],
+    "title": "Завершение E2 — исключение отключённых моделей из всех селекторов чата Neuropolis Studio.",
+    "lines": 54
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-UNIFIED-MODEL-REGISTRY-20261201-001",
+    "copy_sha256": "a2da3843c00c7322e8dc28e389b5d5988bc1ea0543b8832c88d23c310e55ab11",
+    "history_id": "H-CODEX-000057",
+    "history_record": "reports/CODEX-WUA-UNIFIED-MODEL-REGISTRY-20261201-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "CODEX-WUA-MODEL-PICKER-FILTER-20261201-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "75c704f83c88c6d6397b4a6972205f8df710aa8ec9cc045e131521f3f4bbb77e",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-UNIFIED-MODEL-REGISTRY-20261201-001",
+    "copy_sha256": "a2da3843c00c7322e8dc28e389b5d5988bc1ea0543b8832c88d23c310e55ab11",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-UNIFIED-MODEL-REGISTRY-20261201-001/handoff_task.md",
+    "archive_sha256": "bd384e571aa8703fc994513d1de8ced1f559a8735cd9bcee764a1fba41149dc8"
+   },
+   "history_id": "H-CODEX-000058",
+   "new_card_sha256": "d3a048f2ac94a32cbbd2020225fbdc63483504831b90e4bd6f214a31679125cf",
+   "copy_sha256_lf": "16a514f94c3d58e4242cace0261cc915349239b48f4534df6f5dcea93bbd6ec3",
+   "copy_lines": 54,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-MODEL-PICKER-FILTER-20261201-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  },
+  {
+   "command": "apply",
+   "mode": "apply",
+   "task_id": "CODEX-WUA-MODEL-PICKER-FILTER-20261201-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "75c704f83c88c6d6397b4a6972205f8df710aa8ec9cc045e131521f3f4bbb77e",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-UNIFIED-MODEL-REGISTRY-20261201-001",
+    "copy_sha256": "a2da3843c00c7322e8dc28e389b5d5988bc1ea0543b8832c88d23c310e55ab11",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-UNIFIED-MODEL-REGISTRY-20261201-001/handoff_task.md",
+    "archive_sha256": "bd384e571aa8703fc994513d1de8ced1f559a8735cd9bcee764a1fba41149dc8"
+   },
+   "history_id": "H-CODEX-000058",
+   "new_card_sha256": "d3a048f2ac94a32cbbd2020225fbdc63483504831b90e4bd6f214a31679125cf",
+   "copy_sha256_lf": "16a514f94c3d58e4242cace0261cc915349239b48f4534df6f5dcea93bbd6ec3",
+   "copy_lines": 54,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-MODEL-PICKER-FILTER-20261201-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "history": {
+    "id": "CODEX-WUA-MODEL-PICKER-FILTER-20261201-001",
+    "history_id": "H-CODEX-000058",
+    "record": "reports/CODEX-WUA-MODEL-PICKER-FILTER-20261201-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+   },
+   "snapshot_sha256": "9884258225d7ad4daeaec460608b202a1b92475e886a89c75add0475791a429c",
+   "result": "ROTATED",
+   "card_unchanged": false
+  },
+  {
+   "command": "readback",
+   "card_sha256": "d3a048f2ac94a32cbbd2020225fbdc63483504831b90e4bd6f214a31679125cf",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 54,
+    "b11b": 60,
+    "b11e": 117
+   },
+   "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-MODEL-PICKER-FILTER-20261201-001",
+    "copy_sha256": "16a514f94c3d58e4242cace0261cc915349239b48f4534df6f5dcea93bbd6ec3",
+    "history_id": "H-CODEX-000058",
+    "history_record": "reports/CODEX-WUA-MODEL-PICKER-FILTER-20261201-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  }
+ ],
+ "result": "ROTATED",
+ "task_id": "CODEX-WUA-MODEL-PICKER-FILTER-20261201-001",
+ "history": {
+  "id": "CODEX-WUA-MODEL-PICKER-FILTER-20261201-001",
+  "history_id": "H-CODEX-000058",
+  "record": "reports/CODEX-WUA-MODEL-PICKER-FILTER-20261201-001/task_record.json",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED"
+ }
+}

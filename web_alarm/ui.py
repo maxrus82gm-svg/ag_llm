@@ -2591,6 +2591,10 @@ function renderTurnComposer(){
       $('chatInput').placeholder=chatTurn.executionMode==='OFFLINE_APPLICATION'?'Сообщение TEST-имитатору':'Напишите сообщение';
       text('chatComposerNote',chatTurn.executionMode==='OFFLINE_APPLICATION'?'TEST · проверка штатного чата без обращения к GigaChat.':providerStatus(chatTurn.provider));
       text('chatSidebarNote','История хранится общим ядром Ultra.');
+      if(!chatTurn.models.length){
+        text('chatModel','Нет моделей для выбора');
+        text('chatComposerNote','Включите модель в EVM. История сохранена.');
+      }
       if(chatTurn.model&&!selected){
         $('chatSend').disabled=true;
         text('chatModel','Модель отключена в EVM: '+chatTurn.model);
@@ -3368,7 +3372,7 @@ function renderModelOptions(focus=true){
     button.setAttribute('aria-label',group+': '+button.textContent);
     previous=group;
   });
-  $('chatModelMenu').replaceChildren(...options);
+  $('chatModelMenu').replaceChildren(...(options.length?options:[element('p','Нет моделей для выбора.','muted')]));
   if(focus)(options.find(b=>b.getAttribute('aria-selected')==='true'&&!b.disabled)||options.find(b=>!b.disabled))?.focus();
 }
 async function openPicker(){
@@ -3389,11 +3393,11 @@ async function openPicker(){
     const data=await api('/ultra/connections');
     if(!picker.open||epoch!==picker.epoch)return;
     if(!validEvm(data))throw new Error('Некорректный ответ сервера о моделях');
-    const s=data.selection.chat,items=data.columns.api.connections.map(c=>{
-      const b=element('button',c.display_name+(c.selectable?'':c.status==='REGISTERED'?' — недоступна':' — отключена'));b.type='button';b.setAttribute('role','option');
+    const s=data.selection.chat,items=data.columns.api.connections.filter(c=>c.status!=='DISABLED').map(c=>{
+      const b=element('button',c.display_name+(c.selectable?'':' — недоступна'));b.type='button';b.setAttribute('role','option');
       b.setAttribute('aria-selected',String(s.state==='SAVED'&&s.connection_id===c.connection_id));b.disabled=!c.selectable;
       b.onclick=()=>chooseChatModel(c.connection_id);return b});
-    $('chatModelMenu').replaceChildren(...(items.length?items:[element('p','В реестре нет моделей.','muted')]));
+    $('chatModelMenu').replaceChildren(...(items.length?items:[element('p','В реестре нет включённых моделей.','muted')]));
     (items.find(b=>b.getAttribute('aria-selected')==='true'&&!b.disabled)||items.find(b=>!b.disabled))?.focus()
   }catch(e){if(picker.open&&epoch===picker.epoch)$('chatModelMenu').replaceChildren(element('p','Список моделей недоступен: '+e.message,'chat-model-error'))}
 }

@@ -1,0 +1,121 @@
+{
+  "schema": "codex-transfer-manifest-v1",
+  "task_id": "CODEX-WUA-MODEL-PICKER-FILTER-20261201-001",
+  "status": "IMPLEMENTED / AUTHOR OFFLINE PASS / REVIEW PENDING / LIVE HOLD",
+  "algorithm": "SHA-256",
+  "assigned_base": "Studio #726 a9ad86e1492cbe227cc66dda9cf746c5beed18a8",
+  "provenance": "Local raw bytes only; no Git blob, independent acceptance or LIVE claim",
+  "files": [
+    {
+      "path": "commands.md",
+      "bytes": 2189,
+      "sha256": "90095375427e6dc60330702bf1e1c3e8b05ba7836ddaede766dd4ee2789168a4"
+    },
+    {
+      "path": "evidence/finish_apply.json",
+      "bytes": 5049,
+      "sha256": "b299af1ae3afacc88cfe434afc489647d34e69ffc7a4510576ab46f0c8a061f0"
+    },
+    {
+      "path": "evidence/finish_dry_run.json",
+      "bytes": 2427,
+      "sha256": "2f057cfbb50644aa88bc714a04fe08486c9dd9681d168395d2d3d0e9c8c993fc"
+    },
+    {
+      "path": "evidence/green_evm_ui.log",
+      "bytes": 16267,
+      "sha256": "e2ba2d7f7eed8b08b4f4843eb24b66fc83c780c0b387aab9ea04b3c092dc63c5"
+    },
+    {
+      "path": "evidence/green_python.log",
+      "bytes": 18700,
+      "sha256": "39cf6f181d91e482c92470767d5b44eb26362f6d3675f55800402199f61ceb74"
+    },
+    {
+      "path": "evidence/green_standard_empty.log",
+      "bytes": 347,
+      "sha256": "0502bb6ec5fbbf3142d1b11842264631bb21669f3b3d13cde77745049f9b37c2"
+    },
+    {
+      "path": "evidence/green_ui_combined.log",
+      "bytes": 37299,
+      "sha256": "47146232b7fbd06ea5510de653a1073e969683ec7b5b9fc5cf67f1326dad6290"
+    },
+    {
+      "path": "evidence/launcher_readonly.json",
+      "bytes": 156,
+      "sha256": "d4788d82b3d96873dad111a5b1f3d7ed4ff86b5e1c91eea9fb2eea930a9818d9"
+    },
+    {
+      "path": "evidence/offline_runner.py",
+      "bytes": 2639,
+      "sha256": "06c83386ff2634b35a5516268d14a1b8537a7f695e3ea5db7c9b6763d6dae3cf"
+    },
+    {
+      "path": "evidence/package_evidence.py",
+      "bytes": 2485,
+      "sha256": "d72bfc3c18b3dbdb14f6ab14ed396b3eee5a263374e03e83c3e48ca9f1c9dd61"
+    },
+    {
+      "path": "evidence/red_standard_empty.log",
+      "bytes": 886,
+      "sha256": "8fac63feed9b6d146af9ab42c02e8e73dd77f1914bd38347bd2603ea4d3d47f5"
+    },
+    {
+      "path": "evidence/red_ui.log",
+      "bytes": 18489,
+      "sha256": "0c77d4e2810660fb017307b1b4b8abd9e401643e7b5726e080b08b0c231adb53"
+    },
+    {
+      "path": "evidence/slot_before.json",
+      "bytes": 952,
+      "sha256": "ce75092931472eb577443efecaa9bf90cc5f69f1205642a10493d586a2b25986"
+    },
+    {
+      "path": "evidence/validation.md",
+      "bytes": 1464,
+      "sha256": "d551bc0fa021fea67928aade234f7a409333577336dacecb1b5214898aa4f1a4"
+    },
+    {
+      "path": "handoff_task.md",
+      "bytes": 5092,
+      "sha256": "9884258225d7ad4daeaec460608b202a1b92475e886a89c75add0475791a429c"
+    },
+    {
+      "path": "report.md",
+      "bytes": 4370,
+      "sha256": "9d6d035bac1851734608bb9eb72e75544fbfafaa858c5517ec154e96f812ad92"
+    },
+    {
+      "path": "task_record.json",
+      "bytes": 799,
+      "sha256": "f295eac411240c435065b740d44be1e909a8f3ca5fefba87552651b115711bf5"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "web_alarm/ui.py",
+      "bytes": 313090,
+      "sha256": "6ca88e682003f45337d21325c524dfb18b246ee9d850fbe3c4cd947fa6c05682",
+      "transfer_path": "snapshot/web_alarm/ui.py"
+    },
+    {
+      "path": "test_web_alarm_evm_ui.js",
+      "bytes": 131437,
+      "sha256": "bd519903d10492fd6d3db442719d6150e4fa28c9d40fac10a083882ea5ebbd39",
+      "transfer_path": "snapshot/test_web_alarm_evm_ui.js"
+    },
+    {
+      "path": "test_web_alarm_ultra_chat_ui.js",
+      "bytes": 129234,
+      "sha256": "ca8b6f5e4a11aa4fc85e2993f496aa604d35cff1ee73ea431d78c66a365bfb46",
+      "transfer_path": "snapshot/test_web_alarm_ultra_chat_ui.js"
+    },
+    {
+      "path": "Документация/36.4_Реестр тестов.md",
+      "bytes": 45018,
+      "sha256": "cbd6d38a26787ec3f3d51aaee00c4f0f89632a1b296f58005c627fac903464df",
+      "transfer_path": "snapshot/Документация/36.4_Реестр тестов.md"
+    }
+  ]
+}

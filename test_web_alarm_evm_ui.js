@@ -322,7 +322,7 @@ test('E3 the chat-model picker next to the composer: reads the list only when op
   assert.equal(h.el('chatModelMenu').hidden, false); assert.equal(h.el('chatModelPick').getAttribute('aria-expanded'), 'true');
   const options = h.list('chatModelMenu');
   assert.deepEqual(options.map(o => [o.textContent, o.disabled, o.getAttribute('role')]),
-    [['Alpha', false, 'option'], ['Beta — недоступна', true, 'option'], ['Gamma — отключена', true, 'option']]);
+    [['Alpha', false, 'option'], ['Beta — недоступна', true, 'option']]);
   assert.equal(h.document.activeElement, options[0]);
   options[0].onclick(); await settle();
   assert.deepEqual(h.posts(), [{role: 'chat', connection_id: 'api:prov:alpha'}]);
@@ -336,6 +336,44 @@ test('E3 the chat-model picker next to the composer: reads the list only when op
   assert.equal(h.list('chatModelMenu')[0].getAttribute('aria-selected'), 'true');
   h.run("escapeKey({key:'Escape'})");
   assert.equal(h.el('chatModelMenu').hidden, true);
+});
+
+test('E2 picker excludes disabled choices after refresh and F5 while preserving saved reference', async () => {
+  let alphaEnabled = false, cloudEnabled = true;
+  const setup = () => {
+    const h = harness();
+    h.routes.set('/ultra/connections', () => catalog([
+      conn('alpha', 'Alpha', {status: alphaEnabled ? 'REGISTERED' : 'DISABLED', selectable: alphaEnabled}),
+      conn('cloud', 'Cloud.ru', {connection_id: 'api:cloudru:cloud', provider: 'cloudru',
+        registry_enabled: false, status: cloudEnabled ? 'REGISTERED' : 'DISABLED', selectable: false}),
+      conn('gamma', 'Gamma', {status: 'DISABLED', selectable: false})],
+    {role: 'chat', state: 'SAVED', connection_id: 'api:prov:alpha', display_name: 'Alpha'}));
+    h.routes.set('/ultra/connections/selection?role=chat', () => ({selection:
+      {role: 'chat', state: 'SAVED', connection_id: 'api:prov:alpha', display_name: 'Alpha', model_id: 'alpha', provider_model_id: 'P-alpha'}}));
+    return h;
+  };
+  const h = setup(); await settle(); h.run('loadChatModel()'); await settle();
+  assert.equal(h.el('chatModelPick').textContent, 'Alpha ▾', 'historical choice remains visible');
+  h.el('chatModelPick').onclick(); await settle();
+  assert.deepEqual(h.list('chatModelMenu').map(o => [o.textContent, o.disabled]), [['Cloud.ru — недоступна', true]]);
+  h.el('chatModelPick').onclick();
+  alphaEnabled = true;
+  h.el('chatModelPick').onclick(); await settle();
+  assert.deepEqual(h.list('chatModelMenu').map(o => o.textContent), ['Alpha', 'Cloud.ru — недоступна']);
+  h.el('chatModelPick').onclick();
+  alphaEnabled = false; cloudEnabled = false;
+  h.el('chatModelPick').onclick(); await settle();
+  assert.deepEqual(h.list('chatModelMenu').filter(o => o.tag === 'button'), []);
+  assert.match(h.el('chatModelMenu').textContent, /нет включённых моделей/);
+  assert.equal(h.calls.filter(c => c.method === 'POST').length, 0);
+  const reopened = setup(); await settle(); reopened.run('loadChatModel()'); await settle();
+  assert.equal(reopened.el('chatModelPick').textContent, 'Alpha ▾');
+  reopened.el('chatModelPick').onclick(); await settle();
+  assert.match(reopened.el('chatModelMenu').textContent, /нет включённых моделей/);
+  assert.equal(reopened.calls.some(c => c.url.startsWith('/ultra/chat')), false, 'picker never rewrites history');
+  reopened.el('chatModelPick').onclick(); cloudEnabled = true;
+  reopened.el('chatModelPick').onclick(); await settle();
+  assert.deepEqual(reopened.list('chatModelMenu').map(o => o.textContent), ['Cloud.ru — недоступна']);
 });
 
 test('E4 a refused or unavailable picker is told and saves nothing locally', async () => {
@@ -1618,7 +1656,9 @@ test('open chat picker refreshes indicators and keeps selection independent of a
   assert.equal(h.dot(options()[0]).textContent,'✓');
   models=[];
   await h.run('loadChatAccess()');
-  assert.equal(options().length,0);
+  assert.equal(options().length,1);
+  assert.equal(options()[0].tag,'p');
+  assert.match(options()[0].textContent,/Нет моделей для выбора/);
 });
 
 test('managed Client binding uses explicit authenticated actions; F5 reads metadata only', async () => {

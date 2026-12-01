@@ -1392,6 +1392,56 @@ test('STANDARD local and API choices remain one accessible grouped picker',async
   assert.match(h.el('chatComposerNote').textContent,/отдельного разрешения/);
 });
 
+test('STANDARD picker follows filtered capability while retaining a disabled saved choice',async()=>{
+  const local='tgt_'+'b'.repeat(64),model='/ultra/chat/workspaces/ws_a/chats/chat_a/model';
+  let cloudEnabled=false;
+  const routes=ordinaryRoutes(true,{
+    '/ui/ultra-chat/capability':()=>({...cap(),turn_test:{available:true,mode:'ORDINARY',
+      execution_mode:'OFFLINE_APPLICATION',chat_preferences:true,models:[
+        {model_id:'gigachat_2_pro',display_name:'GigaChat Pro',availability:'AVAILABLE'},
+        {model_id:local,display_name:'Local',is_local:true,availability:'AVAILABLE'},
+        ...(cloudEnabled?[{model_id:'cloudru_gigachat4_708b',display_name:'Cloud.ru',provider_id:'cloudru',availability:'AVAILABLE'}]:[])]}}),
+    [model]:()=>({model_ref:'cloudru_gigachat4_708b',persisted:true,enabled:cloudEnabled})});
+  const h=harness({routes});await settle();
+  assert.equal(h.run('chatTurn.model'),'cloudru_gigachat4_708b');
+  assert.equal(h.el('chatSend').disabled,true);
+  assert.match(h.el('chatModel').textContent,/отключена в EVM/);
+  await h.el('chatModelPick').onclick();
+  assert.deepEqual(h.el('chatModelMenu').children.map(b=>b.getAttribute('data-model-id')),
+    ['gigachat_2_pro',local]);
+  assert.equal(h.calls.filter(c=>c.method==='POST').length,0);
+  cloudEnabled=true;await h.run('loadChatAccess()');
+  assert.equal(h.el('chatModelMenu').children.filter(b=>b.getAttribute('data-model-id')==='cloudru_gigachat4_708b').length,1);
+  assert.equal(h.calls.filter(c=>c.method==='POST').length,0);
+});
+
+test('STANDARD picker shows an empty catalog after EVM disables the last model',async()=>{
+  let models=[{model_id:'gigachat_2_pro',display_name:'GigaChat Pro',availability:'AVAILABLE'}];
+  const capability=()=>({...cap(),turn_test:{available:true,mode:'ORDINARY',
+    execution_mode:'OFFLINE_APPLICATION',chat_preferences:true,models}});
+  const h=harness({routes:ordinaryRoutes(true,{'/ui/ultra-chat/capability':capability})});await settle();
+  await h.el('chatModelPick').onclick();
+  assert.equal(h.el('chatModelMenu').children.length,1);
+  models=[];await h.run('loadChatAccess()');
+  assert.equal(h.el('chatModelMenu').children.length,1);
+  assert.equal(h.el('chatModelMenu').children[0].tag,'p');
+  assert.match(h.el('chatModelMenu').textContent,/Нет моделей для выбора/);
+  assert.equal(h.el('chatModelPick').disabled,true);
+  assert.equal(h.el('chatSend').disabled,true);
+  assert.match(h.el('chatModel').textContent,/отключена в EVM/);
+  models=[{model_id:'gigachat_2_pro',display_name:'GigaChat Pro',availability:'AVAILABLE'}];
+  await h.run('loadChatAccess()');
+  assert.deepEqual(h.el('chatModelMenu').children.map(b=>b.getAttribute('data-model-id')),['gigachat_2_pro']);
+  const fresh=harness({routes:ordinaryRoutes(true,{'/ui/ultra-chat/capability':()=>({...cap(),turn_test:{
+    available:true,mode:'ORDINARY',execution_mode:'OFFLINE_APPLICATION',chat_preferences:true,models:[]}}),
+    '/ultra/chat/workspaces/ws_a/chats/chat_a/model':()=>({model_ref:null,persisted:false})})});
+  await settle();
+  assert.equal(fresh.el('chatModelPick').disabled,true);
+  assert.equal(fresh.el('chatSend').disabled,true);
+  assert.match(fresh.el('chatModel').textContent,/Нет моделей для выбора/);
+  assert.equal(fresh.calls.filter(c=>c.method==='POST').length,0);
+});
+
 // TEST model state is server-owned Chat metadata; recreating this harness is F5.
 function testModelRoutes(store, extra={}) {
   const routes=offlineRoutes({
