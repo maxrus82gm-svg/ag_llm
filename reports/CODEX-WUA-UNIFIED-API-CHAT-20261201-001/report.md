@@ -35,3 +35,9 @@ Hosted CI: keep existing S1/S2, D7/D8, binding, external API, JS gates, include 
 
 ## NEXT
 Recover candidate as an atomic GPT publication only, not a closeout. Owner decides merge after exact-SHA CI. Preserve active task and previous history; coordinate proper finish with owner when complete. Implement actual Cloud.ru authenticated network adapter under a distinct bounded real approval; separate explicit owner GO for real catalog and exactly authorized paid turn. Then verify physical UI and actual response. Keep H53 reconnect, H55 generation-selection parity and /ui/colibri issues OPEN. LIVE HOLD.
+
+## WEB41 / 01.12.2026 — hosted #717 results and owner-authorized CI environment repair
+
+**WEB41 / 01.12.2026 — #717 CI environment finding / #718 targeted repair.** Exact #717 primary 46498980953 SUCCESS (HTTP/ordinary42, external API80, JS217; pywin32-312), smoke 46498980831 SUCCESS; STANDARD 46498980905 job 142131449874 FAIL: 76 tests, five CloudRuApplicationTests.setUp errors saving DPAPI key, JS NOT RUN. Pip setup httpx only vs successful pywin32-312. Owner authorized CI dependency repair and permanent mandatory troubleshooting instruction №22 §4.0 CI-ENV-CHECK-01, linked from №08 and №36.1. #718 changes STANDARD setup (pywin32==312, pip check, import/version preflight) and docs only; unchanged production and test blobs; repeat exact STANDARD required. CI PENDING; merge/live HOLD, original Codex task ACTIVE/PARTIAL.
+
+Initial failing log: https://github.com/maxrus82gm-svg/ag_llm/actions/runs/46498980905. Successful primary comparison: https://github.com/maxrus82gm-svg/ag_llm/actions/runs/46498980953. No actual provider requests, no slot mutation, no new independent runtime verdict for #718. The diagnosis is based on the exact traceback and installed-package difference; confirm by rerun.

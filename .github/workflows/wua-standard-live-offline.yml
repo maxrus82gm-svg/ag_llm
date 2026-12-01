@@ -37,10 +37,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install test-only HTTP dependency
+      - name: Install test-only HTTP and Windows credential dependencies
         shell: pwsh
         run: |
-          python -m pip install --disable-pip-version-check httpx==0.28.1
+          python -m pip install --disable-pip-version-check httpx==0.28.1 pywin32==312
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import sys, importlib.metadata as m; import httpx, win32api, win32con, win32security; print(sys.version); print('WINDOWS_TEST_DEPS', 'httpx='+m.version('httpx'), 'pywin32='+m.version('pywin32'))"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Confirm isolated source and no live credentials
         shell: pwsh
