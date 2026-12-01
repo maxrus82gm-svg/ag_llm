@@ -25,7 +25,8 @@ jobs:
             /reports/CHATGPT-WEB24-CODEX-S5-REVIEW-20261107/
             /reports/task_history_sequences.json
             /Документация/000_Задачи Codex.md
-            /Start_WebAlarm.bat
+            /Start_WebAlarm_Standard.cmd
+            /Start_WebAlarm_Test.cmd
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-python@v5

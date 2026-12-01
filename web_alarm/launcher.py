@@ -1,4 +1,4 @@
-"""Web Alarm Ultra launcher behind the one permanent Start_WebAlarm.bat (CLAUDE-WUA-CHAT-LAUNCHER-001).
+"""Web Alarm Ultra launcher behind the two permanent CMD entrypoints (CLAUDE-WUA-CHAT-LAUNCHER-001).
 
 The standard launch is built in and cannot be redefined: the main application (web_alarm.server) with its usual
 persistent storage (``default_storage_root()``), loopback 127.0.0.1, the folder picker and Ultra Chat on. It prints
@@ -520,7 +520,7 @@ def _refresh_standard_gigachat_environment() -> None:
 
 
 def main(argv: list[str] | None = None, out: TextIO | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="Start_WebAlarm.bat", description="Neuropolis Studio launcher")
+    parser = argparse.ArgumentParser(prog="python -m web_alarm.launcher", description="Neuropolis Studio launcher")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--config", type=Path, default=CONFIG_PATH, help="other launch_config.json (tests)")
     selection.add_argument("--standard", action="store_true", help="built-in standard launch, ignoring active config")

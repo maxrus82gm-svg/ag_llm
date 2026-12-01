@@ -1,4 +1,4 @@
-"""The one permanent Start_WebAlarm.bat and its launcher (CLAUDE-WUA-CHAT-LAUNCHER-001).
+"""The two permanent CMD entrypoints and their launcher (CLAUDE-WUA-CHAT-LAUNCHER-001).
 
 Standard launch = the main application with the usual persistent storage, green banner, page unchanged. Any other
 launch = a named test profile with a red warning, a pause before the browser, a marked page and its own TEMP storage
@@ -32,7 +32,6 @@ def leftover_storages() -> set:
     return set(Path(tempfile.gettempdir()).glob("wa-test-launch-*"))
 
 REPO = Path(launcher.__file__).resolve().parents[1]
-BAT = REPO / "Start_WebAlarm.bat"
 SHIPPED = json.loads(launcher.CONFIG_PATH.read_text(encoding="utf-8"))
 
 
@@ -95,7 +94,7 @@ class ConfigTests(Base):
             "script outside": lambda: config(self.base, "wa4o-review", **{"wa4o-review": {"script": "../x.py"}}),
             "script absolute": lambda: config(self.base, "wa4o-review", **{"wa4o-review": {"script": "C:/x.py"}}),
             "script missing": lambda: config(self.base, "wa4o-review", **{"wa4o-review": {"script": "no_such_file.py"}}),
-            "script not python": lambda: config(self.base, "wa4o-review", **{"wa4o-review": {"script": "Start_WebAlarm.bat"}}),
+            "script not python": lambda: config(self.base, "wa4o-review", **{"wa4o-review": {"script": "Start_WebAlarm_Standard.cmd"}}),
             "args not strings": lambda: config(self.base, "wa4o-review", **{"wa4o-review": {"args": [1]}}),
         }
         for label, make in cases.items():
@@ -460,9 +459,8 @@ class StableEntryTests(Base):
 
 class BatTests(unittest.TestCase):
     def test_t1_the_bat_is_portable_ascii_and_only_delegates_to_the_launcher(self):
-        # DOC-WUA-LAUNCH-01 / USER GO 07.11: retired BAT stays empty;
-        # two fixed CMD entries delegate to the same existing launcher.
-        self.assertEqual(BAT.read_bytes(), b'')
+        # DOC-WUA-LAUNCH-01 / OWNER GO 01.12: only the two fixed CMD entrypoints remain.
+        self.assertFalse((REPO / 'Start_WebAlarm.bat').exists())
         for name, mode in (('Start_WebAlarm_Standard.cmd', '--standard'),
                            ('Start_WebAlarm_Test.cmd', '--require-test')):
             raw = (REPO / name).read_bytes()
@@ -474,7 +472,7 @@ class BatTests(unittest.TestCase):
             self.assertIn(mode, text)
             self.assertIn('pause', text)
             self.assertNotRegex(text, r'(?i)[a-z]:\\|\\users\\|8765|8766|8767|LOCALAPPDATA')
-        self.assertEqual(sorted(p.name for p in REPO.glob("Start_WebAlarm*.bat")), ["Start_WebAlarm.bat"])
+        self.assertEqual(sorted(p.name for p in REPO.glob("Start_WebAlarm*.bat")), [])
 
 
 if __name__ == "__main__":
