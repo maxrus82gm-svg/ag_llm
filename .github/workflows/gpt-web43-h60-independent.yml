@@ -1,0 +1,192 @@
+name: WEB43 H60 independent Windows OFFLINE
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - '.github/workflows/gpt-web43-h60-independent.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  h60:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Configure exact-byte checkout
+        shell: pwsh
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: '021254e9ac190ff6eae87790df969876241a5be7'
+          persist-credentials: false
+          sparse-checkout: |
+            web_alarm
+            tools
+            .github/workflows
+            reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence
+            reports/_transfer/Codex/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install and verify test dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check httpx==0.28.1 pywin32==312 jsonschema==4.23.0 mcp==2.2.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import httpx, jsonschema, win32api, win32con, win32security; from mcp.server.mcpserver import MCPServer; print('H60_IMPORTS_OK')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python --version
+          node --version
+      - name: Verify source and isolated environment
+        id: preflight
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne '021254e9ac190ff6eae87790df969876241a5be7') { throw "Wrong source: $actual" }
+          $actual | Tee-Object -FilePath "$env:RUNNER_TEMP/h60-source.log"
+          if ((git rev-parse HEAD:web_alarm/colibri_binding.py) -ne '5732bb97004445384776f962815bc6c6f583c064') { throw 'binding source drift' }
+          if ((git rev-parse HEAD:test_web_alarm_colibri_bridge_transport.py) -ne 'fc9e9ce5e2fa12654f4de5dfdf08591bc528b1c4') { throw 'test source drift' }
+          "CODEX_REVIEW_ARENA=$env:GITHUB_WORKSPACE" | Out-File $env:GITHUB_ENV -Append
+          "CODEX_REVIEW_SANDBOX=$env:GITHUB_WORKSPACE/runtime/h60-independent" | Out-File $env:GITHUB_ENV -Append
+          foreach ($f in @('web_alarm/colibri_binding.py','web_alarm/colibri_bridge_transport.py','web_alarm/ultra_connections.py','web_alarm/ordinary_provider.py','test_web_alarm_colibri_bridge_transport.py','test_web_alarm_colibri_standard_wiring.py','test_web_alarm_launcher.py','test_web_alarm_evm_ui.js','test_web_alarm_ultra_chat_ui.js')) {
+            git ls-tree HEAD -- $f | Tee-Object -FilePath "$env:RUNNER_TEMP/h60-source.log" -Append
+          }
+      - name: Transfer manifest and exact original probe integrity
+        if: steps.preflight.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, json, pathlib, textwrap
+          p = pathlib.Path('reports/_transfer/Codex/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001')
+          m = json.loads((p/'manifest.json').read_text(encoding='utf-8-sig'))
+          assert m == json.loads(pathlib.Path('reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/manifest.json').read_text(encoding='utf-8-sig'))
+          rows = [(x, x['path']) for x in m['files']]
+          for key in ('changed_files','dependency_files','reference_files'):
+              rows.extend((x, x['transfer_path']) for x in m[key])
+          assert len(rows) == 45
+          for x, rel in rows:
+              raw = (p/rel).read_bytes()
+              lf = raw.replace(b'\r\n', b'\n')
+              candidates = (raw, lf, lf.replace(b'\n', b'\r\n'))
+              assert any(len(v)==x['bytes'] and hashlib.sha256(v).hexdigest()==x['sha256'] for v in candidates), rel
+              print('MANIFEST_OK', rel)
+          old = pathlib.Path('.github/workflows/gpt-web43-h59-independent.yml').read_text(encoding='utf-8')
+          code = textwrap.dedent(old.split("          @'\n",1)[1].split("\n          '@ | Set-Content",1)[0]).strip()
+          copied = pathlib.Path('reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence/web43_original_probe.py').read_text(encoding='utf-8').strip()
+          assert copied == code, 'original independent probe differs'
+          print('MANIFEST_45_OF_45_AND_ORIGINAL_PROBE_OK')
+          '@ | Set-Content -Encoding utf8 _h60_integrity.py
+          python -B -X utf8 _h60_integrity.py 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h60-manifest.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Guard negative control
+        if: steps.preflight.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence/offline_runner.py script reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence/guard_negative_control.py 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h60-guard.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'OFFLINE_GUARD_NEGATIVE_CONTROL=DENIED' "$env:RUNNER_TEMP/h60-guard.log")) { throw 'Guard negative missing' }
+      - name: Exact WEB43 original failure oracle replay on H60
+        if: steps.preflight.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence/offline_runner.py unittest web43_original_probe.IndependentRecovery 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h60-original.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'H59_OVERLAP False FIRST_RESULT AVAILABLE PROBES 1' "$env:RUNNER_TEMP/h60-original.log")) { throw 'Unexpected overlap result' }
+      - name: 115 Python regression
+        if: steps.preflight.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence/offline_runner.py unittest test_web_alarm_external_api.ExternalApiTests test_web_alarm_ordinary_application.CloudRuApplicationTests test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests test_web_alarm_colibri_standard_wiring.StandardWiringTests test_web_alarm_model_cards test_web_alarm_ultra_connections test_web_alarm_evm_unified.EvmTurnHandoff 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h60-python.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'Ran 115 tests' "$env:RUNNER_TEMP/h60-python.log")) { throw 'Count mismatch' }
+      - name: 144 deterministic UI regression
+        if: steps.preflight.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          node --test test_web_alarm_evm_ui.js test_web_alarm_ultra_chat_ui.js 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h60-ui.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch '# pass 144' "$env:RUNNER_TEMP/h60-ui.log")) { throw 'Count mismatch' }
+      - name: 26 launcher OFFLINE regression
+        if: steps.preflight.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence/offline_runner.py unittest test_web_alarm_launcher 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h60-launcher.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'Ran 26 tests' "$env:RUNNER_TEMP/h60-launcher.log")) { throw 'Count mismatch' }
+      - name: Independent explicit reconnect overlap oracle
+        if: steps.preflight.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          @'
+          import threading
+          import unittest
+          from concurrent.futures import ThreadPoolExecutor
+          from unittest.mock import patch
+          from test_web_alarm_colibri_bridge_transport import ReadOnlyCatalogTests
+          from web_alarm.colibri_bridge_transport import BridgeFault
+          from web_alarm.ultra_connections import UltraConnections
+          
+          class IndependentTrustRace(unittest.TestCase):
+              def test_explicit_connect_success_not_overwritten_by_older_poll_failure(self):
+                  fixture = ReadOnlyCatalogTests('test_only_health_and_models_get_with_empty_body')
+                  self.addCleanup(fixture.doCleanups)
+                  fixture.setUp()
+                  root = fixture.root / 'connect-race'
+                  manager = UltraConnections(root).managed_client()
+                  body = {'profile': str(fixture.profile), 'bridge_id': fixture.bridge_id}
+                  self.assertEqual(manager.act('connect', body)['state'], 'AVAILABLE')
+                  connect_entered, release_connect = threading.Event(), threading.Event()
+                  poll_entered, release_poll = threading.Event(), threading.Event()
+                  original = manager._read
+                  count = []
+                  lock = threading.Lock()
+                  def controlled(candidate):
+                      with lock:
+                          count.append(1)
+                          n = len(count)
+                      if n == 1:
+                          result = original(candidate)
+                          connect_entered.set()
+                          if not release_connect.wait(10):
+                              raise AssertionError('connect barrier timeout')
+                          return result
+                      poll_entered.set()
+                      if not release_poll.wait(10):
+                          raise AssertionError('poll barrier timeout')
+                      raise BridgeFault('transport_error')
+                  with patch.object(manager, '_read', side_effect=controlled):
+                      with ThreadPoolExecutor(max_workers=2) as pool:
+                          try:
+                              reconnect = pool.submit(manager.act, 'connect', body)
+                              self.assertTrue(connect_entered.wait(5))
+                              poll = pool.submit(manager.act, 'refresh', {})
+                              overlap = poll_entered.wait(2)
+                              release_connect.set()
+                              self.assertEqual(reconnect.result(timeout=8)['state'], 'AVAILABLE')
+                              release_poll.set()
+                              result = poll.result(timeout=8)
+                              print('H60_CONNECT_OVERLAP', overlap, 'LATE_POLL', result['state'], 'FINAL', manager._status()['state'])
+                              self.assertEqual(manager._status()['state'], 'AVAILABLE',
+                                  'a probe started before explicit connect completed must not invalidate its newer successful publication')
+                          finally:
+                              release_connect.set()
+                              release_poll.set()
+          '@ | Set-Content -Encoding utf8 _web43_h60_probe.py
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence/offline_runner.py unittest _web43_h60_probe.IndependentTrustRace 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h60-trust-race.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h60-independent-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/h60-*.log
+          if-no-files-found: warn
+          retention-days: 14
