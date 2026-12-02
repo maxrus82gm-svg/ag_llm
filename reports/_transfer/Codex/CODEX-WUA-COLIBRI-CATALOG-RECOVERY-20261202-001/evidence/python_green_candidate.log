@@ -1,0 +1,43 @@
+test_bridge_v1_rejects_injected_occupancy_at_wire_boundary (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_bridge_v1_rejects_injected_occupancy_at_wire_boundary) ... ok
+test_catalog_projection_is_read_only_and_keeps_stale_targets (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets) ... FAIL
+test_catalog_refuses_chat_without_chat_grant (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_refuses_chat_without_chat_grant) ... ok
+test_catalog_refuses_duplicate_target (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_refuses_duplicate_target) ... ok
+test_catalog_refuses_missing_read_grant_before_models (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_refuses_missing_read_grant_before_models) ... ok
+test_catalog_refuses_target_key_not_bound_to_identity (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_refuses_target_key_not_bound_to_identity) ... ok
+test_degraded_health_may_include_ready_targets (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_degraded_health_may_include_ready_targets) ... ok
+test_discovery_acl_origin_and_launch_identity_refuse_before_http (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_discovery_acl_origin_and_launch_identity_refuse_before_http) ... ok
+test_failed_rebind_and_corrupt_store_never_overwrite (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_failed_rebind_and_corrupt_store_never_overwrite) ... ok
+test_managed_binding_restart_stale_reconnect_and_disconnect (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_managed_binding_restart_stale_reconnect_and_disconnect) ... ok
+test_managed_http_requires_registered_standard_origin_and_write_token (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_managed_http_requires_registered_standard_origin_and_write_token) ... ok
+test_only_health_and_models_get_with_empty_body (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_only_health_and_models_get_with_empty_body) ... ok
+test_redirect_and_invalid_instance_are_refused (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_redirect_and_invalid_instance_are_refused) ... ok
+test_standard_degraded_health_keeps_ready_target_addressable (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_standard_degraded_health_keeps_ready_target_addressable) ... ok
+test_standard_execution_primitive_requires_pinned_launch_and_private_discovery (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_standard_execution_primitive_requires_pinned_launch_and_private_discovery) ... ok
+test_trusted_binding_recovers_new_launch_and_disconnect_requires_new_consent (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_trusted_binding_recovers_new_launch_and_disconnect_requires_new_consent) ... ok
+test_windows_fixture_owner_and_protected_dacl_match_process_user (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_windows_fixture_owner_and_protected_dacl_match_process_user) ... ok
+test_windows_foreign_owner_is_refused_with_an_otherwise_private_dacl (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_windows_foreign_owner_is_refused_with_an_otherwise_private_dacl) ... ok
+test_active_cancel_uses_same_standard_turn_and_no_resend (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_active_cancel_uses_same_standard_turn_and_no_resend) ... ok
+test_browser_cannot_supply_authority_and_no_secret_is_persisted (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_browser_cannot_supply_authority_and_no_secret_is_persisted) ... ok
+test_default_standard_server_recovers_managed_binding_and_requires_server_grant (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_default_standard_server_recovers_managed_binding_and_requires_server_grant) ... ok
+test_duplicate_sse_event_is_unknown_without_retry (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_duplicate_sse_event_is_unknown_without_retry) ... ok
+test_missing_expired_revoked_and_mismatched_permission_never_posts (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_missing_expired_revoked_and_mismatched_permission_never_posts) ... ok
+test_one_standard_turn_one_post_one_history_and_reopen (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_one_standard_turn_one_post_one_history_and_reopen) ... ok
+test_per_chat_target_choice_and_ordered_context (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_per_chat_target_choice_and_ordered_context) ... ok
+test_permission_revoked_after_freeze_is_checked_at_dispatch (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_permission_revoked_after_freeze_is_checked_at_dispatch) ... ok
+test_producer_slot_busy_rejects_inference_but_requires_one_bridge_post (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_producer_slot_busy_rejects_inference_but_requires_one_bridge_post) ... ok
+test_stale_instance_refused_before_post_and_stream_loss_unknown_once (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_stale_instance_refused_before_post_and_stream_loss_unknown_once) ... ok
+test_switch_during_active_turn_keeps_frozen_target (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_switch_during_active_turn_keeps_frozen_target) ... ok
+
+======================================================================
+FAIL: test_catalog_projection_is_read_only_and_keeps_stale_targets (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_colibri_bridge_transport.py", line 425, in test_catalog_projection_is_read_only_and_keeps_stale_targets
+    self.assertEqual(len(local_models), 2)
+AssertionError: 0 != 2
+
+----------------------------------------------------------------------
+Ran 29 tests in 45.826s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

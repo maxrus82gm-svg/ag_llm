@@ -712,7 +712,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <p class="muted">Ключ хранится под Windows DPAPI. Реальные запросы требуют отдельного допуска. Инструменты и вложения для Cloud.ru недоступны.</p>
 </div></section>
 <section class="evm-col" aria-labelledby="evmMcpTitle" id="evmMcpCol"><div class="section-head"><h3 id="evmMcpTitle">MCP / Агенты</h3><span id="evmMcpState" class="tag">—</span></div><div id="evmMcpList" class="evm-list" aria-label="Подключения MCP и агентов"></div><p id="evmMcpEmpty" class="muted">Подключений пока нет: источник MCP и агентов не подключён. Здесь ничего не запускается.</p><p class="evm-add" aria-disabled="true">+ Добавить — следующий этап</p></section>
-<section class="evm-col" aria-labelledby="evmLocalTitle" id="evmLocalCol"><div class="section-head"><h3 id="evmLocalTitle">Локальные LLM</h3><span id="evmLocalState" class="tag">—</span></div><div id="evmClientBinding" class="panel" hidden><p class="side-title">Клиент Нейрополис</p><p id="evmClientState" role="status" class="muted">Не подключён</p><label for="evmClientProfile">Защищённый профиль Client</label><div class="path-row"><input id="evmClientProfile" type="text" maxlength="2048" autocomplete="off" placeholder="Абсолютный путь"><button id="evmClientBrowse" type="button">Обзор…</button></div><label for="evmClientId">Bridge ID (32 символа)</label><input id="evmClientId" type="text" maxlength="32" autocomplete="off" spellcheck="false"><div class="row"><button id="evmClientConnect" type="button" disabled>Подключить</button><button id="evmClientRefresh" type="button" disabled>Обновить каталог</button><button id="evmClientDisconnect" type="button" disabled>Отключить</button></div><p id="evmClientError" role="status" class="muted"></p><p class="muted">Только каталог; управление моделями и генерация недоступны.</p></div><p id="evmLocalCatalogStatus" class="muted" role="status" hidden></p><div id="evmLocalList" class="evm-list" aria-label="Локальные модели"></div><p id="evmLocalEmpty" class="muted">Локальных моделей пока нет: их источник не подключён. Здесь ничего не запускается.</p></section>
+<section class="evm-col" aria-labelledby="evmLocalTitle" id="evmLocalCol"><div class="section-head"><h3 id="evmLocalTitle">Локальные LLM</h3><span id="evmLocalState" class="tag">—</span></div><div id="evmClientBinding" class="panel" hidden><p class="side-title">Клиент Нейрополис</p><p id="evmClientState" role="status" class="muted">Не подключён</p><label for="evmClientProfile">Защищённый профиль Client</label><div class="path-row"><input id="evmClientProfile" type="text" maxlength="2048" autocomplete="off" placeholder="Абсолютный путь"><button id="evmClientBrowse" type="button">Обзор…</button></div><label for="evmClientId">Bridge ID (32 символа)</label><input id="evmClientId" type="text" maxlength="32" autocomplete="off" spellcheck="false"><div class="row"><button id="evmClientConnect" type="button" disabled>Подключить</button><button id="evmClientRefresh" type="button" disabled>Обновить каталог</button><button id="evmClientDisconnect" type="button" disabled>Отключить</button><button id="evmClientDelete" type="button" disabled>Удалить подключение</button></div><p id="evmClientError" role="status" class="muted"></p><p class="muted">Каталог обновляется отдельно; генерация требует адресного разрешения для чата.</p></div><p id="evmLocalCatalogStatus" class="muted" role="status" hidden></p><div id="evmLocalList" class="evm-list" aria-label="Локальные модели"></div><p id="evmLocalEmpty" class="muted">Локальных моделей пока нет: их источник не подключён. Здесь ничего не запускается.</p></section>
 </div>
 <div id="evmPins" class="evm-pins" role="group" aria-label="Закреплённые окна моделей"></div>
 <div id="evmExternal" hidden><div class="evm-external-head"><strong id="evmExternalTitle">Карточка модели</strong><div class="row"><button type="button" id="evmTopmost">Поверх всех окон: ВЫКЛ</button><button type="button" id="evmExternalRefresh">↻ Обновить</button><button type="button" id="evmExternalClose">Закрыть окно ×</button></div></div><p id="evmExternalMove" class="evm-external-move">Перенос на другой монитор: перетаскивайте окно за системный заголовок браузера, а не за карточку. В Windows также работает Win + Shift + ←/→.</p><div id="evmExternalCard" class="evm-external-card"></div></div>
@@ -1562,20 +1562,25 @@ function renderClientBinding(){
     $('evmClientProfile').value=b?.profile||'';$('evmClientId').value=b?.bridge_id||'';clientBindingKey=key;
   }
   text('evmClientState',clientBusy?'Выполняется операция…':c.state==='AVAILABLE'?'Каталог подключён'+(c.last_success_at?' · '+c.last_success_at:''):
+    c.state==='DISCONNECTED'?'Отключено по вашему запросу. Профиль сохранён.':
     c.reason?(CLIENT_ERRORS[c.reason]||'Каталог недоступен ('+c.reason+')'):'Клиент не подключён');
   $('evmClientConnect').disabled=clientBusy||c.state==='ERROR';
-  $('evmClientRefresh').disabled=clientBusy||!b||c.state==='ERROR';
-  $('evmClientDisconnect').disabled=clientBusy||!b||c.state==='ERROR';
+  $('evmClientRefresh').disabled=clientBusy||!b||b.auto_connect===false||c.state==='ERROR';
+  $('evmClientDisconnect').disabled=clientBusy||!b||b.auto_connect===false||c.state==='ERROR';
+  $('evmClientDelete').disabled=clientBusy||!b||c.state==='ERROR';
   $('evmClientBrowse').disabled=clientBusy||c.state==='ERROR';
   $('evmClientProfile').disabled=clientBusy;$('evmClientId').disabled=clientBusy;
 }
 async function clientAction(action){
   if(clientBusy||!clientBinding?.available||clientBinding.state==='ERROR')return;
-  const body=action==='connect'?{profile:$('evmClientProfile').value.trim(),bridge_id:$('evmClientId').value.trim()}:{};
+  const body=action==='connect'?{profile:$('evmClientProfile').value.trim(),bridge_id:$('evmClientId').value.trim()}:
+    action==='disconnect'?{confirmation:'DISCONNECT COLIBRI'}:action==='delete'?{confirmation:'DELETE COLIBRI'}:{};
   if(action==='connect'&&(!body.profile||!/^[0-9a-f]{32}$/.test(body.bridge_id))){
     text('evmClientError','Укажите абсолютный путь и подтверждённый Bridge ID.');return;
   }
   if(action==='connect'&&!window.confirm('Подключить этот профиль Client в режиме только чтения каталога?'))return;
+  if(action==='disconnect'&&!window.confirm('Отключить Client? Профиль сохранится, автоматическое подключение остановится.'))return;
+  if(action==='delete'&&!window.confirm('Удалить настройки подключения Client? История и модели не удаляются.'))return;
   if(action!=='connect'&&!clientBinding.binding)return;
   clientBusy=true;text('evmClientError','');renderClientBinding();
   let error='';
@@ -2437,6 +2442,7 @@ $('evmLiveStop').onclick=()=>evmLiveControl(false);
 $('evmClientConnect').onclick=()=>clientAction('connect');
 $('evmClientRefresh').onclick=()=>clientAction('refresh');
 $('evmClientDisconnect').onclick=()=>clientAction('disconnect');
+$('evmClientDelete').onclick=()=>clientAction('delete');
 $('evmClientBrowse').onclick=browseClientProfile;
 for(const id of ['evmSettingsWindow','evmCheckWindow'])$(id).onclick=e=>{if(e?.target===$(id))closeWindow()};
 function escapeKey(e){

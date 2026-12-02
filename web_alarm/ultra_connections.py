@@ -142,12 +142,18 @@ class UltraConnections:
         """Compose builtin, external and local models in one registry view."""
         registry = _registry()
         from .colibri_bridge_transport import BridgeFault
+        if refresh and catalog is None and self._managed_colibri is not None:
+            self._managed_colibri.reconcile()
         with self._catalog_lock:
             external = self.model_cards.external_specs() if self.model_cards is not None else ()
             if catalog is not None:
                 targets = deepcopy(tuple(catalog["targets"]))
                 return registry.ModelRegistryView(targets, external=external), targets, "AVAILABLE"
             if not self.has_colibri:
+                if self._managed_colibri is not None:
+                    targets, state, _reason = self._local_catalog
+                    targets = deepcopy(targets)
+                    return registry.ModelRegistryView(targets, external=external), targets, state
                 return (registry.ModelRegistryView(external=external) if external else registry), (), "NOT_CONNECTED"
             if refresh and self._managed_colibri is None:
                 try:
@@ -199,8 +205,8 @@ class UltraConnections:
 
     def _view(self, spec: Any, selected_id: str | None) -> dict[str, Any]:
         connection_id = connection_id_for(spec)
-        configured_external = spec.provider == "cloudru" and not spec.is_local
-        enabled = (bool(spec.enabled) or configured_external) and (
+        configured = spec.is_local or spec.provider == "cloudru"
+        enabled = (bool(spec.enabled) or configured) and (
             self.model_cards is None or self.model_cards.is_enabled(spec.model_id))
         return {
             "connection_id": connection_id,

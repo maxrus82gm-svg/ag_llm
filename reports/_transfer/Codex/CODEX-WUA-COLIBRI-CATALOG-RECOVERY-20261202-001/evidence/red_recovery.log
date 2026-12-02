@@ -1,0 +1,31 @@
+test_trusted_binding_recovers_new_launch_and_disconnect_requires_new_consent (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_trusted_binding_recovers_new_launch_and_disconnect_requires_new_consent) ... FAIL
+test_standard_degraded_health_keeps_ready_target_addressable (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_standard_degraded_health_keeps_ready_target_addressable) ... ERROR
+
+======================================================================
+ERROR: test_standard_degraded_health_keeps_ready_target_addressable (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_standard_degraded_health_keeps_ready_target_addressable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_colibri_bridge_transport.py", line 511, in test_standard_degraded_health_keeps_ready_target_addressable
+    transport = StandardColibriTransport(self.profile, expected_bridge_id=self.bridge_id,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\GitHub\ag_llm\web_alarm\colibri_bridge_transport.py", line 704, in __init__
+    raise BridgeFault("chat_permission_required")
+web_alarm.colibri_bridge_transport.BridgeFault: chat_permission_required
+
+======================================================================
+FAIL: test_trusted_binding_recovers_new_launch_and_disconnect_requires_new_consent (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_trusted_binding_recovers_new_launch_and_disconnect_requires_new_consent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_colibri_bridge_transport.py", line 499, in test_trusted_binding_recovers_new_launch_and_disconnect_requires_new_consent
+    self.assertEqual(restored["state"], "AVAILABLE")
+AssertionError: 'UNAVAILABLE' != 'AVAILABLE'
+- UNAVAILABLE
+? --
++ AVAILABLE
+
+OFFLINE_NETWORK_DENIALS=0
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.020s
+
+FAILED (failures=1, errors=1)

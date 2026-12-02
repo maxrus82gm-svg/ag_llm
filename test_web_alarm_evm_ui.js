@@ -1673,7 +1673,7 @@ test('managed Client binding uses explicit authenticated actions; F5 reads metad
   h.routes.set('/ui/colibri/connect',opts=>{
     assert.equal(opts.headers['X-WebAlarm-Ultra-Chat-Write-Token'],'synthetic-local-write-token-00000000000000000000');
     assert.deepEqual(JSON.parse(opts.body),{profile:'/synthetic/protected',bridge_id:'a'.repeat(32)});
-    state={...state,binding:{profile:'/synthetic/protected',bridge_id:'a'.repeat(32),origin:'http://127.0.0.1:12345',launch_identity:'b'.repeat(32)},state:'AVAILABLE'};
+    state={...state,binding:{profile:'/synthetic/protected',bridge_id:'a'.repeat(32),auto_connect:true},state:'AVAILABLE'};
     return state;
   });
   await h.run("clientAction('connect')");
@@ -1681,10 +1681,33 @@ test('managed Client binding uses explicit authenticated actions; F5 reads metad
   assert.equal(h.posts('/ui/colibri/connect').length,1);
   await h.run('loadEvm()');
   assert.equal(h.posts('/ui/colibri/connect').length,1);
-  h.routes.set('/ui/colibri/disconnect',()=>{state={...state,binding:null,state:'NOT_CONNECTED'};return state;});
+  h.routes.set('/ui/colibri/disconnect',opts=>{
+    assert.deepEqual(JSON.parse(opts.body),{confirmation:'DISCONNECT COLIBRI'});
+    state={...state,binding:{...state.binding,auto_connect:false},state:'DISCONNECTED'};return state;});
   await h.run("clientAction('disconnect')");
   assert.equal(h.el('evmClientRefresh').disabled,true);
   assert.equal(h.posts('/ui/colibri/disconnect').length,1);
+  assert.equal(h.el('evmClientProfile').value,'/synthetic/protected');
+  assert.equal(h.el('evmClientDelete').disabled,false);
+  h.routes.set('/ui/colibri/delete',opts=>{
+    assert.deepEqual(JSON.parse(opts.body),{confirmation:'DELETE COLIBRI'});
+    state={...state,binding:null,state:'NOT_CONNECTED'};return state;});
+  await h.run("clientAction('delete')");
+  assert.equal(h.el('evmClientDelete').disabled,true);
+  assert.equal(h.posts('/ui/colibri/delete').length,1);
+});
+
+test('Client disconnect and delete cancel without any write', async () => {
+  const h=harness({confirm:false}); await settle();
+  h.routes.set('/ui/colibri',()=>({available:true,
+    binding:{profile:'/synthetic/protected',bridge_id:'a'.repeat(32),auto_connect:true},
+    state:'AVAILABLE',reason:null,last_success_at:null}));
+  await h.openEvm([],cards([]));
+  await h.run("clientAction('disconnect')");
+  await h.run("clientAction('delete')");
+  assert.equal(h.posts('/ui/colibri/disconnect').length,0);
+  assert.equal(h.posts('/ui/colibri/delete').length,0);
+  assert.equal(h.el('evmClientProfile').value,'/synthetic/protected');
 });
 
 test('External API button: server template, masked secret, protected save, no implicit send', async () => {

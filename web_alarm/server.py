@@ -1444,7 +1444,7 @@ class _JsonHandler(BaseHTTPRequestHandler):
             raise ApiError(400, "invalid_colibri_request", "Query parameters are not supported")
         status_read = path == "/ui/colibri" and self.command == "GET"
         action = path.removeprefix("/ui/colibri/")
-        if not status_read and (self.command != "POST" or action not in {"connect", "refresh", "disconnect"}):
+        if not status_read and (self.command != "POST" or action not in {"connect", "refresh", "disconnect", "delete"}):
             raise ApiError(405, "method_not_allowed", "Explicit Client action required")
         server = self.server
         launch = getattr(server, "web_alarm_launch", None)

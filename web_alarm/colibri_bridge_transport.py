@@ -700,7 +700,7 @@ class StandardColibriTransport(OfflineColibriTransport, ReadOnlyColibriTransport
             expected_launch=expected_launch)
         self.idle_timeout = idle_timeout
         health = self._health()
-        if health["status"] != "READY" or "chat" not in health["permissions"]:
+        if health["status"] not in ("READY", "DEGRADED") or "chat" not in health["permissions"]:
             raise BridgeFault("chat_permission_required")
 
     def run(self, f, *, on_event=None, before_dispatch=None):
@@ -714,7 +714,7 @@ class StandardColibriTransport(OfflineColibriTransport, ReadOnlyColibriTransport
                         ("bridge_id", "manager_id", "slot_id", "model_id", "instance_id"))):
                 raise BridgeFault("stale_target")
             health = self._health()  # coherent post-refresh permission check
-            if health["status"] != "READY" or "chat" not in health["permissions"]:
+            if health["status"] not in ("READY", "DEGRADED") or "chat" not in health["permissions"]:
                 raise BridgeFault("chat_permission_required")
             if before_dispatch is not None:
                 before_dispatch()

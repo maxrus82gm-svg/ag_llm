@@ -1,0 +1,137 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "5044f1feb2af04bec7466425b1854793b67bb37c043c219fa41fd169487054cf",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 211,
+    "b11b": 217,
+    "b11e": 274
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001",
+    "problems": [],
+    "title": "Восстановление локального каталога чата и автоматического подключения Colibri Bridge — E2/E3 + B1.",
+    "lines": 158
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-MODEL-PICKER-FILTER-20261201-001",
+    "copy_sha256": "16a514f94c3d58e4242cace0261cc915349239b48f4534df6f5dcea93bbd6ec3",
+    "history_id": "H-CODEX-000058",
+    "history_record": "reports/CODEX-WUA-MODEL-PICKER-FILTER-20261201-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "5044f1feb2af04bec7466425b1854793b67bb37c043c219fa41fd169487054cf",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-MODEL-PICKER-FILTER-20261201-001",
+    "copy_sha256": "16a514f94c3d58e4242cace0261cc915349239b48f4534df6f5dcea93bbd6ec3",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-MODEL-PICKER-FILTER-20261201-001/handoff_task.md",
+    "archive_sha256": "9884258225d7ad4daeaec460608b202a1b92475e886a89c75add0475791a429c"
+   },
+   "history_id": "H-CODEX-000059",
+   "new_card_sha256": "e7f361226cad64309b4675f4a8651577d734b9dde91525266a81fa57b06e8d81",
+   "copy_sha256_lf": "49b79d380105b3be8e7c1b6b0504bf3b012cb850d5392df771c8e734747a99ec",
+   "copy_lines": 158,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  },
+  {
+   "command": "apply",
+   "mode": "apply",
+   "task_id": "CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "5044f1feb2af04bec7466425b1854793b67bb37c043c219fa41fd169487054cf",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-MODEL-PICKER-FILTER-20261201-001",
+    "copy_sha256": "16a514f94c3d58e4242cace0261cc915349239b48f4534df6f5dcea93bbd6ec3",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-MODEL-PICKER-FILTER-20261201-001/handoff_task.md",
+    "archive_sha256": "9884258225d7ad4daeaec460608b202a1b92475e886a89c75add0475791a429c"
+   },
+   "history_id": "H-CODEX-000059",
+   "new_card_sha256": "e7f361226cad64309b4675f4a8651577d734b9dde91525266a81fa57b06e8d81",
+   "copy_sha256_lf": "49b79d380105b3be8e7c1b6b0504bf3b012cb850d5392df771c8e734747a99ec",
+   "copy_lines": 158,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "history": {
+    "id": "CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001",
+    "history_id": "H-CODEX-000059",
+    "record": "reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+   },
+   "snapshot_sha256": "91fe532f31a6a7f698b6677313f48ea76d30ce5936bd355e04382bf30c75ed11",
+   "result": "ROTATED",
+   "card_unchanged": false
+  },
+  {
+   "command": "readback",
+   "card_sha256": "e7f361226cad64309b4675f4a8651577d734b9dde91525266a81fa57b06e8d81",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 54,
+    "b11b": 60,
+    "b11e": 221
+   },
+   "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001",
+    "copy_sha256": "49b79d380105b3be8e7c1b6b0504bf3b012cb850d5392df771c8e734747a99ec",
+    "history_id": "H-CODEX-000059",
+    "history_record": "reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  }
+ ],
+ "result": "ROTATED",
+ "task_id": "CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001",
+ "history": {
+  "id": "CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001",
+  "history_id": "H-CODEX-000059",
+  "record": "reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/task_record.json",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED"
+ }
+}

@@ -94,6 +94,10 @@ class StandardColibriGrants:
         with self._lock:
             self._grants.pop((workspace_id, chat_id), None)
 
+    def revoke_all(self):
+        with self._lock:
+            self._grants.clear()
+
     def check(self, workspace_id, chat_id, f=None, *, consume=False):
         with self._lock:
             grant = self._grants.get((workspace_id, chat_id))
@@ -272,6 +276,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         self._auto_colibri=factory._fixture is None and factory._colibri_transport is None
         self._colibri_standard=factory._colibri_grants is not None or self._auto_colibri
         self._colibri_grants=factory._colibri_grants or (StandardColibriGrants() if self._auto_colibri else None)
+        if self._auto_colibri and api is not None:
+            api.ultra_connections._colibri_grants=self._colibri_grants
         if self._auto_colibri:
             self._colibri_enabled=self._standard_enabled_targets
         if self._colibri_transport is not None:
@@ -347,29 +353,31 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         try:
             connections = self._api.ultra_connections
             controller = connections.managed_client()
+            controller.reconcile()
             # BindingStore publishes by atomic replace. Reuse the bounded load
             # and persisted-vs-cache comparison without creating a writer lock.
             with connections._catalog_lock:
                 try:
                     controller._check_store()
-                    binding = controller.current
+                    binding = controller.current if controller.current is not None and controller.current.auto_connect else None
+                    launch = controller.active_launch
                 except (BindingError, OSError) as exc:
                     controller._mark_unavailable(str(exc) if isinstance(exc, BindingError) else "binding_unavailable")
                     binding = None
         except ValueError:
             binding=None
-        if binding is None:
+        if binding is None or launch is None:
             self._colibri_transport=None
             return
         current=self._colibri_transport
         if (current is not None and str(current.profile)==binding.profile
                 and current.expected==binding.bridge_id
-                and current._expected_launch==(binding.origin,binding.launch_identity)):
+                and current._expected_launch==launch):
             return
         try:
             self._colibri_transport=StandardColibriTransport(
                 binding.profile,expected_bridge_id=binding.bridge_id,
-                expected_launch=(binding.origin,binding.launch_identity))
+                expected_launch=launch)
         except BridgeFault:
             self._colibri_transport=None
 
@@ -428,14 +436,14 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             models.append(dict(model_id=m.model_id, display_name=m.display_name,
                                provider_model_id=m.provider_model_id, availability=availability,
                                api=card['api'] if card is not None else None))
-        if self._colibri_transport is not None and local_context is not None:
+        if local_context is not None:
             registry,targets,_state=local_context["snapshot"]
             local={t["target_id"]:t for t in targets}
             # Same EVM switch, no shadow enabled list.
             models.extend(dict(model_id=s.model_id,display_name=s.display_name,
                 provider_model_id=s.provider_model_id,provider_id="colibri",is_local=True,
                 api=self._api.model_cards._card(local_context,s)["api"],
-                availability="AVAILABLE" if s.enabled else "UNAVAILABLE",
+                availability="AVAILABLE" if s.enabled and self._colibri_transport is not None else "UNAVAILABLE",
                 instance_id=local[s.model_id]["instance_id"],
                 manager_name=local[s.model_id]["manager_name"],
                 slot_id=local[s.model_id]["slot_id"],
@@ -940,13 +948,17 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
 
     def _standard_grant(self,root,wid,chat_id,target_id):
         from .colibri_binding import BindingStore
-        binding=BindingStore(self._api.ultra_connections.path.parent.parent).load()
-        if (binding is None or str(self._colibri_transport.profile)!=binding.profile
+        connections=self._api.ultra_connections
+        binding=BindingStore(connections.path.parent.parent).load()
+        launch=(connections.managed_client().active_launch if self._auto_colibri
+                else self._colibri_transport._expected_launch)
+        if (binding is None or not binding.auto_connect or launch is None
+                or str(self._colibri_transport.profile)!=binding.profile
                 or self._colibri_transport.expected!=binding.bridge_id
-                or self._colibri_transport._expected_launch!=(binding.origin,binding.launch_identity)):
+                or self._colibri_transport._expected_launch!=launch):
             raise UltraChatError(403,'local_binding_changed','Client binding requires review')
         grant=self._colibri_grants.check(wid,chat_id)
-        if grant[:3]!=(binding.bridge_id,binding.launch_identity,target_id):
+        if grant[:3]!=(binding.bridge_id,launch[1],target_id):
             raise UltraChatError(403,'local_permission_required','Scoped local permission changed')
         StandardColibriScope(self.registry,self._api,root,wid,binding)
         return binding,grant

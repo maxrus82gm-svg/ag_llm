@@ -1,5 +1,6 @@
 """STANDARD application route with a synthetic Client Bridge only."""
 import json
+import hashlib
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -34,6 +35,7 @@ class StandardWiringTests(s5.Fixture):
         bridge.setUp()
         self.addCleanup(bridge.doCleanups)
         self.bridge=bridge
+        self.health_override=None
         self.posts=[]
         self.stream_mode='normal'
         self.bridge_started=threading.Event()
@@ -54,7 +56,7 @@ class StandardWiringTests(s5.Fixture):
             if request.url.path.startswith('/bridge/v1/requests/'):
                 return httpx.Response(503,headers={'content-type':'application/json'},
                                       stream=httpx.ByteStream(b'{}'))
-            return self.bridge._wire_catalog_response()
+            return self.bridge._wire_catalog_response(health=self.health_override if request.url.path.endswith('/health') else None)
         if request.url.path=='/bridge/v1/chat/cancel':
             value=json.loads(request.content)
             response={**value,'state':'CANCELLED','cancel_accepted':True,'stop_confirmed':True}
@@ -178,6 +180,58 @@ class StandardWiringTests(s5.Fixture):
         self.assertEqual(self.http(reopened,'GET',base+'/messages?limit=50',headers=read2)[1]['messages'][1]['text'],
                          'Synthetic local answer')
         self.assertEqual(self.http(reopened,'POST',base+'/turns',body,write2)[1]['turn_id'],result['turn_id'])
+        self.assertEqual(len(self.posts),1)
+
+    def test_degraded_one_ready_manager_keeps_catalog_and_one_addressed_post(self):
+        self.health_override={"status":"DEGRADED"}
+        ready=self.bridge.targets[0]
+        targets=[ready]
+        for n in range(2,11):
+            item={**self.bridge.targets[1],"manager_id":f"mgr{n}","manager_name":f"Manager {n}",
+                  "slot_id":f"slot-{n}","model_key":f"key-{n}","model_id":f"engine-{n}",
+                  "status":"NOT_READY","instance_id":None,"allowed_operations":[]}
+            key=[item[k] for k in ("bridge_id","manager_id","slot_id","model_key")]
+            item["target_id"]="tgt_"+hashlib.sha256(canonical(key)).hexdigest()
+            targets.append(item)
+        self.bridge.targets=targets
+        _,record=self.service.create_workspace({'title':'DEGRADED synthetic'})
+        ws,cid=record['wa_workspace_id'],'chat_'+uuid4().hex
+        server=self.serve()
+        _,read,write=self.tokens(server)
+        self.assertEqual(self.http(server,'POST',f'/ultra/chat/workspaces/{ws}/chats',
+            {'chat_id':cid,'initialize_workspace':True},write)[0],201)
+        root=Path(self.api.registry.get(ws).workspace_root)
+        wid=core.read_workspace_identity_bounded(root)['workspace_id']
+        base=f'/ultra/chat/workspaces/{ws}/chats/{cid}'
+        evm=self.http(server,'GET','/ultra/connections')[1]['columns']['local_llm']['connections']
+        models=self.http(server,'GET','/ui/ultra-chat/capability')[1]['turn_test']['models']
+        local=[m for m in models if m.get('is_local')]
+        self.assertEqual(len(evm),10)
+        self.assertEqual(len(local),10)
+        self.assertEqual(sum(m['availability']=='AVAILABLE' for m in local),1)
+        self.assertTrue(all(m['status']=='REGISTERED' for m in evm))
+        self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':targets[1]['target_id']},write)[0],400)
+        self.assertEqual(self.posts,[])
+        self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':ready['target_id']},write)[0],200)
+        server.web_alarm_ultra_chat._colibri_grants.issue(workspace_id=wid,chat_id=cid,
+            bridge_id=self.bridge.bridge_id,launch_identity=self.bridge.discovery['launch_identity'],
+            target_id=ready['target_id'],instance_id=ready['instance_id'],ttl_seconds=60)
+        body={'idempotency_key':uuid4().hex,'model_ref':ready['target_id'],'text':'one of ten'}
+        result=self.http(server,'POST',base+'/turns',body,write)
+        self.assertEqual((result[0],result[1]['state']),(200,'SUCCEEDED'))
+        self.assertEqual(len(self.posts),1)
+        manager=self.api.ultra_connections.managed_client()
+        self.assertEqual(manager.act('disconnect',{'confirmation':'DISCONNECT COLIBRI'})['state'],'DISCONNECTED')
+        self.assertEqual(self.http(server,'GET',base+'/messages?limit=50',headers=read)[1]['messages'][-1]['text'],
+                         'Synthetic local answer')
+        self.assertEqual(self.http(server,'POST',base+'/turns',
+            {'idempotency_key':uuid4().hex,'model_ref':ready['target_id'],'text':'after disconnect'},write)[0],403)
+        manager.act('connect',{'profile':str(self.bridge.profile),'bridge_id':self.bridge.bridge_id})
+        self.assertEqual(self.http(server,'POST',base+'/turns',
+            {'idempotency_key':uuid4().hex,'model_ref':ready['target_id'],'text':'stale consent'},write)[0],403)
+        self.assertEqual(manager.act('delete',{'confirmation':'DELETE COLIBRI'})['state'],'NOT_CONNECTED')
+        self.assertEqual(self.http(server,'GET',base+'/messages?limit=50',headers=read)[1]['messages'][-1]['text'],
+                         'Synthetic local answer')
         self.assertEqual(len(self.posts),1)
 
     def test_browser_cannot_supply_authority_and_no_secret_is_persisted(self):

@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import threading
+import time
 import unittest
 from http.client import HTTPConnection
 from pathlib import Path
@@ -436,7 +437,9 @@ class ReadOnlyCatalogTests(unittest.TestCase):
                 self.assertEqual(card["local_target"][key], target[key])
         trace = list(self.calls)
         cap = request("GET", "/ui/ultra-chat/capability")[1]["turn_test"]
-        self.assertFalse(any(m.get("is_local") for m in cap["models"]))
+        local_models = [m for m in cap["models"] if m.get("is_local")]
+        self.assertEqual(len(local_models), 2)
+        self.assertTrue(all(m["availability"] == "UNAVAILABLE" for m in local_models))
         write = request("GET", "/ui/ultra-chat/write-capability")[1]["ultra_chat_write"]
         headers = {write["header"]: write["token"], "Origin": f"http://127.0.0.1:{server.server_port}"}
         base = f"/ultra/chat/workspaces/{ws.workspace_id}/chats/{chat_id}"
@@ -467,25 +470,90 @@ class ReadOnlyCatalogTests(unittest.TestCase):
         self.assertEqual(connections.enabled_local_targets(), set())
         self.assertEqual(len(self.calls), 2)
         saved = json.loads(manager.store.path.read_text(encoding="utf-8"))
-        self.assertEqual(set(saved["binding"]), {"profile", "bridge_id", "origin", "launch_identity"})
+        self.assertEqual(set(saved["binding"]), {"profile", "bridge_id", "auto_connect"})
         self.assertNotIn("X" * 64, manager.store.path.read_text(encoding="utf-8"))
         fresh = UltraConnections(root)
         restored = fresh.managed_client()
-        self.assertEqual(restored.status()["reason"], "refresh_required")
-        self.assertEqual(len(self.calls), 2)
-        self.assertEqual(restored.act("refresh", {})["state"], "AVAILABLE")
+        self.assertEqual(restored.status()["state"], "AVAILABLE")
         self.assertEqual(len(self.calls), 4)
         self.write_discovery(launch_identity="c" * 32)
-        self.assertEqual(restored.act("refresh", {})["reason"], "identity_mismatch")
-        self.assertEqual(len(self.calls), 4)
+        self.assertEqual(restored.act("refresh", {})["state"], "AVAILABLE")
+        self.assertEqual(len(self.calls), 6)
         local = fresh.catalog()["columns"]["local_llm"]
         self.assertEqual(len(local["connections"]), 2)
-        self.assertTrue(all(m["availability"] == "UNKNOWN" and not m["selectable"] for m in local["connections"]))
-        self.assertEqual(restored.act("connect", body)["state"], "AVAILABLE")
-        self.assertEqual(len(self.calls), 6)
-        self.assertEqual(restored.act("disconnect", {})["state"], "NOT_CONNECTED")
+        self.assertTrue(all(not m["selectable"] for m in local["connections"]))
+        self.assertEqual(restored.act("disconnect", {"confirmation": "DISCONNECT COLIBRI"})["state"], "DISCONNECTED")
+        self.assertEqual(UltraConnections(root).managed_client().status()["binding"]["profile"], str(self.profile))
+        self.assertEqual(restored.act("delete", {"confirmation": "DELETE COLIBRI"})["state"], "NOT_CONNECTED")
         self.assertIsNone(UltraConnections(root).managed_client().status()["binding"])
         self.assertEqual(len(self.calls), 6)
+
+    def test_trusted_binding_recovers_new_launch_and_disconnect_requires_new_consent(self):
+        from web_alarm.ultra_connections import UltraConnections
+        root = self.root / "recovery"
+        manager = UltraConnections(root).managed_client()
+        body = {"profile": str(self.profile), "bridge_id": self.bridge_id}
+        self.assertEqual(manager.act("connect", body)["state"], "AVAILABLE")
+        self.write_discovery(origin="http://127.0.0.1:23456", launch_identity="c" * 32)
+        fresh = UltraConnections(root)
+        restored = fresh.managed_client().status()
+        self.assertEqual(restored["state"], "AVAILABLE")
+        self.assertEqual(len(fresh.catalog()["columns"]["local_llm"]["connections"]), 2)
+        disconnected = fresh.managed_client().act("disconnect", {"confirmation": "DISCONNECT COLIBRI"})
+        self.assertEqual(disconnected["state"], "DISCONNECTED")
+        self.assertEqual(disconnected["binding"]["profile"], str(self.profile))
+        self.write_discovery(origin="http://127.0.0.1:34567", launch_identity="d" * 32)
+        self.assertEqual(UltraConnections(root).managed_client().status()["state"], "DISCONNECTED")
+        self.assertEqual(UltraConnections(root).managed_client().act("delete", {"confirmation": "DELETE COLIBRI"})["state"], "NOT_CONNECTED")
+
+    def test_standard_degraded_health_keeps_ready_target_addressable(self):
+        launch = (self.discovery["origin"], self.discovery["launch_identity"])
+        self.respond = lambda: self._wire_catalog_response(health={"status": "DEGRADED"})
+        transport = StandardColibriTransport(self.profile, expected_bridge_id=self.bridge_id,
+                                             expected_launch=launch)
+        self.assertEqual(len(transport.catalog()["targets"]), 2)
+
+    def test_auto_recovery_after_temporary_offline_preserves_trust(self):
+        from web_alarm.ultra_connections import UltraConnections
+        root = self.root / "temporary"
+        body = {"profile": str(self.profile), "bridge_id": self.bridge_id}
+        UltraConnections(root).managed_client().act("connect", body)
+        manager = UltraConnections(root).managed_client()
+        self.assertEqual(manager.status()["state"], "AVAILABLE")
+        saved = manager.store.path.read_bytes()
+        self.offline = True
+        self.assertEqual(manager.act("refresh", {})["state"], "UNAVAILABLE")
+        reg, targets, state = manager.connections.registry_snapshot(refresh=False)
+        self.assertEqual((state, len(targets)), ("UNAVAILABLE", 2))
+        self.assertTrue(all(not spec.enabled for spec in reg.list_model_specs() if spec.is_local))
+        self.assertEqual(manager.store.path.read_bytes(), saved)
+        self.offline = False
+        time.sleep(1.05)
+        self.assertEqual(manager.status()["state"], "AVAILABLE")
+        self.assertEqual(manager.store.path.read_bytes(), saved)
+
+    def test_late_catalog_cannot_restore_after_disconnect(self):
+        from web_alarm.ultra_connections import UltraConnections
+        root = self.root / "late"
+        body = {"profile": str(self.profile), "bridge_id": self.bridge_id}
+        UltraConnections(root).managed_client().act("connect", body)
+        manager = UltraConnections(root).managed_client()
+        entered, release = threading.Event(), threading.Event()
+        original = manager._read
+        def delayed(candidate):
+            entered.set()
+            self.assertTrue(release.wait(5))
+            return original(candidate)
+        with patch.object(manager, "_read", side_effect=delayed):
+            result = []
+            worker = threading.Thread(target=lambda: result.append(manager.status()))
+            worker.start()
+            self.assertTrue(entered.wait(5))
+            self.assertEqual(manager.act("disconnect", {"confirmation": "DISCONNECT COLIBRI"})["state"], "DISCONNECTED")
+            release.set(); worker.join(5)
+            self.assertFalse(worker.is_alive())
+        self.assertEqual(result[0]["state"], "DISCONNECTED")
+        self.assertEqual(UltraConnections(root).managed_client().status()["state"], "DISCONNECTED")
 
     def test_failed_rebind_and_corrupt_store_never_overwrite(self):
         from web_alarm.colibri_binding import BindingError
@@ -502,7 +570,7 @@ class ReadOnlyCatalogTests(unittest.TestCase):
         calls = list(self.calls)
         self.assertEqual(manager.status()["reason"], "binding_corrupt")
         with self.assertRaises(BindingError):
-            manager.act("disconnect", {})
+            manager.act("disconnect", {"confirmation": "DISCONNECT COLIBRI"})
         self.assertEqual(self.calls, calls)
         self.assertIn(b'"token":"bad"', manager.store.path.read_bytes())
 
@@ -544,5 +612,8 @@ class ReadOnlyCatalogTests(unittest.TestCase):
         self.assertEqual(request("GET", "/ui/colibri")[1]["state"], "AVAILABLE")
         self.assertEqual(len(request("GET", "/ultra/connections")[1]["columns"]["local_llm"]["connections"]), 2)
         self.assertEqual(len(self.calls), 2)
-        self.assertEqual(request("POST", "/ui/colibri/disconnect", {}, headers)[0], 200)
+        self.assertEqual(request("POST", "/ui/colibri/disconnect", {}, headers)[0], 409)
+        self.assertEqual(request("POST", "/ui/colibri/disconnect", {"confirmation": "DISCONNECT COLIBRI"}, headers)[0], 200)
+        self.assertEqual(request("GET", "/ui/colibri")[1]["state"], "DISCONNECTED")
+        self.assertEqual(request("POST", "/ui/colibri/delete", {"confirmation": "DELETE COLIBRI"}, headers)[0], 200)
         self.assertEqual(len(self.calls), 2)

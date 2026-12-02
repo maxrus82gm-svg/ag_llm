@@ -1,0 +1,187 @@
+{
+  "schema": "codex-transfer-manifest-v1",
+  "task_id": "CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001",
+  "status": "IMPLEMENTED / AUTHOR OFFLINE PASS / REVIEW PENDING / LIVE HOLD",
+  "algorithm": "SHA-256",
+  "assigned_base": "Studio #728 3e2976f2b8e7a08f2b4d5f02203cb45784daba8d",
+  "provenance": "Local raw bytes only; no Git blob, independent acceptance or LIVE claim",
+  "files": [
+    {
+      "path": "commands.md",
+      "bytes": 2780,
+      "sha256": "fd712ac0f498674acd8ec7d2e48eb56664c74d9e5d8cb60729baf9ad96c487c9"
+    },
+    {
+      "path": "evidence/degraded_one_of_ten.log",
+      "bytes": 336,
+      "sha256": "b4c764981b54340899a90cd52f47e8e0454ada843f2959298d02f9862e219a64"
+    },
+    {
+      "path": "evidence/finish_apply.json",
+      "bytes": 5108,
+      "sha256": "e65fdd24f39670a99d9d726ef409f61a983edcd6acb9f4907bf288ca5c0954c7"
+    },
+    {
+      "path": "evidence/finish_check.json",
+      "bytes": 966,
+      "sha256": "8e6c9186da08cae28a61eb16a7169e995a1bb322e9d76ce8f6aeb57d15f58fbe"
+    },
+    {
+      "path": "evidence/finish_dry_run.json",
+      "bytes": 2451,
+      "sha256": "c99186cd942e64d9015cea287f6a84113b2cd73d9fd14773eb776e32d76e1d97"
+    },
+    {
+      "path": "evidence/green_recovery_targeted.log",
+      "bytes": 548,
+      "sha256": "11027ae906ccb700b9a339abbed0fdc0a0f63d255c37ca2c9e065ee6daac0836"
+    },
+    {
+      "path": "evidence/offline_runner.py",
+      "bytes": 2639,
+      "sha256": "06c83386ff2634b35a5516268d14a1b8537a7f695e3ea5db7c9b6763d6dae3cf"
+    },
+    {
+      "path": "evidence/package_evidence.py",
+      "bytes": 2736,
+      "sha256": "70f68c8876a3149b1329697d6f166d03a7947e07fe6d1cca98f507e318c42777"
+    },
+    {
+      "path": "evidence/python_final_addressed.log",
+      "bytes": 9898,
+      "sha256": "2146b71647042ad520a105fc05865b2da11124896ee4e3ecd5ab2715dc61c6ca"
+    },
+    {
+      "path": "evidence/python_final_regression.log",
+      "bytes": 19685,
+      "sha256": "4fe54cdc8e572e5cda934f0731da4240ec307bc500217f5e38c8e0160de4083c"
+    },
+    {
+      "path": "evidence/python_green_candidate.log",
+      "bytes": 6223,
+      "sha256": "79f6f67118e09ec58ee51a5e7a6767d68efcf3831ee9b70166fc2d60bc410d79"
+    },
+    {
+      "path": "evidence/python_green_regression.log",
+      "bytes": 9100,
+      "sha256": "26a63f6b2448910fb16ccbbdd5389f135055973f8948117cceedd96688e1ecab"
+    },
+    {
+      "path": "evidence/python_initial_regression.log",
+      "bytes": 14126,
+      "sha256": "09ed82795178cb7de3e5371d6e167af1677035a05e67207c9d21dfc647156e67"
+    },
+    {
+      "path": "evidence/recovery_race.log",
+      "bytes": 490,
+      "sha256": "794ac86db504b17c6485cd0a26add457359f136df438c9c91a3e2bbc435e605a"
+    },
+    {
+      "path": "evidence/red_recovery.log",
+      "bytes": 2198,
+      "sha256": "00d50cc0f377862d5b6436f0bd3da20e3a330d0cbbdeb45f6f1acc8e8864a818"
+    },
+    {
+      "path": "evidence/standard_smoke.log",
+      "bytes": 308,
+      "sha256": "eea24305d539109466c42ac7e707f18cdfff9e98cb2d26c30eb6e2e12b0b78ea"
+    },
+    {
+      "path": "evidence/temporary_recovery_final.log",
+      "bytes": 318,
+      "sha256": "f71fb5f513b4394cb14b4f0ef241cba12cc697700d9c97fca36749bd26a174bd"
+    },
+    {
+      "path": "evidence/ui_final_regression.log",
+      "bytes": 37500,
+      "sha256": "ff7ce65f8c8ff8b104c0c6bac3b88d9300fefebc88b3d421a347b6c93fe72329"
+    },
+    {
+      "path": "evidence/ui_green.log",
+      "bytes": 37310,
+      "sha256": "11d7326d0f0bf7f2962cd510218ae43e9ed7f7b142d1d9e4d526475661333c37"
+    },
+    {
+      "path": "evidence/ui_initial_regression.log",
+      "bytes": 37314,
+      "sha256": "d9adbaa3e86d376adf73ac4ed8fea7073e2246b03fe1cf73879d00763822e537"
+    },
+    {
+      "path": "handoff_task.md",
+      "bytes": 11640,
+      "sha256": "91fe532f31a6a7f698b6677313f48ea76d30ce5936bd355e04382bf30c75ed11"
+    },
+    {
+      "path": "report.md",
+      "bytes": 5955,
+      "sha256": "163b8b411e6da17e44cfe71f2b5780ec1e3bdab5d9d46cb813a3453b8f2191a2"
+    },
+    {
+      "path": "task_record.json",
+      "bytes": 828,
+      "sha256": "b90d3be51fd3b1e1f83200eb55039a4b0e3080e3b0d54577dccd65efe21a408c"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "web_alarm/colibri_binding.py",
+      "bytes": 13060,
+      "sha256": "743f39db48d633ec62cf3a0f685dff33ee0f961446ff2acc07f63c35d7a2f49f",
+      "transfer_path": "snapshot/web_alarm/colibri_binding.py"
+    },
+    {
+      "path": "web_alarm/colibri_bridge_transport.py",
+      "bytes": 34310,
+      "sha256": "9e6571a8eef1387cd6835b9ac53a725ac7ed49601a213a4b4bb274e42d05ffde",
+      "transfer_path": "snapshot/web_alarm/colibri_bridge_transport.py"
+    },
+    {
+      "path": "web_alarm/ultra_connections.py",
+      "bytes": 18736,
+      "sha256": "acc7e80d65f8c607ad53c6995df21beb792370b078db94418071de8582dc2171",
+      "transfer_path": "snapshot/web_alarm/ultra_connections.py"
+    },
+    {
+      "path": "web_alarm/ordinary_provider.py",
+      "bytes": 69317,
+      "sha256": "e5bda5b873281ef4fe4ad244d2fb6f11bd14955c2eb74b8e54c83e814c6c3661",
+      "transfer_path": "snapshot/web_alarm/ordinary_provider.py"
+    },
+    {
+      "path": "web_alarm/server.py",
+      "bytes": 90056,
+      "sha256": "0b52f651b3ee803d209846314e2914f600ffb00e6852daf827ba1819c6fb9eb0",
+      "transfer_path": "snapshot/web_alarm/server.py"
+    },
+    {
+      "path": "web_alarm/ui.py",
+      "bytes": 314000,
+      "sha256": "0fe38117a01d276c73e53b9b737f55ee19ff69a0f1ae00fc663dd590ebd06891",
+      "transfer_path": "snapshot/web_alarm/ui.py"
+    },
+    {
+      "path": "test_web_alarm_colibri_bridge_transport.py",
+      "bytes": 35984,
+      "sha256": "5933bebf7387b41120a3e58ac42f80e55d53b7b15b3df1a48ded9142f1d5bde6",
+      "transfer_path": "snapshot/test_web_alarm_colibri_bridge_transport.py"
+    },
+    {
+      "path": "test_web_alarm_colibri_standard_wiring.py",
+      "bytes": 25693,
+      "sha256": "cf1cd241cd986f1d12d1a2e70b96037b8f1d752e69586f12b62ef76dfea07036",
+      "transfer_path": "snapshot/test_web_alarm_colibri_standard_wiring.py"
+    },
+    {
+      "path": "test_web_alarm_evm_ui.js",
+      "bytes": 132646,
+      "sha256": "e74632f75fcd4a96e1e6247efd36f03cead51f1bb3a98048ba3c655cfde88e8c",
+      "transfer_path": "snapshot/test_web_alarm_evm_ui.js"
+    },
+    {
+      "path": "Документация/36.4_Реестр тестов.md",
+      "bytes": 46994,
+      "sha256": "c809d016b8bf22501898aeb78fa49c109bc8a82920dfa3fc79c6e948ee6f4cbb",
+      "transfer_path": "snapshot/Документация/36.4_Реестр тестов.md"
+    }
+  ]
+}
