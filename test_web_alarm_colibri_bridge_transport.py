@@ -555,6 +555,229 @@ class ReadOnlyCatalogTests(unittest.TestCase):
         self.assertEqual(result[0]["state"], "DISCONNECTED")
         self.assertEqual(UltraConnections(root).managed_client().status()["state"], "DISCONNECTED")
 
+    def test_reconcile_overlap_keeps_first_success_and_one_probe(self):
+        """Permanent WEB43 H59 oracle: first success survives later ordinary poll."""
+        from concurrent.futures import ThreadPoolExecutor
+        from types import SimpleNamespace
+        from web_alarm.ultra_connections import UltraConnections
+        root = self.root / "single-flight"
+        UltraConnections(root).managed_client().act("connect", {
+            "profile": str(self.profile), "bridge_id": self.bridge_id})
+        manager = UltraConnections(root).managed_client()
+        clock = [100.0]
+        first_entered, release_first = threading.Event(), threading.Event()
+        second_entered, release_second = threading.Event(), threading.Event()
+        calls = []
+        count_lock = threading.Lock()
+        original = manager._read
+
+        def delayed(candidate):
+            with count_lock:
+                calls.append(candidate)
+                number = len(calls)
+            if number == 1:
+                first_entered.set()
+                if not release_first.wait(10):
+                    raise AssertionError("first barrier timeout")
+            else:
+                second_entered.set()
+                if not release_second.wait(10):
+                    raise AssertionError("second barrier timeout")
+            return original(candidate)
+
+        with patch("web_alarm.colibri_binding.time", SimpleNamespace(monotonic=lambda: clock[0])), \
+                patch.object(manager, "_read", side_effect=delayed):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                try:
+                    first = pool.submit(manager.status)
+                    self.assertTrue(first_entered.wait(5))
+                    clock[0] += 1.1
+                    second = pool.submit(manager.status)
+                    overlap = second_entered.wait(2)
+                    if not overlap:
+                        self.assertEqual(second.result(timeout=5)["state"], "UNAVAILABLE")
+                    release_first.set()
+                    first_result = first.result(timeout=8)
+                    print("H59_OVERLAP", overlap, "FIRST_RESULT", first_result["state"], "PROBES", len(calls))
+                    self.assertEqual(first_result["state"], "AVAILABLE",
+                                     "successful earlier read must not be discarded merely by later polling")
+                finally:
+                    release_first.set()
+                    release_second.set()
+        self.assertEqual(second.result(timeout=8)["state"], "UNAVAILABLE")
+        self.assertEqual(len(calls), 1)
+        self.assertFalse(second_entered.is_set())
+        self.assertEqual(manager.status()["state"], "AVAILABLE")
+
+    def test_slow_probe_coalesces_repeated_and_forced_reads_without_queue(self):
+        from web_alarm.ultra_connections import UltraConnections
+        root = self.root / "slow-coalesced"
+        UltraConnections(root).managed_client().act("connect", {
+            "profile": str(self.profile), "bridge_id": self.bridge_id})
+        manager = UltraConnections(root).managed_client()
+        clock = [100.0]
+        entered, release, completed = threading.Event(), threading.Event(), threading.Event()
+        calls, outcomes = [], []
+        original = manager._read
+
+        def delayed(candidate):
+            calls.append(candidate)
+            if len(calls) == 1:
+                entered.set()
+                if not release.wait(5):
+                    raise AssertionError("probe was not released")
+            return original(candidate)
+
+        def first_read():
+            try:
+                outcomes.append(manager.status())
+            finally:
+                completed.set()
+
+        with patch("web_alarm.colibri_binding.time.monotonic", side_effect=lambda: clock[0]), \
+                patch.object(manager, "_read", side_effect=delayed):
+            worker = threading.Thread(target=first_read)
+            try:
+                worker.start()
+                self.assertTrue(entered.wait(5))
+                for tick in range(102, 122, 2):
+                    clock[0] = float(tick)
+                    self.assertEqual(manager.status()["state"], "UNAVAILABLE")
+                self.assertEqual(manager.act("refresh", {})["state"], "UNAVAILABLE")
+                self.assertEqual(len(calls), 1)
+            finally:
+                release.set()
+                worker.join(5)
+            self.assertTrue(completed.is_set())
+            self.assertEqual(outcomes[0]["state"], "AVAILABLE")
+            self.assertEqual(len(calls), 1)
+            # A later deliberate refresh is a new bounded probe, not a queued storm.
+            self.assertEqual(manager.act("refresh", {})["state"], "AVAILABLE")
+            self.assertEqual(len(calls), 2)
+
+    def test_probe_errors_release_single_flight_and_allow_recovery(self):
+        from web_alarm.ultra_connections import UltraConnections
+        root = self.root / "flight-error"
+        UltraConnections(root).managed_client().act("connect", {
+            "profile": str(self.profile), "bridge_id": self.bridge_id})
+        manager = UltraConnections(root).managed_client()
+        clock, calls = [100.0], []
+        original = manager._read
+
+        def flaky(candidate):
+            calls.append(candidate)
+            if len(calls) == 1:
+                raise RuntimeError("synthetic unexpected probe error")
+            if len(calls) == 2:
+                raise BridgeFault("transport_error")
+            return original(candidate)
+
+        with patch("web_alarm.colibri_binding.time.monotonic", side_effect=lambda: clock[0]), \
+                patch.object(manager, "_read", side_effect=flaky):
+            with self.assertRaisesRegex(RuntimeError, "synthetic unexpected"):
+                manager.status()
+            clock[0] = 102.0
+            self.assertEqual(manager.status()["state"], "UNAVAILABLE")
+            clock[0] = 104.0
+            self.assertEqual(manager.status()["state"], "AVAILABLE")
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(manager.store.load().bridge_id, self.bridge_id)
+
+    def test_late_catalog_cannot_restore_after_delete(self):
+        from web_alarm.ultra_connections import UltraConnections
+        root = self.root / "late-delete"
+        UltraConnections(root).managed_client().act("connect", {
+            "profile": str(self.profile), "bridge_id": self.bridge_id})
+        manager = UltraConnections(root).managed_client()
+        entered, release = threading.Event(), threading.Event()
+        original = manager._read
+        outcomes = []
+
+        def delayed(candidate):
+            targets = original(candidate)
+            entered.set()
+            if not release.wait(5):
+                raise AssertionError("probe was not released")
+            return targets
+
+        with patch.object(manager, "_read", side_effect=delayed):
+            worker = threading.Thread(target=lambda: outcomes.append(manager.status()))
+            try:
+                worker.start()
+                self.assertTrue(entered.wait(5))
+                self.assertEqual(manager.act("delete", {"confirmation": "DELETE COLIBRI"})["state"], "NOT_CONNECTED")
+            finally:
+                release.set()
+                worker.join(5)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(outcomes[0]["state"], "NOT_CONNECTED")
+        self.assertIsNone(UltraConnections(root).managed_client().status()["binding"])
+
+    def test_explicit_reconnect_supersedes_old_inflight_launch(self):
+        from web_alarm.ultra_connections import UltraConnections
+        root = self.root / "reconnect-overlap"
+        body = {"profile": str(self.profile), "bridge_id": self.bridge_id}
+        UltraConnections(root).managed_client().act("connect", body)
+        manager = UltraConnections(root).managed_client()
+        entered, release = threading.Event(), threading.Event()
+        original = manager._read
+        outcomes = []
+
+        def delayed(candidate):
+            targets = original(candidate)
+            if threading.current_thread().name == "old-probe":
+                entered.set()
+                if not release.wait(5):
+                    raise AssertionError("old probe was not released")
+            return targets
+
+        with patch.object(manager, "_read", side_effect=delayed):
+            worker = threading.Thread(name="old-probe", target=lambda: outcomes.append(manager.status()))
+            try:
+                worker.start()
+                self.assertTrue(entered.wait(5))
+                self.write_discovery(origin="http://127.0.0.1:23456", launch_identity="c" * 32)
+                self.assertEqual(manager.act("connect", body)["state"], "AVAILABLE")
+            finally:
+                release.set()
+                worker.join(5)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(outcomes[0]["state"], "AVAILABLE")
+        self.assertEqual(manager.active_launch, ("http://127.0.0.1:23456", "c" * 32))
+        self.assertEqual(manager.store.load().bridge_id, self.bridge_id)
+
+    def test_launch_change_during_probe_cannot_publish_stale_catalog(self):
+        from web_alarm.ultra_connections import UltraConnections
+        root = self.root / "mid-probe-launch"
+        body = {"profile": str(self.profile), "bridge_id": self.bridge_id}
+        UltraConnections(root).managed_client().act("connect", body)
+        manager = UltraConnections(root).managed_client()
+        entered, release = threading.Event(), threading.Event()
+        original = manager._read
+        outcomes = []
+
+        def delayed(candidate):
+            targets = original(candidate)
+            entered.set()
+            if not release.wait(5):
+                raise AssertionError("probe was not released")
+            return targets
+
+        with patch.object(manager, "_read", side_effect=delayed):
+            worker = threading.Thread(target=lambda: outcomes.append(manager.status()))
+            try:
+                worker.start()
+                self.assertTrue(entered.wait(5))
+                self.write_discovery(origin="http://127.0.0.1:23456", launch_identity="c" * 32)
+            finally:
+                release.set()
+                worker.join(5)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(outcomes[0]["state"], "UNAVAILABLE")
+        self.assertIsNone(manager.active_launch)
+        self.assertEqual(manager.act("refresh", {})["state"], "AVAILABLE")
+        self.assertEqual(manager.active_launch, ("http://127.0.0.1:23456", "c" * 32))
+
     def test_failed_rebind_and_corrupt_store_never_overwrite(self):
         from web_alarm.colibri_binding import BindingError
         from web_alarm.ultra_connections import UltraConnections

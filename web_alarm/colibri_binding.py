@@ -135,7 +135,8 @@ class ManagedClient:
         self.loaded = False
         self.last_success_at = None
         self.active_launch = None
-        self._generation = 0
+        self._generation = 0  # Changes only when explicit trust actions invalidate a probe.
+        self._probe_inflight = None
         self._next_probe = 0.0
 
     def _store_lock(self):
@@ -177,39 +178,52 @@ class ManagedClient:
             trusted = self.current
             if trusted is None or not trusted.auto_connect:
                 return self._status()
+            # A slow protected discovery remains the one probe for this trust,
+            # even after the normal retry interval expires. Forced refreshes
+            # coalesce as well; callers do not wait or queue more network I/O.
+            if self._probe_inflight is not None:
+                return self._status()
             now = time.monotonic()
             if not force and now < self._next_probe:
                 return self._status()
             self._next_probe = now + 1.0
-            self._generation += 1
             generation = self._generation
-        candidate = ReadOnlyColibriTransport(trusted.profile, expected_bridge_id=trusted.bridge_id)
+            flight = object()
+            self._probe_inflight = flight
         try:
-            targets = self._read(candidate)
-            launch = candidate.confirmed_launch()
-            fault = None
-        except BridgeFault as exc:
-            targets, launch, fault = None, None, exc.code
-        with self.connections._catalog_lock:
+            candidate = None
             try:
-                with self._store_lock():
-                    self._check_store()
-                    if self._generation != generation or self.current != trusted or not self.current.auto_connect:
+                candidate = ReadOnlyColibriTransport(trusted.profile, expected_bridge_id=trusted.bridge_id)
+                targets = self._read(candidate)
+                # The Client may restart after /models but before publication.
+                # Revalidate protected Discovery outside the catalog/store locks.
+                candidate._fresh()
+                launch = candidate.confirmed_launch()
+                fault = None
+            except BridgeFault as exc:
+                targets, launch, fault = None, None, exc.code
+            with self.connections._catalog_lock:
+                try:
+                    with self._store_lock():
+                        self._check_store()
+                        if self._generation != generation or self.current != trusted or not self.current.auto_connect:
+                            return self._status()
+                        if fault is None:
+                            self.connections._colibri_transport = candidate
+                            self.connections._local_catalog = (targets, "AVAILABLE", None)
+                            self.active_launch = launch
+                            self.last_success_at = utc_now_iso()
+                        else:
+                            self._mark_unavailable(fault)
                         return self._status()
-                    if fault is None:
-                        self.connections._colibri_transport = candidate
-                        self.connections._local_catalog = (targets, "AVAILABLE", None)
-                        self.active_launch = launch
-                        self.last_success_at = utc_now_iso()
-                    else:
-                        self.connections._colibri_transport = None
-                        self.active_launch = None
-                        self._mark_unavailable(fault)
-                    return self._status()
-            except (BindingError, StoreLockTimeout, OSError) as exc:
-                reason = str(exc) if isinstance(exc, BindingError) else "binding_unavailable"
-                self._mark_unavailable(reason)
-                return {**self._status(), "state": "ERROR", "reason": reason}
+                except (BindingError, StoreLockTimeout, OSError) as exc:
+                    reason = str(exc) if isinstance(exc, BindingError) else "binding_unavailable"
+                    self._mark_unavailable(reason)
+                    return {**self._status(), "state": "ERROR", "reason": reason}
+        finally:
+            with self.connections._catalog_lock:
+                if self._probe_inflight is flight:
+                    self._probe_inflight = None
 
     @staticmethod
     def _read(transport):
@@ -265,10 +279,12 @@ class ManagedClient:
                         self.connections._colibri_transport = candidate
                         self.connections._local_catalog = (targets, "AVAILABLE", None)
                         self.active_launch = launch
+                        self._probe_inflight = None
                         self._next_probe = time.monotonic() + 1.0
                         self.last_success_at = utc_now_iso()
                     else:
                         self._generation += 1
+                        self._probe_inflight = None
                         grants = getattr(self.connections, "_colibri_grants", None)
                         if grants is not None:
                             grants.revoke_all()
