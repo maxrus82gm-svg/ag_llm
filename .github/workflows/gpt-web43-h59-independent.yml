@@ -1,0 +1,137 @@
+name: WEB43 H59 independent Windows OFFLINE
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - '.github/workflows/gpt-web43-h59-independent.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  h59:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Configure exact-byte checkout
+        shell: pwsh
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'abda2e1b6c20b7e4a33507a503b079c808bbc040'
+          persist-credentials: false
+          sparse-checkout: |
+            web_alarm
+            tools
+            reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/evidence
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install and verify dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check httpx==0.28.1 pywin32==312 jsonschema==4.23.0 mcp==2.2.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import httpx, jsonschema, win32api, win32con, win32security; from mcp.server.mcpserver import MCPServer; print('H59_IMPORTS_OK')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python --version
+          node --version
+      - name: Verify source and isolated environment
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne 'abda2e1b6c20b7e4a33507a503b079c808bbc040') { throw "Wrong source: $actual" }
+          $actual | Tee-Object -FilePath "$env:RUNNER_TEMP/h59-source.log"
+          $env:CODEX_REVIEW_ARENA = $env:GITHUB_WORKSPACE
+          "CODEX_REVIEW_ARENA=$env:GITHUB_WORKSPACE" | Out-File $env:GITHUB_ENV -Append
+          "CODEX_REVIEW_SANDBOX=$env:GITHUB_WORKSPACE/runtime/h59-independent" | Out-File $env:GITHUB_ENV -Append
+          foreach ($f in @('web_alarm/colibri_binding.py','web_alarm/colibri_bridge_transport.py','web_alarm/ultra_connections.py','web_alarm/ordinary_provider.py','web_alarm/server.py','web_alarm/ui.py','test_web_alarm_colibri_bridge_transport.py','test_web_alarm_colibri_standard_wiring.py','test_web_alarm_evm_ui.js')) {
+            git ls-tree HEAD -- $f | Tee-Object -FilePath "$env:RUNNER_TEMP/h59-source.log" -Append
+          }
+      - name: H59 exact author regression repeated independently
+        shell: pwsh
+        run: |
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/evidence/offline_runner.py unittest test_web_alarm_external_api.ExternalApiTests test_web_alarm_ordinary_application.CloudRuApplicationTests test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests test_web_alarm_colibri_standard_wiring.StandardWiringTests test_web_alarm_model_cards test_web_alarm_ultra_connections test_web_alarm_evm_unified.EvmTurnHandoff 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h59-python.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: H59 deterministic UI regression
+        if: success() || failure()
+        shell: pwsh
+        run: |
+          node --test test_web_alarm_evm_ui.js test_web_alarm_ultra_chat_ui.js 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h59-ui.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Independent controlled concurrent recovery oracle
+        if: success() || failure()
+        shell: pwsh
+        run: |
+          @'
+          import threading
+          import unittest
+          from concurrent.futures import ThreadPoolExecutor
+          from types import SimpleNamespace
+          from unittest.mock import patch
+          from test_web_alarm_colibri_bridge_transport import ReadOnlyCatalogTests
+          from web_alarm.ultra_connections import UltraConnections
+          
+          class IndependentRecovery(unittest.TestCase):
+              def test_slow_success_not_discarded_by_overlapping_status(self):
+                  fixture = ReadOnlyCatalogTests('test_only_health_and_models_get_with_empty_body')
+                  self.addCleanup(fixture.doCleanups)
+                  fixture.setUp()
+                  root = fixture.root / 'independent'
+                  body = {'profile': str(fixture.profile), 'bridge_id': fixture.bridge_id}
+                  UltraConnections(root).managed_client().act('connect', body)
+                  manager = UltraConnections(root).managed_client()
+                  first_entered, second_entered = threading.Event(), threading.Event()
+                  release_first, release_second = threading.Event(), threading.Event()
+                  original = manager._read
+                  counter = []
+                  lock = threading.Lock()
+                  clock = [100.0]
+                  def delayed(candidate):
+                      with lock:
+                          counter.append(1)
+                          n = len(counter)
+                      if n == 1:
+                          first_entered.set()
+                          if not release_first.wait(10):
+                              raise AssertionError('first barrier timeout')
+                      else:
+                          second_entered.set()
+                          if not release_second.wait(10):
+                              raise AssertionError('second barrier timeout')
+                      return original(candidate)
+                  with patch('web_alarm.colibri_binding.time', SimpleNamespace(monotonic=lambda: clock[0])), patch.object(manager, '_read', side_effect=delayed):
+                      with ThreadPoolExecutor(max_workers=2) as pool:
+                          try:
+                              first = pool.submit(manager.status)
+                              self.assertTrue(first_entered.wait(5))
+                              clock[0] += 1.1
+                              second = pool.submit(manager.status)
+                              overlap = second_entered.wait(2)
+                              release_first.set()
+                              result = first.result(timeout=8)
+                              print('H59_OVERLAP', overlap, 'FIRST_RESULT', result['state'], 'PROBES', len(counter))
+                              self.assertEqual(result['state'], 'AVAILABLE',
+                                               'successful earlier read must not be discarded merely by later polling')
+                          finally:
+                              release_first.set()
+                              release_second.set()
+                      self.assertEqual(manager.status()['state'], 'AVAILABLE')
+          '@ | Set-Content -Encoding utf8 _web43_h59_probe.py
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/evidence/offline_runner.py unittest _web43_h59_probe.IndependentRecovery 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h59-race.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h59-independent-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/h59-*.log
+          if-no-files-found: warn
+          retention-days: 14
