@@ -1,0 +1,13 @@
+test_reconcile_overlap_keeps_first_success_and_one_probe (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_reconcile_overlap_keeps_first_success_and_one_probe)
+WEB43 H59: a second normal read after the interval must join one flight. ... ok
+test_slow_probe_coalesces_repeated_and_forced_reads_without_queue (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_slow_probe_coalesces_repeated_and_forced_reads_without_queue) ... ok
+test_probe_errors_release_single_flight_and_allow_recovery (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_probe_errors_release_single_flight_and_allow_recovery) ... ok
+test_late_catalog_cannot_restore_after_disconnect (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_late_catalog_cannot_restore_after_disconnect) ... ok
+test_late_catalog_cannot_restore_after_delete (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_late_catalog_cannot_restore_after_delete) ... ok
+test_explicit_reconnect_supersedes_old_inflight_launch (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_explicit_reconnect_supersedes_old_inflight_launch) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.907s
+
+OK
+OFFLINE_NETWORK_DENIALS=0

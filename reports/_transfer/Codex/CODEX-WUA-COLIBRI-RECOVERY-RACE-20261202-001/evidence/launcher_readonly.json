@@ -1,0 +1,24 @@
+{
+  "result": "PASS_READ_ONLY",
+  "standard_entry": "--standard",
+  "test_entry": "--config + --require-test",
+  "active_test_profile": "ordinary-core-offline",
+  "files": [
+    {
+      "path": "Start_WebAlarm_Standard.cmd",
+      "bytes": 926,
+      "sha256": "d078f557930a0428790a1fdf4ba565f2c048f48ba8afc38ebd282218ff2f80e4"
+    },
+    {
+      "path": "Start_WebAlarm_Test.cmd",
+      "bytes": 1203,
+      "sha256": "70259cf25d8f4a907133761585ef3572008edb88809c175396da3d21cc323df6"
+    },
+    {
+      "path": "web_alarm/launch_test_config.json",
+      "bytes": 715,
+      "sha256": "e2f8eb8610f101d5ef09f10555bbf0e0bc94183736b76b0a857ea5b9d96f9c09"
+    }
+  ],
+  "physical_launch": "NOT RUN"
+}

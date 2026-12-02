@@ -1,0 +1,20 @@
+test_slow_success_not_discarded_by_overlapping_status (web43_original_probe.IndependentRecovery.test_slow_success_not_discarded_by_overlapping_status) ... FAIL
+
+======================================================================
+FAIL: test_slow_success_not_discarded_by_overlapping_status (web43_original_probe.IndependentRecovery.test_slow_success_not_discarded_by_overlapping_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001\evidence\web43_original_probe.py", line 48, in test_slow_success_not_discarded_by_overlapping_status
+    self.assertEqual(result['state'], 'AVAILABLE',
+AssertionError: 'UNAVAILABLE' != 'AVAILABLE'
+- UNAVAILABLE
+? --
++ AVAILABLE
+ : successful earlier read must not be discarded merely by later polling
+
+----------------------------------------------------------------------
+Ran 1 test in 0.522s
+
+FAILED (failures=1)
+H59_OVERLAP True FIRST_RESULT UNAVAILABLE PROBES 2
+OFFLINE_NETWORK_DENIALS=0

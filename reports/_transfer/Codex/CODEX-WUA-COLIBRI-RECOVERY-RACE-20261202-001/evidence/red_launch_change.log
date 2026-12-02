@@ -1,0 +1,19 @@
+test_launch_change_during_probe_cannot_publish_stale_catalog (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_launch_change_during_probe_cannot_publish_stale_catalog) ... FAIL
+
+======================================================================
+FAIL: test_launch_change_during_probe_cannot_publish_stale_catalog (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_launch_change_during_probe_cannot_publish_stale_catalog)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_colibri_bridge_transport.py", line 776, in test_launch_change_during_probe_cannot_publish_stale_catalog
+    self.assertEqual(outcomes[0]["state"], "UNAVAILABLE")
+AssertionError: 'AVAILABLE' != 'UNAVAILABLE'
+- AVAILABLE
++ UNAVAILABLE
+? ++
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.158s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

@@ -1,0 +1,17 @@
+test_reconcile_overlap_keeps_first_success_and_one_probe (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_reconcile_overlap_keeps_first_success_and_one_probe)
+WEB43 H59: a second normal read after the interval must join one flight. ... FAIL
+
+======================================================================
+FAIL: test_reconcile_overlap_keeps_first_success_and_one_probe (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_reconcile_overlap_keeps_first_success_and_one_probe)
+WEB43 H59: a second normal read after the interval must join one flight.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_colibri_bridge_transport.py", line 611, in test_reconcile_overlap_keeps_first_success_and_one_probe
+    self.assertEqual(len(calls), 1)
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 2.805s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0
