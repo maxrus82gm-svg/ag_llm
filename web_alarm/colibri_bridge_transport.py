@@ -703,19 +703,39 @@ class StandardColibriTransport(OfflineColibriTransport, ReadOnlyColibriTransport
         if health["status"] not in ("READY", "DEGRADED") or "chat" not in health["permissions"]:
             raise BridgeFault("chat_permission_required")
 
+    def admission_target(self, target_id, instance_id=None):
+        catalog = self.catalog()
+        target = next((row for row in catalog["targets"] if row["target_id"] == target_id), None)
+        if target is None:
+            raise BridgeFault("unknown_target")
+        if target["status"] == "BUSY":
+            raise BridgeFault("slot_busy")
+        if target["status"] == "UNKNOWN":
+            raise BridgeFault("local_capacity_unverified")
+        if target["status"] != "READY" or not target["instance_id"]:
+            raise BridgeFault("target_not_ready")
+        if instance_id is not None and target["instance_id"] != instance_id:
+            raise BridgeFault("stale_instance")
+        if "chat" not in target["allowed_operations"]:
+            raise BridgeFault("chat_permission_required")
+        return target
+
+    def require_admission_capacity(self, target):
+        # v1 does not expose selected-instance active/queued/capacity or
+        # unresolved work. READY is a catalog observation, not that proof.
+        raise BridgeFault("local_capacity_unverified")
+
     def run(self, f, *, on_event=None, before_dispatch=None):
         """Recheck the exact live target immediately before the inherited v1 POST."""
         def guarded():
-            catalog = self.catalog()
-            target = next((item for item in catalog["targets"] if item["target_id"] == f.target_id), None)
-            if (target is None or target["status"] != "READY" or
-                    "chat" not in target["allowed_operations"] or
-                    any(target[key] != getattr(f, key) for key in
-                        ("bridge_id", "manager_id", "slot_id", "model_id", "instance_id"))):
+            target = self.admission_target(f.target_id, f.instance_id)
+            if any(target[key] != getattr(f, key) for key in
+                   ("bridge_id", "manager_id", "slot_id", "model_id")):
                 raise BridgeFault("stale_target")
             health = self._health()  # coherent post-refresh permission check
             if health["status"] not in ("READY", "DEGRADED") or "chat" not in health["permissions"]:
                 raise BridgeFault("chat_permission_required")
+            self.require_admission_capacity(target)
             if before_dispatch is not None:
                 before_dispatch()
         return super().run(f, on_event=on_event, before_dispatch=guarded)

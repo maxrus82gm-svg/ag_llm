@@ -486,6 +486,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <button type="button" id="chatComposerGrip" class="chat-resize" role="separator" aria-label="Высота поля сообщения" aria-orientation="horizontal" aria-valuemin="72" aria-valuemax="420" aria-valuenow="140" title="Потяните вверх или вниз; стрелки клавиатуры меняют высоту"></button>
 <button type="button" id="chatAgentMode" aria-pressed="false" title="Только разрешённые READ-инструменты">Обычный чат</button><pre id="chatAgentTools" class="msg-text" hidden></pre>
 <div class="chat-input-wrap"><textarea id="chatInput" disabled aria-describedby="chatComposerNote" placeholder="Отправка появится на следующем этапе"></textarea><button type="button" id="chatSend" disabled data-recover="false" title="Отправить (Enter)">Отправить</button></div>
+<div id="chatLocalAdmission" class="row" hidden><button type="button" id="chatLocalRequest">Разрешить один запрос…</button><button type="button" id="chatLocalRevoke">Отозвать разрешение</button></div>
 </form>
 </div>
 </div>
@@ -2575,6 +2576,9 @@ function renderTurnComposer(){
   const liveVisible=chatTurn.ordinary&&!stage5Offline;
   const enabled=chatTurn.available&&!!chat.workspace&&!!chat.chat;
   const pending=turnPending();
+  $('chatLocalAdmission').hidden=!(chatTurn.colibriStandard&&chat.workspace&&chat.chat&&
+    chatTurn.models.some(m=>m.model_id===chatTurn.model&&m.is_local));
+  $('chatLocalRequest').disabled=!!(chatTurn.localApprovalBusy||chatTurn.busy||pending);
   $('chatInput').disabled=chatTurn.ordinary?!(chat.workspace&&chat.chat):!enabled||chatTurn.busy;$('chatSend').disabled=!enabled||chatTurn.busy;
   $('chatTurnControls').hidden=!(enabled||chatTurn.ordinary&&chat.workspace&&chat.chat);
   $('chatTurnCheck').disabled=$('chatTurnControls').hidden||!!chatTurn.checking;
@@ -2625,7 +2629,11 @@ function renderTurnComposer(){
       }
       if(selected?.availability==='UNAVAILABLE'){
         $('chatSend').disabled=true;
-        text('chatComposerNote','Эта модель недоступна в подтверждённом каталоге аккаунта. Выберите другую модель.');
+        text('chatComposerNote',selected.is_local?
+          (selected.local_status==='BUSY'?'Выбранный слот занят.':
+           selected.local_status==='NOT_READY'?'Выбранная модель остановлена или ещё не готова.':
+           'Client или состояние выбранной локальной модели не подтверждены.'):
+          'Эта модель недоступна в подтверждённом каталоге аккаунта. Выберите другую модель.');
       }
       if(chatTurn.executionMode==='REAL'){
         const effective=pendingSelected||selected;
@@ -2709,7 +2717,8 @@ function showTurn(result){
   if(result.execution_mode==='REAL')Object.assign(labels,{ATTEMPTING:'GigaChat обрабатывает запрос…',SUCCEEDED:'Ответ GigaChat сохранён.',FAILED:'Запрос GigaChat завершился ошибкой.'});
   if(result.execution_mode==='AGENT_READ_OFFLINE')Object.assign(labels,{ATTEMPTING:'Агент выполняет задачу…',SUCCEEDED:'Агент: ответ сохранён.',FAILED:'Агент: выполнение запрещено или завершилось ошибкой.',CANCELLED:'Агент: отменено.'});
   const detail=modelChat()?' · '+result.references.model_ref+(result.usage?.total_tokens==null?'':' · usage '+result.usage.total_tokens):'';
-  text('chatTurnStatus',labels[result.state]+detail+(typeof result.diagnostic_code==='string'?' · '+result.diagnostic_code:'')+
+  const diagnostic=isColibriTurn(result)&&result.state==='FAILED'?LOCAL_CHAT_REASON[result.diagnostic_code]:null;
+  text('chatTurnStatus',(diagnostic||labels[result.state])+detail+(typeof result.diagnostic_code==='string'?' · '+result.diagnostic_code:'')+
     (result.evm_status_sync==='UNAVAILABLE'?' · Статус EVM не обновлён; проверьте подключение.':''));
   $('chatTurnNew').hidden=result.state!=='UNKNOWN';
   $('chatTurnCancel').disabled=!['READY','ATTEMPTING'].includes(result.state);
@@ -2770,6 +2779,51 @@ async function stopGigaChat(){
   }catch(e){notice('chatNotice','Отключение не подтверждено: '+(e.code||'проверь состояние запроса'));}
   finally{chatTurn.liveBusy=false;renderTurnComposer()}
 }
+const LOCAL_CHAT_REASON={
+  local_permission_required:'Нет действующего разрешения на один запрос. Запросите подтверждение владельца.',
+  local_owner_confirmation_denied:'Владелец не подтвердил разрешение.',
+  local_owner_confirmation_unavailable:'Подтверждение владельца доступно в штатном STANDARD.',
+  local_owner_confirmation_busy:'Уже открыто окно подтверждения владельца.',
+  local_provider_unavailable:'Client недоступен.',
+  transport_error:'Связь с Client недоступна.',
+  discovery_unavailable:'Не удалось прочитать данные подключения Client.',
+  manager_unavailable:'Manager выбранной модели недоступен.',
+  target_not_ready:'Выбранная модель остановлена или ещё не готова.',
+  slot_busy:'Выбранный слот занят.',
+  local_capacity_unverified:'Свободная ёмкость и очередь выбранной модели не подтверждены.',
+  stale_instance:'Экземпляр выбранной модели изменился.',
+  stale_target:'Выбранная цель изменилась.',
+  unknown_target:'Выбранная цель отсутствует в каталоге Client.',
+  chat_permission_required:'У Client нет разрешения chat для выбранной модели.',
+  forbidden:'У Client недостаточно полномочий.',
+  local_request_unresolved:'Исход предыдущего запроса не подтверждён. Проверьте его состояние.',
+  local_binding_changed:'Подключение или область разрешения изменились. Проверьте выбранную модель.',
+  identity_mismatch:'Идентичность Client или выбранной цели не подтверждена.',
+  local_scope_changed:'Не удалось подтвердить Workspace, историю или аудит.',
+  turn_storage_unavailable:'Не удалось проверить сохранённые запросы.',
+  model_disabled:'Модель выключена в EVM.',
+  ordinary_model_disabled:'Модель выключена в EVM.',
+  unsupported_capability:'Client не поддерживает системные инструкции этого контекста.'
+};
+async function localAdmission(action){
+  if($('chatLocalAdmission').hidden||(action==='request'&&$('chatLocalRequest').disabled))return;
+  const epoch=chat.epoch,model=chatTurn.model,path=turnBase().replace(/\/turns$/,'/local-admission');
+  if(action==='request'){
+    chatTurn.localApprovalBusy=true;
+    renderTurnComposer();
+    text('chatTurnStatus','Проверяем условия. При успешной проверке подтвердите запрос в окне Windows.');
+  }
+  try{
+    const result=await chatPost(path,{action},120000);
+    if(epoch===chat.epoch&&model===chatTurn.model)text('chatTurnStatus',result.state==='GRANTED'?
+      'Разрешён один запрос в этом чате в течение 60 секунд.':'Разрешение отозвано.');
+  }catch(e){
+    if(epoch===chat.epoch&&model===chatTurn.model)text('chatTurnStatus',LOCAL_CHAT_REASON[e.code]||'Выдача разрешения не подтверждена.');
+  }finally{
+    if(action==='request')chatTurn.localApprovalBusy=false;
+    renderTurnComposer();
+  }
+}
 async function sendTurn(){
   if(chatTurn.testModelPreferences&&(chatTurn.testModelBusy||(!chatTurn.testModelLoaded&&!turnPending()?.model)))return;
   if($('chatSend').disabled||!chatTurn.available||chatTurn.busy||!chat.workspace||!chat.chat||!$('chatInput').value.trim()||(modelChat()&&!chatTurn.model&&!(chatTurn.testModelPreferences&&turnPending()?.model)))return;
@@ -2793,7 +2847,7 @@ async function sendTurn(){
     else{
       try{
         const previous=await chatGet(base+'/by-key/'+encodeURIComponent(pending.key));
-        if(['SUCCEEDED','FAILED','CANCELLED','ATTEMPTING'].includes(previous.state)){
+        if(['SUCCEEDED','FAILED','CANCELLED','ATTEMPTING'].includes(previous.state)||(localRequest&&previous.state==='UNKNOWN')){
           if(epoch===chat.epoch){showTurn(previous);await loadChatHistory(false)}return
         }
       }catch(e){if(e.code!=='turn_not_found'&&e.code!=='turn_acceptance_incomplete')throw e}
@@ -2810,12 +2864,10 @@ async function sendTurn(){
     const invalid=modelChat()&&['invalid_turn_request','invalid_offline_request','request_too_large'].includes(e.code);
     // A local admission rejection happens before creation of a Turn. Do not
     // discard a saved key for ambiguous post-dispatch errors.
-    const preflight=localRequest&&['unsupported_capability','model_disabled','ordinary_model_disabled','local_provider_unavailable','local_permission_required','local_binding_changed','local_scope_changed','stale_target'].includes(e.code);
+    const preflight=localRequest&&Object.hasOwn(LOCAL_CHAT_REASON,e.code);
     const agentDenied=['agent_permission_required','agent_capability_unavailable'].includes(e.code);
     if(invalid||preflight||providerHold||agentDenied)localStorage.removeItem(scope);
-    if(epoch===chat.epoch)text('chatTurnStatus',agentDenied?'Агент: нет разрешения на READ или подтверждённой поддержки Tool Calling. Запрос не выполнен.':providerHold?providerReason(String(e.message||e.code).replace(/^GigaChat: /,'')):preflight?(e.code==='unsupported_capability'?
-      'Клиент Нейрополис не поддерживает системные инструкции этого контекста. Текст запроса не отправлен.':
-      'Локальная модель недоступна или отключена. Текст запроса не отправлен.'):invalid?'TEST · исправьте текст или выбор модели.':
+    if(epoch===chat.epoch)text('chatTurnStatus',agentDenied?'Агент: нет разрешения на READ или подтверждённой поддержки Tool Calling. Запрос не выполнен.':preflight?LOCAL_CHAT_REASON[e.code]:providerHold?providerReason(String(e.message||e.code).replace(/^GigaChat: /,'')):invalid?'TEST · исправьте текст или выбор модели.':
       e.code==='idempotency_conflict'?'Конфликт ключа: верните исходный текст. Перезаписи нет.':'Ответ не подтверждён. Ключ сохранён. Проверьте состояние запроса перед повтором.')
   }
   finally{if((localRequest||agentRequest)&&epoch===chat.epoch)clearColibriProgressTimer();chatTurn.busy=false;renderTurnComposer()}
@@ -3527,13 +3579,13 @@ async function loadChatWriteAccess(){
   if(!chatEdit.token)throw Object.assign(Error(c.reason==='disabled'?'Создание и переименование диалогов выключены при запуске сервера.':
     c.reason==='non_loopback_bind'?'Создание и переименование недоступны: сервер запущен не на локальном адресе.':'Создание и переименование недоступны в этом режиме сервера.'),{chatWriteUnavailable:true})
 }
-async function chatPost(path,body){
+async function chatPost(path,body,timeoutMs){
   if(!chatEdit.token)await loadChatWriteAccess();
-  try{return await api(path,{method:'POST',headers:{[CHAT_WRITE_HEADER]:chatEdit.token},body})}
+  try{return await api(path,{method:'POST',headers:{[CHAT_WRITE_HEADER]:chatEdit.token},body,timeoutMs})}
   catch(e){
     if(e.code!=='ultra_chat_write_token_invalid')throw e;
     chatEdit.token=null;await loadChatWriteAccess();// the server was restarted: the refused request wrote nothing, one repeat
-    return await api(path,{method:'POST',headers:{[CHAT_WRITE_HEADER]:chatEdit.token},body})
+    return await api(path,{method:'POST',headers:{[CHAT_WRITE_HEADER]:chatEdit.token},body,timeoutMs})
   }
 }
 function openChatName(mode){
@@ -3755,6 +3807,8 @@ async function checkPageInstance(){
 $('chatInput').oninput=()=>saveChatDraft($('chatInput').value);
 $('chatInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!$('chatSend').disabled){e.preventDefault();return sendTurn()}};
 $('chatTurnCheck').onclick=()=>checkTurn(true);
+$('chatLocalRequest').onclick=()=>localAdmission('request');
+$('chatLocalRevoke').onclick=()=>localAdmission('revoke');
 $('chatTurnCancel').onclick=cancelTurn;
 $('chatTurnNew').onclick=()=>{if(chatTurn.state==='UNKNOWN'&&(!modelChat()||!chatTurn.busy)){
   if(modelChat()){chatTurn.dismissed.set(turnScope(),turnPending()?.key);chatTurn.state=null;$('chatTurnNew').hidden=true}

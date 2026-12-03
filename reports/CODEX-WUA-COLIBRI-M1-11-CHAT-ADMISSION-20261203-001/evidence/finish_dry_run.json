@@ -1,0 +1,66 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "9f78c7447ad845307918a84d05e2d6ac77ed6aa624e31145e98cb952716466b8",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 366,
+    "b11b": 372,
+    "b11e": 626
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001",
+    "problems": [],
+    "title": "Завершение штатного допуска локальных LLM к генерации в Neuropolis Studio.",
+    "lines": 313
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001",
+    "copy_sha256": "0d24755b7c379b7018814db6c3bbed380689d15c448926b9af99911ceb3ec102",
+    "history_id": "H-CODEX-000061",
+    "history_record": "reports/CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "9f78c7447ad845307918a84d05e2d6ac77ed6aa624e31145e98cb952716466b8",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001",
+    "copy_sha256": "0d24755b7c379b7018814db6c3bbed380689d15c448926b9af99911ceb3ec102",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001/handoff_task.md",
+    "archive_sha256": "e8dc3d229ef55c827fc6ced3daafc34f706fce69369028632d5f0e4fa9ed0836"
+   },
+   "history_id": "H-CODEX-000062",
+   "new_card_sha256": "0bfd083acc45be7bc70f2a07b32acce79dd46b5365fcdf64cb7bbf64e8e0e086",
+   "copy_sha256_lf": "745ab723c8844efa5931017613e3681cdf84c8bd5b05c2dec357e7b89db7f046",
+   "copy_lines": 313,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  }
+ ],
+ "result": "DRY RUN OK",
+ "task_id": "CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001"
+}

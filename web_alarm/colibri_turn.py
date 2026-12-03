@@ -132,7 +132,11 @@ class ColibriTurnAdapter:
     def execute(self, f, *, on_event, before_dispatch):
         def guarded():
             if self.standard:
-                self.authorize(f)
+                from .ultra_chat import UltraChatError
+                try:
+                    self.authorize(f)
+                except UltraChatError as exc:
+                    raise BridgeFault(exc.code) from None
             before_dispatch()
         return self.transport.run(f,on_event=on_event,before_dispatch=guarded)
 

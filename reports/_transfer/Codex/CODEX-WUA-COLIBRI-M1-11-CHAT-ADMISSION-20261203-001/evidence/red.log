@@ -1,0 +1,22 @@
+test_owner_admission_route_keeps_unverified_capacity_closed (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_owner_admission_route_keeps_unverified_capacity_closed) ... FAIL
+
+OFFLINE_NETWORK_DENIALS=0
+======================================================================
+FAIL: test_owner_admission_route_keeps_unverified_capacity_closed (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_owner_admission_route_keeps_unverified_capacity_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_colibri_standard_wiring.py", line 196, in test_owner_admission_route_keeps_unverified_capacity_closed
+    self.assertEqual((status,error['error']['code']),(409,'local_capacity_unverified'))
+AssertionError: Tuples differ: (405, 'method_not_allowed') != (409, 'local_capacity_unverified')
+
+First differing element 0:
+405
+409
+
+- (405, 'method_not_allowed')
++ (409, 'local_capacity_unverified')
+
+----------------------------------------------------------------------
+Ran 1 test in 1.531s
+
+FAILED (failures=1)

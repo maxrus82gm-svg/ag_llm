@@ -98,10 +98,11 @@ class StandardColibriGrants:
         with self._lock:
             self._grants.clear()
 
-    def check(self, workspace_id, chat_id, f=None, *, consume=False):
+    def check(self, workspace_id, chat_id, f=None, *, consume=False, expected=None):
         with self._lock:
             grant = self._grants.get((workspace_id, chat_id))
             if (grant is None or grant[5] or time.monotonic() >= grant[4]
+                    or expected is not None and grant is not expected
                     or f is not None and (f.bridge_id, f.launch_identity,
                         f.target_id, f.instance_id) != grant[:4]):
                 raise UltraChatError(403, 'local_permission_required',
@@ -295,6 +296,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         self._http_fixture = factory._fixture
         self._owners = {}
         self._owner_lock = threading.Lock()
+        self._local_approval = None
 
     def _cloudru_ready(self):
         from .model_cards import ModelCardsError
@@ -378,8 +380,9 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             self._colibri_transport=StandardColibriTransport(
                 binding.profile,expected_bridge_id=binding.bridge_id,
                 expected_launch=launch)
-        except BridgeFault:
+        except BridgeFault as exc:
             self._colibri_transport=None
+            return exc.code
 
     def _standard_enabled_targets(self):
         catalog=self._standard_catalog()
@@ -481,7 +484,13 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         from .chat_sidebar import ChatSidebar
         return (ChatSidebar.is_write_path(path) or path in ('/ultra/chat/personal', '/ultra/chat/live/start', '/ultra/chat/live/stop')
                 or OrdinaryApplicationChatService._model_path(path)
+                or OrdinaryApplicationChatService.is_local_admission_path(path)
                 or OrdinaryCoreChatService._settings_path(path) or UltraChatService.is_write_path(path))
+
+    @staticmethod
+    def is_local_admission_path(path):
+        return (path.endswith("/local-admission") and
+                OrdinaryCoreChatService._settings_path(path.removesuffix("/local-admission") + "/settings"))
 
     def create_personal_chat(self, body):
         """Browser-only local registration; never creates OAuth or model grants."""
@@ -681,6 +690,9 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             return self.create_personal_chat
         if path == "/ultra/chat/workspaces":
             raise UltraChatError(405, "method_not_allowed", "Use normal Workspace registration")
+        if self.is_local_admission_path(path):
+            ws, cid = self._settings_route(path, raw_query)
+            return lambda body: (200, self.local_admission(ws, cid, body))
         if self._model_path(path):
             ws, cid = self._settings_route(path, raw_query)
             return lambda body: (200, self.chat_model(ws, cid, body))
@@ -773,7 +785,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             active = self._owners.get((wid, chat_id))
             if active is not None and active[3] == 'agent-read-offline:v1':
                 raise UltraChatError(409, 'test_chat_busy', 'Wait for the active agent Turn')
-        self._ensure_standard_transport()
+        local_transport_problem = self._ensure_standard_transport()
         if type(body) is not dict or set(body) != {"idempotency_key", "model_ref", "text"}:
             raise UltraChatError(400, "invalid_turn_request", "Expected model, text and retry key")
         registry_allowed = {m.model_id for m in list_model_specs() if m.enabled and m.provider == 'gigachat' and not m.is_local}
@@ -787,7 +799,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             from .turn_service import KEY, TurnService, identities
             key=body.get("idempotency_key")
             if type(key) is not str or not KEY.fullmatch(key):
-                raise UltraChatError(403,"local_provider_unavailable","Local provider is not enabled")
+                raise UltraChatError(403,local_transport_problem or "local_provider_unavailable","Local provider is not enabled")
             root,wid=self._writable_workspace(_core(),wa_workspace_id)
             reader=TurnService(test_roots=[root])
             try:
@@ -796,7 +808,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                     if previous["schema_version"]!=3:
                         raise UltraChatError(403,"local_provider_unavailable","Local provider is not enabled")
             except UltraChatError:
-                raise UltraChatError(403,"local_provider_unavailable","Local provider is not enabled") from None
+                raise UltraChatError(403,local_transport_problem or "local_provider_unavailable","Local provider is not enabled") from None
         if local and self._colibri_standard:
             from .turn_service import KEY, TurnService, identities
             key=body.get('idempotency_key')
@@ -946,22 +958,136 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         return turns.submit(root,wid,chat_id,{**clean,'context_ref':'agent:'+chat_id,
                                               'config_ref':'agent-read-offline:v1'})
 
-    def _standard_grant(self,root,wid,chat_id,target_id):
-        from .colibri_binding import BindingStore
+    @staticmethod
+    def _require_resolved_local_chat(root, wid, chat_id):
+        from .turn_service import TURN, TurnService
+        from .ultra_chat import _run_index
+        turns = TurnService(test_roots=[root])
+        with turns._read_session(root, wid, chat_id):
+            runs, _, source = _run_index(_core(), root)
+            if source == "run_index_unavailable":
+                raise UltraChatError(503, "turn_storage_unavailable", "Run index could not be verified")
+            for run_id, entry in runs.items():
+                if (entry.get("chat_id") != chat_id or not TURN.fullmatch(run_id)
+                        or entry.get("run_status") in {"COMPLETED", "FAILED", "CANCELLED"}):
+                    continue
+                turn = turns._view(root, turns._load(root, wid, chat_id, run_id))
+                if turn["state"] not in {"SUCCEEDED", "FAILED", "CANCELLED"}:
+                    raise UltraChatError(409, "local_request_unresolved", "A prior Chat Turn is unresolved")
+
+    @staticmethod
+    def _confirm_local_turn(wid, chat_id, target):
+        import sys
+        if sys.platform != "win32":
+            raise UltraChatError(503, "local_owner_confirmation_unavailable", "Windows confirmation unavailable")
+        import ctypes
+        message = ("Разрешить один запрос в течение 60 секунд?\n\n"
+                   f"Workspace: {wid}\nЧат: {chat_id}\n"
+                   f"Bridge: {target['bridge_id']}\nManager: {target['manager_id']} / {target['slot_id']}\n"
+                   f"Модель: {target['model_id']}\nЭкземпляр: {target['instance_id']}")
+        # Native Windows dialog, with No as the default. No HTML or browser
+        # response decides this result.
+        return ctypes.windll.user32.MessageBoxW(
+            None, ctypes.c_wchar_p(message), ctypes.c_wchar_p("Нейрополис — разрешение генерации"),
+            0x0004 | 0x0030 | 0x0100 | 0x10000) == 6
+
+    def _standard_binding(self, transport):
+        from .colibri_binding import BindingError, BindingStore
         connections=self._api.ultra_connections
-        binding=BindingStore(connections.path.parent.parent).load()
-        launch=(connections.managed_client().active_launch if self._auto_colibri
-                else self._colibri_transport._expected_launch)
+        if transport is None:
+            raise UltraChatError(403, "local_provider_unavailable", "Client is unavailable")
+        try:
+            binding=BindingStore(connections.path.parent.parent).load()
+        except BindingError:
+            raise UltraChatError(403, "local_binding_changed", "Client binding requires review") from None
+        launch=(connections.managed_client().active_launch if self._auto_colibri else transport._expected_launch)
         if (binding is None or not binding.auto_connect or launch is None
-                or str(self._colibri_transport.profile)!=binding.profile
-                or self._colibri_transport.expected!=binding.bridge_id
-                or self._colibri_transport._expected_launch!=launch):
+                or str(transport.profile)!=binding.profile or transport.expected!=binding.bridge_id
+                or transport._expected_launch!=launch):
             raise UltraChatError(403,'local_binding_changed','Client binding requires review')
+        return binding, launch
+
+    @staticmethod
+    def _local_admission_target(transport, target_id, instance_id=None):
+        from .colibri_bridge_transport import BridgeFault
+        try:
+            target = transport.admission_target(target_id, instance_id)
+            transport.require_admission_capacity(target)
+            return target
+        except BridgeFault as exc:
+            raise UltraChatError(409, exc.code, "Local model admission refused") from None
+
+    def local_admission(self, wa_workspace_id, chat_id, body):
+        from .colibri_turn import model_ref
+        from .turn_service import read_chat_snapshot
+        if not self._colibri_standard or self._api is None:
+            raise UltraChatError(403, "local_owner_confirmation_unavailable", "STANDARD chat required")
+        if type(body) is not dict or body not in ({"action":"request"}, {"action":"revoke"}):
+            raise UltraChatError(400, "invalid_ultra_chat_request", "Expected request or revoke only")
+        root, wid = self._writable_workspace(_core(), wa_workspace_id)
+        key = (wid, chat_id)
+        with read_chat_snapshot(root, wid, chat_id):
+            pass
+        with self._owner_lock:
+            pending = self._local_approval
+            if body["action"] == "revoke":
+                if pending is not None and pending[0] == key:
+                    pending[1].set()
+                self._colibri_grants.revoke(*key)
+                return {"state":"REVOKED"}
+            if pending is not None:
+                raise UltraChatError(409, "local_owner_confirmation_busy", "A confirmation is already open")
+            pending = (key, threading.Event())
+            self._local_approval = pending
+        conn = self._api.ultra_connections
+
+        def preflight():
+            issue = self._ensure_standard_transport()
+            transport = self._colibri_transport
+            if transport is None:
+                raise UltraChatError(403, issue or "local_provider_unavailable", "Client is unavailable")
+            with conn._catalog_lock:
+                binding, launch = self._standard_binding(transport)
+                epoch = conn.managed_client()._generation if self._auto_colibri else None
+            with read_chat_snapshot(root, wid, chat_id) as metadata:
+                ref = metadata.get("ordinary_chat_model")
+            if not model_ref(ref) or not self._api.model_cards.is_enabled(ref):
+                raise UltraChatError(409, "model_disabled", "Select an enabled local model")
+            StandardColibriScope(self.registry, self._api, root, wid, binding)
+            self._require_resolved_local_chat(root, wid, chat_id)
+            target = self._local_admission_target(transport, ref)
+            return (binding, launch, epoch), target
+
+        try:
+            scope, target = preflight()
+            expires = time.monotonic() + 60
+            if not self._confirm_local_turn(wid, chat_id, target):
+                raise UltraChatError(403, "local_owner_confirmation_denied", "Owner declined the request")
+            current, fresh = preflight()
+            with self._owner_lock, conn._catalog_lock:
+                if (pending[1].is_set() or time.monotonic() >= expires or key in self._owners
+                        or current != scope or fresh != target
+                        or self._auto_colibri and conn.managed_client()._generation != scope[2]):
+                    raise UltraChatError(409, "local_binding_changed", "Owner confirmation scope changed")
+                binding, launch = self._standard_binding(self._colibri_transport)
+                if (binding, launch) != scope[:2]:
+                    raise UltraChatError(409, "local_binding_changed", "Client binding changed")
+                self._colibri_grants.issue(workspace_id=wid, chat_id=chat_id, bridge_id=binding.bridge_id,
+                    launch_identity=launch[1], target_id=target["target_id"], instance_id=target["instance_id"],
+                    ttl_seconds=60)
+                return {"state":"GRANTED","uses":1,"ttl_seconds":60}
+        finally:
+            with self._owner_lock:
+                self._local_approval = None
+
+    def _standard_grant(self,root,wid,chat_id,target_id):
+        transport = self._colibri_transport
+        binding, launch = self._standard_binding(transport)
         grant=self._colibri_grants.check(wid,chat_id)
         if grant[:3]!=(binding.bridge_id,launch[1],target_id):
             raise UltraChatError(403,'local_permission_required','Scoped local permission changed')
         StandardColibriScope(self.registry,self._api,root,wid,binding)
-        return binding,grant
+        return binding,grant,transport
 
     def _submission_turns(self,root,context,context_ref,response,body,previous):
         from .colibri_turn import ColibriTurnAdapter, STANDARD_CONFIG_REF, model_ref
@@ -995,12 +1121,14 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             return TurnService(test_roots=[root]),STANDARD_CONFIG_REF
         chat_id=context_ref.removeprefix('stage5:')
         wid=_core().read_workspace_identity_bounded(root)['workspace_id']
-        binding,grant=self._standard_grant(root,wid,chat_id,body['model_ref'])
+        binding,grant,transport=self._standard_grant(root,wid,chat_id,body['model_ref'])
+        self._require_resolved_local_chat(root, wid, chat_id)
+        self._local_admission_target(transport, body['model_ref'], grant[3])
         scope=StandardColibriScope(self.registry,self._api,root,wid,binding)
         def authorize(f):
             scope.check()
-            self._colibri_grants.check(wid,chat_id,f,consume=True)
-        adapter=ColibriTurnAdapter(self._colibri_transport,
+            self._colibri_grants.check(wid,chat_id,f,consume=True,expected=grant)
+        adapter=ColibriTurnAdapter(transport,
             lambda:self._chat_context(root,chat_id),self._colibri_enabled,
             authorize=authorize,expected_instance=grant[3])
         return TurnService(test_roots=[root],colibri_adapter=adapter,

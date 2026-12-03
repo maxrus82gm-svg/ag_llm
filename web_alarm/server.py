@@ -1364,6 +1364,13 @@ class _JsonHandler(BaseHTTPRequestHandler):
         # token is never accepted), a small JSON body; the core then checks registration, identity and ownership.
         if len(self.headers.get_all('Origin', [])) != 1:
             raise ApiError(403, 'ultra_chat_forbidden', 'A same-origin request is required')
+        from .ordinary_provider import OrdinaryApplicationChatService
+        if OrdinaryApplicationChatService.is_local_admission_path(path):
+            launch = getattr(self.server, "web_alarm_launch", None)
+            instance = getattr(self.server, "web_alarm_instance", None)
+            if (getattr(launch, "standard", False) is not True or type(instance) is not dict
+                    or instance.get("profile") != "standard" or getattr(self.server, "web_alarm_offline_chat", None)):
+                raise ApiError(403, "local_owner_confirmation_unavailable", "Normal STANDARD required")
         try:
             run = self.server.web_alarm_ultra_chat.write_route(path, query)
             if body_problem == 'too_large':

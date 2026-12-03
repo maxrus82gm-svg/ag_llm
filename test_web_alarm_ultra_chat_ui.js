@@ -1392,6 +1392,37 @@ test('STANDARD local and API choices remain one accessible grouped picker',async
   assert.match(h.el('chatComposerNote').textContent,/отдельного разрешения/);
 });
 
+test('STANDARD local admission requests native approval and shows distinct refusals',async()=>{
+  const local='tgt_'+'a'.repeat(64),base='/ultra/chat/workspaces/ws_a/chats/chat_a';
+  let code='local_capacity_unverified';
+  const routes=ordinaryRoutes(true,{
+    '/ui/ultra-chat/capability':()=>({...cap(),turn_test:{available:true,mode:'ORDINARY',
+      execution_mode:'HOLD',colibri_standard:true,chat_preferences:true,
+      models:[{model_id:local,display_name:'Local',is_local:true,availability:'AVAILABLE'}]}}),
+    [base+'/model']:()=>({model_ref:local,persisted:true,enrolled:true}),
+    [base+'/local-admission']:opts=>{
+      const body=JSON.parse(opts.body);
+      assert.deepEqual(Object.keys(body),['action']);
+      if(body.action==='revoke')return {state:'REVOKED'};
+      return code?{httpError:true,status:409,data:{error:{code}}}:{state:'GRANTED',uses:1,ttl_seconds:60};
+    }});
+  const h=harness({routes});await settle();
+  assert.equal(h.el('chatLocalAdmission').hidden,false);
+  for(const [reason,shown] of [
+    ['local_capacity_unverified',/ёмкость и очередь.*не подтверждены/],['slot_busy',/слот занят/],
+    ['target_not_ready',/остановлена/],['local_provider_unavailable',/Client недоступен/],
+    ['stale_instance',/Экземпляр.*изменился/],['chat_permission_required',/нет разрешения chat/],
+    ['local_permission_required',/Нет действующего разрешения/],['local_request_unresolved',/Исход.*не подтверждён/]]){
+    code=reason;await h.el('chatLocalRequest').onclick();
+    assert.match(h.el('chatTurnStatus').textContent,shown);
+  }
+  code=null;await h.el('chatLocalRequest').onclick();
+  assert.match(h.el('chatTurnStatus').textContent,/Разрешён один запрос.*60 секунд/);
+  await h.el('chatLocalRevoke').onclick();
+  assert.match(h.el('chatTurnStatus').textContent,/отозвано/);
+  assert.equal(h.calls.filter(c=>c.method==='POST'&&c.url===base+'/turns').length,0);
+});
+
 test('STANDARD picker follows filtered capability while retaining a disabled saved choice',async()=>{
   const local='tgt_'+'b'.repeat(64),model='/ultra/chat/workspaces/ws_a/chats/chat_a/model';
   let cloudEnabled=false;
