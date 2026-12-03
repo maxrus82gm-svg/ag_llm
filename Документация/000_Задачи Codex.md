@@ -399,6 +399,8 @@ LIVE HOLD.
 
 # БЛОК 4 — НЕЗАВИСИМАЯ ПРИЁМКА
 
+**WEB44 / 03.12.2026 / H62:** H62 / #745: grant issue/revoke via native Windows owner confirmation; synthetic complete Turn; 210 independent OFFLINE executions PASS (65 Python +145 UI), manifest 52/52. [H62 review](../reports/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/review_web44.md). Real capacity gate intentionally fail-closed; Colibri v1 lacks exact-instance occupancy/unresolved proof. M1-11 PARTIAL, LIVE HOLD. Adjacent RT002 S1 STATIC FAIL, not caused by H62 diff, separate OPEN. B1/B1.1 unchanged; no new assignment.
+
 **WEB40 / 30.11.2026 / H54:** #713; original WEB40 staged independent FAIL, Codex patch independent bounded OFFLINE PASS (3/3 probes, S1 STATIC 16/16, S2 FULL 73/73; source 401/401, transfer 60/60). Historical S2 FAIL due exact AST pin drift since #708/#711, repaired; hosted CI on final SHA pending. Cloud.ru configuration-only; catalogue/transport, UI18, S1 FULL and LIVE HOLD remain OPEN. H53 recovery FAIL unchanged. [Review](../reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/review_web40.md). H53 diagnostic PARTIAL (2/2 reproduced, PRODUCT RECOVERY FAIL). B1/B1.1 unchanged.
 
 ## WEB39 — исправление процедуры назначения
