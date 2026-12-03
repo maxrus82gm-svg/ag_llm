@@ -1,0 +1,20 @@
+test_explicit_connect_success_not_overwritten_by_older_poll_failure (web43_h60_original_probe.IndependentTrustRace.test_explicit_connect_success_not_overwritten_by_older_poll_failure) ... FAIL
+
+======================================================================
+FAIL: test_explicit_connect_success_not_overwritten_by_older_poll_failure (web43_h60_original_probe.IndependentTrustRace.test_explicit_connect_success_not_overwritten_by_older_poll_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001\evidence\web43_h60_original_probe.py", line 49, in test_explicit_connect_success_not_overwritten_by_older_poll_failure
+    self.assertEqual(manager._status()['state'], 'AVAILABLE',
+AssertionError: 'UNAVAILABLE' != 'AVAILABLE'
+- UNAVAILABLE
+? --
++ AVAILABLE
+ : a probe started before explicit connect completed must not invalidate its newer successful publication
+
+----------------------------------------------------------------------
+Ran 1 test in 0.882s
+
+FAILED (failures=1)
+H60_CONNECT_OVERLAP True LATE_POLL UNAVAILABLE FINAL UNAVAILABLE
+OFFLINE_NETWORK_DENIALS=0

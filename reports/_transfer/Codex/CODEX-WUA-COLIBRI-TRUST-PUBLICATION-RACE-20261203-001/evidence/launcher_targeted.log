@@ -1,0 +1,17 @@
+test_explicit_standard_and_config_cannot_be_combined (test_web_alarm_launcher.StableEntryTests.test_explicit_standard_and_config_cannot_be_combined) ... ok
+test_explicit_standard_ignores_the_selected_test_configuration (test_web_alarm_launcher.StableEntryTests.test_explicit_standard_ignores_the_selected_test_configuration) ... ok
+test_generic_launcher_still_accepts_other_repository_scripts (test_web_alarm_launcher.StableEntryTests.test_generic_launcher_still_accepts_other_repository_scripts) ... ok
+test_readonly_colibri_requires_both_flags_and_explicit_standard (test_web_alarm_launcher.StableEntryTests.test_readonly_colibri_requires_both_flags_and_explicit_standard) ... ok
+test_require_test_accepts_only_both_approved_dispatches (test_web_alarm_launcher.StableEntryTests.test_require_test_accepts_only_both_approved_dispatches) ... ok
+test_require_test_denies_corrupt_json_without_any_dispatch (test_web_alarm_launcher.StableEntryTests.test_require_test_denies_corrupt_json_without_any_dispatch) ... ok
+test_require_test_denies_script_args_name_kind_and_path_substitutions (test_web_alarm_launcher.StableEntryTests.test_require_test_denies_script_args_name_kind_and_path_substitutions) ... ok
+test_run_binds_readonly_before_creating_http_and_does_not_probe_at_startup (test_web_alarm_launcher.StableEntryTests.test_run_binds_readonly_before_creating_http_and_does_not_probe_at_startup) ... ok
+test_test_entry_refuses_missing_standard_and_broken_profiles_before_starting (test_web_alarm_launcher.StableEntryTests.test_test_entry_refuses_missing_standard_and_broken_profiles_before_starting) ... ok
+test_test_entry_uses_the_existing_stage5_script_dispatch (test_web_alarm_launcher.StableEntryTests.test_test_entry_uses_the_existing_stage5_script_dispatch) ... ok
+test_r2_test_profile_uses_its_own_temp_storage_and_marks_the_page (test_web_alarm_launcher.RunTests.test_r2_test_profile_uses_its_own_temp_storage_and_marks_the_page) ... ok
+OFFLINE_NETWORK_DENIALS=0
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.084s
+
+OK

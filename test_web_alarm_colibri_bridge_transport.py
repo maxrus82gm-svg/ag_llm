@@ -746,6 +746,178 @@ class ReadOnlyCatalogTests(unittest.TestCase):
         self.assertEqual(manager.active_launch, ("http://127.0.0.1:23456", "c" * 32))
         self.assertEqual(manager.store.load().bridge_id, self.bridge_id)
 
+    def test_connect_publication_rejects_late_failed_poll(self):
+        """Permanent H60 oracle: a prior failed poll cannot undo a committed connect."""
+        from concurrent.futures import ThreadPoolExecutor
+        from web_alarm.ultra_connections import UltraConnections
+        manager = UltraConnections(self.root / "connect-publish").managed_client()
+        body = {"profile": str(self.profile), "bridge_id": self.bridge_id}
+        self.assertEqual(manager.act("connect", body)["state"], "AVAILABLE")
+        connect_entered, release_connect = threading.Event(), threading.Event()
+        poll_entered, release_poll = threading.Event(), threading.Event()
+        original, count = manager._read, []
+        lock = threading.Lock()
+
+        def controlled(candidate):
+            with lock:
+                count.append(1)
+                number = len(count)
+            if number == 1:
+                result = original(candidate)
+                connect_entered.set()
+                if not release_connect.wait(10):
+                    raise AssertionError("connect barrier timeout")
+                return result
+            poll_entered.set()
+            if not release_poll.wait(10):
+                raise AssertionError("poll barrier timeout")
+            raise BridgeFault("transport_error")
+
+        with patch.object(manager, "_read", side_effect=controlled):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                try:
+                    reconnect = pool.submit(manager.act, "connect", body)
+                    self.assertTrue(connect_entered.wait(5))
+                    poll = pool.submit(manager.act, "refresh", {})
+                    self.assertTrue(poll_entered.wait(5))
+                    release_connect.set()
+                    self.assertEqual(reconnect.result(timeout=8)["state"], "AVAILABLE")
+                    release_poll.set()
+                    self.assertEqual(poll.result(timeout=8)["state"], "AVAILABLE")
+                finally:
+                    release_connect.set()
+                    release_poll.set()
+        self.assertEqual(len(count), 2)
+        self.assertEqual(manager._status()["state"], "AVAILABLE")
+        self.assertEqual(manager.store.load().bridge_id, self.bridge_id)
+
+    def test_connect_publication_rejects_late_successful_poll(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from web_alarm.ultra_connections import UltraConnections
+        manager = UltraConnections(self.root / "connect-late-success").managed_client()
+        body = {"profile": str(self.profile), "bridge_id": self.bridge_id}
+        manager.act("connect", body)
+        connect_entered, release_connect = threading.Event(), threading.Event()
+        poll_entered, release_poll = threading.Event(), threading.Event()
+        original, calls = manager._read, []
+        lock = threading.Lock()
+
+        def controlled(candidate):
+            targets = original(candidate)
+            with lock:
+                calls.append(candidate)
+                number = len(calls)
+            entered, release = ((connect_entered, release_connect) if number == 1
+                                else (poll_entered, release_poll))
+            entered.set()
+            if not release.wait(10):
+                raise AssertionError("probe barrier timeout")
+            return targets
+
+        with patch.object(manager, "_read", side_effect=controlled):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                try:
+                    reconnect = pool.submit(manager.act, "connect", body)
+                    self.assertTrue(connect_entered.wait(5))
+                    poll = pool.submit(manager.act, "refresh", {})
+                    self.assertTrue(poll_entered.wait(5))
+                    release_connect.set()
+                    self.assertEqual(reconnect.result(timeout=8)["state"], "AVAILABLE")
+                    published = manager.connections._colibri_transport
+                    release_poll.set()
+                    self.assertEqual(poll.result(timeout=8)["state"], "AVAILABLE")
+                finally:
+                    release_connect.set()
+                    release_poll.set()
+        self.assertEqual(len(calls), 2)
+        self.assertIs(manager.connections._colibri_transport, published)
+        self.assertIsNot(published, calls[1])
+
+    def test_two_explicit_connects_keep_newer_launch(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from web_alarm.colibri_binding import BindingError
+        from web_alarm.ultra_connections import UltraConnections
+        manager = UltraConnections(self.root / "two-connects").managed_client()
+        body = {"profile": str(self.profile), "bridge_id": self.bridge_id}
+        manager.act("connect", body)
+        entered, release = threading.Event(), threading.Event()
+        original = manager._read
+        calls = []
+        lock = threading.Lock()
+
+        def controlled(candidate):
+            targets = original(candidate)
+            with lock:
+                calls.append(candidate)
+                number = len(calls)
+            if number == 1:
+                entered.set()
+                if not release.wait(10):
+                    raise AssertionError("old connect barrier timeout")
+            return targets
+
+        with patch.object(manager, "_read", side_effect=controlled):
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                try:
+                    old = pool.submit(manager.act, "connect", body)
+                    self.assertTrue(entered.wait(5))
+                    self.write_discovery(origin="http://127.0.0.1:23456", launch_identity="c" * 32)
+                    self.assertEqual(manager.act("connect", body)["state"], "AVAILABLE")
+                finally:
+                    release.set()
+                with self.assertRaisesRegex(BindingError, "binding_changed"):
+                    old.result(timeout=8)
+        self.assertEqual(manager.active_launch, ("http://127.0.0.1:23456", "c" * 32))
+
+    def test_disconnect_and_delete_reject_late_explicit_connect(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from web_alarm.colibri_binding import BindingError
+        from web_alarm.ultra_connections import UltraConnections
+        body = {"profile": str(self.profile), "bridge_id": self.bridge_id}
+        for action, confirmation, expected in (
+                ("disconnect", "DISCONNECT COLIBRI", "DISCONNECTED"),
+                ("delete", "DELETE COLIBRI", "NOT_CONNECTED")):
+            with self.subTest(action=action):
+                manager = UltraConnections(self.root / ("late-connect-" + action)).managed_client()
+                manager.act("connect", body)
+                entered, release = threading.Event(), threading.Event()
+                original = manager._read
+
+                def controlled(candidate):
+                    targets = original(candidate)
+                    entered.set()
+                    if not release.wait(10):
+                        raise AssertionError("connect barrier timeout")
+                    return targets
+
+                with patch.object(manager, "_read", side_effect=controlled):
+                    with ThreadPoolExecutor(max_workers=1) as pool:
+                        try:
+                            pending = pool.submit(manager.act, "connect", body)
+                            self.assertTrue(entered.wait(5))
+                            self.assertEqual(manager.act(action, {"confirmation": confirmation})["state"], expected)
+                        finally:
+                            release.set()
+                        with self.assertRaisesRegex(BindingError, "binding_changed"):
+                            pending.result(timeout=8)
+                self.assertEqual(manager.status()["state"], expected)
+
+    def test_failed_connect_preserves_trust_and_later_probe_detects_outage(self):
+        from web_alarm.ultra_connections import UltraConnections
+        manager = UltraConnections(self.root / "failed-connect").managed_client()
+        body = {"profile": str(self.profile), "bridge_id": self.bridge_id}
+        manager.act("connect", body)
+        saved = manager.store.path.read_bytes()
+        with patch.object(manager, "_read", side_effect=BridgeFault("transport_error")):
+            with self.assertRaisesRegex(BridgeFault, "transport_error"):
+                manager.act("connect", body)
+        self.assertEqual(manager.store.path.read_bytes(), saved)
+        self.offline = True
+        self.assertEqual(manager.act("refresh", {})["state"], "UNAVAILABLE")
+        self.offline = False
+        self.assertEqual(manager.act("refresh", {})["state"], "AVAILABLE")
+        self.assertEqual(manager.store.path.read_bytes(), saved)
+
     def test_launch_change_during_probe_cannot_publish_stale_catalog(self):
         from web_alarm.ultra_connections import UltraConnections
         root = self.root / "mid-probe-launch"

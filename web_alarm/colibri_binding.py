@@ -275,6 +275,10 @@ class ManagedClient:
                         require(self._generation == generation, "binding_changed")
                         value = ClientBinding(str(candidate.profile), candidate.expected)
                         self.store.replace(value, expected=self.current)
+                        # A poll may have started while this explicit connect was
+                        # doing network I/O. Supersede it at the commit boundary,
+                        # even when the durable trust value is unchanged.
+                        self._generation += 1
                         self.current = value
                         self.connections._colibri_transport = candidate
                         self.connections._local_catalog = (targets, "AVAILABLE", None)

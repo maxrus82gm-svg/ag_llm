@@ -1,0 +1,18 @@
+{
+  "_comment": "Постоянный TEST: Ordinary Core bridge, только Web и fake transport. Возврат к старому тесту: active=stage5-offline. STANDARD эту конфигурацию не читает.",
+  "schema_version": 1,
+  "active": "ordinary-core-offline",
+  "test_profiles": {
+    "ordinary-core-offline": {
+      "title": "Чат Нейрополис · OFFLINE TEST",
+      "kind": "python_script",
+      "script": "web_alarm/ordinary_test_fixture.py"
+    },
+    "stage5-offline": {
+      "title": "Stage 5 · OFFLINE TEST",
+      "kind": "python_script",
+      "script": "reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001/review_fixture.py",
+      "args": ["--web"]
+    }
+  }
+}

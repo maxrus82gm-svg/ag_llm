@@ -1,0 +1,21 @@
+test_connect_publication_rejects_late_failed_poll (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_connect_publication_rejects_late_failed_poll)
+Permanent H60 oracle: a prior failed poll cannot undo a committed connect. ... FAIL
+
+======================================================================
+FAIL: test_connect_publication_rejects_late_failed_poll (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_connect_publication_rejects_late_failed_poll)
+Permanent H60 oracle: a prior failed poll cannot undo a committed connect.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_colibri_bridge_transport.py", line 786, in test_connect_publication_rejects_late_failed_poll
+    self.assertEqual(poll.result(timeout=8)["state"], "AVAILABLE")
+AssertionError: 'UNAVAILABLE' != 'AVAILABLE'
+- UNAVAILABLE
+? --
++ AVAILABLE
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.231s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0
