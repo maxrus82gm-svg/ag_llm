@@ -6,7 +6,7 @@
   "title": "Восстановление локального каталога чата и автоматического подключения Colibri Bridge — E2/E3 + B1.",
   "date": "2026-12-02",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "FAIL / exact H59 independent CI 46933234477: 109 Python + 144 UI PASS, slow probe race FAIL; successor H60/H61 replay PASS, historical FAIL preserved; GUI/LIVE OPEN",
   "sources": {
     "assignment": {
       "path": "reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/report.md",
       "sha256": "163b8b411e6da17e44cfe71f2b5780ec1e3bdab5d9d46cb813a3453b8f2191a2"
+    },
+    "review": {
+      "path": "reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/review_web43.md",
+      "sha256": "1addd952c56bdaae19294f45756074affb4f0455e50dc73c630e3d125e46e0fc"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001",
+      "history_id": "H-CODEX-000059",
+      "agent": "codex",
+      "title": "Восстановление локального каталога чата и автоматического подключения Colibri Bridge — E2/E3 + B1.",
+      "date": "2026-12-02",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/handoff_task.md",
+          "sha256": "91fe532f31a6a7f698b6677313f48ea76d30ce5936bd355e04382bf30c75ed11"
+        },
+        "report": {
+          "path": "reports/CODEX-WUA-COLIBRI-CATALOG-RECOVERY-20261202-001/report.md",
+          "sha256": "163b8b411e6da17e44cfe71f2b5780ec1e3bdab5d9d46cb813a3453b8f2191a2"
+        }
+      }
+    }
+  ]
 }
