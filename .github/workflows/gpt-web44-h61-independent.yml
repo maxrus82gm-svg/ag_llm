@@ -1,0 +1,175 @@
+name: WEB44 H61 independent Windows OFFLINE
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - '.github/workflows/gpt-web44-h61-independent.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  h61:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Configure exact-byte source checkout
+        shell: pwsh
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'ce717339daa66272c3ccdaad6a7b941ed40feb44'
+          persist-credentials: false
+          sparse-checkout: |
+            web_alarm
+            tools
+            .github/workflows
+            reports/CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001
+            reports/_transfer/Codex/CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001
+            reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence
+            reports/CLAUDE-WUA-CHAT-S1-READONLY-UI-001/tools
+            reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001/guard
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install and verify dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check httpx==0.28.1 pywin32==312 jsonschema==4.23.0 mcp==2.2.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import httpx, jsonschema, win32api, win32con, win32security; from mcp.server.mcpserver import MCPServer; print('H61_IMPORTS_OK')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python --version
+          node --version
+          python -m pip freeze | Tee-Object -FilePath "$env:RUNNER_TEMP/h61-deps.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify exact source and configure isolated arena
+        id: preflight
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne 'ce717339daa66272c3ccdaad6a7b941ed40feb44') { throw "Wrong source: $actual" }
+          $actual | Tee-Object -FilePath "$env:RUNNER_TEMP/h61-source.log"
+          if ((git rev-parse HEAD:web_alarm/colibri_binding.py) -ne '9cb0284e42462c0fd4968240ae1c388c949873f1') { throw 'binding drift' }
+          if ((git rev-parse HEAD:test_web_alarm_colibri_bridge_transport.py) -ne '72379408a48aa053c5fc6a6ca4527a5066965de2') { throw 'test drift' }
+          if ((git rev-parse HEAD:test_web_alarm_launcher.py) -ne 'd418446c72bfc098936ab764766b2a12ddab5a30') { throw 'launcher test drift' }
+          "CODEX_REVIEW_ARENA=$env:GITHUB_WORKSPACE" | Out-File $env:GITHUB_ENV -Append
+          "CODEX_REVIEW_SANDBOX=$env:GITHUB_WORKSPACE/runtime/h61-independent" | Out-File $env:GITHUB_ENV -Append
+      - name: Verify manifest and independent probe provenance
+        id: integrity
+        if: steps.preflight.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, json, pathlib, subprocess, textwrap
+          task = 'CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001'
+          root = pathlib.Path('reports') / task
+          transfer = pathlib.Path('reports/_transfer/Codex') / task
+          m = json.loads((transfer/'manifest.json').read_text(encoding='utf-8-sig'))
+          assert m == json.loads((root/'manifest.json').read_text(encoding='utf-8-sig'))
+          def matches(raw, row):
+              lf = raw.replace(b'\r\n', b'\n')
+              return any(len(v)==row['bytes'] and hashlib.sha256(v).hexdigest()==row['sha256']
+                         for v in (raw, lf, lf.replace(b'\n', b'\r\n')))
+          count = 0
+          for row in m['files']:
+              assert matches((transfer/row['path']).read_bytes(), row), row['path']
+              count += 1
+              print('MANIFEST_OK', row['path'])
+          for group in ('changed_files','dependency_files','reference_files'):
+              for row in m[group]:
+                  raw = (transfer/row['transfer_path']).read_bytes()
+                  assert matches(raw, row), row['path']
+                  live = pathlib.Path(row['path']).read_bytes()
+                  assert matches(live, row), row['path']
+                  assert live.replace(b'\r\n', b'\n') == raw.replace(b'\r\n', b'\n'), row['path']
+                  count += 1
+                  print('SOURCE_AND_SNAPSHOT_OK', row['path'])
+          assert count == 32, count
+          workflow = pathlib.Path('.github/workflows/gpt-web43-h60-independent.yml').read_text(encoding='utf-8')
+          code = textwrap.dedent(workflow.split("      - name: Independent explicit reconnect overlap oracle", 1)[1].split("          @'\n",1)[1].split("\n          '@ | Set-Content",1)[0]).strip()
+          assert code == (root/'evidence/web43_h60_original_probe.py').read_text(encoding='utf-8').strip()
+          print('MANIFEST_32_OF_32_AND_ORIGINAL_H60_PROBE_OK')
+          '@ | Set-Content -Encoding utf8 _h61_integrity.py
+          python -B -X utf8 _h61_integrity.py 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h61-integrity.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Guard negative control
+        id: guard
+        if: steps.preflight.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001/evidence/offline_runner.py script reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence/guard_negative_control.py 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h61-guard.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'OFFLINE_GUARD_NEGATIVE_CONTROL=DENIED' "$env:RUNNER_TEMP/h61-guard.log")) { throw 'Negative control missing' }
+      - name: Original H59 independent oracle
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence/offline_runner.py unittest web43_original_probe.IndependentRecovery 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h61-original-h59.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'H59_OVERLAP False FIRST_RESULT AVAILABLE PROBES 1' "$env:RUNNER_TEMP/h61-original-h59.log")) { throw 'Unexpected H59 result' }
+      - name: Original H60 independent oracle
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001/evidence/offline_runner.py unittest web43_h60_original_probe.IndependentTrustRace 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h61-original-h60.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'H60_CONNECT_OVERLAP True LATE_POLL AVAILABLE FINAL AVAILABLE' "$env:RUNNER_TEMP/h61-original-h60.log")) { throw 'Unexpected H60 result' }
+      - name: Addressed Python safety and integration regression
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001/evidence/offline_runner.py unittest test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests test_web_alarm_colibri_standard_wiring.StandardWiringTests test_web_alarm_ultra_connections test_web_alarm_evm_unified.EvmTurnHandoff 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h61-python.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'Ran 62 tests' "$env:RUNNER_TEMP/h61-python.log")) { throw 'Count mismatch' }
+      - name: Recreate Windows CMD checkout and verify actual fixture dependencies
+        id: launcher_env
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, json, pathlib, subprocess
+          m = json.loads(pathlib.Path('reports/CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001/manifest.json').read_text(encoding='utf-8-sig'))
+          deps = {r['path']:r for r in m['dependency_files']}
+          for name in ('Start_WebAlarm_Standard.cmd','Start_WebAlarm_Test.cmd'):
+              p = pathlib.Path(name)
+              old = subprocess.check_output(['git','show','HEAD:'+name])
+              assert p.read_bytes() == old
+              data = old.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
+              row = deps[name]
+              assert len(data)==row['bytes'] and hashlib.sha256(data).hexdigest()==row['sha256'], name
+              p.write_bytes(data)
+              assert p.read_bytes().replace(b'\r\n',b'\n') == old.replace(b'\r\n',b'\n')
+              print('WINDOWS_CHECKOUT_CMD_EXACT_AUTHOR_BYTES', name)
+          for f in ('reports/CLAUDE-WUA-CHAT-S1-READONLY-UI-001/tools/demo_ultra_chat.py',
+                    'reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001/review_fixture.py',
+                    'reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001/guard/sitecustomize.py',
+                    'wa4o_ui_launcher.py'):
+              assert pathlib.Path(f).is_file(), f
+              assert pathlib.Path(f).read_bytes() == subprocess.check_output(['git','show','HEAD:'+f]), f
+              print('FIXTURE_EXACT_GIT',f)
+          '@ | Set-Content -Encoding utf8 _h61_launcher_env.py
+          python -B -X utf8 _h61_launcher_env.py 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h61-launcher-env.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Replay H60 launcher gate without changing assertions
+        if: steps.launcher_env.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          python -B -X utf8 reports/CODEX-WUA-COLIBRI-TRUST-PUBLICATION-RACE-20261203-001/evidence/offline_runner.py unittest test_web_alarm_launcher 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h61-launcher.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'Ran 26 tests' "$env:RUNNER_TEMP/h61-launcher.log")) { throw 'Count mismatch' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h61-independent-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/h61-*.log
+          if-no-files-found: warn
+          retention-days: 14
