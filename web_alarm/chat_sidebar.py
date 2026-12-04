@@ -36,10 +36,10 @@ class ChatSidebar:
     def test(self):
         return not hasattr(self.service, "_factory")
 
-    def personal_id(self):
+    def personal_id(self, state=None):
         if not self.test:
             from .standard_live import personal_chat_registration
-            record = personal_chat_registration(self.registry, storage_root=self.configured_root())
+            record = personal_chat_registration(self.registry, storage_root=self.configured_root(state))
             return record.workspace_id if record else None
         try:
             self.service._registration(TEST_PERSONAL)
@@ -48,6 +48,30 @@ class ChatSidebar:
                 return None
             raise
         return TEST_PERSONAL
+
+    def _is_personal(self, record, state):
+        if self.test:
+            return record.workspace_id == TEST_PERSONAL
+        from .standard_live import PERSONAL_DIRNAME, PERSONAL_LABEL
+        root = Path(record.workspace_root)
+        if (record.workspace_id in state.get("personal_workspaces", ())
+                or root in (self.registry.storage_root / PERSONAL_DIRNAME,
+                            self.configured_root(state) / PERSONAL_DIRNAME)):
+            return True
+        # H64 did not record roles for previously selected folders. Recover its
+        # generated layout only when the matching Ultra identity was enrolled.
+        if root.name != PERSONAL_DIRNAME or record.display_name != PERSONAL_LABEL:
+            return False
+        from ultra_budget_ledger import MARKER_NAME
+        core = _core()
+        identity = core.read_workspace_identity_bounded(root)
+        if identity["status"] != "ok":
+            return False
+        try:
+            marker = core.read_ultra_json_bounded(root, ("audit", MARKER_NAME), max_bytes=2048)
+        except core.StorageReadError:
+            return False
+        return isinstance(marker, dict) and marker.get("workspace_id") == identity["workspace_id"]
 
     def _safe(self, p, *, directory=False):
         if not os.path.lexists(p):
@@ -66,7 +90,7 @@ class ChatSidebar:
                 raise ValueError()
             s = json.loads(self.path.read_bytes())
             required = {"folders", "hidden_workspaces", "hidden_chats"}
-            if type(s) is not dict or set(s) - {"storage_root"} != required:
+            if type(s) is not dict or set(s) - {"storage_root", "personal_workspaces"} != required:
                 raise ValueError()
             if "storage_root" in s:
                 root = s["storage_root"]
@@ -76,7 +100,9 @@ class ChatSidebar:
                     or type(s["hidden_chats"]) is not dict):
                 raise ValueError()
             valid_id = lambda x: type(x) is str and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", x)
-            if (not all(valid_id(x) and type(y) is str and len(y) <= 4096 for x,y in s["folders"].items())
+            personal = s.get("personal_workspaces", [])
+            if (type(personal) is not list or not all(valid_id(x) for x in personal)
+                    or not all(valid_id(x) and type(y) is str and len(y) <= 4096 for x,y in s["folders"].items())
                     or not all(valid_id(x) for x in s["hidden_workspaces"])
                     or not all(valid_id(x) and type(y) is list and all(type(cid) is str and re.fullmatch(r"chat_[A-Za-z0-9_-]{16,128}", cid) for cid in y)
                                for x,y in s["hidden_chats"].items())):
@@ -129,8 +155,20 @@ class ChatSidebar:
             if directory.is_dir():
                 with tempfile.TemporaryFile(dir=directory):
                     pass
-        if (root / "personal_chats").is_dir() and self.registry.find_by_root(root / "personal_chats") is None:
-            raise UltraChatError(409, "personal_storage_existing_unregistered", "Existing personal history requires review")
+        from .standard_live import PERSONAL_DIRNAME
+        target = root / PERSONAL_DIRNAME
+        if target.is_dir():
+            record = self.registry.find_by_root(target)
+            if record is None:
+                raise UltraChatError(409, "personal_storage_existing_unregistered", "Existing personal history requires review")
+            if not self._is_personal(record, state):
+                raise UltraChatError(409, "personal_storage_conflict", "A Workspace occupies the personal chat folder")
+        previous = self.configured_root(state) / PERSONAL_DIRNAME
+        ids = set(state.get("personal_workspaces", ()))
+        # The registry path is enough to preserve a known role even if the
+        # outgoing location is temporarily unreadable.
+        ids.update(r.workspace_id for r in self.registry.list() if Path(r.workspace_root) == previous)
+        state["personal_workspaces"] = sorted(ids)
         state["storage_root"] = str(root)
         self._save(state)
         return 200, {"folder": str(root)}
@@ -176,7 +214,7 @@ class ChatSidebar:
     def view(self):
         s = self._state()
         data = self.service.workspaces()
-        personal = self.personal_id()
+        personal = self.personal_id(s)
         if data["state"] != "ok":
             return data
         items = []
@@ -184,19 +222,20 @@ class ChatSidebar:
         parent = self._managed_parent(verify=False)
         for w in data["workspaces"]:
             ws = w["wa_workspace_id"]
-            if ws in s["hidden_workspaces"] and ws != personal:
-                continue
             record = self.service._registration(ws)
+            is_personal = self._is_personal(record, s)
+            if ws in s["hidden_workspaces"] and not is_personal:
+                continue
             root = Path(record.workspace_root)
             managed = (root.parent == parent)
-            project = s["folders"].get(ws, None if managed or ws == personal else str(root))
+            project = None if is_personal else s["folders"].get(ws, None if managed else str(root))
             listing = self.service.chats(ws) if w["history"] == "ok" else {"chats": [], "state": "unavailable"}
             hidden = set(s["hidden_chats"].get(ws, []))
             chats = [c for c in listing["chats"] if c["chat_id"] not in hidden]
             total += len(chats)
             if total > 10000:
                 raise UltraChatError(409, "sidebar_limit", "Too many chats for compact sidebar")
-            items.append({**w, "folder": project, "personal": ws == personal, "managed": managed,
+            items.append({**w, "folder": project, "personal": is_personal, "managed": managed,
                           "created_at": record.created_at,
                           "chats": chats, "hidden_chats": list(hidden), "chat_state": listing["state"]})
         items.sort(key=lambda w: (w["created_at"], w["wa_workspace_id"]))
@@ -246,6 +285,10 @@ class ChatSidebar:
                                                              storage_root=self.configured_root(s))
                     except Exception:
                         raise UltraChatError(409, "personal_storage_unavailable", "Personal storage requires review") from None
+                personal = s.setdefault("personal_workspaces", [])
+                if record.workspace_id not in personal:
+                    personal.append(record.workspace_id)
+                    self._save(s)
             return self._new_chat(record.workspace_id, cid)
         if type(ws) is not str or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", ws):
             raise UltraChatError(400, "invalid_workspace_id", "Invalid Workspace")
@@ -257,13 +300,15 @@ class ChatSidebar:
             record = self._allocated(ws, "Новый Workspace")
             return 201, {"wa_workspace_id": ws, "display_name": record.display_name}
         record = self.service._registration(ws)
+        is_personal = self._is_personal(record, s)
+        workspace_archived = ws in s["hidden_workspaces"] and not is_personal
         if action == "chat":
-            if ws in s["hidden_workspaces"] or cid in s["hidden_chats"].get(ws, []):
+            if workspace_archived or cid in s["hidden_chats"].get(ws, []):
                 raise UltraChatError(409, "workspace_archived", "Archived entry")
             return self._new_chat(ws, cid)
         if action == "archive":
             if cid is None:
-                if ws == self.personal_id():
+                if is_personal:
                     raise UltraChatError(409, "personal_workspace_protected", "Archive individual personal chats")
                 if ws not in s["hidden_workspaces"]:
                     s["hidden_workspaces"].append(ws)
@@ -276,7 +321,7 @@ class ChatSidebar:
                     hidden.append(cid)
             self._save(s)
             return 200, {"wa_workspace_id": ws, "chat_id": cid, "archived": True}
-        if ws == self.personal_id() or ws in s["hidden_workspaces"]:
+        if is_personal or workspace_archived:
             raise UltraChatError(409, "workspace_unavailable", "Folder cannot be attached here")
         folder = body["folder"]
         if self.test:
