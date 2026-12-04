@@ -1,0 +1,159 @@
+name: WEB45 H64 independent Windows OFFLINE
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - '.github/workflows/gpt-web45-h64-independent.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  h64:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Set checkout policy
+        shell: pwsh
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: '56a00d4cdafb2a68408008d2dcb7f428575ac769'
+          persist-credentials: false
+          sparse-checkout: |
+            web_alarm
+            tools
+            reports/_transfer/Codex/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001
+            reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001/guard
+            reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence
+            reports/CLAUDE-WUA-CHAT-S1-READONLY-UI-001/tools
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dependency and source preflight
+        id: setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          python -m pip install --disable-pip-version-check httpx==0.28.1 pywin32==312 jsonschema==4.26.0 mcp==2.2.0 pytest==9.1.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import httpx, jsonschema, win32api, win32con, win32security, pytest; from mcp.server.mcpserver import MCPServer; print('H64_IMPORTS_OK')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python --version
+          node --version
+          python -m pip freeze | Tee-Object -FilePath "$env:RUNNER_TEMP/h64-deps.log"
+          if ((git rev-parse HEAD) -ne '56a00d4cdafb2a68408008d2dcb7f428575ac769') { throw 'Wrong source' }
+          "CODEX_REVIEW_ARENA=$env:GITHUB_WORKSPACE" | Out-File $env:GITHUB_ENV -Append
+          "CODEX_REVIEW_SANDBOX=$env:GITHUB_WORKSPACE/runtime/h64-web45-guard" | Out-File $env:GITHUB_ENV -Append
+      - name: Verify 49 transfer, 13 source, 30 dependency fingerprints
+        id: integrity
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, json, pathlib
+          t=pathlib.Path('reports/_transfer/Codex/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001')
+          m=json.loads((t/'manifest.json').read_text(encoding='utf-8-sig'))
+          assert m['task_id']=='CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001'
+          def verify(path,row):
+              raw=path.read_bytes()
+              lf=raw.replace(b'\r\n',b'\n')
+              assert hashlib.sha256(lf).hexdigest()==row['sha256_lf'], str(path)
+              assert any(len(b)==row['size_bytes'] and hashlib.sha256(b).hexdigest()==row['sha256'] for b in (raw,lf,lf.replace(b'\n',b'\r\n'))), str(path)
+              assert hashlib.sha1(b'blob '+str(len(lf)).encode()+b'\0'+lf).hexdigest()==row['computed_blob_sha1_lf'], str(path)
+              return lf
+          for group,n in [('files',49),('source_fingerprints',13),('dependency_fingerprints',30)]:
+              assert len(m[group])==n,(group,len(m[group]))
+              for key,row in m[group].items():
+                  b=verify(t/key if group=='files' else pathlib.Path(key),row)
+                  if group=='source_fingerprints': assert b==verify(t/'snapshot'/key,row),key
+              print('H64_MANIFEST_OK',group,n)
+          '@ | Set-Content -Encoding utf8 _h64_integrity.py
+          python -B -X utf8 _h64_integrity.py 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h64-integrity.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Negative control for network guard
+        id: guard
+        if: steps.integrity.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          @'
+          import socket, unittest
+          class GuardNegative(unittest.TestCase):
+              def test_dns_denied(self):
+                  with self.assertRaisesRegex(OSError,'OFFLINE guard denied'):
+                      socket.getaddrinfo('example.invalid',443)
+          '@ | Set-Content -Encoding utf8 _h64_guard.py
+          # The runner deliberately returns 1 when it records the expected denial.
+          python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001/evidence/offline_runner.py unittest _h64_guard.GuardNegative 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h64-guard.log"
+          $code=$LASTEXITCODE
+          if ($code -ne 1 -or !(Select-String -Quiet -SimpleMatch 'OFFLINE_NETWORK_DENIALS=1' "$env:RUNNER_TEMP/h64-guard.log") -or !(Select-String -Quiet -SimpleMatch 'Ran 1 test' "$env:RUNNER_TEMP/h64-guard.log") -or !(Select-String -Quiet -Pattern '^OK$' "$env:RUNNER_TEMP/h64-guard.log")) { throw 'Guard negative oracle failed' }
+          exit 0
+      - name: Targeted stream, cancel, storage regression
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          $env:CODEX_REVIEW_SANDBOX="$env:GITHUB_WORKSPACE/runtime/h64-web45-target"
+          python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001/evidence/offline_runner.py unittest test_web_alarm_colibri_standard_wiring test_web_alarm_chat_sidebar test_web_alarm_ultra_chat_s5_recovery 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h64-target.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Independent old personal chat category and protection oracle
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          $env:CODEX_REVIEW_SANDBOX="$env:GITHUB_WORKSPACE/runtime/h64-web45-sidebar"
+          @'
+          from test_web_alarm_chat_sidebar import CompactSidebarTests, BASE, fresh
+          class IndependentPersonalStorage(CompactSidebarTests):
+              def test_old_personal_stays_personal_after_path_change(self):
+                  server=self.serve()
+                  _,read,write=self.tokens(server)
+                  old=fresh("chat")
+                  status,created=self.http(server,"POST",BASE+"/personal",{"chat_id":old},write)
+                  self.assertIn(status,(200,201))
+                  wid=created["wa_workspace_id"]
+                  folder=self.root/"new personal destination"
+                  folder.mkdir()
+                  self.assertEqual(self.http(server,"POST",BASE+"/storage",{"folder":str(folder)},write)[0],200)
+                  status,created=self.http(server,"POST",BASE+"/personal",{"chat_id":fresh("chat")},write)
+                  self.assertIn(status,(200,201))
+                  self.assertNotEqual(created["wa_workspace_id"],wid)
+                  status,view=self.http(server,"GET",BASE,headers=read)
+                  self.assertEqual(status,200)
+                  prior=next(w for w in view["workspaces"] if w["wa_workspace_id"]==wid)
+                  self.assertTrue(any(c["chat_id"]==old for c in prior["chats"]))
+                  print("H64_OLD_PERSONAL_FLAG",prior["personal"])
+                  self.assertTrue(prior["personal"],"Changing storage must not recategorize old personal chats as Workspace")
+              def test_old_personal_archive_protection_survives_path_change(self):
+                  server=self.serve()
+                  _,read,write=self.tokens(server)
+                  status,created=self.http(server,"POST",BASE+"/personal",{"chat_id":fresh("chat")},write)
+                  self.assertIn(status,(200,201))
+                  wid=created["wa_workspace_id"]
+                  folder=self.root/"second destination"
+                  folder.mkdir()
+                  self.assertEqual(self.http(server,"POST",BASE+"/storage",{"folder":str(folder)},write)[0],200)
+                  status,result=self.http(server,"POST",BASE+"/archive",{"workspace_id":wid},write)
+                  print("H64_OLD_PERSONAL_ARCHIVE_STATUS",status)
+                  self.assertEqual(status,409,"Previous personal storage must retain archive protection")
+          '@ | Set-Content -Encoding utf8 _h64_independent.py
+          python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001/evidence/offline_runner.py unittest _h64_independent.IndependentPersonalStorage.test_old_personal_stays_personal_after_path_change _h64_independent.IndependentPersonalStorage.test_old_personal_archive_protection_survives_path_change 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h64-independent-sidebar.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Changed UI tests
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          node --test test_web_alarm_ultra_chat_ui.js test_web_alarm_evm_ui.js 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h64-ui.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch '# pass 149' "$env:RUNNER_TEMP/h64-ui.log")) { throw 'Count mismatch' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h64-independent-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/h64-*.log
+          if-no-files-found: warn
+          retention-days: 14
