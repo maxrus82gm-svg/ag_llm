@@ -1,0 +1,20 @@
+STANDARD_ISOLATED verified
+ISOLATED_GIGACHAT INACTIVE None
+TARGET CPU Qwen3.6-35B-A3B Ultra LLM Server 77 slot2
+CREATE_RENAME_MODEL PASS
+PARTIAL_BEFORE_TERMINAL 0 2 seconds 10.95
+TERMINAL 200 SUCCEEDED COLIBRI_STANDARD diagnostic None events 8 observed_during 8 partial True switch False ttft_ms 5592.999999993481 elapsed_ms 6405.999999959022 usage {'cached_prompt_tokens': None, 'completion_tokens': 3, 'prompt_basis': 'unknown', 'prompt_tokens': 19, 'reasoning_tokens': None, 'source': 'provider_and_derived_total', 'status': 'partial', 'total_tokens': 22}
+REOPEN_HISTORY complete [{'usage': {'cached_prompt_tokens': None, 'completion_tokens': 3, 'prompt_basis': 'unknown', 'prompt_tokens': 19, 'reasoning_tokens': None, 'source': 'provider_and_derived_total', 'status': 'partial', 'total_tokens': 22}, 'synthetic': False, 'provenance': 'REAL', 'model': 'ultra-slot2-qwen36-cpu-b9bc89e332ba409abdc4878a412b0da5', 'manager': 'manager-server77', 'slot': 'slot2', 'engine': 'CPU', 'ttft_ms': 1900.83, 'decode_tokens_per_second': None, 'elapsed_seconds': 2.50574}]
+TARGET CUDA Qwen3.6-35B-A3B Ultra LLM Server 77 slot1
+CREATE_RENAME_MODEL PASS
+CREATE_RENAME_MODEL PASS
+PARTIAL_BEFORE_TERMINAL 0 1 seconds 14.73
+SWITCH_RETURN_API ATTEMPTING PASS
+TERMINAL 200 SUCCEEDED COLIBRI_STANDARD diagnostic None events 1896 observed_during 1622 partial True switch True ttft_ms 9532.00000000652 elapsed_ms 191984.99999998603 usage {'cached_prompt_tokens': None, 'completion_tokens': 1891, 'prompt_basis': 'unknown', 'prompt_tokens': 59, 'reasoning_tokens': None, 'source': 'provider_and_derived_total', 'status': 'partial', 'total_tokens': 1950}
+REOPEN_HISTORY complete [{'usage': {'cached_prompt_tokens': None, 'completion_tokens': 1891, 'prompt_basis': 'unknown', 'prompt_tokens': 59, 'reasoning_tokens': None, 'source': 'provider_and_derived_total', 'status': 'partial', 'total_tokens': 1950}, 'synthetic': False, 'provenance': 'REAL', 'model': 'ultra-slot1-qwen36-cuda-994cd58ef0514e83a4bbfcb177d9f815', 'manager': 'manager-server77', 'slot': 'slot1', 'engine': 'CUDA', 'ttft_ms': 6213.7, 'decode_tokens_per_second': None, 'elapsed_seconds': 188.25433999999998}]
+PARTIAL_BEFORE_TERMINAL 0 1 seconds 13.84
+CANCEL_ACK ATTEMPTING {'state': 'CANCEL_REQUESTED', 'cancel_accepted': True, 'stop_confirmed': False}
+TERMINAL 200 UNKNOWN COLIBRI_STANDARD diagnostic cancel_not_confirmed events 18 observed_during 3 partial True switch False ttft_ms 9655.999999959022 elapsed_ms 11655.999999959022 usage {'cached_prompt_tokens': None, 'completion_tokens': None, 'prompt_basis': 'unknown', 'prompt_tokens': None, 'reasoning_tokens': None, 'source': 'unavailable', 'status': 'unavailable', 'total_tokens': None}
+REOPEN_HISTORY complete []
+SHUTDOWN 202
+STANDARD_EXIT 0

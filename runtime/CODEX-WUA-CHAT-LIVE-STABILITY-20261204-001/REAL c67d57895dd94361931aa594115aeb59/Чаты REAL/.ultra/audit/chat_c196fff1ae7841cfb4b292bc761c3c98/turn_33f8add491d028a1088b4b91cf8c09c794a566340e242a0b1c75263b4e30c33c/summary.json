@@ -1,0 +1,112 @@
+{
+  "schema_version": 2,
+  "workspace_id": "ws_ddedae25b9454d90b6a8870fe34af9a9",
+  "chat_id": "chat_c196fff1ae7841cfb4b292bc761c3c98",
+  "task_block_id": "tb_33f8add491d028a1088b4b91cf8c09c7",
+  "task_display_id": "T-001",
+  "run_id": "turn_33f8add491d028a1088b4b91cf8c09c794a566340e242a0b1c75263b4e30c33c",
+  "run_display_id": "R-001",
+  "run_status": "COMPLETED",
+  "final_audit": "PENDING",
+  "api_requests": 0,
+  "tool_calls": 0,
+  "usage": {
+    "planner": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "executor": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "dredd": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "total": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    }
+  },
+  "provider_accounting": {
+    "schema_version": 1,
+    "started_ids": [],
+    "terminal_ids": [],
+    "orphan_terminal_ids": [],
+    "duplicate_terminal_ids": [],
+    "complete": true
+  },
+  "turn": {
+    "schema_version": 3,
+    "workspace_id": "ws_ddedae25b9454d90b6a8870fe34af9a9",
+    "chat_id": "chat_c196fff1ae7841cfb4b292bc761c3c98",
+    "turn_id": "turn_33f8add491d028a1088b4b91cf8c09c794a566340e242a0b1c75263b4e30c33c",
+    "run_id": "turn_33f8add491d028a1088b4b91cf8c09c794a566340e242a0b1c75263b4e30c33c",
+    "task_block_id": "tb_33f8add491d028a1088b4b91cf8c09c7",
+    "user_message_id": "msg_5a771eed9292c70ea81da014c1d19e7a",
+    "assistant_message_id": "msg_6e702dc11435e618149c96c4a36a7850",
+    "attempt_id": "attempt_33f8add491d028a1088b4b91cf8c09c794a566340e242a0b1c75263b4e30c33c",
+    "idempotency_key": "64b2a5f589c0450497d52ef2bf2c85fe",
+    "request_sha256": "0cca97440c6899d79bc969a9fb02c6646e3fc9b895e2e2097d6455f6a1304c05",
+    "references": {
+      "model_ref": "tgt_45b1d43adbe76adf878485d30dd63a2858805bad7c94f0e865f495492498de09",
+      "context_ref": "standard:chat_c196fff1ae7841cfb4b292bc761c3c98",
+      "config_ref": "colibri-standard:v1"
+    },
+    "state": "SUCCEEDED",
+    "cancel_requested": false,
+    "prepared": {
+      "wire_utf8": "{\"catalog_revision\":\"6ffe3dd17d17d18ac0b22fc8db39b2976b9d0f0d918c98bc43b7abe06167ab0b\",\"conversation_id\":\"chat_c196fff1ae7841cfb4b292bc761c3c98\",\"instance_id\":\"b9bc89e332ba409abdc4878a412b0da5\",\"messages\":[{\"content\":\"Ответь одним словом: привет.\",\"role\":\"user\"}],\"request_id\":\"33f8add491d028a1088b4b91cf8c09c7\",\"target_id\":\"tgt_45b1d43adbe76adf878485d30dd63a2858805bad7c94f0e865f495492498de09\",\"turn_id\":\"turn_33f8add491d028a1088b4b91cf8c09c794a566340e242a0b1c75263b4e30c33c\"}",
+      "request_ref": "sha256:c333ba49673c936111ac1220b8071c0c16ebf3149af01a42c54734cd0389bc9c",
+      "binding": {
+        "sha256": "c333ba49673c936111ac1220b8071c0c16ebf3149af01a42c54734cd0389bc9c",
+        "request_id": "33f8add491d028a1088b4b91cf8c09c7",
+        "target_id": "tgt_45b1d43adbe76adf878485d30dd63a2858805bad7c94f0e865f495492498de09",
+        "instance_id": "b9bc89e332ba409abdc4878a412b0da5",
+        "bridge_id": "925aae45b4864a848ca643d085f8c01e",
+        "manager_id": "manager-server77",
+        "slot_id": "slot2",
+        "model_id": "ultra-slot2-qwen36-cpu-b9bc89e332ba409abdc4878a412b0da5",
+        "launch_identity": "dd85939e20184b7fa156fbf7ac98bc99",
+        "idle_timeout": 3600
+      }
+    },
+    "binding_sha256": "8f804c65998740f10b0f0ed091a3a94ed793e5c21c76dd72d6ad457b0e5f5f3f"
+  }
+}

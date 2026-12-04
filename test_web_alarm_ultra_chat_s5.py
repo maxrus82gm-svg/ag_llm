@@ -205,8 +205,8 @@ class HttpAndTkTests(Fixture):
         self.addCleanup(server.shutdown)
         return server
 
-    def http(self, server, method, path, body=None, headers=None):
-        conn = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=12)
+    def http(self, server, method, path, body=None, headers=None, *, timeout=12):
+        conn = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=timeout)
         try:
             wire = None if body is None else json.dumps(body).encode("utf-8")
             conn.request(method, path, wire, {"Content-Type": "application/json", **(headers or {})})

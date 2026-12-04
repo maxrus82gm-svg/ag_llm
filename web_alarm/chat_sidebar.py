@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import tempfile
 from uuid import uuid4
 
 from .store_lock import InterProcessLock, StoreLockTimeout
@@ -14,6 +15,7 @@ from .workspace_registry import WorkspaceRegistryError
 
 WS = re.compile(r"ws_[0-9a-f]{32}")
 BASE = "/ultra/chat/sidebar"
+STORAGE = BASE + "/storage"
 NEW_TITLE = "Новый чат"
 TEST_PERSONAL = "ws_" + "0" * 31 + "1"
 MAX_STATE = 2 * 1024 * 1024
@@ -28,7 +30,7 @@ class ChatSidebar:
 
     @staticmethod
     def is_write_path(path):
-        return path in {BASE + suffix for suffix in ("/workspace", "/personal", "/chat", "/archive", "/folder")}
+        return path in {BASE + suffix for suffix in ("/workspace", "/personal", "/chat", "/archive", "/folder", "/storage")}
 
     @property
     def test(self):
@@ -37,7 +39,7 @@ class ChatSidebar:
     def personal_id(self):
         if not self.test:
             from .standard_live import personal_chat_registration
-            record = personal_chat_registration(self.registry)
+            record = personal_chat_registration(self.registry, storage_root=self.configured_root())
             return record.workspace_id if record else None
         try:
             self.service._registration(TEST_PERSONAL)
@@ -63,8 +65,13 @@ class ChatSidebar:
             if self.path.stat().st_size > MAX_STATE:
                 raise ValueError()
             s = json.loads(self.path.read_bytes())
-            if type(s) is not dict or set(s) != {"folders", "hidden_workspaces", "hidden_chats"}:
+            required = {"folders", "hidden_workspaces", "hidden_chats"}
+            if type(s) is not dict or set(s) - {"storage_root"} != required:
                 raise ValueError()
+            if "storage_root" in s:
+                root = s["storage_root"]
+                if type(root) is not str or not 0 < len(root) <= 4096 or not Path(root).is_absolute():
+                    raise ValueError()
             if (type(s["folders"]) is not dict or type(s["hidden_workspaces"]) is not list
                     or type(s["hidden_chats"]) is not dict):
                 raise ValueError()
@@ -93,36 +100,74 @@ class ChatSidebar:
         finally:
             tmp.unlink(missing_ok=True)
 
-    def _managed_parent(self):
+    @property
+    def storage_available(self):
+        return not self.test and self.service._api is not None and self.service._factory._fixture is None
+
+    def configured_root(self, state=None):
+        if self.storage_available:
+            state = self._state() if state is None else state
+            if "storage_root" in state:
+                return Path(state["storage_root"])
+        return self.registry.storage_root
+
+    def storage(self):
+        if not self.storage_available:
+            raise UltraChatError(403, "chat_storage_unavailable", "Chat storage settings require STANDARD")
+        return {"folder": str(self.configured_root())}
+
+    def _save_storage(self, folder, state):
+        if not self.storage_available:
+            raise UltraChatError(403, "chat_storage_unavailable", "Chat storage settings require STANDARD")
+        if type(folder) is not str or not 0 < len(folder) <= 4096 or not Path(folder).is_absolute():
+            raise UltraChatError(400, "invalid_folder", "Expected an absolute existing directory")
+        root = Path(folder)
+        if not root.is_dir():
+            raise UltraChatError(409, "chat_storage_unavailable", "Selected chat folder is unavailable")
+        for directory in (root, root / "personal_chats", root / "chat_workspaces"):
+            self._safe(directory, directory=True)
+            if directory.is_dir():
+                with tempfile.TemporaryFile(dir=directory):
+                    pass
+        if (root / "personal_chats").is_dir() and self.registry.find_by_root(root / "personal_chats") is None:
+            raise UltraChatError(409, "personal_storage_existing_unregistered", "Existing personal history requires review")
+        state["storage_root"] = str(root)
+        self._save(state)
+        return 200, {"folder": str(root)}
+
+    def _managed_parent(self, *, verify=True):
         if self.test:
             self.service._check_scope()
             parent = self.service.projects
         elif self.service._factory._fixture is not None:
             parent = self.service._factory._root / "projects"
         else:
-            parent = self.registry.storage_root / "chat_workspaces"
-        self._safe(parent.parent, directory=True)
-        self._safe(parent, directory=True)
+            parent = self.configured_root() / "chat_workspaces"
+        if verify:
+            self._safe(parent.parent, directory=True)
+            self._safe(parent, directory=True)
         return parent
 
     def _allocated(self, ws, title):
         if not WS.fullmatch(ws):
             raise UltraChatError(400, "invalid_workspace_id", "Expected a new Workspace ID")
-        parent = self._managed_parent()
-        parent.mkdir(exist_ok=True)
-        self._safe(parent, directory=True)
-        root = parent / ws
+        parent = self._managed_parent(verify=False)
         try:
             existing = self.registry.get(ws)
         except WorkspaceRegistryError:
             existing = None
         if existing is not None:
-            if Path(existing.workspace_root) != root:
+            root = Path(existing.workspace_root)
+            if root.name != ws or (root.parent != parent and (self.test or root.parent.name != "chat_workspaces")):
                 raise UltraChatError(409, "workspace_id_conflict", "Workspace ID already used")
             self._safe(root, directory=True)
             if not root.is_dir():
                 raise UltraChatError(409, "workspace_unavailable", "Workspace storage missing")
             return existing
+        parent = self._managed_parent()
+        parent.mkdir(exist_ok=True)
+        self._safe(parent, directory=True)
+        root = parent / ws
         if os.path.lexists(root):
             raise UltraChatError(409, "workspace_storage_unconfirmed", "Existing unregistered storage requires review")
         root.mkdir()
@@ -136,7 +181,7 @@ class ChatSidebar:
             return data
         items = []
         total = 0
-        parent = self._managed_parent()
+        parent = self._managed_parent(verify=False)
         for w in data["workspaces"]:
             ws = w["wa_workspace_id"]
             if ws in s["hidden_workspaces"] and ws != personal:
@@ -179,10 +224,12 @@ class ChatSidebar:
     def _mutate(self, path, body, s):
         action = path.removeprefix(BASE + "/")
         allowed = {"workspace": {"workspace_id"}, "personal": {"chat_id"}, "chat": {"workspace_id", "chat_id"},
-                   "archive": {"workspace_id"}, "folder": {"workspace_id", "folder"}}
+                   "archive": {"workspace_id"}, "folder": {"workspace_id", "folder"}, "storage": {"folder"}}
         keys = set(body)
         if action not in allowed or (keys != allowed[action] and not (action == "archive" and keys == {"workspace_id", "chat_id"})):
             raise UltraChatError(400, "invalid_ultra_chat_request", "Unexpected fields")
+        if action == "storage":
+            return self._save_storage(body["folder"], s)
         ws, cid = body.get("workspace_id"), body.get("chat_id")
         if "chat_id" in body and (type(cid) is not str or not (_CHAT_ID_RE if action == "archive" else _NEW_CHAT_ID_RE).fullmatch(cid)):
             raise UltraChatError(400, "invalid_chat_id", "Invalid Chat ID")
@@ -195,7 +242,8 @@ class ChatSidebar:
                     raise UltraChatError(403, "personal_creation_unavailable", "Personal creation unavailable")
                 with self.service._personal_lock:
                     try:
-                        record, _, _ = prepare_personal_chat(self.service._api, initial_chat_id=cid)
+                        record, _, _ = prepare_personal_chat(self.service._api, initial_chat_id=cid,
+                                                             storage_root=self.configured_root(s))
                     except Exception:
                         raise UltraChatError(409, "personal_storage_unavailable", "Personal storage requires review") from None
             return self._new_chat(record.workspace_id, cid)

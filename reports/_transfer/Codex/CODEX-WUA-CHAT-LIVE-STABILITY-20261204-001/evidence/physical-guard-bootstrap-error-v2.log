@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001\evidence\offline_runner.py", line 66, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001\evidence\offline_runner.py", line 28, in main
+    os.environ.pop(key)
+  File "<frozen _collections_abc>", line 945, in pop
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001\guard\sitecustomize.py", line 27, in _env_getitem
+    _deny("credential_read", "credentials")
+  File "M:\GitHub\ag_llm\reports\CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001\guard\sitecustomize.py", line 22, in _deny
+    raise PermissionError("OFFLINE guard: " + boundary)
+PermissionError: OFFLINE guard: credentials
+{"event":"credential_read","boundary":"credentials"}

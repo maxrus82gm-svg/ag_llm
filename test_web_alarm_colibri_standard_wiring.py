@@ -92,6 +92,9 @@ class StandardWiringTests(s5.Fixture):
                     'reasoning_tokens','cached_prompt_tokens')) |
                     {'status':'unavailable','source':'unavailable','prompt_basis':'unknown'})
             packets=(meta,done)
+        elif self.stream_mode in {'long', 'truncated_long'}:
+            parts=tuple(dict(delta,sequence=i,text=f'{i} ') for i in range(1,321))
+            packets=(meta,*parts,dict(done,sequence=321)) if self.stream_mode=='long' else (meta,*parts)
         else:
             packets=(meta,delta) if self.stream_mode=='truncated' else (meta,delta,done)
         if self.stream_mode=='duplicate':packets=(*packets,delta)
@@ -141,6 +144,9 @@ class StandardWiringTests(s5.Fixture):
         self.assertEqual([m['text'] for m in page['messages']],['Hello','Synthetic local answer'])
         self.assertEqual(page['usage_summary']['attempts'],1)
         self.assertEqual(page['usage_summary']['known']['total_tokens'],5)
+        metric=page['messages'][-1]['metrics']
+        self.assertEqual((metric['provenance'],metric['model'],metric['manager'],metric['engine'],metric['slot']),
+                         ('TEST',target['display_name'],target['manager_name'],target['execution_mode'],target['slot_id']))
         index=run_store.load_workspace_run_index(root)
         self.assertEqual(list(index['runs']),[result['run_id']])
         self.assertEqual(run_store.load_run_summary(root,result['run_id'],cid)['turn']['turn_id'],
@@ -152,6 +158,33 @@ class StandardWiringTests(s5.Fixture):
         self.assertEqual(self.http(reopened,'POST',base+'/turns',body,write2)[1]['turn_id'],
                          result['turn_id'])
         self.assertEqual(len(self.posts),1)
+
+    def test_long_standard_stream_and_truncated_prefix_reopen_with_one_dispatch_each(self):
+        for mode, state in (('long','SUCCEEDED'),('truncated_long','UNKNOWN')):
+            with self.subTest(mode=mode):
+                self.stream_mode=mode
+                ws,cid,server,read,write,base,root,wid=self.application()
+                target=self.bridge.targets[0]
+                self.assertEqual(self.http(server,'POST',base+'/model',
+                    {'model_ref':target['target_id']},write)[0],200)
+                self.grant(wid,cid,target)
+                body={'idempotency_key':uuid4().hex,'model_ref':target['target_id'],'text':'Long stream fixture'}
+                dispatched=len(self.posts)
+                status, result=self.http(server,'POST',base+'/turns',body,write,timeout=90)
+                self.assertEqual((status,result['state']),(200,state))
+                self.assertGreater(result['event_count'],257)
+                prefix=''.join(f'{i} ' for i in range(1,321))
+                field='answer' if state=='SUCCEEDED' else 'partial_answer'
+                self.assertEqual(result[field],prefix)
+                reopened=self.serve(ordinary_factory=self.factory)
+                _, read2, write2=self.tokens(reopened)
+                latest=self.http(reopened,'GET',base+'/turns/latest',headers=read2)[1]['turn']
+                self.assertEqual((latest['state'],latest[field]),(state,prefix))
+                page=self.http(reopened,'GET',base+'/messages?limit=50',headers=read2)[1]
+                self.assertEqual([m['text'] for m in page['messages']],
+                    [body['text'],prefix] if state=='SUCCEEDED' else [body['text']])
+                self.assertEqual(self.http(reopened,'POST',base+'/turns',body,write2)[1]['state'],state)
+                self.assertEqual(len(self.posts),dispatched+1)
 
     def test_default_standard_send_uses_managed_trust(self):
         _,record=self.service.create_workspace({'title':'STANDARD managed'})

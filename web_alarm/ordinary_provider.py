@@ -428,7 +428,11 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         self._ensure_standard_transport()
         contract = self._factory.preflight()
         fixture = self._factory._fixture is not None
-        personal = personal_chat_registration(self.registry)
+        sidebar = self.sidebar()
+        try:
+            personal = personal_chat_registration(self.registry, storage_root=sidebar.configured_root())
+        except (UltraChatError, OSError):
+            personal = None
         local_context = self._api.model_cards._context() if self._api is not None else None
         if self._colibri_standard:
             catalog=self._standard_catalog()
@@ -476,10 +480,16 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 models.append(dict(model_id=spec.model_id, display_name=spec.display_name,
                     provider_model_id=spec.provider_model_id, provider_id="cloudru", is_local=False,
                     availability="AVAILABLE" if cloudru else "NOT_APPROVED"))
+        real_available = active and not session.synthetic
+        if real_available:
+            contract.update(real_factory='ACTIVE', release_holds=[], account_availability='VERIFIED')
+        elif state == 'RESTORE_REQUIRED':
+            contract['real_factory'] = 'RESTORE_REQUIRED'
         return {**contract, 'available': fixture or active or cloudru or state == 'RESTORE_REQUIRED' or
                 self._colibri_standard and self._colibri_transport is not None,
-                'provider_state': state, 'provider_reason': reason, 'real_available': active and not session.synthetic if session else False,
+                'provider_state': state, 'provider_reason': reason, 'real_available': real_available,
                 'mode': 'ORDINARY', 'core_bridge': True, 'chat_preferences': True, 'compact_sidebar': True,
+                'chat_storage_settings': sidebar.storage_available,
                 'execution_mode': ('PROTOCOL_TEST' if session.synthetic else 'REAL') if active else 'OFFLINE_APPLICATION' if fixture else 'HOLD',
                 'agent_read': {'available':self._factory._agent_binding is not None,
                     'models':[self._factory._agent_binding.model] if self._factory._agent_binding else [],
@@ -509,9 +519,10 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             raise UltraChatError(403, 'personal_creation_unavailable', 'Personal creation is unavailable here')
         from .standard_live import prepare_personal_chat, personal_chat_registration
         with self._personal_lock:
-            existed = personal_chat_registration(self.registry) is not None
             try:
-                record, _, _ = prepare_personal_chat(self._api)
+                storage_root = self.sidebar().configured_root()
+                existed = personal_chat_registration(self.registry, storage_root=storage_root) is not None
+                record, _, _ = prepare_personal_chat(self._api, storage_root=storage_root)
             except Exception:
                 raise UltraChatError(409, 'personal_storage_unavailable',
                                      'Personal history needs storage review; no existing data changed') from None
@@ -558,7 +569,9 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
     def _open_standard_session(self, *, explicit=False):
         import asyncio
         from gigachat_runtime import ProviderSession
-        from .standard_live import read_standard_consent, save_standard_consent, standard_approval, standard_credentials
+        from .standard_live import (personal_chat_registration, prepare_personal_chat,
+                                    read_standard_consent, save_standard_consent, standard_approval,
+                                    standard_credentials)
 
         current = self._factory._session
         if current is not None:
@@ -579,6 +592,10 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 return current
 
         _, root, wid = self._consent_workspace()
+        if root is None and explicit:
+            storage = self.sidebar().configured_root()
+            if storage != self.registry.storage_root and personal_chat_registration(self.registry, storage_root=storage):
+                _, root, wid = prepare_personal_chat(self._api)
         if root is None:
             raise PreSendDenied('personal_chat_required')
         approval = standard_approval()
@@ -683,6 +700,11 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         raise UltraChatError(405, "method_not_allowed", "Use normal Workspace registration")
 
     def route(self, path, raw_query):
+        from .chat_sidebar import STORAGE
+        from .ultra_chat import parse_query
+        if path == STORAGE:
+            parse_query(raw_query, frozenset())
+            return self.sidebar().storage
         if self._model_path(path):
             ws, cid = self._settings_route(path, raw_query)
             return lambda: self.chat_model(ws, cid)
@@ -1103,7 +1125,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             raise UltraChatError(403, 'ordinary_model_disabled', 'Model is disabled in EVM')
         connection, reason, _, _ = self._connection_state()
         if connection in ('INACTIVE', 'BLOCKED'):
-            raise UltraChatError(403, 'ordinary_real_hold', 'GigaChat: ' + (reason or 'user_permission_required'))
+            reason = reason or 'user_permission_required'
+            raise UltraChatError(403, 'ordinary_real_hold', 'GigaChat: ' + reason, reason=reason)
         selected = self.chat_model(wa_workspace_id, chat_id)
         if selected['model_ref'] != body['model_ref']:
             raise UltraChatError(409, 'ordinary_model_selection_changed', 'Chat model changed; reload the saved selection')
@@ -1118,7 +1141,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 self._factory.require_real()
             except PreSendDenied as exc:
                 self._connection_failure = str(exc)
-                raise UltraChatError(403, 'ordinary_real_hold', 'GigaChat: ' + str(exc)) from None
+                raise UltraChatError(403, 'ordinary_real_hold', 'GigaChat: ' + str(exc), reason=str(exc)) from None
             except Exception:
                 raise UltraChatError(503, 'live_storage_unavailable', 'Provider state requires storage review') from None
         return None

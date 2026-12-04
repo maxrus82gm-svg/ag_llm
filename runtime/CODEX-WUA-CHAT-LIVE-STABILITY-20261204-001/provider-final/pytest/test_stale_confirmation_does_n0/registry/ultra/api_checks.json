@@ -1,0 +1,42 @@
+{
+  "schema": "web_alarm.ultra_api_checks",
+  "version": 1,
+  "checks": {
+    "api:gigachat:gigachat_2_pro": {
+      "seen_chat_turn_ids": [
+        "turn_5117f995e6654c598abae536d61b3507",
+        "turn_ecc832f30a4a4386829dfadab2df1ea9"
+      ],
+      "settings_version": "eaf05f7ecc17cdc2",
+      "last_success_at": "2026-11-25T00:00:00+00:00",
+      "last_success_source": "chat",
+      "last_success_turn_id": "turn_5117f995e6654c598abae536d61b3507",
+      "last_event": "failure",
+      "last_generation_at": "2026-11-25T00:00:00+00:00",
+      "history": [
+        {
+          "at": "2026-11-25T00:00:00+00:00",
+          "outcome": "CONFIRMED",
+          "source": "chat",
+          "settings_version": "eaf05f7ecc17cdc2",
+          "turn_id": "turn_5117f995e6654c598abae536d61b3507"
+        },
+        {
+          "at": "2026-12-25T00:00:01+00:00",
+          "outcome": "FAILED",
+          "source": "chat",
+          "code": "provider_http_401",
+          "settings_version": "eaf05f7ecc17cdc2",
+          "turn_id": "turn_ecc832f30a4a4386829dfadab2df1ea9"
+        }
+      ],
+      "last_failure_at": "2026-12-25T00:00:01+00:00",
+      "last_failure": {
+        "code": "provider_http_401",
+        "message": "Turn did not succeed"
+      },
+      "failure_settings_version": "eaf05f7ecc17cdc2",
+      "last_failure_turn_id": "turn_ecc832f30a4a4386829dfadab2df1ea9"
+    }
+  }
+}

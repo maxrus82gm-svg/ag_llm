@@ -1,0 +1,178 @@
+{
+  "schema_version": 2,
+  "workspace_id": "ws_2918715c9fd34bb1a59dd66e288a8113",
+  "chat_id": "chat_552b42f810f14f27af07a1c98017a67f",
+  "task_block_id": "tb_cbce480b20c9809ae0ac722b4f6a03bb",
+  "task_display_id": "T-002",
+  "run_id": "turn_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10",
+  "run_display_id": "R-002",
+  "run_status": "COMPLETED",
+  "final_audit": "PENDING",
+  "api_requests": 0,
+  "tool_calls": 0,
+  "usage": {
+    "planner": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "executor": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "dredd": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "total": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    }
+  },
+  "provider_accounting": {
+    "schema_version": 1,
+    "started_ids": [],
+    "terminal_ids": [],
+    "orphan_terminal_ids": [],
+    "duplicate_terminal_ids": [],
+    "complete": true
+  },
+  "turn": {
+    "schema_version": 2,
+    "workspace_id": "ws_2918715c9fd34bb1a59dd66e288a8113",
+    "chat_id": "chat_552b42f810f14f27af07a1c98017a67f",
+    "turn_id": "turn_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10",
+    "run_id": "turn_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10",
+    "task_block_id": "tb_cbce480b20c9809ae0ac722b4f6a03bb",
+    "user_message_id": "msg_048cf45b70f292a7a5e5601c961493cd",
+    "assistant_message_id": "msg_05f58bedb635bd598ed34f29fd26442d",
+    "attempt_id": "attempt_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10",
+    "idempotency_key": "fed5d0d703f64d6a808ca8a65d0cc58f",
+    "request_sha256": "1af91fdf400a801074fe07f84ac32f87d0b9cb02261a2800392bd467c5aa1caa",
+    "references": {
+      "model_ref": "gigachat_2_pro",
+      "context_ref": "stage5:chat_552b42f810f14f27af07a1c98017a67f",
+      "config_ref": "s4b-offline:v1"
+    },
+    "state": "SUCCEEDED",
+    "cancel_requested": false,
+    "prepared": {
+      "model": {
+        "model_id": "gigachat_2_pro",
+        "display_name": "GigaChat 2 Pro",
+        "provider": "gigachat",
+        "provider_model_id": "GigaChat-2-Pro",
+        "enabled": true,
+        "is_local": false
+      },
+      "limits": {
+        "max_messages": 32,
+        "max_message_bytes": 2048,
+        "max_request_bytes": 4096,
+        "max_response_bytes": 524288,
+        "max_output_tokens": 20000,
+        "timeout_seconds": 8.0
+      },
+      "context": [
+        {
+          "role": "system",
+          "content": "# PROJECT CONTEXT\n\nПока не заполнен.\n\nЭтот файл — общий подтверждённый контекст WORKSPACE для всех его чатов.\nОн читается системой перед каждым новым RUN.\n\nВажно:\n- сюда попадают только важные и актуальные сведения о проекте;\n- LLM не должна молча менять этот контекст;\n- изменения PROJECT CONTEXT должны подтверждаться пользователем.\n"
+        }
+      ],
+      "request_ref": "sha256:8f17d546c4d0591f31b53e4dcebf4db420b5980ec1e2e8e43df621a97b30e37d"
+    },
+    "ordinary_admission": {
+      "endpoint": "https://api.giga.chat/v1/chat/completions",
+      "wire_bytes": 722,
+      "wire_sha256": "b4547e0c3d04b76b424d869e240512ce390162a2d872bbc981ef5cb11f6249d9",
+      "policy": {
+        "schema_version": 1,
+        "revision_label": "Ordinary bounded provider InAppGigaChatf75dbeb8579c7ddaaeb9eba0fd091957",
+        "run": {
+          "max_request_bytes": 8192,
+          "max_request_input_tokens_est": 8192,
+          "max_verification_request_bytes": 8192,
+          "max_verification_request_input_tokens_est": 8192,
+          "max_run_liability_tokens": 8320,
+          "max_run_attempts": 1,
+          "max_attempts_per_role": {
+            "planner": null,
+            "executor": null,
+            "dredd": null
+          },
+          "verification_reserve_tokens": 0,
+          "verification_reserve_attempts": 0
+        },
+        "estimation": {
+          "profiles": [],
+          "missing_profile": "HARD_BOUND"
+        },
+        "output_reserve": "MAX_TOKENS",
+        "compressor": {
+          "mode": "DENY"
+        },
+        "mcp": {
+          "mode": "DENY"
+        },
+        "read": {
+          "max_full_read_bytes": 2048
+        },
+        "ordinary": {
+          "mode": "BUDGET",
+          "max_request_bytes": 4096,
+          "max_request_input_tokens_est": 4096,
+          "max_scope_liability_tokens": 24096,
+          "max_scope_attempts": 1
+        }
+      },
+      "policy_sha256": "13b4327152ccaa1192fad491c9067f6e9b2c1a171f28a18c980cdeabb55bed5e",
+      "grant_id": "InAppGigaChatf75dbeb8579c7ddaaeb9eba0fd091957",
+      "model_contract": {
+        "model_id": "gigachat_2_pro",
+        "context_tokens": 128000,
+        "output_tokens": 20000,
+        "response_models": [],
+        "evidence": "STANDARD six-model admission and bounded operator output preference",
+        "provider_output_cap_tokens": null,
+        "version_mode": "DISCOVER_FAMILY"
+      },
+      "provider_mode": "PROTOCOL_TEST"
+    },
+    "binding_sha256": "aad8de636f756509f6f532f738044334a125657dd4c4a0f2f743b46e4914c9a2"
+  }
+}

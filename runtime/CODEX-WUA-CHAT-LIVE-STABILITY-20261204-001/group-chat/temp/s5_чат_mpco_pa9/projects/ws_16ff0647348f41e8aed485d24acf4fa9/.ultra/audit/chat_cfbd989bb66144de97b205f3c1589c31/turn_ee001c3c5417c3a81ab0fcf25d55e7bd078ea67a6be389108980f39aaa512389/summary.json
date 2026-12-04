@@ -1,0 +1,114 @@
+{
+  "schema_version": 2,
+  "workspace_id": "ws_f8f94d6102934bc3bdda43cf98a8d995",
+  "chat_id": "chat_cfbd989bb66144de97b205f3c1589c31",
+  "task_block_id": "tb_ee001c3c5417c3a81ab0fcf25d55e7bd",
+  "task_display_id": "T-001",
+  "run_id": "turn_ee001c3c5417c3a81ab0fcf25d55e7bd078ea67a6be389108980f39aaa512389",
+  "run_display_id": "R-001",
+  "run_status": "RUNNING",
+  "final_audit": "PENDING",
+  "api_requests": 0,
+  "tool_calls": 0,
+  "usage": {
+    "planner": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "executor": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "dredd": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "total": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    }
+  },
+  "provider_accounting": {
+    "schema_version": 1,
+    "started_ids": [],
+    "terminal_ids": [],
+    "orphan_terminal_ids": [],
+    "duplicate_terminal_ids": [],
+    "complete": true
+  },
+  "turn": {
+    "schema_version": 3,
+    "workspace_id": "ws_f8f94d6102934bc3bdda43cf98a8d995",
+    "chat_id": "chat_cfbd989bb66144de97b205f3c1589c31",
+    "turn_id": "turn_ee001c3c5417c3a81ab0fcf25d55e7bd078ea67a6be389108980f39aaa512389",
+    "run_id": "turn_ee001c3c5417c3a81ab0fcf25d55e7bd078ea67a6be389108980f39aaa512389",
+    "task_block_id": "tb_ee001c3c5417c3a81ab0fcf25d55e7bd",
+    "user_message_id": "msg_d2813601566a57679cedcf6386a5d038",
+    "assistant_message_id": "msg_4cf46041a73dcb05091c5e8fd53e23ec",
+    "attempt_id": "attempt_ee001c3c5417c3a81ab0fcf25d55e7bd078ea67a6be389108980f39aaa512389",
+    "idempotency_key": "d00064e4716e4dfe982093b725f3aeac",
+    "request_sha256": "61eea6b056daec11a4dcfc81602e01a85ae94bd823ec10d8d9debb7632f1fe25",
+    "references": {
+      "model_ref": "tgt_414cb870859e6e0f03f3323cb13074294942c2049f2be0eefe4996a832d5683d",
+      "context_ref": "standard:chat_cfbd989bb66144de97b205f3c1589c31",
+      "config_ref": "colibri-standard:v1"
+    },
+    "state": "ATTEMPTING",
+    "cancel_requested": false,
+    "prepared": {
+      "wire_utf8": "{\"catalog_revision\":\"mock-r1\",\"conversation_id\":\"chat_cfbd989bb66144de97b205f3c1589c31\",\"instance_id\":\"11111111111111111111111111111111\",\"messages\":[{\"content\":\"Long stream fixture\",\"role\":\"user\"}],\"request_id\":\"ee001c3c5417c3a81ab0fcf25d55e7bd\",\"target_id\":\"tgt_414cb870859e6e0f03f3323cb13074294942c2049f2be0eefe4996a832d5683d\",\"turn_id\":\"turn_ee001c3c5417c3a81ab0fcf25d55e7bd078ea67a6be389108980f39aaa512389\"}",
+      "request_ref": "sha256:9c7b01985ad78fcc96b6436d9a9e632d613f0f3e81de58812262af9b675151da",
+      "binding": {
+        "sha256": "9c7b01985ad78fcc96b6436d9a9e632d613f0f3e81de58812262af9b675151da",
+        "request_id": "ee001c3c5417c3a81ab0fcf25d55e7bd",
+        "target_id": "tgt_414cb870859e6e0f03f3323cb13074294942c2049f2be0eefe4996a832d5683d",
+        "instance_id": "11111111111111111111111111111111",
+        "bridge_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "manager_id": "mgr1",
+        "slot_id": "slot-1",
+        "model_id": "engine-1",
+        "launch_identity": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "idle_timeout": 300,
+        "display_name": "Shared model",
+        "manager_name": "Manager 1"
+      }
+    },
+    "binding_sha256": "07508380d2bcdbdd138e40d23ebe30959fd3a94014706079a7d200440ea9c509"
+  }
+}

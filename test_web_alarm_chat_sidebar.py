@@ -92,6 +92,46 @@ class CompactSidebarTests(s5.Fixture):
     def test_standard_hold(self):
         self.compact_flow(False)
 
+    def test_chat_storage_setting_reopens_and_keeps_old_history_and_authority(self):
+        server = self.serve()
+        _, read, write = self.tokens(server)
+        path = BASE + "/storage"
+        self.assertEqual(self.http(server, "GET", path, headers=read),
+                         (200, {"folder": str(self.api.registry.storage_root)}))
+        old_chat = fresh("chat")
+        status, old = self.http(server, "POST", BASE + "/personal", {"chat_id": old_chat}, write)
+        self.assertIn(status, (200, 201))
+        old_ws = old["wa_workspace_id"]
+        old_root = Path(self.api.registry.get(old_ws).workspace_root)
+        selected = self.root / "Мои новые чаты"
+        selected.mkdir()
+        self.assertEqual(self.http(server, "POST", path, {"folder": str(selected)}, read)[0], 403)
+        self.assertEqual(self.http(server, "POST", path, {"folder": str(selected)}, write),
+                         (200, {"folder": str(selected)}))
+        second = self.serve()
+        _, r2, w2 = self.tokens(second)
+        self.assertEqual(self.http(second, "GET", path, headers=r2),
+                         (200, {"folder": str(selected)}))
+        new_chat = fresh("chat")
+        status, created = self.http(second, "POST", BASE + "/personal", {"chat_id": new_chat}, w2)
+        self.assertIn(status, (200, 201))
+        new_ws = created["wa_workspace_id"]
+        self.assertNotEqual(new_ws, old_ws)
+        self.assertEqual(Path(self.api.registry.get(new_ws).workspace_root), selected / "personal_chats")
+        ws = fresh("ws")
+        self.assertEqual(self.http(second, "POST", BASE + "/workspace", {"workspace_id": ws}, w2)[0], 201)
+        self.assertEqual(Path(self.api.registry.get(ws).workspace_root), selected / "chat_workspaces" / ws)
+        self.assertEqual(Path(self.api.registry.get(old_ws).workspace_root), old_root)
+        self.assertTrue(any(c["chat_id"] == old_chat for c in core.list_chats_bounded(old_root)["chats"]))
+        self.assertEqual(second.web_alarm_ultra_chat._consent_workspace()[0].workspace_id, old_ws)
+        rejected = self.root / "нет такой папки"
+        self.assertEqual(self.http(second, "POST", path, {"folder": str(rejected)}, w2)[0], 409)
+        self.assertFalse(rejected.exists())
+        self.assertEqual(self.http(second, "GET", path, headers=r2)[1]["folder"], str(selected))
+        offline = self.serve(offline_chat=self.service)
+        _, _, offline_write = self.tokens(offline)
+        self.assertEqual(self.http(offline, "POST", path, {"folder": str(selected)}, offline_write)[0], 403)
+
     def test_title_cap_and_manual_override(self):
         _, w = self.service.create_workspace({"title":"fixture"})
         ws=w["wa_workspace_id"]

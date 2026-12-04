@@ -1,0 +1,186 @@
+{
+  "schema_version": 2,
+  "workspace_id": "ws_369db8a0fb074678bcbf5a69f9bfcb70",
+  "chat_id": "chat_8e90eac7f31147a197e1230c6583752d",
+  "task_block_id": "tb_b300822ea4428ef8cd6f933e6f37937d",
+  "task_display_id": "T-002",
+  "run_id": "turn_b300822ea4428ef8cd6f933e6f37937daeb3be60314c13a7cbb5dad85707066b",
+  "run_display_id": "R-002",
+  "run_status": "COMPLETED",
+  "final_audit": "PENDING",
+  "api_requests": 0,
+  "tool_calls": 0,
+  "usage": {
+    "planner": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "executor": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "dredd": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "total": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    }
+  },
+  "provider_accounting": {
+    "schema_version": 1,
+    "started_ids": [],
+    "terminal_ids": [],
+    "orphan_terminal_ids": [],
+    "duplicate_terminal_ids": [],
+    "complete": true
+  },
+  "turn": {
+    "schema_version": 2,
+    "workspace_id": "ws_369db8a0fb074678bcbf5a69f9bfcb70",
+    "chat_id": "chat_8e90eac7f31147a197e1230c6583752d",
+    "turn_id": "turn_b300822ea4428ef8cd6f933e6f37937daeb3be60314c13a7cbb5dad85707066b",
+    "run_id": "turn_b300822ea4428ef8cd6f933e6f37937daeb3be60314c13a7cbb5dad85707066b",
+    "task_block_id": "tb_b300822ea4428ef8cd6f933e6f37937d",
+    "user_message_id": "msg_eba9fed1f08e372d02a7c59d168344f7",
+    "assistant_message_id": "msg_74d83424c2c4a9ec7f5c297d11700618",
+    "attempt_id": "attempt_b300822ea4428ef8cd6f933e6f37937daeb3be60314c13a7cbb5dad85707066b",
+    "idempotency_key": "a715c299f6194351addb3a2516661c1d",
+    "request_sha256": "6feed199ed737e0ea78ef107b9bcf3c2fbd6fefb7eb0f4278ac42e4aea9c1387",
+    "references": {
+      "model_ref": "gigachat_2_pro",
+      "context_ref": "stage5:chat_8e90eac7f31147a197e1230c6583752d",
+      "config_ref": "s4b-offline:v1"
+    },
+    "state": "SUCCEEDED",
+    "cancel_requested": false,
+    "prepared": {
+      "model": {
+        "model_id": "gigachat_2_pro",
+        "display_name": "GigaChat 2 Pro",
+        "provider": "gigachat",
+        "provider_model_id": "GigaChat-2-Pro",
+        "enabled": true,
+        "is_local": false
+      },
+      "limits": {
+        "max_messages": 32,
+        "max_message_bytes": 2048,
+        "max_request_bytes": 4096,
+        "max_response_bytes": 524288,
+        "max_output_tokens": 20000,
+        "timeout_seconds": 8.0
+      },
+      "context": [
+        {
+          "role": "system",
+          "content": "# PROJECT CONTEXT\n\nПока не заполнен.\n\nЭтот файл — общий подтверждённый контекст WORKSPACE для всех его чатов.\nОн читается системой перед каждым новым RUN.\n\nВажно:\n- сюда попадают только важные и актуальные сведения о проекте;\n- LLM не должна молча менять этот контекст;\n- изменения PROJECT CONTEXT должны подтверждаться пользователем.\n"
+        },
+        {
+          "role": "user",
+          "content": "Hello"
+        },
+        {
+          "role": "assistant",
+          "content": "Synthetic answer"
+        }
+      ],
+      "request_ref": "sha256:5c8dd546105b636affb70a0660b450732461e8189103af77db80ed3980ae27e2"
+    },
+    "ordinary_admission": {
+      "endpoint": "https://api.giga.chat/v1/chat/completions",
+      "wire_bytes": 798,
+      "wire_sha256": "23351d0b0457dac336cc178a2a03183d883decf17d2cd1fcf6ef2b8f00fb9abd",
+      "policy": {
+        "schema_version": 1,
+        "revision_label": "Ordinary bounded provider InAppGigaChatee7afb7a026015d323367bc459a9bdfc",
+        "run": {
+          "max_request_bytes": 8192,
+          "max_request_input_tokens_est": 8192,
+          "max_verification_request_bytes": 8192,
+          "max_verification_request_input_tokens_est": 8192,
+          "max_run_liability_tokens": 8320,
+          "max_run_attempts": 1,
+          "max_attempts_per_role": {
+            "planner": null,
+            "executor": null,
+            "dredd": null
+          },
+          "verification_reserve_tokens": 0,
+          "verification_reserve_attempts": 0
+        },
+        "estimation": {
+          "profiles": [],
+          "missing_profile": "HARD_BOUND"
+        },
+        "output_reserve": "MAX_TOKENS",
+        "compressor": {
+          "mode": "DENY"
+        },
+        "mcp": {
+          "mode": "DENY"
+        },
+        "read": {
+          "max_full_read_bytes": 2048
+        },
+        "ordinary": {
+          "mode": "BUDGET",
+          "max_request_bytes": 4096,
+          "max_request_input_tokens_est": 4096,
+          "max_scope_liability_tokens": 24096,
+          "max_scope_attempts": 1
+        }
+      },
+      "policy_sha256": "59fba61a2044feb06f859067851dd602c85d674a5b4029f0c6099f9c1737b1d7",
+      "grant_id": "InAppGigaChatee7afb7a026015d323367bc459a9bdfc",
+      "model_contract": {
+        "model_id": "gigachat_2_pro",
+        "context_tokens": 128000,
+        "output_tokens": 20000,
+        "response_models": [],
+        "evidence": "STANDARD six-model admission and bounded operator output preference",
+        "provider_output_cap_tokens": null,
+        "version_mode": "DISCOVER_FAMILY"
+      },
+      "provider_mode": "PROTOCOL_TEST"
+    },
+    "binding_sha256": "8e78c62ae935543dd1746021875ba174ac496f0757486a84569f9a0dc0aed799"
+  }
+}

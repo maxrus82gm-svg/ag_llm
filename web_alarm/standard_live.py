@@ -142,21 +142,21 @@ def eligible_workspaces(api):
     return ready
 
 
-def personal_chat_registration(registry):
+def personal_chat_registration(registry, *, storage_root=None):
     """Read only. An arbitrary existing directory is NOT a personal chat."""
-    root = registry.storage_root / PERSONAL_DIRNAME
+    root = (storage_root or registry.storage_root) / PERSONAL_DIRNAME
     if not os.path.lexists(root):
         return None
     try:
         info = root.lstat()
-        if not stat.S_ISDIR(info.st_mode) or core._is_link_or_reparse(info):
+        if not stat.S_ISDIR(info.st_mode) or core._is_link_or_reparse(info) or root.resolve(strict=True) != root:
             return None
         return registry.find_by_root(root)
     except (OSError, ValueError, WorkspaceRegistryError):
         return None
 
 
-def prepare_personal_chat(api, *, initial_chat_id=None):
+def prepare_personal_chat(api, *, initial_chat_id=None, storage_root=None):
     """Create the private local chat store only after an explicit owner action.
 
     A browser personal-create POST or optional operator LIVE consent can create
@@ -165,9 +165,12 @@ def prepare_personal_chat(api, *, initial_chat_id=None):
     including incomplete enrollment. Leave any incomplete data for review.
     """
     registry = api.registry
-    root = registry.storage_root / PERSONAL_DIRNAME
+    parent = storage_root or registry.storage_root
+    root = parent / PERSONAL_DIRNAME
+    if parent.resolve(strict=True) != parent or core._is_link_or_reparse(parent.lstat()):
+        raise PreSendDenied("personal_storage_link_refused")
     if os.path.lexists(root):
-        record = personal_chat_registration(registry)
+        record = personal_chat_registration(registry, storage_root=parent)
         if record is None:
             raise PreSendDenied("personal_storage_existing_unregistered")
         verified, wid = _verified_workspace(api, record.workspace_id)

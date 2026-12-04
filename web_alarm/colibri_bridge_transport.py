@@ -307,6 +307,8 @@ class FrozenBridgeRequest:
     model_id: str
     launch_identity: str
     idle_timeout: int
+    display_name: str | None = None
+    manager_name: str | None = None
 
 
 @dataclass
@@ -528,7 +530,8 @@ class OfflineColibriTransport(_ColibriCatalog):
         timeout = t["limits"]["idle_timeout_seconds"] or self.idle_timeout
         return FrozenBridgeRequest(wire, hashlib.sha256(wire).hexdigest(), request_id,
             target_id, t["instance_id"], self.expected, t["manager_id"], t["slot_id"],
-            t["model_id"], self._descriptor.launch_identity, timeout)
+            t["model_id"], self._descriptor.launch_identity, timeout,
+            t["display_name"], t["manager_name"])
 
     def _verify_frozen(self, f, *, dispatch=False):
         if (type(f) is not FrozenBridgeRequest or f.bridge_id != self.expected

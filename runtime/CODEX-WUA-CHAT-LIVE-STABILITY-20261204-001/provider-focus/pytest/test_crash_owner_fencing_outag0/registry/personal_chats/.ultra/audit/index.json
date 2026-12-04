@@ -1,0 +1,201 @@
+{
+  "schema_version": 2,
+  "revision": 13,
+  "next_task_number": 3,
+  "next_run_number": 3,
+  "tasks": {
+    "tb_36add8aa5dab606e3d26c1040fb45462": {
+      "display_id": "T-001",
+      "task_block_id": "tb_36add8aa5dab606e3d26c1040fb45462",
+      "chat_id": "chat_552b42f810f14f27af07a1c98017a67f",
+      "runs": [
+        "turn_36add8aa5dab606e3d26c1040fb4546256ae7c8e6f8452702c99939251ad4406"
+      ]
+    },
+    "tb_cbce480b20c9809ae0ac722b4f6a03bb": {
+      "display_id": "T-002",
+      "task_block_id": "tb_cbce480b20c9809ae0ac722b4f6a03bb",
+      "chat_id": "chat_552b42f810f14f27af07a1c98017a67f",
+      "runs": [
+        "turn_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10"
+      ]
+    }
+  },
+  "runs": {
+    "turn_36add8aa5dab606e3d26c1040fb4546256ae7c8e6f8452702c99939251ad4406": {
+      "display_id": "R-001",
+      "run_id": "turn_36add8aa5dab606e3d26c1040fb4546256ae7c8e6f8452702c99939251ad4406",
+      "task_block_id": "tb_36add8aa5dab606e3d26c1040fb45462",
+      "chat_id": "chat_552b42f810f14f27af07a1c98017a67f",
+      "run_status": "UNKNOWN",
+      "final_audit": "PENDING",
+      "storage_version": 2,
+      "summary_path": "chat_552b42f810f14f27af07a1c98017a67f/turn_36add8aa5dab606e3d26c1040fb4546256ae7c8e6f8452702c99939251ad4406/summary.json"
+    },
+    "turn_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10": {
+      "display_id": "R-002",
+      "run_id": "turn_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10",
+      "task_block_id": "tb_cbce480b20c9809ae0ac722b4f6a03bb",
+      "chat_id": "chat_552b42f810f14f27af07a1c98017a67f",
+      "run_status": "COMPLETED",
+      "final_audit": "PENDING",
+      "storage_version": 2,
+      "summary_path": "chat_552b42f810f14f27af07a1c98017a67f/turn_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10/summary.json"
+    }
+  },
+  "budget_ledger": {
+    "schema_version": 1,
+    "workspace_id": "ws_2918715c9fd34bb1a59dd66e288a8113",
+    "ledger_id": "f1652ca8dfb64c8ca7cc424d77eb1b77",
+    "policy_engine_sha256": "f6037d86fe966fdadb4d488411bc1be21d327b158546b7c01017da7f2394e14a",
+    "events": [
+      {
+        "data": {
+          "binding": {
+            "chat_id": "chat_552b42f810f14f27af07a1c98017a67f",
+            "logical_call_id": "ordinary:e960344a189135cfadaff8a95121309e771d60bb19a9b210616f7ffe5b56a2d7",
+            "run_id": "turn_36add8aa5dab606e3d26c1040fb4546256ae7c8e6f8452702c99939251ad4406",
+            "turn_id": "turn_36add8aa5dab606e3d26c1040fb4546256ae7c8e6f8452702c99939251ad4406"
+          },
+          "context": {
+            "final_audit_enabled": false,
+            "scope_id": "attempt_36add8aa5dab606e3d26c1040fb4546256ae7c8e6f8452702c99939251ad4406"
+          },
+          "policy": {
+            "compressor": {
+              "mode": "DENY"
+            },
+            "estimation": {
+              "missing_profile": "HARD_BOUND",
+              "profiles": []
+            },
+            "mcp": {
+              "mode": "DENY"
+            },
+            "ordinary": {
+              "max_request_bytes": 4096,
+              "max_request_input_tokens_est": 4096,
+              "max_scope_attempts": 1,
+              "max_scope_liability_tokens": 24096,
+              "mode": "BUDGET"
+            },
+            "output_reserve": "MAX_TOKENS",
+            "read": {
+              "max_full_read_bytes": 2048
+            },
+            "revision_label": "Ordinary bounded provider InAppGigaChatcc653bb150e19fd11a0dee323f30096d",
+            "run": {
+              "max_attempts_per_role": {
+                "dredd": null,
+                "executor": null,
+                "planner": null
+              },
+              "max_request_bytes": 8192,
+              "max_request_input_tokens_est": 8192,
+              "max_run_attempts": 1,
+              "max_run_liability_tokens": 8320,
+              "max_verification_request_bytes": 8192,
+              "max_verification_request_input_tokens_est": 8192,
+              "verification_reserve_attempts": 0,
+              "verification_reserve_tokens": 0
+            },
+            "schema_version": 1
+          },
+          "route_id": "ordinary_chat",
+          "wire_utf8": "{\"model\":\"GigaChat-2-Pro\",\"stream\":false,\"max_tokens\":20000,\"messages\":[{\"role\":\"system\",\"content\":\"# PROJECT CONTEXT\\n\\nПока не заполнен.\\n\\nЭтот файл — общий подтверждённый контекст WORKSPACE для всех его чатов.\\nОн читается системой перед каждым новым RUN.\\n\\nВажно:\\n- сюда попадают только важные и актуальные сведения о проекте;\\n- LLM не должна молча менять этот контекст;\\n- изменения PROJECT CONTEXT должны подтверждаться пользователем.\\n\"},{\"role\":\"user\",\"content\":\"Physical outcome unknown\"}]}"
+        },
+        "op": "reserve",
+        "provider_attempt_id": "attempt_36add8aa5dab606e3d26c1040fb4546256ae7c8e6f8452702c99939251ad4406"
+      },
+      {
+        "data": {},
+        "op": "mark_sent",
+        "provider_attempt_id": "attempt_36add8aa5dab606e3d26c1040fb4546256ae7c8e6f8452702c99939251ad4406"
+      },
+      {
+        "data": {
+          "outcome": "timeout",
+          "usage": null
+        },
+        "op": "terminal",
+        "provider_attempt_id": "attempt_36add8aa5dab606e3d26c1040fb4546256ae7c8e6f8452702c99939251ad4406"
+      },
+      {
+        "data": {
+          "binding": {
+            "chat_id": "chat_552b42f810f14f27af07a1c98017a67f",
+            "logical_call_id": "ordinary:a7568f79f790dc05dfbf16815783b3d6d17dd704705bc999d84ead2cbc3bdfd7",
+            "run_id": "turn_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10",
+            "turn_id": "turn_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10"
+          },
+          "context": {
+            "final_audit_enabled": false,
+            "scope_id": "attempt_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10"
+          },
+          "policy": {
+            "compressor": {
+              "mode": "DENY"
+            },
+            "estimation": {
+              "missing_profile": "HARD_BOUND",
+              "profiles": []
+            },
+            "mcp": {
+              "mode": "DENY"
+            },
+            "ordinary": {
+              "max_request_bytes": 4096,
+              "max_request_input_tokens_est": 4096,
+              "max_scope_attempts": 1,
+              "max_scope_liability_tokens": 24096,
+              "mode": "BUDGET"
+            },
+            "output_reserve": "MAX_TOKENS",
+            "read": {
+              "max_full_read_bytes": 2048
+            },
+            "revision_label": "Ordinary bounded provider InAppGigaChatf75dbeb8579c7ddaaeb9eba0fd091957",
+            "run": {
+              "max_attempts_per_role": {
+                "dredd": null,
+                "executor": null,
+                "planner": null
+              },
+              "max_request_bytes": 8192,
+              "max_request_input_tokens_est": 8192,
+              "max_run_attempts": 1,
+              "max_run_liability_tokens": 8320,
+              "max_verification_request_bytes": 8192,
+              "max_verification_request_input_tokens_est": 8192,
+              "verification_reserve_attempts": 0,
+              "verification_reserve_tokens": 0
+            },
+            "schema_version": 1
+          },
+          "route_id": "ordinary_chat",
+          "wire_utf8": "{\"model\":\"GigaChat-2-Pro\",\"stream\":false,\"max_tokens\":20000,\"messages\":[{\"role\":\"system\",\"content\":\"# PROJECT CONTEXT\\n\\nПока не заполнен.\\n\\nЭтот файл — общий подтверждённый контекст WORKSPACE для всех его чатов.\\nОн читается системой перед каждым новым RUN.\\n\\nВажно:\\n- сюда попадают только важные и актуальные сведения о проекте;\\n- LLM не должна молча менять этот контекст;\\n- изменения PROJECT CONTEXT должны подтверждаться пользователем.\\n\"},{\"role\":\"user\",\"content\":\"After recovery\"}]}"
+        },
+        "op": "reserve",
+        "provider_attempt_id": "attempt_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10"
+      },
+      {
+        "data": {},
+        "op": "mark_sent",
+        "provider_attempt_id": "attempt_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10"
+      },
+      {
+        "data": {
+          "outcome": "completed",
+          "usage": {
+            "completion_tokens": 4,
+            "prompt_tokens": 8,
+            "total_tokens": 12
+          }
+        },
+        "op": "terminal",
+        "provider_attempt_id": "attempt_cbce480b20c9809ae0ac722b4f6a03bb6eea87d0ab3e02583b018908017aca10"
+      }
+    ],
+    "events_sha256": "28b0e2f9d252ae74a922ed86fe4696a3f774e71d4b87b85c45afb9868b62ef69"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "schema_version": 2,
+  "workspace_id": "ws_ddedae25b9454d90b6a8870fe34af9a9",
+  "chat_id": "chat_22f0115b5c2745b5a028ed32f2f7cbf4",
+  "task_block_id": "tb_203d413c50b76855f5d53aef887b7a73",
+  "task_display_id": "T-002",
+  "run_id": "turn_203d413c50b76855f5d53aef887b7a73865e2e178f91842bff135aedfd56faa5",
+  "run_display_id": "R-002",
+  "run_status": "COMPLETED",
+  "final_audit": "PENDING",
+  "api_requests": 0,
+  "tool_calls": 0,
+  "usage": {
+    "planner": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "executor": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "dredd": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "total": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    }
+  },
+  "provider_accounting": {
+    "schema_version": 1,
+    "started_ids": [],
+    "terminal_ids": [],
+    "orphan_terminal_ids": [],
+    "duplicate_terminal_ids": [],
+    "complete": true
+  },
+  "turn": {
+    "schema_version": 3,
+    "workspace_id": "ws_ddedae25b9454d90b6a8870fe34af9a9",
+    "chat_id": "chat_22f0115b5c2745b5a028ed32f2f7cbf4",
+    "turn_id": "turn_203d413c50b76855f5d53aef887b7a73865e2e178f91842bff135aedfd56faa5",
+    "run_id": "turn_203d413c50b76855f5d53aef887b7a73865e2e178f91842bff135aedfd56faa5",
+    "task_block_id": "tb_203d413c50b76855f5d53aef887b7a73",
+    "user_message_id": "msg_f150629f08a11e213da5cd55b006b094",
+    "assistant_message_id": "msg_7fbbf1c7b6e985be2941ad419df6b48b",
+    "attempt_id": "attempt_203d413c50b76855f5d53aef887b7a73865e2e178f91842bff135aedfd56faa5",
+    "idempotency_key": "f6c0415b032c49ae884837b4a0d2e0a3",
+    "request_sha256": "6561b3ca48f063b28d967cadc73f9182d9aec08cf4694c6a52084e6379c1d9be",
+    "references": {
+      "model_ref": "tgt_7f7f3a86f99e0711910d099de6f46476203468c2d5d6883265158499a2ceef95",
+      "context_ref": "standard:chat_22f0115b5c2745b5a028ed32f2f7cbf4",
+      "config_ref": "colibri-standard:v1"
+    },
+    "state": "SUCCEEDED",
+    "cancel_requested": false,
+    "prepared": {
+      "wire_utf8": "{\"catalog_revision\":\"6ffe3dd17d17d18ac0b22fc8db39b2976b9d0f0d918c98bc43b7abe06167ab0b\",\"conversation_id\":\"chat_22f0115b5c2745b5a028ed32f2f7cbf4\",\"instance_id\":\"994cd58ef0514e83a4bbfcb177d9f815\",\"messages\":[{\"content\":\"Без вступления напечатай все целые числа от 1 до 500, каждое на новой строке. Не пропускай числа, не сокращай запись и не используй многоточие.\",\"role\":\"user\"}],\"request_id\":\"203d413c50b76855f5d53aef887b7a73\",\"target_id\":\"tgt_7f7f3a86f99e0711910d099de6f46476203468c2d5d6883265158499a2ceef95\",\"turn_id\":\"turn_203d413c50b76855f5d53aef887b7a73865e2e178f91842bff135aedfd56faa5\"}",
+      "request_ref": "sha256:6bd83795529e7cfe250bddf70f233349a51cbc9fd1f5651bd29b47d7eb546b8f",
+      "binding": {
+        "sha256": "6bd83795529e7cfe250bddf70f233349a51cbc9fd1f5651bd29b47d7eb546b8f",
+        "request_id": "203d413c50b76855f5d53aef887b7a73",
+        "target_id": "tgt_7f7f3a86f99e0711910d099de6f46476203468c2d5d6883265158499a2ceef95",
+        "instance_id": "994cd58ef0514e83a4bbfcb177d9f815",
+        "bridge_id": "925aae45b4864a848ca643d085f8c01e",
+        "manager_id": "manager-server77",
+        "slot_id": "slot1",
+        "model_id": "ultra-slot1-qwen36-cuda-994cd58ef0514e83a4bbfcb177d9f815",
+        "launch_identity": "dd85939e20184b7fa156fbf7ac98bc99",
+        "idle_timeout": 3600
+      }
+    },
+    "binding_sha256": "c80fa82f56d9d089d9d795902119efeca8bcec2c3fbe14c54a42916c569a3a30"
+  }
+}

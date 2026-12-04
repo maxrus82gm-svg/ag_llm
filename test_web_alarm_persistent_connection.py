@@ -143,8 +143,9 @@ def test_crash_owner_fencing_outage_and_unfinished_turn(studio):
     allow(first)
     api, second = boot()
     assert second.capability()["provider_state"] == "RESTORE_REQUIRED"
-    with pytest.raises(UltraChatError, match="account_owner_live"):
+    with pytest.raises(UltraChatError, match="account_owner_live") as denied:
         second.submit_turn(ws, cid, message())
+    assert denied.value.reason == "account_owner_live"
     assert oauth.CHAT_URL not in trace
     fault["inference"] = True
     request = message("Physical outcome unknown")
@@ -157,8 +158,9 @@ def test_crash_owner_fencing_outage_and_unfinished_turn(studio):
 
     fault["catalog"] = True
     fresh = message("After recovery")
-    with pytest.raises(UltraChatError, match="provider_control_request_failed"):
+    with pytest.raises(UltraChatError, match="provider_control_request_failed") as unavailable:
         second.submit_turn(ws, cid, fresh)
+    assert unavailable.value.reason == "provider_control_request_failed"
     assert trace.count(oauth.CHAT_URL) == 1
     assert second.capability()["provider_state"] == "RESTORE_REQUIRED"
     assert (root / ".ultra/provider_sessions" / f"recovery_{crashed.approval.grant_id}.json").is_file()

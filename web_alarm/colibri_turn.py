@@ -21,7 +21,8 @@ TARGET = re.compile(r"tgt_[0-9a-f]{64}")
 # Existing shared RAW/read projection limits, not model token limits.
 # Oversized replies remain partial UNKNOWN, never silently truncated.
 MAX_RAW_JSON = 1024 * 1024 - 8192  # existing bounded RAW/context JSON reader
-FIELDS = set(FrozenBridgeRequest.__dataclass_fields__) - {"wire"}
+LABELS = {"display_name", "manager_name"}
+FIELDS = set(FrozenBridgeRequest.__dataclass_fields__) - {"wire"} - LABELS
 STATES = {"SUCCEEDED", "FAILED", "CANCELLED", "UNKNOWN"}
 ERROR_CODE = re.compile(r"[a-z0-9_]{1,80}")
 
@@ -62,7 +63,7 @@ def restore(snapshot, turn):
     if (type(snapshot) is not dict
             or set(snapshot) != {"wire_utf8", "request_ref", "binding"}
             or type(snapshot["binding"]) is not dict
-            or set(snapshot["binding"]) != FIELDS
+            or set(snapshot["binding"]) - LABELS != FIELDS
             or type(snapshot["wire_utf8"]) is not str):
         raise ValueError("Damaged local snapshot")
     try:
@@ -81,6 +82,8 @@ def restore(snapshot, turn):
                 or type(f.idle_timeout) is not int or not 1<=f.idle_timeout<=3600
                 or any(type(getattr(f,k)) is not str or not getattr(f,k) or len(getattr(f,k))>256
                        for k in FIELDS-{"idle_timeout"})
+                or any(getattr(f,k) is not None and
+                       (type(getattr(f,k)) is not str or not 1<=len(getattr(f,k))<=256) for k in LABELS)
                 or not re.fullmatch(r"[0-9a-f]{32}",f.launch_identity)
                 or req["messages"][-1]["role"]!="user"
                 or any(m["role"] not in {"user","assistant"} for m in req["messages"])):
@@ -156,7 +159,7 @@ def evidence(turn,records):
     f,_=restore(turn["prepared"],turn)
     expected=start(turn)
     started=dispatched=cancelled=False
-    ack=None;terminal=None;done=None;error=None;usage=None;telemetry=None
+    ack=None;terminal=None;done=None;error=None;usage=None;telemetry=None;engine=None
     answers=[];reasoning=[];seq=0;rank=-1
     for rec in expand_packets(records):
         kind,p=rec["event"],rec["payload"]
@@ -194,6 +197,7 @@ def evidence(turn,records):
             if t=="meta":
                 if any(e[k]!=getattr(f,k) for k in ("bridge_id","target_id","instance_id","manager_id","slot_id","model_id")):
                     raise ValueError("Local meta mismatch")
+                engine=e["execution_mode"]
             elif t=="status":
                 n={"ACCEPTED":0,"RUNNING":1,"CANCEL_REQUESTED":2}[e["state"]]
                 if n<rank:raise ValueError("Local status regressed")
@@ -250,7 +254,8 @@ def evidence(turn,records):
         raise ValueError("Local projection contradicts evidence")
     return dict(started=started,dispatched=dispatched,terminal=terminal,
                 answer="".join(answers),reasoning="".join(reasoning),
-                usage=usage,telemetry=telemetry,cancel_ack=ack,done=done)
+                usage=usage,telemetry=telemetry,cancel_ack=ack,done=done,
+                engine=engine,event_count=seq)
 
 
 def match_identity(f,value):

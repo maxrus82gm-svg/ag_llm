@@ -555,8 +555,8 @@ test('U5 older pages are fetched with the cursor, prepended once, and the button
   const h = harness({routes: {
     [MESSAGES_A]: () => page([msg(3, 'user', 'три', 'request'), msg(4, 'assistant', 'четыре', 'completed')], {page: {limit: 50, returned: 2, has_more: true, next_before: msg(3, 'user', '', '').message_id}}),
     [older]: () => new Promise(resolve => {release = () => resolve(page([msg(1, 'user', 'один', 'request'), msg(2, 'assistant', 'два', 'completed')]));})}});
-  const box = h.el('chatHistory');
-  Object.defineProperty(box, 'scrollHeight', {get: () => box.children.length * 100});
+  const box = h.el('chatScroll');
+  Object.defineProperty(box, 'scrollHeight', {get: () => h.el('chatHistory').children.length * 100});
   await settle();
   assert.equal(box.scrollTop, 200, 'a dialogue opens at its newest message');
   box.scrollTop = 0;  // the reader scrolled up to the oldest loaded message
@@ -1310,6 +1310,91 @@ function ordinaryRoutes(available=true, extra={}) {
     '/ultra/chat/workspaces/ws_a/chats/chat_a/settings':()=>({settings:{compression_threshold_tokens:250000,answer_tokens:10000}}),
     [S5_TURN+'/latest']:()=>({turn:null,text:null}),...extra};
 }
+
+test('ordinary accepted turn clears only its sent draft and never replays UNKNOWN',async()=>{
+  const storage=new Map(),h=harness({routes:ordinaryRoutes(),storage});await settle();
+  const request={idempotency_key:'a'.repeat(32),model_ref:'gigachat_2_pro'};
+  const result={...offlineTurn(request,'ATTEMPTING'),mode:'ORDINARY'};
+  const scope=h.run('turnScope()');
+  storage.set(scope,JSON.stringify({key:request.idempotency_key,model:request.model_ref,text:'sent'}));
+  h.el('chatInput').value='sent';h.el('chatInput').oninput();
+  h.run('showTurn('+JSON.stringify(result)+')');
+  assert.equal(h.el('chatInput').value,'');
+  assert.equal(h.el('chatInput').readOnly,false);
+  h.el('chatInput').value='next draft';h.el('chatInput').oninput();
+  h.run("clearChatHistory('Back')");
+  assert.equal(h.el('chatInput').value,'next draft');
+  h.run('showTurn('+JSON.stringify({...result,state:'UNKNOWN'})+')');
+  assert.equal(h.el('chatSend').disabled,true);
+  h.run('showTurn('+JSON.stringify({...result,state:'SUCCEEDED'})+')');
+  assert.equal(h.el('chatInput').value,'next draft');
+});
+
+test('ordinary Turn POST has no browser-wide deadline and another chat can still compose',async()=>{
+  let release;
+  const h=harness({routes:ordinaryRoutes(true,{[S5_TURN]:opts=>new Promise(resolve=>{
+    const request=JSON.parse(opts.body);
+    release=()=>resolve({...offlineTurn(request,'SUCCEEDED'),mode:'ORDINARY'});
+  })})});await settle();
+  await h.run('loadChatWriteAccess()');
+  const timers=[],original=h.context.setTimeout;
+  h.context.setTimeout=(fn,ms)=>{timers.push(ms);return original(fn,ms)};
+  h.el('chatInput').value='slow';const sent=h.el('chatSend').onclick();
+  await settle();
+  const deadlines=timers.slice();
+  h.run("chat.epoch++;chat.chat='chat_other';clearChatHistory('Other')");
+  const otherBusy=h.run('chatTurn.busy');
+  release();await sent;
+  assert.ok(!deadlines.includes(15000),'the Turn POST must not arm the generic API deadline');
+  assert.equal(otherBusy,false);
+});
+
+test('ordinary progress and final messages share a scroll viewport and preserve a reader position',async()=>{
+  const h=harness({routes:ordinaryRoutes()});await settle();
+  const box=h.el('chatScroll');
+  assert.ok(box,'the chat must have a shared scroll viewport');
+  box.scrollHeight=1800;box.clientHeight=400;box.scrollTop=500;
+  const progress={execution_mode:'COLIBRI_STANDARD',state:'ATTEMPTING',reasoning:'thinking',partial_answer:'streamed'};
+  h.run('renderColibriProgress('+JSON.stringify(progress)+')');
+  assert.equal(h.el('chatColibriProgress').parentNode,box);
+  assert.equal(h.el('chatHistory').parentNode,box);
+  assert.equal(box.scrollTop,500);
+  box.scrollTop=1400;
+  h.run('renderColibriProgress('+JSON.stringify(progress)+')');
+  assert.equal(box.scrollTop,1800);
+});
+
+test('ordinary GigaChat presents the exact safe admission reason and retains an unaccepted draft',async()=>{
+  const h=harness({routes:ordinaryRoutes(true,{[S5_TURN]:()=>({httpError:true,status:403,data:{error:{
+    code:'ordinary_real_hold',message:'GigaChat: account_owner_live',details:{reason:'account_owner_live'}
+  }}})})});
+  await settle();
+  h.el('chatInput').value='my draft';h.el('chatInput').oninput();
+  await h.el('chatSend').onclick();
+  assert.equal(h.el('chatTurnStatus').textContent,h.run("providerReason('account_owner_live')"));
+  assert.equal(h.el('chatInput').value,'my draft');
+  assert.equal(h.run('turnPending()'),null);
+});
+
+test('Studio chat folder settings use the existing picker with separate read and write capabilities',async()=>{
+  const route='/ultra/chat/sidebar/storage',folder='C:\\Мои новые чаты';
+  let saved='C:\\WebAlarmWorkspace';
+  const routes=ordinaryRoutes(true,{
+    '/ui/capabilities':()=>({folder_picker:{available:true,token:'F'.repeat(43)}}),
+    '/ui/pick-workspace-folder':()=>({status:'SELECTED',workspace_root:folder}),
+    [route]:opts=>{if(opts.method==='POST')saved=JSON.parse(opts.body).folder;return {folder:saved}}
+  });
+  const capability=routes['/ui/ultra-chat/capability'];
+  routes['/ui/ultra-chat/capability']=()=>{const result=capability();result.turn_test.chat_storage_settings=true;return result};
+  const h=harness({routes});await settle();
+  h.el('studioChatSettings').open=true;await h.el('studioChatSettings').ontoggle();
+  assert.match(h.el('studioChatStoragePath').textContent,/WebAlarmWorkspace/);
+  await h.el('studioChatStoragePick').onclick();
+  assert.equal(h.el('studioChatStoragePath').textContent,folder);
+  assert.equal(h.calls.find(c=>c.url==='/ui/pick-workspace-folder').headers['X-WebAlarm-Folder-Token'],'F'.repeat(43));
+  assert.equal(h.calls.find(c=>c.url===route&&c.method==='POST').headers[HEADER],undefined);
+  assert.equal(h.calls.find(c=>c.url===route&&c.method==='GET').headers[HEADER],TOKEN);
+});
 
 test('approved REAL labels and unavailable account model remain distinct from TEST',async()=>{
   const routes=ordinaryRoutes(true);

@@ -1,0 +1,36 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- M:\GitHub\ag_llm\.venv\Scripts\python.exe
+rootdir: M:\GitHub\ag_llm
+collecting ... collected 6 items
+
+test_web_alarm_persistent_connection.py::test_restart_expiry_and_oauth_refresh_do_not_repeat_inference PASSED [ 16%]
+test_web_alarm_persistent_connection.py::test_crash_owner_fencing_outage_and_unfinished_turn PASSED [ 33%]
+test_web_alarm_persistent_connection.py::test_key_change_and_revoke_while_stopped PASSED [ 50%]
+test_web_alarm_persistent_connection.py::test_copied_consent_cannot_activate_on_another_host PASSED [ 66%]
+test_web_alarm_persistent_connection.py::test_first_workspace_turn_preserves_selection_usage_and_activity FAILED [ 83%]
+
+================================== FAILURES ===================================
+______ test_first_workspace_turn_preserves_selection_usage_and_activity _______
+
+studio = (<function studio.<locals>.boot at 0x00000255141CE020>, ['https://ngw.devices.sberbank.ru:9443/api/v2/oauth', 'https://api.giga.chat/v1/models'], {'catalog': False, 'inference': False, 'usage': True})
+
+    def test_first_workspace_turn_preserves_selection_usage_and_activity(studio):
+        boot, trace, fault = studio
+        api, app = boot()
+        personal(api)
+        allow(app)
+        folder = Path(api.registry.storage_root).parent / "project"
+        folder.mkdir()
+        ws = api.registry.register("Synthetic workspace", folder).workspace_id
+        cid = "chat_" + uuid4().hex
+        app.create_chat(ws, {"chat_id": cid, "initialize_workspace": True})
+        assert not app.chat_model(ws, cid)["enrolled"]
+>       assert app.messages(ws, cid, None, 50)["usage_summary"]["attempts"] == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'attempts'
+
+test_web_alarm_persistent_connection.py:223: KeyError
+=========================== short test summary info ===========================
+FAILED test_web_alarm_persistent_connection.py::test_first_workspace_turn_preserves_selection_usage_and_activity - KeyError: 'attempts'
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+======================== 1 failed, 4 passed in 35.84s =========================

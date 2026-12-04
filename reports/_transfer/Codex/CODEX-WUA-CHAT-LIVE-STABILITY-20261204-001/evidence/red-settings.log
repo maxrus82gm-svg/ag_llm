@@ -1,0 +1,38 @@
+-v (unittest.loader._FailedTest.-v) ... ERROR
+test_chat_storage_setting_reopens_and_keeps_old_history_and_authority (test_web_alarm_chat_sidebar.CompactSidebarTests.test_chat_storage_setting_reopens_and_keeps_old_history_and_authority) ... FAIL
+
+======================================================================
+ERROR: -v (unittest.loader._FailedTest.-v)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: -v
+Traceback (most recent call last):
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '-v'
+
+
+======================================================================
+FAIL: test_chat_storage_setting_reopens_and_keeps_old_history_and_authority (test_web_alarm_chat_sidebar.CompactSidebarTests.test_chat_storage_setting_reopens_and_keeps_old_history_and_authority)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_chat_sidebar.py", line 99, in test_chat_storage_setting_reopens_and_keeps_old_history_and_authority
+    self.assertEqual(self.http(server, "GET", path, headers=read),
+AssertionError: Tuples differ: (404, {'error': {'code': 'not_found', 'mes[51 chars]{}}}) != (200, {'folder': 'M:\\GitHub\\ag_llm\\runt[92 chars]ry'})
+
+First differing element 0:
+404
+200
+
++ (200,
++  {'folder': 'M:\\GitHub\\ag_llm\\runtime\\CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001\\red-settings\\temp\\s5_чат_ust6nre_\\registry'})
+- (404,
+-  {'error': {'code': 'not_found',
+-             'details': {},
+-             'message': 'Unknown Neuropolis Chat route'}})
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.774s
+
+FAILED (failures=1, errors=1)
+OFFLINE_NETWORK_DENIALS=0
