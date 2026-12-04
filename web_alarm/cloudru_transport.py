@@ -1,12 +1,12 @@
-"""Cloud.ru OpenAI-compatible wire adapter for the explicitly isolated fixture.
-
-This module owns protocol framing, never provider discovery URLs or network I/O.
-An approved real exchange and Cloud.ru budget authority would be separate inputs.
-"""
+"""Cloud.ru wire adapter shared by STANDARD and the isolated fixture."""
 import asyncio
 from dataclasses import dataclass, field, replace
 import hashlib
 import json
+from contextlib import asynccontextmanager
+import hmac
+from pathlib import Path
+import httpx
 
 import ordinary_chat_service as chat
 from model_registry import CLOUDRU_BASE_URL as BASE_URL, CLOUDRU_MODEL_ID as MODEL_ID, CLOUDRU_WIRE_ID as WIRE_MODEL
@@ -14,6 +14,9 @@ from provider_accounting import canonical_json_text
 
 MODEL = chat.ModelSpec(MODEL_ID, "GigaChat 4 Ultra", "cloudru", WIRE_MODEL)
 MODE = "CLOUDRU_OFFLINE"
+REAL_MODE = "CLOUDRU_REAL"
+STANDARD_CATALOG_BYTES = 1024 * 1024
+STANDARD_CATALOG_ROWS = 2048
 
 
 @dataclass(frozen=True)
@@ -68,7 +71,17 @@ def verify(prepared):
 
 
 class InvalidStream(ValueError):
-    pass
+    DIAGNOSTICS = {
+        "provider model mismatch": "cloudru_model_mismatch",
+        "provider error event": "cloudru_provider_error_event",
+        "unsupported response": "cloudru_invalid_delta",
+        "incomplete or unsupported finish": "cloudru_incomplete_finish",
+        "response limit": "response_limit_exceeded",
+    }
+
+    @property
+    def diagnostic(self):
+        return self.DIAGNOSTICS.get(str(self), "cloudru_invalid_stream")
 
 
 class TruncatedStream(RuntimeError):
@@ -158,8 +171,10 @@ async def stream_response(reply, limit, cancelled, key):
             choice = choices[0]
             delta = choice.get("delta")
             if (type(choice.get("index")) is not int or choice["index"] != 0
-                    or type(delta) is not dict or set(delta) - {"role", "content", "reasoning_content"}
-                    or delta.get("role", "assistant") != "assistant"):
+                    or type(delta) is not dict
+                    or any(value is not None for name, value in delta.items()
+                           if name not in {"role", "content", "reasoning_content"})
+                    or delta.get("role") not in (None, "assistant")):
                 raise InvalidStream("unsupported response")
             if delta.get("content") is not None:
                 if type(delta["content"]) is not str:
@@ -179,18 +194,41 @@ async def stream_response(reply, limit, cancelled, key):
 
 
 class CloudRuTransport:
-    def __init__(self, fixture, key_for_pin, pin):
-        if type(fixture) is not CloudRuFixture:
+    def __init__(self, fixture, key_for_pin, pin, *, workspace=None):
+        if fixture is not None and (type(fixture) is not CloudRuFixture or workspace is not None):
             raise chat.PreSendDenied("cloudru_fixture_required")
         self.fixture = fixture
         self.key_for_pin = key_for_pin
         self.pin = pin
+        self.workspace = workspace
+
+    @property
+    def mode(self):
+        return REAL_MODE if self.fixture is None else MODE
+
+    def check_workspace(self):
+        from .workspace_registry import WorkspaceRegistry, WorkspaceRegistryError
+        from ultra_budget_ledger import BudgetLedger, LedgerDenied
+        from .ultra_chat import _core, UltraChatError
+        try:
+            registry, root, wid = self.workspace
+            record = registry.find_by_root(root) if type(registry) is WorkspaceRegistry else None
+            if (record is None or Path(record.workspace_root) != root or root.resolve(strict=True) != root
+                    or _core().read_workspace_identity_bounded(root).get("workspace_id") != wid):
+                raise ValueError("Cloud.ru Workspace identity changed")
+            BudgetLedger(root, wid).recover()
+        except (OSError, ValueError, TypeError, WorkspaceRegistryError, LedgerDenied):
+            raise UltraChatError(409, "ordinary_workspace_not_enrolled", "Cloud.ru Workspace requires review") from None
 
     def key(self):
-        if self.key_for_pin(self.pin) != self.fixture.key:
+        key = self.key_for_pin(self.pin)
+        if (type(key) is not str or not 1 <= len(key) <= 4096 or any(not 33 <= ord(c) <= 126 for c in key)
+                or (self.fixture is not None and key != self.fixture.key)
+                or (self.fixture is None and key.startswith("OFFLINE-CLOUDRU-"))):
             raise chat.PreSendDenied("cloudru_profile_changed")
-        return self.fixture.key
+        return key
 
+    @asynccontextmanager
     async def exchange(self, method, suffix, *, key, body=b"", accept):
         if (method, suffix) not in {("GET", "/models"), ("POST", "/chat/completions")}:
             raise chat.PreSendDenied("cloudru_route_not_allowed")
@@ -199,43 +237,59 @@ class CloudRuTransport:
         if body:
             headers["Content-Type"] = "application/json"
         request = WireRequest(method, BASE_URL + suffix, headers, body)
-        reply = await self.fixture.exchange(request)
-        if type(reply) is not FakeReply:
-            raise InvalidStream("invalid fixture reply")
-        return reply
+        if self.fixture is not None:
+            reply = await self.fixture.exchange(request)
+            if type(reply) is not FakeReply:
+                raise InvalidStream("invalid fixture reply")
+            yield reply
+            return
+        transport = httpx.AsyncHTTPTransport(verify=True, retries=0, trust_env=False)
+        async with httpx.AsyncClient(transport=transport, follow_redirects=False, trust_env=False) as client:
+            async with client.stream(method, request.url, headers=headers, content=body or None) as response:
+                yield FakeReply(response.status_code, response.headers.get("content-type", "").split(";")[0].strip().lower(),
+                                response.aiter_bytes())
 
     async def catalog(self, timeout):
         key = self.key()
         async with asyncio.timeout(timeout):
-            reply = await self.exchange("GET", "/models", key=key, accept="application/json")
-            if reply.status != 200 or reply.media_type != "application/json":
-                raise InvalidStream("catalog unavailable")
-            body = bytearray()
-            async for part in chunks(reply, 32768, lambda: False):
-                body.extend(part)
+            async with self.exchange("GET", "/models", key=key, accept="application/json") as reply:
+                if reply.status != 200:
+                    raise InvalidStream(f"catalog_http_{reply.status}")
+                if reply.media_type != "application/json":
+                    raise InvalidStream("catalog_invalid_media_type")
+                body = bytearray()
+                maximum = STANDARD_CATALOG_BYTES if self.fixture is None else 32768
+                async for part in chunks(reply, maximum, lambda: False):
+                    body.extend(part)
             rows = decode(body).get("data")
-            if type(rows) is not list or len(rows) > 256:
+            maximum_rows = STANDARD_CATALOG_ROWS if self.fixture is None else 256
+            if type(rows) is not list or len(rows) > maximum_rows:
                 raise InvalidStream("invalid catalog")
             return sum(type(row) is dict and row.get("id") == WIRE_MODEL for row in rows) == 1
 
     async def completion(self, prepared, wire, guard):
+        if self.fixture is None:
+            self.check_workspace()
         key = self.key()
         guard.authorize(wire, self)  # Existing durable reserve/SENT on the exact streaming bytes.
         try:
-            self.key()
+            if not hmac.compare_digest(self.key(), key):
+                raise chat.PreSendDenied("cloudru_profile_changed")
         except chat.PreSendDenied:
             raise chat.PreSendUncertain("cloudru_profile_changed_after_admission") from None
         guard.check(wire, self, physical=True)
         if guard.cancelled():
             raise asyncio.CancelledError
         async with asyncio.timeout(prepared.limits.timeout_seconds):
-            reply = await self.exchange("POST", "/chat/completions", key=key, body=wire,
-                                        accept="text/event-stream")
-            if reply.status != 200:
-                return chat.ProviderResponse(reply.status, None, "provider_http_status")
-            if reply.media_type != "text/event-stream":
-                return chat.ProviderResponse(200, None, "invalid_response_structure")
-            try:
-                return await stream_response(reply, prepared.limits.max_response_bytes, guard.cancelled, key)
-            except InvalidStream:
-                return chat.ProviderResponse(200, None, "invalid_response_structure")
+            async with self.exchange("POST", "/chat/completions", key=key, body=wire,
+                                     accept="text/event-stream") as reply:
+                if reply.status != 200:
+                    known = {301, 302, 307, 308, 400, 401, 402, 403, 404, 413, 422, 429, 500}
+                    code = f"provider_http_{reply.status}" if reply.status in known else "provider_http_status"
+                    return chat.ProviderResponse(reply.status, None, code)
+                if reply.media_type != "text/event-stream":
+                    return chat.ProviderResponse(200, None, "cloudru_invalid_stream")
+                try:
+                    return await stream_response(reply, prepared.limits.max_response_bytes, guard.cancelled, key)
+                except InvalidStream as exc:
+                    return chat.ProviderResponse(200, None, exc.diagnostic)

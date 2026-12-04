@@ -7,6 +7,7 @@ import os
 import threading
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -95,6 +96,53 @@ class CloudRuApplicationTests(s5.Fixture):
 
     def body(self):
         return {"idempotency_key": uuid4().hex, "model_ref": self.model, "text": "Synthetic user message"}
+
+    def test_standard_uses_configured_cloudru_through_shared_turn(self):
+        from web_alarm.cloudru_transport import BASE_URL, WIRE_MODEL
+        server, read, write, base, ws, _ = self.app(factory=False)
+        server.web_alarm_launch=SimpleNamespace(standard=True)
+        server.web_alarm_instance={"profile":"standard"}
+        key = "synthetic-standard-key-517"
+        revision = self.api.model_cards.external_api()["revision"]
+        self.api.model_cards.save_external_api(dict(base_revision=revision, title="Synthetic STANDARD",
+                                                    api_key=key, timeout_seconds=5))
+        calls = []
+
+        def exchange(request):
+            self.assertEqual(request.headers["Authorization"], "Bearer " + key)
+            self.assertEqual(str(request.url), BASE_URL + ("/models" if request.method == "GET" else "/chat/completions"))
+            calls.append(request.method)
+            if request.method == "GET":
+                return httpx.Response(200, json={"data":[{"id":WIRE_MODEL},
+                    *({"id":f"synthetic-{index}", "description":"x"*400} for index in range(300))]})
+            req = json.loads(request.content)
+            self.assertEqual((req["model"], req["stream"]), (WIRE_MODEL, True))
+            events = (
+                {"model":WIRE_MODEL, "choices":[{"index":0,"delta":{"content":"Synthetic answer",
+                    "role":None,"tool_calls":None},"finish_reason":"stop"}]},
+                {"choices":[], "usage":{"prompt_tokens":7,"completion_tokens":5,"total_tokens":12}},
+            )
+            data = "".join("data: "+json.dumps(e)+"\n\n" for e in events) + "data: [DONE]\n\n"
+            return httpx.Response(200, headers={"Content-Type":"text/event-stream"}, text=data)
+
+        with patch("web_alarm.cloudru_transport.httpx.AsyncHTTPTransport", return_value=httpx.MockTransport(exchange)) as tls:
+            ids = [m["model_id"] for m in self.http(server,"GET","/ui/ultra-chat/capability")[1]["turn_test"]["models"]]
+            self.assertEqual(ids.count(self.model), 1)
+            self.assertEqual(calls, [])
+            check = self.check_model(server,write)
+            self.assertEqual((check[0],check[1].get("outcome")),(200,"CATALOG_VERIFIED"))
+            self.assertEqual(self.http(server,"POST",base+"/model",{"model_ref":self.model},write)[0],200)
+            body = self.body()
+            status, result = self.http(server,"POST",base+"/turns",body,write)
+            self.assertEqual((status,result.get("state"),result.get("execution_mode")),(200,"SUCCEEDED","CLOUDRU_REAL"),result)
+            self.assertEqual(result["usage"]["total_tokens"],12)
+            self.assertEqual(self.http(server,"POST",base+"/turns",body,write)[1]["turn_id"],result["turn_id"])
+            server.web_alarm_launch=SimpleNamespace(standard=False)
+            status, refused = self.http(server,"POST",base+"/turns",self.body(),write)
+            self.assertEqual((status,refused["error"]["code"]),(403,"cloudru_hold"))
+            self.assertEqual(calls, ["GET","POST"])
+            self.assertTrue(all(call.kwargs == {"verify":True,"retries":0,"trust_env":False} for call in tls.call_args_list))
+        self.assertIn("Synthetic answer",[m["text"] for m in self.http(server,"GET",base+"/messages",headers=read)[1]["messages"]])
 
     def test_external_and_local_catalogs_keep_independent_choices(self):
         server, read, write, base, _, _ = self.app()

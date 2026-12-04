@@ -115,7 +115,9 @@ DIAGNOSTICS = frozenset({'response_model_version_mismatch', 'invalid_json_respon
     'admission_commit_uncertain', 'transport_failed_after_start',
     'provider_http_301', 'provider_http_302', 'provider_http_307', 'provider_http_308',
     'provider_http_400', 'provider_http_401', 'provider_http_402', 'provider_http_403',
-    'provider_http_404', 'provider_http_413', 'provider_http_422', 'provider_http_429', 'provider_http_500'})
+    'provider_http_404', 'provider_http_413', 'provider_http_422', 'provider_http_429', 'provider_http_500',
+    'cloudru_model_mismatch', 'cloudru_provider_error_event', 'cloudru_invalid_delta',
+    'cloudru_incomplete_finish', 'cloudru_invalid_stream', 'invalid_assistant_message'})
 
 
 def _digest(value):
@@ -197,6 +199,7 @@ class TurnService(AgentTurnSupport):
                  provider_workspace=None, colibri_adapter=None, colibri_scope=None, agent_binding=None):
         self.test_roots = frozenset(Path(p).resolve() for p in test_roots)
         if offline_adapter is not None:
+            from .cloudru_transport import CloudRuTransport, REAL_MODE
             from .ordinary_chat_test_adapter import OfflineTestAdapter
             from .ordinary_chat_bridge import OrdinaryCoreAdapter
             from gigachat_runtime import ProviderSession, RealGigaChatTransport
@@ -215,6 +218,13 @@ class TurnService(AgentTurnSupport):
                 provider_session.check()
                 if provider_workspace is not None:
                     provider_workspace.check()
+            elif (type(offline_adapter) is OrdinaryCoreAdapter
+                  and type(offline_adapter._transport) is CloudRuTransport
+                  and offline_adapter._transport.mode == REAL_MODE):
+                transport = offline_adapter._transport
+                transport.check_workspace()
+                if self.test_roots != {transport.workspace[1]}:
+                    raise ValueError('Cloud.ru adapter requires its exact registered Workspace')
             elif (type(offline_adapter) not in (OfflineTestAdapter, OrdinaryCoreAdapter) or not self.test_roots
                     or any(temp_root not in p.parents for p in self.test_roots)
                     or type(getattr(offline_adapter, '_transport', None)) is RealGigaChatTransport):
@@ -259,6 +269,10 @@ class TurnService(AgentTurnSupport):
             self._provider_workspace.check()  # registry + identity + audit + live authority on every operation
         if self._colibri_scope is not None:
             self._colibri_scope.check()
+        from .cloudru_transport import CloudRuTransport, REAL_MODE
+        transport = getattr(self._offline_adapter, '_transport', None)
+        if type(transport) is CloudRuTransport and transport.mode == REAL_MODE:
+            transport.check_workspace()
         if Path(root).resolve() not in self.test_roots:
             raise UltraChatError(403, 'test_turn_unavailable', 'TEST sending is disabled for this Workspace')
 
@@ -375,12 +389,12 @@ class TurnService(AgentTurnSupport):
                 or not re.fullmatch('sha256:[0-9a-f]{64}', snapshot['request_ref'])
                 or turn.get('binding_sha256') != self._binding(turn)):
             raise ValueError('Damaged offline request binding')
-        from .cloudru_transport import BASE_URL, MODEL, MODEL_ID, MODE
+        from .cloudru_transport import BASE_URL, MODEL, MODEL_ID, MODE, REAL_MODE
         admission = turn.get("ordinary_admission", {})
-        if refs["model_ref"] == MODEL_ID or admission.get("provider_mode") == MODE:
+        if refs["model_ref"] == MODEL_ID or admission.get("provider_mode") in (MODE, REAL_MODE):
             if (refs["model_ref"] != MODEL_ID or snapshot["model"] != vars(MODEL)
                     or admission.get("endpoint") != BASE_URL + "/chat/completions"
-                    or admission.get("provider_mode") != MODE
+                    or admission.get("provider_mode") not in (MODE, REAL_MODE)
                     or type(admission.get("profile_revision")) is not int):
                 raise ValueError("Damaged Cloud.ru binding")
         entry = runs.get_run_index_entry(root, turn['run_id'])
@@ -420,11 +434,12 @@ class TurnService(AgentTurnSupport):
                     'model_display_name':binding['model_id'],'request_ref':turn['prepared']['request_ref'],
                     'binding_sha256':turn['binding_sha256']}
         if turn['schema_version'] == 2:
-            real = turn.get('ordinary_admission', {}).get('provider_mode') == 'REAL'
-            cloudru = turn.get('ordinary_admission', {}).get('provider_mode') == 'CLOUDRU_OFFLINE'
+            mode = turn.get('ordinary_admission', {}).get('provider_mode')
+            real = mode in ('REAL', 'CLOUDRU_REAL')
+            cloudru = mode in ('CLOUDRU_OFFLINE', 'CLOUDRU_REAL')
             return {'kind': 'ordinary_chat_provider' if real else 'offline_chat_fixture', 'run_id': turn['run_id'], 'turn_id': turn['turn_id'],
                     'model_id': turn['references']['model_ref'],
-                    'model_display_name': turn['references']['model_ref'] if real else 'GigaChat 4 Ultra' if cloudru else 'TEST · S4A offline',
+                    'model_display_name': 'GigaChat 4 Ultra' if cloudru else turn['references']['model_ref'] if real else 'TEST · S4A offline',
                     **({'provider': 'cloudru'} if cloudru else {}),
                     'request_ref': turn['prepared']['request_ref'], 'binding_sha256': turn['binding_sha256']}
         return {'kind': 'test_imitation', 'run_id': turn['run_id'], 'turn_id': turn['turn_id'],
@@ -467,7 +482,7 @@ class TurnService(AgentTurnSupport):
             return start(turn)
         payload = {'attempt_id': turn['attempt_id'], 'mode': 'TEST'}
         if turn['schema_version'] == 2:
-            payload.update(mode='ORDINARY_REAL' if turn.get('ordinary_admission', {}).get('provider_mode') == 'REAL' else 'TEST_OFFLINE', request_ref=turn['prepared']['request_ref'],
+            payload.update(mode='ORDINARY_REAL' if turn.get('ordinary_admission', {}).get('provider_mode') in ('REAL', 'CLOUDRU_REAL') else 'TEST_OFFLINE', request_ref=turn['prepared']['request_ref'],
                            binding_sha256=turn['binding_sha256'])
         return payload
 
@@ -608,9 +623,9 @@ class TurnService(AgentTurnSupport):
             view.update(mode='TEST_OFFLINE', request_ref=turn['prepared']['request_ref'],
                         usage=terminal[1]['usage'] if terminal else discarded['usage'] if discarded else None)
             provider_mode = turn.get('ordinary_admission', {}).get('provider_mode')
-            if provider_mode in ('REAL', 'PROTOCOL_TEST', 'CLOUDRU_OFFLINE'):
+            if provider_mode in ('REAL', 'PROTOCOL_TEST', 'CLOUDRU_OFFLINE', 'CLOUDRU_REAL'):
                 view['execution_mode'] = provider_mode
-            if provider_mode == 'CLOUDRU_OFFLINE':
+            if provider_mode in ('CLOUDRU_OFFLINE', 'CLOUDRU_REAL'):
                 view['provider'] = 'cloudru'
             evm_profile = turn.get('ordinary_admission', {}).get('evm_profile')
             if provider_mode == 'REAL' and type(evm_profile) is dict:
@@ -1009,7 +1024,7 @@ class TurnService(AgentTurnSupport):
                            or result.error_code == 'admission_commit_uncertain') else
                        'cancelled' if turn['cancel_requested'] else 'timeout')
             if result.outcome is chat.Outcome.INVALID_RESPONSE:
-                outcome = 'provider_error' if result.error_code == 'provider_http_status' else 'parse_error'
+                outcome = 'provider_error' if (result.error_code or '').startswith('provider_http_') else 'parse_error'
             if result.usage.status == 'complete':
                 usage = {k: getattr(result.usage, k) for k in ('prompt_tokens','completion_tokens','total_tokens')}
                 cached = getattr(result.usage, 'precached_prompt_tokens', None)

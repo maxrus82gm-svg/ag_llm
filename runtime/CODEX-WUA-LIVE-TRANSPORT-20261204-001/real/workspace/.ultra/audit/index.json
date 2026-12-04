@@ -1,0 +1,54 @@
+{
+  "schema_version": 2,
+  "revision": 7,
+  "next_task_number": 3,
+  "next_run_number": 3,
+  "tasks": {
+    "tb_087ca976eb711b167597e6b7b579e9ce": {
+      "display_id": "T-001",
+      "task_block_id": "tb_087ca976eb711b167597e6b7b579e9ce",
+      "chat_id": "chat_15b4ea409c5f47c096c37ee7eb6a7322",
+      "runs": [
+        "turn_087ca976eb711b167597e6b7b579e9ceb91e4155460e9b2bb90a838d8d1f6b7d"
+      ]
+    },
+    "tb_4799dabb3a7e5a2a1e30c9665e468112": {
+      "display_id": "T-002",
+      "task_block_id": "tb_4799dabb3a7e5a2a1e30c9665e468112",
+      "chat_id": "chat_15b4ea409c5f47c096c37ee7eb6a7322",
+      "runs": [
+        "turn_4799dabb3a7e5a2a1e30c9665e468112992b0e4f2e25d251cdb16ac24fe2977c"
+      ]
+    }
+  },
+  "runs": {
+    "turn_087ca976eb711b167597e6b7b579e9ceb91e4155460e9b2bb90a838d8d1f6b7d": {
+      "display_id": "R-001",
+      "run_id": "turn_087ca976eb711b167597e6b7b579e9ceb91e4155460e9b2bb90a838d8d1f6b7d",
+      "task_block_id": "tb_087ca976eb711b167597e6b7b579e9ce",
+      "chat_id": "chat_15b4ea409c5f47c096c37ee7eb6a7322",
+      "run_status": "COMPLETED",
+      "final_audit": "PENDING",
+      "storage_version": 2,
+      "summary_path": "chat_15b4ea409c5f47c096c37ee7eb6a7322/turn_087ca976eb711b167597e6b7b579e9ceb91e4155460e9b2bb90a838d8d1f6b7d/summary.json"
+    },
+    "turn_4799dabb3a7e5a2a1e30c9665e468112992b0e4f2e25d251cdb16ac24fe2977c": {
+      "display_id": "R-002",
+      "run_id": "turn_4799dabb3a7e5a2a1e30c9665e468112992b0e4f2e25d251cdb16ac24fe2977c",
+      "task_block_id": "tb_4799dabb3a7e5a2a1e30c9665e468112",
+      "chat_id": "chat_15b4ea409c5f47c096c37ee7eb6a7322",
+      "run_status": "COMPLETED",
+      "final_audit": "PENDING",
+      "storage_version": 2,
+      "summary_path": "chat_15b4ea409c5f47c096c37ee7eb6a7322/turn_4799dabb3a7e5a2a1e30c9665e468112992b0e4f2e25d251cdb16ac24fe2977c/summary.json"
+    }
+  },
+  "budget_ledger": {
+    "schema_version": 1,
+    "workspace_id": "ws_fd3bd2a73ed8489b8119c4f830139c2f",
+    "ledger_id": "39170d95e4de48d7b0a6961b64dd4183",
+    "policy_engine_sha256": "f6037d86fe966fdadb4d488411bc1be21d327b158546b7c01017da7f2394e14a",
+    "events": [],
+    "events_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  }
+}

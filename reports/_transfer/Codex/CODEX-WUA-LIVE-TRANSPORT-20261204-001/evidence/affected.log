@@ -1,0 +1,63 @@
+test_active_cancel_uses_same_standard_turn_and_no_resend (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_active_cancel_uses_same_standard_turn_and_no_resend) ... ok
+test_browser_cannot_supply_authority_and_no_secret_is_persisted (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_browser_cannot_supply_authority_and_no_secret_is_persisted) ... ok
+test_default_standard_send_uses_managed_trust (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_default_standard_send_uses_managed_trust) ... ok
+test_degraded_one_ready_manager_keeps_catalog_and_one_addressed_post (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_degraded_one_ready_manager_keeps_catalog_and_one_addressed_post) ... ok
+test_duplicate_sse_event_is_unknown_without_retry (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_duplicate_sse_event_is_unknown_without_retry) ... ok
+test_managed_send_rechecks_revoked_trust_after_freeze (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_managed_send_rechecks_revoked_trust_after_freeze) ... ok
+test_missing_expired_revoked_and_mismatched_permission_never_posts (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_missing_expired_revoked_and_mismatched_permission_never_posts) ... ok
+test_one_standard_turn_one_post_one_history_and_reopen (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_one_standard_turn_one_post_one_history_and_reopen) ... ok
+test_per_chat_target_choice_and_ordered_context (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_per_chat_target_choice_and_ordered_context) ... ok
+test_permission_revoked_after_freeze_is_checked_at_dispatch (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_permission_revoked_after_freeze_is_checked_at_dispatch) ... ok
+test_producer_slot_busy_rejects_inference_but_requires_one_bridge_post (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_producer_slot_busy_rejects_inference_but_requires_one_bridge_post) ... ok
+test_stale_instance_refused_before_post_and_stream_loss_unknown_once (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_stale_instance_refused_before_post_and_stream_loss_unknown_once) ... ok
+test_switch_during_active_turn_keeps_frozen_target (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_switch_during_active_turn_keeps_frozen_target) ... ok
+test_cloudru_cancel_while_streaming_discards_answer (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_cloudru_cancel_while_streaming_discards_answer) ... ok
+test_cloudru_no_catalog_or_authority_never_dispatches (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_cloudru_no_catalog_or_authority_never_dispatches) ... ERROR
+test_cloudru_redirect_and_foreign_model_fail_closed (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_cloudru_redirect_and_foreign_model_fail_closed) ... ok
+test_cloudru_stream_standard_turn_reopen_and_ledger (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_cloudru_stream_standard_turn_reopen_and_ledger) ... ok
+test_cloudru_truncated_stream_stays_unknown_without_resend (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_cloudru_truncated_stream_stays_unknown_without_resend) ... ok
+test_disabled_external_model_is_not_offered_to_new_chat (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_disabled_external_model_is_not_offered_to_new_chat) ... ok
+test_disabled_external_model_keeps_history_and_refuses_new_send (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_disabled_external_model_keeps_history_and_refuses_new_send) ... ok
+test_external_and_local_catalogs_keep_independent_choices (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_external_and_local_catalogs_keep_independent_choices) ... ok
+test_standard_uses_configured_cloudru_through_shared_turn (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_standard_uses_configured_cloudru_through_shared_turn) ... ok
+test_builtin_settings_write_preserves_external_profile (test_web_alarm_external_api.ExternalApiTests.test_builtin_settings_write_preserves_external_profile) ... ok
+test_dpapi_failure_is_closed (test_web_alarm_external_api.ExternalApiTests.test_dpapi_failure_is_closed) ... ok
+test_failed_rotation_preserves_previous_secret (test_web_alarm_external_api.ExternalApiTests.test_failed_rotation_preserves_previous_secret) ... ok
+test_http_requires_origin_and_write_token (test_web_alarm_external_api.ExternalApiTests.test_http_requires_origin_and_write_token) ... ok
+test_invalid_and_conflict (test_web_alarm_external_api.ExternalApiTests.test_invalid_and_conflict) ... ok
+test_metadata_edit_and_disconnect_preserve_the_encrypted_key (test_web_alarm_external_api.ExternalApiTests.test_metadata_edit_and_disconnect_preserve_the_encrypted_key) ... ok
+test_new_secret_acl_refusal_prevents_settings_publication (test_web_alarm_external_api.ExternalApiTests.test_new_secret_acl_refusal_prevents_settings_publication) ... ok
+test_new_secret_collision_never_overwrites_or_deletes_existing_file (test_web_alarm_external_api.ExternalApiTests.test_new_secret_collision_never_overwrites_or_deletes_existing_file) ... ok
+test_new_secret_has_explicit_current_owner_and_protected_dacl (test_web_alarm_external_api.ExternalApiTests.test_new_secret_has_explicit_current_owner_and_protected_dacl) ... ok
+test_save_restore_rotate_delete (test_web_alarm_external_api.ExternalApiTests.test_save_restore_rotate_delete) ... ok
+test_stale_revision_preserves_saved_profile_and_secret (test_web_alarm_external_api.ExternalApiTests.test_stale_revision_preserves_saved_profile_and_secret) ... ok
+
+======================================================================
+ERROR: test_cloudru_no_catalog_or_authority_never_dispatches (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_cloudru_no_catalog_or_authority_never_dispatches)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\REX\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] Процесс не может получить доступ к файлу, так как этот файл занят другим процессом: 'M:\\GitHub\\ag_llm\\runtime\\CODEX-WUA-LIVE-TRANSPORT-20261204-001\\affected\\temp\\s5_чат_6iyb6g6y\\registry\\workspaces\\ws_2b364a8e2a68466a86728807ee4504cf.json'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\REX\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 954, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+  File "C:\Users\REX\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 934, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\REX\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\REX\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\REX\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 909, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] Процесс не может получить доступ к файлу, так как этот файл занят другим процессом: 'M:\\GitHub\\ag_llm\\runtime\\CODEX-WUA-LIVE-TRANSPORT-20261204-001\\affected\\temp\\s5_чат_6iyb6g6y\\registry\\workspaces\\ws_2b364a8e2a68466a86728807ee4504cf.json'
+
+----------------------------------------------------------------------
+Ran 33 tests in 113.261s
+
+FAILED (errors=1)
+OFFLINE_NETWORK_DENIALS=0

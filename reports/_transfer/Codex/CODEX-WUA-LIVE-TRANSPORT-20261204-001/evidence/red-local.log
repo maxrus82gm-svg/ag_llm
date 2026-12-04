@@ -1,0 +1,15 @@
+test_default_standard_send_uses_managed_trust (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_default_standard_send_uses_managed_trust) ... FAIL
+
+OFFLINE_NETWORK_DENIALS=0
+======================================================================
+FAIL: test_default_standard_send_uses_managed_trust (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_default_standard_send_uses_managed_trust)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_colibri_standard_wiring.py", line 179, in test_default_standard_send_uses_managed_trust
+    self.assertEqual(status,200,result)
+AssertionError: 403 != 200 : {'error': {'code': 'local_permission_required', 'message': 'Explicit scoped local permission is required', 'details': {}}}
+
+----------------------------------------------------------------------
+Ran 1 test in 2.423s
+
+FAILED (failures=1)

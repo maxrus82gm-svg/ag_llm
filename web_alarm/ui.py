@@ -486,7 +486,6 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <button type="button" id="chatComposerGrip" class="chat-resize" role="separator" aria-label="Высота поля сообщения" aria-orientation="horizontal" aria-valuemin="72" aria-valuemax="420" aria-valuenow="140" title="Потяните вверх или вниз; стрелки клавиатуры меняют высоту"></button>
 <button type="button" id="chatAgentMode" aria-pressed="false" title="Только разрешённые READ-инструменты">Обычный чат</button><pre id="chatAgentTools" class="msg-text" hidden></pre>
 <div class="chat-input-wrap"><textarea id="chatInput" disabled aria-describedby="chatComposerNote" placeholder="Отправка появится на следующем этапе"></textarea><button type="button" id="chatSend" disabled data-recover="false" title="Отправить (Enter)">Отправить</button></div>
-<div id="chatLocalAdmission" class="row" hidden><button type="button" id="chatLocalRequest">Разрешить один запрос…</button><button type="button" id="chatLocalRevoke">Отозвать разрешение</button></div>
 </form>
 </div>
 </div>
@@ -700,6 +699,16 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div class="evm-columns evm-board">
 <section class="evm-col" aria-labelledby="evmFavTitle" id="evmFavCol"><div class="section-head"><h3 id="evmFavTitle">★ Избранное</h3><span id="evmFavState" class="tag">0</span></div><div id="evmFavList" class="evm-list" aria-label="Избранное"></div><p id="evmFavEmpty" class="muted">Перетащите модель сюда или отметьте её звёздочкой ☆. Здесь хранится ссылка: модель остаётся в своей колонке.</p></section>
 <section class="evm-col" aria-labelledby="evmApiTitle" id="evmApiCol"><div class="section-head"><h3 id="evmApiTitle">API</h3><span id="evmApiState" class="tag">—</span></div><div id="evmApiList" class="evm-list" aria-label="Модели API"></div><button type="button" class="evm-add" id="externalApiOpen">+ Добавить API</button>
+</section>
+<section class="evm-col" aria-labelledby="evmMcpTitle" id="evmMcpCol"><div class="section-head"><h3 id="evmMcpTitle">MCP / Агенты</h3><span id="evmMcpState" class="tag">—</span></div><div id="evmMcpList" class="evm-list" aria-label="Подключения MCP и агентов"></div><p id="evmMcpEmpty" class="muted">Подключений пока нет: источник MCP и агентов не подключён. Здесь ничего не запускается.</p><p class="evm-add" aria-disabled="true">+ Добавить — следующий этап</p></section>
+<section class="evm-col" aria-labelledby="evmLocalTitle" id="evmLocalCol"><div class="section-head"><h3 id="evmLocalTitle">Локальные LLM</h3><span id="evmLocalState" class="tag">—</span></div><div id="evmClientBinding" class="panel" hidden><p class="side-title">Клиент Нейрополис</p><p id="evmClientState" role="status" class="muted">Не подключён</p><label for="evmClientProfile">Защищённый профиль Client</label><div class="path-row"><input id="evmClientProfile" type="text" maxlength="2048" autocomplete="off" placeholder="Абсолютный путь"><button id="evmClientBrowse" type="button">Обзор…</button></div><label for="evmClientId">Bridge ID (32 символа)</label><input id="evmClientId" type="text" maxlength="32" autocomplete="off" spellcheck="false"><div class="row"><button id="evmClientConnect" type="button" disabled>Подключить</button><button id="evmClientRefresh" type="button" disabled>Обновить каталог</button><button id="evmClientDisconnect" type="button" disabled>Отключить</button><button id="evmClientDelete" type="button" disabled>Удалить подключение</button></div><p id="evmClientError" role="status" class="muted"></p><p class="muted">Каталог обновляется отдельно; отправка идёт через доверенный Client.</p></div><p id="evmLocalCatalogStatus" class="muted" role="status" hidden></p><div id="evmLocalList" class="evm-list" aria-label="Локальные модели"></div><p id="evmLocalEmpty" class="muted">Локальных моделей пока нет: их источник не подключён. Здесь ничего не запускается.</p></section>
+</div>
+<div id="evmPins" class="evm-pins" role="group" aria-label="Закреплённые окна моделей"></div>
+<div id="evmExternal" hidden><div class="evm-external-head"><strong id="evmExternalTitle">Карточка модели</strong><div class="row"><button type="button" id="evmTopmost">Поверх всех окон: ВЫКЛ</button><button type="button" id="evmExternalRefresh">↻ Обновить</button><button type="button" id="evmExternalClose">Закрыть окно ×</button></div></div><p id="evmExternalMove" class="evm-external-move">Перенос на другой монитор: перетаскивайте окно за системный заголовок браузера, а не за карточку. В Windows также работает Win + Shift + ←/→.</p><div id="evmExternalCard" class="evm-external-card"></div></div>
+<div id="evmPeek" class="evm-peek" role="dialog" aria-modal="false" aria-label="Быстрый просмотр" tabindex="-1" hidden></div>
+<div id="evmGhost" class="evm-ghost" aria-hidden="true" hidden></div><div id="evmDropLine" class="evm-drop-line" aria-hidden="true" hidden></div>
+<div id="evmSettingsWindow" class="evm-backdrop" hidden><div class="evm-window" role="dialog" aria-modal="true" aria-labelledby="evmSetTitle">
+<div class="section-head"><h3 id="evmSetTitle" tabindex="-1">Настройки провайдера и модели</h3><button type="button" id="evmSetClose">Закрыть ×</button></div>
 <div id="externalApiPanel" hidden class="form-panel" aria-labelledby="externalApiTitle">
 <h3 id="externalApiTitle">Подключение внешнего API</h3>
 <button type="button" id="externalApiTemplate" disabled>Применить шаблон Cloud.ru</button>
@@ -710,17 +719,9 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <label>Тайм-аут, сек.<input id="externalApiTimeout" type="number" min="5" max="120" placeholder="5–120"></label>
 <p id="externalApiStatus" role="status" class="muted"></p>
 <div class="row"><button type="button" id="externalApiSave" disabled>Сохранить</button><button type="button" id="externalApiToggle" hidden>Отключить</button><button type="button" id="externalApiDelete" hidden>Удалить</button><button type="button" id="externalApiCancel">Закрыть</button></div>
-<p class="muted">Ключ хранится под Windows DPAPI. Реальные запросы требуют отдельного допуска. Инструменты и вложения для Cloud.ru недоступны.</p>
-</div></section>
-<section class="evm-col" aria-labelledby="evmMcpTitle" id="evmMcpCol"><div class="section-head"><h3 id="evmMcpTitle">MCP / Агенты</h3><span id="evmMcpState" class="tag">—</span></div><div id="evmMcpList" class="evm-list" aria-label="Подключения MCP и агентов"></div><p id="evmMcpEmpty" class="muted">Подключений пока нет: источник MCP и агентов не подключён. Здесь ничего не запускается.</p><p class="evm-add" aria-disabled="true">+ Добавить — следующий этап</p></section>
-<section class="evm-col" aria-labelledby="evmLocalTitle" id="evmLocalCol"><div class="section-head"><h3 id="evmLocalTitle">Локальные LLM</h3><span id="evmLocalState" class="tag">—</span></div><div id="evmClientBinding" class="panel" hidden><p class="side-title">Клиент Нейрополис</p><p id="evmClientState" role="status" class="muted">Не подключён</p><label for="evmClientProfile">Защищённый профиль Client</label><div class="path-row"><input id="evmClientProfile" type="text" maxlength="2048" autocomplete="off" placeholder="Абсолютный путь"><button id="evmClientBrowse" type="button">Обзор…</button></div><label for="evmClientId">Bridge ID (32 символа)</label><input id="evmClientId" type="text" maxlength="32" autocomplete="off" spellcheck="false"><div class="row"><button id="evmClientConnect" type="button" disabled>Подключить</button><button id="evmClientRefresh" type="button" disabled>Обновить каталог</button><button id="evmClientDisconnect" type="button" disabled>Отключить</button><button id="evmClientDelete" type="button" disabled>Удалить подключение</button></div><p id="evmClientError" role="status" class="muted"></p><p class="muted">Каталог обновляется отдельно; генерация требует адресного разрешения для чата.</p></div><p id="evmLocalCatalogStatus" class="muted" role="status" hidden></p><div id="evmLocalList" class="evm-list" aria-label="Локальные модели"></div><p id="evmLocalEmpty" class="muted">Локальных моделей пока нет: их источник не подключён. Здесь ничего не запускается.</p></section>
+<p class="muted">Ключ хранится под Windows DPAPI. Доступ определяют права и бюджет этого ключа у провайдера. Инструменты и вложения для Cloud.ru недоступны.</p>
 </div>
-<div id="evmPins" class="evm-pins" role="group" aria-label="Закреплённые окна моделей"></div>
-<div id="evmExternal" hidden><div class="evm-external-head"><strong id="evmExternalTitle">Карточка модели</strong><div class="row"><button type="button" id="evmTopmost">Поверх всех окон: ВЫКЛ</button><button type="button" id="evmExternalRefresh">↻ Обновить</button><button type="button" id="evmExternalClose">Закрыть окно ×</button></div></div><p id="evmExternalMove" class="evm-external-move">Перенос на другой монитор: перетаскивайте окно за системный заголовок браузера, а не за карточку. В Windows также работает Win + Shift + ←/→.</p><div id="evmExternalCard" class="evm-external-card"></div></div>
-<div id="evmPeek" class="evm-peek" role="dialog" aria-modal="false" aria-label="Быстрый просмотр" tabindex="-1" hidden></div>
-<div id="evmGhost" class="evm-ghost" aria-hidden="true" hidden></div><div id="evmDropLine" class="evm-drop-line" aria-hidden="true" hidden></div>
-<div id="evmSettingsWindow" class="evm-backdrop" hidden><div class="evm-window" role="dialog" aria-modal="true" aria-labelledby="evmSetTitle">
-<div class="section-head"><h3 id="evmSetTitle" tabindex="-1">Настройки провайдера и модели</h3><button type="button" id="evmSetClose">Закрыть ×</button></div>
+<div id="evmBuiltInSettings">
 <p id="evmSetModel" class="muted">—</p>
 <div class="tabs" role="tablist" aria-label="Разделы настроек"><button type="button" role="tab" id="evmTabConn" aria-selected="true" aria-controls="evmPaneConn">Подключение</button><button type="button" role="tab" id="evmTabModel" aria-selected="false" aria-controls="evmPaneModel" tabindex="-1">Модель</button><button type="button" role="tab" id="evmTabMore" aria-selected="false" aria-controls="evmPaneMore" tabindex="-1">Дополнительно</button></div>
 <div id="evmPaneConn" role="tabpanel" aria-labelledby="evmTabConn">
@@ -742,6 +743,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <p id="evmSetDraft" class="muted" hidden>Есть несохранённые изменения. Они сохраняются, пока открыта страница, даже если закрыть окно.</p>
 <div id="evmSetError" class="notice error" role="alert" hidden></div>
 <div class="window-actions"><button type="button" id="evmSetReset">Отменить изменения</button><button type="button" id="evmSetSave" class="primary">Сохранить настройки</button></div>
+</div>
 </div></div>
 <div id="evmCheckWindow" class="evm-backdrop" hidden><div class="evm-window small" role="dialog" aria-modal="true" aria-labelledby="evmCheckTitle">
 <span class="eyebrow">Диагностика подключения</span>
@@ -2202,6 +2204,10 @@ function openWindow(kind,id,tab,from){
 }
 function closeWindow(){
   const w=evm.window;if(!w)return;
+  if(w.kind==='external'){
+    if(externalApiBusy)return;
+    externalApiEpoch++;externalApiState=null;$('externalApiKey').value='';$('externalApiPanel').hidden=true;
+  }
   evm.window=null;$('evmSettingsWindow').hidden=true;$('evmCheckWindow').hidden=true;
   renderEvm();
   const back=evm.returnTo;evm.returnTo=null;
@@ -2209,6 +2215,8 @@ function closeWindow(){
 }
 function fillWindow(){
   const w=evm.window;if(!w)return;
+  if(w.kind==='external'){ $('evmSettingsWindow').hidden=false;return }
+  $('evmBuiltInSettings').hidden=false;
   if(!cardData(w.id)){closeWindow();return}
   $('evmSettingsWindow').hidden=w.kind!=='settings';$('evmCheckWindow').hidden=w.kind!=='check';
   if(w.kind==='settings')fillSettings();else fillCheck()
@@ -2348,7 +2356,9 @@ async function openExternalApi(mode='add'){
   const epoch=++externalApiEpoch;
   externalApiMode=mode;externalApiTemplateReady=false;
   text('externalApiTitle',mode==='edit'?'Настройки Cloud.ru':'Новое подключение API');
-  $('externalApiPanel').hidden=false;
+  evm.window={kind:'external'};
+  $('evmSettingsWindow').hidden=false;$('evmCheckWindow').hidden=true;
+  $('evmBuiltInSettings').hidden=true;$('externalApiPanel').hidden=false;
   for(const id of ['externalApiName','externalApiUrl','externalApiModel','externalApiKey','externalApiTimeout'])$(id).value='';
   $('externalApiKey').placeholder=mode==='edit'?'Оставьте пустым, чтобы сохранить ключ':'Ключ провайдера';
   externalApiState=null;externalApiControls();
@@ -2393,7 +2403,7 @@ async function saveExternalApi(action='save'){
     text('externalApiStatus',state.old_credential_cleanup===false?
       'Настройки сохранены; старый защищённый файл требует очистки.':
       remove?'Подключение удалено.':toggle?(state.connection.enabled?'Подключение включено.':'Подключение отключено.'):
-      'Настройки сохранены. Реальная генерация требует отдельного допуска.');
+      'Настройки подключения сохранены.');
     await loadEvm();
   }catch(e){externalApiState=null;text('externalApiStatus','Не удалось сохранить. Откройте настройки повторно и проверьте состояние.')}
   finally{externalApiBusy=false;externalApiControls()}
@@ -2406,10 +2416,10 @@ async function checkExternalApi(modelId){
   text('externalApiStatus','Проверяем каталог…');
   try{
     const result=await chatPost('/ultra/model-cards/'+encodeURIComponent(modelId)+'/check',{});
-    text('externalApiStatus',result.outcome==='CATALOG_VERIFIED'?'Модель найдена в синтетическом каталоге.':
+    text('externalApiStatus',result.outcome==='CATALOG_VERIFIED'?(result.synthetic?'Модель найдена в синтетическом каталоге.':'Модель найдена в каталоге Cloud.ru.'):
       'Доступность модели не подтверждена.');
     if(chat.started)await loadChatAccess();
-  }catch(_){text('externalApiStatus','Проверка Cloud.ru недоступна без отдельного допуска.')}
+  }catch(_){text('externalApiStatus','Проверьте профиль, ключ и доступ Cloud.ru.')}
   finally{externalApiBusy=false;externalApiControls()}
 }
 $('externalApiOpen').onclick=()=>openExternalApi();
@@ -2417,7 +2427,7 @@ $('externalApiTemplate').onclick=()=>{if(!$('externalApiTemplate').disabled)fill
 $('externalApiSave').onclick=()=>saveExternalApi();
 $('externalApiDelete').onclick=()=>saveExternalApi('delete');
 $('externalApiToggle').onclick=()=>saveExternalApi('toggle');
-$('externalApiCancel').onclick=()=>{if(!externalApiBusy){externalApiEpoch++;externalApiState=null;$('externalApiKey').value='';$('externalApiPanel').hidden=true;$('externalApiOpen').focus()}};
+$('externalApiCancel').onclick=()=>{closeWindow();if(!externalApiBusy)$('externalApiOpen').focus()};
 
 $('evmPeek').onmouseenter=()=>clearTimeout(evm.peekTimer);
 $('evmPeek').onmouseleave=()=>peekLeave();
@@ -2576,9 +2586,6 @@ function renderTurnComposer(){
   const liveVisible=chatTurn.ordinary&&!stage5Offline;
   const enabled=chatTurn.available&&!!chat.workspace&&!!chat.chat;
   const pending=turnPending();
-  $('chatLocalAdmission').hidden=!(chatTurn.colibriStandard&&chat.workspace&&chat.chat&&
-    chatTurn.models.some(m=>m.model_id===chatTurn.model&&m.is_local));
-  $('chatLocalRequest').disabled=!!(chatTurn.localApprovalBusy||chatTurn.busy||pending);
   $('chatInput').disabled=chatTurn.ordinary?!(chat.workspace&&chat.chat):!enabled||chatTurn.busy;$('chatSend').disabled=!enabled||chatTurn.busy;
   $('chatTurnControls').hidden=!(enabled||chatTurn.ordinary&&chat.workspace&&chat.chat);
   $('chatTurnCheck').disabled=$('chatTurnControls').hidden||!!chatTurn.checking;
@@ -2617,13 +2624,13 @@ function renderTurnComposer(){
       if(selected?.is_local){
         $('chatInput').placeholder='Сообщение локальной модели';
         text('chatComposerNote',chatTurn.colibriStandard?
-          'Клиент Нейрополис · отправка требует отдельного разрешения для этого чата.':
+          'Клиент Нейрополис · запрос отправляется выбранной локальной модели.':
           'Клиент Нейрополис · изолированный OFFLINE Bridge. История хранится общим ядром.');
       }
       if(selected?.provider_id==='cloudru'){
         $('chatInput').placeholder='Сообщение для GigaChat 4 Ultra';
         text('chatComposerNote',selected.availability==='AVAILABLE'?
-          'Cloud.ru · синтетический OFFLINE-режим. История сохраняется в этом чате.':
+          'Cloud.ru · отправка через настроенное подключение. История сохраняется в этом чате.':
           'Cloud.ru · отправка недоступна до подтверждения каталога и допуска.');
         $('chatSend').disabled=selected.availability!=='AVAILABLE'||$('chatSend').disabled;
       }
@@ -2714,6 +2721,7 @@ function showTurn(result){
   const labels={ACCEPTING:'Приём не завершён. Для продолжения нужен исходный текст.',READY:'Принято. Ожидает явного продолжения.',ATTEMPTING:'Выполняется: TEST-имитатор обрабатывает запрос…',SUCCEEDED:'TEST: ответ сохранён.',FAILED:'TEST: выполнение завершилось ошибкой.',CANCELLED:'Отменено до выполнения.',UNKNOWN:'Исход неизвестен. Повтор ключа проверит сохранённые факты; повторного исполнения нет.'};
   if(result.execution_mode==='COLIBRI_OFFLINE')Object.assign(labels,{ATTEMPTING:'Локальная модель обрабатывает запрос…',SUCCEEDED:'Ответ локальной модели сохранён (OFFLINE).',FAILED:'Запрос к локальной модели завершился ошибкой.'});
   if(result.execution_mode==='COLIBRI_STANDARD')Object.assign(labels,{ATTEMPTING:'Локальная модель обрабатывает запрос…',SUCCEEDED:'Ответ локальной модели сохранён.',FAILED:'Запрос к локальной модели завершился ошибкой.'});
+  if(result.execution_mode==='CLOUDRU_REAL')Object.assign(labels,{ATTEMPTING:'Cloud.ru обрабатывает запрос…',SUCCEEDED:'Ответ Cloud.ru сохранён.',FAILED:'Запрос Cloud.ru завершился ошибкой.'});
   if(result.execution_mode==='REAL')Object.assign(labels,{ATTEMPTING:'GigaChat обрабатывает запрос…',SUCCEEDED:'Ответ GigaChat сохранён.',FAILED:'Запрос GigaChat завершился ошибкой.'});
   if(result.execution_mode==='AGENT_READ_OFFLINE')Object.assign(labels,{ATTEMPTING:'Агент выполняет задачу…',SUCCEEDED:'Агент: ответ сохранён.',FAILED:'Агент: выполнение запрещено или завершилось ошибкой.',CANCELLED:'Агент: отменено.'});
   const detail=modelChat()?' · '+result.references.model_ref+(result.usage?.total_tokens==null?'':' · usage '+result.usage.total_tokens):'';
@@ -2805,25 +2813,6 @@ const LOCAL_CHAT_REASON={
   ordinary_model_disabled:'Модель выключена в EVM.',
   unsupported_capability:'Client не поддерживает системные инструкции этого контекста.'
 };
-async function localAdmission(action){
-  if($('chatLocalAdmission').hidden||(action==='request'&&$('chatLocalRequest').disabled))return;
-  const epoch=chat.epoch,model=chatTurn.model,path=turnBase().replace(/\/turns$/,'/local-admission');
-  if(action==='request'){
-    chatTurn.localApprovalBusy=true;
-    renderTurnComposer();
-    text('chatTurnStatus','Проверяем условия. При успешной проверке подтвердите запрос в окне Windows.');
-  }
-  try{
-    const result=await chatPost(path,{action},120000);
-    if(epoch===chat.epoch&&model===chatTurn.model)text('chatTurnStatus',result.state==='GRANTED'?
-      'Разрешён один запрос в этом чате в течение 60 секунд.':'Разрешение отозвано.');
-  }catch(e){
-    if(epoch===chat.epoch&&model===chatTurn.model)text('chatTurnStatus',LOCAL_CHAT_REASON[e.code]||'Выдача разрешения не подтверждена.');
-  }finally{
-    if(action==='request')chatTurn.localApprovalBusy=false;
-    renderTurnComposer();
-  }
-}
 async function sendTurn(){
   if(chatTurn.testModelPreferences&&(chatTurn.testModelBusy||(!chatTurn.testModelLoaded&&!turnPending()?.model)))return;
   if($('chatSend').disabled||!chatTurn.available||chatTurn.busy||!chat.workspace||!chat.chat||!$('chatInput').value.trim()||(modelChat()&&!chatTurn.model&&!(chatTurn.testModelPreferences&&turnPending()?.model)))return;
@@ -3807,8 +3796,6 @@ async function checkPageInstance(){
 $('chatInput').oninput=()=>saveChatDraft($('chatInput').value);
 $('chatInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!$('chatSend').disabled){e.preventDefault();return sendTurn()}};
 $('chatTurnCheck').onclick=()=>checkTurn(true);
-$('chatLocalRequest').onclick=()=>localAdmission('request');
-$('chatLocalRevoke').onclick=()=>localAdmission('revoke');
 $('chatTurnCancel').onclick=cancelTurn;
 $('chatTurnNew').onclick=()=>{if(chatTurn.state==='UNKNOWN'&&(!modelChat()||!chatTurn.busy)){
   if(modelChat()){chatTurn.dismissed.set(turnScope(),turnPending()?.key);chatTurn.state=null;$('chatTurnNew').hidden=true}

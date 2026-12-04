@@ -711,7 +711,7 @@ class StandardColibriTransport(OfflineColibriTransport, ReadOnlyColibriTransport
         if target["status"] == "BUSY":
             raise BridgeFault("slot_busy")
         if target["status"] == "UNKNOWN":
-            raise BridgeFault("local_capacity_unverified")
+            raise BridgeFault("target_not_ready")
         if target["status"] != "READY" or not target["instance_id"]:
             raise BridgeFault("target_not_ready")
         if instance_id is not None and target["instance_id"] != instance_id:
@@ -719,11 +719,6 @@ class StandardColibriTransport(OfflineColibriTransport, ReadOnlyColibriTransport
         if "chat" not in target["allowed_operations"]:
             raise BridgeFault("chat_permission_required")
         return target
-
-    def require_admission_capacity(self, target):
-        # v1 does not expose selected-instance active/queued/capacity or
-        # unresolved work. READY is a catalog observation, not that proof.
-        raise BridgeFault("local_capacity_unverified")
 
     def run(self, f, *, on_event=None, before_dispatch=None):
         """Recheck the exact live target immediately before the inherited v1 POST."""
@@ -735,7 +730,6 @@ class StandardColibriTransport(OfflineColibriTransport, ReadOnlyColibriTransport
             health = self._health()  # coherent post-refresh permission check
             if health["status"] not in ("READY", "DEGRADED") or "chat" not in health["permissions"]:
                 raise BridgeFault("chat_permission_required")
-            self.require_admission_capacity(target)
             if before_dispatch is not None:
                 before_dispatch()
         return super().run(f, on_event=on_event, before_dispatch=guarded)

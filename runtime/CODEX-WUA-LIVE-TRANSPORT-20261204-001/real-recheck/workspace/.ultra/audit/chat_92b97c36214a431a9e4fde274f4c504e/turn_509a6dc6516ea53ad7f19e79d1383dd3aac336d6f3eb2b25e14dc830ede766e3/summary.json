@@ -1,0 +1,169 @@
+{
+  "schema_version": 2,
+  "workspace_id": "ws_30e177dce69c4468985df8f221787bfc",
+  "chat_id": "chat_92b97c36214a431a9e4fde274f4c504e",
+  "task_block_id": "tb_509a6dc6516ea53ad7f19e79d1383dd3",
+  "task_display_id": "T-001",
+  "run_id": "turn_509a6dc6516ea53ad7f19e79d1383dd3aac336d6f3eb2b25e14dc830ede766e3",
+  "run_display_id": "R-001",
+  "run_status": "FAILED",
+  "final_audit": "PENDING",
+  "api_requests": 0,
+  "tool_calls": 0,
+  "usage": {
+    "planner": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "executor": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "dredd": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    },
+    "total": {
+      "calls": 0,
+      "attempts_started": 0,
+      "attempts_terminal": 0,
+      "unknown_usage_calls": 0,
+      "known_prompt_tokens": 0,
+      "known_completion_tokens": 0,
+      "known_total_tokens": 0,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "complete": true
+    }
+  },
+  "provider_accounting": {
+    "schema_version": 1,
+    "started_ids": [],
+    "terminal_ids": [],
+    "orphan_terminal_ids": [],
+    "duplicate_terminal_ids": [],
+    "complete": true
+  },
+  "turn": {
+    "schema_version": 2,
+    "workspace_id": "ws_30e177dce69c4468985df8f221787bfc",
+    "chat_id": "chat_92b97c36214a431a9e4fde274f4c504e",
+    "turn_id": "turn_509a6dc6516ea53ad7f19e79d1383dd3aac336d6f3eb2b25e14dc830ede766e3",
+    "run_id": "turn_509a6dc6516ea53ad7f19e79d1383dd3aac336d6f3eb2b25e14dc830ede766e3",
+    "task_block_id": "tb_509a6dc6516ea53ad7f19e79d1383dd3",
+    "user_message_id": "msg_13b2b80eff9522837b32504b64eab4ff",
+    "assistant_message_id": "msg_302db622b880423b24e8c0fffe00d691",
+    "attempt_id": "attempt_509a6dc6516ea53ad7f19e79d1383dd3aac336d6f3eb2b25e14dc830ede766e3",
+    "idempotency_key": "d8f7520ee119479496b71d9f351e2d07",
+    "request_sha256": "e7a7d5e9c193fa5e93d601f75db09844d2397cea8dd7b3d738082a3177a32265",
+    "references": {
+      "model_ref": "cloudru_gigachat4_708b",
+      "context_ref": "stage5:chat_92b97c36214a431a9e4fde274f4c504e",
+      "config_ref": "s4b-offline:v1"
+    },
+    "state": "FAILED",
+    "cancel_requested": false,
+    "prepared": {
+      "model": {
+        "model_id": "cloudru_gigachat4_708b",
+        "display_name": "GigaChat 4 Ultra",
+        "provider": "cloudru",
+        "provider_model_id": "GigaChat/GigaChat-4-708B-A41",
+        "enabled": true,
+        "is_local": false
+      },
+      "limits": {
+        "max_messages": 32,
+        "max_message_bytes": 2048,
+        "max_request_bytes": 8192,
+        "max_response_bytes": 8192,
+        "max_output_tokens": 128,
+        "timeout_seconds": 30.0
+      },
+      "context": [
+        {
+          "role": "system",
+          "content": "# PROJECT CONTEXT\n\nПока не заполнен.\n\nЭтот файл — общий подтверждённый контекст WORKSPACE для всех его чатов.\nОн читается системой перед каждым новым RUN.\n\nВажно:\n- сюда попадают только важные и актуальные сведения о проекте;\n- LLM не должна молча менять этот контекст;\n- изменения PROJECT CONTEXT должны подтверждаться пользователем.\n"
+        }
+      ],
+      "request_ref": "sha256:88c10d55073da225a6a85d1a5c9f265b7eeea5d14368e9f100d25ea33e4b1e43"
+    },
+    "ordinary_admission": {
+      "endpoint": "https://foundation-models.api.cloud.ru/v1/chat/completions",
+      "wire_bytes": 814,
+      "wire_sha256": "dffadfe6453131cba8ea42b8d740c75dbe84981f11419c7b859332217bc65daf",
+      "policy": {
+        "schema_version": 1,
+        "revision_label": "Ordinary Cloud.ru STANDARD",
+        "run": {
+          "max_request_bytes": 8192,
+          "max_request_input_tokens_est": 8192,
+          "max_verification_request_bytes": 8192,
+          "max_verification_request_input_tokens_est": 8192,
+          "max_run_liability_tokens": 8320,
+          "max_run_attempts": 1,
+          "max_attempts_per_role": {
+            "planner": null,
+            "executor": null,
+            "dredd": null
+          },
+          "verification_reserve_tokens": 0,
+          "verification_reserve_attempts": 0
+        },
+        "estimation": {
+          "profiles": [],
+          "missing_profile": "HARD_BOUND"
+        },
+        "output_reserve": "MAX_TOKENS",
+        "compressor": {
+          "mode": "DENY"
+        },
+        "mcp": {
+          "mode": "DENY"
+        },
+        "read": {
+          "max_full_read_bytes": 2048
+        },
+        "ordinary": {
+          "mode": "BUDGET",
+          "max_request_bytes": 8192,
+          "max_request_input_tokens_est": 8192,
+          "max_scope_liability_tokens": 8320,
+          "max_scope_attempts": 1
+        }
+      },
+      "policy_sha256": "6db35ca035b2c10082b25368a8de4e51e538637abb485499469e1e99c324c6c8",
+      "provider_mode": "CLOUDRU_REAL",
+      "profile_revision": 1
+    },
+    "binding_sha256": "fba82e3171f1025a031d08e8c7ea19c1168028bb9ade8762875da7ecee1bc419"
+  }
+}

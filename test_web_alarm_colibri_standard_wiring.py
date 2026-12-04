@@ -50,12 +50,6 @@ class StandardWiringTests(s5.Fixture):
         self.grants=StandardColibriGrants()
         self.factory=OrdinaryProviderFactory.standard_colibri(
             self.api.registry,self.api,self.transport,self.grants)
-        self.capacity_check=StandardColibriTransport.require_admission_capacity
-        # The fixture simulates a positive selected-instance producer preflight.
-        # Production has no such proof in v1. The fail-closed test restores it.
-        synthetic=patch.object(StandardColibriTransport,'require_admission_capacity',autospec=True)
-        self.addCleanup(synthetic.stop)
-        self.synthetic_capacity=synthetic.start()
 
     def handle_bridge(self,request):
         self.bridge.calls.append((request.method,request.url.path))
@@ -159,7 +153,7 @@ class StandardWiringTests(s5.Fixture):
                          result['turn_id'])
         self.assertEqual(len(self.posts),1)
 
-    def test_default_standard_server_recovers_managed_binding_and_requires_server_grant(self):
+    def test_default_standard_send_uses_managed_trust(self):
         _,record=self.service.create_workspace({'title':'STANDARD managed'})
         ws,cid=record['wa_workspace_id'],'chat_'+uuid4().hex
         server=self.serve()
@@ -173,125 +167,46 @@ class StandardWiringTests(s5.Fixture):
         self.assertTrue(self.http(server,'GET','/ui/ultra-chat/capability')[1]['turn_test']['colibri_standard'])
         self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':target['target_id']},write)[0],200)
         body={'idempotency_key':uuid4().hex,'model_ref':target['target_id'],'text':'default route'}
-        self.assertEqual(self.http(server,'POST',base+'/turns',body,write)[0],403)
-        self.assertEqual(self.posts,[])
-        service=server.web_alarm_ultra_chat
         server.web_alarm_launch=SimpleNamespace(standard=True)
         server.web_alarm_instance={'profile':'standard'}
-        with patch.object(service,'_confirm_local_turn',return_value=True) as confirm:
-            status,grant=self.http(server,'POST',base+'/local-admission',{'action':'request'},write)
-            self.assertEqual((status,grant),(200,{'state':'GRANTED','uses':1,'ttl_seconds':60}))
-            self.assertEqual(confirm.call_args.args[:2],(wid,cid))
-            self.assertEqual(confirm.call_args.args[2]['target_id'],target['target_id'])
-        self.assertEqual(self.posts,[])
-        result=self.http(server,'POST',base+'/turns',body,write)[1]
+        status,result=self.http(server,'POST',base+'/turns',body,write)
+        self.assertEqual(status,200,result)
         self.assertEqual((result['state'],result['execution_mode']),('SUCCEEDED','COLIBRI_STANDARD'))
         self.assertEqual(len(self.posts),1)
-        self.assertEqual(self.http(server,'POST',base+'/turns',{**body,'idempotency_key':uuid4().hex},write)[0],403)
+        status,second=self.http(server,'POST',base+'/turns',{**body,'idempotency_key':uuid4().hex},write)
+        self.assertEqual((status,second['state']),(200,'SUCCEEDED'))
         reopened=self.serve()
         _,read2,write2=self.tokens(reopened)
         self.assertEqual(self.http(reopened,'GET',base+'/messages?limit=50',headers=read2)[1]['messages'][1]['text'],
                          'Synthetic local answer')
         self.assertEqual(self.http(reopened,'POST',base+'/turns',body,write2)[1]['turn_id'],result['turn_id'])
-        self.assertEqual(len(self.posts),1)
+        self.assertEqual(len(self.posts),2)
 
-    def test_owner_admission_route_keeps_unverified_capacity_closed(self):
-        _,cid,server,_,write,base,_,wid=self.application()
+    def test_managed_send_rechecks_revoked_trust_after_freeze(self):
+        _,record=self.service.create_workspace({'title':'STANDARD revoked trust'})
+        ws,cid=record['wa_workspace_id'],'chat_'+uuid4().hex
+        server=self.serve()
+        server.web_alarm_launch=SimpleNamespace(standard=True)
+        server.web_alarm_instance={'profile':'standard'}
+        _,_,write=self.tokens(server)
+        base=f'/ultra/chat/workspaces/{ws}/chats/{cid}'
+        self.assertEqual(self.http(server,'POST',base.rsplit('/',1)[0],
+            {'chat_id':cid,'initialize_workspace':True},write)[0],201)
         target=self.bridge.targets[0]
         self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':target['target_id']},write)[0],200)
-        body={'idempotency_key':uuid4().hex,'model_ref':target['target_id'],'text':'synthetic'}
-        status,error=self.http(server,'POST',base+'/turns',body,write)
-        self.assertEqual((status,error['error']['code']),(403,'local_permission_required'))
-        server.web_alarm_launch=SimpleNamespace(standard=True)
-        server.web_alarm_instance={'profile':'standard'}
-        with patch.object(StandardColibriTransport,'require_admission_capacity',self.capacity_check), \
-                patch.object(server.web_alarm_ultra_chat,'_confirm_local_turn') as confirm:
-            status,error=self.http(server,'POST',base+'/local-admission',{'action':'request'},write)
-            self.assertEqual((status,error['error']['code']),(409,'local_capacity_unverified'))
-            confirm.assert_not_called()
-            self.grant(wid,cid)
-            status,error=self.http(server,'POST',base+'/turns',body,write)
-            self.assertEqual((status,error['error']['code']),(409,'local_capacity_unverified'))
-        self.assertEqual(self.posts,[])
-
-    def test_owner_admission_denies_browser_authority_and_revokes(self):
-        _,cid,server,read,write,base,_,wid=self.application()
-        target=self.bridge.targets[0]
-        self.http(server,'POST',base+'/model',{'model_ref':target['target_id']},write)
-        path=base+'/local-admission'
-        request={'action':'request'}
         service=server.web_alarm_ultra_chat
-        with patch.object(service,'_confirm_local_turn',return_value=False) as confirm:
-            self.assertEqual(self.http(server,'POST',path,request,write)[0],403)
-            server.web_alarm_launch=SimpleNamespace(standard=True)
-            server.web_alarm_instance={'profile':'standard'}
-            self.assertEqual(self.http(server,'POST',path,request,read)[0],403)
-            self.assertEqual(self.http(server,'POST',path,request,{**write,'Origin':'http://foreign.invalid'})[0],403)
-            for injected in ({'confirmation':True},{'grant':True},{'instance_id':target['instance_id']},
-                             {'target_id':target['target_id']},{'launch_identity':'b'*32},{'chat_id':cid}):
-                self.assertEqual(self.http(server,'POST',path,{**request,**injected},write)[0],400)
-            confirm.assert_not_called()
-            status,error=self.http(server,'POST',path,request,write)
-            self.assertEqual((status,error['error']['code']),(403,'local_owner_confirmation_denied'))
-            confirm.side_effect=lambda *_: self.http(server,'POST',path,{'action':'revoke'},write)[0]==200
-            self.assertEqual(self.http(server,'POST',path,request,write)[0],409)
-            confirm.side_effect=None
-            confirm.return_value=True
-            self.assertEqual(self.http(server,'POST',path,request,write)[0],200)
-        self.assertEqual(self.http(server,'POST',path,{'action':'revoke'},write)[1],{'state':'REVOKED'})
-        self.assertEqual(self.http(server,'POST',base+'/turns',
-            {'idempotency_key':uuid4().hex,'model_ref':target['target_id'],'text':'revoked'},write)[0],403)
-        self.assertEqual(self.posts,[])
-
-    def test_owner_admission_classifies_producer_states_before_post(self):
-        _,cid,server,_,write,base,_,_=self.application()
-        target=self.bridge.targets[0]
-        self.http(server,'POST',base+'/model',{'model_ref':target['target_id']},write)
-        server.web_alarm_launch=SimpleNamespace(standard=True)
-        server.web_alarm_instance={'profile':'standard'}
-        for state, code in [('BUSY','slot_busy'),('UNKNOWN','local_capacity_unverified'),
-                            ('NOT_READY','target_not_ready'),('READY','chat_permission_required')]:
-            with self.subTest(state=state):
-                target.update(status=state,allowed_operations=[])
-                status,error=self.http(server,'POST',base+'/local-admission',{'action':'request'},write)
-                self.assertEqual((status,error['error']['code']),(409,code))
-        self.assertEqual(self.posts,[])
-
-    def test_owner_confirmation_does_not_transfer_to_replaced_instance(self):
-        _,cid,server,_,write,base,_,_=self.application()
-        target=self.bridge.targets[0]
-        self.http(server,'POST',base+'/model',{'model_ref':target['target_id']},write)
-        server.web_alarm_launch=SimpleNamespace(standard=True)
-        server.web_alarm_instance={'profile':'standard'}
-        def replaced(*_):
-            target['instance_id']='e'*32
-            return True
-        with patch.object(server.web_alarm_ultra_chat,'_confirm_local_turn',side_effect=replaced):
-            reply=self.http(server,'POST',base+'/local-admission',{'action':'request'},write)
-        self.assertEqual((reply[0],reply[1]['error']['code']),(409,'local_binding_changed'))
-        self.assertEqual(self.http(server,'POST',base+'/turns',
-            {'idempotency_key':uuid4().hex,'model_ref':target['target_id'],'text':'synthetic'},write)[0],403)
-        self.assertEqual(self.posts,[])
-
-    def test_dispatch_rechecks_capacity_and_client_reachability(self):
-        _,cid,server,_,write,base,_,wid=self.application()
-        target=self.bridge.targets[0]
-        self.http(server,'POST',base+'/model',{'model_ref':target['target_id']},write)
-        self.grant(wid,cid)
-        check=self.transport.run
-        body={'idempotency_key':uuid4().hex,'model_ref':target['target_id'],'text':'synthetic'}
-        def changes_at_dispatch(f,**kwargs):
-            with patch.object(StandardColibriTransport,'require_admission_capacity',self.capacity_check):
-                return check(f,**kwargs)
-        with patch.object(self.transport,'run',side_effect=changes_at_dispatch):
-            status,result=self.http(server,'POST',base+'/turns',body,write)
-        self.assertEqual((status,result['state'],result['diagnostic_code']),
-                         (200,'FAILED','local_capacity_unverified'))
-        def lost(*args,**kwargs):
-            raise httpx.ConnectError('synthetic unavailable')
-        with patch.object(self.bridge,'handle',side_effect=lost):
-            status,error=self.http(server,'POST',base+'/turns',{**body,'idempotency_key':uuid4().hex},write)
-        self.assertEqual((status,error['error']['code']),(409,'transport_error'))
+        transport=service._colibri_transport
+        original=transport.run
+        manager=self.api.ultra_connections.managed_client()
+        def revoked(f,**kwargs):
+            manager.act('disconnect',{'confirmation':'DISCONNECT COLIBRI'})
+            manager.act('connect',{'profile':str(self.bridge.profile),'bridge_id':self.bridge.bridge_id})
+            return original(f,**kwargs)
+        with patch.object(transport,'run',side_effect=revoked):
+            status,result=self.http(server,'POST',base+'/turns',
+                {'idempotency_key':uuid4().hex,'model_ref':target['target_id'],'text':'synthetic'},write)
+        self.assertEqual((status,result.get('state'),result.get('diagnostic_code')),
+                         (200,'FAILED','local_binding_changed'))
         self.assertEqual(self.posts,[])
 
     def test_degraded_one_ready_manager_keeps_catalog_and_one_addressed_post(self):
@@ -309,6 +224,8 @@ class StandardWiringTests(s5.Fixture):
         _,record=self.service.create_workspace({'title':'DEGRADED synthetic'})
         ws,cid=record['wa_workspace_id'],'chat_'+uuid4().hex
         server=self.serve()
+        server.web_alarm_launch=SimpleNamespace(standard=True)
+        server.web_alarm_instance={'profile':'standard'}
         _,read,write=self.tokens(server)
         self.assertEqual(self.http(server,'POST',f'/ultra/chat/workspaces/{ws}/chats',
             {'chat_id':cid,'initialize_workspace':True},write)[0],201)
@@ -325,9 +242,6 @@ class StandardWiringTests(s5.Fixture):
         self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':targets[1]['target_id']},write)[0],400)
         self.assertEqual(self.posts,[])
         self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':ready['target_id']},write)[0],200)
-        server.web_alarm_ultra_chat._colibri_grants.issue(workspace_id=wid,chat_id=cid,
-            bridge_id=self.bridge.bridge_id,launch_identity=self.bridge.discovery['launch_identity'],
-            target_id=ready['target_id'],instance_id=ready['instance_id'],ttl_seconds=60)
         body={'idempotency_key':uuid4().hex,'model_ref':ready['target_id'],'text':'one of ten'}
         result=self.http(server,'POST',base+'/turns',body,write)
         self.assertEqual((result[0],result[1]['state']),(200,'SUCCEEDED'))
@@ -340,11 +254,11 @@ class StandardWiringTests(s5.Fixture):
             {'idempotency_key':uuid4().hex,'model_ref':ready['target_id'],'text':'after disconnect'},write)[0],403)
         manager.act('connect',{'profile':str(self.bridge.profile),'bridge_id':self.bridge.bridge_id})
         self.assertEqual(self.http(server,'POST',base+'/turns',
-            {'idempotency_key':uuid4().hex,'model_ref':ready['target_id'],'text':'stale consent'},write)[0],403)
+            {'idempotency_key':uuid4().hex,'model_ref':ready['target_id'],'text':'explicitly reconnected'},write)[0],200)
         self.assertEqual(manager.act('delete',{'confirmation':'DELETE COLIBRI'})['state'],'NOT_CONNECTED')
         self.assertEqual(self.http(server,'GET',base+'/messages?limit=50',headers=read)[1]['messages'][-1]['text'],
                          'Synthetic local answer')
-        self.assertEqual(len(self.posts),1)
+        self.assertEqual(len(self.posts),2)
 
     def test_browser_cannot_supply_authority_and_no_secret_is_persisted(self):
         _,cid,server,_,write,base,root,wid=self.application()

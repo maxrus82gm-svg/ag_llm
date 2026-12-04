@@ -1732,6 +1732,8 @@ test('External API button: server template, masked secret, protected save, no im
   assert.equal(h.el('externalApiKey').getAttribute('type'),'password');
   await h.el('externalApiOpen').onclick();
   assert.equal(h.el('externalApiPanel').hidden,false);
+  assert.equal(h.el('evmSettingsWindow').hidden,false);
+  assert.equal(h.el('evmBuiltInSettings').hidden,true);
   for(const id of ['externalApiName','externalApiUrl','externalApiModel','externalApiKey','externalApiTimeout']){
     assert.equal(h.el(id).value,'');
   }
@@ -1748,6 +1750,7 @@ test('External API button: server template, masked secret, protected save, no im
   assert.equal(h.calls.filter(c=>c.url.includes('chat/completions')).length,0);
   h.el('externalApiCancel').onclick();
   assert.equal(h.el('externalApiPanel').hidden,true);
+  assert.equal(h.el('evmSettingsWindow').hidden,true);
   await h.el('externalApiOpen').onclick();
   assert.equal(h.el('externalApiName').value,'');
   assert.equal(h.el('externalApiSave').disabled,true);

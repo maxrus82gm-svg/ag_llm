@@ -1364,13 +1364,6 @@ class _JsonHandler(BaseHTTPRequestHandler):
         # token is never accepted), a small JSON body; the core then checks registration, identity and ownership.
         if len(self.headers.get_all('Origin', [])) != 1:
             raise ApiError(403, 'ultra_chat_forbidden', 'A same-origin request is required')
-        from .ordinary_provider import OrdinaryApplicationChatService
-        if OrdinaryApplicationChatService.is_local_admission_path(path):
-            launch = getattr(self.server, "web_alarm_launch", None)
-            instance = getattr(self.server, "web_alarm_instance", None)
-            if (getattr(launch, "standard", False) is not True or type(instance) is not dict
-                    or instance.get("profile") != "standard" or getattr(self.server, "web_alarm_offline_chat", None)):
-                raise ApiError(403, "local_owner_confirmation_unavailable", "Normal STANDARD required")
         try:
             run = self.server.web_alarm_ultra_chat.write_route(path, query)
             if body_problem == 'too_large':
@@ -1700,7 +1693,14 @@ def create_server(
         if test_turn_roots else OrdinaryApplicationChatService(
             api.registry, ordinary_factory if ordinary_factory is not None else OrdinaryProviderFactory(), api=api))  # type: ignore[attr-defined]
     server.web_alarm_cloudru_catalog_check = None
-    if ordinary_factory is not None and ordinary_factory._cloudru_fixture is not None:
+    if isinstance(server.web_alarm_ultra_chat, OrdinaryApplicationChatService):
+        def registered_standard():
+            launch = getattr(server, "web_alarm_launch", None)
+            instance = getattr(server, "web_alarm_instance", None)
+            return (getattr(launch, "standard", False) is True and type(instance) is dict
+                    and instance.get("profile") == "standard"
+                    and server.web_alarm_ultra_chat_write_access.capability()["available"])
+        server.web_alarm_ultra_chat._registered_standard = registered_standard
         server.web_alarm_cloudru_catalog_check = server.web_alarm_ultra_chat.check_cloudru
     return server
 
