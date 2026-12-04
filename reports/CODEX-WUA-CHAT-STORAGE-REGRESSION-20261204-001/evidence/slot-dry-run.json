@@ -1,0 +1,66 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "4274cc12b9266240bc4a623f83e9400b0366632ad2f29611de086cce1617b776",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 103,
+    "b11b": 109,
+    "b11e": 618
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001",
+    "problems": [],
+    "title": "",
+    "lines": 50
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001",
+    "copy_sha256": "2c23657cea77424baf07c97884b71d9fd0c8282ceb9a9e5b61d680ed77cae72a",
+    "history_id": "H-CODEX-000064",
+    "history_record": "reports/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "4274cc12b9266240bc4a623f83e9400b0366632ad2f29611de086cce1617b776",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001",
+    "copy_sha256": "2c23657cea77424baf07c97884b71d9fd0c8282ceb9a9e5b61d680ed77cae72a",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001/handoff_task.md",
+    "archive_sha256": "f1532a807ea8e499adff2f6cbce15752e6a70f537ab0d78ff3f266af4b7ff278"
+   },
+   "history_id": "H-CODEX-000065",
+   "new_card_sha256": "3aca8bd4e29d7de4211cfb6c13cfa1f7bd6edb5492d16f90f0e7d5dd6e8e5b96",
+   "copy_sha256_lf": "aec01f8ca9676be101b47d13b24d429b7050bf8865c5a236615fa15b0d82ec24",
+   "copy_lines": 50,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  }
+ ],
+ "result": "DRY RUN OK",
+ "task_id": "CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001"
+}

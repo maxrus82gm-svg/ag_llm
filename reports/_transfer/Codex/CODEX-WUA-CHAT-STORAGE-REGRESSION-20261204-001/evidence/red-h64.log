@@ -1,0 +1,56 @@
+H64_SIDEBAR_SHA256=a6450d4f19ae2e28dd00083a411423ca21a042295bd9089f591c813f46f4145f
+test_personal_containers_stay_personal_across_storage_changes_and_restart (test_web_alarm_chat_sidebar.CompactSidebarTests.test_personal_containers_stay_personal_across_storage_changes_and_restart) ... FAIL
+test_archiving_former_personal_container_is_refused_without_hiding_its_chats (test_web_alarm_chat_sidebar.CompactSidebarTests.test_archiving_former_personal_container_is_refused_without_hiding_its_chats) ... FAIL
+test_sidebar_recovers_h64_personal_group_hidden_before_upgrade (test_web_alarm_chat_sidebar.CompactSidebarTests.test_sidebar_recovers_h64_personal_group_hidden_before_upgrade) ... FAIL
+
+======================================================================
+FAIL: test_personal_containers_stay_personal_across_storage_changes_and_restart (test_web_alarm_chat_sidebar.CompactSidebarTests.test_personal_containers_stay_personal_across_storage_changes_and_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_chat_sidebar.py", line 172, in test_personal_containers_stay_personal_across_storage_changes_and_restart
+    self.assertEqual({w["wa_workspace_id"]: w["personal"] for w in sidebar["workspaces"]},
+AssertionError: {'ws_[30 chars]4e': False, 'ws_6cce48fdfefe4708bd3f6ebeab6e01[98 chars]alse} != {'ws_[30 chars]4e': True, 'ws_6cce48fdfefe4708bd3f6ebeab6e01c[96 chars]alse}
+  {'ws_558eb5497e6b4ae9a2e9daff3b820119': False,
+-  'ws_6cce48fdfefe4708bd3f6ebeab6e01cb': False,
+?                                         ^^^^
+
++  'ws_6cce48fdfefe4708bd3f6ebeab6e01cb': True,
+?                                         ^^^
+
+   'ws_b159239c1f4145b5a041765aad6c90ce': False,
+-  'ws_e39691cd678e49d0b264fb4916ffc74e': False}
+?                                         ^^^^
+
++  'ws_e39691cd678e49d0b264fb4916ffc74e': True}
+?                                         ^^^
+
+
+======================================================================
+FAIL: test_archiving_former_personal_container_is_refused_without_hiding_its_chats (test_web_alarm_chat_sidebar.CompactSidebarTests.test_archiving_former_personal_container_is_refused_without_hiding_its_chats)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_chat_sidebar.py", line 232, in test_archiving_former_personal_container_is_refused_without_hiding_its_chats
+    self.assertEqual(status, 409)
+AssertionError: 200 != 409
+
+======================================================================
+FAIL: test_sidebar_recovers_h64_personal_group_hidden_before_upgrade (test_web_alarm_chat_sidebar.CompactSidebarTests.test_sidebar_recovers_h64_personal_group_hidden_before_upgrade)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_chat_sidebar.py", line 207, in test_sidebar_recovers_h64_personal_group_hidden_before_upgrade
+    self.assertEqual([(w["wa_workspace_id"], w["personal"], w["chats"][0]["chat_id"])
+AssertionError: Lists differ: [] != [('ws_99aaebcd94d34de4bdc7ae3da2a107c9', T[41 chars]8b')]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('ws_99aaebcd94d34de4bdc7ae3da2a107c9', True, 'chat_f10656af99824895b5accf7bc7d8898b')
+
+- []
++ [('ws_99aaebcd94d34de4bdc7ae3da2a107c9',
++   True,
++   'chat_f10656af99824895b5accf7bc7d8898b')]
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.501s
+
+FAILED (failures=3)

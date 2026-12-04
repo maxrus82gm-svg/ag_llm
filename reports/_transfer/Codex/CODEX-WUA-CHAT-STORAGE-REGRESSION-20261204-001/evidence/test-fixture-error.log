@@ -1,0 +1,24 @@
+test_personal_containers_stay_personal_across_storage_changes_and_restart (test_web_alarm_chat_sidebar.CompactSidebarTests.test_personal_containers_stay_personal_across_storage_changes_and_restart) ... ERROR
+test_archiving_former_personal_container_is_refused_without_hiding_its_chats (test_web_alarm_chat_sidebar.CompactSidebarTests.test_archiving_former_personal_container_is_refused_without_hiding_its_chats) ... ERROR
+
+======================================================================
+ERROR: test_personal_containers_stay_personal_across_storage_changes_and_restart (test_web_alarm_chat_sidebar.CompactSidebarTests.test_personal_containers_stay_personal_across_storage_changes_and_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_chat_sidebar.py", line 143, in test_personal_containers_stay_personal_across_storage_changes_and_restart
+    core.commit_raw_message(default_root, default_chat, fresh("msg"), "Original history")
+TypeError: commit_raw_message() missing 1 required positional argument: 'original_text'
+
+======================================================================
+ERROR: test_archiving_former_personal_container_is_refused_without_hiding_its_chats (test_web_alarm_chat_sidebar.CompactSidebarTests.test_archiving_former_personal_container_is_refused_without_hiding_its_chats)
+OFFLINE_NETWORK_DENIALS=0
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_chat_sidebar.py", line 189, in test_archiving_former_personal_container_is_refused_without_hiding_its_chats
+    core.commit_raw_message(root, cid, fresh("msg"), "Original history")
+TypeError: commit_raw_message() missing 1 required positional argument: 'original_text'
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.364s
+
+FAILED (errors=2)

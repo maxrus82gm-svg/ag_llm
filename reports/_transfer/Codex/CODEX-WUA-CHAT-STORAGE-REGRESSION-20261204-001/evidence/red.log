@@ -1,0 +1,38 @@
+test_personal_containers_stay_personal_across_storage_changes_and_restart (test_web_alarm_chat_sidebar.CompactSidebarTests.test_personal_containers_stay_personal_across_storage_changes_and_restart) ... FAIL
+test_archiving_former_personal_container_is_refused_without_hiding_its_chats (test_web_alarm_chat_sidebar.CompactSidebarTests.test_archiving_former_personal_container_is_refused_without_hiding_its_chats) ... FAIL
+
+OFFLINE_NETWORK_DENIALS=0
+======================================================================
+FAIL: test_personal_containers_stay_personal_across_storage_changes_and_restart (test_web_alarm_chat_sidebar.CompactSidebarTests.test_personal_containers_stay_personal_across_storage_changes_and_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_chat_sidebar.py", line 169, in test_personal_containers_stay_personal_across_storage_changes_and_restart
+    self.assertEqual({w["wa_workspace_id"]: w["personal"] for w in sidebar["workspaces"]},
+AssertionError: {'ws_[30 chars]dc': False, 'ws_98cb7758faba4fe88fd930f78eb6b1[98 chars]alse} != {'ws_[30 chars]dc': True, 'ws_98cb7758faba4fe88fd930f78eb6b12[96 chars]alse}
+  {'ws_15606765a3b64836936cead7e9ce0ed7': False,
+-  'ws_71b5351cc0c840b6870f1904072af5dc': False,
+?                                         ^^^^
+
++  'ws_71b5351cc0c840b6870f1904072af5dc': True,
+?                                         ^^^
+
+-  'ws_98cb7758faba4fe88fd930f78eb6b123': False,
+?                                         ^^^^
+
++  'ws_98cb7758faba4fe88fd930f78eb6b123': True,
+?                                         ^^^
+
+   'ws_e5804f9cccf4420995f2cd4dc210af05': False}
+
+======================================================================
+FAIL: test_archiving_former_personal_container_is_refused_without_hiding_its_chats (test_web_alarm_chat_sidebar.CompactSidebarTests.test_archiving_former_personal_container_is_refused_without_hiding_its_chats)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "M:\GitHub\ag_llm\test_web_alarm_chat_sidebar.py", line 199, in test_archiving_former_personal_container_is_refused_without_hiding_its_chats
+    self.assertEqual(status, 409)
+AssertionError: 200 != 409
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.426s
+
+FAILED (failures=2)

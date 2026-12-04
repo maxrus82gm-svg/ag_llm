@@ -173,14 +173,14 @@ class ChatSidebar:
         self._save(state)
         return 200, {"folder": str(root)}
 
-    def _managed_parent(self, *, verify=True):
+    def _managed_parent(self, *, verify=True, state=None):
         if self.test:
             self.service._check_scope()
             parent = self.service.projects
         elif self.service._factory._fixture is not None:
             parent = self.service._factory._root / "projects"
         else:
-            parent = self.configured_root() / "chat_workspaces"
+            parent = self.configured_root(state) / "chat_workspaces"
         if verify:
             self._safe(parent.parent, directory=True)
             self._safe(parent, directory=True)
@@ -219,7 +219,7 @@ class ChatSidebar:
             return data
         items = []
         total = 0
-        parent = self._managed_parent(verify=False)
+        parent = self._managed_parent(verify=False, state=s)
         for w in data["workspaces"]:
             ws = w["wa_workspace_id"]
             record = self.service._registration(ws)

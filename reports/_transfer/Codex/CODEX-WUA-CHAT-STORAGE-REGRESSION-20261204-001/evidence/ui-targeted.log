@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: Studio chat folder settings use the existing picker with separate read and write capabilities
+ok 1 - Studio chat folder settings use the existing picker with separate read and write capabilities
+  ---
+  duration_ms: 57.701
+  type: 'test'
+  ...
+# Subtest: Personal chat button creates direct chat without a Workspace picker or provider send
+ok 2 - Personal chat button creates direct chat without a Workspace picker or provider send
+  ---
+  duration_ms: 19.2721
+  type: 'test'
+  ...
+# Subtest: Compact sidebar creates personal and empty Workspace directly, renders all nested lists, archives by ID
+ok 3 - Compact sidebar creates personal and empty Workspace directly, renders all nested lists, archives by ID
+  ---
+  duration_ms: 49.8982
+  type: 'test'
+  ...
+# Subtest: Compact sections independently collapse and persist; inline rename Enter/Escape is scoped and never selects another chat
+ok 4 - Compact sections independently collapse and persist; inline rename Enter/Escape is scoped and never selects another chat
+  ---
+  duration_ms: 27.6186
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 287.435
