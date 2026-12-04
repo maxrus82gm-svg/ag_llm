@@ -6,7 +6,7 @@
   "title": "Завершение штатного допуска локальных LLM к генерации в Neuropolis Studio.",
   "date": "2026-12-03",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PASS / exact #745 scoped independent Windows OFFLINE CI 47170858683: 52/52 manifest, 65 Python executions +145 UI PASS; M1-11 PARTIAL / capacity BLOCKED; GUI/LIVE NOT RUN; separate RT002 S1 STATIC FAIL",
   "sources": {
     "assignment": {
       "path": "reports/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/handoff_task.md",
@@ -15,7 +15,33 @@
     "report": {
       "path": "reports/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/report.md",
       "sha256": "cfbc4298fe94885256ab91d766201d56d1d81ee011c039ccf6aa7116dbd4a811"
+    },
+    "review": {
+      "path": "reports/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/review_web44.md",
+      "sha256": "c81f032a5e9460c1857e13a4280ae5787b87429cfc32a829a6ddb4659701e32b"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001",
+      "history_id": "H-CODEX-000062",
+      "agent": "codex",
+      "title": "Завершение штатного допуска локальных LLM к генерации в Neuropolis Studio.",
+      "date": "2026-12-03",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/handoff_task.md",
+          "sha256": "5086be55db38994b4b5a7f95a25316a95da5b54753338cc15a42126adaef21ee"
+        },
+        "report": {
+          "path": "reports/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/report.md",
+          "sha256": "cfbc4298fe94885256ab91d766201d56d1d81ee011c039ccf6aa7116dbd4a811"
+        }
+      },
+      "previous": []
+    }
+  ]
 }

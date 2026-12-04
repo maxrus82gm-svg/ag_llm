@@ -1,0 +1,189 @@
+name: WEB44 H62 independent Windows OFFLINE
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - '.github/workflows/gpt-web44-h62-independent.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  h62:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Configure exact source checkout
+        shell: pwsh
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: '67c4eb4195b14076dd2121a43f1b9379fb8e7177'
+          persist-credentials: false
+          sparse-checkout: |
+            web_alarm
+            tools
+            .github/workflows
+            reports/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001
+            reports/_transfer/Codex/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001
+            reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence
+            reports/CLAUDE-WUA-CHAT-S1-READONLY-UI-001/tools
+            reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001/guard
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install known H61 CI dependencies and record actual environment
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check httpx==0.28.1 pywin32==312 jsonschema==4.23.0 mcp==2.2.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import httpx, jsonschema, win32api, win32con, win32security; from mcp.server.mcpserver import MCPServer; print('H62_IMPORTS_OK')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python --version
+          node --version
+          python -m pip freeze | Tee-Object -FilePath "$env:RUNNER_TEMP/h62-deps.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify source pin and all 52 manifest rows
+        id: integrity
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne '67c4eb4195b14076dd2121a43f1b9379fb8e7177') { throw "Wrong source: $actual" }
+          $actual | Tee-Object -FilePath "$env:RUNNER_TEMP/h62-source.log"
+          "CODEX_REVIEW_ARENA=$env:GITHUB_WORKSPACE" | Out-File $env:GITHUB_ENV -Append
+          "CODEX_REVIEW_SANDBOX=$env:GITHUB_WORKSPACE/runtime/h62-independent" | Out-File $env:GITHUB_ENV -Append
+          @'
+          import hashlib, json, pathlib
+          transfer = pathlib.Path('reports/_transfer/Codex/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001')
+          m = json.loads((transfer/'manifest.json').read_text(encoding='utf-8-sig'))
+          assert m['task_id'] == 'CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001'
+          def verify(p, row):
+              raw = p.read_bytes()
+              lf = raw.replace(b'\r\n', b'\n')
+              for label, v in [('raw', raw), ('LF', lf), ('CRLF', lf.replace(b'\n', b'\r\n'))]:
+                  if len(v)==row['bytes'] and hashlib.sha256(v).hexdigest()==row['sha256']:
+                      print('MANIFEST_OK', label, str(p))
+                      return raw
+              raise AssertionError(str(p))
+          count = 0
+          for row in m['files']:
+              verify(transfer/row['path'], row)
+              count += 1
+          for row in m['changed_files']:
+              raw = verify(pathlib.Path(row['path']), row)
+              snap = verify(transfer/row['transfer_path'], row)
+              assert raw == snap, row['path']
+              count += 1
+          for row in m['dependency_files']:
+              verify(pathlib.Path(row['path']), row)
+              count += 1
+          assert count == 52, count
+          print('MANIFEST_52_OF_52_OK')
+          '@ | Set-Content -Encoding utf8 _h62_integrity.py
+          python -B -X utf8 _h62_integrity.py 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h62-integrity.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Guard negative control
+        id: guard
+        if: steps.integrity.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/evidence/offline_runner.py script reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence/guard_negative_control.py 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h62-guard.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'OFFLINE_GUARD_NEGATIVE_CONTROL=DENIED' "$env:RUNNER_TEMP/h62-guard.log")) { throw 'Negative control missing' }
+      - name: Independent grant replacement and expiry oracle
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          @'
+          import unittest
+          from unittest.mock import patch
+          from web_alarm.ordinary_provider import StandardColibriGrants
+          from web_alarm.ultra_chat import UltraChatError
+          class IndependentGrant(unittest.TestCase):
+              def test_reissued_equal_grant_cannot_authorize_old_freeze(self):
+                  g = StandardColibriGrants()
+                  kw = dict(workspace_id='w', chat_id='chat_'+32*'a',
+                            bridge_id=32*'b', launch_identity=32*'c',
+                            target_id='tgt_'+64*'d', instance_id=32*'e', ttl_seconds=60)
+                  key = (kw['workspace_id'], kw['chat_id'])
+                  with patch('web_alarm.ordinary_provider.time.monotonic',return_value=100.0):
+                      g.issue(**kw)
+                      old = g.check(*key)
+                      g.issue(**kw)
+                      new = g.check(*key)
+                      self.assertEqual(old,new)
+                      self.assertIsNot(old,new)
+                      with self.assertRaises(UltraChatError) as denied:
+                          g.check(*key,consume=True,expected=old)
+                      self.assertEqual(denied.exception.code,'local_permission_required')
+                      self.assertIs(g.check(*key,consume=True,expected=new),new)
+                      with self.assertRaises(UltraChatError):
+                          g.check(*key,consume=True,expected=new)
+                  print('H62_GRANT_REPLACEMENT_ORACLE_PASS')
+              def test_expiry_boundary_and_revocation(self):
+                  g=StandardColibriGrants()
+                  kw=dict(workspace_id='w',chat_id='chat_'+32*'a',bridge_id=32*'b',
+                          launch_identity=32*'c',target_id='tgt_'+64*'d',instance_id=32*'e',ttl_seconds=60)
+                  key=(kw['workspace_id'],kw['chat_id'])
+                  with patch('web_alarm.ordinary_provider.time.monotonic',return_value=100.0):
+                      g.issue(**kw)
+                  with patch('web_alarm.ordinary_provider.time.monotonic',return_value=160.0):
+                      with self.assertRaises(UltraChatError):
+                          g.check(*key,consume=True)
+                      g.issue(**kw)
+                      g.revoke_all()
+                      with self.assertRaises(UltraChatError):
+                          g.check(*key)
+                  print('H62_GRANT_EXPIRY_REVOKE_ORACLE_PASS')
+          '@ | Set-Content -Encoding utf8 _h62_independent_probe.py
+          python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/evidence/offline_runner.py unittest _h62_independent_probe.IndependentGrant 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h62-independent-oracle.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Changed STANDARD grant path and Bridge regression
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          $env:CODEX_REVIEW_SANDBOX="$env:GITHUB_WORKSPACE/runtime/h62-independent-bridge"
+          python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/evidence/offline_runner.py unittest test_web_alarm_colibri_standard_wiring test_web_alarm_colibri_bridge_transport 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h62-bridge.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'Ran 52 tests' "$env:RUNNER_TEMP/h62-bridge.log")) { throw 'Count mismatch' }
+      - name: Addressed ordinary chat and external route regressions
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          $env:CODEX_REVIEW_SANDBOX="$env:GITHUB_WORKSPACE/runtime/h62-independent-app"
+          python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/evidence/offline_runner.py unittest test_web_alarm_ordinary_application.ApplicationTests.test_standard_exact_wire_terminal_history_usage_model_and_reopen test_web_alarm_ordinary_application.ApplicationTests.test_evm_disable_blocks_new_send_but_keeps_chat_history_and_accepted_replay test_web_alarm_ordinary_application.ApplicationTests.test_default_standard_hold_before_turn_raw_token_or_network test_web_alarm_ordinary_application.ApplicationTests.test_model_settings_and_workspace_isolation test_web_alarm_ordinary_application.CloudRuApplicationTests.test_external_and_local_catalogs_keep_independent_choices test_web_alarm_ordinary_application.CloudRuApplicationTests.test_cloudru_no_catalog_or_authority_never_dispatches test_web_alarm_external_api.ExternalApiTests.test_http_requires_origin_and_write_token test_web_alarm_ordinary_admission.AdmissionTests.test_s2_deny_is_zero_send_failed_zero_usage_attempts 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h62-app.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch 'Ran 8 tests' "$env:RUNNER_TEMP/h62-app.log")) { throw 'Count mismatch' }
+      - name: Reproduce author intermittent selection case independently
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          $failed=$false
+          foreach ($i in 1..3) {
+            $env:CODEX_REVIEW_SANDBOX="$env:GITHUB_WORKSPACE/runtime/h62-independent-choice-$i"
+            python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001/evidence/offline_runner.py unittest test_web_alarm_ultra_connections.SelectionTests.test_concurrent_choices_leave_one_valid_file 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h62-choice-$i.log"
+            if ($LASTEXITCODE -ne 0) { $failed=$true }
+          }
+          if ($failed) { throw 'Selection race reproduced; preserve all three logs' }
+      - name: Changed shared UI regression
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          node --test test_web_alarm_ultra_chat_ui.js test_web_alarm_evm_ui.js 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h62-ui.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Select-String -Quiet -SimpleMatch '# pass 145' "$env:RUNNER_TEMP/h62-ui.log")) { throw 'Count mismatch' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h62-independent-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/h62-*.log
+          if-no-files-found: warn
+          retention-days: 14

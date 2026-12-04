@@ -1,0 +1,40 @@
+{
+  "task_id": "CODEX-WUA-COLIBRI-M1-11-CHAT-ADMISSION-20261203-001",
+  "history_id": "H-CODEX-000062",
+  "source_sha": "67c4eb4195b14076dd2121a43f1b9379fb8e7177",
+  "workflow_sha": "8d04618724aac052da82bc54caf506cf629f8606",
+  "run_id": 47170858683,
+  "job_id": 144483499138,
+  "artifact_id": 15759306402,
+  "status": "success",
+  "checked_manifest_rows": 52,
+  "exact_changed_snapshot_blobs": 7,
+  "python": {
+    "independent_oracle": 2,
+    "bridge_standard": 52,
+    "addressed_app": 8,
+    "selection_repeat": 3
+  },
+  "node_ui": {
+    "pass": 145,
+    "fail": 0
+  },
+  "test_executions": 210,
+  "guard_negative": "OFFLINE_GUARD_NEGATIVE_CONTROL=DENIED",
+  "python_unexpected_network_denials": 0,
+  "adjacent": {
+    "run_id": 47170858766,
+    "job_id": 144483501119,
+    "status": "failure",
+    "step": "S1 STATIC source census - NOT the private-RAW full S1 gate",
+    "test": "StaticRouteInventoryTests.test_production_send_sites_match_inventory_with_multiplicity",
+    "result": "15 PASS / 1 FAIL",
+    "error": "AssertionError: [('launcher.py', 'changed reconciliation AST', 'main')]",
+    "unchanged_blob_sha": {
+      "launcher": "b4efe0e1b89897b2d20ef2161e9d86748bfa17d4",
+      "test": "a42b438ec074b920e11754c830dac8e8e1b5c57e",
+      "reconciliation": "be80814624a611848944968af919d487a3d33069"
+    }
+  },
+  "scope": "bounded H62 independent OFFLINE, author PARTIAL, actual capacity BLOCKED, native dialog and LIVE NOT RUN"
+}
