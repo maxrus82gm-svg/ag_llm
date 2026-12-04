@@ -1,5 +1,7 @@
 # Оперативная память проекта — №34
 
+**04.12.2026 — OWNER-DEC-TEMP-BLOCK-20261204-001 / TEMP-BLOCK-01:** канон №000 «Сигналы владельцу», короткий `Блокировка.md`, обязательный BLOCK-READ при входе/TASK/сдаче/merge. Эталон Colibri #207. Новые искусственные временные ограничения только по предварительному синему запросу и явному согласию; реестр, маркировка, срок и проверенное снятие. Существующие штатные auth/identity/idempotency/Manager admission и TEST isolation сохраняются. Адресная инвентаризация #745: LEGACY-LIVE-01, LEGACY-CAPACITY-01, LEGACY-H62-DIALOG-01, LEGACY-WAPI-01; полный аудит OPEN, реализация и тесты NOT RUN. Прежний общий LIVE HOLD штатного чата отменён владельцем; CAPACITY телеметрия, не новый универсальный барьер. H62 independent OFFLINE PASS исторический; M1-11 PARTIAL. NEXT: ранее подготовленная CODEX-WUA-LIVE-TRANSPORT-20261204-001 и поправка Colibri CAPACITY; перед назначением свежий BLOCK-READ, LOCAL-PLAN-01 и owner assign. RT002 S1 STATIC отдельный FAIL; история сохранена.
+
 **WEB44 / 03.12.2026 — текущий срез, не журнал.** Studio main #745 `67c4eb4195b14076dd2121a43f1b9379fb8e7177`, #746 independent H62 CI SUCCESS. WUA-COLIBRI-BRIDGE-001/MVP1 IN_PROGRESS; H62 scoped OFFLINE PASS / M1-11 PARTIAL; joint GUI bounded PASS / overall PARTIAL; separate RT002 S1 STATIC FAIL; LIVE/REAL/paid HOLD. №40 — координация.
 
 ### Цель и ближайший приоритет
