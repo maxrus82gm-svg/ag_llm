@@ -147,7 +147,7 @@ jobs:
           python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001/evidence/offline_runner.py unittest _h64_independent.IndependentPersonalStorage.test_old_personal_stays_personal_after_path_change _h64_independent.IndependentPersonalStorage.test_old_personal_archive_protection_survives_path_change 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h65-independent-sidebar.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $log="$env:RUNNER_TEMP/h65-independent-sidebar.log"
-          if (!(Select-String -Quiet -Pattern '^Ran 2 tests?' $log) -or !(Select-String -Quiet -Pattern '^OK $log) -or !(Select-String -Quiet -SimpleMatch 'OFFLINE_NETWORK_DENIALS=0' $log) -or !(Select-String -Quiet -SimpleMatch 'H64_OLD_PERSONAL_FLAG True' $log) -or !(Select-String -Quiet -SimpleMatch 'H64_OLD_PERSONAL_ARCHIVE_STATUS 409' $log)) { throw 'H65 original oracle count/value mismatch' }
+          if (!(Select-String -Quiet -Pattern '^Ran 2 tests?' $log) -or !(Select-String -Quiet -Pattern '^OK$' $log) -or !(Select-String -Quiet -SimpleMatch 'OFFLINE_NETWORK_DENIALS=0' $log) -or !(Select-String -Quiet -SimpleMatch 'H64_OLD_PERSONAL_FLAG True' $log) -or !(Select-String -Quiet -SimpleMatch 'H64_OLD_PERSONAL_ARCHIVE_STATUS 409' $log)) { throw 'H65 original oracle count/value mismatch' }
       - name: Affected permanent storage and registry regression
         if: steps.guard.outcome == 'success' && !cancelled()
         shell: pwsh
