@@ -2,7 +2,7 @@
 
 **04.12.2026 — OWNER-DEC-TEMP-BLOCK-20261204-001 / TEMP-BLOCK-01:** канон №000, BLOCK-READ at entry/TASK/finish/merge, no new artificial block without explicit consent. LEGACY-LIVE-01, LEGACY-CAPACITY-01, LEGACY-H62-DIALOG-01, LEGACY-WAPI-01 OPEN. General LIVE HOLD revoked; CAPACITY telemetry-only; auth/identity/idempotency/atomic Manager admission/TEST isolation retained. Full audit OPEN; historical H62 OFFLINE PASS not current gate. See №05/06 and Блокировка.md.
 
-**WEB46 / 08.12.2026 — текущий срез, не журнал.** Main 23bf2013dfa381326007495e6a4ea5b46156325e; GPT source #754 a097a8511f42f64a9b34fd49415f7c0d1312e2ee; H66 PARTIAL, [review](../reports/WUA-UNIFIED-API-REAL-20261205-001/review_web46.md). H65 scoped 18/18 PASS; OWNER CPU/CUDA bounded REAL PASS, loaded build/full joint acceptance OPEN. MVP1 IN_PROGRESS обе стороны. General ordinary local LIVE HOLD revoked 04.12; CAPACITY telemetry-only; Manager atomic admission.
+**WEB47 / 08.12.2026 — текущий срез, не журнал.** Main/source #754 a097a8511f42f64a9b34fd49415f7c0d1312e2ee; GPT baseline #755 be4ed7fadcb93a26119e7b601c8ed20c5393c983 (docs only); H66 PARTIAL, [review](../reports/WUA-UNIFIED-API-REAL-20261205-001/review_web46.md). H65 scoped 18/18 PASS; OWNER CPU/CUDA bounded REAL PASS, loaded build/full joint acceptance OPEN. MVP1 IN_PROGRESS обе стороны. General ordinary local LIVE HOLD revoked 04.12; CAPACITY telemetry-only; Manager atomic admission.
 
 ### Цель и ближайший приоритет
 
@@ -50,8 +50,8 @@ External API E1: H66 shared editor and template CRUD, protected DPAPI/native OAu
 
 ### Current evidence locators and next
 
-1. H66 #754 PARTIAL: [review](../reports/WUA-UNIFIED-API-REAL-20261205-001/review_web46.md); отдельный bounded RT002 S1 route inventory repair, no blind repin; repeat S1→S2/D8 + skipped gates. No new assignment yet.
-2. После OFFLINE gates — отдельный OWNER GO на один короткий ordinary REAL Cloud.ru Turn (quota H66 2/2 used), identity/terminal/history/usage и GUI; no retry UNKNOWN. Local stats, queue/stop/reconnect, engine adapters separate; atomic Manager admission.
+1. H66 #754 PARTIAL: [review](../reports/WUA-UNIFIED-API-REAL-20261205-001/review_web46.md); отдельный bounded RT002 S1 route inventory repair, no blind repin; repeat S1→S2/D8 + skipped gates. No new assignment yet. WEB47: doc audit H66 3/3 source SHA match; existing OPEN preserved; H53/H54 restored in full registry, wider index/EOL validation OPEN under existing №05 FOLLOWUP. No product PASS.
+2. После OFFLINE gates — отдельный OWNER GO на один короткий ordinary REAL Cloud.ru Turn (quota H66 2/2 used), identity/terminal/history/usage и GUI; no retry UNKNOWN. Local stats, queue/stop/reconnect, engine adapters separate; atomic Manager admission. Затем отдельная физическая API-config GUI приёмка; streaming/reasoning/telemetry и verified deployment ID — самостоятельные FOLLOWUP. После каждого шага independent/owner gates и №18; H66 PARTIAL history unchanged. Не замещать прежний план, сохранять все OPEN.
 3. Документационная оптимизация — отдельная работа, №08/40/18/000 обновлены №737–739; №36.1 сокращается без изменения норм, не coding TASK. Независимая приёмка документации ещё не завершена. Не считать сокращение техническим PASS.
 
 **Обслуживание №34:** после значимого результата заменять состояние, завершённое оставлять лишь как зависимость NEXT. Перед вытеснением проверить адрес сохранения уникального факта, активного OPEN и правила; history №05/06/reports по ID, архитектура — профиль. Цель 15–25 тыс. символов, абсолютный предел 50 тыс.; измерить при входе/обновлении/closeout по №18, зафиксировать DOC SIZE HOLD/OPEN при превышении. Историю по необходимости до 5 кратких результатов, до 10 при обосновании, не читать архивы целиком.
