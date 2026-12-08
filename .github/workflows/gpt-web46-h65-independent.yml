@@ -1,0 +1,166 @@
+name: WEB46 H65 independent Windows OFFLINE
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - '.github/workflows/gpt-web46-h65-independent.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  h65:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Set checkout policy
+        shell: pwsh
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'c6c9e8ee901738e7f63e37be26de5cb51768d2d3'
+          persist-credentials: false
+          sparse-checkout: |
+            web_alarm
+            tools
+            reports/_transfer/Codex/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001
+            reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001/guard
+            reports/CODEX-WUA-COLIBRI-RECOVERY-RACE-20261202-001/evidence
+            reports/CLAUDE-WUA-CHAT-S1-READONLY-UI-001/tools
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dependency and source preflight
+        id: setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          python -m pip install --disable-pip-version-check httpx==0.28.1 pywin32==312 jsonschema==4.26.0 mcp==2.2.0 pytest==9.1.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import httpx, jsonschema, win32api, win32con, win32security, pytest; from mcp.server.mcpserver import MCPServer; print('H65_IMPORTS_OK')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python --version
+          node --version
+          python -m pip freeze | Tee-Object -FilePath "$env:RUNNER_TEMP/h65-deps.log"
+          if ((git rev-parse HEAD) -ne 'c6c9e8ee901738e7f63e37be26de5cb51768d2d3') { throw 'Wrong source' }
+          "CODEX_REVIEW_ARENA=$env:GITHUB_WORKSPACE" | Out-File $env:GITHUB_ENV -Append
+          "CODEX_REVIEW_SANDBOX=$env:GITHUB_WORKSPACE/runtime/h65-web46-guard" | Out-File $env:GITHUB_ENV -Append
+      - name: Verify pinned H65 manifest and test dependencies
+        id: integrity
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, json, pathlib, subprocess
+          t='reports/_transfer/Codex/CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001'
+          def git_bytes(p):
+              return subprocess.check_output(['git','show','HEAD:'+p])
+          m=json.loads(git_bytes(t+'/manifest.json').decode('utf-8-sig'))
+          assert m['task_id']=='CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001'
+          assert m['history_id']=='H-CODEX-000065'
+          def verify(raw,row,path):
+              lf=raw.replace(b'\r\n',b'\n')
+              assert hashlib.sha256(lf).hexdigest()==row['sha256_lf'], path
+              assert any(len(b)==row['size_bytes'] and hashlib.sha256(b).hexdigest()==row['sha256'] for b in (raw,lf,lf.replace(b'\n',b'\r\n'))),path
+              assert hashlib.sha1(b'blob '+str(len(lf)).encode()+b'\0'+lf).hexdigest()==row['computed_blob_sha1_lf'],path
+              return lf
+          for group,n in [('files',24),('source_fingerprints',3),('dependency_fingerprints',23)]:
+              assert len(m[group])==n,(group,len(m[group]))
+              for key,row in m[group].items():
+                  path=t+'/'+key if group=='files' else key
+                  b=verify(git_bytes(path),row,path)
+                  if group=='source_fingerprints':
+                      assert b==verify(git_bytes(t+'/snapshot/'+key),row,key),key
+                  if group!='files' and pathlib.Path(key).is_file():
+                      assert b==verify(pathlib.Path(key).read_bytes(),row,key),key
+              print('H65_MANIFEST_OK',group,n)
+          guard='reports/_transfer/Codex/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001/evidence/offline_runner.py'
+          assert subprocess.check_output(['git','rev-parse','HEAD:'+guard]).decode().strip()=='f750fc42973142c4e5c97c7d08f431313443ae7d'
+          assert pathlib.Path(guard).read_bytes()==git_bytes(guard)
+          print('ORIGINAL_H64_GUARD_BLOB_OK')
+          '@ | Set-Content -Encoding utf8 _h65_integrity.py
+          python -B -X utf8 _h65_integrity.py 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h65-integrity.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Negative control for network guard
+        id: guard
+        if: steps.integrity.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          @'
+          import socket, unittest
+          class GuardNegative(unittest.TestCase):
+              def test_dns_denied(self):
+                  with self.assertRaisesRegex(OSError,'OFFLINE guard denied'):
+                      socket.getaddrinfo('example.invalid',443)
+          '@ | Set-Content -Encoding utf8 _h64_guard.py
+          # The runner deliberately returns 1 when it records the expected denial.
+          python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001/evidence/offline_runner.py unittest _h64_guard.GuardNegative 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h65-guard.log"
+          $code=$LASTEXITCODE
+          if ($code -ne 1 -or !(Select-String -Quiet -SimpleMatch 'OFFLINE_NETWORK_DENIALS=1' "$env:RUNNER_TEMP/h65-guard.log") -or !(Select-String -Quiet -SimpleMatch 'Ran 1 test' "$env:RUNNER_TEMP/h65-guard.log") -or !(Select-String -Quiet -Pattern '^OK$' "$env:RUNNER_TEMP/h65-guard.log")) { throw 'Guard negative oracle failed' }
+          exit 0
+      - name: Independent old personal chat category and protection oracle
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          $env:CODEX_REVIEW_SANDBOX="$env:GITHUB_WORKSPACE/runtime/h65-web46-sidebar"
+          @'
+          from test_web_alarm_chat_sidebar import CompactSidebarTests, BASE, fresh
+          class IndependentPersonalStorage(CompactSidebarTests):
+              def test_old_personal_stays_personal_after_path_change(self):
+                  server=self.serve()
+                  _,read,write=self.tokens(server)
+                  old=fresh("chat")
+                  status,created=self.http(server,"POST",BASE+"/personal",{"chat_id":old},write)
+                  self.assertIn(status,(200,201))
+                  wid=created["wa_workspace_id"]
+                  folder=self.root/"new personal destination"
+                  folder.mkdir()
+                  self.assertEqual(self.http(server,"POST",BASE+"/storage",{"folder":str(folder)},write)[0],200)
+                  status,created=self.http(server,"POST",BASE+"/personal",{"chat_id":fresh("chat")},write)
+                  self.assertIn(status,(200,201))
+                  self.assertNotEqual(created["wa_workspace_id"],wid)
+                  status,view=self.http(server,"GET",BASE,headers=read)
+                  self.assertEqual(status,200)
+                  prior=next(w for w in view["workspaces"] if w["wa_workspace_id"]==wid)
+                  self.assertTrue(any(c["chat_id"]==old for c in prior["chats"]))
+                  print("H64_OLD_PERSONAL_FLAG",prior["personal"])
+                  self.assertTrue(prior["personal"],"Changing storage must not recategorize old personal chats as Workspace")
+              def test_old_personal_archive_protection_survives_path_change(self):
+                  server=self.serve()
+                  _,read,write=self.tokens(server)
+                  status,created=self.http(server,"POST",BASE+"/personal",{"chat_id":fresh("chat")},write)
+                  self.assertIn(status,(200,201))
+                  wid=created["wa_workspace_id"]
+                  folder=self.root/"second destination"
+                  folder.mkdir()
+                  self.assertEqual(self.http(server,"POST",BASE+"/storage",{"folder":str(folder)},write)[0],200)
+                  status,result=self.http(server,"POST",BASE+"/archive",{"workspace_id":wid},write)
+                  print("H64_OLD_PERSONAL_ARCHIVE_STATUS",status)
+                  self.assertEqual(status,409,"Previous personal storage must retain archive protection")
+          '@ | Set-Content -Encoding utf8 _h64_independent.py
+          python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001/evidence/offline_runner.py unittest _h64_independent.IndependentPersonalStorage.test_old_personal_stays_personal_after_path_change _h64_independent.IndependentPersonalStorage.test_old_personal_archive_protection_survives_path_change 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h65-independent-sidebar.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $log="$env:RUNNER_TEMP/h65-independent-sidebar.log"
+          if (!(Select-String -Quiet -Pattern '^Ran 2 tests?' $log) -or !(Select-String -Quiet -Pattern '^OK$' $log) -or !(Select-String -Quiet -SimpleMatch 'OFFLINE_NETWORK_DENIALS=0' $log) -or !(Select-String -Quiet -SimpleMatch 'H64_OLD_PERSONAL_FLAG True' $log) -or !(Select-String -Quiet -SimpleMatch 'H64_OLD_PERSONAL_ARCHIVE_STATUS 409' $log)) { throw 'H65 original oracle count/value mismatch' }
+      - name: Affected permanent storage and registry regression
+        if: steps.guard.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          $env:CODEX_REVIEW_SANDBOX="$env:GITHUB_WORKSPACE/runtime/h65-web46-regression"
+          python -B -X utf8 reports/_transfer/Codex/CODEX-WUA-CHAT-LIVE-STABILITY-20261204-001/evidence/offline_runner.py unittest test_web_alarm_chat_sidebar test_web_alarm_workspace_registry 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/h65-regression.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $log="$env:RUNNER_TEMP/h65-regression.log"
+          if (!(Select-String -Quiet -Pattern '^Ran 16 tests?' $log) -or !(Select-String -Quiet -Pattern '^OK$' $log) -or !(Select-String -Quiet -SimpleMatch 'OFFLINE_NETWORK_DENIALS=0' $log)) { throw 'H65 storage count/guard mismatch' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h65-independent-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/h65-*.log
+          if-no-files-found: warn
+          retention-days: 14
