@@ -524,7 +524,7 @@ test('E13 settings from the card in place: server facts, never the key value, th
   h.el('evmSetParams').value = '70,5'; h.el('evmSetParams').oninput();
   h.el('evmTabMore').onclick();
   h.el('evmSetDiagLimit').value = '450'; h.el('evmSetDiagLimit').oninput();
-  h.el('evmSetSave').onclick(); await settle();
+  h.el('externalApiSave').onclick(); await settle();
   assert.deepEqual(posted, {base_revision: 4, description: 'Новое описание', params_billion: 70.5, profile_id: 'prov-default',
     profile: {timeout_seconds: 30, diagnostic_limit_chars: 450}});
   assert.match(h.el('evmNotice').textContent, /Настройки сохранены: Alpha/);
@@ -540,11 +540,11 @@ test('E14 settings from a pinned window: a bad count is refused locally, a revis
   await h.quick(h.cards()[0]);
   h.button(h.pinCard(h.pin('alpha')), 'Настройки').onclick(); await settle();
   h.el('evmSetParams').value = '-3'; h.el('evmSetParams').oninput();
-  h.el('evmSetSave').onclick(); await settle();
+  h.el('externalApiSave').onclick(); await settle();
   assert.equal(posts.length, 0);
   assert.match(h.el('evmSetError').textContent, /положительное число/);
   h.el('evmSetParams').value = ''; h.el('evmSetParams').oninput();
-  h.el('evmSetSave').onclick(); await settle();
+  h.el('externalApiSave').onclick(); await settle();
   assert.equal(posts[0].params_billion, null);
   assert.match(h.el('evmSetError').textContent, /изменены в другом окне/);
   assert.equal(h.el('evmSetDraft').hidden, false, 'the draft survives a conflict');
@@ -684,7 +684,7 @@ test('E20 damaged stores are reported, and a damaged settings file can still be 
   h.routes.set('/ultra/model-cards/alpha/settings', opts => {posted = JSON.parse(opts.body); return {card: mcard('alpha', 'Alpha')};});
   await h.click(h.cards()[0]);
   h.button(h.inline(h.cards()[0]), 'Настройки').onclick(); await settle();
-  h.el('evmSetSave').onclick(); await settle();
+  h.el('externalApiSave').onclick(); await settle();
   assert.equal(posted.base_revision, null);
 });
 
@@ -985,7 +985,7 @@ test('E28 «Изменить описание» opens Настройки → М�
   assert.equal(h.document.activeElement, h.el('evmSetDescription'));
   assert.equal(h.el('evmSetDescription').attrs.maxlength, '500');
   h.el('evmSetDescription').value = 'Новое'; h.el('evmSetDescription').oninput();
-  h.el('evmSetSave').onclick(); await settle();
+  h.el('externalApiSave').onclick(); await settle();
   assert.equal(posted.description, 'Новое'); assert.equal(posted.base_revision, 4);
   h.el('evmSetClose').onclick(); await settle();
   assert.equal(h.document.activeElement, h.button(h.inline(h.cards()[0]), 'Изменить описание'));
@@ -1725,11 +1725,12 @@ test('External API button: server template, masked secret, protected save, no im
       stored={title:body.title,timeout_seconds:body.timeout_seconds,credential_present:true};revision++;
     }
     return {revision,provider:'Cloud.ru',base_url:'https://example.invalid/v1',provider_model_id:'SERVER-MODEL',
+      constructor:{model_id:'remote',fields:{},templates:{cloudru:{builtin:true,values:{title:'Cloud demo',base_url:'https://example.invalid/v1',provider_model_id:'SERVER-MODEL',timeout_seconds:30}}}},
       generation_allowed:false,connection:stored};
   });
   await h.openEvm([conn('alpha','Alpha')]);
   assert.equal(h.el('externalApiPanel').hidden,true);
-  assert.equal(h.el('externalApiKey').getAttribute('type'),'password');
+  assert.equal(h.el('externalApiKey').getAttribute('autocomplete'),'off');
   await h.el('externalApiOpen').onclick();
   assert.equal(h.el('externalApiPanel').hidden,false);
   assert.equal(h.el('evmSettingsWindow').hidden,false);
@@ -1738,7 +1739,7 @@ test('External API button: server template, masked secret, protected save, no im
     assert.equal(h.el(id).value,'');
   }
   assert.equal(h.el('externalApiSave').disabled,true);
-  h.el('externalApiTemplate').onclick();
+  h.el('externalApiTemplate').value='cloudru';h.el('externalApiTemplate').onchange();
   assert.equal(h.el('externalApiModel').value,'SERVER-MODEL');
   h.el('externalApiName').value='Cloud demo';
   h.el('externalApiTimeout').value='45';
@@ -1770,11 +1771,12 @@ test('External API clears a failed write and suppresses duplicate submits', asyn
       return new Promise(resolve=>{complete=resolve});
     }
     return {revision:0,base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',
+      constructor:{model_id:'remote',fields:{},templates:{cloudru:{builtin:true,values:{title:'Cloud demo',base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',timeout_seconds:30}}}},
       generation_allowed:false,connection:null};
   });
   await h.openEvm([conn('alpha','Alpha')]);
   await h.el('externalApiOpen').onclick();
-  h.el('externalApiTemplate').onclick();
+  h.el('externalApiTemplate').value='cloudru';h.el('externalApiTemplate').onchange();
   const key=h.el('externalApiKey');
   const save=h.el('externalApiSave');
   key.value='OFFLINE-ONLY';
@@ -1793,7 +1795,7 @@ test('External API clears a failed write and suppresses duplicate submits', asyn
   assert.equal(key.value,'');
   assert.equal(h.el('externalApiPanel').hidden,true);
   await h.el('externalApiOpen').onclick();
-  h.el('externalApiTemplate').onclick();
+  h.el('externalApiTemplate').value='cloudru';h.el('externalApiTemplate').onchange();
   assert.equal(save.disabled,false);
 });
 
@@ -1802,6 +1804,7 @@ test('External API delete requires confirmation and sends no secret', async () =
   for(const confirm of [false,true]){
     const h=harness({confirm}); await settle();
     const template={revision:2,base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',
+      constructor:{model_id:'remote',fields:{},templates:{cloudru:{builtin:true,values:{title:'Cloud demo',base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',timeout_seconds:30}}}},
       generation_allowed:false,connection:{title:'Offline configuration',timeout_seconds:30,credential_present:true}};
     h.routes.set(url, opts=>opts.method==='POST'?{...template,revision:3,connection:null}:template);
     await h.openEvm([conn('alpha','Alpha')]);
@@ -1815,4 +1818,47 @@ test('External API delete requires confirmation and sends no secret', async () =
       assert.equal(h.el('externalApiDelete').hidden,true);
     }
   }
+});
+
+test('Manual API values, protected key and native profiles share the editor',async()=>{
+  const h=harness();await settle();
+  const url='/ultra/model-cards/external-api';
+  const state={revision:0,generation_allowed:false,base_url:'https://example.invalid/v1',provider_model_id:'wire',connection:null,
+    constructor:{fields:{},templates:{},model_id:'remote'}};
+  h.routes.set(url,opts=>opts.method==='POST'?{...state,revision:1,connection:{title:'Manual',timeout_seconds:30,enabled:true,credential_present:true}}:state);
+  await h.openEvm([conn('alpha','Alpha')],cards([mcard('alpha','Alpha')]));
+  await h.el('apiDirectory').onclick();
+  for(const [id,value] of Object.entries({Name:'Manual',Url:state.base_url,Model:'wire',Timeout:'30',Key:'private'})){
+    const input=h.el('externalApi'+id);input.value=value;input.oninput();
+  }
+  assert.equal(h.el('externalApiSave').disabled,false);
+  await h.el('templateCopy').onclick();assert.equal(h.posts(url).length,0);
+  await h.el('externalApiSave').onclick();
+  assert.equal(h.posts(url)[0].provider_model_id,'wire');
+  assert.equal(h.el('externalApiKey').value,'');
+  assert.equal(h.el('apiCheck').disabled,false);
+  h.el('externalApiCancel').onclick();
+  h.run("openWindow('settings','alpha','conn')");
+  assert.equal(h.el('externalApiPanel').hidden,false);
+  assert.equal(h.el('apiSecretLabel').hidden,true);
+  h.el('externalApiTimeout').value='48';h.el('externalApiTimeout').oninput();
+  assert.equal(h.run("evm.drafts.alpha.profile.timeout_seconds"),'48');
+});
+
+test('Native template stages timeout without posting a key or changing a saved profile',async()=>{
+  const h=harness();await settle();
+  const url='/ultra/model-cards/external-api';
+  const native={auth:'server',base_url:'https://api.example',provider_model_id:'P-alpha'};
+  h.routes.set(url,()=>({revision:4,generation_allowed:false,base_url:'https://example.invalid/v1',
+    provider_model_id:'wire',connection:{enabled:true},constructor:{targets:{alpha:native},templates:{
+      saved:{values:{...native,title:'Native copy',timeout_seconds:47}}}}}));
+  await h.openEvm([conn('alpha','Alpha')],cards([mcard('alpha','Alpha')]));
+  await h.el('apiDirectory').onclick();
+  h.el('externalApiTemplate').value='saved';h.el('externalApiTemplate').onchange();
+  assert.equal(h.el('apiSecretLabel').hidden,true);
+  assert.equal(h.el('externalApiSave').disabled,false);
+  h.el('externalApiSave').onclick();
+  assert.equal(h.run('evm.window.id'),'alpha');
+  assert.equal(h.run('evm.drafts.alpha.profile.timeout_seconds'),'47');
+  assert.equal(h.posts(url).length,0);
 });

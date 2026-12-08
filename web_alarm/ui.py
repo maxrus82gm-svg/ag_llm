@@ -691,7 +691,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div class="evm-head">
 <div><span class="eyebrow">EVM · Модели</span><h2 id="evmHeading" tabindex="-1">Подключения</h2>
 <p class="muted">Модели берутся из общего реестра Ultra. Статус API считает сервер по подтверждённым ответам; подключение и проверка выполняются только по вашему действию.</p></div>
-<div class="row"><span id="evmState" class="live" role="status">Реестр ещё не загружен</span><button type="button" id="evmRefresh">↻ Обновить список</button></div>
+<div class="row"><button type="button" id="apiDirectory">Шаблоны API</button><span id="evmState" class="live" role="status">Реестр ещё не загружен</span><button type="button" id="evmRefresh">↻ Обновить список</button></div>
 </div>
 <div class="evm-toasts"><div id="evmError" class="notice error" role="alert" hidden></div>
 <div id="evmNotice" class="notice success" role="status" hidden></div></div>
@@ -722,15 +722,20 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div class="section-head"><h3 id="evmSetTitle" tabindex="-1">Настройки провайдера и модели</h3><button type="button" id="evmSetClose">Закрыть ×</button></div>
 <div id="externalApiPanel" hidden class="form-panel" aria-labelledby="externalApiTitle">
 <h3 id="externalApiTitle">Подключение внешнего API</h3>
-<button type="button" id="externalApiTemplate" disabled>Применить шаблон Cloud.ru</button>
-<label>Название подключения<input id="externalApiName" maxlength="100" autocomplete="off" placeholder="Например, Cloud.ru"></label>
-<label>Base URL<input id="externalApiUrl" readonly placeholder="Заполняется шаблоном"></label>
-<label>Модель<input id="externalApiModel" readonly placeholder="Заполняется шаблоном"></label>
-<label>API Key<input id="externalApiKey" type="password" autocomplete="new-password" maxlength="4096" spellcheck="false" placeholder="Ключ провайдера"></label>
-<label>Тайм-аут, сек.<input id="externalApiTimeout" type="number" min="5" max="120" placeholder="5–120"></label>
+<div id="apiChoices">
+<label>Шаблон или зарегистрированный профиль<select id="externalApiTemplate"></select></label>
+<div class="row"><button id="templateCopy" type="button">Сохранить как новый шаблон</button><button id="templateUpdate" type="button">Обновить шаблон</button><button id="templateDelete" type="button">Удалить шаблон</button></div>
+<p class="muted" id="apiHint"></p></div>
+<div class="form-grid">
+<label>Название подключения<input id="externalApiName" maxlength="80" autocomplete="off"></label>
+<label>Адрес API<input id="externalApiUrl" autocomplete="off" spellcheck="false"></label>
+<label>Модель провайдера<input id="externalApiModel" autocomplete="off" spellcheck="false"></label>
+<label>Тайм-аут, с<input id="externalApiTimeout" type="number" min="5" max="120" step="1"></label>
+<label id="apiSecretLabel">Ключ API<input id="externalApiKey" type="text" disabled style="-webkit-text-security:disc" autocomplete="off" autocapitalize="off" data-lpignore="true" data-1p-ignore="true" maxlength="4096" spellcheck="false"></label>
+</div>
 <p id="externalApiStatus" role="status" class="muted"></p>
-<div class="row"><button type="button" id="externalApiSave" disabled>Сохранить</button><button type="button" id="externalApiToggle" hidden>Отключить</button><button type="button" id="externalApiDelete" hidden>Удалить</button><button type="button" id="externalApiCancel">Закрыть</button></div>
-<p class="muted">Ключ хранится под Windows DPAPI. Доступ определяют права и бюджет этого ключа у провайдера. Инструменты и вложения для Cloud.ru недоступны.</p>
+<div class="row"><button type="button" id="externalApiSave" class="primary" disabled>Сохранить</button><button type="button" id="apiCheck">Проверить подключение</button><button type="button" id="externalApiToggle" hidden>Отключить</button><button type="button" id="externalApiDelete" hidden>Удалить</button><button type="button" id="externalApiCancel">Закрыть</button></div>
+<p id="apiSecurity" class="muted">Ключ хранится под Windows DPAPI и не входит в шаблон. Проверка читает каталог без генерации. Изменения вступают в силу после сохранения.</p>
 </div>
 <div id="evmBuiltInSettings">
 <p id="evmSetModel" class="muted">—</p>
@@ -738,8 +743,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div id="evmPaneConn" role="tabpanel" aria-labelledby="evmTabConn">
 <div class="form-grid"><div><label for="evmSetProvider">Провайдер</label><select id="evmSetProvider" disabled aria-describedby="evmSetProviders"></select></div><div><label for="evmSetProfile">Профиль подключения</label><select id="evmSetProfile"></select></div></div>
 <dl id="evmSetConnFacts" class="facts-list"></dl>
-<div class="row"><button type="button" disabled>Подключить ключ</button><button type="button" disabled>Заменить ключ</button><button type="button" disabled>Удалить ключ</button></div>
-<p class="muted">Ключ хранится прежним механизмом Ultra (переменная среды сервера) и никогда не передаётся в браузер. Действия с ключом появятся после отдельного разрешения пользователя. Один профиль может обслуживать несколько моделей провайдера, а успешная проверка учитывается для каждой модели отдельно. Смена профиля, ключа, адреса API или модели провайдера требует новой проверки.</p>
+<p class="muted">Ключ хранится прежним механизмом Ultra (переменная среды сервера) и никогда не передаётся в браузер. Один профиль может обслуживать несколько моделей провайдера, а успешная проверка учитывается для каждой модели отдельно. Смена профиля, ключа, адреса API или модели провайдера требует новой проверки.</p>
 <p id="evmSetProviders" class="muted">—</p>
 </div>
 <div id="evmPaneModel" role="tabpanel" aria-labelledby="evmTabModel" hidden>
@@ -748,12 +752,12 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div class="wide"><label for="evmSetDescription">Сильные стороны модели</label><textarea id="evmSetDescription" maxlength="500" aria-describedby="evmSetDescCount"></textarea><p id="evmSetDescCount" class="muted">0 / 500</p></div></div>
 </div>
 <div id="evmPaneMore" role="tabpanel" aria-labelledby="evmTabMore" hidden>
-<div class="form-grid"><div><label for="evmSetTimeout">Таймаут запроса, секунд</label><input id="evmSetTimeout" type="number" min="5" max="120" step="1"></div><div><label for="evmSetDiagLimit">Предел текста диагностики, символов</label><input id="evmSetDiagLimit" type="number" min="200" max="4000" step="1"></div></div>
+<div class="form-grid"><div><label for="evmSetDiagLimit">Предел текста диагностики, символов</label><input id="evmSetDiagLimit" type="number" min="200" max="4000" step="1"></div></div>
 <p class="muted">Параметры относятся к профилю подключения и действуют для всех его моделей. Изменение таймаута требует нового подтверждения API; срок актуальности меняет только границу между ✓ и !.</p>
 </div>
 <p id="evmSetDraft" class="muted" hidden>Есть несохранённые изменения. Они сохраняются, пока открыта страница, даже если закрыть окно.</p>
 <div id="evmSetError" class="notice error" role="alert" hidden></div>
-<div class="window-actions"><button type="button" id="evmSetReset">Отменить изменения</button><button type="button" id="evmSetSave" class="primary">Сохранить настройки</button></div>
+<div class="window-actions"><button type="button" id="evmSetReset">Отменить изменения</button></div>
 </div>
 </div></div>
 <div id="evmCheckWindow" class="evm-backdrop" hidden><div class="evm-window small" role="dialog" aria-modal="true" aria-labelledby="evmCheckTitle">
@@ -1272,7 +1276,7 @@ function rememberView(name){
 function showView(name,initial=false){
   if(stage5Offline)name='chat';
   if(!VIEWS[name])name='chat';const previous=evm.view;evm.view=name;
-  if(name!=='evm'){closePeek();pinCancel()}  // pinned windows stay (hidden with EVM), the preview goes
+  if(name!=='evm'){closePeek();pinCancel();$('externalApiKey').value=''}  // pinned windows stay (hidden with EVM), the preview goes
   for(const [key,[region,button]] of Object.entries(VIEWS)){$(region).hidden=key!==name;$(button).setAttribute('aria-pressed',String(key===name))}
   $('showWorkspaces').hidden=name!=='operator';$('showTasks').hidden=name!=='operator';
   $('skipLink').setAttribute('href',VIEWS[name][2]);text('skipLink',VIEWS[name][3]);
@@ -2189,7 +2193,7 @@ async function evmLiveControl(start){
 // Settings and diagnostics windows. Only one is shown at a time; closing or switching keeps the draft of every
 // model and the last diagnostic answer, so opening one window never destroys the state of the other.
 const EVM_TABS={conn:['evmTabConn','evmPaneConn'],model:['evmTabModel','evmPaneModel'],more:['evmTabMore','evmPaneMore']};
-const PROFILE_FIELDS=[['timeout_seconds','evmSetTimeout'],['diagnostic_limit_chars','evmSetDiagLimit']];
+const PROFILE_FIELDS=[['timeout_seconds','externalApiTimeout'],['diagnostic_limit_chars','evmSetDiagLimit']];
 function selectTab(name){
   evm.tab=EVM_TABS[name]?name:'conn';
   for(const [key,[tab,pane]] of Object.entries(EVM_TABS)){$(tab).setAttribute('aria-selected',String(key===evm.tab));$(tab).setAttribute('tabindex',key===evm.tab?'0':'-1');$(pane).hidden=key!==evm.tab}
@@ -2207,6 +2211,11 @@ function openWindow(kind,id,tab,from){
   const c=cardData(id);if(!c||kind==='check'&&c.local_target?.bridge_mode==='READ_ONLY')return;
   evm.returnTo={key:from||null,id:c.connection_id};  // the control that opened the window gets the keyboard back
   if(evm.peek.id&&!evm.promote)closePeek();  // pressed inside the preview: it becomes a pinned window after this click
+  if(evm.window?.kind==='external'){
+    if(externalApiBusy)return;
+    externalApiEpoch++;externalApiState=null;$('externalApiKey').value='';
+  }
+  $('externalApiPanel').hidden=kind!=='settings';
   evm.window={kind,id};evm.setError='';
   if(tab)evm.tab=tab;
   fillWindow();
@@ -2219,6 +2228,7 @@ function closeWindow(){
     if(externalApiBusy)return;
     externalApiEpoch++;externalApiState=null;$('externalApiKey').value='';$('externalApiPanel').hidden=true;
   }
+  $('externalApiPanel').hidden=true;
   evm.window=null;$('evmSettingsWindow').hidden=true;$('evmCheckWindow').hidden=true;
   renderEvm();
   const back=evm.returnTo;evm.returnTo=null;
@@ -2248,9 +2258,14 @@ function fillSettings(){
   facts('evmSetModelFacts',[['Название в реестре',c.display_name],['Модель провайдера',c.provider_model_id],['Идентификатор',c.model_id],['Подключение',c.connection_id]]);
   $('evmSetParams').value=d.params;$('evmSetDescription').value=d.description;
   for(const [k,id] of PROFILE_FIELDS)$(id).value=d.profile[k];
+  showApiFields(true);
+  text('externalApiTitle',provider?.display_name||c.provider_id);
+  putApiValues({title:data.profiles.find(p=>p.profile_id===d.profile_id)?.title||c.display_name,
+    base_url:provider?.api_url,provider_model_id:c.provider_model_id,timeout_seconds:d.profile.timeout_seconds});
+  text('externalApiStatus','Авторизация через профиль сервера. Проверка чата открывается отдельно.');
+  $('externalApiSave').disabled=evm.saving;
   settingsHints(d);selectTab(evm.tab);
   $('evmSetDraft').hidden=!evm.drafts[c.model_id];notice('evmSetError',evm.setError);
-  $('evmSetSave').disabled=evm.saving
 }
 function settingsHints(d){
   text('evmSetDescCount',d.description.length+' / '+evm.cards.limits.description);
@@ -2277,7 +2292,7 @@ async function saveSettings(){
   const c=evm.window?.kind==='settings'?cardData(evm.window.id):null;if(!c||evm.saving)return;
   let body;
   try{body=settingsBody(evm.drafts[c.model_id]||initialDraft(c))}catch(e){evm.setError=e.message;notice('evmSetError',e.message);return}
-  evm.saving=true;evm.setError='';notice('evmSetError','');$('evmSetSave').disabled=true;
+  evm.saving=true;$('externalApiSave').disabled=true;evm.setError='';notice('evmSetError','');
   try{
     const r=await api('/ultra/model-cards/'+encodeURIComponent(c.model_id)+'/settings',{method:'POST',body});
     if(r?.card?.model_id!==c.model_id)throw new Error('Сервер не подтвердил сохранение');
@@ -2287,7 +2302,7 @@ async function saveSettings(){
   }catch(e){
     evm.saving=false;
     evm.setError=(e.code==='settings_revision_conflict'?'Настройки уже изменены в другом окне. «Отменить изменения» загрузит сохранённые; затем повторите правку. ':'Настройки не сохранены. ')+e.message;
-    if(evm.window?.kind==='settings'){notice('evmSetError',evm.setError);$('evmSetSave').disabled=false}
+    if(evm.window?.kind==='settings'){notice('evmSetError',evm.setError);$('externalApiSave').disabled=false}
   }
 }
 function fillCheck(){
@@ -2339,13 +2354,104 @@ async function sendCheck(){
 $('viewEvm').onclick=()=>showView('evm');
 $('viewOperator').onclick=()=>showView('operator');
 $('evmRefresh').onclick=()=>loadEvm();
-let externalApiState=null,externalApiBusy=false,externalApiEpoch=0,externalApiMode='add',externalApiTemplateReady=false;
+// Shared connection editor. Native profiles retain their server credentials and advanced tabs.
+const apiInputs={title:'externalApiName',base_url:'externalApiUrl',provider_model_id:'externalApiModel',
+  timeout_seconds:'externalApiTimeout',api_key:'externalApiKey'};
+function putApiValues(values){
+  for(const [key,id] of Object.entries(apiInputs))$(id).value=key==='api_key'?'':String(values[key]??'');
+}
+function apiValues(){
+  const fields=externalApiState?.constructor?.fields||{};
+  return Object.fromEntries(Object.entries(apiInputs).filter(([k])=>k!=='api_key').map(([k,id])=>
+    [k,fields[k]?.type==='integer'||k==='timeout_seconds'?Number($(id).value):$(id).value.trim()]));
+}
+function showApiFields(native){
+  $('externalApiPanel').hidden=false;
+  for(const id of Object.values(apiInputs))$(id).disabled=false;
+  $('apiChoices').hidden=native||externalApiMode==='edit';
+  $('apiSecretLabel').hidden=$('apiSecurity').hidden=native;
+  $('externalApiName').readOnly=native;
+  $('externalApiUrl').readOnly=$('externalApiModel').readOnly=native||externalApiMode==='edit';
+  $('externalApiToggle').hidden=$('externalApiDelete').hidden=native;
+  $('externalApiSave').textContent='Сохранить';
+  $('apiCheck').disabled=false;$('apiCheck').title='';
+  $('apiCheck').textContent=native?'Проверить чат':'Проверить подключение';
+}
+function apiTemplates(){
+  return externalApiState?.constructor?.templates||{};
+}
+function listTemplates(selected=''){
+  const opt=(key,label)=>{const o=element('option',label);o.value=key;return o};
+  const items=[opt('','Без шаблона')];
+  for(const [id,t] of Object.entries(apiTemplates()))items.push(opt(id,t.values.title));
+  for(const c of evm.cards?.cards||[]){
+    if(c.provider_id==='cloudru'||c.is_local||c.provider_id==='colibri')continue;
+    if(externalApiState.constructor?.targets?.[c.model_id]?.auth==='server')
+      items.push(opt('profile:'+c.model_id,'Профиль · '+c.display_name));
+  }
+  $('externalApiTemplate').replaceChildren(...items);$('externalApiTemplate').value=selected;
+  const state=externalApiState;
+  text('apiHint','Для защищённого ключа поддерживаются '+state.base_url+' и '+state.provider_model_id+
+    '. Введите значения вручную или выберите шаблон. Встроенные профили открываются для настройки.');
+  for(const [k,f] of Object.entries(state.constructor?.fields||{})){
+    if(!apiInputs[k])continue;
+    const input=$(apiInputs[k]);
+    if(f.label)input.setAttribute('aria-label',f.label);
+    for(const attr of ['min','max','maxLength'])if(f[attr]!=null)input[attr]=f[attr];
+  }
+}
+async function changeTemplate(action){
+  if(externalApiBusy||!externalApiState)return;
+  const id=$('externalApiTemplate').value,values=apiValues();
+  if($('externalApiKey').value){text('externalApiStatus','Очистите ключ перед работой со справочником.');return}
+  if(action==='delete'&&!window.confirm('Удалить шаблон? Сохранённые подключения останутся.'))return;
+  const template=action==='delete'?{delete:id}:action==='copy'?{values}:{id,values};
+  const old=apiTemplates();
+  externalApiBusy=true;externalApiControls();
+  try{
+    externalApiState=await chatPost('/ultra/model-cards/external-api',{base_revision:externalApiState.revision,template});
+    const next=action==='delete'?'':action==='copy'?Object.keys(apiTemplates()).find(k=>!old[k]):id;
+    listTemplates(next);putApiValues(apiTemplates()[next]?.values||{});
+    text('externalApiStatus','Справочник обновлён. Подключения сохранены.');
+    await loadEvm();
+  }catch(_){text('externalApiStatus','Проверьте поля и версию справочника. При конфликте откройте его заново.')}
+  finally{externalApiBusy=false;externalApiControls()}
+}
+let externalApiState=null,externalApiBusy=false,externalApiEpoch=0,externalApiMode='add';
+function nativeTarget(values){
+  return Object.entries(externalApiState?.constructor?.targets||{}).find(([id,t])=>
+    t.auth==='server'&&t.base_url===values.base_url&&t.provider_model_id===values.provider_model_id&&cardData(id))?.[0];
+}
+function openNativeDraft(id,timeout){
+  if($('externalApiKey').value){text('externalApiStatus','Очистите ключ. Встроенный профиль использует авторизацию сервера.');return}
+  if(evm.drafts[id]&&!window.confirm('Применить тайм-аут к несохранённому профилю?'))return;
+  openWindow('settings',id,'conn');
+  if(timeout!=null&&String(timeout)!==$('externalApiTimeout').value){$('externalApiTimeout').value=String(timeout);editDraft()}
+}
 function externalApiControls(){
   const saved=externalApiMode==='edit'&&!!externalApiState?.connection;
-  $('externalApiSave').disabled=externalApiBusy||!externalApiState||!externalApiTemplateReady||
-    (externalApiMode==='add'&&!!externalApiState.connection);
+  const template=apiTemplates()[$('externalApiTemplate').value];
+  const values=apiValues();
+  const native=nativeTarget(values);
+  $('externalApiSave').textContent=native?'Открыть профиль с этими параметрами':'Сохранить';
+  $('apiSecretLabel').hidden=$('apiSecurity').hidden=!!native;
+  if(native)$('externalApiKey').value='';
+  const limits=externalApiState?.constructor?.fields?.timeout_seconds;
+  const valid=!!externalApiState&&(!!native||values.base_url===externalApiState.base_url&&
+    values.provider_model_id===externalApiState.provider_model_id)&&!!values.title&&Number.isInteger(values.timeout_seconds)&&
+    values.timeout_seconds>=(limits?.min??5)&&values.timeout_seconds<=(limits?.max??120);
+  $('templateCopy').disabled=externalApiBusy||!valid;
+  $('templateUpdate').disabled=externalApiBusy||!template||!!template.builtin||!valid;
+  $('templateDelete').disabled=externalApiBusy||!template||!!template.builtin;
+  const dirty=saved&&($('externalApiKey').value||values.title!==externalApiState.connection.title||
+    values.timeout_seconds!==externalApiState.connection.timeout_seconds);
+  $('apiCheck').disabled=externalApiBusy||!saved||!!dirty;
+  $('apiCheck').title=dirty?'Сначала сохраните изменения':'Проверить сохранённое подключение';
+  for(const id of Object.values(apiInputs))$(id).disabled=externalApiBusy;
+  $('externalApiSave').disabled=externalApiBusy||!externalApiState||!valid||
+    (externalApiMode==='add'&&!native&&!!externalApiState.connection);
   $('externalApiTemplate').hidden=externalApiMode==='edit';
-  $('externalApiTemplate').disabled=externalApiBusy||!externalApiState||!!externalApiState?.connection;
+  $('externalApiTemplate').disabled=externalApiBusy||!externalApiState;
   $('externalApiDelete').hidden=!saved;
   $('externalApiDelete').disabled=externalApiBusy;
   $('externalApiToggle').hidden=!saved;
@@ -2355,37 +2461,33 @@ function externalApiControls(){
 }
 function fillExternalApiTemplate(connection){
   if(!externalApiState)return;
-  externalApiTemplateReady=true;
-  $('externalApiUrl').value=externalApiState.base_url;
-  $('externalApiModel').value=externalApiState.provider_model_id;
-  $('externalApiName').value=connection?.title||'Neuropolis Cloud.ru';
-  $('externalApiTimeout').value=String(connection?.timeout_seconds||30);
+  putApiValues({...connection,base_url:externalApiState.base_url,provider_model_id:externalApiState.provider_model_id});
   externalApiControls();
 }
 async function openExternalApi(mode='add'){
   if(externalApiBusy||stage5Offline)return;
   const epoch=++externalApiEpoch;
-  externalApiMode=mode;externalApiTemplateReady=false;
+  externalApiMode=mode;
   text('externalApiTitle',mode==='edit'?'Настройки Cloud.ru':'Новое подключение API');
   evm.window={kind:'external'};
   $('evmSettingsWindow').hidden=false;$('evmCheckWindow').hidden=true;
   $('evmBuiltInSettings').hidden=true;$('externalApiPanel').hidden=false;
   for(const id of ['externalApiName','externalApiUrl','externalApiModel','externalApiKey','externalApiTimeout'])$(id).value='';
   $('externalApiKey').placeholder=mode==='edit'?'Оставьте пустым, чтобы сохранить ключ':'Ключ провайдера';
-  externalApiState=null;externalApiControls();
+  showApiFields(false);externalApiState=null;externalApiControls();
   text('externalApiStatus','Читаем настройки…');
   try{
     const state=await api('/ultra/model-cards/external-api');
     if(epoch!==externalApiEpoch)return;
     if(!Number.isInteger(state?.revision)||state.generation_allowed!==false)throw Error('invalid state');
-    externalApiState=state;
+    externalApiState=state;listTemplates();
     if(mode==='edit'&&state.connection){
       fillExternalApiTemplate(state.connection);
       text('externalApiStatus',state.connection.credential_present?'Ключ сохранён.':'Ключ недоступен. Замените ключ.');
       $('externalApiName').focus();
     }else{
-      text('externalApiStatus',state.connection?'Cloud.ru уже настроен. Откройте настройки его карточки.':
-        'Выберите шаблон Cloud.ru, затем введите ключ.');
+      text('externalApiStatus',state.connection?'Cloud.ru уже настроен. Изменить его можно в карточке. Здесь доступны шаблоны и встроенные профили.':
+        'Введите параметры или выберите шаблон.');
       if(!state.connection)$('externalApiTemplate').focus();
     }
   }catch(e){if(epoch===externalApiEpoch)text('externalApiStatus','Не удалось прочитать настройки подключения.')}
@@ -2401,16 +2503,16 @@ async function saveExternalApi(action='save'){
   if(action==='save'&&externalApiMode==='add'&&!key){text('externalApiStatus','Введите API-ключ.');return}
   const body=remove?{base_revision:externalApiState.revision,delete:true}:
     toggle?{base_revision:externalApiState.revision,enabled:externalApiState.connection.enabled===false}:
-    {base_revision:externalApiState.revision,title:$('externalApiName').value,
-     ...(key?{api_key:key}:{}),timeout_seconds:Number($('externalApiTimeout').value)};
+    {base_revision:externalApiState.revision,...apiValues(),
+     ...(key?{api_key:key}:{})};
   $('externalApiKey').value='';externalApiBusy=true;externalApiControls();
   text('externalApiStatus','Сохраняем…');
   try{
     const state=await chatPost('/ultra/model-cards/external-api',body);
     externalApiState=state;
     externalApiMode=state.connection?'edit':'add';
+    showApiFields(false);listTemplates();putApiValues({});
     if(state.connection)fillExternalApiTemplate(state.connection);
-    else externalApiTemplateReady=false;
     text('externalApiStatus',state.old_credential_cleanup===false?
       'Настройки сохранены; старый защищённый файл требует очистки.':
       remove?'Подключение удалено.':toggle?(state.connection.enabled?'Подключение включено.':'Подключение отключено.'):
@@ -2421,7 +2523,7 @@ async function saveExternalApi(action='save'){
 }
 async function checkExternalApi(modelId){
   if(externalApiBusy)return;
-  await openExternalApi('edit');
+  if(evm.window?.kind!=='external'||externalApiMode!=='edit')await openExternalApi('edit');
   if(!externalApiState?.connection||externalApiBusy)return;
   externalApiBusy=true;externalApiControls();
   text('externalApiStatus','Проверяем каталог…');
@@ -2434,8 +2536,31 @@ async function checkExternalApi(modelId){
   finally{externalApiBusy=false;externalApiControls()}
 }
 $('externalApiOpen').onclick=()=>openExternalApi();
-$('externalApiTemplate').onclick=()=>{if(!$('externalApiTemplate').disabled)fillExternalApiTemplate(null)};
-$('externalApiSave').onclick=()=>saveExternalApi();
+$('apiDirectory').onclick=()=>openExternalApi();
+if(typeof CSS==='undefined'||!CSS.supports?.('-webkit-text-security','disc'))$('externalApiKey').type='password';
+$('externalApiTemplate').onchange=()=>{
+  const id=$('externalApiTemplate').value;
+  if(id.startsWith('profile:')){
+    const model=id.slice(8),target=externalApiState.constructor.targets[model],card=cardData(model);
+    putApiValues({...target,title:card.display_name,timeout_seconds:profileValues(card.profile_id).timeout_seconds});
+    externalApiControls();return;
+  }
+  putApiValues(apiTemplates()[id]?.values||{});externalApiControls();
+};
+for(const [id,action] of [['templateCopy','copy'],['templateUpdate','update'],['templateDelete','delete']])
+  $(id).onclick=()=>changeTemplate(action);
+for(const id of Object.values(apiInputs))$(id).oninput=()=>{
+  if(evm.window?.kind==='settings'){
+    editDraft();
+  }else externalApiControls();
+};
+$('apiCheck').onclick=()=>evm.window?.kind==='settings'?openWindow('check',evm.window.id):
+  checkExternalApi(externalApiState.constructor.model_id);
+$('externalApiSave').onclick=()=>{
+  if(evm.window?.kind==='settings')return saveSettings();
+  const values=apiValues(),native=nativeTarget(values);
+  return native?openNativeDraft(native,values.timeout_seconds):saveExternalApi();
+};
 $('externalApiDelete').onclick=()=>saveExternalApi('delete');
 $('externalApiToggle').onclick=()=>saveExternalApi('toggle');
 $('externalApiCancel').onclick=()=>{closeWindow();if(!externalApiBusy)$('externalApiOpen').focus()};
@@ -2446,9 +2571,8 @@ $('evmPeek').onpointerdown=ev=>previewPress(ev);  // a press inside the preview 
 $('evmView').onscroll=()=>{if(evm.peek.id)positionPeek()};
 for(const [key,[tab]] of Object.entries(EVM_TABS))$(tab).onclick=()=>selectTab(key);
 $('evmSetProfile').onchange=editDraft;
-for(const id of ['evmSetParams','evmSetDescription','evmSetTimeout','evmSetDiagLimit'])$(id).oninput=editDraft;
+for(const id of ['evmSetParams','evmSetDescription','evmSetDiagLimit'])$(id).oninput=editDraft;
 $('evmSetReset').onclick=()=>{const w=evm.window;if(w?.kind!=='settings')return;delete evm.drafts[w.id];evm.setError='';fillSettings()};
-$('evmSetSave').onclick=()=>saveSettings();
 $('evmSetClose').onclick=()=>closeWindow();
 $('evmCheckClose').onclick=()=>closeWindow();
 $('evmCheckConnect').onclick=()=>evmLiveControl(true);
@@ -2753,7 +2877,12 @@ function showTurn(result,polling=false){
   if(isColibriTurn(result)&&result.state==='UNKNOWN'&&result.cancel_requested)
     labels.UNKNOWN='Остановка не подтверждена. Исход неизвестен, повторного исполнения нет.';
   const detail=modelChat()?' · '+result.references.model_ref+(result.usage?.total_tokens==null?'':' · usage '+result.usage.total_tokens):'';
-  const diagnostic=isColibriTurn(result)&&result.state==='FAILED'?LOCAL_CHAT_REASON[result.diagnostic_code]:null;
+  const cloudErrors={cloudru_model_mismatch:'Cloud.ru вернул неподтверждённый идентификатор модели. Ответ отклонён.',
+    provider_http_429:'Cloud.ru вернул HTTP 429. Проверьте лимиты и доступность модели. Автоматического повтора нет.',
+    provider_http_401:'Cloud.ru отклонил ключ. Проверьте подключение.',
+    provider_http_403:'Cloud.ru отказал в доступе. Проверьте права ключа.'};
+  const reasons=isColibriTurn(result)?LOCAL_CHAT_REASON:result.execution_mode==='CLOUDRU_REAL'?cloudErrors:null;
+  const diagnostic=result.state==='FAILED'?reasons?.[result.diagnostic_code]:null;
   text('chatTurnStatus',(diagnostic||labels[result.state])+detail+(typeof result.diagnostic_code==='string'?' · '+result.diagnostic_code:'')+
     (result.evm_status_sync==='UNAVAILABLE'?' · Статус EVM не обновлён; проверьте подключение.':''));
   $('chatTurnNew').hidden=result.state!=='UNKNOWN';
@@ -3464,8 +3593,26 @@ function renderModelOption(button,model){
   button.disabled=chatTurn.ordinary&&(model.is_local||model.provider_id==='cloudru'||chatTurn.executionMode==='REAL')&&model.availability!=='AVAILABLE';
   button.setAttribute('aria-disabled',String(button.disabled));
 }
+function modelGroup(m){
+  if(m.is_local)return 'Локальные LLM';
+  const provider=m.provider_id||m.provider;
+  return provider==='cloudru'?'API · Cloud.ru':provider==='gigachat'?'API · GigaChat':'API';
+}
+function compareModelGroups(a,b){
+  return Number(!!a.is_local)-Number(!!b.is_local)||modelGroup(a).localeCompare(modelGroup(b));
+}
+function labelModelGroups(options,models){
+  let previous=null;
+  options.forEach((button,i)=>{
+    const group=modelGroup(models[i]);
+    if(group!==previous)button.setAttribute('data-group-start',group);
+    button.setAttribute('aria-label',group+': '+button.textContent);
+    previous=group;
+  });
+}
 function renderModelOptions(focus=true){
-  const options=chatTurn.models.map(m=>{
+  const models=[...chatTurn.models].sort(compareModelGroups);
+  const options=models.map(m=>{
     const button=element('button');
     renderModelOption(button,m);
     button.type='button';button.setAttribute('role','option');
@@ -3494,13 +3641,7 @@ function renderModelOptions(focus=true){
       finally{picker.busy=false;renderTurnComposer()}
     };return button
   });
-  let previous=null;
-  options.forEach((button,i)=>{
-    const group=chatTurn.models[i].is_local?'Локальные LLM':'API';
-    if(group!==previous)button.setAttribute('data-group-start',group);
-    button.setAttribute('aria-label',group+': '+button.textContent);
-    previous=group;
-  });
+  labelModelGroups(options,models);
   $('chatModelMenu').replaceChildren(...(options.length?options:[element('p','Нет моделей для выбора.','muted')]));
   if(focus)(options.find(b=>b.getAttribute('aria-selected')==='true'&&!b.disabled)||options.find(b=>!b.disabled))?.focus();
 }
@@ -3522,10 +3663,12 @@ async function openPicker(){
     const data=await api('/ultra/connections');
     if(!picker.open||epoch!==picker.epoch)return;
     if(!validEvm(data))throw new Error('Некорректный ответ сервера о моделях');
-    const s=data.selection.chat,items=data.columns.api.connections.filter(c=>c.status!=='DISABLED').map(c=>{
+    const s=data.selection.chat,models=data.columns.api.connections.filter(c=>c.status!=='DISABLED').sort(compareModelGroups);
+    const items=models.map(c=>{
       const b=element('button',c.display_name+(c.selectable?'':' — недоступна'));b.type='button';b.setAttribute('role','option');
       b.setAttribute('aria-selected',String(s.state==='SAVED'&&s.connection_id===c.connection_id));b.disabled=!c.selectable;
       b.onclick=()=>chooseChatModel(c.connection_id);return b});
+    labelModelGroups(items,models);
     $('chatModelMenu').replaceChildren(...(items.length?items:[element('p','В реестре нет включённых моделей.','muted')]));
     (items.find(b=>b.getAttribute('aria-selected')==='true'&&!b.disabled)||items.find(b=>!b.disabled))?.focus()
   }catch(e){if(picker.open&&epoch===picker.epoch)$('chatModelMenu').replaceChildren(element('p','Список моделей недоступен: '+e.message,'chat-model-error'))}

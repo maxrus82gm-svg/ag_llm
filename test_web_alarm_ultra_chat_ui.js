@@ -1468,6 +1468,7 @@ test('STANDARD local and API choices remain one accessible grouped picker',async
   const h=harness({routes});await settle();
   assert.match(h.el('chatModelPick').textContent,/Manager 1 \/ slot-2 · CUDA · — tok\/s/);
   await h.el('chatModelPick').onclick();
+  h.run('chatTurn.models.reverse();renderModelOptions(false)');
   const buttons=h.el('chatModelMenu').children;
   assert.equal(buttons.length,2);
   assert.equal(buttons[0].getAttribute('data-group-start'),'API');

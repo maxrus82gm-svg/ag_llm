@@ -1,0 +1,6 @@
+200 text/event-stream GigaChat/GigaChat-4-708B-A41
+models ['GigaChat-4-708B-A41B:4.0.17.11']
+events 12 keys ['choices', 'created', 'id', 'model', 'object', 'system_fingerprint', 'usage']
+shape {((), 0, 'stop'), (('content',), 0, None), (('role', 'reasoning'), 0, None), (('reasoning',), 0, None)}
+usage events 1
+InvalidStream cloudru_model_mismatch

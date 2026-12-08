@@ -97,6 +97,30 @@ class CloudRuApplicationTests(s5.Fixture):
     def body(self):
         return {"idempotency_key": uuid4().hex, "model_ref": self.model, "text": "Synthetic user message"}
 
+    def test_superseded_catalog_does_not_borrow_newer_success(self):
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+        server, *_ = self.app()
+        check = server.web_alarm_cloudru_catalog_check
+        started, release = threading.Event(), threading.Event()
+
+        async def catalog(transport, timeout):
+            if not started.is_set():
+                started.set()
+                if not release.wait(10):
+                    raise AssertionError("second check did not run")
+                return False
+            return True
+
+        with patch("web_alarm.cloudru_transport.CloudRuTransport.catalog", catalog), ThreadPoolExecutor(1) as pool:
+            older = pool.submit(check)
+            try:
+                self.assertTrue(started.wait(10))
+                self.assertEqual(check()["outcome"], "CATALOG_VERIFIED")
+            finally:
+                release.set()
+            self.assertEqual(older.result()["outcome"], "MODEL_UNAVAILABLE")
+
     def test_standard_uses_configured_cloudru_through_shared_turn(self):
         from web_alarm.cloudru_transport import BASE_URL, WIRE_MODEL
         server, read, write, base, ws, _ = self.app(factory=False)
@@ -118,7 +142,8 @@ class CloudRuApplicationTests(s5.Fixture):
             req = json.loads(request.content)
             self.assertEqual((req["model"], req["stream"]), (WIRE_MODEL, True))
             events = (
-                {"model":WIRE_MODEL, "choices":[{"index":0,"delta":{"content":"Synthetic answer",
+                {"model":"GigaChat-4-708B-A41B:4.0.17.11", "choices":[{"index":0,"delta":{"reasoning":"private"}}]},
+                {"model":"GigaChat-4-708B-A41B:4.0.17.11", "choices":[{"index":0,"delta":{"content":"Synthetic answer",
                     "role":None,"tool_calls":None},"finish_reason":"stop"}]},
                 {"choices":[], "usage":{"prompt_tokens":7,"completion_tokens":5,"total_tokens":12}},
             )

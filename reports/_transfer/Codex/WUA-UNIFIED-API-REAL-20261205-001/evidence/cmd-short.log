@@ -1,0 +1,15 @@
+test_permanent_cmd_chat_flow_and_cleanup (test_web_alarm_ordinary_test_activation.ActivationTests.test_permanent_cmd_chat_flow_and_cleanup) ... FAIL
+
+======================================================================
+FAIL: test_permanent_cmd_chat_flow_and_cleanup (test_web_alarm_ordinary_test_activation.ActivationTests.test_permanent_cmd_chat_flow_and_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\test_web_alarm_ordinary_test_activation.py", line 116, in test_permanent_cmd_chat_flow_and_cleanup
+    self.assertEqual(http("POST", base, body, write)[0], 201)
+AssertionError: 503 != 201
+
+----------------------------------------------------------------------
+Ran 1 test in 6.591s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

@@ -13,6 +13,9 @@ from model_registry import CLOUDRU_BASE_URL as BASE_URL, CLOUDRU_MODEL_ID as MOD
 from provider_accounting import canonical_json_text
 
 MODEL = chat.ModelSpec(MODEL_ID, "GigaChat 4 Ultra", "cloudru", WIRE_MODEL)
+# Cloud.ru returns its deployment build in SSE, while /models and POST use WIRE_MODEL.
+# Pin only the observed deployment. New builds need independent identity evidence.
+RESPONSE_IDS = (WIRE_MODEL, "GigaChat-4-708B-A41B:4.0.17.11")
 MODE = "CLOUDRU_OFFLINE"
 REAL_MODE = "CLOUDRU_REAL"
 STANDARD_CATALOG_BYTES = 1024 * 1024
@@ -130,7 +133,8 @@ async def stream_response(reply, limit, cancelled, key):
     fields = []
     answer = []
     usage = None
-    finished = model_seen = done = False
+    finished = done = False
+    model_seen = None
     async for part in chunks(reply, limit, cancelled):
         buffer.extend(part)
         while (line_end := buffer.find(b"\n")) >= 0:
@@ -154,9 +158,9 @@ async def stream_response(reply, limit, cancelled, key):
             if "error" in event:
                 raise InvalidStream("provider error event")
             if "model" in event:
-                if event["model"] != WIRE_MODEL:
+                if event["model"] not in RESPONSE_IDS or model_seen not in (None, event["model"]):
                     raise InvalidStream("provider model mismatch")
-                model_seen = True
+                model_seen = event["model"]
             choices = event.get("choices")
             reported = event.get("usage")
             if reported is not None:
@@ -173,7 +177,10 @@ async def stream_response(reply, limit, cancelled, key):
             if (type(choice.get("index")) is not int or choice["index"] != 0
                     or type(delta) is not dict
                     or any(value is not None for name, value in delta.items()
-                           if name not in {"role", "content", "reasoning_content"})
+                           if name not in {"role", "content", "reasoning_content", "reasoning"})
+                    # Reasoning is private. Validate its shape without publishing or storing it.
+                    or any(delta.get(k) is not None and type(delta[k]) is not str
+                           for k in ("reasoning", "reasoning_content"))
                     or delta.get("role") not in (None, "assistant")):
                 raise InvalidStream("unsupported response")
             if delta.get("content") is not None:

@@ -1,0 +1,93 @@
+name: WUA STANDARD LIVE bounded OFFLINE Windows
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - 'web_alarm/**'
+      - 'test_web_alarm_standard_live.py'
+      - 'test_web_alarm_gigachat_live_control.py'
+      - 'gigachat_runtime.py'
+      - 'test_web_alarm_gigachat_multimodel.py'
+      - 'rt002_multimodel_reconciliation.json'
+      - 'test_web_alarm_ordinary_application.py'
+      - 'test_web_alarm_ultra_chat_ui.js'
+      - 'test_web_alarm_external_api.py'
+      - 'test_web_alarm_evm_ui.js'
+      - '.github/workflows/wua-standard-live-offline.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guarded-offline:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            /*.py
+            /rt002_multimodel_reconciliation.json
+            /test_web_alarm_ultra_chat_ui.js
+            /test_web_alarm_evm_ui.js
+            /web_alarm/
+            /Start_WebAlarm_Standard.cmd
+            /Start_WebAlarm_Test.cmd
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test-only HTTP and Windows credential dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check httpx==0.28.1 pywin32==312
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import sys, importlib.metadata as m; import httpx, win32api, win32con, win32security; print(sys.version); print('WINDOWS_TEST_DEPS', 'httpx='+m.version('httpx'), 'pywin32='+m.version('pywin32'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Confirm isolated source and no live credentials
+        shell: pwsh
+        run: |
+          git rev-parse HEAD
+          if (Test-Path 'reports') { throw 'Legacy report tree must not be included in Windows checkout' }
+          foreach ($name in @('web_alarm/launcher.py','web_alarm/standard_live.py','test_web_alarm_standard_live.py','gigachat_runtime.py','rt002_multimodel_reconciliation.json')) {
+            if (!(Test-Path $name)) { throw "Required file missing: $name" }
+            Get-FileHash -Algorithm SHA256 $name
+          }
+      - name: Print changed AST fingerprints for independent reconciliation (diagnostic)
+        shell: pwsh
+        run: |
+          python -c "import ast,hashlib; t=ast.parse(open('gigachat_runtime.py',encoding='utf-8').read()); d={n.name:n for n in t.body if isinstance(n,(ast.ClassDef,ast.FunctionDef))}; names=('ProviderSession','RealGigaChatTransport','ModelContract','response_model_allowed'); print('AST_PINS_BEGIN'); [print(n,hashlib.sha256(ast.dump(d[n],include_attributes=False).encode('utf-8')).hexdigest()) for n in names]; print('AST_PINS_END')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: New guarded launch and existing provider regressions (NO REAL)
+        shell: pwsh
+        env:
+          GIGACHAT_CREDENTIALS: ''
+          GIGACHAT_SCOPE: ''
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: |
+          python -B -X utf8 -m unittest -v test_web_alarm_standard_live test_web_alarm_live_bootstrap test_web_alarm_gigachat_multimodel test_web_alarm_gigachat_live_control test_web_alarm_ordinary_application test_web_alarm_external_api test_web_alarm_model_cards 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\standard-live-offline.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run deterministic browser JS regression without network
+        shell: pwsh
+        env:
+          GIGACHAT_CREDENTIALS: ''
+          GIGACHAT_SCOPE: ''
+        run: |
+          node --test test_web_alarm_ultra_chat_ui.js test_web_alarm_evm_ui.js 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\\personal-chat-ui.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload independent Windows log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: standard-live-offline-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/standard-live-offline.log
+            ${{ runner.temp }}/personal-chat-ui.log
+          if-no-files-found: warn
+          retention-days: 14

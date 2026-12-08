@@ -1,0 +1,137 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "60df8e857b390919f4d5119936cf61dea0fca10cada440022b71e046e2367b39",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 162,
+    "b11b": 168,
+    "b11e": 221
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "WUA-UNIFIED-API-REAL-20261205-001",
+    "problems": [],
+    "title": "Восстановление работоспособности внешних API и унификация их подключения в Студии Нейрополиса.",
+    "lines": 109
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001",
+    "copy_sha256": "aec01f8ca9676be101b47d13b24d429b7050bf8865c5a236615fa15b0d82ec24",
+    "history_id": "H-CODEX-000065",
+    "history_record": "reports/CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "WUA-UNIFIED-API-REAL-20261205-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "60df8e857b390919f4d5119936cf61dea0fca10cada440022b71e046e2367b39",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001",
+    "copy_sha256": "aec01f8ca9676be101b47d13b24d429b7050bf8865c5a236615fa15b0d82ec24",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001/handoff_task.md",
+    "archive_sha256": "16f4b0c1d2a994b92cf8411c2476adcd5bf5d6068968e59cd9f8084a41ca3d5e"
+   },
+   "history_id": "H-CODEX-000066",
+   "new_card_sha256": "58466ba32960e00ae7c2be34c8bf2f5e50186cbb06b1f5553ee159c9ae0c6514",
+   "copy_sha256_lf": "62766ca17d5a236c0fa10bb00359fb910f597f67d186f96aa5430f34cdc7b725",
+   "copy_lines": 109,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/WUA-UNIFIED-API-REAL-20261205-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 1,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  },
+  {
+   "command": "apply",
+   "mode": "apply",
+   "task_id": "WUA-UNIFIED-API-REAL-20261205-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "60df8e857b390919f4d5119936cf61dea0fca10cada440022b71e046e2367b39",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001",
+    "copy_sha256": "aec01f8ca9676be101b47d13b24d429b7050bf8865c5a236615fa15b0d82ec24",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-CHAT-STORAGE-REGRESSION-20261204-001/handoff_task.md",
+    "archive_sha256": "16f4b0c1d2a994b92cf8411c2476adcd5bf5d6068968e59cd9f8084a41ca3d5e"
+   },
+   "history_id": "H-CODEX-000066",
+   "new_card_sha256": "58466ba32960e00ae7c2be34c8bf2f5e50186cbb06b1f5553ee159c9ae0c6514",
+   "copy_sha256_lf": "62766ca17d5a236c0fa10bb00359fb910f597f67d186f96aa5430f34cdc7b725",
+   "copy_lines": 109,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/WUA-UNIFIED-API-REAL-20261205-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 1,
+   "history": {
+    "id": "WUA-UNIFIED-API-REAL-20261205-001",
+    "history_id": "H-CODEX-000066",
+    "record": "reports/WUA-UNIFIED-API-REAL-20261205-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+   },
+   "snapshot_sha256": "8c14b9421b20e8caa247dbec7059c2e10001f5b69ebc615f195c285c704eed6b",
+   "result": "ROTATED",
+   "card_unchanged": false
+  },
+  {
+   "command": "readback",
+   "card_sha256": "58466ba32960e00ae7c2be34c8bf2f5e50186cbb06b1f5553ee159c9ae0c6514",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 54,
+    "b11b": 60,
+    "b11e": 172
+   },
+   "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "WUA-UNIFIED-API-REAL-20261205-001",
+    "copy_sha256": "62766ca17d5a236c0fa10bb00359fb910f597f67d186f96aa5430f34cdc7b725",
+    "history_id": "H-CODEX-000066",
+    "history_record": "reports/WUA-UNIFIED-API-REAL-20261205-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  }
+ ],
+ "result": "ROTATED",
+ "task_id": "WUA-UNIFIED-API-REAL-20261205-001",
+ "history": {
+  "id": "WUA-UNIFIED-API-REAL-20261205-001",
+  "history_id": "H-CODEX-000066",
+  "record": "reports/WUA-UNIFIED-API-REAL-20261205-001/task_record.json",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED"
+ }
+}

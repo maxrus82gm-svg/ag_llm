@@ -1,0 +1,18 @@
+test_superseded_catalog_does_not_borrow_newer_success (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_superseded_catalog_does_not_borrow_newer_success) ... FAIL
+OFFLINE_NETWORK_DENIALS=0
+
+======================================================================
+FAIL: test_superseded_catalog_does_not_borrow_newer_success (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_superseded_catalog_does_not_borrow_newer_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\test_web_alarm_ordinary_application.py", line 122, in test_superseded_catalog_does_not_borrow_newer_success
+    self.assertEqual(older.result()["outcome"], "MODEL_UNAVAILABLE")
+AssertionError: 'CATALOG_VERIFIED' != 'MODEL_UNAVAILABLE'
+- CATALOG_VERIFIED
++ MODEL_UNAVAILABLE
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.856s
+
+FAILED (failures=1)

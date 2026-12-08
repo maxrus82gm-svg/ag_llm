@@ -81,6 +81,70 @@ class ExternalApiTests(unittest.TestCase):
         self.assertEqual(secret.read_bytes(), before)
         self.assertIsNone(self.api.model_cards.external_pin())
 
+    def test_constructor_templates_revision_and_destination(self):
+        state = self.get()
+        schema = state["constructor"]
+        fields = schema["templates"]["cloudru"]["values"]
+        self.assertEqual(set(fields), set(schema["fields"]) - {"api_key"})
+        def post(**body):
+            return self.api.dispatch("POST", URL, body)[1]
+        for extra in ({"api_key":KEY}, {"base_url":"https://other.invalid"}, {"timeout_seconds":True},
+                      {"provider_model_id":"foreign"}):
+            with self.assertRaises(ApiError):
+                post(base_revision=0, template={"values":dict(fields, **extra)})
+        saved = post(base_revision=0, template={"values":dict(fields,title="Copy")})
+        tid = next(k for k in saved["constructor"]["templates"] if k!="cloudru")
+        with self.assertRaises(ApiError):
+            post(base_revision=0, template={"delete":tid})
+        post(base_revision=1, template={"id":tid,"values":dict(fields,title="Edited")})
+        self.assertEqual(self.get()["constructor"]["templates"][tid]["values"]["title"],"Edited")
+        with self.assertRaises(ApiError):
+            post(base_revision=2,template={"delete":"cloudru"})
+        with self.assertRaises(ApiError):
+            post(base_revision=2,**dict(fields,base_url="https://other.invalid"),api_key=KEY)
+        self.assertIsNone(self.get()["connection"])
+        if os.name=="nt":
+            post(base_revision=2,**fields,api_key=KEY)
+            post(base_revision=3,template={"delete":tid})
+            self.assertTrue(self.get()["connection"]["credential_present"])
+
+    def test_native_template_cannot_redirect_dpapi_and_secret_is_not_a_title(self):
+        state = self.get()["constructor"]
+        target = next(t for t in state["targets"].values() if t["auth"] == "server")
+        values = dict(title="Native", timeout_seconds=30, base_url=target["base_url"],
+                      provider_model_id=target["provider_model_id"])
+        self.api.dispatch("POST", URL, dict(base_revision=0, template={"values":values}))
+        with self.assertRaises(ApiError):
+            self.api.dispatch("POST", URL, dict(base_revision=1, api_key=KEY, **values))
+        if os.name == "nt":
+            self.save()
+            with self.assertRaises(ApiError):
+                self.api.dispatch("POST", URL, dict(base_revision=2,template={"values":dict(values,title=KEY)}))
+            self.assertNotIn(KEY,json.dumps(self.get()))
+
+    def test_stream_identity_and_reasoning(self):
+        import asyncio
+        from web_alarm import cloudru_transport as c
+        alias="GigaChat-4-708B-A41B:4.0.17.11"
+        def run(first,last,reason):
+            events=[dict(model=first,choices=[dict(index=0,delta=dict(reasoning=reason))]),
+                    dict(model=last,choices=[dict(index=0,delta=dict(content="answer"),finish_reason="stop")],
+                         usage=dict(prompt_tokens=12,completion_tokens=83,total_tokens=95))]
+            async def parts():
+                for event in events:
+                    yield ("data: "+json.dumps(event)+"\n\n").encode()
+                yield b"data: [DONE]\n\n"
+            return asyncio.run(c.stream_response(c.FakeReply(200,"text/event-stream",parts()),4096,lambda:False,KEY))
+        result=run(alias,alias,"private")
+        self.assertEqual(result["model"],c.WIRE_MODEL)
+        self.assertEqual(result["usage"]["total_tokens"],95)
+        self.assertNotIn("private",json.dumps(result))
+        for bad in (alias+"0",alias.lower(),c.WIRE_MODEL,None,[], "other"):
+            with self.assertRaises(c.InvalidStream):
+                run(alias,bad,"private")
+        with self.assertRaises(c.InvalidStream):
+            run(alias,alias,{"tool":"unknown"})
+
     def test_invalid_and_conflict(self):
         for changes in ({"base_revision":-1},{"timeout_seconds":1},{"api_key":"bad key"},
                         {"title":KEY},{"base_url":"http://evil.invalid"}):

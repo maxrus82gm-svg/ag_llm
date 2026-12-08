@@ -454,8 +454,11 @@ class ModelCards:
         path.parent.mkdir(parents=True, exist_ok=True)
         temp = path.with_name(f".{path.name}.{new_id('tmp')}.tmp")
         try:
+            encoded = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+            if len(encoded.encode("utf-8")) > MAX_STORE_BYTES:
+                raise ModelCardsStoreError("Settings exceed the readable storage limit")
             with temp.open("w", encoding="utf-8", newline="\n") as handle:
-                handle.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+                handle.write(encoded)
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temp, path)
@@ -483,7 +486,7 @@ class ModelCards:
             raise ModelCardsStoreError("model cards lock not acquired") from exc
         return lock
 
-    # --- External API configuration-only stage: no network or execution permission --------------------
+    # --- External API profiles and value templates (execution authority stays in Turn) --------------------
     from model_registry import CLOUDRU_BASE_URL as EXTERNAL_URL, CLOUDRU_MODEL_ID as EXTERNAL_MODEL_ID
     from model_registry import CLOUDRU_WIRE_ID as EXTERNAL_WIRE_ID
 
@@ -516,7 +519,7 @@ class ModelCards:
         return (ModelSpec(self.EXTERNAL_MODEL_ID, "GigaChat 4 Ultra", "cloudru",
                           self.EXTERNAL_WIRE_ID, enabled=False),)
 
-    def _external_profile(self):
+    def _external_snapshot(self):
         from .external_api_secrets import SecretError, verify_profile_paths
         try:
             verify_profile_paths(self.settings_path, self.lock_path)
@@ -529,7 +532,10 @@ class ModelCards:
         revision = raw.get("revision", 0)
         if type(revision) is not int or revision < 0:
             raise ModelCardsStoreError("EVM settings require review")
-        return revision, self._external_entry(raw)
+        return revision, self._external_entry(raw), raw
+
+    def _external_profile(self):
+        return self._external_snapshot()[:2]
 
     def external_pin(self):
         """Ephemeral internal reference; not serialized to the browser or Turn."""
@@ -548,11 +554,84 @@ class ModelCards:
             return None
         return key if self.external_pin() == expected else None
 
+    # Field IDs are wire keys, independent of captions and display order. A template
+    # copies values only. It never grants transport authority or owns credentials.
+    API_FIELDS = {
+        "title": {"type": "text", "maxLength": MAX_TITLE, "label": "Название подключения"},
+        "base_url": {"type": "url", "label": "Адрес API"},
+        "provider_model_id": {"type": "text", "label": "Модель провайдера"},
+        "timeout_seconds": {"type": "integer", "min": 5, "max": 120, "label": "Тайм-аут, с"},
+        "api_key": {"type": "secret", "label": "Ключ API"},
+    }
+
+    def _api_targets(self):
+        from model_registry import list_model_specs
+        targets = {self.EXTERNAL_MODEL_ID: {"base_url": self.EXTERNAL_URL,
+                   "provider_model_id": self.EXTERNAL_WIRE_ID, "auth": "dpapi"}}
+        for spec in list_model_specs():
+            if spec.provider == "gigachat" and not spec.is_local:
+                targets[spec.model_id] = {"base_url": BUILTIN_PROVIDERS[spec.provider].api_url,
+                    "provider_model_id": spec.provider_model_id, "auth": "server"}
+        return targets
+
+    def _template_values(self, values, *, credential=False):
+        if type(values) is not dict or values.keys() != self.API_FIELDS.keys() - {"api_key"}:
+            raise ModelCardRequestError("Invalid API template fields")
+        if not any((not credential or t["auth"] == "dpapi") and
+                   all(values[k] == t[k] for k in ("base_url", "provider_model_id"))
+                   for t in self._api_targets().values()):
+            raise ModelCardRequestError("Unsupported API destination or model")
+        for name, field in self.API_FIELDS.items():
+            if field["type"] == "integer":
+                n = values[name]
+                if type(n) is not int or not field["min"] <= n <= field["max"]:
+                    raise ModelCardRequestError("Invalid API timeout")
+        return {**values, "title": _clean_title(values["title"])}
+
+    def _templates(self, raw):
+        saved = raw.get("api_templates", {})
+        if type(saved) is not dict or any(not re.fullmatch(r"[0-9a-f]{32}", k) for k in saved):
+            raise ModelCardsStoreError("Invalid API template directory")
+        return {k: {"values": self._template_values(v)} for k, v in saved.items()}
+
+    def _edit_template(self, raw, change, revision):
+        import uuid
+        templates = {k: v["values"] for k, v in self._templates(raw).items()}
+        if type(change) is not dict:
+            raise ModelCardRequestError("Expected template operation")
+        if change.keys() == {"delete"} and str(change["delete"]) in templates:
+            del templates[change["delete"]]
+        elif change.keys() in ({"values"}, {"id", "values"}):
+            tid = change.get("id", uuid.uuid4().hex)
+            if "id" in change and (type(tid) is not str or tid not in templates):
+                raise ModelCardRequestError("Unknown or protected template")
+            values = self._template_values(change["values"])
+            entry = self._external_entry(raw)
+            if entry:
+                from .external_api_secrets import read_credential, SecretError
+                try:
+                    secret = read_credential(self.settings_path.parent, entry["credential_id"])
+                except SecretError:
+                    raise ModelCardsStoreError("Protected API key requires review") from None
+                if secret in values["title"]:
+                    raise ModelCardRequestError("Invalid template title")
+            templates[tid] = values
+        else:
+            raise ModelCardRequestError("Unknown or protected template")
+        self._write(self.settings_path, {**raw, "schema": SETTINGS_SCHEMA, "version": SCHEMA_VERSION,
+                                        "revision": revision + 1, "api_templates": templates})
+        return self.external_api()
+
     def external_api(self):
         from .external_api_secrets import credential_state
-        revision, entry = self._external_profile()
+        revision, entry, raw = self._external_snapshot()
+        templates = {"cloudru": {"builtin": True, "values": {
+            "title": "Neuropolis Cloud.ru", "base_url": self.EXTERNAL_URL,
+            "provider_model_id": self.EXTERNAL_WIRE_ID, "timeout_seconds": 30}}, **self._templates(raw)}
         credential = None if entry is None else credential_state(self.settings_path.parent, entry["credential_id"])
-        return {"revision": revision, "provider": "Cloud.ru", "base_url": self.EXTERNAL_URL,
+        return {"constructor": {"fields": self.API_FIELDS, "templates": templates,
+                                "model_id": self.EXTERNAL_MODEL_ID, "targets": self._api_targets()},
+                "revision": revision, "provider": "Cloud.ru", "base_url": self.EXTERNAL_URL,
                 "provider_model_id": self.EXTERNAL_WIRE_ID, "generation_allowed": False,
                 "connection": None if entry is None else {
                     "title": entry["title"], "timeout_seconds": entry["timeout_seconds"],
@@ -569,7 +648,11 @@ class ModelCards:
         delete = body.keys() == {"base_revision", "delete"} and body["delete"] is True
         toggle = body.keys() == {"base_revision", "enabled"} and type(body["enabled"]) is bool
         edit = {"base_revision", "title", "timeout_seconds"}
-        if not (delete or toggle or set(body) in (edit, edit | {"api_key"})):
+        template = body.keys() == {"base_revision", "template"}
+        if "base_url" in body or "provider_model_id" in body:
+            self._template_values({k:v for k,v in body.items() if k not in ("base_revision","api_key")}, credential=True)
+            body = {k:v for k,v in body.items() if k not in ("base_url","provider_model_id")}
+        if not (template or delete or toggle or set(body) in (edit, edit | {"api_key"})):
             raise ModelCardRequestError("Invalid external API fields")
         try:
             verify_profile_paths(self.settings_path, self.lock_path)
@@ -587,6 +670,9 @@ class ModelCards:
             if current["revision"] != body["base_revision"]:
                 raise SettingsConflictError("Settings changed; reload and repeat")
             raw = self._load(self.settings_path, SETTINGS_SCHEMA)["data"]
+            if template:
+                return self._edit_template(raw, body["template"], current["revision"])
+            self._templates(raw)
             previous = self._external_entry(raw)
             new_path = None
             if delete:
@@ -613,7 +699,7 @@ class ModelCards:
                         raise ModelCardsStoreError("Protected API key requires replacement") from None
                 else:
                     key = body["api_key"]
-                    if type(key) is not str or (key and key in title):
+                    if type(key) is not str or (key and (key in title or any(key in t["title"] for t in raw.get("api_templates", {}).values()))):
                         raise ModelCardRequestError("Invalid API key or title")
                     try:
                         sealed = protect_secret(key)

@@ -338,18 +338,20 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             transport = CloudRuTransport(fixture, cards.external_fixture_key, pin)
             found = asyncio.run(transport.catalog(min(pin[2], 10)))
             with self._cloudru_catalog_lock:
-                if epoch == self._cloudru_check_epoch and found and cards.external_pin() == pin:
+                # Publish and report this check together. A superseded call cannot
+                # borrow the verified pin of another request.
+                verified = epoch == self._cloudru_check_epoch and found and cards.external_pin() == pin
+                if verified:
                     self._cloudru_catalog_pin = pin
+                return {"outcome": "CATALOG_VERIFIED" if verified else "MODEL_UNAVAILABLE",
+                        "provider": "cloudru", "synthetic": fixture is not None,
+                        "network_calls": 1 if fixture is None else 0}
         except InvalidStream as exc:
             raise CheckRefusedError("Cloud.ru: " + str(exc)) from None
         except httpx.HTTPError as exc:
             raise CheckRefusedError("Cloud.ru connection: " + type(exc).__name__) from None
         except (ValueError, RuntimeError, OSError, ModelCardsError, PreSendDenied):
             raise CheckRefusedError("Cloud.ru catalog could not be verified") from None
-        with self._cloudru_catalog_lock:
-            return {"outcome": "CATALOG_VERIFIED" if self._cloudru_catalog_pin else "MODEL_UNAVAILABLE",
-                    "provider": "cloudru", "synthetic": fixture is not None,
-                    "network_calls": 1 if fixture is None else 0}
 
     def _standard_catalog(self):
         from .colibri_bridge_transport import BridgeFault
@@ -455,7 +457,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             if card is not None:
                 availability = card['api'].get('availability', availability)
             models.append(dict(model_id=m.model_id, display_name=m.display_name,
-                               provider_model_id=m.provider_model_id, availability=availability,
+                               provider_model_id=m.provider_model_id, provider_id=m.provider, availability=availability,
                                api=card['api'] if card is not None else None))
         if local_context is not None:
             registry,targets,_state=local_context["snapshot"]
