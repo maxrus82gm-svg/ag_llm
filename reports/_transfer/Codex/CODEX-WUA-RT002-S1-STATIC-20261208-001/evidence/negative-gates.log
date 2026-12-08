@@ -1,0 +1,34 @@
+test_history_adapter_model_catalog_is_pure (test_wua_666_gates.GateReview.test_history_adapter_model_catalog_is_pure) ... ok
+test_s1_exact_httpx_importer_inventory (test_wua_666_gates.GateReview.test_s1_exact_httpx_importer_inventory) ... FAIL
+test_s1_network_sources_remain_pinned (test_wua_666_gates.GateReview.test_s1_network_sources_remain_pinned) ... ok
+test_s2_real_unreviewed_policy_import_fails (test_wua_666_gates.GateReview.test_s2_real_unreviewed_policy_import_fails) ... FAIL
+test_s2_unlisted_external_import_is_rejected (test_wua_666_gates.GateReview.test_s2_unlisted_external_import_is_rejected) ... ok
+
+======================================================================
+FAIL: test_s1_exact_httpx_importer_inventory (test_wua_666_gates.GateReview.test_s1_exact_httpx_importer_inventory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<TASK-SCRATCH>\src\test_wua_666_gates.py", line 42, in test_s1_exact_httpx_importer_inventory
+    self.assertEqual(found,{
+AssertionError: Items in the first set but not the second:
+'cloudru_transport.py'
+'ordinary_provider.py'
+
+======================================================================
+FAIL: test_s2_real_unreviewed_policy_import_fails (test_wua_666_gates.GateReview.test_s2_real_unreviewed_policy_import_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<TASK-SCRATCH>\src\test_wua_666_gates.py", line 51, in test_s2_real_unreviewed_policy_import_fails
+    self.assertEqual(current["issues"],[])
+AssertionError: Lists differ: [('compressor_runtime', 0, 'PRODUCTION_REA[5063 chars]cy')] != []
+
+First list contains 36 additional elements.
+First extra element 0:
+('compressor_runtime', 0, 'PRODUCTION_REACHES_POLICY:compressor_runtime -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy')
+
+Diff is 5716 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 5 tests in 26.383s
+
+FAILED (failures=2)

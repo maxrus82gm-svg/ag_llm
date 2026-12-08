@@ -101,6 +101,9 @@ EXPECTED_PRODUCTION_SITES.pop(('gigachat_transport.py', 'get_access_token', 'cli
 EXPECTED_PRODUCTION_SITES.update({
     ('gigachat_runtime.py', 'ProviderSession.request', 'client.stream', 'OAUTH_OR_MODELS'): 1,
     ('gigachat_runtime.py', 'RealGigaChatTransport.send_bytes', 'client.send', 'LLM'): 1,
+    # A single exact physical stream site serves two reviewed Cloud.ru routes.
+    # Keep the eight historical GigaChat LLM sites distinct.
+    ("cloudru_transport.py", "CloudRuTransport.exchange", "client.stream", "CLOUDRU_GET_OR_POST"): 1,
 })
 # Modules outside the Ultra production send set; production modules must not import them.
 NON_PRODUCTION_MODULES = {
@@ -168,6 +171,8 @@ MANIFEST = (
     "StaticRouteInventoryTests.test_direct_mode_stage_context_returns_without_lifecycle",
     "StaticRouteInventoryTests.test_direct_run_planner_has_no_production_caller",
     "StaticRouteInventoryTests.test_httpx_is_imported_only_by_known_modules",
+    "StaticRouteInventoryTests.test_negative_control_unlisted_httpx_importer",
+    "StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed",
     "StaticRouteInventoryTests.test_negative_control_aliases_send_stream_and_wrappers_are_detected",
     "StaticRouteInventoryTests.test_negative_control_baseline_synthetic_route",
     "StaticRouteInventoryTests.test_negative_control_inventory_comparison_fails_on_any_drift",
@@ -1027,7 +1032,8 @@ def _owners(tree: ast.Module):
     yield "<module>", ast.Module(body=module_body, type_ignores=[])
 
 
-ENDPOINT_HOST_MARKERS = ("api.giga.chat", "ngw.devices.sberbank.ru")
+ENDPOINT_HOST_MARKERS = ("api.giga.chat", "ngw.devices.sberbank.ru", "foundation-models.api.cloud.ru")
+CLOUD_ENDPOINT_SYMBOLS = frozenset({"CLOUDRU_BASE_URL", "BASE_URL", "EXTERNAL_URL"})
 
 # Semantic AST pins authorize only these reviewed nodes and their complete reference census.
 # All modules are still scanned. Any changed caller, host, metadata consumer or extra send fails.
@@ -1096,10 +1102,10 @@ _MVP_RECON = json.loads((ROOT / 'rt002_multimodel_reconciliation.json').read_tex
 for _module, _pins in _MVP_RECON['pins'].items():
     RECON_PINS.setdefault(_module, {}).update(_pins)
 RECON_REFERENCES.update(_MVP_RECON['references'])
-# Cloud.ru OFFLINE extends this exact adapter with an in-process fixture only.
-# Keep the full AST and reference census mandatory for every other send path.
+# Cloud.ru #746 extends this exact adapter with guarded STANDARD execution.
+# Keep the full AST and reference census mandatory for every send path.
 RECON_PINS["ordinary_chat_bridge.py"]["OrdinaryCoreAdapter"] = (
-    "01e20af6f95a9ac1790ebac72468f50cd966c584b8f1c1988c927ac284f5fe30"
+    "936369a3b0c54ee3995c242d8904ac82895071b7b0022331258c4563b175d954"
 )
 
 
@@ -1110,7 +1116,15 @@ def _ast_hash(node) -> str:
 def _recon_reference_nodes(tree, module_name):
     """References include alias sources/imports and reflected names, not only direct calls."""
     parents = {id(child): parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
-    symbols = set(RECON_SYMBOLS)
+    # Include the exact Cloud.ru endpoint symbol and import aliases, even if
+    # the receiver cannot be recognised by the physical-send scanner.
+    cloud_symbols = set(CLOUD_ENDPOINT_SYMBOLS)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            cloud_symbols.update(a.asname or a.name for a in node.names if a.name in CLOUD_ENDPOINT_SYMBOLS)
+    symbols = set(RECON_SYMBOLS) | cloud_symbols
+    if module_name == "cloudru_transport.py":
+        symbols |= {"httpx", "WireRequest", "CloudRuTransport", "exchange"}
     if module_name == "launcher.py":
         symbols |= {"HOST", "urllib"}
     if module_name == "model_cards.py":
@@ -1129,7 +1143,7 @@ def _recon_reference_nodes(tree, module_name):
                 continue  # a lexically defined helper, not the imported launcher function
         if ((isinstance(node, ast.Name) and node.id in symbols)
                 or (isinstance(node, ast.Attribute) and node.attr in symbols | METADATA_FIELDS)
-                or (isinstance(node, ast.Constant) and node.value in RECON_SYMBOLS)
+                or (isinstance(node, ast.Constant) and node.value in RECON_SYMBOLS | cloud_symbols)
                 or (isinstance(node, ast.ImportFrom) and any(a.name in symbols for a in node.names))):
             yield node
 
@@ -1169,7 +1183,7 @@ def _reconciliation(module_name, tree):
         if nodes.get(symbol) is None or _ast_hash(nodes[symbol]) != digest:
             issues.append((module_name, "changed reconciliation AST", symbol))
     refs = list(_recon_reference_nodes(tree, module_name))
-    if refs and _recon_reference_digest(tree, module_name) != RECON_REFERENCES.get(module_name):
+    if (refs or module_name in RECON_REFERENCES) and _recon_reference_digest(tree, module_name) != RECON_REFERENCES.get(module_name):
         issues.append((module_name, "unreviewed reconciliation reference/caller"))
     trusted = bool(pins) and not issues
     metadata = set()
@@ -1177,6 +1191,9 @@ def _reconciliation(module_name, tree):
         # Exactly the two keyword literals of the reviewed immutable Provider construction.
         provider = nodes["BUILTIN_PROVIDERS"].value.values[0]
         metadata = {id(k.value) for k in provider.keywords if k.arg in METADATA_FIELDS}
+    if module_name == "model_registry.py" and trusted:
+        # The one exact reviewed Cloud.ru destination definition, not a host wildcard.
+        metadata.add(id(nodes["CLOUDRU_BASE_URL"].value))
     return trusted, metadata, issues
 
 
@@ -1403,6 +1420,9 @@ def analyze_module(module_name: str, source: str) -> dict:
                         traffic = 'OAUTH_OR_MODELS'
                     if owner == 'RealGigaChatTransport.send_bytes' and kind == 'client.send':
                         traffic = 'LLM'
+                if (reconciled and module_name == "cloudru_transport.py"
+                        and owner == "CloudRuTransport.exchange" and kind == "client.stream"):
+                    traffic = "CLOUDRU_GET_OR_POST"
                 if reconciled and module_name == "launcher.py" and owner == "_get" and kind == "urlopen":
                     traffic = "LOCAL_HTTP_ORIGIN"
                 if reconciled and module_name == "ordinary_chat_service.py" and owner == "execute_request":
@@ -1494,6 +1514,22 @@ def _module_sites(modules) -> list[dict]:
     return sites
 
 
+EXPECTED_HTTPX_IMPORTERS = frozenset({
+    "server.py", "planner_runtime.py", "verifier_runtime.py", "compressor_runtime.py",
+    "gigachat_transport.py", "ordinary_gigachat_transport.py", "gigachat_admission.py",
+    "gigachat_runtime.py", "web_alarm/colibri_bridge_transport.py",
+    # ordinary_provider only imports the HTTPError class namespace for catalog handling.
+    "web_alarm/ordinary_provider.py", "web_alarm/cloudru_transport.py",
+})
+
+
+def httpx_importers(sources):
+    return {name for name, source in sources
+            for node in ast.walk(ast.parse(source))
+            if ((isinstance(node, ast.Import) and any(a.name.split(".")[0] == "httpx" for a in node.names))
+                or (isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "httpx"))}
+
+
 class StaticRouteInventoryTests(unittest.TestCase):
     def test_production_send_sites_match_inventory_with_multiplicity(self):
         production = [m for m in _production_modules() if m.name not in NON_PRODUCTION_MODULES]
@@ -1503,6 +1539,7 @@ class StaticRouteInventoryTests(unittest.TestCase):
         self.assertEqual(site_multiset(sites), EXPECTED_PRODUCTION_SITES)
         self.assertEqual(sum(1 for s in sites if s["traffic"] == "LLM"), 8)
         self.assertEqual(sum(1 for s in sites if s["traffic"] == "OAUTH_OR_MODELS"), 1)
+        self.assertEqual(sum(1 for s in sites if s["traffic"] == "CLOUDRU_GET_OR_POST"), 1)
 
     def test_non_production_send_sites_are_known_and_isolated(self):
         non_production = [m for m in _production_modules() if m.name in NON_PRODUCTION_MODULES]
@@ -1518,18 +1555,19 @@ class StaticRouteInventoryTests(unittest.TestCase):
             self.assertFalse(imported & stems, module.name)
 
     def test_httpx_is_imported_only_by_known_modules(self):
-        importers = set()
-        for module in _production_modules():
-            tree = ast.parse(module.read_text(encoding="utf-8"))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Import) and any(a.name.split(".")[0] == "httpx" for a in node.names):
-                    importers.add(module.name)
-                if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "httpx":
-                    importers.add(module.name)
-        self.assertEqual(importers - NON_PRODUCTION_MODULES, {
-            "server.py", "planner_runtime.py", "verifier_runtime.py", "compressor_runtime.py",
-            "gigachat_transport.py", "ordinary_gigachat_transport.py", "gigachat_admission.py", 'gigachat_runtime.py',
-            "colibri_bridge_transport.py"})
+        sources = [(m.relative_to(ROOT).as_posix(), m.read_text(encoding="utf-8"))
+                   for m in _production_modules()]
+        self.assertEqual(httpx_importers(sources) - NON_PRODUCTION_MODULES, EXPECTED_HTTPX_IMPORTERS)
+
+    def test_negative_control_unlisted_httpx_importer(self):
+        for source in ("import httpx as h", "from httpx import AsyncClient as AC"):
+            with self.subTest(source=source):
+                self.assertEqual(httpx_importers([("unreviewed.py", source)]), {"unreviewed.py"})
+                self.assertNotIn("unreviewed.py", EXPECTED_HTTPX_IMPORTERS)
+        # Root and web_alarm both contain server.py; authorise exact paths only.
+        found = httpx_importers([("server.py", "import httpx"), ("web_alarm/server.py", "import httpx")])
+        self.assertEqual(found, {"server.py", "web_alarm/server.py"})
+        self.assertEqual(found - EXPECTED_HTTPX_IMPORTERS, {"web_alarm/server.py"})
 
     def test_every_endpoint_constant_read_is_an_inventoried_send_url(self):
         """Second, receiver-independent net: an LLM/OAuth endpoint read anywhere else is unexplained."""
@@ -1645,6 +1683,48 @@ class StaticRouteInventoryTests(unittest.TestCase):
                 observed = site_multiset(scan_send_sites("server.py", mutated))
                 self.assertEqual(observed.get(key), count)
                 self.assertNotEqual(observed, baseline)
+
+    def test_cloudru_and_reconciliation_mutations_fail_closed(self):
+        cloud = (ROOT / "web_alarm/cloudru_transport.py").read_text(encoding="utf-8")
+        model = (ROOT / "model_registry.py").read_text(encoding="utf-8")
+        launcher = (ROOT / "web_alarm/launcher.py").read_text(encoding="utf-8")
+        cards = (ROOT / "web_alarm/model_cards.py").read_text(encoding="utf-8")
+        bridge = (ROOT / "web_alarm/ordinary_chat_bridge.py").read_text(encoding="utf-8")
+        turn = (ROOT / "web_alarm/turn_service.py").read_text(encoding="utf-8")
+        for name, source in (("cloudru_transport.py", cloud), ("model_registry.py", model),
+                             ("launcher.py", launcher), ("model_cards.py", cards),
+                             ("ordinary_chat_bridge.py", bridge), ("turn_service.py", turn)):
+            with self.subTest(baseline=name):
+                observed = analyze_module(name, source)
+                self.assertEqual(observed["reconciliation_issues"], [])
+                self.assertEqual(observed["unexplained"], [])
+        self.assertEqual(site_multiset(scan_send_sites("cloudru_transport.py", cloud)),
+                         {("cloudru_transport.py", "CloudRuTransport.exchange", "client.stream",
+                           "CLOUDRU_GET_OR_POST"): 1})
+        mutations = [
+            ("cloudru_transport.py", cloud, cloud.replace('("GET", "/models")', '("GET", "/other")', 1)),
+            ("cloudru_transport.py", cloud, cloud.replace('retries=0', 'retries=1', 1)),
+            ("cloudru_transport.py", cloud, cloud.replace('follow_redirects=False', 'follow_redirects=True', 1)),
+            ("cloudru_transport.py", cloud, cloud.replace('            async with client.stream(method, request.url,',
+                '            await client.post("https://example.invalid")\n            async with client.stream(method, request.url,', 1)),
+            ("model_registry.py", model, model.replace('https://foundation-models.api.cloud.ru/v1',
+                                                       'https://example.invalid/v1', 1)),
+            ("launcher.py", launcher, launcher.replace('prog="python -m web_alarm.launcher"',
+                                                       'prog="unexpected"', 1)),
+            ("model_cards.py", cards, cards + '\nUNREVIEWED_ENDPOINT = "https://foundation-models.api.cloud.ru/v1"\n'),
+            ("ordinary_chat_bridge.py", bridge, bridge + '\nUNREVIEWED_ENDPOINT = cloudru.BASE_URL\n'),
+        ]
+        for name, original, altered in mutations:
+            with self.subTest(mutation=name, size=len(altered)):
+                self.assertNotEqual(original, altered)
+                observed = analyze_module(name, altered)
+                self.assertTrue(observed["reconciliation_issues"] or observed["unexplained"], observed)
+                if name == "cloudru_transport.py" and "await client.post" in altered:
+                    self.assertEqual(site_multiset(observed["sites"]).get(
+                        ("cloudru_transport.py", "CloudRuTransport.exchange", "client.post", "UNKNOWN")), 1)
+        alias = ("from model_registry import CLOUDRU_BASE_URL as hidden\n"
+                 "async def f(http):\n    return await http.post(hidden + '/chat/completions')\n")
+        self.assertTrue(analyze_module("synthetic.py", alias)["reconciliation_issues"])
 
     def test_negative_control_inventory_comparison_fails_on_any_drift(self):
         drifted = dict(EXPECTED_PRODUCTION_SITES)
