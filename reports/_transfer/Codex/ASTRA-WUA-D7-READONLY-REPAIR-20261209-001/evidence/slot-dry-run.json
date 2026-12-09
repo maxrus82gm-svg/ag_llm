@@ -1,0 +1,66 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "78c5064173e333047b206f3f06a2b9cb90a436bfc9f3c5ba5a4110e184d57842",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 190,
+    "b11b": 196,
+    "b11e": 373
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "ASTRA-WUA-D7-READONLY-REPAIR-20261209-001",
+    "problems": [],
+    "title": "Восстановление D7 — отсутствие побочных записей при GET-запросах.",
+    "lines": 137
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-RT002-S2-RECOVERY-20261208-001",
+    "copy_sha256": "8bbd05ed84674f7d89ce92169d2485832530e5805d8d4e0085bc5e6f271ee1c5",
+    "history_id": "H-CODEX-000068",
+    "history_record": "reports/CODEX-WUA-RT002-S2-RECOVERY-20261208-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "ASTRA-WUA-D7-READONLY-REPAIR-20261209-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "78c5064173e333047b206f3f06a2b9cb90a436bfc9f3c5ba5a4110e184d57842",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-RT002-S2-RECOVERY-20261208-001",
+    "copy_sha256": "8bbd05ed84674f7d89ce92169d2485832530e5805d8d4e0085bc5e6f271ee1c5",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-RT002-S2-RECOVERY-20261208-001/handoff_task.md",
+    "archive_sha256": "81f5f613da48e3b1f69a04ece61eb1f32d52b8df489fd6cedfc6468d92e2adf0"
+   },
+   "history_id": "H-CODEX-000069",
+   "new_card_sha256": "2145238e04b2da35c1815d82eced758263a893719636d55db5a2dee08f0f17db",
+   "copy_sha256_lf": "39e95aff2934bb3deb4ae5b5b29c7a5e1002db75401364ed2c36aec1c3ee89be",
+   "copy_lines": 137,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/ASTRA-WUA-D7-READONLY-REPAIR-20261209-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  }
+ ],
+ "result": "DRY RUN OK",
+ "task_id": "ASTRA-WUA-D7-READONLY-REPAIR-20261209-001"
+}

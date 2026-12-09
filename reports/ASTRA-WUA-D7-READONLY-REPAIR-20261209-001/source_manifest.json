@@ -1,0 +1,41 @@
+{
+  "basis": {
+    "history_id": "H-CODEX-000068",
+    "source_manifest": "reports/CODEX-WUA-RT002-S2-RECOVERY-20261208-001/source_fingerprints.json",
+    "sha256": "f16e78935d7b71a4c99b647ce1181f97a36b8f121aac70da157398a3dfeecf14",
+    "files_verified_before_after": 455,
+    "hash": "sha256_lf, compare H68 tested fields with candidate overrides below"
+  },
+  "changes": {
+    "test_web_alarm_ultra_chat.py": {
+      "baseline": {
+        "sha256_lf": "234aeaac56b708df92b6253dd25f6746dc87625ebbac8aae1e6833b2c9b946fb",
+        "blob_sha1_lf": "bae24f7d26ae85e1fd9fb108158605ba0d0668e2"
+      },
+      "candidate": {
+        "sha256_lf": "91ca2c59d12bceb99a3f3b1bb3707159714e9d808f48b2281fc4fce05d1c3112",
+        "blob_sha1_lf": "bb77aa9edc1890feab86055fe37c234e77689989"
+      }
+    },
+    "web_alarm/colibri_binding.py": {
+      "baseline": {
+        "sha256_lf": "f2e7d3841e4f261ea2a3f696eca240e6a3c62d681179d80e3ce9087b6ebc7f13",
+        "blob_sha1_lf": "9cb0284e42462c0fd4968240ae1c388c949873f1"
+      },
+      "candidate": {
+        "sha256_lf": "021d3bb8f481c331fe761ca03bad939f461fb7e6dd4aa112d4291d70ee88be77",
+        "blob_sha1_lf": "74f07e23d7213af4393b5c3b6d267825d6383bdd"
+      }
+    },
+    "web_alarm/store_lock.py": {
+      "baseline": {
+        "sha256_lf": "6ae82859cb51f89dfcaa2f09ab560cf816236615ed7ad24c8cb89abde72ba4c7",
+        "blob_sha1_lf": "a13ada15878bd5b6488b7922921221de25003c63"
+      },
+      "candidate": {
+        "sha256_lf": "ea30ece22624a98576c4d908ecff49fd7b2303194f1bfaf222e55e6412b5bc0e",
+        "blob_sha1_lf": "c86386f213d9f5f213466048d29877c914463d09"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+test_first_binding_writer_invalidates_old_lockless_snapshot (test_web_alarm_ultra_chat.D7ManagedReadOnlyTests.test_first_binding_writer_invalidates_old_lockless_snapshot) ... FAIL
+
+======================================================================
+FAIL: test_first_binding_writer_invalidates_old_lockless_snapshot (test_web_alarm_ultra_chat.D7ManagedReadOnlyTests.test_first_binding_writer_invalidates_old_lockless_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\runtime\A69\mutation\src\test_web_alarm_ultra_chat.py", line 744, in test_first_binding_writer_invalidates_old_lockless_snapshot
+    self.assertEqual((status["state"], status["reason"]), ("ERROR", "binding_changed"))
+AssertionError: Tuples differ: ('DISCONNECTED', None) != ('ERROR', 'binding_changed')
+
+First differing element 0:
+'DISCONNECTED'
+'ERROR'
+
+- ('DISCONNECTED', None)
++ ('ERROR', 'binding_changed')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.606s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

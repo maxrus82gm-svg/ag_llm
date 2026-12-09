@@ -1,0 +1,202 @@
+--- a/test_web_alarm_ultra_chat.py
++++ b/test_web_alarm_ultra_chat.py
+@@ -646,5 +646,105 @@
+             self.assertNotIn(self.base.name.encode(), raw)
+ 
+ 
++class D7ManagedReadOnlyTests(Base):
++    def standard_server(self):
++        from types import SimpleNamespace
++
++        server = self.start()
++        server.server.web_alarm_launch = SimpleNamespace(standard=True)
++        server.server.web_alarm_instance = {"profile": "standard"}
++        return server
++
++    def get_ok(self, server, path):
++        status, _, raw = server.request("GET", path)
++        self.assertEqual(status, 200, path)
++        return json.loads(raw)
++
++    def test_fresh_standard_gets_do_not_create_binding_lock(self):
++        server = self.standard_server()
++        before = snapshot(self.base)
++        for _ in range(2):
++            status = self.get_ok(server, "/ui/colibri")
++            self.assertEqual((status["available"], status["state"], status["binding"]),
++                             (True, "NOT_CONNECTED", None))
++            for path in (CAP, "/ultra/connections", "/ultra/model-cards"):
++                self.get_ok(server, path)
++            self.assertEqual(snapshot(self.base), before, "GET changed the empty binding store")
++
++    def test_standard_recovers_saved_binding_without_creating_absent_lock(self):
++        from test_web_alarm_colibri_bridge_transport import ReadOnlyCatalogTests
++        from web_alarm.colibri_binding import ClientBinding
++
++        server = self.standard_server()
++        bridge = ReadOnlyCatalogTests("test_only_health_and_models_get_with_empty_body")
++        self.addCleanup(bridge.doCleanups)
++        bridge.setUp()
++        manager = server.api.ultra_connections.managed_client()
++        trust = ClientBinding(str(bridge.profile), bridge.bridge_id)
++        # A previously saved binding without its lock must still be readable.
++        manager.store.replace(trust, expected=None)
++        self.assertFalse(manager.lock_path.exists())
++        before = snapshot(self.base)
++
++        status = self.get_ok(server, "/ui/colibri")
++        self.assertEqual(status["state"], "AVAILABLE")
++        catalog = self.get_ok(server, "/ultra/connections")
++        self.assertEqual(len(catalog["columns"]["local_llm"]["connections"]), 2)
++        self.assertEqual(bridge.calls, [("GET", "/bridge/v1/health"), ("GET", "/bridge/v1/models")])
++        self.assertEqual(manager.store.load(), trust)
++        self.assertEqual(snapshot(self.base), before, "Recovery on GET changed the binding store")
++
++    def test_binding_reader_reuses_existing_lock_without_write_open(self):
++        from web_alarm.colibri_binding import ClientBinding
++        from web_alarm.ultra_connections import UltraConnections
++
++        manager = UltraConnections(self.base / "registry", lock_timeout=0).managed_client()
++        trust = ClientBinding(str(self.base / "profile"), "a" * 32, auto_connect=False)
++        modes = []
++        original_open = Path.open
++
++        def observe(path, mode="r", *args, **kwargs):
++            if path == manager.lock_path:
++                modes.append(mode)
++            return original_open(path, mode, *args, **kwargs)
++
++        with manager._store_lock():
++            manager.store.replace(trust, expected=None)
++        before = snapshot(self.base)
++        with manager._store_lock():
++            with patch.object(Path, "open", observe):
++                busy = manager.status()
++            self.assertEqual((busy["state"], busy["reason"]), ("ERROR", "binding_unavailable"))
++        with patch.object(Path, "open", observe):
++            status = manager.status()
++        self.assertEqual(status["state"], "DISCONNECTED")
++        self.assertEqual(modes, ["rb", "rb"])
++        self.assertEqual(snapshot(self.base), before)
++
++    def test_first_binding_writer_invalidates_old_lockless_snapshot(self):
++        from web_alarm.colibri_binding import ClientBinding
++        from web_alarm.ultra_connections import UltraConnections
++
++        storage = self.base / "registry"
++        reader = UltraConnections(storage, lock_timeout=0).managed_client()
++        writer = UltraConnections(storage, lock_timeout=0).managed_client()
++        trust = ClientBinding(str(self.base / "profile"), "a" * 32, auto_connect=False)
++        reader.store.replace(trust, expected=None)
++        self.assertFalse(reader.lock_path.exists())
++        check_store = reader._check_store
++
++        def read_before_first_writer():
++            check_store()
++            if not reader.lock_path.exists():
++                deleted = writer.act("delete", {"confirmation": "DELETE COLIBRI"})
++                self.assertEqual(deleted["state"], "NOT_CONNECTED")
++
++        with patch.object(reader, "_check_store", read_before_first_writer):
++            status = reader.status()
++        self.assertEqual((status["state"], status["reason"]), ("ERROR", "binding_changed"))
++        self.assertTrue(reader.lock_path.is_file())
++        self.assertIsNone(reader.store.load())
++
++
+ if __name__ == "__main__":
+     unittest.main()
+--- a/web_alarm/colibri_binding.py
++++ b/web_alarm/colibri_binding.py
+@@ -1,6 +1,7 @@
+ """Explicit, durable READ_ONLY binding for a registered STANDARD instance."""
+ from __future__ import annotations
+ 
++from contextlib import contextmanager
+ from copy import deepcopy
+ from dataclasses import dataclass
+ import json
+@@ -155,6 +156,21 @@
+         self._restore()
+         require(self.store.load() == self.current, "binding_changed")
+ 
++    @contextmanager
++    def _read_binding(self):
++        """Validate the binding under the existing lock when one is present."""
++        lock = self._store_lock()
++        try:
++            acquired = lock.acquire_existing()
++            self._check_store()
++            # The first writer creates the lock before replacing the binding.
++            # If it appeared during the read, wait for the writer and recheck.
++            if not acquired and lock.acquire_existing():
++                self._check_store()
++            yield
++        finally:
++            lock.release()
++
+     def _status(self):
+         _, state, reason = self.connections._local_catalog
+         binding = ({"profile": self.current.profile, "bridge_id": self.current.bridge_id,
+@@ -169,13 +185,12 @@
+         """Bounded pre-dispatch discovery; a late probe cannot restore revoked trust."""
+         with self.connections._catalog_lock:
+             try:
+-                with self._store_lock():
+-                    self._check_store()
++                with self._read_binding():
++                    trusted = self.current
+             except (BindingError, StoreLockTimeout, OSError) as exc:
+                 reason = str(exc) if isinstance(exc, BindingError) else "binding_unavailable"
+                 self._mark_unavailable(reason)
+                 return {**self._status(), "state": "ERROR", "reason": reason}
+-            trusted = self.current
+             if trusted is None or not trusted.auto_connect:
+                 return self._status()
+             # A slow protected discovery remains the one probe for this trust,
+@@ -204,8 +219,7 @@
+                 targets, launch, fault = None, None, exc.code
+             with self.connections._catalog_lock:
+                 try:
+-                    with self._store_lock():
+-                        self._check_store()
++                    with self._read_binding():
+                         if self._generation != generation or self.current != trusted or not self.current.auto_connect:
+                             return self._status()
+                         if fault is None:
+--- a/web_alarm/store_lock.py
++++ b/web_alarm/store_lock.py
+@@ -50,10 +50,23 @@
+         return True
+ 
+     def acquire(self) -> None:
++        self._acquire(create=True)
++
++    def acquire_existing(self) -> bool:
++        """Lock the same byte through a read-only handle. Return False if absent."""
++        return self._acquire(create=False)
++
++    def _acquire(self, *, create: bool) -> bool:
+         if self._handle is not None:
+             raise RuntimeError(f"lock is already held by this object: {self.path}")
+-        self.path.parent.mkdir(parents=True, exist_ok=True)
+-        self._handle = self.path.open("a+b")
++        if create:
++            self.path.parent.mkdir(parents=True, exist_ok=True)
++        try:
++            self._handle = self.path.open("a+b" if create else "rb")
++        except FileNotFoundError:
++            if create:
++                raise
++            return False
+         deadline = time.monotonic() + self.timeout
+         while not self._try_lock():
+             if time.monotonic() >= deadline:
+@@ -61,6 +74,7 @@
+                 self._handle = None
+                 raise StoreLockTimeout(f"store lock timeout: {self.path}")
+             time.sleep(self.poll_interval)
++        return True
+ 
+     def release(self) -> None:
+         if self._handle is None:

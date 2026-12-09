@@ -1,0 +1,49 @@
+test_capability_creates_no_store_lock (test_readonly_recovery.ReadOnlyRecoveryTests.test_capability_creates_no_store_lock) ... FAIL
+test_first_writer_that_creates_lock_refuses_optimistic_read (test_readonly_recovery.ReadOnlyRecoveryTests.test_first_writer_that_creates_lock_refuses_optimistic_read) ... ok
+test_foreign_chat_metadata_is_refused (test_readonly_recovery.ReadOnlyRecoveryTests.test_foreign_chat_metadata_is_refused) ... ok
+test_history_with_existing_lock_is_read_only (test_readonly_recovery.ReadOnlyRecoveryTests.test_history_with_existing_lock_is_read_only) ... ok
+test_invalid_index_has_no_zero_counters_or_repair (test_readonly_recovery.ReadOnlyRecoveryTests.test_invalid_index_has_no_zero_counters_or_repair) ... ok
+test_missing_writer_lock_stays_absent (test_readonly_recovery.ReadOnlyRecoveryTests.test_missing_writer_lock_stays_absent) ... ok
+test_read_only_handle_serializes_the_real_writer (test_readonly_recovery.ReadOnlyRecoveryTests.test_read_only_handle_serializes_the_real_writer) ... ok
+test_reparse_lock_directory_is_refused (test_readonly_recovery.ReadOnlyRecoveryTests.test_reparse_lock_directory_is_refused) ... ok
+test_N01 (test_d7_negative_controls.D7NegativeControls.test_N01) ... FAIL
+test_N02 (test_d7_negative_controls.D7NegativeControls.test_N02) ... ok
+test_N03 (test_d7_negative_controls.D7NegativeControls.test_N03) ... ok
+test_N04 (test_d7_negative_controls.D7NegativeControls.test_N04) ... ok
+test_N05 (test_d7_negative_controls.D7NegativeControls.test_N05) ... ok
+
+======================================================================
+FAIL: test_capability_creates_no_store_lock (test_readonly_recovery.ReadOnlyRecoveryTests.test_capability_creates_no_store_lock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\runtime\A69\red\src\reports\CODEX-WUA-D7-READONLY-RECOVERY-20261130-001\test_readonly_recovery.py", line 33, in test_capability_creates_no_store_lock
+    self.assertEqual(snapshot(self.base), before, "capability changed storage")
+AssertionError: {'p':[55 chars]30710702290200), 'storage/locks': ('dir', 1796[2011 chars]46')} != {'p':[55 chars]30710339685700), 'storage/tasks': ('dir', 1796[1765 chars]46')}
+Diff is 3721 characters long. Set self.maxDiff to None to see it. : capability changed storage
+
+======================================================================
+FAIL: test_N01 (test_d7_negative_controls.D7NegativeControls.test_N01)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\runtime\A69\red\src\reports\CODEX-WUA-D7-READONLY-RECOVERY-20261130-001\test_d7_negative_controls.py", line 29, in test_N01
+    self.red("N01", "test_capability_creates_no_store_lock",
+  File "<REPO>\runtime\A69\red\src\reports\CODEX-WUA-D7-READONLY-RECOVERY-20261130-001\test_d7_negative_controls.py", line 14, in red
+    self.assertEqual((len(before.failures), len(before.errors), len(before.skipped)), (0, 0, 0))
+AssertionError: Tuples differ: (1, 0, 0) != (0, 0, 0)
+
+First differing element 0:
+1
+0
+
+- (1, 0, 0)
++ (0, 0, 0)
+
+----------------------------------------------------------------------
+Ran 13 tests in 16.271s
+
+FAILED (failures=2)
+N02 EXPECTED RED: history changed storage
+N03 EXPECTED RED: missing writer lock was created by GET
+N04 EXPECTED RED: foreign chat metadata was accepted
+N05 EXPECTED RED: reparse lock directory was accepted
+OFFLINE_NETWORK_DENIALS=0

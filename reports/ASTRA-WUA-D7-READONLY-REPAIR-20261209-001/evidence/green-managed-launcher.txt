@@ -1,0 +1,188 @@
+test_discovery_strict_loopback_and_expected_identity (test_web_alarm_colibri_bridge_transport.DecodeTests.test_discovery_strict_loopback_and_expected_identity) ... ok
+test_malformed_and_truncated_refuse (test_web_alarm_colibri_bridge_transport.DecodeTests.test_malformed_and_truncated_refuse) ... ok
+test_split_utf8_multiline_comments_crlf (test_web_alarm_colibri_bridge_transport.DecodeTests.test_split_utf8_multiline_comments_crlf) ... ok
+test_usage_raw_nullable_and_derived (test_web_alarm_colibri_bridge_transport.DecodeTests.test_usage_raw_nullable_and_derived) ... ok
+test_auto_recovery_after_temporary_offline_preserves_trust (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_auto_recovery_after_temporary_offline_preserves_trust) ... ok
+test_bridge_v1_rejects_injected_occupancy_at_wire_boundary (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_bridge_v1_rejects_injected_occupancy_at_wire_boundary) ... ok
+test_catalog_projection_is_read_only_and_keeps_stale_targets (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets) ... ok
+test_catalog_refuses_chat_without_chat_grant (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_refuses_chat_without_chat_grant) ... ok
+test_catalog_refuses_duplicate_target (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_refuses_duplicate_target) ... ok
+test_catalog_refuses_missing_read_grant_before_models (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_refuses_missing_read_grant_before_models) ... ok
+test_catalog_refuses_target_key_not_bound_to_identity (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_refuses_target_key_not_bound_to_identity) ... ok
+test_connect_publication_rejects_late_failed_poll (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_connect_publication_rejects_late_failed_poll)
+Permanent H60 oracle: a prior failed poll cannot undo a committed connect. ... ok
+test_connect_publication_rejects_late_successful_poll (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_connect_publication_rejects_late_successful_poll) ... ok
+test_degraded_health_may_include_ready_targets (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_degraded_health_may_include_ready_targets) ... ok
+test_disconnect_and_delete_reject_late_explicit_connect (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_disconnect_and_delete_reject_late_explicit_connect) ... ok
+test_discovery_acl_origin_and_launch_identity_refuse_before_http (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_discovery_acl_origin_and_launch_identity_refuse_before_http) ... ok
+test_explicit_reconnect_supersedes_old_inflight_launch (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_explicit_reconnect_supersedes_old_inflight_launch) ... ok
+test_failed_connect_preserves_trust_and_later_probe_detects_outage (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_failed_connect_preserves_trust_and_later_probe_detects_outage) ... ok
+test_failed_rebind_and_corrupt_store_never_overwrite (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_failed_rebind_and_corrupt_store_never_overwrite) ... ok
+test_late_catalog_cannot_restore_after_delete (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_late_catalog_cannot_restore_after_delete) ... ok
+test_late_catalog_cannot_restore_after_disconnect (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_late_catalog_cannot_restore_after_disconnect) ... ok
+test_launch_change_during_probe_cannot_publish_stale_catalog (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_launch_change_during_probe_cannot_publish_stale_catalog) ... ok
+test_managed_binding_restart_stale_reconnect_and_disconnect (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_managed_binding_restart_stale_reconnect_and_disconnect) ... ok
+test_managed_http_requires_registered_standard_origin_and_write_token (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_managed_http_requires_registered_standard_origin_and_write_token) ... ok
+test_only_health_and_models_get_with_empty_body (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_only_health_and_models_get_with_empty_body) ... ok
+test_probe_errors_release_single_flight_and_allow_recovery (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_probe_errors_release_single_flight_and_allow_recovery) ... ok
+test_reconcile_overlap_keeps_first_success_and_one_probe (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_reconcile_overlap_keeps_first_success_and_one_probe)
+Permanent WEB43 H59 oracle: first success survives later ordinary poll. ... ok
+test_redirect_and_invalid_instance_are_refused (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_redirect_and_invalid_instance_are_refused) ... ok
+test_slow_probe_coalesces_repeated_and_forced_reads_without_queue (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_slow_probe_coalesces_repeated_and_forced_reads_without_queue) ... ok
+test_standard_degraded_health_keeps_ready_target_addressable (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_standard_degraded_health_keeps_ready_target_addressable) ... ok
+test_standard_execution_primitive_requires_pinned_launch_and_private_discovery (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_standard_execution_primitive_requires_pinned_launch_and_private_discovery) ... ok
+test_trusted_binding_recovers_new_launch_and_disconnect_requires_new_consent (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_trusted_binding_recovers_new_launch_and_disconnect_requires_new_consent) ... ok
+test_two_explicit_connects_keep_newer_launch (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_two_explicit_connects_keep_newer_launch) ... ok
+test_windows_fixture_owner_and_protected_dacl_match_process_user (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_windows_fixture_owner_and_protected_dacl_match_process_user) ... ok
+test_windows_foreign_owner_is_refused_with_an_otherwise_private_dacl (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_windows_foreign_owner_is_refused_with_an_otherwise_private_dacl) ... ok
+test_b1_standard_banner_is_green_and_test_banner_is_red_with_the_profile_name (test_web_alarm_launcher.BannerAndPageTests.test_b1_standard_banner_is_green_and_test_banner_is_red_with_the_profile_name) ... ok
+test_b2_standard_page_is_unchanged_and_test_page_is_marked (test_web_alarm_launcher.BannerAndPageTests.test_b2_standard_page_is_unchanged_and_test_page_is_marked) ... ok
+test_t1_the_bat_is_portable_ascii_and_only_delegates_to_the_launcher (test_web_alarm_launcher.BatTests.test_t1_the_bat_is_portable_ascii_and_only_delegates_to_the_launcher) ... ok
+test_l1_the_shipped_configuration_is_the_standard_launch (test_web_alarm_launcher.ConfigTests.test_l1_the_shipped_configuration_is_the_standard_launch) ... ok
+test_l2_missing_file_is_standard_and_every_shipped_profile_is_valid_and_non_standard (test_web_alarm_launcher.ConfigTests.test_l2_missing_file_is_standard_and_every_shipped_profile_is_valid_and_non_standard) ... ok
+test_l3_unsafe_or_broken_configurations_are_refused (test_web_alarm_launcher.ConfigTests.test_l3_unsafe_or_broken_configurations_are_refused) ... ok
+test_l4_machine_port_binding_moves_the_standard_port_and_stays_visible (test_web_alarm_launcher.ConfigTests.test_l4_machine_port_binding_moves_the_standard_port_and_stays_visible) ... ok
+test_r1_standard_self_test_serves_the_unchanged_page_from_the_standard_storage (test_web_alarm_launcher.RunTests.test_r1_standard_self_test_serves_the_unchanged_page_from_the_standard_storage) ... ok
+test_r2_test_profile_uses_its_own_temp_storage_and_marks_the_page (test_web_alarm_launcher.RunTests.test_r2_test_profile_uses_its_own_temp_storage_and_marks_the_page) ... ok
+test_r3_test_warning_stays_five_seconds_before_the_browser_and_standard_opens_at_once (test_web_alarm_launcher.RunTests.test_r3_test_warning_stays_five_seconds_before_the_browser_and_standard_opens_at_once) ... ok
+test_r4_a_busy_port_is_reported_and_an_identical_running_launch_is_reused (test_web_alarm_launcher.RunTests.test_r4_a_busy_port_is_reported_and_an_identical_running_launch_is_reused) ... ok
+test_r5_break_and_close_signals_end_the_server_through_the_same_stop_path (test_web_alarm_launcher.RunTests.test_r5_break_and_close_signals_end_the_server_through_the_same_stop_path) ... ok
+test_r6_ctrl_break_stops_a_real_launcher_process_cleanly (test_web_alarm_launcher.RunTests.test_r6_ctrl_break_stops_a_real_launcher_process_cleanly) ... ok
+test_r7_script_profile_warns_then_runs_the_script_and_cannot_self_test (test_web_alarm_launcher.RunTests.test_r7_script_profile_warns_then_runs_the_script_and_cannot_self_test) ... ok
+test_r8_a_refused_configuration_stops_with_a_red_message_and_nothing_starts (test_web_alarm_launcher.RunTests.test_r8_a_refused_configuration_stops_with_a_red_message_and_nothing_starts) ... ok
+test_r9_a_second_launcher_on_the_same_port_is_refused_even_before_it_listens (test_web_alarm_launcher.RunTests.test_r9_a_second_launcher_on_the_same_port_is_refused_even_before_it_listens) ... ok
+test_explicit_standard_and_config_cannot_be_combined (test_web_alarm_launcher.StableEntryTests.test_explicit_standard_and_config_cannot_be_combined) ... ok
+test_explicit_standard_ignores_the_selected_test_configuration (test_web_alarm_launcher.StableEntryTests.test_explicit_standard_ignores_the_selected_test_configuration) ... ok
+test_generic_launcher_still_accepts_other_repository_scripts (test_web_alarm_launcher.StableEntryTests.test_generic_launcher_still_accepts_other_repository_scripts) ... ok
+test_readonly_colibri_requires_both_flags_and_explicit_standard (test_web_alarm_launcher.StableEntryTests.test_readonly_colibri_requires_both_flags_and_explicit_standard) ... ok
+test_require_test_accepts_only_both_approved_dispatches (test_web_alarm_launcher.StableEntryTests.test_require_test_accepts_only_both_approved_dispatches) ... ok
+test_require_test_denies_corrupt_json_without_any_dispatch (test_web_alarm_launcher.StableEntryTests.test_require_test_denies_corrupt_json_without_any_dispatch) ... ok
+test_require_test_denies_script_args_name_kind_and_path_substitutions (test_web_alarm_launcher.StableEntryTests.test_require_test_denies_script_args_name_kind_and_path_substitutions) ... ok
+test_run_binds_readonly_before_creating_http_and_does_not_probe_at_startup (test_web_alarm_launcher.StableEntryTests.test_run_binds_readonly_before_creating_http_and_does_not_probe_at_startup) ... ok
+test_test_entry_refuses_missing_standard_and_broken_profiles_before_starting (test_web_alarm_launcher.StableEntryTests.test_test_entry_refuses_missing_standard_and_broken_profiles_before_starting) ... ok
+test_test_entry_uses_the_existing_stage5_script_dispatch (test_web_alarm_launcher.StableEntryTests.test_test_entry_uses_the_existing_stage5_script_dispatch) ... ok
+test_active_cancel_uses_same_standard_turn_and_no_resend (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_active_cancel_uses_same_standard_turn_and_no_resend) ... ok
+test_browser_cannot_supply_authority_and_no_secret_is_persisted (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_browser_cannot_supply_authority_and_no_secret_is_persisted) ... ok
+test_default_standard_send_uses_managed_trust (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_default_standard_send_uses_managed_trust) ... ok
+test_degraded_one_ready_manager_keeps_catalog_and_one_addressed_post (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_degraded_one_ready_manager_keeps_catalog_and_one_addressed_post) ... ok
+test_duplicate_sse_event_is_unknown_without_retry (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_duplicate_sse_event_is_unknown_without_retry) ... ok
+test_long_standard_stream_and_truncated_prefix_reopen_with_one_dispatch_each (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_long_standard_stream_and_truncated_prefix_reopen_with_one_dispatch_each) ... ok
+test_managed_send_rechecks_revoked_trust_after_freeze (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_managed_send_rechecks_revoked_trust_after_freeze) ... ok
+test_missing_expired_revoked_and_mismatched_permission_never_posts (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_missing_expired_revoked_and_mismatched_permission_never_posts) ... ok
+test_one_standard_turn_one_post_one_history_and_reopen (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_one_standard_turn_one_post_one_history_and_reopen) ... ERROR
+test_one_standard_turn_one_post_one_history_and_reopen (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_one_standard_turn_one_post_one_history_and_reopen) ... ERROR
+test_per_chat_target_choice_and_ordered_context (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_per_chat_target_choice_and_ordered_context) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 62092)
+Traceback (most recent call last):
+  File "<REPO>\runtime\A69\green\src\web_alarm\server.py", line 1567, in _run_inner
+    self._ultra_chat_request(path)
+  File "<REPO>\runtime\A69\green\src\web_alarm\server.py", line 1337, in _ultra_chat_request
+    self._ultra_chat_write(path, query, body, body_problem)
+  File "<REPO>\runtime\A69\green\src\web_alarm\server.py", line 1382, in _ultra_chat_write
+    raise ApiError(exc.status, exc.code, exc.message,
+web_alarm.server.ApiError: Turn could not be verified or stored
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 436, in handle
+    self.handle_one_request()
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "<REPO>\runtime\A69\green\src\web_alarm\server.py", line 1620, in do_POST
+    self._run()
+  File "<REPO>\runtime\A69\green\src\web_alarm\server.py", line 1534, in _run
+    self._run_inner()
+  File "<REPO>\runtime\A69\green\src\web_alarm\server.py", line 1593, in _run_inner
+    self._send_json(
+  File "<REPO>\runtime\A69\green\src\web_alarm\server.py", line 1245, in _send_json
+    self.wfile.write(raw)
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
+----------------------------------------
+ok
+test_permission_revoked_after_freeze_is_checked_at_dispatch (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_permission_revoked_after_freeze_is_checked_at_dispatch) ... ok
+test_producer_slot_busy_rejects_inference_but_requires_one_bridge_post (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_producer_slot_busy_rejects_inference_but_requires_one_bridge_post) ... ok
+test_stale_instance_refused_before_post_and_stream_loss_unknown_once (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_stale_instance_refused_before_post_and_stream_loss_unknown_once) ... ok
+test_switch_during_active_turn_keeps_frozen_target (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_switch_during_active_turn_keeps_frozen_target) ... ok
+test_concurrent_begin_of_same_operation_id_creates_exactly_one_record (test_web_alarm_operation_store_concurrency.OperationStoreConcurrencyTests.test_concurrent_begin_of_same_operation_id_creates_exactly_one_record) ... ok
+test_concurrent_independent_writers_lose_no_record_revision_or_event (test_web_alarm_operation_store_concurrency.OperationStoreConcurrencyTests.test_concurrent_independent_writers_lose_no_record_revision_or_event) ... ok
+test_concurrent_transition_is_applied_once_without_lost_revision (test_web_alarm_operation_store_concurrency.OperationStoreConcurrencyTests.test_concurrent_transition_is_applied_once_without_lost_revision) ... ok
+test_lock_of_a_crashed_process_is_released_by_the_os (test_web_alarm_operation_store_concurrency.OperationStoreConcurrencyTests.test_lock_of_a_crashed_process_is_released_by_the_os) ... ok
+test_lock_timeout_fails_closed_without_writing (test_web_alarm_operation_store_concurrency.OperationStoreConcurrencyTests.test_lock_timeout_fails_closed_without_writing) ... ok
+test_an_unavailable_shared_registry_is_reported_and_invents_nothing (test_web_alarm_ultra_connections.CatalogTests.test_an_unavailable_shared_registry_is_reported_and_invents_nothing) ... ok
+test_catalog_is_exactly_the_shared_registry_and_the_page_copies_no_model (test_web_alarm_ultra_connections.CatalogTests.test_catalog_is_exactly_the_shared_registry_and_the_page_copies_no_model) ... ok
+test_registry_changes_are_seen_without_any_copy_in_web_alarm (test_web_alarm_ultra_connections.CatalogTests.test_registry_changes_are_seen_without_any_copy_in_web_alarm) ... ok
+test_status_lists_the_capability_and_wrong_methods_are_refused (test_web_alarm_ultra_connections.CatalogTests.test_status_lists_the_capability_and_wrong_methods_are_refused) ... ok
+test_viewing_writes_nothing_and_opens_no_network_or_transport (test_web_alarm_ultra_connections.CatalogTests.test_viewing_writes_nothing_and_opens_no_network_or_transport) ... ok
+test_real_http_round_trip_never_carries_a_secret_or_a_log_line (test_web_alarm_ultra_connections.HttpTests.test_real_http_round_trip_never_carries_a_secret_or_a_log_line) ... ok
+test_selection_requires_json_and_the_page_offers_the_evm_entry_and_a_way_back (test_web_alarm_ultra_connections.HttpTests.test_selection_requires_json_and_the_page_offers_the_evm_entry_and_a_way_back) ... ok
+test_a_saved_model_that_later_disappears_or_is_disabled_is_reported_not_used (test_web_alarm_ultra_connections.SelectionTests.test_a_saved_model_that_later_disappears_or_is_disabled_is_reported_not_used) ... ok
+test_concurrent_choices_leave_one_valid_file (test_web_alarm_ultra_connections.SelectionTests.test_concurrent_choices_leave_one_valid_file) ... ok
+test_damaged_saved_choice_is_reported_kept_aside_and_replaced_only_by_an_explicit_choice (test_web_alarm_ultra_connections.SelectionTests.test_damaged_saved_choice_is_reported_kept_aside_and_replaced_only_by_an_explicit_choice) ... ok
+test_every_registry_model_selects_and_resolves_to_its_own_provider_model_id (test_web_alarm_ultra_connections.SelectionTests.test_every_registry_model_selects_and_resolves_to_its_own_provider_model_id) ... ok
+test_pro_and_ultra_choice_survives_a_restart_and_is_stored_only_as_a_reference (test_web_alarm_ultra_connections.SelectionTests.test_pro_and_ultra_choice_survives_a_restart_and_is_stored_only_as_a_reference) ... ok
+test_roles_of_a_newer_version_are_kept_when_chat_is_saved (test_web_alarm_ultra_connections.SelectionTests.test_roles_of_a_newer_version_are_kept_when_chat_is_saved) ... ok
+test_the_tkinter_ultra_state_and_the_transport_are_never_touched (test_web_alarm_ultra_connections.SelectionTests.test_the_tkinter_ultra_state_and_the_transport_are_never_touched) ... ok
+test_unknown_malformed_and_disabled_connections_are_refused_without_writing (test_web_alarm_ultra_connections.SelectionTests.test_unknown_malformed_and_disabled_connections_are_refused_without_writing) ... ok
+
+======================================================================
+ERROR: test_one_standard_turn_one_post_one_history_and_reopen (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_one_standard_turn_one_post_one_history_and_reopen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\runtime\A69\green\src\test_web_alarm_colibri_standard_wiring.py", line 137, in test_one_standard_turn_one_post_one_history_and_reopen
+    status,result=self.http(server,'POST',base+'/turns',body,write)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO>\runtime\A69\green\src\test_web_alarm_ultra_chat_s5.py", line 213, in http
+    reply = conn.getresponse()
+            ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1430, in getresponse
+    response.begin()
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 331, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 292, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\socket.py", line 720, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+======================================================================
+ERROR: test_one_standard_turn_one_post_one_history_and_reopen (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_one_standard_turn_one_post_one_history_and_reopen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] Процесс не может получить доступ к файлу, так как этот файл занят другим процессом: '<REPO>\\runtime\\A69\\green\\box-green-managed-launcher\\temp\\s5_чат_hw4yarzs\\projects\\ws_synthetic_1\\.ultra\\audit\\chat_synthetic_2\\turn_synthetic_3\\colibri-owner.lock'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 954, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 934, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 909, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] Процесс не может получить доступ к файлу, так как этот файл занят другим процессом: '<REPO>\\runtime\\A69\\green\\box-green-managed-launcher\\temp\\s5_чат_hw4yarzs\\projects\\ws_synthetic_1\\.ultra\\audit\\chat_synthetic_2\\turn_synthetic_3\\colibri-owner.lock'
+
+----------------------------------------------------------------------
+Ran 95 tests in 217.268s
+
+FAILED (errors=2)
+H59_OVERLAP False FIRST_RESULT AVAILABLE PROBES 1
+OFFLINE_NETWORK_DENIALS=0

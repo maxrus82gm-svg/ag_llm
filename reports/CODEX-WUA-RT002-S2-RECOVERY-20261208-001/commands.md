@@ -1,0 +1,1 @@
+Baseline: python -B -X utf8 test_rt002_s2_budget_policy.py; python -B -X utf8 -m unittest -v test_wua_666_gates; pip check, smoke imports. Candidate: isolated exact copies; all commands in evidence/candidate_outcomes.json, candidate.py. Full log and original SHA retained, public log paths sanitized. LOCAL-PLAN and finish script only on HOME. No provenance/raw mode, REAL or paid.

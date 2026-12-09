@@ -1584,16 +1584,15 @@ OFFLINE_ADMISSION_GATES = {'web_alarm.ordinary_provider': '2471366340563da38afa7
 # only exact pinned authority gates may reach the existing policy/ledger.
 # This author reconciliation does not grant independent release or LIVE GO.
 OFFLINE_ADMISSION_GATES.update(s1._MVP_RECON.get('policy_gates', {}))
-# Reviewed #708 STANDARD Colibri and #711 Agent READ OFFLINE wiring.
-# Full-module pins only. The underlying dependency graph and traversal stay intact.
-# D7: observational Chat/Turn reads reuse bounded storage checks and no execution admission.
-# Cloud.ru OFFLINE: exact fixture wiring through the existing Ordinary ledger.
-OFFLINE_ADMISSION_GATES.update({
-    "web_alarm.ordinary_provider": "cb8d7ad67cf2056eb6ef9d6f09244d1a01a9378c8b288e33be2e253ee4f9ff1d",
-    "web_alarm.ordinary_chat_bridge": "207ee052a58b1103497004748f8a04861909dbb8a5cabc7bf4fdc4075baba533",
-    "web_alarm.turn_service": "c97c0e4a447d1501d6d4561a9ab37ff3baaacffedb616940d1c48e31720361c8",
-    "web_alarm.ultra_chat": "88cceba33c74d51e4914a1d8b2971f2b13cf0b553e8bd1af01d2ce1620f4478c",
-})
+# H68: the exact effective gates live in the existing reconciliation JSON.
+# H32/H35 historical name retained; pinning the import boundary does not certify
+# REAL admission, budget calibration, deployment or the product release.
+# The two new ledger-only consumers may import only these reviewed members:
+# sidebar: bounded identity marker read; Cloud.ru: existing ledger recovery.
+LEDGER_ONLY_IMPORTS = {
+    "web_alarm.chat_sidebar": frozenset({"MARKER_NAME"}),
+    "web_alarm.cloudru_transport": frozenset({"BudgetLedger", "LedgerDenied"}),
+}
 OFFLINE_GUARD_BOOTSTRAPS = {
     "web_alarm.ordinary_test_fixture": "1713c014cb87affb17411ee7df97e1ede6ec7c7fbaa83389d7a11d2a585dc76a",
 }
@@ -1811,6 +1810,12 @@ def policy_import_audit(sources, *, packages=frozenset(), required_entrypoints=f
         events, errors, observed = _import_events(module, source, module in packages, exports)
         issues += errors; observations += observed
         for name, line, kind in events:
+            if module in LEDGER_ONLY_IMPORTS:
+                if (name == "ultra_budget_ledger" or name.startswith("ultra_budget_ledger.")) and not (
+                    (kind == "from" and name == "ultra_budget_ledger") or
+                    (kind == "from-member" and name.removeprefix("ultra_budget_ledger.") in LEDGER_ONLY_IMPORTS[module])
+                ):
+                    issues.append((module, line, "LEDGER_ONLY_IMPORT_CHANGED:" + name))
             if module != "web_alarm.model_cards" and name in _PINNED_SPEC_INTERNALS:
                 issues.append((module, line, "PINNED_SPEC_INPUT_DOMAIN_ESCAPE"))
             if not name or any(not part.isidentifier() for part in name.split(".")):
@@ -1833,7 +1838,8 @@ def policy_import_audit(sources, *, packages=frozenset(), required_entrypoints=f
             if node == POLICY_MODULE:
                 paths.append(path); issues.append((root, 0, "PRODUCTION_REACHES_POLICY:" + " -> ".join(path))); break
             queue += [(target, path + [target]) for target in sorted(graph[node] - visited)
-                      if not (node in gates and target in {POLICY_MODULE, *capsules})]
+                      if not (node in gates and target in {POLICY_MODULE, *capsules}
+                              and (node not in LEDGER_ONLY_IMPORTS or target in capsules))]
     return {"issues": sorted(set(issues)), "policy_paths": paths, "offline_capsules": sorted(capsules),
             "production_roots": sorted(roots), "entrypoints": sorted(required_entrypoints),
             "graph": {name: sorted(edges) for name, edges in sorted(graph.items())}, "observations": sorted(set(observations))}
@@ -1891,7 +1897,7 @@ class IsolationTests(unittest.TestCase):
         self.assertFalse(calls & {"open", "print", "exec", "eval", "__import__"})
 
     def test_no_production_module_imports_the_policy_yet(self):
-        # Historical test ID retained. H32 reconciles only sealed fake gates.
+        # Historical test ID retained. Only exact reviewed authority/ledger edges are reconciled.
         guard = ROOT / "reports/CODEX-WUA-CHAT-ORDINARY-CORE-BRIDGE-001/guard/sitecustomize.py"
         self.assertEqual(_sha256(guard.read_bytes().replace(b"\r\n", b"\n")), OFFLINE_GUARD_SHA256)
         sources, packages = policy_isolation_sources()

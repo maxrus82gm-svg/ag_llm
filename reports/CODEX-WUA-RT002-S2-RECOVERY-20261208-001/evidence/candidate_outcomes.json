@@ -1,0 +1,144 @@
+[
+  {
+    "name": "s1-green",
+    "args": [
+      "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+    ],
+    "exit": 0,
+    "seconds": 31.06,
+    "summary": [
+      "Ran 18 tests in 30.410s",
+      "OK"
+    ]
+  },
+  {
+    "name": "s2-green",
+    "args": [
+      "test_rt002_s2_budget_policy.py"
+    ],
+    "exit": 0,
+    "seconds": 22.89,
+    "summary": [
+      "  \"isolation_violations\": [],"
+    ]
+  },
+  {
+    "name": "gates-green",
+    "args": [
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_wua_666_gates"
+    ],
+    "exit": 0,
+    "seconds": 93.3,
+    "summary": [
+      "Ran 7 tests in 92.714s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "name": "d8",
+    "args": [
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+    ],
+    "exit": 0,
+    "seconds": 3.69,
+    "summary": [
+      "Ran 1 test in 2.141s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "name": "ordinary-http",
+    "args": [
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_ultra_chat",
+      "test_web_alarm_ordinary_application"
+    ],
+    "exit": 1,
+    "seconds": 132.61,
+    "summary": [
+      "FAIL: test_d7_every_get_leaves_storage_and_workspaces_unchanged (test_web_alarm_ultra_chat.DataTests.test_d7_every_get_leaves_storage_and_workspaces_unchanged)",
+      "Ran 47 tests in 130.460s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "name": "d7",
+    "args": [
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_readonly_recovery.ReadOnlyRecoveryTests",
+      "test_d7_negative_controls.D7NegativeControls"
+    ],
+    "exit": 1,
+    "seconds": 25.06,
+    "summary": [
+      "FAIL: test_capability_creates_no_store_lock (test_readonly_recovery.ReadOnlyRecoveryTests.test_capability_creates_no_store_lock)",
+      "FAIL: test_N01 (test_d7_negative_controls.D7NegativeControls.test_N01)",
+      "Ran 13 tests in 23.150s",
+      "FAILED (failures=2)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "name": "managed-launcher",
+    "args": [
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_colibri_bridge_transport",
+      "test_web_alarm_launcher"
+    ],
+    "exit": 0,
+    "seconds": 28.97,
+    "summary": [
+      "Ran 61 tests in 27.170s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "name": "external-api",
+    "args": [
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_external_api",
+      "test_web_alarm_model_cards",
+      "test_web_alarm_ultra_connections",
+      "test_independent_external_api.IndependentExternalApiTests"
+    ],
+    "exit": 1,
+    "seconds": 65.78,
+    "summary": [
+      "FAIL: test_cloud_connection_confers_no_generation (test_independent_external_api.IndependentExternalApiTests.test_cloud_connection_confers_no_generation)",
+      "Ran 83 tests in 63.757s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "name": "browser-js",
+    "args": [
+      "node",
+      "--test",
+      "test_web_alarm_ultra_chat_ui.js",
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_operator_ui.js"
+    ],
+    "exit": 0,
+    "seconds": 2.89,
+    "summary": [
+      "# tests 228",
+      "# pass 228",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0"
+    ]
+  }
+]

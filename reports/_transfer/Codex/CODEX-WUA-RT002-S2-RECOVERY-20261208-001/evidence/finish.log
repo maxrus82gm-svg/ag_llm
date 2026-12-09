@@ -1,0 +1,137 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "63bf663fa6861dccbc4e34182e6214828475c556bf973782926522199482a981",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 227,
+    "b11b": 233,
+    "b11e": 388
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "CODEX-WUA-RT002-S2-RECOVERY-20261208-001",
+    "problems": [],
+    "title": "Восстановление RT002 S2 FULL и отрицательных контрольных проверок.",
+    "lines": 174
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-RT002-S1-STATIC-20261208-001",
+    "copy_sha256": "a0cac7e57b5f41bcd77e72aa276c18592a449199153a8a48fefdc0b8983293de",
+    "history_id": "H-CODEX-000067",
+    "history_record": "reports/CODEX-WUA-RT002-S1-STATIC-20261208-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "CODEX-WUA-RT002-S2-RECOVERY-20261208-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "63bf663fa6861dccbc4e34182e6214828475c556bf973782926522199482a981",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-RT002-S1-STATIC-20261208-001",
+    "copy_sha256": "a0cac7e57b5f41bcd77e72aa276c18592a449199153a8a48fefdc0b8983293de",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-RT002-S1-STATIC-20261208-001/handoff_task.md",
+    "archive_sha256": "92784e2ebb76619564cd1405f2078b51b897354c1a07aa5ae2d77d9303b5809a"
+   },
+   "history_id": "H-CODEX-000068",
+   "new_card_sha256": "94ba3ae69be4d8aa1162f222b577dc24e341130c6f9a2d8a6475ca9d85739595",
+   "copy_sha256_lf": "8bbd05ed84674f7d89ce92169d2485832530e5805d8d4e0085bc5e6f271ee1c5",
+   "copy_lines": 174,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-RT002-S2-RECOVERY-20261208-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  },
+  {
+   "command": "apply",
+   "mode": "apply",
+   "task_id": "CODEX-WUA-RT002-S2-RECOVERY-20261208-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "63bf663fa6861dccbc4e34182e6214828475c556bf973782926522199482a981",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-RT002-S1-STATIC-20261208-001",
+    "copy_sha256": "a0cac7e57b5f41bcd77e72aa276c18592a449199153a8a48fefdc0b8983293de",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-RT002-S1-STATIC-20261208-001/handoff_task.md",
+    "archive_sha256": "92784e2ebb76619564cd1405f2078b51b897354c1a07aa5ae2d77d9303b5809a"
+   },
+   "history_id": "H-CODEX-000068",
+   "new_card_sha256": "94ba3ae69be4d8aa1162f222b577dc24e341130c6f9a2d8a6475ca9d85739595",
+   "copy_sha256_lf": "8bbd05ed84674f7d89ce92169d2485832530e5805d8d4e0085bc5e6f271ee1c5",
+   "copy_lines": 174,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-RT002-S2-RECOVERY-20261208-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "history": {
+    "id": "CODEX-WUA-RT002-S2-RECOVERY-20261208-001",
+    "history_id": "H-CODEX-000068",
+    "record": "reports/CODEX-WUA-RT002-S2-RECOVERY-20261208-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+   },
+   "snapshot_sha256": "81f5f613da48e3b1f69a04ece61eb1f32d52b8df489fd6cedfc6468d92e2adf0",
+   "result": "ROTATED",
+   "card_unchanged": false
+  },
+  {
+   "command": "readback",
+   "card_sha256": "94ba3ae69be4d8aa1162f222b577dc24e341130c6f9a2d8a6475ca9d85739595",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 54,
+    "b11b": 60,
+    "b11e": 237
+   },
+   "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-RT002-S2-RECOVERY-20261208-001",
+    "copy_sha256": "8bbd05ed84674f7d89ce92169d2485832530e5805d8d4e0085bc5e6f271ee1c5",
+    "history_id": "H-CODEX-000068",
+    "history_record": "reports/CODEX-WUA-RT002-S2-RECOVERY-20261208-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  }
+ ],
+ "result": "ROTATED",
+ "task_id": "CODEX-WUA-RT002-S2-RECOVERY-20261208-001",
+ "history": {
+  "id": "CODEX-WUA-RT002-S2-RECOVERY-20261208-001",
+  "history_id": "H-CODEX-000068",
+  "record": "reports/CODEX-WUA-RT002-S2-RECOVERY-20261208-001/task_record.json",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED"
+ }
+}

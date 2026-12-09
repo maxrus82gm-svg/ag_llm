@@ -60,14 +60,16 @@
     "turn_service.py": "f3c78e917e7ec1ea817d3017858faf1ba2398e6fcc508a35dfc52fe549f8497d"
   },
   "policy_gates": {
-    "web_alarm.ordinary_provider": "4bc9a47a2aa88d451ac63ca7cf5c7f2fd3b11266b0d49041bf3b10b6dd211f24",
-    "web_alarm.ordinary_chat_bridge": "6efbff365a61efe062a531b0782d5a0771fa280ffa4e8d666c14e0d7744c2517",
-    "web_alarm.turn_service": "dfc3b97c0bf2f9515ea5d4da465a5ad3bf23510c69deaa4e8ec7ed689e0afcc1",
-    "web_alarm.ultra_chat": "873325865aa02ab2c7a738ff3a0a51af52242fa1eb0fed3af40dc341f31d8907",
+    "web_alarm.ordinary_provider": "1d073733b0ee0f73d0d7afcd3af23a64c6bdef1053950bdb85491e903430071e",
+    "web_alarm.ordinary_chat_bridge": "70fcc9e451281763edfbbb91f3b630d277c458cd21e35631305c7c0b2b82f3e3",
+    "web_alarm.turn_service": "4dd412b5bdb80a870b1f26f075d73323ec0de86d75c33272cfc188dada350f96",
+    "web_alarm.ultra_chat": "2697e9ac36010cb3a075606620f046f1673bba43d6081d7cf06cd25d217b73e2",
     "gigachat_admission": "c902f1faf5e810117284d92d0861fdfd44f131d19cb5fcc72599f085650428ce",
     "gigachat_runtime": "784755ddcca1811c90202b6f8eb1568ab3b0922209426753ce8880a319abd357",
     "web_alarm.live_bootstrap": "2afc0692a542b4d5f6619120009b93d7cfc92395bcbf5f7dcb866d6784155fbd",
-    "web_alarm.standard_live": "447274d81ef9ca8644fe9170a733a40d230408595ca9ee6a147c42e777cd3cfd"
+    "web_alarm.standard_live": "7b51890a1c81b1261b08f43133313f191059f22591c0f8afc5d3695fb73d8b7c",
+    "web_alarm.chat_sidebar": "3682365fffeadc749242ec503350476f40ccb6dc6f726b73585ed1ee30306380",
+    "web_alarm.cloudru_transport": "7a5f5e4c76b90968cfec170f0c2fb59d7ddd75b4a17dc85a4cb3cedd6e866042"
   },
   "review_note": "#666 source review: launcher main only authorises interactive standard --live; EVM run_check refuses Colibri LIVE and catalog reads snapshots; pinned original S1 reference census remains, extra dynamic EVM caller now exact. S2 current budget policy/ledger import gates explicitly pinned; unknown import root and opaque imports still DENY. Pure TEST model catalog separated from history read adapter. No production activation. Persistent STANDARD consent: reviewed existing account lease, runtime renewal and read-only Ordinary reconciliation; exact S1/S2 pins updated without adding network sinks or budget import roots. | 08.12.2026 CODEX-WUA-RT002-S1-STATIC-20261208-001: #729 launcher help name, #746 guarded Cloud.ru adapter, #754 API metadata. Exact Cloud.ru host, endpoint reference census and one GET/models or POST/chat/completions stream site; eight historical LLM sites unchanged. S2 policy pins not repinned by this S1 change."
 }

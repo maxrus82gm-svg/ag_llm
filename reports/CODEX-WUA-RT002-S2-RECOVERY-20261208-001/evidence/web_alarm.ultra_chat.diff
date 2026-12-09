@@ -1,0 +1,64 @@
+--- historical
++++ current
+@@ -851,14 +851,15 @@
+             return {"available": False, "synthetic": True}
+         ids = {m["message_id"] for m in page["messages"]
+                if m["role"] == "assistant" and not m.get("too_large_for_page")}
+-        summary = self.chat_usage(wa_workspace_id, chat_id, message_ids=ids)
++        summary = self.chat_usage(wa_workspace_id, chat_id, message_ids=ids,
++                                  empty_history=page["history_state"] == "empty")
+         metrics = summary.pop("message_metrics", {})
+         for item in page["messages"]:
+             if item["message_id"] in metrics:
+                 item["metrics"] = metrics[item["message_id"]]
+         return summary
+ 
+-    def chat_usage(self, wa_workspace_id, chat_id, *, message_ids=None):
++    def chat_usage(self, wa_workspace_id, chat_id, *, message_ids=None, empty_history=False):
+         """Read existing durable attempts once each; no ledger or stored totals."""
+         from .turn_service import TURN
+         core = _core()
+@@ -872,7 +873,7 @@
+         message_metrics = {}
+         with turns._read_session(root, workspace_id, chat_id):
+             runs, _, source = _run_index(core, root)
+-            if source != "run_index":
++            if source != "run_index" and not (source == "no_run_index" and empty_history):
+                 return {"available": False, "synthetic": True}
+             entries = [(int(entry["display_id"].split("-")[-1]), run_id)
+                        for run_id, entry in runs.items()
+@@ -901,15 +902,29 @@
+                     incomplete_local_usage = True
+                 if (message_ids is not None and view["state"] == "SUCCEEDED"
+                         and view["assistant_message_id"] in message_ids):
++                    mode = view.get("execution_mode")
++                    synthetic = (mode not in {"REAL", "COLIBRI_STANDARD", "CLOUDRU_REAL"}
++                                 or mode == "COLIBRI_STANDARD" and not getattr(self, "_auto_colibri", False))
+                     metric = {"usage": {key: usage.get(key) for key in (*keys, "precached_prompt_tokens")},
+-                              "synthetic": view.get("execution_mode") != "REAL"}
++                              "synthetic": synthetic}
++                    if mode:
++                        metric["provenance"] = "TEST" if synthetic else "REAL"
+                     if local:
+-                        metric["usage"]=dict(usage)
+-                        metric["ttft_ms"]=view.get("ttft_ms")
+-                        metric["elapsed_seconds"]=(view["elapsed_ms"]/1000 if view.get("elapsed_ms") is not None else None)
++                        telemetry = view.get("telemetry") or {}
++                        ttft = telemetry.get("engine_ttft_ms")
++                        elapsed_ms = telemetry.get("engine_elapsed_ms")
++                        metric.update(usage=dict(usage), model=view.get("display_name") or view.get("model_id"),
++                                      manager=view.get("manager_name") or view.get("manager_id"), slot=view.get("slot_id"),
++                                      engine=view.get("engine"),
++                                      ttft_ms=ttft if ttft is not None else view.get("ttft_ms"),
++                                      decode_tokens_per_second=telemetry.get("engine_decode_tokens_per_second"))
++                        if elapsed_ms is None:
++                            elapsed_ms = view.get("elapsed_ms")
++                        if elapsed_ms is not None:
++                            metric["elapsed_seconds"] = elapsed_ms / 1000
+                     started = next((r.get("timestamp") for r in records if r["event"] == "turn_started"), None)
+                     ended = next((r.get("timestamp") for r in records if r["event"] == "turn_result"), None)
+-                    if (type(started) in (int, float) and type(ended) in (int, float)
++                    if ("elapsed_seconds" not in metric and type(started) in (int, float) and type(ended) in (int, float)
+                             and 0 <= ended - started < float("inf")):
+                         metric["elapsed_seconds"] = ended - started
+                     message_metrics[view["assistant_message_id"]] = metric

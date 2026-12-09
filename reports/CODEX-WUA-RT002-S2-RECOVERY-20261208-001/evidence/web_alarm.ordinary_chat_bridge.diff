@@ -1,0 +1,39 @@
+--- historical
++++ current
+@@ -112,18 +112,23 @@
+         if type(self._transport) is cloudru.CloudRuTransport:
+             wire = self.wire(prepared)
+             raw = offline_policy()
++            if self._transport.mode == cloudru.REAL_MODE:
++                # Existing exact-wire per-Turn accounting and output bound.
++                raw['revision_label'] = 'Ordinary Cloud.ru STANDARD'
+             return dict(endpoint=cloudru.BASE_URL + "/chat/completions", wire_bytes=len(wire),
+                         wire_sha256=hashlib.sha256(wire).hexdigest(), policy=raw,
+                         policy_sha256=policy.validate_policy(raw).revision_sha256,
+-                        provider_mode=cloudru.MODE, profile_revision=self._transport.pin[0])
++                        provider_mode=self._transport.mode, profile_revision=self._transport.pin[0])
+         endpoint = self._transport.endpoint if type(self._transport) is GigaChatTransport else None
+         return admission_snapshot(prepared, endpoint=endpoint)
+ 
+     @classmethod
+-    def for_cloudru(cls, fixture, key_for_pin, pin, *, context_ref, context_loader):
++    def for_cloudru(cls, fixture, key_for_pin, pin, *, context_ref, context_loader, workspace=None):
+         adapter = cls(context_ref=context_ref, response=None, context_loader=context_loader)
+         adapter._limits = replace(adapter._limits, timeout_seconds=pin[2])
+-        adapter._transport = cloudru.CloudRuTransport(fixture, key_for_pin, pin)
++        if fixture is None:
++            adapter._limits = replace(adapter._limits, max_response_bytes=524288)
++        adapter._transport = cloudru.CloudRuTransport(fixture, key_for_pin, pin, workspace=workspace)
+         return adapter
+ 
+     def wire(self, prepared):
+@@ -141,7 +146,8 @@
+         if self._context_loader is not None:
+             self._context = self._context_loader()
+         if type(self._transport) is cloudru.CloudRuTransport:
+-            if any(self._transport.fixture.key in item["content"] for item in self._context):
++            key = self._transport.key()
++            if key in body["text"] or any(key in item["content"] for item in self._context):
+                 raise chat.PreparationError("cloudru_sensitive_context")
+             prepared = cloudru.prepare(self._context, body["text"], self._context_ref, self._limits)
+             return {"model": vars(prepared.model), "limits": vars(prepared.limits),
