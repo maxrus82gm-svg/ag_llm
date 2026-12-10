@@ -1,0 +1,22 @@
+test_eviction_and_changed_raw_between_preparation_and_acceptance (test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance) ... FAIL
+
+======================================================================
+FAIL: test_eviction_and_changed_raw_between_preparation_and_acceptance (test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\x\test_web_alarm_ultra_chat_turn_service.py", line 105, in test_eviction_and_changed_raw_between_preparation_and_acceptance
+    self.assertEqual(reads, [False], 'eviction caused a cold locked read')
+AssertionError: Lists differ: [False, True, True] != [False]
+
+First list contains 2 additional elements.
+First extra element 1:
+True
+
+- [False, True, True]
++ [False] : eviction caused a cold locked read
+
+----------------------------------------------------------------------
+Ran 1 test in 1.207s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

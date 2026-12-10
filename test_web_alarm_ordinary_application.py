@@ -24,6 +24,8 @@ from web_alarm.ordinary_provider import (OrdinaryApplicationChatService, Ordinar
                                        MODEL_ID, RELEASE_HOLDS)
 from web_alarm.ultra_chat import OrdinaryCoreChatService, UltraChatError
 import test_web_alarm_ultra_chat_s5 as s5
+# Resolve the synthetic protocol fixture at collection, before any per-test OAuth mocks.
+import test_web_alarm_gigachat_multimodel as protocol
 
 
 @unittest.skipUnless(os.name == "nt", "Windows DPAPI profile")
@@ -514,6 +516,27 @@ class ApplicationTests(s5.Fixture):
         self.assertEqual(detail['error']['code'], 'offline_history_invalid')
         self.oauth.assert_not_called()
 
+    def test_freeze_checks_new_history_after_preparation_and_before_dispatch(self):
+        ws,cid,server,_,_,write,base,root,wid=self.application()
+        self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':MODEL_ID},write)[0],200)
+        prepare=core._prefetch_raw_positions
+        inserted=[]
+        def change(*args):
+            self.assertFalse(core._held_writer_locks())
+            result=prepare(*args)
+            if not inserted:
+                with patch.object(core,'_prefetch_raw_positions',prepare):
+                    inserted.append(core.append_raw_message(root,cid,'assistant','unverified'))
+            return result
+        body=dict(text='must not send',idempotency_key=uuid4().hex,model_ref=MODEL_ID)
+        with patch.object(core,'_prefetch_raw_positions',change), patch.object(httpx.MockTransport,'handle_async_request') as wire:
+            status,_=self.http(server,'POST',base+'/turns',body,write)
+            self.assertIn(status,(400,503))
+            wire.assert_not_called()
+        self.assertEqual(len(inserted),1)
+        self.assertEqual(self.fixture.token_calls,0)
+        self.assertEqual([m['role'] for m in core.load_chat_messages(root,cid)],['assistant'])
+
     def test_numbered_turns_keep_http_and_next_wire_in_publication_order(self):
         from web_alarm.turn_service import identities
         ws, cid, server, _, read, write, base, root, wid = self.application()
@@ -715,3 +738,34 @@ class ApplicationTests(s5.Fixture):
         self.assertEqual(self.http(server,'POST',base+'/turns',body,write)[1]['state'],'UNKNOWN')
         self.assertEqual(len(self.fixture.requests),1)
         self.assertEqual(BudgetLedger(root,wid).recover().attempts[-1].state,policy.SENT)
+
+
+class PublicationRecoveryTests(unittest.TestCase):
+    def test_ordinary_stored_result_recovery_prepares_without_new_transport(self):
+        from web_alarm.ultra_chat import UltraChatError
+        fixture=protocol.ProtocolTests()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        fixture.discover()
+        body=fixture.body('recover','gigachat_2_pro')
+        publish=core._publish_new_file
+        lost=[]
+        def interrupt(anchor,parts,data):
+            if parts[-2]=='messages' and json.loads(data)['role']=='assistant':
+                lost.append(json.loads(data)['raw_seq'])
+                raise OSError('synthetic publication failure')
+            return publish(anchor,parts,data)
+        with patch.object(core,'_publish_new_file',interrupt), self.assertRaises(UltraChatError):
+            fixture.send(body=body)
+        self.assertEqual((lost,len(fixture.posts())),([2],1))
+        phases=[]
+        prepare=core._prefetch_raw_positions
+        def observe(*args):
+            phases.append(bool(core._held_writer_locks()))
+            return prepare(*args)
+        with patch.object(core,'_prefetch_raw_positions',observe):
+            result=fixture.app.submit_turn(fixture.ws,fixture.cid,body)
+            self.assertEqual(result['state'],'SUCCEEDED')
+            self.assertEqual(fixture.app.submit_turn(fixture.ws,fixture.cid,body),result)
+        self.assertEqual((phases,len(fixture.posts())),([False],1))
+        self.assertEqual([m['raw_seq'] for m in core.load_chat_messages(fixture.workspace,fixture.cid)],[1,3])

@@ -281,10 +281,13 @@ class TurnService(AgentTurnSupport):
         return type(self._offline_adapter) is OrdinaryCoreAdapter
 
     @contextlib.contextmanager
-    def _session(self, root, workspace_id, chat_id):
+    def _session(self, root, workspace_id, chat_id, *, publish=False):
         self._require_test(root)
         try:
-            with core._existing_workspace_writer(root, workspace_id) as writer:
+            session = (core._raw_publication_writer(root, workspace_id, chat_id,
+                                                    recheck=lambda: self._require_test(root))
+                       if publish else core._existing_workspace_writer(root, workspace_id))
+            with session as writer:
                 core._require_chat_for_write(writer, chat_id)
                 yield
         except UltraChatError:
@@ -293,6 +296,38 @@ class TurnService(AgentTurnSupport):
             raise UltraChatError(404, 'chat_not_found', 'Chat is not in this Workspace') from None
         except (OSError, ValueError, core.StorageWriteError, core.StorageReadError):
             raise UltraChatError(503, 'turn_storage_unavailable', 'Turn could not be verified or stored') from None
+
+    @contextlib.contextmanager
+    def _publication_session(self, root, workspace_id, chat_id, turn_id, *, accepting=False, cancelling=False):
+        """Only drop our own preliminary session, before any acceptance, dispatch or settlement.
+
+        Keep the lock for non-publishing paths, including terminal replay. When preparation
+        is needed the caller reloads all authoritative state under the final lock.
+        """
+        with self._session(root, workspace_id, chat_id):
+            summary = runs.load_run_summary(root, turn_id, chat_id)
+            turn = summary.get('turn') if isinstance(summary, dict) else None
+            state = turn.get('state') if isinstance(turn, dict) else None
+            prepare = state == 'ATTEMPTING' or (accepting and state in (None, 'ACCEPTING'))
+            if cancelling and prepare:
+                # A normal active cancellation must not wait for history. Only a durable
+                # result (including a repaired pending event) can lead to assistant RAW.
+                turn = self._load(root, workspace_id, chat_id, turn_id)
+                prepare = False
+                if turn['schema_version'] in (2, 3):
+                    runs.recover_run_records(root, turn_id)
+                    records = self._records(root, turn)
+                    if turn['schema_version'] == 3:
+                        terminal = self._colibri_evidence(turn, records)['terminal']
+                        prepare = terminal is not None and terminal['state'] == 'SUCCEEDED'
+                    elif not turn['cancel_requested']:
+                        terminal = self._offline_evidence(turn, records)
+                        prepare = terminal is not None and terminal[0] == 'SUCCEEDED'
+            if not prepare:
+                yield
+                return
+        with self._session(root, workspace_id, chat_id, publish=True):
+            yield
 
     def _body(self, body):
         try:
@@ -757,9 +792,10 @@ class TurnService(AgentTurnSupport):
             valid_text = False
         if type(key) is not str or not KEY.fullmatch(key) or not valid_text:
             raise UltraChatError(400, 'invalid_turn_request', 'Expected a small message and a stable retry key')
-        with self._session(root, workspace_id, chat_id):
+        turn_id = identities(workspace_id, chat_id, key)['turn_id']
+        with self._publication_session(root, workspace_id, chat_id, turn_id):
             try:
-                turn = self._load(root, workspace_id, chat_id, identities(workspace_id, chat_id, key)['turn_id'])
+                turn = self._load(root, workspace_id, chat_id, turn_id)
             except UltraChatError as exc:
                 if exc.code in ('turn_not_found', 'turn_acceptance_incomplete'):
                     return None
@@ -780,7 +816,7 @@ class TurnService(AgentTurnSupport):
         offline = body['config_ref'] == OFFLINE_REF
         local = body['config_ref'] in ('colibri-offline:v1', 'colibri-standard:v1')
         agent = body['config_ref'] == 'agent-read-offline:v1'
-        with self._session(root, workspace_id, chat_id):
+        with self._publication_session(root, workspace_id, chat_id, ids['turn_id'], accepting=True):
             summary = runs.load_run_summary(root, ids['run_id'], chat_id)
             if summary is not None and not isinstance(summary, dict):
                 raise ValueError('Damaged RUN summary')
@@ -922,7 +958,7 @@ class TurnService(AgentTurnSupport):
                         self._event(root,turn,'turn_failed',{'attempt_id':turn['attempt_id']})
                         turn['state']='FAILED'; self._save(root,turn)
                     return self._view(root,turn)
-            with self._session(root,workspace_id,chat_id):
+            with self._session(root, workspace_id, chat_id, publish=True):
                 turn=self._load(root,workspace_id,chat_id,turn_id)
                 if turn['state'] != 'ATTEMPTING' or turn['cancel_requested']:
                     self._event(root,turn,'turn_result_discarded',{'attempt_id':turn['attempt_id']})
@@ -1051,7 +1087,7 @@ class TurnService(AgentTurnSupport):
         except Exception:
             # An adapter exception cannot prove that execution never happened.
             result = None
-        with self._session(root, workspace_id, chat_id):
+        with self._session(root, workspace_id, chat_id, publish=result is not None):
             turn = self._load(root, workspace_id, chat_id, turn_id)
             records = self._records(root, turn)
             self._view(root, turn, records=records)
@@ -1169,7 +1205,7 @@ class TurnService(AgentTurnSupport):
         # packets are waiting only in RAM. A failed flush leaves an ambiguous
         # Turn, not a forged complete answer or a second upstream request.
         flush()
-        with self._session(root,workspace_id,chat_id):
+        with self._session(root, workspace_id, chat_id, publish=result is not None and result.state == 'SUCCEEDED'):
             turn=self._load(root,workspace_id,chat_id,turn_id)
             ev=self._colibri_evidence(turn,self._records(root,turn))
             if result is None:
@@ -1269,7 +1305,7 @@ class TurnService(AgentTurnSupport):
                                      'Old Turn has no verifiable OS owner lease; manual review required')
         try:
             with claim(root,turn_id):
-                with self._session(root,workspace_id,chat_id):
+                with self._publication_session(root, workspace_id, chat_id, turn_id):
                     turn=self._load(root,workspace_id,chat_id,turn_id)
                     if turn['state']!='ATTEMPTING':
                         return self._view(root,turn)
@@ -1310,7 +1346,7 @@ class TurnService(AgentTurnSupport):
     def _cancel_colibri(self, root, workspace_id, chat_id, turn_id):
         from .colibri_turn import restore
         from .colibri_bridge_transport import BridgeFault
-        with self._session(root,workspace_id,chat_id):
+        with self._publication_session(root, workspace_id, chat_id, turn_id, cancelling=True):
             turn=self._load(root,workspace_id,chat_id,turn_id)
             runs.recover_run_records(root,turn['run_id'])
             view=self._settle_colibri(root,turn)
@@ -1347,7 +1383,7 @@ class TurnService(AgentTurnSupport):
             is_local = self._load(root,workspace_id,chat_id,turn_id)['schema_version'] == 3
         if is_local:
             return self._cancel_colibri(root,workspace_id,chat_id,turn_id)
-        with self._session(root,workspace_id,chat_id):
+        with self._publication_session(root, workspace_id, chat_id, turn_id, cancelling=True):
             turn=self._load(root,workspace_id,chat_id,turn_id)
             if turn['state'] in {'SUCCEEDED','FAILED','CANCELLED','UNKNOWN'}: return self._view(root,turn)
             runs.recover_run_records(root,turn['run_id'])

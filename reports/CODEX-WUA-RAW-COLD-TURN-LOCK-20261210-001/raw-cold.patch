@@ -1,0 +1,745 @@
+--- a/context_storage.py
++++ b/context_storage.py
+@@ -781,8 +781,7 @@
+     _validate_message_id(message_id)
+     _chat_root(Path("."), chat_id)  # the ID is checked before any lock or disk access
+     fields = _validated_raw_fields(role, original_text, producer, task_block_id)
+-    _prefetch_raw_positions(workspace_root, expected_workspace_id, chat_id)
+-    with _existing_workspace_writer(workspace_root, expected_workspace_id) as writer:
++    with _raw_publication_writer(workspace_root, expected_workspace_id, chat_id) as writer:
+         chat_parts, metadata = _require_chat_for_write(writer, chat_id)
+         messages_parts = chat_parts + ("messages",)
+         _ensure_write_directory(writer.anchor, messages_parts)
+@@ -2278,7 +2277,20 @@
+ _raw_scans: dict[tuple, dict[str, tuple[tuple, int]]] = {}
+ 
+ 
+-def _prefetch_raw_positions(root: str | Path, expected_id: str | None, chat_id: str) -> None:
++@dataclass(frozen=True)
++class _RawScan:
++    key: tuple
++    directory_time: int
++    files: dict[str, tuple[tuple, int]]
++    highest: int
++
++
++def _raw_scan_key(writer, parts, info):
++    return (os.getpid(), writer.anchor.expected(parts), info.st_dev, info.st_ino,
++            writer.workspace_id, parts[-2])
++
++
++def _prefetch_raw_positions(root: str | Path, expected_id: str | None, chat_id: str) -> _RawScan | None:
+     """Read cold payloads without occupying the Workspace lock. No decisions or writes here."""
+     try:
+         path = _validate_workspace_root(root)
+@@ -2287,22 +2299,71 @@
+         _check_expected_workspace(metadata, expected_id)
+         reader = _WorkspaceWriter(path, anchor, metadata)
+         parts, _ = _require_chat_for_write(reader, chat_id)
+-        _scan_raw_positions(reader, parts, prefetch=True)
++        return _scan_raw_positions(reader, parts, prefetch=True)
+     except (OSError, StorageWriteError, ChatNotFoundError):
+         # A writer may be changing the tree. The locked pass always checks it from scratch.
+         return
+ 
+ 
+-def _scan_raw_positions(writer: _WorkspaceWriter, chat_parts: tuple[str, ...], *, prefetch: bool = False) -> int:
++@contextlib.contextmanager
++def _raw_publication_writer(root, expected_id, chat_id, *, recheck=None):
++    """Prepare before owning the outer lock. Pin hints for nested commits, even across cache eviction.
++
++    Only this context's own, still empty session can be retried. Never repeat the caller's body.
++    Directory identity/time is a retry hint only. The actual commit checks every file under lock.
++    """
++    scope = (os.path.normcase(os.path.abspath(root)), chat_id)
++    active = getattr(_writer_locks_held, "raw", None)
++    # Turn already owns the outer session. Re-enter the normal writer contract, including
++    # identity checks. The scan below independently keys hints by physical directory.
++    if active is not None and active[0] == scope:
++        if recheck is not None:
++            recheck()
++        with _existing_workspace_writer(root, expected_id) as writer:
++            yield writer
++        return
++
++    for attempt in range(2):
++        prepared = _prefetch_raw_positions(root, expected_id, chat_id)
++        if recheck is not None:
++            recheck()
++        with _existing_workspace_writer(root, expected_id) as writer:
++            if not attempt:
++                chat_parts, _ = _require_chat_for_write(writer, chat_id)
++                parts = chat_parts + ("messages",)
++                try:
++                    _verify_write_directory(writer.anchor, parts)
++                    info = writer.anchor.path(parts).stat()
++                except (OSError, StorageWriteError):
++                    # An empty chat can still lack messages/. Leave creation and any
++                    # refusal to the ordinary checked writer, never create it to prepare.
++                    info = None
++                if info is not None and (prepared is None or _raw_scan_key(writer, parts, info) != prepared.key
++                                         or info.st_mtime_ns != prepared.directory_time):
++                    continue
++            _writer_locks_held.raw = (scope, prepared)
++            try:
++                yield writer
++            finally:
++                _writer_locks_held.raw = active
++            return
++
++
++def _scan_raw_positions(writer: _WorkspaceWriter, chat_parts: tuple[str, ...], *, prefetch: bool = False) -> _RawScan:
+     """Only the locked pass validates every stamp, checks uniqueness and returns a usable maximum."""
+     parts = chat_parts + ("messages",)
+     anchor = writer.anchor
+     _verify_write_directory(anchor, parts)
+     directory = anchor.path(parts)
+     info = directory.stat()
+-    key = (os.getpid(), anchor.expected(parts), info.st_dev, info.st_ino, writer.workspace_id, chat_parts[-1])
+-    with _raw_scan_lock:
+-        cache = _raw_scans.get(key, {})
++    key = _raw_scan_key(writer, parts, info)
++    active = getattr(_writer_locks_held, "raw", None)
++    prepared = active[1] if active is not None and not prefetch else None
++    if prepared is not None and prepared.key == key:
++        cache = prepared.files
++    else:
++        with _raw_scan_lock:
++            cache = _raw_scans.get(key, {})
+     checked = {}
+     seen: set[int] = set()
+     try:
+@@ -2312,15 +2373,19 @@
+                 if not name.endswith(".json") or not _MESSAGE_ID_RE.fullmatch(name[:-5]):
+                     continue
+                 prior = cache.get(name)
+-                if prefetch and prior is not None:
+-                    checked[name] = prior
+-                    continue
+                 st = entry.stat(follow_symlinks=False)
+                 if _is_link_or_reparse(st):
+                     raise StorageReadError("unsafe_storage_link")
+                 if not stat.S_ISREG(st.st_mode):
+                     raise StorageReadError("damaged")
+-                stamp = _raw_file_stamp(entry.path, st)
++                # A cheap directory hint avoids a second Windows handle per unchanged file.
++                # It may only defer work to the locked pass, which ALWAYS checks ChangeTime.
++                hint = (st.st_size, st.st_mtime_ns)
++                if prefetch and prior is not None and prior[0][0] == hint:
++                    checked[name] = prior
++                    continue
++                identity = _raw_file_stamp(entry.path, st)
++                stamp = (hint, identity) if identity is not None else None
+                 if stamp is not None and prior is not None and prior[0] == stamp:
+                     seq = prior[1]
+                 else:
+@@ -2345,7 +2410,7 @@
+         if len(_raw_scans) >= 16:  # bound retained chat snapshots, never the number of messages accepted
+             _raw_scans.pop(next(iter(_raw_scans)))
+         _raw_scans[key] = checked
+-    return max(seen, default=0)
++    return _RawScan(key, info.st_mtime_ns, checked, max(seen, default=0))
+ 
+ 
+ def _reserve_raw_seq(writer: _WorkspaceWriter, chat_parts: tuple[str, ...], metadata: dict) -> dict:
+@@ -2353,7 +2418,7 @@
+     reserved = metadata.get("raw_seq_reserved", 0)
+     if type(reserved) is not int or reserved < 0:
+         raise StorageWriteError("chat_damaged", "Повреждён счётчик RAW MESSAGE в карточке чата.")
+-    highest = _scan_raw_positions(writer, chat_parts)
++    highest = _scan_raw_positions(writer, chat_parts).highest
+     if highest > reserved:
+         logging.getLogger(__name__).warning("RAW reservation behind published history, advancing from verified maximum")
+     updated = {**metadata, "raw_seq_reserved": max(reserved, highest) + 1}
+--- a/web_alarm/turn_service.py
++++ b/web_alarm/turn_service.py
+@@ -281,10 +281,13 @@
+         return type(self._offline_adapter) is OrdinaryCoreAdapter
+ 
+     @contextlib.contextmanager
+-    def _session(self, root, workspace_id, chat_id):
++    def _session(self, root, workspace_id, chat_id, *, publish=False):
+         self._require_test(root)
+         try:
+-            with core._existing_workspace_writer(root, workspace_id) as writer:
++            session = (core._raw_publication_writer(root, workspace_id, chat_id,
++                                                    recheck=lambda: self._require_test(root))
++                       if publish else core._existing_workspace_writer(root, workspace_id))
++            with session as writer:
+                 core._require_chat_for_write(writer, chat_id)
+                 yield
+         except UltraChatError:
+@@ -293,6 +296,38 @@
+             raise UltraChatError(404, 'chat_not_found', 'Chat is not in this Workspace') from None
+         except (OSError, ValueError, core.StorageWriteError, core.StorageReadError):
+             raise UltraChatError(503, 'turn_storage_unavailable', 'Turn could not be verified or stored') from None
++
++    @contextlib.contextmanager
++    def _publication_session(self, root, workspace_id, chat_id, turn_id, *, accepting=False, cancelling=False):
++        """Only drop our own preliminary session, before any acceptance, dispatch or settlement.
++
++        Keep the lock for non-publishing paths, including terminal replay. When preparation
++        is needed the caller reloads all authoritative state under the final lock.
++        """
++        with self._session(root, workspace_id, chat_id):
++            summary = runs.load_run_summary(root, turn_id, chat_id)
++            turn = summary.get('turn') if isinstance(summary, dict) else None
++            state = turn.get('state') if isinstance(turn, dict) else None
++            prepare = state == 'ATTEMPTING' or (accepting and state in (None, 'ACCEPTING'))
++            if cancelling and prepare:
++                # A normal active cancellation must not wait for history. Only a durable
++                # result (including a repaired pending event) can lead to assistant RAW.
++                turn = self._load(root, workspace_id, chat_id, turn_id)
++                prepare = False
++                if turn['schema_version'] in (2, 3):
++                    runs.recover_run_records(root, turn_id)
++                    records = self._records(root, turn)
++                    if turn['schema_version'] == 3:
++                        terminal = self._colibri_evidence(turn, records)['terminal']
++                        prepare = terminal is not None and terminal['state'] == 'SUCCEEDED'
++                    elif not turn['cancel_requested']:
++                        terminal = self._offline_evidence(turn, records)
++                        prepare = terminal is not None and terminal[0] == 'SUCCEEDED'
++            if not prepare:
++                yield
++                return
++        with self._session(root, workspace_id, chat_id, publish=True):
++            yield
+ 
+     def _body(self, body):
+         try:
+@@ -757,9 +792,10 @@
+             valid_text = False
+         if type(key) is not str or not KEY.fullmatch(key) or not valid_text:
+             raise UltraChatError(400, 'invalid_turn_request', 'Expected a small message and a stable retry key')
+-        with self._session(root, workspace_id, chat_id):
++        turn_id = identities(workspace_id, chat_id, key)['turn_id']
++        with self._publication_session(root, workspace_id, chat_id, turn_id):
+             try:
+-                turn = self._load(root, workspace_id, chat_id, identities(workspace_id, chat_id, key)['turn_id'])
++                turn = self._load(root, workspace_id, chat_id, turn_id)
+             except UltraChatError as exc:
+                 if exc.code in ('turn_not_found', 'turn_acceptance_incomplete'):
+                     return None
+@@ -780,7 +816,7 @@
+         offline = body['config_ref'] == OFFLINE_REF
+         local = body['config_ref'] in ('colibri-offline:v1', 'colibri-standard:v1')
+         agent = body['config_ref'] == 'agent-read-offline:v1'
+-        with self._session(root, workspace_id, chat_id):
++        with self._publication_session(root, workspace_id, chat_id, ids['turn_id'], accepting=True):
+             summary = runs.load_run_summary(root, ids['run_id'], chat_id)
+             if summary is not None and not isinstance(summary, dict):
+                 raise ValueError('Damaged RUN summary')
+@@ -922,7 +958,7 @@
+                         self._event(root,turn,'turn_failed',{'attempt_id':turn['attempt_id']})
+                         turn['state']='FAILED'; self._save(root,turn)
+                     return self._view(root,turn)
+-            with self._session(root,workspace_id,chat_id):
++            with self._session(root, workspace_id, chat_id, publish=True):
+                 turn=self._load(root,workspace_id,chat_id,turn_id)
+                 if turn['state'] != 'ATTEMPTING' or turn['cancel_requested']:
+                     self._event(root,turn,'turn_result_discarded',{'attempt_id':turn['attempt_id']})
+@@ -1051,7 +1087,7 @@
+         except Exception:
+             # An adapter exception cannot prove that execution never happened.
+             result = None
+-        with self._session(root, workspace_id, chat_id):
++        with self._session(root, workspace_id, chat_id, publish=result is not None):
+             turn = self._load(root, workspace_id, chat_id, turn_id)
+             records = self._records(root, turn)
+             self._view(root, turn, records=records)
+@@ -1169,7 +1205,7 @@
+         # packets are waiting only in RAM. A failed flush leaves an ambiguous
+         # Turn, not a forged complete answer or a second upstream request.
+         flush()
+-        with self._session(root,workspace_id,chat_id):
++        with self._session(root, workspace_id, chat_id, publish=result is not None and result.state == 'SUCCEEDED'):
+             turn=self._load(root,workspace_id,chat_id,turn_id)
+             ev=self._colibri_evidence(turn,self._records(root,turn))
+             if result is None:
+@@ -1269,7 +1305,7 @@
+                                      'Old Turn has no verifiable OS owner lease; manual review required')
+         try:
+             with claim(root,turn_id):
+-                with self._session(root,workspace_id,chat_id):
++                with self._publication_session(root, workspace_id, chat_id, turn_id):
+                     turn=self._load(root,workspace_id,chat_id,turn_id)
+                     if turn['state']!='ATTEMPTING':
+                         return self._view(root,turn)
+@@ -1310,7 +1346,7 @@
+     def _cancel_colibri(self, root, workspace_id, chat_id, turn_id):
+         from .colibri_turn import restore
+         from .colibri_bridge_transport import BridgeFault
+-        with self._session(root,workspace_id,chat_id):
++        with self._publication_session(root, workspace_id, chat_id, turn_id, cancelling=True):
+             turn=self._load(root,workspace_id,chat_id,turn_id)
+             runs.recover_run_records(root,turn['run_id'])
+             view=self._settle_colibri(root,turn)
+@@ -1347,7 +1383,7 @@
+             is_local = self._load(root,workspace_id,chat_id,turn_id)['schema_version'] == 3
+         if is_local:
+             return self._cancel_colibri(root,workspace_id,chat_id,turn_id)
+-        with self._session(root,workspace_id,chat_id):
++        with self._publication_session(root, workspace_id, chat_id, turn_id, cancelling=True):
+             turn=self._load(root,workspace_id,chat_id,turn_id)
+             if turn['state'] in {'SUCCEEDED','FAILED','CANCELLED','UNKNOWN'}: return self._view(root,turn)
+             runs.recover_run_records(root,turn['run_id'])
+--- a/web_alarm/agent_loop.py
++++ b/web_alarm/agent_loop.py
+@@ -403,7 +403,7 @@
+             reason, answer = result.reason, result.text
+         except Exception:
+             state, reason, answer = "UNKNOWN", "agent_execution_unverified", None
+-        with self._session(root, workspace_id, chat_id):
++        with self._session(root, workspace_id, chat_id, publish=state == "SUCCEEDED"):
+             current = self._load(root, workspace_id, chat_id, turn_id)
+             if current["cancel_requested"]:
+                 state, reason, answer = "CANCELLED", "cancel_requested", None
+--- a/test_ultra_chat_storage.py
++++ b/test_ultra_chat_storage.py
+@@ -413,6 +413,54 @@
+         self.assertEqual(second["raw_seq"], 8)
+         self.assertEqual(self.card(root, ch)["title"], "import")
+ 
++    def test_directory_replacement_then_second_change_retries_preparation_only_once(self):
++        root, wid, ch = self.workspace()
++        first = cs.commit_raw_message(root,ch,mid(1),'user','seed')
++        folder = Path(first['path']).parent
++        template = json.loads(Path(first['path']).read_bytes())
++        original = cs._prefetch_raw_positions
++        calls = []
++
++        def change(*args):
++            observation = original(*args)
++            self.assertFalse(cs._held_writer_locks())
++            calls.append(True)
++            self.assertLessEqual(len(calls),2)
++            if len(calls)==1:
++                folder.rename(folder.with_name('retired'))
++                folder.mkdir()
++            n = len(calls)+1
++            (folder/(mid(n)+'.json')).write_bytes(cs._json_bytes(dict(template,message_id=mid(n),raw_seq=n*10)))
++            return observation
++
++        with patch.object(cs,'_prefetch_raw_positions',change):
++            saved=cs.commit_raw_message(root,ch,mid(4),'user','next',expected_workspace_id=wid)
++        self.assertEqual(len(calls),2)
++        self.assertEqual(saved['raw_seq'],31)
++        self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(root,ch)],[20,30,31])
++
++    def test_duplicate_import_after_preparation_refuses_before_reserving(self):
++        root, _, ch = self.workspace()
++        cs.commit_raw_message(root,ch,mid(1),'user','first')
++        second=cs.commit_raw_message(root,ch,mid(2),'assistant','second')
++        path=Path(second['path'])
++        original=cs._prefetch_raw_positions
++        changed=[]
++        def collide(*args):
++            result=original(*args)
++            if not changed:
++                st=path.stat()
++                path.write_bytes(cs._json_bytes(dict(json.loads(path.read_bytes()),raw_seq=1)))
++                os.utime(path,ns=(st.st_atime_ns,st.st_mtime_ns))
++                changed.append(True)
++            return result
++        with patch.object(cs,'_prefetch_raw_positions',collide), self.assertRaises(cs.StorageWriteError) as error:
++            cs.commit_raw_message(root,ch,mid(3),'user','must not publish')
++        self.assertTrue(changed)
++        self.assertEqual(error.exception.code,'duplicate_raw_seq')
++        self.assertEqual(self.card(root,ch)['raw_seq_reserved'],2)
++        self.assertFalse((path.parent/(mid(3)+'.json')).exists())
++
+     def test_import_preserving_name_size_and_mtime_cannot_reuse_a_number(self):
+         root, _, ch = self.workspace()
+         first = cs.append_raw_message(root, ch, "user", "first")
+--- a/test_web_alarm_ultra_chat_turn_service.py
++++ b/test_web_alarm_ultra_chat_turn_service.py
+@@ -34,6 +34,177 @@
+ 
+     def raw(self):
+         return list((self.root/'.ultra/chats'/self.chat/'messages').glob('*.json'))
++
++    def test_cold_turn_allows_other_process_to_publish_before_read_resumes(self):
++        seed = cs.append_raw_message(self.root, self.chat, 'user', 'seed')
++        other = cs.create_chat(self.root)['chat_id']
++        reached, release = threading.Event(), threading.Event()
++        locked = []
++        original = cs._read_file_bounded
++
++        def pause(anchor, parts, limit):
++            if parts[-1] == Path(seed['path']).name and not reached.is_set():
++                locked.append(bool(cs._held_writer_locks()))
++                reached.set()
++                if not release.wait(45):
++                    raise AssertionError('cold read never released')
++            return original(anchor, parts, limit)
++
++        # Report actual byte-lock contention immediately. No timeout or scheduling
++        # delay is used to infer that a peer was blocked.
++        code = """
++import context_storage as c, json, sys
++from pathlib import Path
++attempt = c._try_lock_byte
++def probe(handle):
++    if not attempt(handle):
++        raise RuntimeError('peer observed occupied Workspace byte lock')
++    return True
++c._try_lock_byte = probe
++row = c.append_raw_message(sys.argv[1], sys.argv[2], 'user', 'peer')
++assert json.loads(Path(row['path']).read_bytes())['original_text'] == 'peer'
++print('committed')
++"""
++        with patch.object(cs, '_read_file_bounded', pause), concurrent.futures.ThreadPoolExecutor(1) as pool:
++            future = pool.submit(self.send)
++            try:
++                self.assertTrue(reached.wait(30), 'cold RAW read was never reached')
++                peer = subprocess.run([sys.executable, '-B', '-c', code, str(self.root), other],
++                                      capture_output=True, text=True, timeout=30)
++                self.assertEqual(peer.returncode, 0, peer.stderr)
++                self.assertEqual(peer.stdout.strip(), 'committed')
++                self.assertFalse(future.done())
++                self.assertEqual(locked, [False])
++            finally:
++                release.set()
++            self.assertEqual(future.result(30)['state'], 'SUCCEEDED')
++        self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(self.root, self.chat)], [1, 2, 3])
++
++    def test_eviction_and_changed_raw_between_preparation_and_acceptance(self):
++        seed = cs.append_raw_message(self.root, self.chat, 'user', 'seed')
++        path = Path(seed['path'])
++        prepare, read = cs._prefetch_raw_positions, cs._read_file_bounded
++        prepared, reads = [], []
++
++        def intercept(*args):
++            self.assertFalse(cs._held_writer_locks())
++            result = prepare(*args)
++            prepared.append(True)
++            with cs._raw_scan_lock:
++                cs._raw_scans.clear()  # deterministic eviction before acquisition
++            return result
++
++        def observe(anchor, parts, limit):
++            if parts[-1] == path.name:
++                reads.append(bool(cs._held_writer_locks()))
++            return read(anchor, parts, limit)
++
++        with patch.object(cs, '_prefetch_raw_positions', intercept), patch.object(cs, '_read_file_bounded', observe):
++            turn = self.send()
++            self.assertEqual(turn['state'], 'SUCCEEDED')
++            self.assertEqual(reads, [False], 'eviction caused a cold locked read')
++            count = len(prepared)
++            self.assertEqual(count, 2, 'only acceptance and completion prepare RAW')
++            self.assertEqual(self.send(), turn)
++            self.service.get(self.root,self.ws,self.chat,turn['turn_id'])
++            self.assertEqual(len(prepared), count, 'terminal replay/GET prepared history')
++
++        changed = []
++        def import_once(*args):
++            result = prepare(*args)
++            if not changed:
++                changed.append(True)
++                stamp = path.stat()
++                path.write_bytes(cs._json_bytes(dict(json.loads(path.read_bytes()), raw_seq=8)))
++                os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
++                cs.rename_chat(self.root, self.chat, 'after prefetch')
++            return result
++
++        with patch.object(cs, '_prefetch_raw_positions', import_once):
++            self.assertEqual(self.send(dict(self.body, idempotency_key='key_0000000000000002'))['state'], 'SUCCEEDED')
++        self.assertTrue(changed)
++        card = json.loads((path.parents[1]/'metadata.json').read_bytes())
++        self.assertEqual((card['title'],card['raw_seq_reserved']), ('after prefetch',10))
++        self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(self.root,self.chat)], [2,3,8,9,10])
++
++    def test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated(self):
++        seed = cs.append_raw_message(self.root,self.chat,'user','old')
++        other_root = self.root.parent/'independent'
++        other_root.mkdir()
++        cs.ensure_workspace_storage(other_root)
++        cs.create_chat(other_root,chat_id=self.chat)
++        prepare = cs._prefetch_raw_positions
++        reached, release = threading.Event(), threading.Event()
++
++        def pause(*args):
++            result = prepare(*args)
++            if threading.current_thread() is not threading.main_thread() and not reached.is_set():
++                reached.set()
++                if not release.wait(45):
++                    raise AssertionError('preparation was not released')
++            return result
++
++        with patch.object(cs,'_prefetch_raw_positions',pause), concurrent.futures.ThreadPoolExecutor(1) as pool:
++            future = pool.submit(self.send)
++            try:
++                self.assertTrue(reached.wait(30))
++                self.assertEqual(cs.append_raw_message(other_root,self.chat,'user','independent')['raw_seq'],1)
++                self.assertEqual(cs.append_raw_message(self.root,self.chat,'user','interleaved')['raw_seq'],2)
++                self.assertTrue(Path(seed['path']).exists())
++                self.assertFalse(future.done())
++            finally:
++                release.set()
++            self.assertEqual(future.result(30)['state'],'SUCCEEDED')
++        self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(self.root,self.chat)], [1,2,3,4])
++
++    def test_authority_and_workspace_identity_rechecked_after_preparation(self):
++        token = self.root/'.ultra'/'workspace.json'
++        old = token.read_bytes()
++        prepare = cs._prefetch_raw_positions
++        entered = []
++        def switch(*args):
++            result = prepare(*args)
++            entered.append(True)
++            token.write_bytes(cs._json_bytes(dict(json.loads(old),workspace_id='ws_'+'a'*32)))
++            return result
++        try:
++            with patch.object(cs,'_prefetch_raw_positions',switch), self.assertRaises(UltraChatError):
++                self.send()
++            self.assertTrue(entered)
++            self.assertFalse(self.raw())
++        finally:
++            token.write_bytes(old)
++        from web_alarm.turn_service import TurnService
++        denied = TurnService(test_roots=[])
++        before = self.snapshot()
++        with patch.object(cs,'_prefetch_raw_positions',side_effect=AssertionError('unauthorized preparation')):
++            with self.assertRaises(UltraChatError):
++                denied.submit(self.root,self.ws,self.chat,self.body)
++        self.assertEqual(before,self.snapshot())
++
++    def test_assistant_recovery_prepares_again_without_dispatch_after_reserve(self):
++        publish, prepare = cs._publish_new_file, cs._prefetch_raw_positions
++        failed, recovered = [], []
++        def crash(anchor,parts,data):
++            if parts[-2]=='messages' and json.loads(data)['role']=='assistant':
++                failed.append(json.loads(data)['raw_seq'])
++                raise OSError('injected after reservation')
++            return publish(anchor,parts,data)
++        with patch.object(self.service,'_imitate',wraps=self.service._imitate) as execute:
++            with patch.object(cs,'_publish_new_file',crash), self.assertRaises(UltraChatError):
++                self.send()
++            self.assertEqual((failed,execute.call_count),([2],1))
++        from web_alarm.turn_service import TurnService
++        self.service=TurnService(test_roots=[self.root])
++        def observe(*args):
++            recovered.append(bool(cs._held_writer_locks()))
++            return prepare(*args)
++        with patch.object(cs,'_prefetch_raw_positions',observe), patch.object(self.service,'_imitate') as execute:
++            result=self.send()
++            self.assertEqual((result['state'],recovered),('SUCCEEDED',[False]))
++            self.assertEqual(self.send(),result)
++            execute.assert_not_called()
++        self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(self.root,self.chat)],[1,3])
+ 
+     def test_roundtrip_replay_and_reopen(self):
+         result=self.send()
+--- a/test_web_alarm_ultra_chat_turn_http.py
++++ b/test_web_alarm_ultra_chat_turn_http.py
+@@ -3,6 +3,7 @@
+ import http.client
+ import json
+ import threading
++import unittest
+ from unittest.mock import patch
+ 
+ import context_storage as cs
+@@ -122,3 +123,46 @@
+             self.assertEqual(future.result(timeout=15)[1]['state'],'UNKNOWN')
+ 
+ 
++class PublicationRecoveryTests(unittest.TestCase):
++    def test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend(self):
++        from uuid import uuid4
++        from test_web_alarm_colibri_standard_wiring import StandardWiringTests
++        from web_alarm.turn_service import TurnService, identities
++        for action in ('reconcile','cancel','replay'):
++            with self.subTest(action=action):
++                case=StandardWiringTests()
++                try:
++                    case.setUp()
++                    ws,cid,server,_,write,base,root,wid=case.application()
++                    target=case.bridge.targets[0]
++                    self.assertEqual(case.http(server,'POST',base+'/model',{'model_ref':target['target_id']},write)[0],200)
++                    case.grant(wid,cid,target)
++                    body=dict(idempotency_key=uuid4().hex,model_ref=target['target_id'],text='once')
++                    tid=identities(wid,cid,body['idempotency_key'])['turn_id']
++                    publish,prepare=cs._publish_new_file,cs._prefetch_raw_positions
++                    lost,phases=[],[]
++                    def fail(anchor,parts,data):
++                        if parts[-2]=='messages' and json.loads(data)['role']=='assistant':
++                            lost.append(json.loads(data)['raw_seq'])
++                            raise OSError('synthetic publish failure')
++                        return publish(anchor,parts,data)
++                    def observe(*args):
++                        phases.append(bool(cs._held_writer_locks()))
++                        return prepare(*args)
++                    with patch.object(cs,'_prefetch_raw_positions',observe):
++                        with patch.object(cs,'_publish_new_file',fail):
++                            self.assertEqual(case.http(server,'POST',base+'/turns',body,write)[0],503)
++                        self.assertEqual((lost,len(case.posts)),([2],1))
++                        fresh=TurnService(test_roots=[root])
++                        if action=='reconcile':
++                            result=fresh.reconcile_orphaned_colibri(root,wid,cid,tid)
++                        elif action=='cancel':
++                            result=fresh.cancel(root,wid,cid,tid,{})
++                        else:
++                            status,result=case.http(server,'POST',base+'/turns',body,write)
++                            self.assertEqual(status,200)
++                        self.assertEqual(result['state'],'SUCCEEDED')
++                    self.assertEqual((phases,len(case.posts)),([False,False,False],1))
++                    self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(root,cid)],[1,3])
++                finally:
++                    case.doCleanups()
+--- a/test_web_alarm_ordinary_application.py
++++ b/test_web_alarm_ordinary_application.py
+@@ -24,6 +24,8 @@
+                                        MODEL_ID, RELEASE_HOLDS)
+ from web_alarm.ultra_chat import OrdinaryCoreChatService, UltraChatError
+ import test_web_alarm_ultra_chat_s5 as s5
++# Resolve the synthetic protocol fixture at collection, before any per-test OAuth mocks.
++import test_web_alarm_gigachat_multimodel as protocol
+ 
+ 
+ @unittest.skipUnless(os.name == "nt", "Windows DPAPI profile")
+@@ -514,6 +516,27 @@
+         self.assertEqual(detail['error']['code'], 'offline_history_invalid')
+         self.oauth.assert_not_called()
+ 
++    def test_freeze_checks_new_history_after_preparation_and_before_dispatch(self):
++        ws,cid,server,_,_,write,base,root,wid=self.application()
++        self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':MODEL_ID},write)[0],200)
++        prepare=core._prefetch_raw_positions
++        inserted=[]
++        def change(*args):
++            self.assertFalse(core._held_writer_locks())
++            result=prepare(*args)
++            if not inserted:
++                with patch.object(core,'_prefetch_raw_positions',prepare):
++                    inserted.append(core.append_raw_message(root,cid,'assistant','unverified'))
++            return result
++        body=dict(text='must not send',idempotency_key=uuid4().hex,model_ref=MODEL_ID)
++        with patch.object(core,'_prefetch_raw_positions',change), patch.object(httpx.MockTransport,'handle_async_request') as wire:
++            status,_=self.http(server,'POST',base+'/turns',body,write)
++            self.assertIn(status,(400,503))
++            wire.assert_not_called()
++        self.assertEqual(len(inserted),1)
++        self.assertEqual(self.fixture.token_calls,0)
++        self.assertEqual([m['role'] for m in core.load_chat_messages(root,cid)],['assistant'])
++
+     def test_numbered_turns_keep_http_and_next_wire_in_publication_order(self):
+         from web_alarm.turn_service import identities
+         ws, cid, server, _, read, write, base, root, wid = self.application()
+@@ -715,3 +738,34 @@
+         self.assertEqual(self.http(server,'POST',base+'/turns',body,write)[1]['state'],'UNKNOWN')
+         self.assertEqual(len(self.fixture.requests),1)
+         self.assertEqual(BudgetLedger(root,wid).recover().attempts[-1].state,policy.SENT)
++
++
++class PublicationRecoveryTests(unittest.TestCase):
++    def test_ordinary_stored_result_recovery_prepares_without_new_transport(self):
++        from web_alarm.ultra_chat import UltraChatError
++        fixture=protocol.ProtocolTests()
++        self.addCleanup(fixture.doCleanups)
++        fixture.setUp()
++        fixture.discover()
++        body=fixture.body('recover','gigachat_2_pro')
++        publish=core._publish_new_file
++        lost=[]
++        def interrupt(anchor,parts,data):
++            if parts[-2]=='messages' and json.loads(data)['role']=='assistant':
++                lost.append(json.loads(data)['raw_seq'])
++                raise OSError('synthetic publication failure')
++            return publish(anchor,parts,data)
++        with patch.object(core,'_publish_new_file',interrupt), self.assertRaises(UltraChatError):
++            fixture.send(body=body)
++        self.assertEqual((lost,len(fixture.posts())),([2],1))
++        phases=[]
++        prepare=core._prefetch_raw_positions
++        def observe(*args):
++            phases.append(bool(core._held_writer_locks()))
++            return prepare(*args)
++        with patch.object(core,'_prefetch_raw_positions',observe):
++            result=fixture.app.submit_turn(fixture.ws,fixture.cid,body)
++            self.assertEqual(result['state'],'SUCCEEDED')
++            self.assertEqual(fixture.app.submit_turn(fixture.ws,fixture.cid,body),result)
++        self.assertEqual((phases,len(fixture.posts())),([False],1))
++        self.assertEqual([m['raw_seq'] for m in core.load_chat_messages(fixture.workspace,fixture.cid)],[1,3])
+--- a/test_web_alarm_agent_chat.py
++++ b/test_web_alarm_agent_chat.py
+@@ -66,6 +66,37 @@
+     @staticmethod
+     def body():
+         return dict(idempotency_key=uuid4().hex,model_ref=MODEL_ID,text='Inspect docs',agent_mode='READ')
++
++    def test_agent_terminal_recovers_after_raw_publication_without_reexecution(self):
++        ws,cid,server,_,_,write,base,root,wid=self.application()
++        body=self.body()
++        original=core._publish_new_file
++        prepare=core._prefetch_raw_positions
++        phases=[]
++        saved=[]
++        def observe(*args):
++            phases.append(bool(core._held_writer_locks()))
++            return prepare(*args)
++        def lost_ack(anchor,parts,data):
++            original(anchor,parts,data)
++            if parts[-2]=='messages' and json.loads(data)['role']=='assistant':
++                saved.append(data)
++                raise OSError('lost assistant acknowledgement')
++        with patch.object(core,'_prefetch_raw_positions',observe):
++            with patch.object(core,'_publish_new_file',lost_ack):
++                self.assertEqual(self.http(server,'POST',base+'/turns',body,write)[0],503)
++            self.assertEqual(len(saved),1)
++            calls=len(self.seen)
++            self.assertEqual(calls,5)
++            restart=self.serve()
++            _,_,again=self.tokens(restart)
++            status,result=self.http(restart,'POST',base+'/turns',body,again)
++            self.assertEqual((status,result.get('state')),(200,'SUCCEEDED'))
++            self.assertEqual(len(self.seen),calls)
++        self.assertEqual(phases,[False,False,False])
++        path=root/'.ultra/chats'/cid/'messages'/(result['assistant_message_id']+'.json')
++        self.assertEqual(path.read_bytes(),saved[0])
++        self.assertEqual([m['raw_seq'] for m in core.load_chat_messages(root,cid)],[1,2])
+ 
+     def test_http_all_four_reads_one_turn_history_and_restart(self):
+         ws,cid,s,cap,r,w,b,root,wid=self.application();body=self.body()
+--- a/test_web_alarm_ultra_chat_s5_recovery.py
++++ b/test_web_alarm_ultra_chat_s5_recovery.py
+@@ -37,6 +37,37 @@
+ 
+     def raw_path(self, ws, chat, message):
+         return Path(self.api.registry.get(ws).workspace_root) / ".ultra/chats" / chat / "messages" / (message + ".json")
++
++    def test_cancel_settles_already_durable_answer_after_publication_failure(self):
++        import context_storage as core
++        from web_alarm.turn_service import identities
++        from web_alarm.ultra_chat import UltraChatError
++        ws,chat=self.create_chat("durable result")
++        root=Path(self.api.registry.get(ws).workspace_root)
++        wid=core.read_workspace_identity_bounded(root)['workspace_id']
++        body=self.body('stored')
++        tid=identities(wid,chat,body['idempotency_key'])['turn_id']
++        publish=core._publish_new_file
++        lost=[]
++        def fail(anchor,parts,data):
++            if parts[-2]=='messages' and json.loads(data)['role']=='assistant':
++                lost.append(json.loads(data)['raw_seq'])
++                raise OSError('synthetic publication failure')
++            return publish(anchor,parts,data)
++        with patch.object(core,'_publish_new_file',fail), self.assertRaises(UltraChatError):
++            self.service.submit_turn(ws,chat,body)
++        self.assertEqual(lost,[2])
++        phases=[]
++        prepare=core._prefetch_raw_positions
++        def observe(*args):
++            phases.append(bool(core._held_writer_locks()))
++            return prepare(*args)
++        with patch.object(core,'_prefetch_raw_positions',observe), patch.object(_FixtureTransport,'send') as send:
++            result=TurnService(test_roots=[root]).cancel(root,wid,chat,tid,{})
++            self.assertEqual(result['state'],'SUCCEEDED')
++            send.assert_not_called()
++        self.assertEqual(phases,[False])
++        self.assertEqual([m['raw_seq'] for m in core.load_chat_messages(root,chat)],[1,3])
+ 
+     def test_active_user_uses_authoritative_turn_state(self):
+         ws, chat = self.create_chat("S5 UX active")

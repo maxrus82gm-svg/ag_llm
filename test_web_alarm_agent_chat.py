@@ -67,6 +67,37 @@ class AgentChatTests(app.s5.Fixture):
     def body():
         return dict(idempotency_key=uuid4().hex,model_ref=MODEL_ID,text='Inspect docs',agent_mode='READ')
 
+    def test_agent_terminal_recovers_after_raw_publication_without_reexecution(self):
+        ws,cid,server,_,_,write,base,root,wid=self.application()
+        body=self.body()
+        original=core._publish_new_file
+        prepare=core._prefetch_raw_positions
+        phases=[]
+        saved=[]
+        def observe(*args):
+            phases.append(bool(core._held_writer_locks()))
+            return prepare(*args)
+        def lost_ack(anchor,parts,data):
+            original(anchor,parts,data)
+            if parts[-2]=='messages' and json.loads(data)['role']=='assistant':
+                saved.append(data)
+                raise OSError('lost assistant acknowledgement')
+        with patch.object(core,'_prefetch_raw_positions',observe):
+            with patch.object(core,'_publish_new_file',lost_ack):
+                self.assertEqual(self.http(server,'POST',base+'/turns',body,write)[0],503)
+            self.assertEqual(len(saved),1)
+            calls=len(self.seen)
+            self.assertEqual(calls,5)
+            restart=self.serve()
+            _,_,again=self.tokens(restart)
+            status,result=self.http(restart,'POST',base+'/turns',body,again)
+            self.assertEqual((status,result.get('state')),(200,'SUCCEEDED'))
+            self.assertEqual(len(self.seen),calls)
+        self.assertEqual(phases,[False,False,False])
+        path=root/'.ultra/chats'/cid/'messages'/(result['assistant_message_id']+'.json')
+        self.assertEqual(path.read_bytes(),saved[0])
+        self.assertEqual([m['raw_seq'] for m in core.load_chat_messages(root,cid)],[1,2])
+
     def test_http_all_four_reads_one_turn_history_and_restart(self):
         ws,cid,s,cap,r,w,b,root,wid=self.application();body=self.body()
         before=(root/'docs/sample.txt').read_bytes()

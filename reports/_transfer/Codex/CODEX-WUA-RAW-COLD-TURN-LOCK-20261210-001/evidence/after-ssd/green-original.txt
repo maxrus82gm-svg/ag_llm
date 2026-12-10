@@ -1,0 +1,11 @@
+LAYOUT s MODE red SELECTORS test_web_alarm_ordinary_application.ApplicationTests.test_standard_legacy_history_without_test_turn_is_readable_and_unchanged
+test_standard_legacy_history_without_test_turn_is_readable_and_unchanged (test_web_alarm_ordinary_application.ApplicationTests.test_standard_legacy_history_without_test_turn_is_readable_and_unchanged) ... RAW_INPUT ["Старый вопрос", "2026-01-01T00:00:00.000000+00:00", "msg_10000000000040008000000000000000"]
+RAW_INPUT ["Старый ответ", "2026-01-01T00:00:00.000001+00:00", "msg_30000000000040008000000000000000"]
+RAW_INPUT ["RUN STATUS: FAILED\nLegacy failure", "2026-01-01T00:00:00.000001+00:00", "msg_20000000000040008000000000000000"]
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.931s
+
+OK
+NETWORK_DENIALS=0

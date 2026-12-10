@@ -1,0 +1,44 @@
+{
+  "verified": {
+    "before-ssd": 455,
+    "before-hdd": 455,
+    "after-ssd": 455,
+    "after-hdd": 455,
+    "standard": 265,
+    "original-with-tests": 455,
+    "restored-mutants": 455,
+    "activation": 455,
+    "cloudru-controls": 455
+  },
+  "working_matches_after": 455,
+  "unchanged": 446,
+  "changes": [
+    "context_storage.py",
+    "web_alarm/turn_service.py",
+    "web_alarm/agent_loop.py",
+    "test_ultra_chat_storage.py",
+    "test_web_alarm_ultra_chat_turn_service.py",
+    "test_web_alarm_ultra_chat_turn_http.py",
+    "test_web_alarm_ordinary_application.py",
+    "test_web_alarm_agent_chat.py",
+    "test_web_alarm_ultra_chat_s5_recovery.py"
+  ],
+  "added_tests": 12,
+  "original_last_main_log": "2026-12-10T23:47:50.874606+05:00",
+  "first_red": "2026-12-10T23:47:09.170717+05:00",
+  "pilot_patch_saved": "2026-12-10T23:49:41.563556+05:00",
+  "physical_disks": {
+    "SSD": "Get-Partition C -> 1, Get-PhysicalDisk SSD, NTFS",
+    "HDD": "Get-Partition M -> 0, Get-PhysicalDisk HDD, NTFS"
+  },
+  "exact_raw_sha256_unchanged": {
+    "Start_WebAlarm_Standard.cmd": "d078f557930a0428790a1fdf4ba565f2c048f48ba8afc38ebd282218ff2f80e4",
+    "Start_WebAlarm_Test.cmd": "70259cf25d8f4a907133761585ef3572008edb88809c175396da3d21cc323df6",
+    "test_rt002_s2_budget_policy.py": "369e1f30760d46733e446eafe7e1866cb150287d4fc0152490262a2802bc4c84",
+    "rt002_multimodel_reconciliation.json": "41c68470560bb77b130ca89706c425f100ccb40a1bf9338589063f0b0b50bfc4",
+    "test_wua_666_gates.py": "f52c4b926897e903e3f6bf286b6ad96f682942f1800617f22d083a3127ee0af9",
+    "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+    "web_alarm/ordinary_provider.py": "b404eb2e2e273f351fd80f6902f2d03c736aab67fededf8686ec744038530dc4"
+  },
+  "replay": "prepare.py reports/_local/verify73 exit 0. 455 LF identities, nine bidirectional exact byte patches, STANDARD 265. Compared rebuilt layouts to tested sources."
+}

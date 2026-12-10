@@ -1,0 +1,137 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "7d467632e52b99f527af0d4277c59a5f5539b039bdefd55af253f0e54191ccd4",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 497,
+    "b11b": 503,
+    "b11e": 748
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001",
+    "problems": [],
+    "title": "Оптимизация хранения больших диалогов и устранение длительного удержания общей блокировки Workspace при выполнении Turn.",
+    "lines": 444
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001",
+    "copy_sha256": "feeffa3fd6d728549047cb48bebfade4fff630d5d7a908b9c122d67b9ffde61f",
+    "history_id": "H-CODEX-000072",
+    "history_record": "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "7d467632e52b99f527af0d4277c59a5f5539b039bdefd55af253f0e54191ccd4",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001",
+    "copy_sha256": "feeffa3fd6d728549047cb48bebfade4fff630d5d7a908b9c122d67b9ffde61f",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/handoff_task.md",
+    "archive_sha256": "5040dcfc259f6a269d154ec8ecb023d28e79fabde86d3cbc41d3b7a3df609aa4"
+   },
+   "history_id": "H-CODEX-000073",
+   "new_card_sha256": "49b787553deaea1c390b2385244c16543962dbef24ad3530455e4e0f5b742594",
+   "copy_sha256_lf": "debd085f9c6e7d102b5b93689d3a9422c0e0921c3735b386d5521b6a669ca894",
+   "copy_lines": 444,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  },
+  {
+   "command": "apply",
+   "mode": "apply",
+   "task_id": "CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "7d467632e52b99f527af0d4277c59a5f5539b039bdefd55af253f0e54191ccd4",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001",
+    "copy_sha256": "feeffa3fd6d728549047cb48bebfade4fff630d5d7a908b9c122d67b9ffde61f",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/handoff_task.md",
+    "archive_sha256": "5040dcfc259f6a269d154ec8ecb023d28e79fabde86d3cbc41d3b7a3df609aa4"
+   },
+   "history_id": "H-CODEX-000073",
+   "new_card_sha256": "49b787553deaea1c390b2385244c16543962dbef24ad3530455e4e0f5b742594",
+   "copy_sha256_lf": "debd085f9c6e7d102b5b93689d3a9422c0e0921c3735b386d5521b6a669ca894",
+   "copy_lines": 444,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "history": {
+    "id": "CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001",
+    "history_id": "H-CODEX-000073",
+    "record": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+   },
+   "snapshot_sha256": "99def0808d274f7059e02e8179f071f4a2b2b1689989050e7559c3426c55d263",
+   "result": "ROTATED",
+   "card_unchanged": false
+  },
+  {
+   "command": "readback",
+   "card_sha256": "49b787553deaea1c390b2385244c16543962dbef24ad3530455e4e0f5b742594",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 54,
+    "b11b": 60,
+    "b11e": 507
+   },
+   "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001",
+    "copy_sha256": "debd085f9c6e7d102b5b93689d3a9422c0e0921c3735b386d5521b6a669ca894",
+    "history_id": "H-CODEX-000073",
+    "history_record": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  }
+ ],
+ "result": "ROTATED",
+ "task_id": "CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001",
+ "history": {
+  "id": "CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001",
+  "history_id": "H-CODEX-000073",
+  "record": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/task_record.json",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED"
+ }
+}

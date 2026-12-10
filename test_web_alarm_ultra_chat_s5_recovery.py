@@ -38,6 +38,37 @@ class RecoveryTests(fixtures.Fixture):
     def raw_path(self, ws, chat, message):
         return Path(self.api.registry.get(ws).workspace_root) / ".ultra/chats" / chat / "messages" / (message + ".json")
 
+    def test_cancel_settles_already_durable_answer_after_publication_failure(self):
+        import context_storage as core
+        from web_alarm.turn_service import identities
+        from web_alarm.ultra_chat import UltraChatError
+        ws,chat=self.create_chat("durable result")
+        root=Path(self.api.registry.get(ws).workspace_root)
+        wid=core.read_workspace_identity_bounded(root)['workspace_id']
+        body=self.body('stored')
+        tid=identities(wid,chat,body['idempotency_key'])['turn_id']
+        publish=core._publish_new_file
+        lost=[]
+        def fail(anchor,parts,data):
+            if parts[-2]=='messages' and json.loads(data)['role']=='assistant':
+                lost.append(json.loads(data)['raw_seq'])
+                raise OSError('synthetic publication failure')
+            return publish(anchor,parts,data)
+        with patch.object(core,'_publish_new_file',fail), self.assertRaises(UltraChatError):
+            self.service.submit_turn(ws,chat,body)
+        self.assertEqual(lost,[2])
+        phases=[]
+        prepare=core._prefetch_raw_positions
+        def observe(*args):
+            phases.append(bool(core._held_writer_locks()))
+            return prepare(*args)
+        with patch.object(core,'_prefetch_raw_positions',observe), patch.object(_FixtureTransport,'send') as send:
+            result=TurnService(test_roots=[root]).cancel(root,wid,chat,tid,{})
+            self.assertEqual(result['state'],'SUCCEEDED')
+            send.assert_not_called()
+        self.assertEqual(phases,[False])
+        self.assertEqual([m['raw_seq'] for m in core.load_chat_messages(root,chat)],[1,3])
+
     def test_active_user_uses_authoritative_turn_state(self):
         ws, chat = self.create_chat("S5 UX active")
         body = self.body("S5_ACTIVE_SYNTHETIC")

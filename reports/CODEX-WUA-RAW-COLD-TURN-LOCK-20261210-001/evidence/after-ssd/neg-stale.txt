@@ -1,0 +1,16 @@
+test_duplicate_import_after_preparation_refuses_before_reserving (test_ultra_chat_storage.PublicationOrderTests.test_duplicate_import_after_preparation_refuses_before_reserving) ... FAIL
+
+======================================================================
+FAIL: test_duplicate_import_after_preparation_refuses_before_reserving (test_ultra_chat_storage.PublicationOrderTests.test_duplicate_import_after_preparation_refuses_before_reserving)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\x\test_ultra_chat_storage.py", line 457, in test_duplicate_import_after_preparation_refuses_before_reserving
+    with patch.object(cs,'_prefetch_raw_positions',collide), self.assertRaises(cs.StorageWriteError) as error:
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: StorageWriteError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.107s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

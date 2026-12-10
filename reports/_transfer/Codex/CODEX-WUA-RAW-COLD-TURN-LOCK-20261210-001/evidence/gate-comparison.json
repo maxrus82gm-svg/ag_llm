@@ -1,0 +1,17 @@
+{
+  "observed_on_unmodified_gate": true,
+  "graph_equal": true,
+  "nodes": 103,
+  "edges": 536,
+  "graph_sha256": "4b1f35b9dd42967144c159dc2c9a462c70943b1479ae51e944048e4324cc22fa",
+  "diff": {
+    "expected": "4dd412b5bdb80a870b1f26f075d73323ec0de86d75c33272cfc188dada350f96",
+    "observed": "89316971735b71034850a3bd0ab6eaafebf7ee40e6f708cd29816dc102db9585"
+  },
+  "issues": {
+    "PRODUCTION_REACHES_POLICY": 31,
+    "OFFLINE_ADMISSION_GATE_CHANGED": 1
+  },
+  "config": "rt002_multimodel_reconciliation.json / policy_gates / web_alarm.turn_service",
+  "verdict": "FAIL. Independent review required. No gate or policy edited."
+}

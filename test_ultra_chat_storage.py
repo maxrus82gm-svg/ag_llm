@@ -413,6 +413,54 @@ class PublicationOrderTests(Base):
         self.assertEqual(second["raw_seq"], 8)
         self.assertEqual(self.card(root, ch)["title"], "import")
 
+    def test_directory_replacement_then_second_change_retries_preparation_only_once(self):
+        root, wid, ch = self.workspace()
+        first = cs.commit_raw_message(root,ch,mid(1),'user','seed')
+        folder = Path(first['path']).parent
+        template = json.loads(Path(first['path']).read_bytes())
+        original = cs._prefetch_raw_positions
+        calls = []
+
+        def change(*args):
+            observation = original(*args)
+            self.assertFalse(cs._held_writer_locks())
+            calls.append(True)
+            self.assertLessEqual(len(calls),2)
+            if len(calls)==1:
+                folder.rename(folder.with_name('retired'))
+                folder.mkdir()
+            n = len(calls)+1
+            (folder/(mid(n)+'.json')).write_bytes(cs._json_bytes(dict(template,message_id=mid(n),raw_seq=n*10)))
+            return observation
+
+        with patch.object(cs,'_prefetch_raw_positions',change):
+            saved=cs.commit_raw_message(root,ch,mid(4),'user','next',expected_workspace_id=wid)
+        self.assertEqual(len(calls),2)
+        self.assertEqual(saved['raw_seq'],31)
+        self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(root,ch)],[20,30,31])
+
+    def test_duplicate_import_after_preparation_refuses_before_reserving(self):
+        root, _, ch = self.workspace()
+        cs.commit_raw_message(root,ch,mid(1),'user','first')
+        second=cs.commit_raw_message(root,ch,mid(2),'assistant','second')
+        path=Path(second['path'])
+        original=cs._prefetch_raw_positions
+        changed=[]
+        def collide(*args):
+            result=original(*args)
+            if not changed:
+                st=path.stat()
+                path.write_bytes(cs._json_bytes(dict(json.loads(path.read_bytes()),raw_seq=1)))
+                os.utime(path,ns=(st.st_atime_ns,st.st_mtime_ns))
+                changed.append(True)
+            return result
+        with patch.object(cs,'_prefetch_raw_positions',collide), self.assertRaises(cs.StorageWriteError) as error:
+            cs.commit_raw_message(root,ch,mid(3),'user','must not publish')
+        self.assertTrue(changed)
+        self.assertEqual(error.exception.code,'duplicate_raw_seq')
+        self.assertEqual(self.card(root,ch)['raw_seq_reserved'],2)
+        self.assertFalse((path.parent/(mid(3)+'.json')).exists())
+
     def test_import_preserving_name_size_and_mtime_cannot_reuse_a_number(self):
         root, _, ch = self.workspace()
         first = cs.append_raw_message(root, ch, "user", "first")

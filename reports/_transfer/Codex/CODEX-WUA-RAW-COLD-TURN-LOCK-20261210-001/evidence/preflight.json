@@ -1,0 +1,41 @@
+{
+  "task_id": "CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001",
+  "source": "93954a907fff1229701752ceec1a43a84261af78",
+  "docs_pin": "a077dfbc19c579f79e70245ac1ce20785d99d3a7",
+  "verified": 455,
+  "documents": {
+    "Документация/08_Старт.md": "85d16d8b2e465755823672fdf5a6e44664996f38464524967e304deca69daa81",
+    "Документация/000_Задачи для агента.md": "49f5d4ad9616f5a6e6b9b546910e9cd2287716b85a57ce70fb3ab189f9a681ae",
+    "Документация/07_Шаблоны задач, отчётов и решений.md": "535849383554f1d2a14310b2a33fa572a94890093eae23a78a2c1c5c8da0a8d7",
+    "Документация/18_Регламент сопровождения документации.md": "63343f1a6f8dde1f9528b1b399a9b84267e71b3517e046388b882b82c0fd256b",
+    "Документация/36.1_Обязательный регламент тестирования для LLM.md": "2710e444dda126bb3fdb10af6d27edae37a3d117722be438d079f03d8c821baf",
+    "Документация/36.2_Профиль тестирования Web Alarm Workspace.md": "d6275fe8eeffef8414ff74367618a74f46a618d375f96e6fcea7324a8274fa9a",
+    "Документация/36.3_Профиль тестирования Ultra.md": "3b32947ce6753d8b8e66b66a70d7f7cd566e5280f01cf485da91db63aec52fb7",
+    "Документация/36.4_Реестр тестов.md": "5ec54c2f925364ca5aa890b0ef6a31a901c2385c2659a06c483f43a6cb4d65f8",
+    "Документация/36.5_Тактический регламент и чек-лист тестирования.md": "fa61012f36fca65b2c1db66b79ba8184519d3cd0bcb6fb36a77c9936333f551d",
+    "Документация/22_Техническая информация.md": "4c09792cca2caa0fa120ec34b1afbab91501e99b1c4f5003f72c5c9cdb502d3b",
+    "Документация/34_TACTICAL_CONTEXT.md": "47d07b6639fbf18ffe1f3b6d3fc7375261f78c772551cd5354bca49cdfad54f7",
+    "Документация/40_Оперативная координация направлений.md": "9194a9c2cca4a55a2c882e9090bf8e8ac2e4a3c57fcfaec26e7323161e63e54f",
+    "Документация/Блокировка.md": "99d6fc451d662385ea1a6de4fb61a12dda63d188aacd8c1367ded06ce8119a75",
+    "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/performance.md": "48bd2d03b5f878068aa955ed66a21de0a1d18ab069f2f75f5f474bfed57034f3",
+    "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/review_web48.md": "8d0497379c606cfd7db8200804b28a65f95d9f91f882a9872ce78163274e5a8b",
+    "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/report.md": "a29f26c25427f62029336c019ac286bc9a1acb16e25ffce65b8f114bd424f381",
+    "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/recovery.md": "4a30ae28f745492547e8138353dd300eae5d80c4b0cbcf6051d09c1262fdfa38",
+    "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/registry_delta.md": "96a5a87fd60cb56e5537927a74b82078ffa5bd9fbdb91cb8786fdfbca453c974",
+    "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/source_manifest.json": "a00acd95d8a845c8a2797cadf55290f9e419a3620189709ee0dd47d2713ca08d",
+    "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/commands.md": "22a02ce23b9de3b8528d51ded53419da09a8a29ad8face4010c52c6380f5cab5",
+    "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/diagnostics/bench.py": "05a53b87d2ace09b0be2fb5c6c8d5ee32d74d27182ff8d609b1755378a635433",
+    "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/diagnostics/nested.py": "8590a256e3e6a6f96871c5f2c39abad7c0de20d6b301f949c2e94b1708d80688"
+  },
+  "plan": "PLAN_SHA256=bb90a6ee765a42c598c82a1fec92d3f8cbf7afc8d746aa6d964ba72b0ec77df0",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "pip": "No broken requirements found.\r\n",
+  "imports": {
+    "httpx": "0.28.1",
+    "pywin32": "312",
+    "jsonschema": "4.26.0",
+    "mcp": "2.2.0"
+  },
+  "node": "v22.20.0"
+}

@@ -1,0 +1,43 @@
+test_N08 (test_negative_controls.NegativeControls.test_N08) ... ok
+test_s2_policy_boundary (test_independent_external_api.IndependentExternalApiTests.test_s2_policy_boundary) ... ok
+test_server_request_uses_working_context_without_network (test_message_context.MessageContextStorageTests.test_server_request_uses_working_context_without_network) ... ERROR
+
+======================================================================
+ERROR: test_server_request_uses_working_context_without_network (test_message_context.MessageContextStorageTests.test_server_request_uses_working_context_without_network)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\server.py", line 4195, in _run_agent_task_impl
+    token = await offline_access_token()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\gigachat_admission.py", line 204, in offline_access_token
+    raise PreSendDenied('real_oauth_disabled')
+ordinary_chat_service.PreSendDenied: real_oauth_disabled
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<scratch>\g\test_message_context.py", line 373, in test_server_request_uses_working_context_without_network
+    compressed_result = asyncio.run(
+                        ^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "<scratch>\g\server.py", line 3708, in run_agent_task
+    return await _run_agent_task_impl(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\server.py", line 4208, in _run_agent_task_impl
+    raise RuntimeError(
+RuntimeError: Не удалось получить токен GigaChat до обращения к модели.
+
+----------------------------------------------------------------------
+Ran 3 tests in 33.449s
+
+FAILED (errors=1)
+N08: EXPECTED RED (test_s2_policy_boundary: PRODUCTION_REACHES_POLICY:planner_runtime)
+OFFLINE_NETWORK_DENIALS=0

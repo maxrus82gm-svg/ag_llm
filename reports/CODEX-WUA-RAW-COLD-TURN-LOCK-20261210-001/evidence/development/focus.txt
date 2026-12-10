@@ -1,0 +1,228 @@
+test_cold_turn_allows_other_process_to_publish_before_read_resumes (test_web_alarm_ultra_chat_turn_service.TurnTests.test_cold_turn_allows_other_process_to_publish_before_read_resumes) ... ok
+test_eviction_and_changed_raw_between_preparation_and_acceptance (test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance) ... RAW reservation behind published history, advancing from verified maximum
+ok
+test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated (test_web_alarm_ultra_chat_turn_service.TurnTests.test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated) ... ok
+test_authority_and_workspace_identity_rechecked_after_preparation (test_web_alarm_ultra_chat_turn_service.TurnTests.test_authority_and_workspace_identity_rechecked_after_preparation) ... ok
+test_assistant_recovery_prepares_again_without_dispatch_after_reserve (test_web_alarm_ultra_chat_turn_service.TurnTests.test_assistant_recovery_prepares_again_without_dispatch_after_reserve) ... ok
+test_freeze_checks_new_history_after_preparation_and_before_dispatch (test_web_alarm_ordinary_application.ApplicationTests.test_freeze_checks_new_history_after_preparation_and_before_dispatch) ... ok
+test_ordinary_stored_result_recovery_prepares_without_new_transport (test_web_alarm_ordinary_application.PublicationRecoveryTests.test_ordinary_stored_result_recovery_prepares_without_new_transport) ... FAIL
+test_agent_terminal_recovers_after_raw_publication_without_reexecution (test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution) ... ok
+test_cancel_settles_already_durable_answer_after_publication_failure (test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_settles_already_durable_answer_after_publication_failure) ... ok
+test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend (test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend) ... [12/10/26 23:53:12] INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+[12/10/26 23:53:13] INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: POST                 _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/c                
+                             hat/stream "HTTP/1.1 200 OK"                      
+[12/10/26 23:53:15] INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: POST                 _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/c                
+                             hat/stream "HTTP/1.1 200 OK"                      
+[12/10/26 23:53:17] INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+[12/10/26 23:53:18] INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: POST                 _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/c                
+                             hat/stream "HTTP/1.1 200 OK"                      
+ok
+test_directory_replacement_then_second_change_retries_preparation_only_once (test_ultra_chat_storage.PublicationOrderTests.test_directory_replacement_then_second_change_retries_preparation_only_once) ... [12/10/26 23:53:20] WARNING  RAW reservation behind     context_storage.py:2423
+                             published history,                                
+                             advancing from verified                           
+                             maximum                                           
+ok
+test_duplicate_import_after_preparation_refuses_before_reserving (test_ultra_chat_storage.PublicationOrderTests.test_duplicate_import_after_preparation_refuses_before_reserving) ... ok
+
+======================================================================
+FAIL: test_ordinary_stored_result_recovery_prepares_without_new_transport (test_web_alarm_ordinary_application.PublicationRecoveryTests.test_ordinary_stored_result_recovery_prepares_without_new_transport)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\test_web_alarm_ordinary_application.py", line 748, in test_ordinary_stored_result_recovery_prepares_without_new_transport
+    fixture.discover()
+  File "<scratch>\g\test_web_alarm_gigachat_multimodel.py", line 81, in discover
+    return asyncio.run(self.session.discover_models())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "<scratch>\g\gigachat_runtime.py", line 389, in discover_models
+    token = await get_access_token(authority=self)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\unittest\mock.py", line 2291, in _execute_mock_call
+    raise effect
+AssertionError: REAL OAuth forbidden
+
+----------------------------------------------------------------------
+Ran 12 tests in 19.778s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

@@ -1,0 +1,407 @@
+test_cold_turn_allows_other_process_to_publish_before_read_resumes (test_web_alarm_ultra_chat_turn_service.TurnTests.test_cold_turn_allows_other_process_to_publish_before_read_resumes) ... FAIL
+test_eviction_and_changed_raw_between_preparation_and_acceptance (test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance) ... FAIL
+test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated (test_web_alarm_ultra_chat_turn_service.TurnTests.test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated) ... ERROR
+test_authority_and_workspace_identity_rechecked_after_preparation (test_web_alarm_ultra_chat_turn_service.TurnTests.test_authority_and_workspace_identity_rechecked_after_preparation) ... ok
+test_assistant_recovery_prepares_again_without_dispatch_after_reserve (test_web_alarm_ultra_chat_turn_service.TurnTests.test_assistant_recovery_prepares_again_without_dispatch_after_reserve) ... FAIL
+test_freeze_checks_new_history_after_preparation_and_before_dispatch (test_web_alarm_ordinary_application.ApplicationTests.test_freeze_checks_new_history_after_preparation_and_before_dispatch) ... Web Alarm server internal error: {'\\\\?\\<scratch>\\b7e2c8\\temp\\s5_чат_tbf9_sgp\\projects\\ws_249a9e078a52402789b53b25385a382d\\.ultra\\locks\\writer.lock': 1} is not false
+FAIL
+test_ordinary_stored_result_recovery_prepares_without_new_transport (test_web_alarm_ordinary_application.PublicationRecoveryTests.test_ordinary_stored_result_recovery_prepares_without_new_transport) ... FAIL
+test_agent_terminal_recovers_after_raw_publication_without_reexecution (test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution) ... FAIL
+test_cancel_settles_already_durable_answer_after_publication_failure (test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_settles_already_durable_answer_after_publication_failure) ... FAIL
+test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend (test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend) ... [12/10/26 23:59:20] INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+[12/10/26 23:59:21] INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+[12/10/26 23:59:22] INFO     HTTP Request: POST                 _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/c                
+                             hat/stream "HTTP/1.1 200 OK"                      
+
+  test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend (test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend) (action='reconcile') ... FAIL
+[12/10/26 23:59:23] INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+[12/10/26 23:59:24] INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: POST                 _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/c                
+                             hat/stream "HTTP/1.1 200 OK"                      
+  test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend (test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend) (action='cancel') ... FAIL
+[12/10/26 23:59:26] INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+[12/10/26 23:59:27] INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/h                
+                             ealth "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: GET                  _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/m                
+                             odels "HTTP/1.1 200 OK"                           
+                    INFO     HTTP Request: POST                 _client.py:1025
+                             http://127.0.0.1:12345/bridge/v1/c                
+                             hat/stream "HTTP/1.1 200 OK"                      
+  test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend (test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend) (action='replay') ... FAIL
+test_directory_replacement_then_second_change_retries_preparation_only_once (test_ultra_chat_storage.PublicationOrderTests.test_directory_replacement_then_second_change_retries_preparation_only_once) ... [12/10/26 23:59:29] WARNING  RAW reservation behind     context_storage.py:2358
+                             published history,                                
+                             advancing from verified                           
+                             maximum                                           
+FAIL
+test_duplicate_import_after_preparation_refuses_before_reserving (test_ultra_chat_storage.PublicationOrderTests.test_duplicate_import_after_preparation_refuses_before_reserving) ... ok
+
+======================================================================
+ERROR: test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated (test_web_alarm_ultra_chat_turn_service.TurnTests.test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_service.py", line 152, in test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated
+    self.assertEqual(cs.append_raw_message(self.root,self.chat,'user','interleaved')['raw_seq'],2)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\r\context_storage.py", line 848, in append_raw_message
+    result = commit_raw_message(
+             ^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\r\context_storage.py", line 785, in commit_raw_message
+    with _existing_workspace_writer(workspace_root, expected_workspace_id) as writer:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\r\context_storage.py", line 2136, in _existing_workspace_writer
+    with _workspace_writer_lock(anchor):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\r\context_storage.py", line 2071, in _workspace_writer_lock
+    raise WorkspaceBusyError()
+context_storage.WorkspaceBusyError: Workspace занят другой операцией записи. Повторите позже.
+
+======================================================================
+FAIL: test_cold_turn_allows_other_process_to_publish_before_read_resumes (test_web_alarm_ultra_chat_turn_service.TurnTests.test_cold_turn_allows_other_process_to_publish_before_read_resumes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_service.py", line 74, in test_cold_turn_allows_other_process_to_publish_before_read_resumes
+    self.assertEqual(peer.returncode, 0, peer.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "<scratch>\r\context_storage.py", line 848, in append_raw_message
+    result = commit_raw_message(
+             ^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\r\context_storage.py", line 785, in commit_raw_message
+    with _existing_workspace_writer(workspace_root, expected_workspace_id) as writer:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\r\context_storage.py", line 2136, in _existing_workspace_writer
+    with _workspace_writer_lock(anchor):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\r\context_storage.py", line 2069, in _workspace_writer_lock
+    while not _try_lock_byte(handle):
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 7, in probe
+RuntimeError: peer observed occupied Workspace byte lock
+
+
+======================================================================
+FAIL: test_eviction_and_changed_raw_between_preparation_and_acceptance (test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_service.py", line 103, in test_eviction_and_changed_raw_between_preparation_and_acceptance
+    turn = self.send()
+           ^^^^^^^^^^^
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_service.py", line 33, in send
+    return self.service.submit(self.root,self.ws,self.chat,body or self.body)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\r\web_alarm\turn_service.py", line 841, in submit
+    self._commit(root,turn,'user',body['text'])
+  File "<scratch>\r\web_alarm\turn_service.py", line 461, in _commit
+    core.commit_raw_message(root, turn['chat_id'], turn[role+'_message_id'], role, text,
+  File "<scratch>\r\context_storage.py", line 784, in commit_raw_message
+    _prefetch_raw_positions(workspace_root, expected_workspace_id, chat_id)
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_service.py", line 90, in intercept
+    self.assertFalse(cs._held_writer_locks())
+AssertionError: {'\\\\?\\<scratch>\\b7e2c8\\temp\\wua_s3_nhuj6l05\\workspace\\.ultra\\locks\\writer.lock': 1} is not false
+
+======================================================================
+FAIL: test_assistant_recovery_prepares_again_without_dispatch_after_reserve (test_web_alarm_ultra_chat_turn_service.TurnTests.test_assistant_recovery_prepares_again_without_dispatch_after_reserve)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_service.py", line 204, in test_assistant_recovery_prepares_again_without_dispatch_after_reserve
+    self.assertEqual((result['state'],recovered),('SUCCEEDED',[False]))
+AssertionError: Tuples differ: ('SUCCEEDED', [True]) != ('SUCCEEDED', [False])
+
+First differing element 1:
+[True]
+[False]
+
+- ('SUCCEEDED', [True])
+?                ^^^
+
++ ('SUCCEEDED', [False])
+?                ^^^^
+
+
+======================================================================
+FAIL: test_freeze_checks_new_history_after_preparation_and_before_dispatch (test_web_alarm_ordinary_application.ApplicationTests.test_freeze_checks_new_history_after_preparation_and_before_dispatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ordinary_application.py", line 534, in test_freeze_checks_new_history_after_preparation_and_before_dispatch
+    self.assertIn(status,(400,503))
+AssertionError: 500 not found in (400, 503)
+
+======================================================================
+FAIL: test_ordinary_stored_result_recovery_prepares_without_new_transport (test_web_alarm_ordinary_application.PublicationRecoveryTests.test_ordinary_stored_result_recovery_prepares_without_new_transport)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ordinary_application.py", line 770, in test_ordinary_stored_result_recovery_prepares_without_new_transport
+    self.assertEqual((phases,len(fixture.posts())),([False],1))
+AssertionError: Tuples differ: ([True], 1) != ([False], 1)
+
+First differing element 0:
+[True]
+[False]
+
+- ([True], 1)
++ ([False], 1)
+
+======================================================================
+FAIL: test_agent_terminal_recovers_after_raw_publication_without_reexecution (test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_agent_chat.py", line 96, in test_agent_terminal_recovers_after_raw_publication_without_reexecution
+    self.assertEqual(phases,[False,False,False])
+AssertionError: Lists differ: [True, True, True] != [False, False, False]
+
+First differing element 0:
+True
+False
+
+- [True, True, True]
++ [False, False, False]
+
+======================================================================
+FAIL: test_cancel_settles_already_durable_answer_after_publication_failure (test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_settles_already_durable_answer_after_publication_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_s5_recovery.py", line 69, in test_cancel_settles_already_durable_answer_after_publication_failure
+    self.assertEqual(phases,[False])
+AssertionError: Lists differ: [True] != [False]
+
+First differing element 0:
+True
+False
+
+- [True]
++ [False]
+
+======================================================================
+FAIL: test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend (test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend) (action='reconcile')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_http.py", line 165, in test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend
+    self.assertEqual((phases,len(case.posts)),([False,False,False],1))
+AssertionError: Tuples differ: ([True, True, True], 1) != ([False, False, False], 1)
+
+First differing element 0:
+[True, True, True]
+[False, False, False]
+
+- ([True, True, True], 1)
++ ([False, False, False], 1)
+
+======================================================================
+FAIL: test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend (test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend) (action='cancel')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_http.py", line 165, in test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend
+    self.assertEqual((phases,len(case.posts)),([False,False,False],1))
+AssertionError: Tuples differ: ([True, True, True], 1) != ([False, False, False], 1)
+
+First differing element 0:
+[True, True, True]
+[False, False, False]
+
+- ([True, True, True], 1)
++ ([False, False, False], 1)
+
+======================================================================
+FAIL: test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend (test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend) (action='replay')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_http.py", line 165, in test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend
+    self.assertEqual((phases,len(case.posts)),([False,False,False],1))
+AssertionError: Tuples differ: ([True, True, True], 1) != ([False, False, False], 1)
+
+First differing element 0:
+[True, True, True]
+[False, False, False]
+
+- ([True, True, True], 1)
++ ([False, False, False], 1)
+
+======================================================================
+FAIL: test_directory_replacement_then_second_change_retries_preparation_only_once (test_ultra_chat_storage.PublicationOrderTests.test_directory_replacement_then_second_change_retries_preparation_only_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_storage.py", line 438, in test_directory_replacement_then_second_change_retries_preparation_only_once
+    self.assertEqual(len(calls),2)
+AssertionError: 1 != 2
+
+----------------------------------------------------------------------
+Ran 12 tests in 30.846s
+
+FAILED (failures=11, errors=1)
+OFFLINE_NETWORK_DENIALS=0

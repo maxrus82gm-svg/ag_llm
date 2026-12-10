@@ -1,0 +1,43 @@
+test_cold_turn_allows_other_process_to_publish_before_read_resumes (test_web_alarm_ultra_chat_turn_service.TurnTests.test_cold_turn_allows_other_process_to_publish_before_read_resumes) ... FAIL
+
+======================================================================
+FAIL: test_cold_turn_allows_other_process_to_publish_before_read_resumes (test_web_alarm_ultra_chat_turn_service.TurnTests.test_cold_turn_allows_other_process_to_publish_before_read_resumes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\x\test_web_alarm_ultra_chat_turn_service.py", line 74, in test_cold_turn_allows_other_process_to_publish_before_read_resumes
+    self.assertEqual(peer.returncode, 0, peer.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "<scratch>\x\context_storage.py", line 847, in append_raw_message
+    result = commit_raw_message(
+             ^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\x\context_storage.py", line 784, in commit_raw_message
+    with _raw_publication_writer(workspace_root, expected_workspace_id, chat_id) as writer:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\x\context_storage.py", line 2327, in _raw_publication_writer
+    with _existing_workspace_writer(root, expected_id):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\x\context_storage.py", line 2135, in _existing_workspace_writer
+    with _workspace_writer_lock(anchor):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\x\context_storage.py", line 2068, in _workspace_writer_lock
+    while not _try_lock_byte(handle):
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 7, in probe
+RuntimeError: peer observed occupied Workspace byte lock
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.448s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

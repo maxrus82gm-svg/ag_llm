@@ -1,0 +1,43 @@
+test_ordinary_stored_result_recovery_prepares_without_new_transport (test_web_alarm_ordinary_application.ApplicationTests.test_ordinary_stored_result_recovery_prepares_without_new_transport) ... FAIL
+test_ordinary_stored_result_recovery_prepares_without_new_transport (test_web_alarm_ordinary_application.ApplicationTests.test_ordinary_stored_result_recovery_prepares_without_new_transport) ... FAIL
+test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend (test_web_alarm_ultra_chat_turn_http.TurnHttpTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend) ... ok
+
+======================================================================
+FAIL: test_ordinary_stored_result_recovery_prepares_without_new_transport (test_web_alarm_ordinary_application.ApplicationTests.test_ordinary_stored_result_recovery_prepares_without_new_transport)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\test_web_alarm_ordinary_application.py", line 544, in test_ordinary_stored_result_recovery_prepares_without_new_transport
+    fixture.discover()
+  File "<scratch>\g\test_web_alarm_gigachat_multimodel.py", line 81, in discover
+    return asyncio.run(self.session.discover_models())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "<scratch>\g\gigachat_runtime.py", line 389, in discover_models
+    token = await get_access_token(authority=self)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\unittest\mock.py", line 2291, in _execute_mock_call
+    raise effect
+AssertionError: REAL OAuth forbidden
+
+======================================================================
+FAIL: test_ordinary_stored_result_recovery_prepares_without_new_transport (test_web_alarm_ordinary_application.ApplicationTests.test_ordinary_stored_result_recovery_prepares_without_new_transport)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<python>\Lib\unittest\mock.py", line 910, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'get_access_token' to not have been called. Called 1 times.
+Calls: [call(authority=<gigachat_runtime.ProviderSession object at 0x0000015C7F10A000>)].
+
+----------------------------------------------------------------------
+Ran 2 tests in 9.193s
+
+FAILED (failures=2)
+OFFLINE_NETWORK_DENIALS=0

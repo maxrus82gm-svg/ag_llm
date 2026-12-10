@@ -403,7 +403,7 @@ class AgentTurnSupport:
             reason, answer = result.reason, result.text
         except Exception:
             state, reason, answer = "UNKNOWN", "agent_execution_unverified", None
-        with self._session(root, workspace_id, chat_id):
+        with self._session(root, workspace_id, chat_id, publish=state == "SUCCEEDED"):
             current = self._load(root, workspace_id, chat_id, turn_id)
             if current["cancel_requested"]:
                 state, reason, answer = "CANCELLED", "cancel_requested", None

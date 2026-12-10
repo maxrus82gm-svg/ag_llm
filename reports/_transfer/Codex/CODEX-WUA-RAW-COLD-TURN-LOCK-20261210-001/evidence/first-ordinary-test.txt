@@ -1,0 +1,31 @@
+    def test_ordinary_stored_result_recovery_prepares_without_new_transport(self):
+        from web_alarm.turn_service import TurnService, identities
+        ws,cid,server,_,_,write,base,root,wid=self.application()
+        self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':MODEL_ID},write)[0],200)
+        body=dict(text='recover',idempotency_key=uuid4().hex,model_ref=MODEL_ID)
+        publish=core._publish_new_file
+        lost=[]
+        def interrupt(anchor,parts,data):
+            if parts[-2]=='messages' and json.loads(data)['role']=='assistant':
+                lost.append(json.loads(data)['raw_seq'])
+                raise OSError('synthetic publication failure')
+            return publish(anchor,parts,data)
+        with patch.object(core,'_publish_new_file',interrupt):
+            self.assertEqual(self.http(server,'POST',base+'/turns',body,write)[0],503)
+        self.assertEqual(lost,[2])
+        rid=identities(wid,cid,body['idempotency_key'])['run_id']
+        mode=runs.load_run_summary(root,rid,cid)['turn']['ordinary_admission']['provider_mode']
+        fresh=TurnService(test_roots=[root])
+        phases=[]
+        prepare=core._prefetch_raw_positions
+        def observe(*args):
+            phases.append(bool(core._held_writer_locks()))
+            return prepare(*args)
+        with patch.object(core,'_prefetch_raw_positions',observe), patch.object(httpx.MockTransport,'handle_async_request') as wire:
+            result=fresh.recover_existing_ordinary(root,wid,cid,body,provider_mode=mode)
+            self.assertEqual(result['state'],'SUCCEEDED')
+            self.assertEqual(fresh.recover_existing_ordinary(root,wid,cid,body,provider_mode=mode),result)
+            wire.assert_not_called()
+        self.assertEqual(phases,[False])
+        self.assertEqual([m['raw_seq'] for m in core.load_chat_messages(root,cid)],[1,3])
+

@@ -1,0 +1,8 @@
+{
+  "path": "context_storage.py",
+  "before": "dfdb1c4d2ab02ef924a590362201d01f5d7be3be7476269a36e7b80a8fb7853a",
+  "mutant": "717c00132dfd48b6a31e425ddfdcc68a87b86bfc0a34a5513dadf1073d97dd6f",
+  "restored": "dfdb1c4d2ab02ef924a590362201d01f5d7be3be7476269a36e7b80a8fb7853a",
+  "selector": "test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance",
+  "reason": "eviction caused a cold locked read"
+}

@@ -3,6 +3,7 @@ import concurrent.futures
 import http.client
 import json
 import threading
+import unittest
 from unittest.mock import patch
 
 import context_storage as cs
@@ -122,3 +123,46 @@ class TurnHttpTests(Base):
             self.assertEqual(future.result(timeout=15)[1]['state'],'UNKNOWN')
 
 
+class PublicationRecoveryTests(unittest.TestCase):
+    def test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend(self):
+        from uuid import uuid4
+        from test_web_alarm_colibri_standard_wiring import StandardWiringTests
+        from web_alarm.turn_service import TurnService, identities
+        for action in ('reconcile','cancel','replay'):
+            with self.subTest(action=action):
+                case=StandardWiringTests()
+                try:
+                    case.setUp()
+                    ws,cid,server,_,write,base,root,wid=case.application()
+                    target=case.bridge.targets[0]
+                    self.assertEqual(case.http(server,'POST',base+'/model',{'model_ref':target['target_id']},write)[0],200)
+                    case.grant(wid,cid,target)
+                    body=dict(idempotency_key=uuid4().hex,model_ref=target['target_id'],text='once')
+                    tid=identities(wid,cid,body['idempotency_key'])['turn_id']
+                    publish,prepare=cs._publish_new_file,cs._prefetch_raw_positions
+                    lost,phases=[],[]
+                    def fail(anchor,parts,data):
+                        if parts[-2]=='messages' and json.loads(data)['role']=='assistant':
+                            lost.append(json.loads(data)['raw_seq'])
+                            raise OSError('synthetic publish failure')
+                        return publish(anchor,parts,data)
+                    def observe(*args):
+                        phases.append(bool(cs._held_writer_locks()))
+                        return prepare(*args)
+                    with patch.object(cs,'_prefetch_raw_positions',observe):
+                        with patch.object(cs,'_publish_new_file',fail):
+                            self.assertEqual(case.http(server,'POST',base+'/turns',body,write)[0],503)
+                        self.assertEqual((lost,len(case.posts)),([2],1))
+                        fresh=TurnService(test_roots=[root])
+                        if action=='reconcile':
+                            result=fresh.reconcile_orphaned_colibri(root,wid,cid,tid)
+                        elif action=='cancel':
+                            result=fresh.cancel(root,wid,cid,tid,{})
+                        else:
+                            status,result=case.http(server,'POST',base+'/turns',body,write)
+                            self.assertEqual(status,200)
+                        self.assertEqual(result['state'],'SUCCEEDED')
+                    self.assertEqual((phases,len(case.posts)),([False,False,False],1))
+                    self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(root,cid)],[1,3])
+                finally:
+                    case.doCleanups()

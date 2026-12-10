@@ -1,0 +1,19 @@
+test_freeze_checks_new_history_after_preparation_and_before_dispatch (test_web_alarm_ordinary_application.ApplicationTests.test_freeze_checks_new_history_after_preparation_and_before_dispatch) ... ok
+test_ordinary_stored_result_recovery_prepares_without_new_transport (test_web_alarm_ordinary_application.ApplicationTests.test_ordinary_stored_result_recovery_prepares_without_new_transport) ... ERROR
+test_agent_terminal_recovers_after_raw_publication_without_reexecution (test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution) ... ok
+test_cancel_settles_already_durable_answer_after_publication_failure (test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_settles_already_durable_answer_after_publication_failure) ... ok
+
+======================================================================
+ERROR: test_ordinary_stored_result_recovery_prepares_without_new_transport (test_web_alarm_ordinary_application.ApplicationTests.test_ordinary_stored_result_recovery_prepares_without_new_transport)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\test_web_alarm_ordinary_application.py", line 554, in test_ordinary_stored_result_recovery_prepares_without_new_transport
+    mode=runs.load_run_summary(root,rid,cid)['turn']['ordinary_admission']['provider_mode']
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'provider_mode'
+
+----------------------------------------------------------------------
+Ran 4 tests in 8.181s
+
+FAILED (errors=1)
+OFFLINE_NETWORK_DENIALS=0

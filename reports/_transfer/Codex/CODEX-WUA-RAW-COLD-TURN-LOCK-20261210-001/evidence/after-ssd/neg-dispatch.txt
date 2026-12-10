@@ -1,0 +1,26 @@
+test_assistant_recovery_prepares_again_without_dispatch_after_reserve (test_web_alarm_ultra_chat_turn_service.TurnTests.test_assistant_recovery_prepares_again_without_dispatch_after_reserve) ... FAIL
+
+======================================================================
+FAIL: test_assistant_recovery_prepares_again_without_dispatch_after_reserve (test_web_alarm_ultra_chat_turn_service.TurnTests.test_assistant_recovery_prepares_again_without_dispatch_after_reserve)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\x\test_web_alarm_ultra_chat_turn_service.py", line 196, in test_assistant_recovery_prepares_again_without_dispatch_after_reserve
+    self.assertEqual((failed,execute.call_count),([2],1))
+AssertionError: Tuples differ: ([2], 2) != ([2], 1)
+
+First differing element 1:
+2
+1
+
+- ([2], 2)
+?       ^
+
++ ([2], 1)
+?       ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.117s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

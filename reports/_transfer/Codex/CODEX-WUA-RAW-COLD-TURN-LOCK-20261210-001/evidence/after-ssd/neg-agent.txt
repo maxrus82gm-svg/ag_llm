@@ -1,0 +1,26 @@
+test_agent_terminal_recovers_after_raw_publication_without_reexecution (test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution) ... FAIL
+
+======================================================================
+FAIL: test_agent_terminal_recovers_after_raw_publication_without_reexecution (test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\x\test_web_alarm_agent_chat.py", line 96, in test_agent_terminal_recovers_after_raw_publication_without_reexecution
+    self.assertEqual(phases,[False,False,False])
+AssertionError: Lists differ: [False, True, False] != [False, False, False]
+
+First differing element 1:
+True
+False
+
+- [False, True, False]
+?         ^^^
+
++ [False, False, False]
+?         ^^^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 5.926s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

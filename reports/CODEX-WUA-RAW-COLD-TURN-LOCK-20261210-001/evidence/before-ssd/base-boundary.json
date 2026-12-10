@@ -1,0 +1,44 @@
+{
+  "label": "base-boundary",
+  "layout": "g",
+  "kind": "tests",
+  "args": [
+    "test_negative_controls.NegativeControls.test_N08",
+    "test_independent_external_api.IndependentExternalApiTests.test_s2_policy_boundary",
+    "test_message_context.MessageContextStorageTests.test_server_request_uses_working_context_without_network"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "tests",
+    "test_negative_controls.NegativeControls.test_N08",
+    "test_independent_external_api.IndependentExternalApiTests.test_s2_policy_boundary",
+    "test_message_context.MessageContextStorageTests.test_server_request_uses_working_context_without_network"
+  ],
+  "exit": 1,
+  "seconds": 35.3,
+  "raw_sha256": "467d46ad9b43a83de178bfa9ba5d0ba1fbd44e2ace14b018924c2c293dba5e9e",
+  "files": {
+    "context_storage.py": "cd0ce63350b3b762d8d227567105cb55abff376e904bd76a074cdd955a903c40",
+    "web_alarm/turn_service.py": "1f8a778a0427a755d53d4f393bbd3aa9abdde7ddb27f5cce173b93894656267e",
+    "web_alarm/agent_loop.py": "e442deecd33c16bd3a32121464fb8986dc5c56d6980799d0393fcbfb0bc89070",
+    "web_alarm/ordinary_provider.py": "b404eb2e2e273f351fd80f6902f2d03c736aab67fededf8686ec744038530dc4",
+    "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+    "test_ultra_chat_storage.py": "460d7ba641876933d83cb87119ce8e38dae9c801c0992ef1ffa6ff496e6ac87d",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "40ddd92848edb8ec82fbcd975cfedfe65e81fe444dcb7e511a27eea3632904c1",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "62c7862f9416b01dced6aa1af79a33305208f20f737138f8c9ebf00efbddc126",
+    "test_web_alarm_ultra_chat_turn_http.py": "3c424a37cb303271c78323db876a39b7faa41b775d963e9db84caf9e49e1fa1e",
+    "test_web_alarm_ultra_chat_s5_recovery.py": "8cb69eb3451e8bb3b493407c071b1802cd81079d2412ed38150f0466bf265974",
+    "test_web_alarm_agent_chat.py": "10bf899d199cb2a628e02bccab14f893b085dcd6eaa7fa88314b1b3eacc2b9a4"
+  },
+  "summary": [
+    "Ran 3 tests in 33.449s",
+    "FAILED (errors=1)",
+    "OFFLINE_NETWORK_DENIALS=0"
+  ]
+}

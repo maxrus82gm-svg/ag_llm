@@ -35,6 +35,177 @@ class TurnTests(unittest.TestCase):
     def raw(self):
         return list((self.root/'.ultra/chats'/self.chat/'messages').glob('*.json'))
 
+    def test_cold_turn_allows_other_process_to_publish_before_read_resumes(self):
+        seed = cs.append_raw_message(self.root, self.chat, 'user', 'seed')
+        other = cs.create_chat(self.root)['chat_id']
+        reached, release = threading.Event(), threading.Event()
+        locked = []
+        original = cs._read_file_bounded
+
+        def pause(anchor, parts, limit):
+            if parts[-1] == Path(seed['path']).name and not reached.is_set():
+                locked.append(bool(cs._held_writer_locks()))
+                reached.set()
+                if not release.wait(45):
+                    raise AssertionError('cold read never released')
+            return original(anchor, parts, limit)
+
+        # Report actual byte-lock contention immediately. No timeout or scheduling
+        # delay is used to infer that a peer was blocked.
+        code = """
+import context_storage as c, json, sys
+from pathlib import Path
+attempt = c._try_lock_byte
+def probe(handle):
+    if not attempt(handle):
+        raise RuntimeError('peer observed occupied Workspace byte lock')
+    return True
+c._try_lock_byte = probe
+row = c.append_raw_message(sys.argv[1], sys.argv[2], 'user', 'peer')
+assert json.loads(Path(row['path']).read_bytes())['original_text'] == 'peer'
+print('committed')
+"""
+        with patch.object(cs, '_read_file_bounded', pause), concurrent.futures.ThreadPoolExecutor(1) as pool:
+            future = pool.submit(self.send)
+            try:
+                self.assertTrue(reached.wait(30), 'cold RAW read was never reached')
+                peer = subprocess.run([sys.executable, '-B', '-c', code, str(self.root), other],
+                                      capture_output=True, text=True, timeout=30)
+                self.assertEqual(peer.returncode, 0, peer.stderr)
+                self.assertEqual(peer.stdout.strip(), 'committed')
+                self.assertFalse(future.done())
+                self.assertEqual(locked, [False])
+            finally:
+                release.set()
+            self.assertEqual(future.result(30)['state'], 'SUCCEEDED')
+        self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(self.root, self.chat)], [1, 2, 3])
+
+    def test_eviction_and_changed_raw_between_preparation_and_acceptance(self):
+        seed = cs.append_raw_message(self.root, self.chat, 'user', 'seed')
+        path = Path(seed['path'])
+        prepare, read = cs._prefetch_raw_positions, cs._read_file_bounded
+        prepared, reads = [], []
+
+        def intercept(*args):
+            self.assertFalse(cs._held_writer_locks())
+            result = prepare(*args)
+            prepared.append(True)
+            with cs._raw_scan_lock:
+                cs._raw_scans.clear()  # deterministic eviction before acquisition
+            return result
+
+        def observe(anchor, parts, limit):
+            if parts[-1] == path.name:
+                reads.append(bool(cs._held_writer_locks()))
+            return read(anchor, parts, limit)
+
+        with patch.object(cs, '_prefetch_raw_positions', intercept), patch.object(cs, '_read_file_bounded', observe):
+            turn = self.send()
+            self.assertEqual(turn['state'], 'SUCCEEDED')
+            self.assertEqual(reads, [False], 'eviction caused a cold locked read')
+            count = len(prepared)
+            self.assertEqual(count, 2, 'only acceptance and completion prepare RAW')
+            self.assertEqual(self.send(), turn)
+            self.service.get(self.root,self.ws,self.chat,turn['turn_id'])
+            self.assertEqual(len(prepared), count, 'terminal replay/GET prepared history')
+
+        changed = []
+        def import_once(*args):
+            result = prepare(*args)
+            if not changed:
+                changed.append(True)
+                stamp = path.stat()
+                path.write_bytes(cs._json_bytes(dict(json.loads(path.read_bytes()), raw_seq=8)))
+                os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+                cs.rename_chat(self.root, self.chat, 'after prefetch')
+            return result
+
+        with patch.object(cs, '_prefetch_raw_positions', import_once):
+            self.assertEqual(self.send(dict(self.body, idempotency_key='key_0000000000000002'))['state'], 'SUCCEEDED')
+        self.assertTrue(changed)
+        card = json.loads((path.parents[1]/'metadata.json').read_bytes())
+        self.assertEqual((card['title'],card['raw_seq_reserved']), ('after prefetch',10))
+        self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(self.root,self.chat)], [2,3,8,9,10])
+
+    def test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated(self):
+        seed = cs.append_raw_message(self.root,self.chat,'user','old')
+        other_root = self.root.parent/'independent'
+        other_root.mkdir()
+        cs.ensure_workspace_storage(other_root)
+        cs.create_chat(other_root,chat_id=self.chat)
+        prepare = cs._prefetch_raw_positions
+        reached, release = threading.Event(), threading.Event()
+
+        def pause(*args):
+            result = prepare(*args)
+            if threading.current_thread() is not threading.main_thread() and not reached.is_set():
+                reached.set()
+                if not release.wait(45):
+                    raise AssertionError('preparation was not released')
+            return result
+
+        with patch.object(cs,'_prefetch_raw_positions',pause), concurrent.futures.ThreadPoolExecutor(1) as pool:
+            future = pool.submit(self.send)
+            try:
+                self.assertTrue(reached.wait(30))
+                self.assertEqual(cs.append_raw_message(other_root,self.chat,'user','independent')['raw_seq'],1)
+                self.assertEqual(cs.append_raw_message(self.root,self.chat,'user','interleaved')['raw_seq'],2)
+                self.assertTrue(Path(seed['path']).exists())
+                self.assertFalse(future.done())
+            finally:
+                release.set()
+            self.assertEqual(future.result(30)['state'],'SUCCEEDED')
+        self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(self.root,self.chat)], [1,2,3,4])
+
+    def test_authority_and_workspace_identity_rechecked_after_preparation(self):
+        token = self.root/'.ultra'/'workspace.json'
+        old = token.read_bytes()
+        prepare = cs._prefetch_raw_positions
+        entered = []
+        def switch(*args):
+            result = prepare(*args)
+            entered.append(True)
+            token.write_bytes(cs._json_bytes(dict(json.loads(old),workspace_id='ws_'+'a'*32)))
+            return result
+        try:
+            with patch.object(cs,'_prefetch_raw_positions',switch), self.assertRaises(UltraChatError):
+                self.send()
+            self.assertTrue(entered)
+            self.assertFalse(self.raw())
+        finally:
+            token.write_bytes(old)
+        from web_alarm.turn_service import TurnService
+        denied = TurnService(test_roots=[])
+        before = self.snapshot()
+        with patch.object(cs,'_prefetch_raw_positions',side_effect=AssertionError('unauthorized preparation')):
+            with self.assertRaises(UltraChatError):
+                denied.submit(self.root,self.ws,self.chat,self.body)
+        self.assertEqual(before,self.snapshot())
+
+    def test_assistant_recovery_prepares_again_without_dispatch_after_reserve(self):
+        publish, prepare = cs._publish_new_file, cs._prefetch_raw_positions
+        failed, recovered = [], []
+        def crash(anchor,parts,data):
+            if parts[-2]=='messages' and json.loads(data)['role']=='assistant':
+                failed.append(json.loads(data)['raw_seq'])
+                raise OSError('injected after reservation')
+            return publish(anchor,parts,data)
+        with patch.object(self.service,'_imitate',wraps=self.service._imitate) as execute:
+            with patch.object(cs,'_publish_new_file',crash), self.assertRaises(UltraChatError):
+                self.send()
+            self.assertEqual((failed,execute.call_count),([2],1))
+        from web_alarm.turn_service import TurnService
+        self.service=TurnService(test_roots=[self.root])
+        def observe(*args):
+            recovered.append(bool(cs._held_writer_locks()))
+            return prepare(*args)
+        with patch.object(cs,'_prefetch_raw_positions',observe), patch.object(self.service,'_imitate') as execute:
+            result=self.send()
+            self.assertEqual((result['state'],recovered),('SUCCEEDED',[False]))
+            self.assertEqual(self.send(),result)
+            execute.assert_not_called()
+        self.assertEqual([m['raw_seq'] for m in cs.load_chat_messages(self.root,self.chat)],[1,3])
+
     def test_roundtrip_replay_and_reopen(self):
         result=self.send()
         self.assertEqual(result['state'],'SUCCEEDED')
