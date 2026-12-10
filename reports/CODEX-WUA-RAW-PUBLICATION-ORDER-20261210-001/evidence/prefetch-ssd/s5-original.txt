@@ -1,0 +1,19 @@
+test_http_cancel_reopen_usage_and_standard_gate (test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_http_cancel_reopen_usage_and_standard_gate) ... Web Alarm server internal error: OFFLINE guard: credentials
+ERROR
+
+======================================================================
+ERROR: test_http_cancel_reopen_usage_and_standard_gate (test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_http_cancel_reopen_usage_and_standard_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\b0\test_web_alarm_ultra_chat_s5.py", line 274, in test_http_cancel_reopen_usage_and_standard_gate
+    cap, _, write = self.tokens(standard)
+                    ^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\b0\test_web_alarm_ultra_chat_s5.py", line 222, in tokens
+    read = cap["ultra_chat"]
+           ~~~^^^^^^^^^^^^^^
+KeyError: 'ultra_chat'
+
+----------------------------------------------------------------------
+Ran 1 test in 3.014s
+
+FAILED (errors=1)

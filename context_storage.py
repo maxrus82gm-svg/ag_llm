@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import errno
 import json
+import logging
 import os
 import re
 import shutil
@@ -10,6 +11,7 @@ import stat
 import threading
 import time
 import uuid
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -737,10 +739,23 @@ def _web_first_title(writer, chat_parts, metadata, chat_id):
             return
         updated = {**metadata, "title": title}
         updated.pop("web_auto_title_pending", None)
-        _replace_verified(writer.anchor, chat_parts + ("metadata.json",), _json_bytes(updated))
+        payload = _json_bytes(updated)
+        if len(payload) <= DEFAULT_READ_LIMITS.max_chat_metadata_bytes:
+            _replace_verified(writer.anchor, chat_parts + ("metadata.json",), payload)
     except (OSError, ValueError, KeyError, StorageReadError, StorageWriteError):
         # RAW was already committed; pending marker allows a later user RAW/retry to reconcile.
         return
+
+
+def _valid_raw_seq(record: dict[str, Any]) -> bool:
+    return "raw_seq" not in record or (type(record["raw_seq"]) is int and record["raw_seq"] > 0)
+
+
+def _raw_order(record: dict[str, Any]) -> tuple:
+    """Unnumbered history retains its old deterministic order. Only new publications have a known order."""
+    if "raw_seq" in record:
+        return (1, record["raw_seq"])
+    return (0, str(record.get("created_at") or ""), record["message_id"])
 
 
 def commit_raw_message(
@@ -759,14 +774,16 @@ def commit_raw_message(
     A new ID gives one new record. The same ID with the same content returns the stored record (``created`` is
     False, nothing is written). The same ID with other content or identity is a ``message_id_conflict``: the stored
     record is never overwritten. Publication is exclusive (a rename that fails on an existing name), so even a
-    writer outside this lock cannot be overwritten. The Workspace must already exist; nothing is created for it.
+    writer outside this lock cannot be overwritten. A successful new publication consumes its reserved chat
+    position. Failures can leave unused positions. The Workspace must already exist.
     This is not a Turn: a retry key and the outcome of a provider call belong to stage 3.
     """
     _validate_message_id(message_id)
     _chat_root(Path("."), chat_id)  # the ID is checked before any lock or disk access
     fields = _validated_raw_fields(role, original_text, producer, task_block_id)
+    _prefetch_raw_positions(workspace_root, expected_workspace_id, chat_id)
     with _existing_workspace_writer(workspace_root, expected_workspace_id) as writer:
-        chat_parts, _chat_metadata = _require_chat_for_write(writer, chat_id)
+        chat_parts, metadata = _require_chat_for_write(writer, chat_id)
         messages_parts = chat_parts + ("messages",)
         _ensure_write_directory(writer.anchor, messages_parts)
         target_parts = messages_parts + (f"{message_id}.json",)
@@ -780,13 +797,15 @@ def commit_raw_message(
         }
         existing = _read_existing_raw(writer, target_parts)
         if existing is None:
-            message = {  # the field order append_raw_message has always written
+            metadata = _reserve_raw_seq(writer, chat_parts, metadata)
+            message = {
                 "schema_version": SCHEMA_VERSION,
                 "workspace_id": writer.workspace_id,
                 "chat_id": chat_id,
                 "message_id": message_id,
                 "role": fields["role"],
                 "created_at": _utc_now_iso(),
+                "raw_seq": metadata["raw_seq_reserved"],
                 "original_text": fields["original_text"],
             }
             for key in ("producer", "task_block_id"):
@@ -795,7 +814,7 @@ def commit_raw_message(
             try:
                 _publish_new_file(writer.anchor, target_parts, _json_bytes(message))
                 if fields["role"] == "user":
-                    _web_first_title(writer, chat_parts, _chat_metadata, chat_id)
+                    _web_first_title(writer, chat_parts, metadata, chat_id)
                 return {**message, "path": str(target_path), "created": True}
             except FileExistsError:
                 existing = _read_existing_raw(writer, target_parts)
@@ -806,8 +825,12 @@ def commit_raw_message(
                 "message_id_conflict",
                 f"RAW MESSAGE {message_id} уже сохранён с другим содержимым или идентичностью: перезапись запрещена.",
             )
+        if "raw_seq" in existing:
+            if not _valid_raw_seq(existing):
+                raise StorageWriteError("existing_record_damaged", "Повреждён номер RAW MESSAGE.")
+            _scan_raw_positions(writer, chat_parts)
         if fields["role"] == "user":
-            _web_first_title(writer, chat_parts, _chat_metadata, chat_id)
+            _web_first_title(writer, chat_parts, metadata, chat_id)
         return {**existing, "path": str(target_path), "created": False}
 
 
@@ -851,6 +874,7 @@ def load_chat_messages(
         return []
 
     messages: list[dict[str, Any]] = []
+    positions: set[int] = set()
     for msg_path in messages_dir.glob("*.json"):
         data = _read_json_object(msg_path, "RAW MESSAGE")
         message_id = data.get("message_id")
@@ -862,6 +886,10 @@ def load_chat_messages(
             raise RuntimeError(f"Сообщение принадлежит другому чату: {msg_path}")
         if not isinstance(data.get("original_text"), str):
             raise RuntimeError(f"В RAW MESSAGE отсутствует original_text: {msg_path}")
+        if "raw_seq" in data:
+            if not _valid_raw_seq(data) or data["raw_seq"] in positions:
+                raise RuntimeError(f"Повреждён или повторён номер RAW MESSAGE: {msg_path}")
+            positions.add(data["raw_seq"])
         if "producer" in data:
             try:
                 _validate_producer(data["producer"])
@@ -876,12 +904,7 @@ def load_chat_messages(
                 raise RuntimeError(f"Повреждён task_block_id RAW MESSAGE: {msg_path}") from exc
         messages.append(data)
 
-    messages.sort(
-        key=lambda item: (
-            str(item.get("created_at") or ""),
-            str(item.get("message_id") or ""),
-        )
-    )
+    messages.sort(key=_raw_order)
     return messages
 
 
@@ -936,6 +959,8 @@ def load_raw_message(
         raise RuntimeError(f"RAW MESSAGE принадлежит другому Workspace: {path}")
     if data.get("chat_id") != chat_id or data.get("message_id") != message_id:
         raise RuntimeError(f"Повреждена identity RAW MESSAGE: {path}")
+    if not _valid_raw_seq(data):
+        raise RuntimeError(f"Повреждён номер RAW MESSAGE: {path}")
     if not isinstance(data.get("original_text"), str):
         raise RuntimeError(f"В RAW MESSAGE отсутствует original_text: {path}")
     if "task_block_id" in data:
@@ -1357,6 +1382,30 @@ if os.name == "nt":
     _FLAG_OPEN_REPARSE_POINT = 0x00200000
     _FLAG_BACKUP_SEMANTICS = 0x02000000
 
+    class _FileBasicInfo(ctypes.Structure):
+        _fields_ = [(name, ctypes.c_longlong) for name in
+                    ("creation", "access", "write", "change")] + [("attributes", wintypes.DWORD)]
+
+    _kernel32.GetFileInformationByHandleEx.argtypes = [
+        wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
+    ]
+    _kernel32.GetFileInformationByHandleEx.restype = wintypes.BOOL
+
+    def _raw_file_stamp(path: str, st: os.stat_result) -> tuple | None:
+        # Windows st_ctime is creation time. A same-size restore can preserve both that and
+        # LastWriteTime. Query the actual change stamp. Without one always revalidate the RAW.
+        handle = _winapi.CreateFile(path, _FILE_READ_ATTRIBUTES, _SHARE_ALL, 0,
+                                    _OPEN_EXISTING, _FLAG_OPEN_REPARSE_POINT, 0)
+        try:
+            info = _FileBasicInfo()
+            if not _kernel32.GetFileInformationByHandleEx(handle, 0, ctypes.byref(info), ctypes.sizeof(info)):
+                return None
+            if info.attributes & _FILE_ATTRIBUTE_REPARSE_POINT:
+                raise StorageReadError("unsafe_storage_link")
+            return (info.creation, info.write, info.change, st.st_size) if info.change else None
+        finally:
+            _winapi.CloseHandle(handle)
+
     def _final_path_of_handle(handle: int) -> str:
         size = 512
         while True:
@@ -1392,6 +1441,9 @@ if os.name == "nt":
         return _final_path_of_handle(msvcrt.get_osfhandle(fd))
 
 else:
+
+    def _raw_file_stamp(path: str, st: os.stat_result) -> tuple:
+        return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
 
     def _final_path_of_fd(fd: int) -> str:
         try:
@@ -1662,9 +1714,12 @@ def _message_problem(data: Any, message_id: str, chat_id: str, workspace_id: str
         return "name_mismatch"
     if data.get("chat_id") != chat_id or data.get("workspace_id") != workspace_id:
         return "foreign_identity"
-    if not isinstance(data.get("original_text"), str) or data.get("role") not in _MESSAGE_ROLES:
+    role = data.get("role")
+    if not isinstance(data.get("original_text"), str) or not isinstance(role, str) or role not in _MESSAGE_ROLES:
         return "damaged"
     if not isinstance(data.get("created_at"), str):
+        return "damaged"
+    if not _valid_raw_seq(data):
         return "damaged"
     if "producer" in data:
         try:
@@ -1753,6 +1808,7 @@ def read_chat_history_bounded(
     budget = limits.max_history_bytes
     messages: list[dict[str, Any]] = []
     seen: set[str] = set()
+    positions: Counter[int] = Counter()
     for message_id in candidates:
         cap = min(limits.max_message_bytes, budget)
         try:
@@ -1778,6 +1834,9 @@ def read_chat_history_bounded(
         seen.add(message_id)
         item: dict[str, Any] = {"message_id": message_id, "role": record["role"],
                                 "created_at": record["created_at"], "text": record["original_text"]}
+        if "raw_seq" in record:
+            item["raw_seq"] = record["raw_seq"]
+            positions[record["raw_seq"]] += 1
         if "task_block_id" in record:
             item["task_block_id"] = record["task_block_id"]
         producer = record.get("producer")
@@ -1785,7 +1844,17 @@ def read_chat_history_bounded(
             item["producer"] = {key: producer[key] for key in ("kind", "run_id", "model_id", "model_display_name")
                                 if isinstance(producer.get(key), str)}
         messages.append(item)
-    messages.sort(key=lambda item: (item["created_at"], item["message_id"]))
+    messages.sort(key=_raw_order)
+    if positions:
+        # Exclude every member of an ambiguous group before pagination or Turn context selection.
+        ordered = []
+        for item in messages:
+            seq = item.pop("raw_seq", None)
+            if seq is not None and positions[seq] > 1:
+                exclude("duplicate_raw_seq", item["message_id"])
+            else:
+                ordered.append(item)
+        messages = ordered
     return {**identity, "chat": chat, "messages": messages, "excluded": excluded, "excluded_ids": excluded_ids,
             "files_read": len(candidates), "bytes_read": limits.max_history_bytes - budget}
 
@@ -2199,6 +2268,104 @@ def _read_existing_raw(writer: _WorkspaceWriter, parts: tuple[str, ...]) -> dict
             "existing_record_damaged", "Под этим message_id лежит повреждённая запись: перезапись запрещена."
         )
     return record
+
+
+# Under the existing physical Workspace writer lock, reconcile every filename, including imports
+# beyond UI limits. RAW files are immutable. Memoize only verified file stamps and positions, never
+# a next number or message content. Eviction just makes the next scan cold. Restore/import must
+# quiesce writers and restart them if external tools can replace bytes while preserving file stamps.
+_raw_scan_lock = threading.Lock()
+_raw_scans: dict[tuple, dict[str, tuple[tuple, int]]] = {}
+
+
+def _prefetch_raw_positions(root: str | Path, expected_id: str | None, chat_id: str) -> None:
+    """Read cold payloads without occupying the Workspace lock. No decisions or writes here."""
+    try:
+        path = _validate_workspace_root(root)
+        anchor = _write_anchor(path)
+        metadata = _read_workspace_metadata_for_write(anchor)
+        _check_expected_workspace(metadata, expected_id)
+        reader = _WorkspaceWriter(path, anchor, metadata)
+        parts, _ = _require_chat_for_write(reader, chat_id)
+        _scan_raw_positions(reader, parts, prefetch=True)
+    except (OSError, StorageWriteError, ChatNotFoundError):
+        # A writer may be changing the tree. The locked pass always checks it from scratch.
+        return
+
+
+def _scan_raw_positions(writer: _WorkspaceWriter, chat_parts: tuple[str, ...], *, prefetch: bool = False) -> int:
+    """Only the locked pass validates every stamp, checks uniqueness and returns a usable maximum."""
+    parts = chat_parts + ("messages",)
+    anchor = writer.anchor
+    _verify_write_directory(anchor, parts)
+    directory = anchor.path(parts)
+    info = directory.stat()
+    key = (os.getpid(), anchor.expected(parts), info.st_dev, info.st_ino, writer.workspace_id, chat_parts[-1])
+    with _raw_scan_lock:
+        cache = _raw_scans.get(key, {})
+    checked = {}
+    seen: set[int] = set()
+    try:
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                name = entry.name
+                if not name.endswith(".json") or not _MESSAGE_ID_RE.fullmatch(name[:-5]):
+                    continue
+                prior = cache.get(name)
+                if prefetch and prior is not None:
+                    checked[name] = prior
+                    continue
+                st = entry.stat(follow_symlinks=False)
+                if _is_link_or_reparse(st):
+                    raise StorageReadError("unsafe_storage_link")
+                if not stat.S_ISREG(st.st_mode):
+                    raise StorageReadError("damaged")
+                stamp = _raw_file_stamp(entry.path, st)
+                if stamp is not None and prior is not None and prior[0] == stamp:
+                    seq = prior[1]
+                else:
+                    record = _read_json_bounded(anchor, parts + (name,), _MAX_WRITER_JSON_BYTES)
+                    problem = _message_problem(record, name[:-5], chat_parts[-1], writer.workspace_id)
+                    if problem:
+                        raise StorageReadError(problem)
+                    seq = record.get("raw_seq", 0)
+                if seq and not prefetch:
+                    if seq in seen:
+                        raise StorageWriteError("duplicate_raw_seq", "В истории чата повторяется номер RAW MESSAGE.")
+                    seen.add(seq)
+                if stamp is not None:
+                    checked[name] = (stamp, seq)
+    except StorageReadError as exc:
+        raise _write_refusal(exc) from None
+    except OSError as exc:
+        raise StorageWriteError("storage_unavailable", "Не удалось проверить порядок RAW MESSAGE.") from exc
+    _verify_write_directory(anchor, parts)
+    with _raw_scan_lock:
+        _raw_scans.pop(key, None)
+        if len(_raw_scans) >= 16:  # bound retained chat snapshots, never the number of messages accepted
+            _raw_scans.pop(next(iter(_raw_scans)))
+        _raw_scans[key] = checked
+    return max(seen, default=0)
+
+
+def _reserve_raw_seq(writer: _WorkspaceWriter, chat_parts: tuple[str, ...], metadata: dict) -> dict:
+    """Reserve before publishing. A crash may leave a gap, never a second claim on an existing position."""
+    reserved = metadata.get("raw_seq_reserved", 0)
+    if type(reserved) is not int or reserved < 0:
+        raise StorageWriteError("chat_damaged", "Повреждён счётчик RAW MESSAGE в карточке чата.")
+    highest = _scan_raw_positions(writer, chat_parts)
+    if highest > reserved:
+        logging.getLogger(__name__).warning("RAW reservation behind published history, advancing from verified maximum")
+    updated = {**metadata, "raw_seq_reserved": max(reserved, highest) + 1}
+    try:
+        payload = _json_bytes(updated)
+    except ValueError as exc:
+        raise StorageWriteError("chat_damaged", "Не удалось сохранить счётчик RAW MESSAGE.") from exc
+    if len(payload) > DEFAULT_READ_LIMITS.max_chat_metadata_bytes:
+        raise StorageWriteError("chat_damaged", "Карточка чата с номером RAW MESSAGE превышает лимит чтения.")
+    _verify_write_directory(writer.anchor, chat_parts)
+    _replace_verified(writer.anchor, chat_parts + ("metadata.json",), payload)
+    return updated
 
 
 def _raw_canonical(record: dict[str, Any]) -> dict[str, Any]:

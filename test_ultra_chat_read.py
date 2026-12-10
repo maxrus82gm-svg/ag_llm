@@ -219,6 +219,40 @@ class ChatListingTests(Base):
 
 
 class HistoryTests(Base):
+    def test_legacy_prefix_is_immutable_and_both_readers_agree(self):
+        root, _, chat = self.workspace()
+        newest = cs.commit_raw_message(root, chat, mid(8), "user", "new")
+        # Import genuinely old, unnumbered files, including one without a schema.
+        b = self.write_raw(root, chat, mid(2), created_at="2999", original_text="legacy B")
+        a = self.write_raw(root, chat, mid(1), created_at="2999", original_text="legacy A")
+        data = json.loads(a.read_bytes())
+        del data["schema_version"]
+        a.write_text(json.dumps(data), encoding="utf-8")
+        old = [p.read_bytes() for p in (a, b)]
+        cs.commit_raw_message(root, chat, mid(7), "assistant", "next")
+        before = snapshot(root)
+        expected = [mid(1), mid(2), newest["message_id"], mid(7)]
+        self.assertEqual([m["message_id"] for m in cs.load_chat_messages(root, chat)], expected)
+        page = cs.read_chat_history_bounded(root, chat)
+        self.assertEqual([m["message_id"] for m in page["messages"]], expected)
+        self.assertFalse(any("raw_seq" in m for m in page["messages"]))
+        self.assertEqual([m["message_id"] for m in cs.load_chat_working_messages(root, chat)], expected)
+        self.assertEqual([p.read_bytes() for p in (a, b)], old)
+        self.assertEqual(snapshot(root), before)
+
+    def test_all_ambiguous_numbers_excluded_before_paging(self):
+        root, _, chat = self.workspace()
+        for n, seq in enumerate((True, 0, None, "1", 1.5, -1, 5, 5, 5, 9), 1):
+            self.write_raw(root, chat, mid(n), raw_seq=seq)
+        before = snapshot(root)
+        page = cs.read_chat_history_bounded(root, chat)
+        self.assertEqual([m["message_id"] for m in page["messages"]], [mid(10)])
+        self.assertEqual(page["excluded"], {"damaged": 6, "duplicate_raw_seq": 3})
+        self.assertEqual(set(page["excluded_ids"]), {mid(n) for n in range(1,10)})
+        with self.assertRaises(RuntimeError):
+            cs.load_chat_messages(root, chat)
+        self.assertEqual(snapshot(root), before)
+
     def test_order_identity_and_legacy_records(self):
         root, _, chat = self.workspace()
         tb = cs.new_task_block_id()
@@ -243,10 +277,18 @@ class HistoryTests(Base):
         original = cs.append_raw_message(root, chat, "user", "один раз")
         copy = self.messages_dir(root, chat) / f"{mid(7)}.json"
         copy.write_bytes(Path(original["path"]).read_bytes())
-        self.assertEqual(len(cs.load_chat_working_messages(root, chat)), 2)  # characterization P2
+        # Tk cannot silently give two numbered files the same publication position.
+        with self.assertRaises(RuntimeError):
+            cs.load_chat_working_messages(root, chat)
         history = cs.read_chat_history_bounded(root, chat)
         self.assertEqual([m["message_id"] for m in history["messages"]], [original["message_id"]])
         self.assertEqual((history["excluded"], history["excluded_ids"]), ({"name_mismatch": 1}, [mid(7)]))
+        # Keep the original P2 characterization for the pre-sequence format.
+        old = json.loads(copy.read_bytes())
+        old.pop("raw_seq")
+        for path in (Path(original["path"]), copy):
+            path.write_text(json.dumps(old), encoding="utf-8")
+        self.assertEqual(len(cs.load_chat_working_messages(root, chat)), 2)
 
     def test_message_of_another_workspace_or_chat_is_excluded(self):
         root, _, chat = self.workspace()

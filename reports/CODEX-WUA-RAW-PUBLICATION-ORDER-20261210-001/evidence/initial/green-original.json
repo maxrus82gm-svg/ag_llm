@@ -1,0 +1,32 @@
+{
+  "label": "green-original",
+  "layout": "s",
+  "kind": "h71",
+  "args": [
+    "red"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "<repo>\\reports\\CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001\\diagnostics\\entry.py",
+    "red"
+  ],
+  "exit": 0,
+  "seconds": 5.61,
+  "raw_sha256": "d54413397f812bff8e2784516029cd8d8acf2198d91b5c23ab389443a0a6ea88",
+  "files": {
+    "context_storage.py": "f40aa1c3ce56d8c4d19db06445bd7acf393c2b0e05398a626ea4400fc250f6a9",
+    "test_ultra_chat_storage.py": "7c496763dbeeb3f928d39a56cfcc1c1c4301ad5366477f0bf018e7dbd7818ff4",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "40ddd92848edb8ec82fbcd975cfedfe65e81fe444dcb7e511a27eea3632904c1",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "62c7862f9416b01dced6aa1af79a33305208f20f737138f8c9ebf00efbddc126"
+  },
+  "summary": [
+    "Ran 1 test in 4.765s",
+    "OK",
+    "NETWORK_DENIALS=0"
+  ]
+}

@@ -1,0 +1,15 @@
+test_death_on_each_side_of_reserve_then_after_publication (test_ultra_chat_storage.PublicationOrderTests.test_death_on_each_side_of_reserve_then_after_publication) ... FAIL
+
+======================================================================
+FAIL: test_death_on_each_side_of_reserve_then_after_publication (test_ultra_chat_storage.PublicationOrderTests.test_death_on_each_side_of_reserve_then_after_publication)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\m\test_ultra_chat_storage.py", line 581, in test_death_on_each_side_of_reserve_then_after_publication
+    self.assertEqual(len(self.messages(root, ch)), int(phase == "published"))
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.232s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

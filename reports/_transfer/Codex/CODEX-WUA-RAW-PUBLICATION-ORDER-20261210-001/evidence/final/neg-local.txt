@@ -1,0 +1,28 @@
+test_publication_trace_matches_both_readers_across_processes (test_ultra_chat_storage.ConcurrencyTests.test_publication_trace_matches_both_readers_across_processes) ... FAIL
+
+======================================================================
+FAIL: test_publication_trace_matches_both_readers_across_processes (test_ultra_chat_storage.ConcurrencyTests.test_publication_trace_matches_both_readers_across_processes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\m\test_ultra_chat_storage.py", line 848, in test_publication_trace_matches_both_readers_across_processes
+    self.finish(child)
+  File "<scratch>\m\test_ultra_chat_storage.py", line 133, in finish
+    self.assertEqual(child.returncode, 0, err)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "<string>", line 19, in <module>
+  File "<scratch>\m\context_storage.py", line 800, in commit_raw_message
+    metadata = _reserve_raw_seq(writer, chat_parts, metadata)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\m\context_storage.py", line 2356, in _reserve_raw_seq
+    highest = _scan_raw_positions(writer, chat_parts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\m\context_storage.py", line 2334, in _scan_raw_positions
+    raise StorageWriteError("duplicate_raw_seq", "В истории чата повторяется номер RAW MESSAGE.")
+context_storage.StorageWriteError: В истории чата повторяется номер RAW MESSAGE.
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.299s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

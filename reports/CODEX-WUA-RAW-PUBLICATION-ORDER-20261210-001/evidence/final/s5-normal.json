@@ -1,0 +1,33 @@
+{
+  "label": "s5-normal",
+  "layout": "g",
+  "kind": "tests",
+  "args": [
+    "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_http_cancel_reopen_usage_and_standard_gate"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "tests",
+    "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_http_cancel_reopen_usage_and_standard_gate"
+  ],
+  "exit": 0,
+  "seconds": 3.97,
+  "raw_sha256": "74ba9a1c1ca0b0dcc43fe768a6157b81eb19ae50387a546091fe6b74869be454",
+  "files": {
+    "context_storage.py": "cd0ce63350b3b762d8d227567105cb55abff376e904bd76a074cdd955a903c40",
+    "test_ultra_chat_storage.py": "460d7ba641876933d83cb87119ce8e38dae9c801c0992ef1ffa6ff496e6ac87d",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "40ddd92848edb8ec82fbcd975cfedfe65e81fe444dcb7e511a27eea3632904c1",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "62c7862f9416b01dced6aa1af79a33305208f20f737138f8c9ebf00efbddc126"
+  },
+  "summary": [
+    "Ran 1 test in 3.186s",
+    "OK",
+    "OFFLINE_NETWORK_DENIALS=0"
+  ]
+}

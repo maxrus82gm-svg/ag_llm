@@ -1,0 +1,32 @@
+{
+  "label": "s5-baseline",
+  "layout": "r",
+  "kind": "early",
+  "args": [
+    "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_http_cancel_reopen_usage_and_standard_gate"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-c",
+    "import sys,unittest; assert 'sitecustomize' in sys.modules; unittest.main(module=None,verbosity=2)",
+    "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_http_cancel_reopen_usage_and_standard_gate"
+  ],
+  "exit": 1,
+  "seconds": 3.62,
+  "raw_sha256": "2c3c0c9cd8ac7238393c06d6c8c38cc875e4d095ad01688a84ecdb9f77ddefce",
+  "files": {
+    "context_storage.py": "ca58867239cfa6423bb109578848fd01072713ec342fa98c072ae869ef0c69a7",
+    "test_ultra_chat_storage.py": "253ef9bd0e4834ba29c404a7e5289293a42a1eae788554a14bb6ebf39baf5644",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "40ddd92848edb8ec82fbcd975cfedfe65e81fe444dcb7e511a27eea3632904c1",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "62c7862f9416b01dced6aa1af79a33305208f20f737138f8c9ebf00efbddc126"
+  },
+  "summary": [
+    "Ran 1 test in 2.928s",
+    "FAILED (errors=1)"
+  ]
+}

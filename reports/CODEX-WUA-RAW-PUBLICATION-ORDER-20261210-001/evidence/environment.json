@@ -1,0 +1,29 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "node": "22.20.0",
+  "installed": {
+    "httpx": "0.28.1",
+    "httpcore": "1.0.9",
+    "pywin32": "312",
+    "jsonschema": "4.26.0",
+    "mcp": "2.2.0",
+    "anyio": "4.15.1",
+    "h11": "0.16.0",
+    "certifi": "2026.7.22",
+    "idna": "3.19"
+  },
+  "files": {
+    ".github/workflows/gpt-wua-666-safety-gates.yml": "410f1e0e60d9f29a33966c3f9be853ac829953108205f41bd21544312d01c424",
+    ".github/workflows/wua-standard-live-offline.yml": "6204cbb8a975c31edbea6d85b570d91fd7403d85ed12775e8bdf605ff17cf9e9",
+    ".github/workflows/web-alarm-tests.yml": "487c48fa5803c2b04d635284297eec5e2f79fc3c4e17ec485dd847e9319655a5",
+    "Start_WebAlarm_Standard.cmd": "d078f557930a0428790a1fdf4ba565f2c048f48ba8afc38ebd282218ff2f80e4",
+    "Start_WebAlarm_Test.cmd": "70259cf25d8f4a907133761585ef3572008edb88809c175396da3d21cc323df6",
+    "web_alarm/launch_test_config.json": "e2f8eb8610f101d5ef09f10555bbf0e0bc94183736b76b0a857ea5b9d96f9c09",
+    "web_alarm/ordinary_test_fixture.py": "4513548a7d51a75a94262ac4d0f5cbcdef0f26854f71554aacac63cf833b888a",
+    "web_alarm/launcher.py": "cda5b043af5e97e5c9421ef1103784519eda2d14180b0540128dca454e7c5307",
+    "tools/task_slot_rotate.py": "7f1fcc451e2461a58230bee26194121fbd20a7aad41d2abf06731f4a4c23eb44"
+  },
+  "network": "synthetic only, loopback HTTP. No package install or remote calls.",
+  "launchers": "Static target inspection + isolated launcher suite. No operator launch or live storage."
+}

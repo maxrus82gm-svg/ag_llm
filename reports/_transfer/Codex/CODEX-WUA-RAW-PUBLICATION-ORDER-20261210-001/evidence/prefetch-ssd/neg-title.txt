@@ -1,0 +1,26 @@
+test_reservation_survives_title_rename_rollback_import_and_restore (test_ultra_chat_storage.PublicationOrderTests.test_reservation_survives_title_rename_rollback_import_and_restore) ... FAIL
+
+======================================================================
+FAIL: test_reservation_survives_title_rename_rollback_import_and_restore (test_ultra_chat_storage.PublicationOrderTests.test_reservation_survives_title_rename_rollback_import_and_restore)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\m\test_ultra_chat_storage.py", line 492, in test_reservation_survives_title_rename_rollback_import_and_restore
+    self.assertEqual((saved["title"], saved["raw_seq_reserved"]), ("first question", 1))
+AssertionError: Tuples differ: ('first question', 0) != ('first question', 1)
+
+First differing element 1:
+0
+1
+
+- ('first question', 0)
+?                    ^
+
++ ('first question', 1)
+?                    ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.085s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

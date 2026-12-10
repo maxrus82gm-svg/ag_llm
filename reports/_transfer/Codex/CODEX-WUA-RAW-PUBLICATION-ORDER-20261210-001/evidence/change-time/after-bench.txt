@@ -1,0 +1,49 @@
+{"n": 32, "numbered": true, "read_ms": [232.079, 24.077, 29.475], "first_append_ms": 539.603, "first_wait_ms": 540.091, "warm_append_ms": [459.973, 484.866, 461.16, 326.292, 225.317, 270.098, 285.747, 390.845, 331.755, 417.407, 267.567, 352.012], "warm_wait_ms": [466.146, 491.273, 464.551, 331.037, 229.239, 271.214, 289.736, 393.165, 333.92, 425.782, 271.141, 351.905], "warm_append_median_ms": 341.8835, "warm_wait_median_ms": 342.9125}
+{"n": 256, "numbered": true, "read_ms": [2267.847, 203.602, 178.162], "first_append_ms": 493.741, "first_wait_ms": 496.219, "warm_append_ms": [327.672, 304.804, 977.703, 654.539, 259.716, 317.367, 457.347, 282.953, 231.334, 249.984, 244.274, 594.404], "warm_wait_ms": [332.12, 310.329, 979.882, 656.311, 262.503, 326.12, 459.693, 285.648, 239.899, 251.073, 249.641, 600.091], "warm_append_median_ms": 311.0855, "warm_wait_median_ms": 318.22450000000003}
+{"n": 1024, "numbered": true, "read_ms": [7729.029, 708.261, 672.378], "first_append_ms": 2324.488, "first_wait_ms": 2327.37, "warm_append_ms": [2072.245, 1971.055, 1688.71, 1915.506, 1330.441, 1339.64, 1091.084, 862.944, 324.723, 336.234, 451.775, 296.783], "warm_wait_ms": [2073.951, 1970.123, 1695.209, 1916.216, 1335.563, 1341.332, 1096.028, 869.219, 333.159, 345.836, 455.817, 302.291], "warm_append_median_ms": 1210.7625, "warm_wait_median_ms": 1215.7955000000002}
+Exception in thread Thread-40 (peer):
+Traceback (most recent call last):
+  File "<python>\Lib\threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "<python>\Lib\threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "<repo>\reports\CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001\diagnostics\bench.py", line 48, in peer
+    with c._existing_workspace_writer(r,wid) as w:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\g\context_storage.py", line 2134, in _existing_workspace_writer
+    with _workspace_writer_lock(anchor):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<repo>\reports\CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001\diagnostics\bench.py", line 53, in measured
+    with lock(anchor):
+         ^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\g\context_storage.py", line 2069, in _workspace_writer_lock
+    raise WorkspaceBusyError()
+context_storage.WorkspaceBusyError: Workspace занят другой операцией записи. Повторите позже.
+Traceback (most recent call last):
+  File "<scratch>\g\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\g\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001\diagnostics\bench.py", line 73, in <module>
+    for n in (32,256,1024,2100): measure(n)
+                                 ^^^^^^^^^^
+  File "<repo>\reports\CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001\diagnostics\bench.py", line 65, in measure
+    cold=contested()
+         ^^^^^^^^^^^
+  File "<repo>\reports\CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001\diagnostics\bench.py", line 63, in contested
+    assert not t.is_alive() and len(delays)==1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

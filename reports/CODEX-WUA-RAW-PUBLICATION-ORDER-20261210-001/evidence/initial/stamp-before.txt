@@ -1,0 +1,7 @@
+same_mtime True same_ctime True
+assigned 3 expected 4
+Traceback (most recent call last):
+  File "<repo>\reports\CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001\diagnostics\stamp.py", line 19, in <module>
+    assert item['raw_seq']==4
+           ^^^^^^^^^^^^^^^^^^
+AssertionError

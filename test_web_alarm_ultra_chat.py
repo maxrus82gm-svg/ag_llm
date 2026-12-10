@@ -383,6 +383,25 @@ class DataTests(Base):
                 status, data = self.call(server, path, token)
                 self.assertEqual((status, data["error"]["code"]), (404, code))
 
+    def test_pages_keep_publication_order_when_a_new_raw_arrives(self):
+        server = self.start()
+        root, wa, chat = self.project(server, "cursor")
+        base = f"/ultra/chat/workspaces/{wa}/chats/{chat}/messages"
+        def append(n):
+            cs.commit_raw_message(root, chat, "msg_" + str(n) * 32, "system", str(n))
+        with patch.object(cs, "_utc_now_iso", return_value="2026-01-01T00:00:00+00:00"):
+            append(3)
+            append(2)
+            status, page = self.call(server, base + "?limit=1")
+            self.assertEqual((status, [m["text"] for m in page["messages"]]), (200, ["2"]))
+            append(1)
+        before = snapshot(root)
+        status, older = self.call(server, base + "?limit=2&before=" + page["page"]["next_before"])
+        self.assertEqual((status, [m["text"] for m in older["messages"]]), (200, ["3"]))
+        status, whole = self.call(server, base + "?limit=50")
+        self.assertEqual((status, [m["text"] for m in whole["messages"]]), (200, ["3","2","1"]))
+        self.assertEqual(before, snapshot(root))
+
     def test_d4_legacy_outcomes_are_classified_without_rewriting_raw(self):
         server = self.start()
         root, wa_id, chat = self.project(server, "p")

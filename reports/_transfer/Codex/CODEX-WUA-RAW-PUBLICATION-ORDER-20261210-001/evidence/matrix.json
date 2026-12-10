@@ -1,0 +1,338 @@
+[
+  {
+    "profile": "green-final",
+    "exit": 0,
+    "PASS": 16,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_ultra_chat_storage.PublicationOrderTests",
+      "test_ultra_chat_storage.ConcurrencyTests.test_publication_trace_matches_both_readers_across_processes",
+      "test_ultra_chat_read.HistoryTests.test_legacy_prefix_is_immutable_and_both_readers_agree",
+      "test_ultra_chat_read.HistoryTests.test_all_ambiguous_numbers_excluded_before_paging",
+      "test_web_alarm_ultra_chat.DataTests.test_pages_keep_publication_order_when_a_new_raw_arrives",
+      "test_web_alarm_ordinary_application.ApplicationTests.test_numbered_turns_keep_http_and_next_wire_in_publication_order",
+      "test_web_alarm_ordinary_application.ApplicationTests.test_standard_handwritten_legacy_prefix_and_test_refusal",
+      "test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity"
+    ],
+    "log": "evidence/final/green-final.txt"
+  },
+  {
+    "profile": "raw",
+    "exit": 0,
+    "PASS": 106,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 5,
+    "selector_args": [
+      "test_ultra_chat_storage",
+      "test_ultra_chat_read"
+    ],
+    "log": "evidence/final/raw.txt"
+  },
+  {
+    "profile": "web-storage",
+    "exit": 0,
+    "PASS": 21,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_web_alarm_ultra_chat_storage"
+    ],
+    "log": "evidence/final/web-storage.txt"
+  },
+  {
+    "profile": "ordinary",
+    "exit": 0,
+    "PASS": 54,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "suite"
+    ],
+    "log": "evidence/final/ordinary.txt"
+  },
+  {
+    "profile": "turn",
+    "exit": 0,
+    "PASS": 30,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_web_alarm_ultra_chat_turn",
+      "test_web_alarm_ultra_chat_turn_service",
+      "test_web_alarm_ultra_chat_turn_http"
+    ],
+    "log": "evidence/final/turn.txt"
+  },
+  {
+    "profile": "s4-s5",
+    "exit": 0,
+    "PASS": 29,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_cancel_ready_has_no_attempt",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_corrupt_durable_components_refused_without_mutation",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_errors_and_usage_have_durable_classifications",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_fake_answer_survives_reopen",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_invalid_model_context_and_authority_do_not_write",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_legacy_turn_with_adapter_retains_v1",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_no_oauth_http_or_credentials_and_guard_controls",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_process_crash_at_three_boundaries",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_ready_snapshot_survives_adapter_settings_change",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_result_ack_lost_recovers_exact_answer",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_revoked_model_never_replaced",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_s4a_wire_durable_start_and_replay",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_two_writers_and_late_cancel",
+      "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_valid_run_checksum_cannot_bypass_attempt_and_usage_binding",
+      "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_guard_and_provider_controls",
+      "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_http_reply_disconnect_does_not_replace_success_with_500_or_repeat",
+      "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_tk_cancel_control_and_reopen_unknown",
+      "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_tk_controls_and_history_shared_with_web",
+      "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_context_isolation_model_binding_restart_and_conflict",
+      "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_error_and_unavailable_storage",
+      "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_explicit_repeat_recovers_pending_result",
+      "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_model_refusal_leaves_no_turn_or_raw",
+      "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_new_process_reuses_original_key_without_transport",
+      "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_refuses_foreign_registered_path_before_reading_history",
+      "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_tampered_assistant_is_not_projected_as_success",
+      "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_two_messages_save_fake_answers",
+      "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_active_user_uses_authoritative_turn_state",
+      "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_after_start_preserves_unknown_raw_http_history_and_context_policy",
+      "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_before_execution_preserves_raw_http_history_and_context_policy"
+    ],
+    "log": "evidence/final/s4-s5.txt"
+  },
+  {
+    "profile": "s5-normal",
+    "exit": 0,
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_http_cancel_reopen_usage_and_standard_gate"
+    ],
+    "log": "evidence/final/s5-normal.txt"
+  },
+  {
+    "profile": "bridge",
+    "exit": 0,
+    "PASS": 31,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_web_alarm_ordinary_core_bridge",
+      "test_web_alarm_ordinary_admission"
+    ],
+    "log": "evidence/final/bridge.txt"
+  },
+  {
+    "profile": "context",
+    "exit": 1,
+    "PASS": 28,
+    "FAIL": 0,
+    "ERROR": 1,
+    "SKIP": 0,
+    "selector_args": [
+      "test_context_registry",
+      "test_message_context",
+      "test_chat_create_atomicity",
+      "test_server_context_messages"
+    ],
+    "log": "evidence/final/context.txt"
+  },
+  {
+    "profile": "standard",
+    "exit": 0,
+    "PASS": 140,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "suite"
+    ],
+    "log": "evidence/final/standard.txt"
+  },
+  {
+    "profile": "s1",
+    "exit": 0,
+    "PASS": 18,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+    ],
+    "log": "evidence/final/s1.txt"
+  },
+  {
+    "profile": "s2",
+    "exit": 0,
+    "PASS": 73,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_rt002_s2_budget_policy.py"
+    ],
+    "log": "evidence/final/s2.txt"
+  },
+  {
+    "profile": "safety",
+    "exit": 0,
+    "PASS": 7,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_wua_666_gates"
+    ],
+    "log": "evidence/final/safety.txt"
+  },
+  {
+    "profile": "d7d8",
+    "exit": 0,
+    "PASS": 18,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_readonly_recovery.ReadOnlyRecoveryTests",
+      "test_d7_negative_controls.D7NegativeControls",
+      "test_web_alarm_ultra_chat.D7ManagedReadOnlyTests",
+      "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+    ],
+    "log": "evidence/final/d7d8.txt"
+  },
+  {
+    "profile": "external",
+    "exit": 1,
+    "PASS": 86,
+    "FAIL": 0,
+    "ERROR": 1,
+    "SKIP": 0,
+    "selector_args": [
+      "test_web_alarm_external_api",
+      "test_web_alarm_model_cards",
+      "test_web_alarm_ultra_connections",
+      "test_independent_external_api.IndependentExternalApiTests"
+    ],
+    "log": "evidence/final/external.txt"
+  },
+  {
+    "profile": "external-serial",
+    "exit": 0,
+    "PASS": 87,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_web_alarm_external_api",
+      "test_web_alarm_model_cards",
+      "test_web_alarm_ultra_connections",
+      "test_independent_external_api.IndependentExternalApiTests"
+    ],
+    "log": "evidence/final/external-serial.txt"
+  },
+  {
+    "profile": "external-controls",
+    "exit": 0,
+    "PASS": 8,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_negative_controls.NegativeControls"
+    ],
+    "log": "evidence/final/external-controls.txt"
+  },
+  {
+    "profile": "h70-controls",
+    "exit": 0,
+    "PASS": 2,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_cloudru_oracle_controls.CloudRuOracleControls"
+    ],
+    "log": "evidence/final/h70-controls.txt"
+  },
+  {
+    "profile": "launcher",
+    "exit": 0,
+    "PASS": 61,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_web_alarm_colibri_bridge_transport",
+      "test_web_alarm_launcher"
+    ],
+    "log": "evidence/final/launcher.txt"
+  },
+  {
+    "profile": "js",
+    "exit": 0,
+    "PASS": 228,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_web_alarm_ultra_chat_ui.js",
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_operator_ui.js"
+    ],
+    "log": "evidence/final/js.txt"
+  },
+  {
+    "profile": "js-standard",
+    "exit": 0,
+    "PASS": 151,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_web_alarm_ultra_chat_ui.js",
+      "test_web_alarm_evm_ui.js"
+    ],
+    "log": "evidence/final/js-standard.txt"
+  },
+  {
+    "profile": "smoke",
+    "exit": 0,
+    "PASS": 5,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "test_web_alarm_mutation_executor.PositiveTests.test_started_is_persisted_before_the_first_physical_write",
+      "test_web_alarm_mutation_executor.PositiveTests.test_replay_of_the_same_contract_never_repeats_the_side_effect",
+      "test_web_alarm_mutation_executor.PositiveTests.test_create_and_delete",
+      "test_web_alarm_mutation_executor.AdmissionTests.test_changed_pre_state_is_never_overwritten",
+      "test_web_alarm_mutation_executor.AdmissionTests.test_closed_and_archived_tasks_admit_nothing"
+    ],
+    "log": "evidence/final/smoke.txt"
+  },
+  {
+    "profile": "extra",
+    "exit": 0,
+    "PASS": 4,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "selector_args": [
+      "extra_order.Extra",
+      "extra_order.Metadata.test_race"
+    ],
+    "log": "evidence/final/extra.txt"
+  }
+]

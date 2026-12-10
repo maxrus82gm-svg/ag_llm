@@ -1,0 +1,28 @@
+test_bad_counter_and_conflicting_publications_are_never_guessed (test_ultra_chat_storage.PublicationOrderTests.test_bad_counter_and_conflicting_publications_are_never_guessed) ... ok
+test_cold_read_releases_workspace_and_rechecks_import_before_reserve (test_ultra_chat_storage.PublicationOrderTests.test_cold_read_releases_workspace_and_rechecks_import_before_reserve) ... RAW reservation behind published history, advancing from verified maximum
+ok
+test_death_on_each_side_of_reserve_then_after_publication (test_ultra_chat_storage.PublicationOrderTests.test_death_on_each_side_of_reserve_then_after_publication) ... ok
+test_equal_and_backwards_clocks_reopen_and_replay (test_ultra_chat_storage.PublicationOrderTests.test_equal_and_backwards_clocks_reopen_and_replay) ... ok
+test_gap_after_publish_failure_and_failed_reserve (test_ultra_chat_storage.PublicationOrderTests.test_gap_after_publish_failure_and_failed_reserve) ... ok
+test_import_preserving_name_size_and_mtime_cannot_reuse_a_number (test_ultra_chat_storage.PublicationOrderTests.test_import_preserving_name_size_and_mtime_cannot_reuse_a_number) ... RAW reservation behind published history, advancing from verified maximum
+ok
+test_metadata_size_and_unknown_fields_checked_before_publication (test_ultra_chat_storage.PublicationOrderTests.test_metadata_size_and_unknown_fields_checked_before_publication) ... ok
+test_reservation_survives_title_rename_rollback_import_and_restore (test_ultra_chat_storage.PublicationOrderTests.test_reservation_survives_title_rename_rollback_import_and_restore) ... RAW reservation behind published history, advancing from verified maximum
+RAW reservation behind published history, advancing from verified maximum
+RAW reservation behind published history, advancing from verified maximum
+ok
+test_writer_reconciles_past_page_limits_and_reuses_only_unchanged_files (test_ultra_chat_storage.PublicationOrderTests.test_writer_reconciles_past_page_limits_and_reuses_only_unchanged_files) ... RAW reservation behind published history, advancing from verified maximum
+ok
+test_publication_trace_matches_both_readers_across_processes (test_ultra_chat_storage.ConcurrencyTests.test_publication_trace_matches_both_readers_across_processes) ... ok
+test_legacy_prefix_is_immutable_and_both_readers_agree (test_ultra_chat_read.HistoryTests.test_legacy_prefix_is_immutable_and_both_readers_agree) ... ok
+test_all_ambiguous_numbers_excluded_before_paging (test_ultra_chat_read.HistoryTests.test_all_ambiguous_numbers_excluded_before_paging) ... ok
+test_pages_keep_publication_order_when_a_new_raw_arrives (test_web_alarm_ultra_chat.DataTests.test_pages_keep_publication_order_when_a_new_raw_arrives) ... ok
+test_numbered_turns_keep_http_and_next_wire_in_publication_order (test_web_alarm_ordinary_application.ApplicationTests.test_numbered_turns_keep_http_and_next_wire_in_publication_order) ... ok
+test_standard_handwritten_legacy_prefix_and_test_refusal (test_web_alarm_ordinary_application.ApplicationTests.test_standard_handwritten_legacy_prefix_and_test_refusal) ... ok
+test_process_exit_recovery_and_raw_identity (test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 128.054s
+
+OK
+OFFLINE_NETWORK_DENIALS=0

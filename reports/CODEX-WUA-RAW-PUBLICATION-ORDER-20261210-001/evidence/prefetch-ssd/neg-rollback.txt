@@ -1,0 +1,16 @@
+test_import_preserving_name_size_and_mtime_cannot_reuse_a_number (test_ultra_chat_storage.PublicationOrderTests.test_import_preserving_name_size_and_mtime_cannot_reuse_a_number) ... RAW reservation behind published history, advancing from verified maximum
+FAIL
+
+======================================================================
+FAIL: test_import_preserving_name_size_and_mtime_cannot_reuse_a_number (test_ultra_chat_storage.PublicationOrderTests.test_import_preserving_name_size_and_mtime_cannot_reuse_a_number)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\m\test_ultra_chat_storage.py", line 426, in test_import_preserving_name_size_and_mtime_cannot_reuse_a_number
+    self.assertEqual(cs.append_raw_message(root, ch, "user", "next")["raw_seq"], 4)
+AssertionError: 3 != 4
+
+----------------------------------------------------------------------
+Ran 1 test in 0.109s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

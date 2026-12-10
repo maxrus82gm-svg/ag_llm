@@ -1,0 +1,28 @@
+{
+  "label": "standard",
+  "layout": "s",
+  "kind": "h71",
+  "args": [
+    "suite"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "<repo>\\reports\\CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001\\diagnostics\\entry.py",
+    "suite"
+  ],
+  "exit": 4294967295,
+  "seconds": 472.53,
+  "raw_sha256": "22c056c48a4cd80b263e21c98b217491c8954c9eca6e93fd86c806b04e128f56",
+  "files": {
+    "context_storage.py": "bba772fd838eb8ac21f74ecbba360d6b5037ba51939a1169d40cf8fb31c70329",
+    "test_ultra_chat_storage.py": "253ef9bd0e4834ba29c404a7e5289293a42a1eae788554a14bb6ebf39baf5644",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "40ddd92848edb8ec82fbcd975cfedfe65e81fe444dcb7e511a27eea3632904c1",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "62c7862f9416b01dced6aa1af79a33305208f20f737138f8c9ebf00efbddc126"
+  },
+  "summary": []
+}

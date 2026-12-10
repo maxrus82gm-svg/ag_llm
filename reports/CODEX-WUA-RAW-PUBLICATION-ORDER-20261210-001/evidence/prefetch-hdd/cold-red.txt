@@ -1,0 +1,26 @@
+test_cold_read_releases_workspace_and_rechecks_import_before_reserve (test_ultra_chat_storage.PublicationOrderTests.test_cold_read_releases_workspace_and_rechecks_import_before_reserve) ... FAIL
+
+======================================================================
+FAIL: test_cold_read_releases_workspace_and_rechecks_import_before_reserve (test_ultra_chat_storage.PublicationOrderTests.test_cold_read_releases_workspace_and_rechecks_import_before_reserve)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\test_ultra_chat_storage.py", line 412, in test_cold_read_releases_workspace_and_rechecks_import_before_reserve
+    self.assertEqual(under_lock, [False, True])
+AssertionError: Lists differ: [True] != [False, True]
+
+First differing element 0:
+True
+False
+
+Second list contains 1 additional elements.
+First extra element 1:
+True
+
+- [True]
++ [False, True]
+
+----------------------------------------------------------------------
+Ran 1 test in 3.287s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

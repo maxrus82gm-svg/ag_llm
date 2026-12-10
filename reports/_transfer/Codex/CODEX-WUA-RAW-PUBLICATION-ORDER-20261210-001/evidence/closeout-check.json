@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-10T22:40:37.775572+05:00",
+  "card_sha256": "de55801379720beec45d55d64091dbc8cae81fe4a3ee80311fe2f743338b73c2",
+  "documents_pin_from_owner": "dff22b2a8960683762ac6b6b83f1e386b4a3bd89",
+  "registry": {
+    "sha256_lf": "e6c6142fb4a441ad10b8b2d5d09b91a29f6cc3ab5b66c8dea718b656b82903d2",
+    "git_blob_sha1_lf": "e1e605030e52d30ea808e48356fa2f074d6a2d6f",
+    "size_bytes_lf": 1881
+  },
+  "rows": [
+    "| LEGACY-LIVE-01 / REMOVE PENDING | Прежний общий LIVE HOLD штатного чата отменён OWNER-DEC-WUA-LIVE-TRANSPORT-20261204-001; №34/40 и H62 — исторические записи. WEB44/Codex: сверить оставшиеся искусственные ограничения. |",
+    "| LEGACY-CAPACITY-01 / REMOVE PENDING | #745 `web_alarm/colibri_bridge_transport.py:723–738`, `ordinary_provider.py:1011–1017`: безусловный veto отсутствующей CAPACITY. Codex: адресное исправление и проверка штатного транспорта. |",
+    "| LEGACY-H62-DIALOG-01 / REVIEW / REMOVE PENDING | #745 `ordinary_provider.py:1020–1136`: обязательное дополнительное подтверждение обычного Send; проверить корректное решение с сохранением штатной авторизации. |",
+    "| LEGACY-WAPI-01 / REVIEW OPEN | #745 `ordinary_provider.py:301–309,459–466`, `model_cards.py:516`: Cloud.ru/GigaChat 4 Ultra fixture-only path; определить недостающую REAL реализацию, не считать auth/consent искусственным запретом. |"
+  ],
+  "signals_file_sha256": "49f5d4ad9616f5a6e6b9b546910e9cd2287716b85a57ce70fb3ab189f9a681ae",
+  "signals_lines": [
+    73,
+    103
+  ],
+  "plan": "PLAN_SHA256=bb90a6ee765a42c598c82a1fec92d3f8cbf7afc8d746aa6d964ba72b0ec77df0",
+  "plan_exit": 0,
+  "local_sources": 455,
+  "ssd_g": 455,
+  "hdd_g": 455,
+  "ssd_s": 265,
+  "changed": [
+    "context_storage.py",
+    "test_ultra_chat_storage.py",
+    "test_ultra_chat_read.py",
+    "test_web_alarm_ordinary_application.py",
+    "test_web_alarm_ultra_chat.py",
+    "test_web_alarm_ultra_chat_turn_service.py"
+  ],
+  "unchanged": 449,
+  "patch_sha256": "a9b4c8b2f3daf24b41f25905f78e316ba2a6f262453a52dc7ad3d41306a66141",
+  "launchers_unchanged": true,
+  "external_operations": false
+}

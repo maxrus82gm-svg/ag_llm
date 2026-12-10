@@ -1,0 +1,354 @@
+--- a/test_ultra_chat_storage.py
++++ b/test_ultra_chat_storage.py
+@@ -166,7 +166,8 @@
+         raw = path.read_bytes()
+         stored = json.loads(raw)
+         self.assertEqual(list(stored), ["schema_version", "workspace_id", "chat_id", "message_id", "role", "created_at",
+-                                        "original_text", "producer", "task_block_id"])
++                                         "raw_seq", "original_text", "producer", "task_block_id"])
++        self.assertEqual(stored["raw_seq"], 1)
+         self.assertEqual((stored["schema_version"], stored["workspace_id"], stored["chat_id"], stored["role"],
+                           stored["original_text"], stored["producer"], stored["task_block_id"]),
+                          (1, workspace_id, chat, "assistant", "ответ\n<b>", producer, tb))
+@@ -194,7 +195,7 @@
+         self.assertEqual(legacy.read_bytes(), legacy_bytes, "an old RAW is never rewritten")
+         self.assertEqual(meta.read_bytes(), meta_bytes, "chat writers never touch workspace.json")
+         stored = json.loads(card_path.read_text(encoding="utf-8"))
+-        self.assertEqual(stored, {**card, "title": "Переименован"})
++        self.assertEqual(stored, {**card, "title": "Переименован", "raw_seq_reserved": 2})
+         self.assertEqual(renamed, stored)
+         self.assertEqual([m["original_text"] for m in cs.load_chat_messages(root, chat)], ["старое", "новое", "ответ"])
+ 
+@@ -386,6 +387,119 @@
+         self.assertEqual(len(self.messages(root, chat)), 3)
+ 
+ 
++class PublicationOrderTests(Base):
++    def test_equal_and_backwards_clocks_reopen_and_replay(self):
++        root, _, chat = self.workspace()
++        with patch.object(cs, "_utc_now_iso", side_effect=["2026", "2026", "2025"]):
++            for n in (3, 2, 1):
++                cs.commit_raw_message(root, chat, mid(n), "user", str(n))
++        code = ("r, ch = sys.argv[2:4]\n"
++                "print(json.dumps([[m['original_text'] for m in cs.load_chat_messages(r,ch)],"
++                "[m['text'] for m in cs.read_chat_history_bounded(r,ch)['messages']]]))")
++        self.assertEqual(json.loads(self.finish(self.spawn(code, root, chat))), [["3", "2", "1"]] * 2)
++        before = snapshot(root)
++        replay = cs.commit_raw_message(root, chat, mid(2), "user", "2")
++        self.assertEqual((replay["created"], replay["raw_seq"]), (False, 2))
++        self.assertEqual(snapshot(root), before)
++        self.assertEqual(self.card(root, chat)["raw_seq_reserved"], 3)
++
++    def test_reservation_survives_title_rename_rollback_import_and_restore(self):
++        root, wid, other = self.workspace()
++        ch = cs.create_chat_record(root, auto_title=True)["chat"]["chat_id"]
++        path = root / ".ultra/chats" / ch / "metadata.json"
++        original = {**self.card(root, ch), "ordinary_chat_model": "kept", "future": {"a": 1}}
++        path.write_text(json.dumps(original), encoding="utf-8")
++        def append(n):
++            return cs.commit_raw_message(root, ch, mid(n), "user", "first question")["raw_seq"]
++        self.assertEqual(append(1), 1)
++        saved = self.card(root, ch)
++        self.assertEqual((saved["title"], saved["raw_seq_reserved"]), ("first question", 1))
++        copy = self.base / "backup"
++        shutil.copytree(root, copy)
++        self.assertEqual(append(2), 2)
++        path.write_text(json.dumps(saved), encoding="utf-8")  # old plausible counter
++        self.assertEqual(append(3), 3)
++        path.write_text(json.dumps(original), encoding="utf-8")  # lost counter
++        self.assertEqual(append(4), 4)
++        cs.rename_chat(root, ch, "changed")
++        card = self.card(root, ch)
++        self.assertEqual((card["raw_seq_reserved"], card["ordinary_chat_model"], card["future"]), (4, "kept", {"a": 1}))
++        msg = path.parent / "messages" / (mid(42) + ".json")
++        msg.write_text(json.dumps(dict(self.messages(root, ch)[mid(1)+".json"], message_id=mid(42), raw_seq=99)),
++                       encoding="utf-8")
++        self.assertEqual(append(5), 100)
++        self.assertEqual(cs.commit_raw_message(root, other, mid(1), "user", "independent")["raw_seq"], 1)
++        self.assertEqual(cs.commit_raw_message(copy, ch, mid(2), "user", "restored",
++                                              expected_workspace_id=wid)["raw_seq"], 2)
++        path.unlink()
++        before = snapshot(root)
++        with self.assertRaises((cs.StorageWriteError, cs.ChatNotFoundError)):
++            append(6)
++        self.assertEqual(snapshot(root), before)
++
++    def test_bad_counter_and_conflicting_publications_are_never_guessed(self):
++        root, _, ch = self.workspace()
++        path = root / ".ultra/chats" / ch / "metadata.json"
++        for n in (1, 2):
++            cs.commit_raw_message(root, ch, mid(n), "user", "x")
++        original = path.read_bytes()
++        def refused():
++            before = snapshot(root)
++            with self.assertRaises(cs.StorageWriteError):
++                cs.commit_raw_message(root, ch, mid(3), "user", "x")
++            self.assertEqual(before, snapshot(root))
++        for bad in (False, -1, "7", None, 2.5):
++            path.write_text(json.dumps(dict(json.loads(original), raw_seq_reserved=bad)), encoding="utf-8")
++            refused()
++        path.write_bytes(original)
++        file = path.parent / "messages" / (mid(1) + ".json")
++        for bad in (2, True, 0, "4", None):
++            file.write_text(json.dumps(dict(json.loads(file.read_bytes()), raw_seq=bad)), encoding="utf-8")
++            refused()
++            with self.assertRaises(cs.StorageWriteError):
++                cs.commit_raw_message(root, ch, mid(1), "user", "x")
++
++    def test_gap_after_publish_failure_and_failed_reserve(self):
++        root, _, ch = self.workspace()
++        def send():
++            return cs.commit_raw_message(root, ch, mid(7), "user", "text")
++        with patch.object(cs.os, "replace", side_effect=OSError(errno.ENOSPC, "full")):
++            with self.assertRaises(OSError):
++                send()
++        self.assertNotIn("raw_seq_reserved", self.card(root, ch))
++        with patch.object(cs, "_publish_new_file", side_effect=OSError(errno.ENOSPC, "full")):
++            with self.assertRaises(OSError):
++                send()
++        self.assertEqual(self.messages(root, ch), {})
++        self.assertEqual(self.card(root, ch)["raw_seq_reserved"], 1)
++        self.assertEqual(send()["raw_seq"], 2)
++        self.assertEqual(self.leftovers(root), [])
++
++    def test_death_on_each_side_of_reserve_then_after_publication(self):
++        code = """
++root, ch, phase, mid = sys.argv[2:]
++reserve, publish = cs._replace_verified, cs._publish_new_file
++def replace(*args):
++    if phase == 'before': os._exit(91)
++    reserve(*args)
++    if phase == 'reserved': os._exit(91)
++def commit(*args):
++    publish(*args)
++    os._exit(91)
++cs._replace_verified, cs._publish_new_file = replace, commit
++cs.commit_raw_message(root, ch, mid, 'assistant', 'x')
++"""
++        for phase, seq in (("before", 1), ("reserved", 2), ("published", 1)):
++            root, _, ch = self.workspace(phase)
++            child = self.spawn(code, root, ch, phase, mid(1))
++            _, err = child.communicate(timeout=45)
++            self.assertEqual(child.returncode, 91, err)
++            self.assertEqual(len(self.messages(root, ch)), int(phase == "published"))
++            result = cs.commit_raw_message(root, ch, mid(1), "assistant", "x")
++            self.assertEqual((result["created"], result["raw_seq"]), (phase != "published", seq))
++            self.assertEqual(cs.append_raw_message(root, ch, "user", "next")["raw_seq"], seq + 1)
++
++
+ class ChatWriterTests(Base):
+     def test_create_with_a_chosen_id_is_idempotent_and_conflicts_are_explicit(self):
+         root, workspace_id, _ = self.workspace()
+@@ -619,6 +733,8 @@
+         made = [json.loads(self.finish(child)) for child in children]
+         stored = self.messages(root, chat)
+         self.assertEqual(len(stored), 50, "lost RAW")
++        self.assertEqual(sorted(m["raw_seq"] for m in stored.values()), list(range(1, 51)))
++        self.assertEqual(self.card(root, chat)["raw_seq_reserved"], 50)
+         self.assertEqual(sorted(m["original_text"] for m in stored.values()),
+                          sorted(f"p{n}-{k}" for n in range(2) for k in range(25)))
+         self.assertTrue(all(name == m["message_id"] + ".json" for name, m in stored.items()))
+@@ -628,6 +744,30 @@
+         self.assertIn(self.card(root, chat)["title"], {"p0-24", "p1-24"})
+         self.assertEqual(self.leftovers(root), [])
+         self.assertFalse((root / ".ultra" / "chat_staging").exists())
++
++    def test_publication_trace_matches_both_readers_across_processes(self):
++        root, _, chat = self.workspace()
++        trace = self.base / "trace"
++        code = """
++root, ch, trace = sys.argv[2], sys.argv[6], Path(sys.argv[7])
++publish = cs._publish_new_file
++def record(anchor, parts, data):
++    publish(anchor, parts, data)
++    with trace.open('a', encoding='utf-8') as f:
++        print(json.loads(data)['message_id'], file=f)
++cs._publish_new_file = record
++cs._utc_now_iso = lambda: '2026-01-01T00:00:00+00:00'
++for k in range(5, 0, -1):
++    cs.commit_raw_message(root, ch, 'msg_' + format(int(sys.argv[5])*10+k, '032x'), 'user', str(k))
++"""
++        for child in self.start_together(code, 3, root, chat, trace):
++            self.finish(child)
++        published = trace.read_text(encoding="utf-8").splitlines()
++        self.assertEqual(len(set(published)), 15)
++        self.assertEqual([m["message_id"] for m in cs.read_chat_history_bounded(root, chat)["messages"]], published)
++        rows = cs.load_chat_messages(root, chat)
++        self.assertEqual([m["message_id"] for m in rows], published)
++        self.assertEqual([m["raw_seq"] for m in rows], list(range(1, 16)))
+ 
+     def test_processes_that_initialise_one_folder_share_one_identity(self):
+         root = self.base / "fresh"
+--- a/test_ultra_chat_read.py
++++ b/test_ultra_chat_read.py
+@@ -219,6 +219,40 @@
+ 
+ 
+ class HistoryTests(Base):
++    def test_legacy_prefix_is_immutable_and_both_readers_agree(self):
++        root, _, chat = self.workspace()
++        newest = cs.commit_raw_message(root, chat, mid(8), "user", "new")
++        # Import genuinely old, unnumbered files, including one without a schema.
++        b = self.write_raw(root, chat, mid(2), created_at="2999", original_text="legacy B")
++        a = self.write_raw(root, chat, mid(1), created_at="2999", original_text="legacy A")
++        data = json.loads(a.read_bytes())
++        del data["schema_version"]
++        a.write_text(json.dumps(data), encoding="utf-8")
++        old = [p.read_bytes() for p in (a, b)]
++        cs.commit_raw_message(root, chat, mid(7), "assistant", "next")
++        before = snapshot(root)
++        expected = [mid(1), mid(2), newest["message_id"], mid(7)]
++        self.assertEqual([m["message_id"] for m in cs.load_chat_messages(root, chat)], expected)
++        page = cs.read_chat_history_bounded(root, chat)
++        self.assertEqual([m["message_id"] for m in page["messages"]], expected)
++        self.assertFalse(any("raw_seq" in m for m in page["messages"]))
++        self.assertEqual([m["message_id"] for m in cs.load_chat_working_messages(root, chat)], expected)
++        self.assertEqual([p.read_bytes() for p in (a, b)], old)
++        self.assertEqual(snapshot(root), before)
++
++    def test_all_ambiguous_numbers_excluded_before_paging(self):
++        root, _, chat = self.workspace()
++        for n, seq in enumerate((True, 0, None, "1", 1.5, -1, 5, 5, 5, 9), 1):
++            self.write_raw(root, chat, mid(n), raw_seq=seq)
++        before = snapshot(root)
++        page = cs.read_chat_history_bounded(root, chat)
++        self.assertEqual([m["message_id"] for m in page["messages"]], [mid(10)])
++        self.assertEqual(page["excluded"], {"damaged": 6, "duplicate_raw_seq": 3})
++        self.assertEqual(set(page["excluded_ids"]), {mid(n) for n in range(1,10)})
++        with self.assertRaises(RuntimeError):
++            cs.load_chat_messages(root, chat)
++        self.assertEqual(snapshot(root), before)
++
+     def test_order_identity_and_legacy_records(self):
+         root, _, chat = self.workspace()
+         tb = cs.new_task_block_id()
+@@ -243,7 +277,9 @@
+         original = cs.append_raw_message(root, chat, "user", "один раз")
+         copy = self.messages_dir(root, chat) / f"{mid(7)}.json"
+         copy.write_bytes(Path(original["path"]).read_bytes())
+-        self.assertEqual(len(cs.load_chat_working_messages(root, chat)), 2)  # characterization P2
++        # Tk cannot silently give two numbered files the same publication position.
++        with self.assertRaises(RuntimeError):
++            cs.load_chat_working_messages(root, chat)
+         history = cs.read_chat_history_bounded(root, chat)
+         self.assertEqual([m["message_id"] for m in history["messages"]], [original["message_id"]])
+         self.assertEqual((history["excluded"], history["excluded_ids"]), ({"name_mismatch": 1}, [mid(7)]))
+--- a/test_web_alarm_ordinary_application.py
++++ b/test_web_alarm_ordinary_application.py
+@@ -514,6 +514,67 @@
+         self.assertEqual(detail['error']['code'], 'offline_history_invalid')
+         self.oauth.assert_not_called()
+ 
++    def test_numbered_turns_keep_http_and_next_wire_in_publication_order(self):
++        from web_alarm.turn_service import identities
++        ws, cid, server, _, read, write, base, root, wid = self.application()
++        self.assertEqual(self.http(server, 'POST', base+'/model', {'model_ref': MODEL_ID}, write)[0], 200)
++        # Choose genuine Turn keys whose user IDs would put Q2 before Q1 on a tie.
++        keys = sorted((format(i, '032x') for i in range(3)),
++                      key=lambda key: identities(wid, cid, key)['user_message_id'], reverse=True)
++        calls = []
++        original = httpx.MockTransport.handle_async_request
++        async def observe(mock, request):
++            calls.append(json.loads(request.content)['messages'])
++            return await original(mock, request)
++        expected = []
++        with patch.object(httpx.MockTransport, 'handle_async_request', observe), \
++             patch.object(core, '_utc_now_iso', return_value='2026-01-01T00:00:00+00:00'):
++            for i, key in enumerate(keys, 1):
++                body = dict(text='Q'+str(i), idempotency_key=key, model_ref=MODEL_ID)
++                status, result = self.http(server, 'POST', base+'/turns', body, write)
++                self.assertEqual((status, result.get('state')), (200, 'SUCCEEDED'))
++                expected.extend([result['user_message_id'], result['assistant_message_id']])
++                again = self.http(server, 'POST', base+'/turns', body, write)
++                self.assertEqual((again[0], again[1]['turn_id']), (200, result['turn_id']))
++        self.assertEqual(len(calls), 3, 'a replay must not dispatch')
++        self.assertEqual([m['content'] for m in calls[-1] if m['role']=='user'], ['Q1','Q2','Q3'])
++        self.assertEqual([m['role'] for m in calls[-1] if m['role']!='system'],
++                         ['user','assistant','user','assistant','user'])
++        reopened = self.serve()
++        _, second_read, _ = self.tokens(reopened)
++        status, page = self.http(reopened, 'GET', base+'/messages?limit=50', headers=second_read)
++        self.assertEqual(status, 200)
++        self.assertEqual([m['message_id'] for m in page['messages']], expected)
++        self.assertEqual(len(core.load_chat_messages(root, cid)), 6)
++        card = json.loads((root/'.ultra/chats'/cid/'metadata.json').read_bytes())
++        self.assertEqual((card['raw_seq_reserved'], card['ordinary_chat_model']), (6, MODEL_ID))
++
++    def test_standard_handwritten_legacy_prefix_and_test_refusal(self):
++        ws, cid = self.create_chat('old files')
++        root = Path(self.api.registry.get(ws).workspace_root)
++        wid = core.read_workspace_identity_bounded(root)['workspace_id']
++        folder = root/'.ultra/chats'/cid/'messages'
++        old = {}
++        for n, role, text in [(2,'assistant','RUN STATUS: FAILED\nold'), (1,'user','old question')]:
++            mid = 'msg_'+str(n)*32
++            path = folder/(mid+'.json')
++            old[path] = json.dumps(dict(workspace_id=wid, chat_id=cid, message_id=mid, role=role,
++                                        original_text=text, created_at='2999-01-01T00:00:00+00:00')).encode()
++            path.write_bytes(old[path])
++        core.append_raw_message(root, cid, 'user', 'new')
++        url = f'/ultra/chat/workspaces/{ws}/chats/{cid}/messages?limit=50'
++        server = self.serve()
++        _, read, _ = self.tokens(server)
++        status, page = self.http(server, 'GET', url, headers=read)
++        self.assertEqual((status, page['history_state']), (200, 'complete'))
++        self.assertEqual([m['text'] for m in page['messages']], ['old question','RUN STATUS: FAILED\nold','new'])
++        self.assertEqual([m['outcome'] for m in page['messages']], ['request','failed','request'])
++        strict = self.serve(offline_chat=s5.OfflineUltraChatService(self.api.registry, self.root))
++        _, read, _ = self.tokens(strict)
++        status, detail = self.http(strict, 'GET', url, headers=read)
++        self.assertEqual((status, detail['error']['code']), (503, 'offline_history_invalid'))
++        self.assertEqual({path:path.read_bytes() for path in old}, old)
++
+     def test_standard_partial_legacy_history_keeps_good_raw_visible(self):
+         ws, cid = self.create_chat('legacy partial')
+         root = Path(self.api.registry.get(ws).workspace_root)
+--- a/test_web_alarm_ultra_chat.py
++++ b/test_web_alarm_ultra_chat.py
+@@ -382,6 +382,25 @@
+             with self.subTest(code=code):
+                 status, data = self.call(server, path, token)
+                 self.assertEqual((status, data["error"]["code"]), (404, code))
++
++    def test_pages_keep_publication_order_when_a_new_raw_arrives(self):
++        server = self.start()
++        root, wa, chat = self.project(server, "cursor")
++        base = f"/ultra/chat/workspaces/{wa}/chats/{chat}/messages"
++        def append(n):
++            cs.commit_raw_message(root, chat, "msg_" + str(n) * 32, "system", str(n))
++        with patch.object(cs, "_utc_now_iso", return_value="2026-01-01T00:00:00+00:00"):
++            append(3)
++            append(2)
++            status, page = self.call(server, base + "?limit=1")
++            self.assertEqual((status, [m["text"] for m in page["messages"]]), (200, ["2"]))
++            append(1)
++        before = snapshot(root)
++        status, older = self.call(server, base + "?limit=2&before=" + page["page"]["next_before"])
++        self.assertEqual((status, [m["text"] for m in older["messages"]]), (200, ["3"]))
++        status, whole = self.call(server, base + "?limit=50")
++        self.assertEqual((status, [m["text"] for m in whole["messages"]]), (200, ["3","2","1"]))
++        self.assertEqual(before, snapshot(root))
+ 
+     def test_d4_legacy_outcomes_are_classified_without_rewriting_raw(self):
+         server = self.start()
+--- a/test_web_alarm_ultra_chat_turn_service.py
++++ b/test_web_alarm_ultra_chat_turn_service.py
+@@ -247,8 +247,18 @@
+                 self.body['idempotency_key']='process_'+phase+'0'*16
+                 r=subprocess.run([sys.executable,'-B','-c',code,str(self.root),self.ws,self.chat,json.dumps(self.body),phase],capture_output=True,timeout=25)
+                 self.assertEqual(r.returncode,exit_code,r.stderr)
++                published={p.name:p.read_bytes() for p in self.raw()}
+                 result=self.send(); self.assertEqual(result['state'],'UNKNOWN' if phase=='after_start' else 'SUCCEEDED')
++                self.assertTrue(all(p.read_bytes()==published[p.name] for p in self.raw() if p.name in published))
++                settled={p.name:p.read_bytes() for p in self.raw()}
++                self.assertTrue(published.keys() <= settled.keys())
++                positions=[json.loads(b)['raw_seq'] for b in settled.values()]
++                self.assertEqual(len(set(positions)),len(positions))
++                if phase!='after_start':
++                    self.assertLess(json.loads(settled[result['user_message_id']+'.json'])['raw_seq'],
++                                    json.loads(settled[result['assistant_message_id']+'.json'])['raw_seq'])
+                 self.assertEqual(self.send(),result)
++                self.assertEqual({p.name:p.read_bytes() for p in self.raw()},settled)
+ 
+ 
+ if __name__=='__main__': unittest.main()

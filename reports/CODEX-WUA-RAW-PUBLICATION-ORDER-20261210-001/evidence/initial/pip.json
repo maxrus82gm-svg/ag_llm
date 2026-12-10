@@ -1,0 +1,31 @@
+{
+  "label": "pip",
+  "layout": "g",
+  "kind": "direct",
+  "args": [
+    "-m",
+    "pip",
+    "check"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "pip",
+    "check"
+  ],
+  "exit": 0,
+  "seconds": 3.42,
+  "raw_sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf",
+  "files": {
+    "context_storage.py": "ca58867239cfa6423bb109578848fd01072713ec342fa98c072ae869ef0c69a7",
+    "test_ultra_chat_storage.py": "345f7c763125628bbfa5450ddd4782650adf2f5a7073f3dd03bc92f8482718ee",
+    "test_ultra_chat_read.py": "8a5bfaeb0968fa37163079d7b67fa2309818949b7f364d39f90b3bd990b49eb4",
+    "test_web_alarm_ordinary_application.py": "3594105f2ec1c30e6ab503038394e0eb93d1a9c5ac51b16dfb63800c4e7bab82",
+    "test_web_alarm_ultra_chat.py": "de0564a31c8cd9aafa45ef72a1a5fb8b640c2c1bad85a07bfea7e746316b2531",
+    "test_web_alarm_ultra_chat_turn_service.py": "f8476c52f53deac77e4bbec9c7637d27a519227079c3806df2f49d20e62f5712"
+  },
+  "summary": []
+}

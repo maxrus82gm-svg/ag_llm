@@ -1,0 +1,31 @@
+{
+  "label": "restart",
+  "layout": "g",
+  "kind": "direct",
+  "args": [
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "script",
+    "../../../CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/diagnostics/restart.py"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "script",
+    "../../../CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/diagnostics/restart.py"
+  ],
+  "exit": 0,
+  "seconds": 15.3,
+  "raw_sha256": "d88be42db70cdde758c3edac6368f33aa4ffb7b4c260eeaece606369574d33a3",
+  "files": {
+    "context_storage.py": "cd0ce63350b3b762d8d227567105cb55abff376e904bd76a074cdd955a903c40",
+    "test_ultra_chat_storage.py": "460d7ba641876933d83cb87119ce8e38dae9c801c0992ef1ffa6ff496e6ac87d",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "40ddd92848edb8ec82fbcd975cfedfe65e81fe444dcb7e511a27eea3632904c1",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "62c7862f9416b01dced6aa1af79a33305208f20f737138f8c9ebf00efbddc126"
+  },
+  "summary": []
+}

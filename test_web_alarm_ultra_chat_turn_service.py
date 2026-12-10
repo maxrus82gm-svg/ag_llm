@@ -247,8 +247,18 @@ s.submit(sys.argv[1],sys.argv[2],sys.argv[3],json.loads(sys.argv[4]))
                 self.body['idempotency_key']='process_'+phase+'0'*16
                 r=subprocess.run([sys.executable,'-B','-c',code,str(self.root),self.ws,self.chat,json.dumps(self.body),phase],capture_output=True,timeout=25)
                 self.assertEqual(r.returncode,exit_code,r.stderr)
+                published={p.name:p.read_bytes() for p in self.raw()}
                 result=self.send(); self.assertEqual(result['state'],'UNKNOWN' if phase=='after_start' else 'SUCCEEDED')
+                self.assertTrue(all(p.read_bytes()==published[p.name] for p in self.raw() if p.name in published))
+                settled={p.name:p.read_bytes() for p in self.raw()}
+                self.assertTrue(published.keys() <= settled.keys())
+                positions=[json.loads(b)['raw_seq'] for b in settled.values()]
+                self.assertEqual(len(set(positions)),len(positions))
+                if phase!='after_start':
+                    self.assertLess(json.loads(settled[result['user_message_id']+'.json'])['raw_seq'],
+                                    json.loads(settled[result['assistant_message_id']+'.json'])['raw_seq'])
                 self.assertEqual(self.send(),result)
+                self.assertEqual({p.name:p.read_bytes() for p in self.raw()},settled)
 
 
 if __name__=='__main__': unittest.main()

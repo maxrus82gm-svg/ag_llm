@@ -1,0 +1,1690 @@
+[
+  {
+    "group": "initial",
+    "label": "before-bench",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 52.45,
+    "raw_sha256": "65ee905c353ed4298be0555c1e634afdd4ec967908c6fe7b0ea4e1ed647824fe"
+  },
+  {
+    "group": "initial",
+    "label": "d7d8",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 18 tests in 48.242s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 49.0,
+    "raw_sha256": "a436264e224b0e77dcbcdff86dc3b36c3e6f4415c8a635156b6d9c6c15049dd2"
+  },
+  {
+    "group": "initial",
+    "label": "env",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 0.47,
+    "raw_sha256": "3e6f62b68d289ed2c4b3a4f54ac667220d953abdab490e3eef5dd3d80ac75ead"
+  },
+  {
+    "group": "initial",
+    "label": "focus",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 12 tests in 48.263s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 49.22,
+    "raw_sha256": "bc685af5d18e5ca678585c9d100729e1823bb58896d719ee25276c3b0872ad2a"
+  },
+  {
+    "group": "initial",
+    "label": "green-all",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 3.604s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 4.44,
+    "raw_sha256": "d88e3b6eae0fabb54eaea967681560deac13af68f01e418e4258ae1b6ddaa7ad"
+  },
+  {
+    "group": "initial",
+    "label": "green-guard",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 4.165s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 5.19,
+    "raw_sha256": "b29698fff2a9434d4fea9ceb725bbdd5c04106e76da08ca2605ac5c49f9937a5"
+  },
+  {
+    "group": "initial",
+    "label": "green-original",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 4.765s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 5.61,
+    "raw_sha256": "d54413397f812bff8e2784516029cd8d8acf2198d91b5c23ab389443a0a6ea88"
+  },
+  {
+    "group": "initial",
+    "label": "green-rollback",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 5.423s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 6.12,
+    "raw_sha256": "bbcf2481ba2d12d9adf5de9baf30651ee54534c0cee0211ab861fa4185b73491"
+  },
+  {
+    "group": "initial",
+    "label": "js",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "# tests 228",
+      "# pass 228",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "seconds": 2.02,
+    "raw_sha256": "03a07d62573d3a56213b75536cfcb22609240327ba25e07231ae87ce8dab65a3"
+  },
+  {
+    "group": "initial",
+    "label": "pip",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 3.42,
+    "raw_sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+  },
+  {
+    "group": "initial",
+    "label": "raw",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 109 tests in 249.635s",
+      "OK (skipped=5)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 249.92,
+    "raw_sha256": "c8f234c6962ab706d4be75504b0dc6523a36df27613a39905ac955ce873d7f44"
+  },
+  {
+    "group": "initial",
+    "label": "red-all",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 1.334s",
+      "FAILED (failures=1)",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 2.08,
+    "raw_sha256": "c78abe0656f5bdd3ad791db561b3147973841b4889478526c8b104af75e93ec7"
+  },
+  {
+    "group": "initial",
+    "label": "red-clean",
+    "disk": "HDD",
+    "layout": "r",
+    "exit": 1,
+    "summary": [
+      "Ran 12 tests in 22.422s",
+      "FAILED (failures=10, errors=5)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 23.88,
+    "raw_sha256": "17eb61c8da78680305b6a78912589078ff490da93175ceeecc2372b9d22fa35c"
+  },
+  {
+    "group": "initial",
+    "label": "red-guard",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 1.435s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 2.14,
+    "raw_sha256": "0b51a477804efb8a31ed7f239bae8a5393521fa5bf68f3793f064132099b7695"
+  },
+  {
+    "group": "initial",
+    "label": "red-new",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 1,
+    "summary": [
+      "Ran 12 tests in 37.403s",
+      "FAILED (failures=11, errors=4)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 38.2,
+    "raw_sha256": "41ae2119b1029d4e69b3575e4c691597a2b8ff8e65382044ab9b34778d72f9de"
+  },
+  {
+    "group": "initial",
+    "label": "red-original",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 1.946s",
+      "FAILED (failures=1)",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 3.11,
+    "raw_sha256": "6419b508f94f4dcb7190512ac4041784c0ca21613b1eb3524634ea7decb37c10"
+  },
+  {
+    "group": "initial",
+    "label": "red-rollback",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 2.151s",
+      "FAILED (failures=1)",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 2.89,
+    "raw_sha256": "61eecefaa8c2013d04af6ea1a061222b86b4932bb16d7520625be79204dec9b9"
+  },
+  {
+    "group": "initial",
+    "label": "s1",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 18 tests in 16.440s",
+      "OK",
+      "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0"
+    ],
+    "seconds": 16.98,
+    "raw_sha256": "c04ff18a207f48c542618bb972c18dd2179a92c1e2309e03569146d34cba73fe"
+  },
+  {
+    "group": "initial",
+    "label": "s2",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 11.62,
+    "raw_sha256": "7e79435f0701f18677b54a210a4471d0d3049e2f3a9e439408db9987a2c3991b"
+  },
+  {
+    "group": "initial",
+    "label": "safety",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 7 tests in 57.045s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 57.41,
+    "raw_sha256": "2561de3d057b03d82102824339a15b68b029b9a98c4da73d3de41a5c8cfef0fb"
+  },
+  {
+    "group": "initial",
+    "label": "stamp-before",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 1,
+    "summary": [],
+    "seconds": 2.23,
+    "raw_sha256": "8b79fcfb9d7c1589875f375c346d84d2314d09dc94deae84781092b4cf7abc31"
+  },
+  {
+    "group": "initial",
+    "label": "stamp-check",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 0.748s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 1.05,
+    "raw_sha256": "e2c378639fd19173f2d8a80dc8e3724b46d5faa1e408492e81cb18d521d39ed2"
+  },
+  {
+    "group": "initial",
+    "label": "standard",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 4294967295,
+    "summary": [],
+    "seconds": 175.03,
+    "raw_sha256": "913ba89eb8585ab268260920e7481044faf49f7a5c5af06f4b4a9a5798c531ff"
+  },
+  {
+    "group": "change-time",
+    "label": "after-bench",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 1,
+    "summary": [],
+    "seconds": 111.47,
+    "raw_sha256": "36ecfa1ea14b633cc89ce22d8687696de2a7d6c34699b68172cbce11b09fa57a"
+  },
+  {
+    "group": "change-time",
+    "label": "d7d8",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 18 tests in 67.105s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 68.03,
+    "raw_sha256": "3deda529fcb68b777ae1ffb31150d468b54b644b017fb2c23e93ba295c87e86a"
+  },
+  {
+    "group": "change-time",
+    "label": "external-controls",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 8 tests in 36.212s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 36.84,
+    "raw_sha256": "2f7cf750a10a3b172e63e875ae4c79f3ef3f08819f7cbcd011ea6a4f11fa70e1"
+  },
+  {
+    "group": "change-time",
+    "label": "js",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "# tests 228",
+      "# pass 228",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "seconds": 2.25,
+    "raw_sha256": "d8ef8908c0f78b19aaf02f19314f096f85acadc04990f8d880aedf54137bae65"
+  },
+  {
+    "group": "change-time",
+    "label": "raw",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 1,
+    "summary": [
+      "Ran 110 tests in 311.999s",
+      "FAILED (failures=1, skipped=5)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 312.38,
+    "raw_sha256": "172fc6901ad29a854d50995d8a40d050f0db6104857641c9f381cc12fead8520"
+  },
+  {
+    "group": "change-time",
+    "label": "s1",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 18 tests in 22.099s",
+      "OK",
+      "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0"
+    ],
+    "seconds": 22.56,
+    "raw_sha256": "678faf1295558415e34bc60c4e49121c24ba1175c0bf9d4f28679441015b42a3"
+  },
+  {
+    "group": "change-time",
+    "label": "s2",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 15.97,
+    "raw_sha256": "12547d73165ea882b0f3217cff0fcd5cda11b06487439944c79a05c2f2bf05e0"
+  },
+  {
+    "group": "change-time",
+    "label": "safety",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 7 tests in 65.603s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 65.86,
+    "raw_sha256": "d96a94bbe8f736e874d7042f3c8e71591dbb212f3221d0366abb38264ee34b56"
+  },
+  {
+    "group": "change-time",
+    "label": "stamp-green",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 2.02,
+    "raw_sha256": "6c9609b8de28c4c8516000ea2dccfc44e360a8ea80f6cd54d1f398745e84bd9a"
+  },
+  {
+    "group": "change-time",
+    "label": "stamp-test",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 2.854s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 3.22,
+    "raw_sha256": "832bd7ddb3a038503f829d984d8555dfd898354e6eda3096d23ae41ec0be4179"
+  },
+  {
+    "group": "change-time",
+    "label": "standard",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 4294967295,
+    "summary": [],
+    "seconds": 273.84,
+    "raw_sha256": "5771cbde51429a5490ff3e443b9401d8352882e9af59bb08e304e820cbdd4517"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "cold-green",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 1.680s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 2.0,
+    "raw_sha256": "2dfe97ae3951afce5b85874bb0806bf99f7c1db54324ebcb8adf8d5cb22366a2"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "cold-red",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 3.287s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 3.81,
+    "raw_sha256": "cf33898b8e24a48a869981912e759d1bd9c005ba98f44c8dba1d59a2ec345c9f"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "green-all",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 8.013s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 11.49,
+    "raw_sha256": "7e02154a93518c1305ae5f98934584cc024a22faa6df43ffcd353fe0741a621b"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "green-final",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 16 tests in 128.054s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 129.58,
+    "raw_sha256": "a874e5c7bf44bfe30dad304b443c825d5ed754fdaefbf4cefbd110eff73aeca6"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "green-guard",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 12.450s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 13.42,
+    "raw_sha256": "17d1aa39cc9bc9771a6bda551883b8e0bcfb4cc59bd66233b6213494b3941445"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "green-original",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 8.242s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 9.52,
+    "raw_sha256": "7942da617bbb731748d9e36f57a21dc76c7477a79c5aa6a4d53d9c28b4ebce13"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "green-rollback",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 12.509s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 13.53,
+    "raw_sha256": "08da1193c9cf6128c594d65e70132d7048af7b60ac140e6fc914d7292963a9ff"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "nested",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 34.12,
+    "raw_sha256": "dacb688833a9c129e97d932af160c1c86322bcad4f5c4257e9f342d4efcd6f43"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "paired-after",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 60.09,
+    "raw_sha256": "4e5b53ca75545b92c6b9c33ea3c8a07a47006f67fc146a102e2002def1146cbc"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "paired-before",
+    "disk": "HDD",
+    "layout": "r",
+    "exit": 0,
+    "summary": [],
+    "seconds": 43.2,
+    "raw_sha256": "d1be264651517ea905fc4c8759fad4f1a50d07eb7d3db42223f70608bda8fd83"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "raw",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 111 tests in 293.838s",
+      "OK (skipped=5)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 294.62,
+    "raw_sha256": "e87a720cfb4078b55a02b524a1b444576cc86ef5705c8dd57171f55a4d06bccd"
+  },
+  {
+    "group": "prefetch-hdd",
+    "label": "standard",
+    "disk": "HDD",
+    "layout": "s",
+    "exit": 4294967295,
+    "summary": [],
+    "seconds": 472.53,
+    "raw_sha256": "22c056c48a4cd80b263e21c98b217491c8954c9eca6e93fd86c806b04e128f56"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "bridge",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 31 tests in 68.018s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 69.2,
+    "raw_sha256": "2bd0e2b8bd7b565f777d13bec5273647465398a6866119861e86aa49972d2573"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "context-baseline",
+    "disk": "SSD",
+    "layout": "b0",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.511s",
+      "FAILED (errors=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 2.14,
+    "raw_sha256": "6d4d58cdfa6a8cedce40890969f7579f2784fc5cd8c8a3d6480bc7656870fef8"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "context",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 1,
+    "summary": [
+      "Ran 29 tests in 1.978s",
+      "FAILED (errors=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 3.52,
+    "raw_sha256": "34830523429c12293b7e237cac2a0b8cb13b22f7479dbcf8ba39fcc059994dd0"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "d7d8",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 18 tests in 18.418s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 19.41,
+    "raw_sha256": "4f8caaf650d6aca725e5b0d04a2a53b09fa7d17163c5a060a20e0e8995e88b95"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "external-controls",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 8 tests in 39.820s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 40.48,
+    "raw_sha256": "65964ed1f5028b7e24e85762d6f3ac9d56d009e193b0307967cfd76a893e6902"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "external",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 87 tests in 67.080s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 68.2,
+    "raw_sha256": "70b94b9cf10a91b3c3d51f0009e7a5292d96b41a8cf4af242efdd62e0faebbdb"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "extra",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 0,
+    "summary": [
+      "Ran 4 tests in 1.549s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 3.27,
+    "raw_sha256": "1df3157981798d2b6783f087070e42f4d4c10cf761c21f147d985039e7dc364b"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "h70-controls",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 0,
+    "summary": [
+      "Ran 2 tests in 6.010s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 7.03,
+    "raw_sha256": "56515097a75b59d66be0972a4749c6c93fc79303025e7147962e614945649e53"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "js-standard",
+    "disk": "SSD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "# tests 151",
+      "# pass 151",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "seconds": 2.19,
+    "raw_sha256": "f23b43c6bb6ee8f169aac5b4e869dae7f2e9477f7da2d874565e5ea443682865"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "js",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "# tests 228",
+      "# pass 228",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "seconds": 2.83,
+    "raw_sha256": "314dd9a1d2cc23a8cca6e51fe10c83daf02f2c3ec56d741b238a78425aecf489"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "launcher",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 61 tests in 23.482s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 24.19,
+    "raw_sha256": "f33cb125ea46799455e87ad209042fd4063d9ebf7688ce243f82edbb79ce7328"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "neg-bounded",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 1.108s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 1.73,
+    "raw_sha256": "c02f79f504ceb2e31de730dcae8bb6d6ef3cde1caab101e5c9e9ed883b44b4dd"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "neg-duplicate",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.153s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.44,
+    "raw_sha256": "8538054cb19d7fbc0be0009ef0293aa0e4ac51ce5eb140dc1d4364e6cda7e7e9"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "neg-late",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.237s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.64,
+    "raw_sha256": "e82e4bf15ff7028b44c2536a1d161a7b712455d7c6563552deaef4ed9c83cf7c"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "neg-local",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.319s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.66,
+    "raw_sha256": "b4801e8567a56781dd30502a019caa4ae4cdc92a46ca8bf0539cefe20927efb7"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "neg-resend",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 1.207s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 1.72,
+    "raw_sha256": "07ffca703316e01db4f90e8d75287034f963076b8747bd25f759ea73c409e433"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "neg-rollback",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.109s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.41,
+    "raw_sha256": "b9a779621c9775f7a5afbb550078975ab1882153c96b80a87d009e06dbdb00ca"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "neg-stale",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.087s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.41,
+    "raw_sha256": "8cabdcf2e21d1fa9be9862e9028937999e0ec2251e744df4ee758aed7fed0856"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "neg-title",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.085s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.44,
+    "raw_sha256": "b7fbbcff9033114145c5b07c47e59de306ae08ba0c983e5d547fb4690649137f"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "neg-tk",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.262s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.58,
+    "raw_sha256": "19eedc78c10b795ac09071f8762996ff9139675864ed690d37fb7b590b8765b0"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "ordinary",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 54 tests in 95.622s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 96.95,
+    "raw_sha256": "1b212ea39a39ff74f8c296241efaf6b1895b59233b7f322f99054366b3c2f8a8"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "red-final",
+    "disk": "SSD",
+    "layout": "r",
+    "exit": 1,
+    "summary": [
+      "Ran 16 tests in 13.816s",
+      "FAILED (failures=13, errors=6)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 14.62,
+    "raw_sha256": "ad05db500af74d619b17d5d227d145615d77affacf26db1196d8f8d0c2c871fe"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "s1",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 18 tests in 18.056s",
+      "OK",
+      "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0"
+    ],
+    "seconds": 18.41,
+    "raw_sha256": "7de2ba1ada327aa9889512879b4d747b4902c380241d28d567e433684d351c2c"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "s2",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 15.06,
+    "raw_sha256": "3b1a9e724b860ceb18cc9aa80548a7e91d7a5865702ea53dd5f0fe03ecc2bcfc"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "s4-s5",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 1,
+    "summary": [
+      "Ran 30 tests in 73.849s",
+      "FAILED (errors=1)"
+    ],
+    "seconds": 74.86,
+    "raw_sha256": "3f516a0b89f79ba8c591090094bb39b13095a5fdbf58ef80ea6fb9009593fa5c"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "s5-baseline",
+    "disk": "SSD",
+    "layout": "r",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 2.928s",
+      "FAILED (errors=1)"
+    ],
+    "seconds": 3.62,
+    "raw_sha256": "2c3c0c9cd8ac7238393c06d6c8c38cc875e4d095ad01688a84ecdb9f77ddefce"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "s5-normal-before",
+    "disk": "SSD",
+    "layout": "r",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 3.190s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 4.28,
+    "raw_sha256": "67a8bce834737122acaf775052a71cf0aced66ed2c4b490d1ad6b4743e41f7fc"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "s5-normal",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 3.008s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 3.73,
+    "raw_sha256": "ad56d566b6b7fe6e4056445e8dbe7c0eb11bf11d5efd70bb5b4000d8c2b212fd"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "s5-original",
+    "disk": "SSD",
+    "layout": "b0",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 3.014s",
+      "FAILED (errors=1)"
+    ],
+    "seconds": 3.7,
+    "raw_sha256": "aa429d14dc418d72b2ac7def820f3ae6446e1d855d4a83ced5fc8a1e54e0dc9a"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "safety",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 7 tests in 76.363s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 76.75,
+    "raw_sha256": "408be6e6d1bd7f82dd9337946a8995574d7b49f3d013d1f08f69f1c48b3d1716"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "smoke",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 5 tests in 8.656s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 9.2,
+    "raw_sha256": "089bdf8215532edd276467d49784347e8cb2f1c67841bd07d05021678b73a8c2"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "ssd-after",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 33.72,
+    "raw_sha256": "09747a7e175e052ea1051486f5adb67d6b83afc270a7bea13005a2efea7ba44e"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "ssd-before",
+    "disk": "SSD",
+    "layout": "r",
+    "exit": 0,
+    "summary": [],
+    "seconds": 16.5,
+    "raw_sha256": "e4e827f998fc174cd03758a0ce91ac656bf06ba6aeb0fe6a25dd5e01439d9d45"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "ssd-nested",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 21.73,
+    "raw_sha256": "6bd1c18043aa4ddd3ce00088ad167d408fc0534edf55626ac5dbcfce19041964"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "turn",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 30 tests in 41.213s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 41.94,
+    "raw_sha256": "a5a6d1b17d7642d5534bded368d42cef33b49823e2e90a2dc5193d7977ff963a"
+  },
+  {
+    "group": "prefetch-ssd",
+    "label": "web-storage",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 21 tests in 24.509s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 25.17,
+    "raw_sha256": "69bd14724966bd65f48cdb1d74338d7fc564e6b3508f933df02e2503ea713243"
+  },
+  {
+    "group": "final",
+    "label": "hdd-after",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 58.44,
+    "raw_sha256": "4aca89819da431e1a746635e914272aa65bc6388f50b6fab74ae5764158a90fc"
+  },
+  {
+    "group": "final",
+    "label": "nested",
+    "disk": "HDD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 40.88,
+    "raw_sha256": "7381c38989936d04436a278399a85781d31034ba71379f8057f65b11b837d2e9"
+  },
+  {
+    "group": "final",
+    "label": "bridge",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 31 tests in 78.371s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 79.33,
+    "raw_sha256": "724fbe6930256793dbbceda13928ecc9e31ac11fa95a1232d4f016c75105d5f8"
+  },
+  {
+    "group": "final",
+    "label": "context",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 1,
+    "summary": [
+      "Ran 29 tests in 2.228s",
+      "FAILED (errors=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 3.88,
+    "raw_sha256": "119588655cc076e09fe1b65f1ac6bd8bcaa67d3b94c655529081bbe8b27d4c26"
+  },
+  {
+    "group": "final",
+    "label": "d7d8",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 18 tests in 19.755s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 21.11,
+    "raw_sha256": "4d71943774f7e16441e3b1e6849910b527b7f96b8972106b89d6b5953b9bd152"
+  },
+  {
+    "group": "final",
+    "label": "damage-green",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 0.241s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.53,
+    "raw_sha256": "56968f7c1cd89b0dd5d5361d951807e875d6dfe20bac9912d65c0367d229601d"
+  },
+  {
+    "group": "final",
+    "label": "damage-red",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.264s",
+      "FAILED (errors=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.56,
+    "raw_sha256": "4f1d99a027c3238d0f7665edc543c8f2ac3ff36aeaa27a4dac05cd79b8e6f3ed"
+  },
+  {
+    "group": "final",
+    "label": "external-controls",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 8 tests in 29.725s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 30.28,
+    "raw_sha256": "e67beeb96d58a885101a38ee9c3b34d7ac2ee155d4cccd3013be8c0dd6be47af"
+  },
+  {
+    "group": "final",
+    "label": "external-serial",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 87 tests in 45.572s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 46.27,
+    "raw_sha256": "baa826a0a825fca6dbb4f0388838a1ace7824ea5e0c4948142dfcc903493806d"
+  },
+  {
+    "group": "final",
+    "label": "external",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 1,
+    "summary": [
+      "Ran 87 tests in 64.636s",
+      "FAILED (errors=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 65.56,
+    "raw_sha256": "4e01cc3825c1a786849b180d9b02850485bd558ce830f7300b865e894b2723b9"
+  },
+  {
+    "group": "final",
+    "label": "extra",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 0,
+    "summary": [
+      "Ran 4 tests in 1.261s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 2.53,
+    "raw_sha256": "5d09d6775387dea1862bd9abebad2bda17b336feff9ef92a603eb2adb3ef9b3c"
+  },
+  {
+    "group": "final",
+    "label": "green-all",
+    "disk": "SSD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 1.998s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 2.72,
+    "raw_sha256": "2a9d18bf47e3e24801162b04f0ae2267d99e3171897d2ae395d65efd248a9969"
+  },
+  {
+    "group": "final",
+    "label": "green-final",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 16 tests in 15.710s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 16.47,
+    "raw_sha256": "947d24096c0806b17bc278da5499dd6cd44b9289c66fcf3d9d279328afc75980"
+  },
+  {
+    "group": "final",
+    "label": "green-guard",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 2.035s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 3.22,
+    "raw_sha256": "e14cc508105f566e1bf3ce546860ec5090074401f06c1e91f8ccb158c60664a5"
+  },
+  {
+    "group": "final",
+    "label": "green-original",
+    "disk": "SSD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 1.955s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 3.14,
+    "raw_sha256": "a74c45c03bd3ad3872723a633ad951930026532779dc00503e3f16c8eeca679d"
+  },
+  {
+    "group": "final",
+    "label": "green-rollback",
+    "disk": "SSD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 1.905s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 2.64,
+    "raw_sha256": "4dfcafe4071e1a6c59bd2bf9938a0648a1c9e79498d8d793b7e55bf8690713db"
+  },
+  {
+    "group": "final",
+    "label": "h70-controls",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 0,
+    "summary": [
+      "Ran 2 tests in 4.857s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 5.59,
+    "raw_sha256": "d87a2f471a251a18cefaa8762fd6a538869dfef779ba480236864bb1ff6b6f5d"
+  },
+  {
+    "group": "final",
+    "label": "js-standard",
+    "disk": "SSD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "# tests 151",
+      "# pass 151",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "seconds": 1.95,
+    "raw_sha256": "e3a3cec298d7a72c6c743f5037eb340b65aff32cb8c2e90941537da49419d462"
+  },
+  {
+    "group": "final",
+    "label": "js",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "# tests 228",
+      "# pass 228",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "seconds": 1.97,
+    "raw_sha256": "2bea4c0d7921ef963b4dd29fd471f05990a01b901bba6b9f1282e173b6d84981"
+  },
+  {
+    "group": "final",
+    "label": "launcher",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 61 tests in 23.216s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 23.92,
+    "raw_sha256": "807282068893edbbf32b876aa8f6a3c33c994d81104986a5fef2a942cae23ab1"
+  },
+  {
+    "group": "final",
+    "label": "neg-bounded",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.973s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 1.5,
+    "raw_sha256": "7dcda4eb0f6745d62dfd7d9ddbb5dc0532b6b2a48bc7e8b6582700d7daa4d00e"
+  },
+  {
+    "group": "final",
+    "label": "neg-duplicate",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.101s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.36,
+    "raw_sha256": "9d3b796e3a313d891a2fad2a695d72456d0fc62e0e6e47a43c8fb80b0a044546"
+  },
+  {
+    "group": "final",
+    "label": "neg-late",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.232s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.55,
+    "raw_sha256": "2743cde0c1ce54c9d19b6870d2a1012f5179251b6ac7d00d19dcd389d9e14c6b"
+  },
+  {
+    "group": "final",
+    "label": "neg-local",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.299s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.58,
+    "raw_sha256": "fb775cd95a31418ff7c2f98b78fca86dd2a9b49c45ad96427a5dfe55d0d55604"
+  },
+  {
+    "group": "final",
+    "label": "neg-resend",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 1.012s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 1.47,
+    "raw_sha256": "815e20d2e42cf9e4a6a00d9cc9120cace2e269a665a45fef3f6dffd08f73fc27"
+  },
+  {
+    "group": "final",
+    "label": "neg-rollback",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.111s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.41,
+    "raw_sha256": "0c649521af662cb065c5a9087a6d47a5570d8a1e016d95d4e46579e172e116bd"
+  },
+  {
+    "group": "final",
+    "label": "neg-stale",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.096s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.44,
+    "raw_sha256": "55bd757bab24efe0011488941cc75e17ec5208cc5386bd64f9f505812ea55fcb"
+  },
+  {
+    "group": "final",
+    "label": "neg-title",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.091s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.36,
+    "raw_sha256": "d617f9054c1b32718b5d6066cb4c058e9b8c45ebb318b4c210070ac807288f1d"
+  },
+  {
+    "group": "final",
+    "label": "neg-tk",
+    "disk": "SSD",
+    "layout": "m",
+    "exit": 1,
+    "summary": [
+      "Ran 1 test in 0.250s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 0.53,
+    "raw_sha256": "b284bc72fb1172d20e011644fd697a39e745c01cb7877c60fddf86ad5f283045"
+  },
+  {
+    "group": "final",
+    "label": "ordinary",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 54 tests in 117.914s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 118.83,
+    "raw_sha256": "436ee2e829d84210af872317d294ec3c83df2fb4160e8091e204096639b99bd0"
+  },
+  {
+    "group": "final",
+    "label": "raw",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 111 tests in 26.666s",
+      "OK (skipped=5)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 26.98,
+    "raw_sha256": "2901961e40e9950f476f7cf713529c00e0764fa54a657563258f2b87c398214f"
+  },
+  {
+    "group": "final",
+    "label": "red-final",
+    "disk": "SSD",
+    "layout": "r",
+    "exit": 1,
+    "summary": [
+      "Ran 16 tests in 16.259s",
+      "FAILED (failures=13, errors=6)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 17.39,
+    "raw_sha256": "1d0ef81689ee09c76474bb2c3a4235ccafacf6bb3509c17e1556e8a08bd05faa"
+  },
+  {
+    "group": "final",
+    "label": "restart",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 15.3,
+    "raw_sha256": "d88be42db70cdde758c3edac6368f33aa4ffb7b4c260eeaece606369574d33a3"
+  },
+  {
+    "group": "final",
+    "label": "s1",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 18 tests in 17.710s",
+      "OK",
+      "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0"
+    ],
+    "seconds": 18.11,
+    "raw_sha256": "a96f2700d49704788c3cf2d02d98f13ad8e3584f11d8a7fff55174cb88d55dbb"
+  },
+  {
+    "group": "final",
+    "label": "s2",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 14.95,
+    "raw_sha256": "6e7bf7eac0fad693d7d725885f9431ee8bb059514ca67bf1b41ba92d372fc043"
+  },
+  {
+    "group": "final",
+    "label": "s4-s5",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 29 tests in 87.961s",
+      "OK"
+    ],
+    "seconds": 89.22,
+    "raw_sha256": "37f1f8a66d2e4a1189baab457ac49a51eb658077f2e163268ccce40867bc997a"
+  },
+  {
+    "group": "final",
+    "label": "s5-normal",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 1 test in 3.186s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 3.97,
+    "raw_sha256": "74ba9a1c1ca0b0dcc43fe768a6157b81eb19ae50387a546091fe6b74869be454"
+  },
+  {
+    "group": "final",
+    "label": "safety",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 7 tests in 99.758s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 100.09,
+    "raw_sha256": "6fa568d5345e28fa64fab300a4b75dc87ef68e75917d7b4b4fbe75ec11215c09"
+  },
+  {
+    "group": "final",
+    "label": "smoke",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 5 tests in 6.789s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 7.28,
+    "raw_sha256": "b6b4596856210e306fa46e7594beaf9d018e5d2ba62929c4b325db0f73df32d8"
+  },
+  {
+    "group": "final",
+    "label": "ssd-after",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 49.22,
+    "raw_sha256": "6c94b8dbe6127fad5b9cbe19e74d611e876aa5814973c404f42a3c0817502e68"
+  },
+  {
+    "group": "final",
+    "label": "ssd-nested",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [],
+    "seconds": 37.22,
+    "raw_sha256": "510cf56f8dbdba71498b8c365f4a5c28eac94bab10ba8a8cb20cf131bd792f2e"
+  },
+  {
+    "group": "final",
+    "label": "standard",
+    "disk": "SSD",
+    "layout": "s",
+    "exit": 0,
+    "summary": [
+      "Ran 140 tests in 246.857s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ],
+    "seconds": 247.75,
+    "raw_sha256": "fc8719ed62ed5d489b1dd6cc37c1201368598c3065e6ed3c87255f7ac3e9a2d3"
+  },
+  {
+    "group": "final",
+    "label": "turn",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 30 tests in 65.468s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 66.17,
+    "raw_sha256": "15a2ffd198d11d332447d3170c97e73528b0bbbfe9e41a970d82e772fa73efb6"
+  },
+  {
+    "group": "final",
+    "label": "web-storage",
+    "disk": "SSD",
+    "layout": "g",
+    "exit": 0,
+    "summary": [
+      "Ran 21 tests in 23.680s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "seconds": 24.3,
+    "raw_sha256": "dded15eeb587954ef15e8c845bfea6f67edd2d60de58528fa42fa3b9b1e4bd50"
+  }
+]

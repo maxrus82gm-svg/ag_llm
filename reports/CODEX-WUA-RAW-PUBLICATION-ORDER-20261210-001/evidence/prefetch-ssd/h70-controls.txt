@@ -1,0 +1,10 @@
+test_artificial_hold_is_detected (test_cloudru_oracle_controls.CloudRuOracleControls.test_artificial_hold_is_detected) ... ok
+test_unexpected_dispatch_in_mock_trace_is_detected (test_cloudru_oracle_controls.CloudRuOracleControls.test_unexpected_dispatch_in_mock_trace_is_detected) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.010s
+
+OK
+STANDARD_NOT_HELD EXPECTED RED test_registered_standard_sends_selected_cloudru_without_catalog_preflight
+CATALOG_NO_POST EXPECTED RED test_catalog_probe_does_not_authorize_a_turn
+OFFLINE_NETWORK_DENIALS=0

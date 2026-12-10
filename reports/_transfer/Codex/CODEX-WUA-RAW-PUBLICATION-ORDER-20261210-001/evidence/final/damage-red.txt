@@ -1,0 +1,29 @@
+test_bad_counter_and_conflicting_publications_are_never_guessed (test_ultra_chat_storage.PublicationOrderTests.test_bad_counter_and_conflicting_publications_are_never_guessed) ... ERROR
+
+======================================================================
+ERROR: test_bad_counter_and_conflicting_publications_are_never_guessed (test_ultra_chat_storage.PublicationOrderTests.test_bad_counter_and_conflicting_publications_are_never_guessed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\test_ultra_chat_storage.py", line 543, in test_bad_counter_and_conflicting_publications_are_never_guessed
+    refused()
+  File "<scratch>\g\test_ultra_chat_storage.py", line 528, in refused
+    cs.commit_raw_message(root, ch, mid(3), "user", "x")
+  File "<scratch>\g\context_storage.py", line 800, in commit_raw_message
+    metadata = _reserve_raw_seq(writer, chat_parts, metadata)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\context_storage.py", line 2355, in _reserve_raw_seq
+    highest = _scan_raw_positions(writer, chat_parts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\context_storage.py", line 2327, in _scan_raw_positions
+    problem = _message_problem(record, name[:-5], chat_parts[-1], writer.workspace_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\context_storage.py", line 1717, in _message_problem
+    if not isinstance(data.get("original_text"), str) or data.get("role") not in _MESSAGE_ROLES:
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: unhashable type: 'list'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.264s
+
+FAILED (errors=1)
+OFFLINE_NETWORK_DENIALS=0

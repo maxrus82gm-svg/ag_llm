@@ -1,0 +1,33 @@
+test_all_ambiguous_numbers_excluded_before_paging (test_ultra_chat_read.HistoryTests.test_all_ambiguous_numbers_excluded_before_paging) ... FAIL
+
+======================================================================
+FAIL: test_all_ambiguous_numbers_excluded_before_paging (test_ultra_chat_read.HistoryTests.test_all_ambiguous_numbers_excluded_before_paging)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\m\test_ultra_chat_read.py", line 249, in test_all_ambiguous_numbers_excluded_before_paging
+    self.assertEqual([m["message_id"] for m in page["messages"]], [mid(10)])
+AssertionError: Lists differ: ['msg[27 chars]000007', 'msg_00000000000000000000000000000008[77 chars]00a'] != ['msg[27 chars]00000a']
+
+First differing element 0:
+'msg_00000000000000000000000000000007'
+'msg_0000000000000000000000000000000a'
+
+First list contains 3 additional elements.
+First extra element 1:
+'msg_00000000000000000000000000000008'
+
+- ['msg_00000000000000000000000000000007',
+-  'msg_00000000000000000000000000000008',
+-  'msg_00000000000000000000000000000009',
+-  'msg_0000000000000000000000000000000a']
+? ^
+
++ ['msg_0000000000000000000000000000000a']
+? ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.153s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

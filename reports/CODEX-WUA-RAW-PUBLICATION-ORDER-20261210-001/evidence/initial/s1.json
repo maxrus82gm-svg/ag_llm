@@ -1,0 +1,31 @@
+{
+  "label": "s1",
+  "layout": "g",
+  "kind": "direct",
+  "args": [
+    "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+  ],
+  "exit": 0,
+  "seconds": 16.98,
+  "raw_sha256": "c04ff18a207f48c542618bb972c18dd2179a92c1e2309e03569146d34cba73fe",
+  "files": {
+    "context_storage.py": "f40aa1c3ce56d8c4d19db06445bd7acf393c2b0e05398a626ea4400fc250f6a9",
+    "test_ultra_chat_storage.py": "7c496763dbeeb3f928d39a56cfcc1c1c4301ad5366477f0bf018e7dbd7818ff4",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "40ddd92848edb8ec82fbcd975cfedfe65e81fe444dcb7e511a27eea3632904c1",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "62c7862f9416b01dced6aa1af79a33305208f20f737138f8c9ebf00efbddc126"
+  },
+  "summary": [
+    "Ran 18 tests in 16.440s",
+    "OK",
+    "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0"
+  ]
+}

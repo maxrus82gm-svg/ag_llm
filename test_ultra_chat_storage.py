@@ -166,7 +166,8 @@ class FormatTests(Base):
         raw = path.read_bytes()
         stored = json.loads(raw)
         self.assertEqual(list(stored), ["schema_version", "workspace_id", "chat_id", "message_id", "role", "created_at",
-                                        "original_text", "producer", "task_block_id"])
+                                         "raw_seq", "original_text", "producer", "task_block_id"])
+        self.assertEqual(stored["raw_seq"], 1)
         self.assertEqual((stored["schema_version"], stored["workspace_id"], stored["chat_id"], stored["role"],
                           stored["original_text"], stored["producer"], stored["task_block_id"]),
                          (1, workspace_id, chat, "assistant", "ответ\n<b>", producer, tb))
@@ -194,7 +195,7 @@ class FormatTests(Base):
         self.assertEqual(legacy.read_bytes(), legacy_bytes, "an old RAW is never rewritten")
         self.assertEqual(meta.read_bytes(), meta_bytes, "chat writers never touch workspace.json")
         stored = json.loads(card_path.read_text(encoding="utf-8"))
-        self.assertEqual(stored, {**card, "title": "Переименован"})
+        self.assertEqual(stored, {**card, "title": "Переименован", "raw_seq_reserved": 2})
         self.assertEqual(renamed, stored)
         self.assertEqual([m["original_text"] for m in cs.load_chat_messages(root, chat)], ["старое", "новое", "ответ"])
 
@@ -384,6 +385,203 @@ class RawIdempotencyTests(Base):
         ids = {cs.append_raw_message(root, chat, "user", "одинаково")["message_id"] for _ in range(3)}
         self.assertEqual(len(ids), 3)
         self.assertEqual(len(self.messages(root, chat)), 3)
+
+
+class PublicationOrderTests(Base):
+    def test_cold_read_releases_workspace_and_rechecks_import_before_reserve(self):
+        root, wid, ch = self.workspace()
+        first = cs.commit_raw_message(root, ch, mid(1), "assistant", "first")
+        path = Path(first["path"])
+        original = cs._read_file_bounded
+        under_lock = []
+
+        def intercept(anchor, parts, limit):
+            payload = original(anchor, parts, limit)
+            if parts[-1] == path.name:
+                under_lock.append(bool(cs._held_writer_locks()))
+                if len(under_lock) == 1:
+                    # A different writer finishes an import while the cold reader has old bytes.
+                    with cs._existing_workspace_writer(root, wid):
+                        path.write_bytes(cs._json_bytes(dict(json.loads(payload), raw_seq=7)))
+                        card = path.parents[1] / "metadata.json"
+                        card.write_bytes(cs._json_bytes(dict(json.loads(card.read_bytes()), title="import")))
+            return payload
+
+        with patch.object(cs, "_read_file_bounded", intercept):
+            second = cs.commit_raw_message(root, ch, mid(2), "assistant", "next")
+        self.assertEqual(under_lock, [False, True])
+        self.assertEqual(second["raw_seq"], 8)
+        self.assertEqual(self.card(root, ch)["title"], "import")
+
+    def test_import_preserving_name_size_and_mtime_cannot_reuse_a_number(self):
+        root, _, ch = self.workspace()
+        first = cs.append_raw_message(root, ch, "user", "first")
+        cs.append_raw_message(root, ch, "assistant", "second")
+        path = Path(first["path"])
+        st = path.stat()
+        imported = dict(json.loads(path.read_bytes()), raw_seq=3)
+        path.write_bytes(cs._json_bytes(imported))
+        os.utime(path, ns=(st.st_atime_ns, st.st_mtime_ns))
+        self.assertEqual((path.stat().st_size, path.stat().st_mtime_ns), (st.st_size, st.st_mtime_ns))
+        self.assertEqual(cs.append_raw_message(root, ch, "user", "next")["raw_seq"], 4)
+        self.assertEqual([m["raw_seq"] for m in cs.load_chat_messages(root, ch)], [2, 3, 4])
+
+    def test_writer_reconciles_past_page_limits_and_reuses_only_unchanged_files(self):
+        root, _, ch = self.workspace()
+        def send(n):
+            return cs.commit_raw_message(root, ch, mid(n), "user", str(n))
+        first = send(1)
+        send(2)
+        send(3)
+        with self.assertRaises(cs.StorageReadError):
+            cs.read_chat_history_bounded(root, ch, limits=cs.ReadLimits(max_message_files=2))
+        seen = []
+        original = cs._read_file_bounded
+        def trace(anchor, parts, limit):
+            if parts[-2] == "messages":
+                seen.append(parts[-1])
+            return original(anchor, parts, limit)
+        with patch.object(cs, "_read_file_bounded", trace):
+            self.assertEqual(send(4)["raw_seq"], 4)
+        self.assertNotIn(mid(1)+".json", seen, "a warm append re-read the entire history")
+        # A changed immutable record from an explicit import invalidates the old observation.
+        path = Path(first["path"])
+        path.write_text(json.dumps(dict(json.loads(path.read_bytes()), raw_seq=101)), encoding="utf-8")
+        self.assertEqual(send(5)["raw_seq"], 102)
+        path.write_bytes(b"{")
+        with self.assertRaises(cs.StorageWriteError):
+            send(6)
+        self.assertEqual(self.card(root, ch)["raw_seq_reserved"], 102)
+
+    def test_metadata_size_and_unknown_fields_checked_before_publication(self):
+        root, _, ch = self.workspace()
+        path = root / ".ultra/chats" / ch / "metadata.json"
+        card = {**self.card(root, ch), "extra": ""}
+        card["extra"] = "x" * (cs.DEFAULT_READ_LIMITS.max_chat_metadata_bytes - len(cs._json_bytes(card)))
+        path.write_bytes(cs._json_bytes(card))
+        before = snapshot(root)
+        with self.assertRaises(cs.StorageWriteError):
+            cs.append_raw_message(root, ch, "user", "overflow")
+        self.assertEqual(before, snapshot(root))
+
+    def test_equal_and_backwards_clocks_reopen_and_replay(self):
+        root, _, chat = self.workspace()
+        with patch.object(cs, "_utc_now_iso", side_effect=["2026", "2026", "2025"]):
+            for n in (3, 2, 1):
+                cs.commit_raw_message(root, chat, mid(n), "user", str(n))
+        code = ("r, ch = sys.argv[2:4]\n"
+                "print(json.dumps([[m['original_text'] for m in cs.load_chat_messages(r,ch)],"
+                "[m['text'] for m in cs.read_chat_history_bounded(r,ch)['messages']]]))")
+        self.assertEqual(json.loads(self.finish(self.spawn(code, root, chat))), [["3", "2", "1"]] * 2)
+        before = snapshot(root)
+        replay = cs.commit_raw_message(root, chat, mid(2), "user", "2")
+        self.assertEqual((replay["created"], replay["raw_seq"]), (False, 2))
+        self.assertEqual(snapshot(root), before)
+        self.assertEqual(self.card(root, chat)["raw_seq_reserved"], 3)
+
+    def test_reservation_survives_title_rename_rollback_import_and_restore(self):
+        root, wid, other = self.workspace()
+        ch = cs.create_chat_record(root, auto_title=True)["chat"]["chat_id"]
+        path = root / ".ultra/chats" / ch / "metadata.json"
+        original = {**self.card(root, ch), "ordinary_chat_model": "kept", "future": {"a": 1}}
+        path.write_text(json.dumps(original), encoding="utf-8")
+        def append(n):
+            return cs.commit_raw_message(root, ch, mid(n), "user", "first question")["raw_seq"]
+        self.assertEqual(append(1), 1)
+        saved = self.card(root, ch)
+        self.assertEqual((saved["title"], saved["raw_seq_reserved"]), ("first question", 1))
+        copy = self.base / "backup"
+        shutil.copytree(root, copy)
+        self.assertEqual(append(2), 2)
+        path.write_text(json.dumps(saved), encoding="utf-8")  # old plausible counter
+        self.assertEqual(append(3), 3)
+        path.write_text(json.dumps(original), encoding="utf-8")  # lost counter
+        self.assertEqual(append(4), 4)
+        cs.rename_chat(root, ch, "changed")
+        card = self.card(root, ch)
+        self.assertEqual((card["raw_seq_reserved"], card["ordinary_chat_model"], card["future"]), (4, "kept", {"a": 1}))
+        msg = path.parent / "messages" / (mid(42) + ".json")
+        msg.write_text(json.dumps(dict(self.messages(root, ch)[mid(1)+".json"], message_id=mid(42), raw_seq=99)),
+                       encoding="utf-8")
+        self.assertEqual(append(5), 100)
+        self.assertEqual(cs.commit_raw_message(root, other, mid(1), "user", "independent")["raw_seq"], 1)
+        self.assertEqual(cs.commit_raw_message(copy, ch, mid(2), "user", "restored",
+                                              expected_workspace_id=wid)["raw_seq"], 2)
+        restored, _, _ = self.workspace("independent")
+        cs.create_chat(restored, chat_id=ch)
+        self.assertEqual(cs.commit_raw_message(restored, ch, mid(1), "tool", "other")["raw_seq"], 1)
+        path.unlink()
+        before = snapshot(root)
+        with self.assertRaises((cs.StorageWriteError, cs.ChatNotFoundError)):
+            append(6)
+        self.assertEqual(snapshot(root), before)
+
+    def test_bad_counter_and_conflicting_publications_are_never_guessed(self):
+        root, _, ch = self.workspace()
+        path = root / ".ultra/chats" / ch / "metadata.json"
+        for n in (1, 2):
+            cs.commit_raw_message(root, ch, mid(n), "user", "x")
+        original = path.read_bytes()
+        def refused():
+            before = snapshot(root)
+            with self.assertRaises(cs.StorageWriteError):
+                cs.commit_raw_message(root, ch, mid(3), "user", "x")
+            self.assertEqual(before, snapshot(root))
+        for bad in (False, -1, "7", None, 2.5):
+            path.write_text(json.dumps(dict(json.loads(original), raw_seq_reserved=bad)), encoding="utf-8")
+            refused()
+        path.write_bytes(original)
+        file = path.parent / "messages" / (mid(1) + ".json")
+        for bad in (2, True, 0, "4", None):
+            file.write_text(json.dumps(dict(json.loads(file.read_bytes()), raw_seq=bad)), encoding="utf-8")
+            refused()
+            with self.assertRaises(cs.StorageWriteError):
+                cs.commit_raw_message(root, ch, mid(1), "user", "x")
+
+        # A malformed imported role must not escape reconciliation as an unhandled TypeError.
+        file.write_bytes(cs._json_bytes(dict(json.loads(file.read_bytes()), raw_seq=1, role=[])))
+        refused()
+        self.assertEqual(cs.read_chat_history_bounded(root, ch)["excluded"], {"damaged": 1})
+
+    def test_gap_after_publish_failure_and_failed_reserve(self):
+        root, _, ch = self.workspace()
+        def send():
+            return cs.commit_raw_message(root, ch, mid(7), "user", "text")
+        with patch.object(cs.os, "replace", side_effect=OSError(errno.ENOSPC, "full")):
+            with self.assertRaises(OSError):
+                send()
+        self.assertNotIn("raw_seq_reserved", self.card(root, ch))
+        with patch.object(cs, "_publish_new_file", side_effect=OSError(errno.ENOSPC, "full")):
+            with self.assertRaises(OSError):
+                send()
+        self.assertEqual(self.messages(root, ch), {})
+        self.assertEqual(self.card(root, ch)["raw_seq_reserved"], 1)
+        self.assertEqual(send()["raw_seq"], 2)
+        self.assertEqual(self.leftovers(root), [])
+
+    def test_death_on_each_side_of_reserve_then_after_publication(self):
+        code = """
+root, ch, phase, mid = sys.argv[2:]
+reserve, publish = cs._replace_verified, cs._publish_new_file
+def replace(*args):
+    if phase == 'before': os._exit(91)
+    reserve(*args)
+    if phase == 'reserved': os._exit(91)
+def commit(*args):
+    publish(*args)
+    os._exit(91)
+cs._replace_verified, cs._publish_new_file = replace, commit
+cs.commit_raw_message(root, ch, mid, 'assistant', 'x')
+"""
+        for phase, seq in (("before", 1), ("reserved", 2), ("published", 1)):
+            root, _, ch = self.workspace(phase)
+            child = self.spawn(code, root, ch, phase, mid(1))
+            _, err = child.communicate(timeout=45)
+            self.assertEqual(child.returncode, 91, err)
+            self.assertEqual(len(self.messages(root, ch)), int(phase == "published"))
+            result = cs.commit_raw_message(root, ch, mid(1), "assistant", "x")
+            self.assertEqual((result["created"], result["raw_seq"]), (phase != "published", seq))
+            self.assertEqual(cs.append_raw_message(root, ch, "user", "next")["raw_seq"], seq + 1)
 
 
 class ChatWriterTests(Base):
@@ -619,6 +817,8 @@ class ConcurrencyTests(Base):
         made = [json.loads(self.finish(child)) for child in children]
         stored = self.messages(root, chat)
         self.assertEqual(len(stored), 50, "lost RAW")
+        self.assertEqual(sorted(m["raw_seq"] for m in stored.values()), list(range(1, 51)))
+        self.assertEqual(self.card(root, chat)["raw_seq_reserved"], 50)
         self.assertEqual(sorted(m["original_text"] for m in stored.values()),
                          sorted(f"p{n}-{k}" for n in range(2) for k in range(25)))
         self.assertTrue(all(name == m["message_id"] + ".json" for name, m in stored.items()))
@@ -628,6 +828,30 @@ class ConcurrencyTests(Base):
         self.assertIn(self.card(root, chat)["title"], {"p0-24", "p1-24"})
         self.assertEqual(self.leftovers(root), [])
         self.assertFalse((root / ".ultra" / "chat_staging").exists())
+
+    def test_publication_trace_matches_both_readers_across_processes(self):
+        root, _, chat = self.workspace()
+        trace = self.base / "trace"
+        code = """
+root, ch, trace = sys.argv[2], sys.argv[6], Path(sys.argv[7])
+publish = cs._publish_new_file
+def record(anchor, parts, data):
+    publish(anchor, parts, data)
+    with trace.open('a', encoding='utf-8') as f:
+        print(json.loads(data)['message_id'], file=f)
+cs._publish_new_file = record
+cs._utc_now_iso = lambda: '2026-01-01T00:00:00+00:00'
+for k in range(5, 0, -1):
+    cs.commit_raw_message(root, ch, 'msg_' + format(int(sys.argv[5])*10+k, '032x'), 'user', str(k))
+"""
+        for child in self.start_together(code, 3, root, chat, trace):
+            self.finish(child)
+        published = trace.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(set(published)), 15)
+        self.assertEqual([m["message_id"] for m in cs.read_chat_history_bounded(root, chat)["messages"]], published)
+        rows = cs.load_chat_messages(root, chat)
+        self.assertEqual([m["message_id"] for m in rows], published)
+        self.assertEqual([m["raw_seq"] for m in rows], list(range(1, 16)))
 
     def test_processes_that_initialise_one_folder_share_one_identity(self):
         root = self.base / "fresh"

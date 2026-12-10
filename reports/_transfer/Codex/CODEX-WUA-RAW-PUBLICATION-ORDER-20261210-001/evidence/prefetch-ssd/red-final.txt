@@ -1,0 +1,282 @@
+test_bad_counter_and_conflicting_publications_are_never_guessed (test_ultra_chat_storage.PublicationOrderTests.test_bad_counter_and_conflicting_publications_are_never_guessed) ... FAIL
+test_cold_read_releases_workspace_and_rechecks_import_before_reserve (test_ultra_chat_storage.PublicationOrderTests.test_cold_read_releases_workspace_and_rechecks_import_before_reserve) ... FAIL
+test_death_on_each_side_of_reserve_then_after_publication (test_ultra_chat_storage.PublicationOrderTests.test_death_on_each_side_of_reserve_then_after_publication) ... FAIL
+test_equal_and_backwards_clocks_reopen_and_replay (test_ultra_chat_storage.PublicationOrderTests.test_equal_and_backwards_clocks_reopen_and_replay) ... FAIL
+test_gap_after_publish_failure_and_failed_reserve (test_ultra_chat_storage.PublicationOrderTests.test_gap_after_publish_failure_and_failed_reserve) ... FAIL
+test_import_preserving_name_size_and_mtime_cannot_reuse_a_number (test_ultra_chat_storage.PublicationOrderTests.test_import_preserving_name_size_and_mtime_cannot_reuse_a_number) ... FAIL
+test_metadata_size_and_unknown_fields_checked_before_publication (test_ultra_chat_storage.PublicationOrderTests.test_metadata_size_and_unknown_fields_checked_before_publication) ... FAIL
+test_reservation_survives_title_rename_rollback_import_and_restore (test_ultra_chat_storage.PublicationOrderTests.test_reservation_survives_title_rename_rollback_import_and_restore) ... ERROR
+test_writer_reconciles_past_page_limits_and_reuses_only_unchanged_files (test_ultra_chat_storage.PublicationOrderTests.test_writer_reconciles_past_page_limits_and_reuses_only_unchanged_files) ... ERROR
+test_publication_trace_matches_both_readers_across_processes (test_ultra_chat_storage.ConcurrencyTests.test_publication_trace_matches_both_readers_across_processes) ... FAIL
+test_legacy_prefix_is_immutable_and_both_readers_agree (test_ultra_chat_read.HistoryTests.test_legacy_prefix_is_immutable_and_both_readers_agree) ... FAIL
+test_all_ambiguous_numbers_excluded_before_paging (test_ultra_chat_read.HistoryTests.test_all_ambiguous_numbers_excluded_before_paging) ... FAIL
+test_pages_keep_publication_order_when_a_new_raw_arrives (test_web_alarm_ultra_chat.DataTests.test_pages_keep_publication_order_when_a_new_raw_arrives) ... FAIL
+test_numbered_turns_keep_http_and_next_wire_in_publication_order (test_web_alarm_ordinary_application.ApplicationTests.test_numbered_turns_keep_http_and_next_wire_in_publication_order) ... FAIL
+test_standard_handwritten_legacy_prefix_and_test_refusal (test_web_alarm_ordinary_application.ApplicationTests.test_standard_handwritten_legacy_prefix_and_test_refusal) ... FAIL
+test_process_exit_recovery_and_raw_identity (test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity) ... 
+  test_process_exit_recovery_and_raw_identity (test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity) (phase='before_user') ... ERROR
+  test_process_exit_recovery_and_raw_identity (test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity) (phase='after_user') ... ERROR
+  test_process_exit_recovery_and_raw_identity (test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity) (phase='after_assistant') ... ERROR
+  test_process_exit_recovery_and_raw_identity (test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity) (phase='after_start') ... ERROR
+
+======================================================================
+ERROR: test_reservation_survives_title_rename_rollback_import_and_restore (test_ultra_chat_storage.PublicationOrderTests.test_reservation_survives_title_rename_rollback_import_and_restore)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_storage.py", line 490, in test_reservation_survives_title_rename_rollback_import_and_restore
+    self.assertEqual(append(1), 1)
+                     ^^^^^^^^^
+  File "<scratch>\r\test_ultra_chat_storage.py", line 489, in append
+    return cs.commit_raw_message(root, ch, mid(n), "user", "first question")["raw_seq"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'raw_seq'
+
+======================================================================
+ERROR: test_writer_reconciles_past_page_limits_and_reuses_only_unchanged_files (test_ultra_chat_storage.PublicationOrderTests.test_writer_reconciles_past_page_limits_and_reuses_only_unchanged_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_storage.py", line 445, in test_writer_reconciles_past_page_limits_and_reuses_only_unchanged_files
+    self.assertEqual(send(4)["raw_seq"], 4)
+                     ~~~~~~~^^^^^^^^^^^
+KeyError: 'raw_seq'
+
+======================================================================
+ERROR: test_process_exit_recovery_and_raw_identity (test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity) (phase='before_user')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_service.py", line 255, in test_process_exit_recovery_and_raw_identity
+    positions=[json.loads(b)['raw_seq'] for b in settled.values()]
+               ~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'raw_seq'
+
+======================================================================
+ERROR: test_process_exit_recovery_and_raw_identity (test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity) (phase='after_user')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_service.py", line 255, in test_process_exit_recovery_and_raw_identity
+    positions=[json.loads(b)['raw_seq'] for b in settled.values()]
+               ~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'raw_seq'
+
+======================================================================
+ERROR: test_process_exit_recovery_and_raw_identity (test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity) (phase='after_assistant')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_service.py", line 255, in test_process_exit_recovery_and_raw_identity
+    positions=[json.loads(b)['raw_seq'] for b in settled.values()]
+               ~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'raw_seq'
+
+======================================================================
+ERROR: test_process_exit_recovery_and_raw_identity (test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity) (phase='after_start')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat_turn_service.py", line 255, in test_process_exit_recovery_and_raw_identity
+    positions=[json.loads(b)['raw_seq'] for b in settled.values()]
+               ~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'raw_seq'
+
+======================================================================
+FAIL: test_bad_counter_and_conflicting_publications_are_never_guessed (test_ultra_chat_storage.PublicationOrderTests.test_bad_counter_and_conflicting_publications_are_never_guessed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_storage.py", line 532, in test_bad_counter_and_conflicting_publications_are_never_guessed
+    refused()
+  File "<scratch>\r\test_ultra_chat_storage.py", line 527, in refused
+    with self.assertRaises(cs.StorageWriteError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: StorageWriteError not raised
+
+======================================================================
+FAIL: test_cold_read_releases_workspace_and_rechecks_import_before_reserve (test_ultra_chat_storage.PublicationOrderTests.test_cold_read_releases_workspace_and_rechecks_import_before_reserve)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_storage.py", line 412, in test_cold_read_releases_workspace_and_rechecks_import_before_reserve
+    self.assertEqual(under_lock, [False, True])
+AssertionError: Lists differ: [] != [False, True]
+
+Second list contains 2 additional elements.
+First extra element 0:
+False
+
+- []
++ [False, True]
+
+======================================================================
+FAIL: test_death_on_each_side_of_reserve_then_after_publication (test_ultra_chat_storage.PublicationOrderTests.test_death_on_each_side_of_reserve_then_after_publication)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_storage.py", line 576, in test_death_on_each_side_of_reserve_then_after_publication
+    self.assertEqual(len(self.messages(root, ch)), int(phase == "published"))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_equal_and_backwards_clocks_reopen_and_replay (test_ultra_chat_storage.PublicationOrderTests.test_equal_and_backwards_clocks_reopen_and_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_storage.py", line 475, in test_equal_and_backwards_clocks_reopen_and_replay
+    self.assertEqual(json.loads(self.finish(self.spawn(code, root, chat))), [["3", "2", "1"]] * 2)
+AssertionError: Lists differ: [['1', '2', '3'], ['1', '2', '3']] != [['3', '2', '1'], ['3', '2', '1']]
+
+First differing element 0:
+['1', '2', '3']
+['3', '2', '1']
+
+- [['1', '2', '3'], ['1', '2', '3']]
++ [['3', '2', '1'], ['3', '2', '1']]
+
+======================================================================
+FAIL: test_gap_after_publish_failure_and_failed_reserve (test_ultra_chat_storage.PublicationOrderTests.test_gap_after_publish_failure_and_failed_reserve)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_storage.py", line 546, in test_gap_after_publish_failure_and_failed_reserve
+    with self.assertRaises(OSError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_import_preserving_name_size_and_mtime_cannot_reuse_a_number (test_ultra_chat_storage.PublicationOrderTests.test_import_preserving_name_size_and_mtime_cannot_reuse_a_number)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_storage.py", line 425, in test_import_preserving_name_size_and_mtime_cannot_reuse_a_number
+    self.assertEqual((path.stat().st_size, path.stat().st_mtime_ns), (st.st_size, st.st_mtime_ns))
+AssertionError: Tuples differ: (307, 1796923573485359300) != (291, 1796923573485359300)
+
+First differing element 0:
+307
+291
+
+- (307, 1796923573485359300)
+?  ^^^
+
++ (291, 1796923573485359300)
+?  ^^^
+
+
+======================================================================
+FAIL: test_metadata_size_and_unknown_fields_checked_before_publication (test_ultra_chat_storage.PublicationOrderTests.test_metadata_size_and_unknown_fields_checked_before_publication)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_storage.py", line 463, in test_metadata_size_and_unknown_fields_checked_before_publication
+    with self.assertRaises(cs.StorageWriteError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: StorageWriteError not raised
+
+======================================================================
+FAIL: test_publication_trace_matches_both_readers_across_processes (test_ultra_chat_storage.ConcurrencyTests.test_publication_trace_matches_both_readers_across_processes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_storage.py", line 846, in test_publication_trace_matches_both_readers_across_processes
+    self.assertEqual([m["message_id"] for m in cs.read_chat_history_bounded(root, chat)["messages"]], published)
+AssertionError: Lists differ: ['msg[26 chars]0000001', 'msg_0000000000000000000000000000000[518 chars]019'] != ['msg[26 chars]0000019', 'msg_0000000000000000000000000000001[518 chars]015']
+
+First differing element 0:
+'msg_00000000000000000000000000000001'
+'msg_00000000000000000000000000000019'
+
+Diff is 1580 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_legacy_prefix_is_immutable_and_both_readers_agree (test_ultra_chat_read.HistoryTests.test_legacy_prefix_is_immutable_and_both_readers_agree)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_read.py", line 235, in test_legacy_prefix_is_immutable_and_both_readers_agree
+    self.assertEqual([m["message_id"] for m in cs.load_chat_messages(root, chat)], expected)
+AssertionError: Lists differ: ['msg[27 chars]000008', 'msg_00000000000000000000000000000007[77 chars]002'] != ['msg[27 chars]000001', 'msg_00000000000000000000000000000002[77 chars]007']
+
+First differing element 0:
+'msg_00000000000000000000000000000008'
+'msg_00000000000000000000000000000001'
+
+Diff is 680 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_all_ambiguous_numbers_excluded_before_paging (test_ultra_chat_read.HistoryTests.test_all_ambiguous_numbers_excluded_before_paging)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_ultra_chat_read.py", line 249, in test_all_ambiguous_numbers_excluded_before_paging
+    self.assertEqual([m["message_id"] for m in page["messages"]], [mid(10)])
+AssertionError: Lists differ: ['msg[27 chars]000001', 'msg_00000000000000000000000000000002[317 chars]00a'] != ['msg[27 chars]00000a']
+
+First differing element 0:
+'msg_00000000000000000000000000000001'
+'msg_0000000000000000000000000000000a'
+
+First list contains 9 additional elements.
+First extra element 1:
+'msg_00000000000000000000000000000002'
+
+- ['msg_00000000000000000000000000000001',
+-  'msg_00000000000000000000000000000002',
+-  'msg_00000000000000000000000000000003',
+-  'msg_00000000000000000000000000000004',
+-  'msg_00000000000000000000000000000005',
+-  'msg_00000000000000000000000000000006',
+-  'msg_00000000000000000000000000000007',
+-  'msg_00000000000000000000000000000008',
+-  'msg_00000000000000000000000000000009',
+-  'msg_0000000000000000000000000000000a']
+? ^
+
++ ['msg_0000000000000000000000000000000a']
+? ^
+
+
+======================================================================
+FAIL: test_pages_keep_publication_order_when_a_new_raw_arrives (test_web_alarm_ultra_chat.DataTests.test_pages_keep_publication_order_when_a_new_raw_arrives)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ultra_chat.py", line 396, in test_pages_keep_publication_order_when_a_new_raw_arrives
+    self.assertEqual((status, [m["text"] for m in page["messages"]]), (200, ["2"]))
+AssertionError: Tuples differ: (200, ['3']) != (200, ['2'])
+
+First differing element 1:
+['3']
+['2']
+
+- (200, ['3'])
+?         ^
+
++ (200, ['2'])
+?         ^
+
+
+======================================================================
+FAIL: test_numbered_turns_keep_http_and_next_wire_in_publication_order (test_web_alarm_ordinary_application.ApplicationTests.test_numbered_turns_keep_http_and_next_wire_in_publication_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ordinary_application.py", line 540, in test_numbered_turns_keep_http_and_next_wire_in_publication_order
+    self.assertEqual([m['content'] for m in calls[-1] if m['role']=='user'], ['Q1','Q2','Q3'])
+AssertionError: Lists differ: ['Q2', 'Q1', 'Q3'] != ['Q1', 'Q2', 'Q3']
+
+First differing element 0:
+'Q2'
+'Q1'
+
+- ['Q2', 'Q1', 'Q3']
++ ['Q1', 'Q2', 'Q3']
+
+======================================================================
+FAIL: test_standard_handwritten_legacy_prefix_and_test_refusal (test_web_alarm_ordinary_application.ApplicationTests.test_standard_handwritten_legacy_prefix_and_test_refusal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ordinary_application.py", line 570, in test_standard_handwritten_legacy_prefix_and_test_refusal
+    self.assertEqual([m['text'] for m in page['messages']], ['old question','RUN STATUS: FAILED\nold','new'])
+AssertionError: Lists differ: ['new', 'old question', 'RUN STATUS: FAILED\nold'] != ['old question', 'RUN STATUS: FAILED\nold', 'new']
+
+First differing element 0:
+'new'
+'old question'
+
+- ['new', 'old question', 'RUN STATUS: FAILED\nold']
+?  -------
+
++ ['old question', 'RUN STATUS: FAILED\nold', 'new']
+?                                           +++++++
+
+
+----------------------------------------------------------------------
+Ran 16 tests in 13.816s
+
+FAILED (failures=13, errors=6)
+OFFLINE_NETWORK_DENIALS=0

@@ -1,0 +1,39 @@
+{
+  "label": "d7d8",
+  "layout": "g",
+  "kind": "tests",
+  "args": [
+    "test_readonly_recovery.ReadOnlyRecoveryTests",
+    "test_d7_negative_controls.D7NegativeControls",
+    "test_web_alarm_ultra_chat.D7ManagedReadOnlyTests",
+    "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "tests",
+    "test_readonly_recovery.ReadOnlyRecoveryTests",
+    "test_d7_negative_controls.D7NegativeControls",
+    "test_web_alarm_ultra_chat.D7ManagedReadOnlyTests",
+    "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+  ],
+  "exit": 0,
+  "seconds": 68.03,
+  "raw_sha256": "3deda529fcb68b777ae1ffb31150d468b54b644b017fb2c23e93ba295c87e86a",
+  "files": {
+    "context_storage.py": "2a032067176b557f0373f734face8cbe9941f76d1c0e1c8f3017c98ac7df6f87",
+    "test_ultra_chat_storage.py": "a0763e9f10e4959b49a0708fd8067bb1c40834a98fc4903eed4a7591aa2b008d",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "40ddd92848edb8ec82fbcd975cfedfe65e81fe444dcb7e511a27eea3632904c1",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "62c7862f9416b01dced6aa1af79a33305208f20f737138f8c9ebf00efbddc126"
+  },
+  "summary": [
+    "Ran 18 tests in 67.105s",
+    "OK",
+    "OFFLINE_NETWORK_DENIALS=0"
+  ]
+}

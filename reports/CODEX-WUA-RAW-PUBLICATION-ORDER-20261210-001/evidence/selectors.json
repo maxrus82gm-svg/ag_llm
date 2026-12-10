@@ -1,0 +1,55 @@
+{
+  "test_ultra_chat_storage.py": {
+    "added": [
+      "test_ultra_chat_storage.ConcurrencyTests.test_publication_trace_matches_both_readers_across_processes",
+      "test_ultra_chat_storage.PublicationOrderTests.test_bad_counter_and_conflicting_publications_are_never_guessed",
+      "test_ultra_chat_storage.PublicationOrderTests.test_cold_read_releases_workspace_and_rechecks_import_before_reserve",
+      "test_ultra_chat_storage.PublicationOrderTests.test_death_on_each_side_of_reserve_then_after_publication",
+      "test_ultra_chat_storage.PublicationOrderTests.test_equal_and_backwards_clocks_reopen_and_replay",
+      "test_ultra_chat_storage.PublicationOrderTests.test_gap_after_publish_failure_and_failed_reserve",
+      "test_ultra_chat_storage.PublicationOrderTests.test_import_preserving_name_size_and_mtime_cannot_reuse_a_number",
+      "test_ultra_chat_storage.PublicationOrderTests.test_metadata_size_and_unknown_fields_checked_before_publication",
+      "test_ultra_chat_storage.PublicationOrderTests.test_reservation_survives_title_rename_rollback_import_and_restore",
+      "test_ultra_chat_storage.PublicationOrderTests.test_writer_reconciles_past_page_limits_and_reuses_only_unchanged_files"
+    ],
+    "changed": [
+      "test_ultra_chat_storage.ConcurrencyTests.test_two_processes_write_raw_create_and_rename_without_losing_anything",
+      "test_ultra_chat_storage.FormatTests.test_append_keeps_the_exact_stored_format",
+      "test_ultra_chat_storage.FormatTests.test_old_records_and_unknown_fields_survive_every_writer"
+    ],
+    "unchanged": 68
+  },
+  "test_ultra_chat_read.py": {
+    "added": [
+      "test_ultra_chat_read.HistoryTests.test_all_ambiguous_numbers_excluded_before_paging",
+      "test_ultra_chat_read.HistoryTests.test_legacy_prefix_is_immutable_and_both_readers_agree"
+    ],
+    "changed": [
+      "test_ultra_chat_read.HistoryTests.test_copy_under_another_name_is_excluded_once_and_shown_once"
+    ],
+    "unchanged": 27
+  },
+  "test_web_alarm_ordinary_application.py": {
+    "added": [
+      "test_web_alarm_ordinary_application.ApplicationTests.test_numbered_turns_keep_http_and_next_wire_in_publication_order",
+      "test_web_alarm_ordinary_application.ApplicationTests.test_standard_handwritten_legacy_prefix_and_test_refusal"
+    ],
+    "changed": [],
+    "unchanged": 24,
+    "original_selector_text_sha256_lf": "028b9a518f7fd82514e329c3705410d098f822b3e51843099469c1a7eae2810f"
+  },
+  "test_web_alarm_ultra_chat.py": {
+    "added": [
+      "test_web_alarm_ultra_chat.DataTests.test_pages_keep_publication_order_when_a_new_raw_arrives"
+    ],
+    "changed": [],
+    "unchanged": 27
+  },
+  "test_web_alarm_ultra_chat_turn_service.py": {
+    "added": [],
+    "changed": [
+      "test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity"
+    ],
+    "unchanged": 18
+  }
+}

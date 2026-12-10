@@ -514,6 +514,67 @@ class ApplicationTests(s5.Fixture):
         self.assertEqual(detail['error']['code'], 'offline_history_invalid')
         self.oauth.assert_not_called()
 
+    def test_numbered_turns_keep_http_and_next_wire_in_publication_order(self):
+        from web_alarm.turn_service import identities
+        ws, cid, server, _, read, write, base, root, wid = self.application()
+        self.assertEqual(self.http(server, 'POST', base+'/model', {'model_ref': MODEL_ID}, write)[0], 200)
+        # Choose genuine Turn keys whose user IDs would put Q2 before Q1 on a tie.
+        keys = sorted((format(i, '032x') for i in range(3)),
+                      key=lambda key: identities(wid, cid, key)['user_message_id'], reverse=True)
+        calls = []
+        original = httpx.MockTransport.handle_async_request
+        async def observe(mock, request):
+            calls.append(json.loads(request.content)['messages'])
+            return await original(mock, request)
+        expected = []
+        with patch.object(httpx.MockTransport, 'handle_async_request', observe), \
+             patch.object(core, '_utc_now_iso', return_value='2026-01-01T00:00:00+00:00'):
+            for i, key in enumerate(keys, 1):
+                body = dict(text='Q'+str(i), idempotency_key=key, model_ref=MODEL_ID)
+                status, result = self.http(server, 'POST', base+'/turns', body, write)
+                self.assertEqual((status, result.get('state')), (200, 'SUCCEEDED'))
+                expected.extend([result['user_message_id'], result['assistant_message_id']])
+                again = self.http(server, 'POST', base+'/turns', body, write)
+                self.assertEqual((again[0], again[1]['turn_id']), (200, result['turn_id']))
+        self.assertEqual(len(calls), 3, 'a replay must not dispatch')
+        self.assertEqual([m['content'] for m in calls[-1] if m['role']=='user'], ['Q1','Q2','Q3'])
+        self.assertEqual([m['role'] for m in calls[-1] if m['role']!='system'],
+                         ['user','assistant','user','assistant','user'])
+        reopened = self.serve()
+        _, second_read, _ = self.tokens(reopened)
+        status, page = self.http(reopened, 'GET', base+'/messages?limit=50', headers=second_read)
+        self.assertEqual(status, 200)
+        self.assertEqual([m['message_id'] for m in page['messages']], expected)
+        self.assertEqual(len(core.load_chat_messages(root, cid)), 6)
+        card = json.loads((root/'.ultra/chats'/cid/'metadata.json').read_bytes())
+        self.assertEqual((card['raw_seq_reserved'], card['ordinary_chat_model']), (6, MODEL_ID))
+
+    def test_standard_handwritten_legacy_prefix_and_test_refusal(self):
+        ws, cid = self.create_chat('old files')
+        root = Path(self.api.registry.get(ws).workspace_root)
+        wid = core.read_workspace_identity_bounded(root)['workspace_id']
+        folder = root/'.ultra/chats'/cid/'messages'
+        old = {}
+        for n, role, text in [(2,'assistant','RUN STATUS: FAILED\nold'), (1,'user','old question')]:
+            mid = 'msg_'+str(n)*32
+            path = folder/(mid+'.json')
+            old[path] = json.dumps(dict(workspace_id=wid, chat_id=cid, message_id=mid, role=role,
+                                        original_text=text, created_at='2999-01-01T00:00:00+00:00')).encode()
+            path.write_bytes(old[path])
+        core.append_raw_message(root, cid, 'user', 'new')
+        url = f'/ultra/chat/workspaces/{ws}/chats/{cid}/messages?limit=50'
+        server = self.serve()
+        _, read, _ = self.tokens(server)
+        status, page = self.http(server, 'GET', url, headers=read)
+        self.assertEqual((status, page['history_state']), (200, 'complete'))
+        self.assertEqual([m['text'] for m in page['messages']], ['old question','RUN STATUS: FAILED\nold','new'])
+        self.assertEqual([m['outcome'] for m in page['messages']], ['request','failed','request'])
+        strict = self.serve(offline_chat=s5.OfflineUltraChatService(self.api.registry, self.root))
+        _, read, _ = self.tokens(strict)
+        status, detail = self.http(strict, 'GET', url, headers=read)
+        self.assertEqual((status, detail['error']['code']), (503, 'offline_history_invalid'))
+        self.assertEqual({path:path.read_bytes() for path in old}, old)
+
     def test_standard_partial_legacy_history_keeps_good_raw_visible(self):
         ws, cid = self.create_chat('legacy partial')
         root = Path(self.api.registry.get(ws).workspace_root)

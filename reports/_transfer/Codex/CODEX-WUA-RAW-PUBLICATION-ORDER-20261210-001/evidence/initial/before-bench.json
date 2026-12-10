@@ -1,0 +1,27 @@
+{
+  "label": "before-bench",
+  "layout": "g",
+  "kind": "bench",
+  "args": [],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "script",
+    "<repo>\\reports\\CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001\\diagnostics\\bench.py"
+  ],
+  "exit": 0,
+  "seconds": 52.45,
+  "raw_sha256": "65ee905c353ed4298be0555c1e634afdd4ec967908c6fe7b0ea4e1ed647824fe",
+  "files": {
+    "context_storage.py": "ca58867239cfa6423bb109578848fd01072713ec342fa98c072ae869ef0c69a7",
+    "test_ultra_chat_storage.py": "153382be1ae81f0f8149d0719d1ed5dbaaba4a63ccfeaeb45e7950f374aedb79",
+    "test_ultra_chat_read.py": "8a5bfaeb0968fa37163079d7b67fa2309818949b7f364d39f90b3bd990b49eb4",
+    "test_web_alarm_ordinary_application.py": "3594105f2ec1c30e6ab503038394e0eb93d1a9c5ac51b16dfb63800c4e7bab82",
+    "test_web_alarm_ultra_chat.py": "de0564a31c8cd9aafa45ef72a1a5fb8b640c2c1bad85a07bfea7e746316b2531",
+    "test_web_alarm_ultra_chat_turn_service.py": "f8476c52f53deac77e4bbec9c7637d27a519227079c3806df2f49d20e62f5712"
+  },
+  "summary": []
+}

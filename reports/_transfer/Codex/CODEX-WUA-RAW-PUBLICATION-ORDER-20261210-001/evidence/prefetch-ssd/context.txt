@@ -1,0 +1,68 @@
+test_01_factory_catalog_loads (test_context_registry.ContextRegistryTests.test_01_factory_catalog_loads) ... ok
+test_02_factory_default_resolves (test_context_registry.ContextRegistryTests.test_02_factory_default_resolves) ... ok
+test_03_custom_variant_switches_without_touching_factory (test_context_registry.ContextRegistryTests.test_03_custom_variant_switches_without_touching_factory) ... ok
+test_04_default_can_be_edited_as_data (test_context_registry.ContextRegistryTests.test_04_default_can_be_edited_as_data) ... ok
+test_05_unknown_placeholder_is_rejected (test_context_registry.ContextRegistryTests.test_05_unknown_placeholder_is_rejected) ... ok
+test_06_delete_active_custom_returns_to_default (test_context_registry.ContextRegistryTests.test_06_delete_active_custom_returns_to_default) ... ok
+test_07_planner_base_and_each_mode_resolve (test_context_registry.ContextRegistryTests.test_07_planner_base_and_each_mode_resolve) ... ok
+test_08_planner_switches_default_and_custom_without_restart (test_context_registry.ContextRegistryTests.test_08_planner_switches_default_and_custom_without_restart) ... ok
+test_accept_restart_restore_and_variant_survival (test_message_context.MessageContextStorageTests.test_accept_restart_restore_and_variant_survival) ... ok
+test_cross_message_variant_empty_and_recompression_rejected (test_message_context.MessageContextStorageTests.test_cross_message_variant_empty_and_recompression_rejected) ... ok
+test_legacy_message_is_full_without_lazy_read_write (test_message_context.MessageContextStorageTests.test_legacy_message_is_full_without_lazy_read_write) ... ok
+test_manual_edit_creates_revision_without_overwrite (test_message_context.MessageContextStorageTests.test_manual_edit_creates_revision_without_overwrite) ... ok
+test_missing_active_variant_is_corruption (test_message_context.MessageContextStorageTests.test_missing_active_variant_is_corruption) ... ok
+test_raw_is_byte_immutable_through_create_edit_restore (test_message_context.MessageContextStorageTests.test_raw_is_byte_immutable_through_create_edit_restore) ... ok
+test_server_request_uses_working_context_without_network (test_message_context.MessageContextStorageTests.test_server_request_uses_working_context_without_network) ... ERROR
+test_task_block_identity_is_unique_metadata_and_legacy_still_loads (test_message_context.MessageContextStorageTests.test_task_block_identity_is_unique_metadata_and_legacy_still_loads) ... ok
+test_visible_chat_body_follows_production_working_representation (test_message_context.MessageContextStorageTests.test_visible_chat_body_follows_production_working_representation) ... ok
+test_working_chat_preserves_roles_and_order (test_message_context.MessageContextStorageTests.test_working_chat_preserves_roles_and_order) ... ok
+test_create_chat_publishes_complete_directory_atomically (test_chat_create_atomicity.ChatCreateAtomicityTests.test_create_chat_publishes_complete_directory_atomically) ... ok
+test_legacy_directory_without_metadata_is_not_a_visible_chat (test_chat_create_atomicity.ChatCreateAtomicityTests.test_legacy_directory_without_metadata_is_not_a_visible_chat) ... ok
+test_metadata_failure_does_not_leave_visible_or_staging_orphan (test_chat_create_atomicity.ChatCreateAtomicityTests.test_metadata_failure_does_not_leave_visible_or_staging_orphan) ... ok
+test_publish_failure_does_not_leave_visible_or_staging_orphan (test_chat_create_atomicity.ChatCreateAtomicityTests.test_publish_failure_does_not_leave_visible_or_staging_orphan) ... ok
+test_01_factory_events_are_registered (test_server_context_messages.ServerContextMessagesTests.test_01_factory_events_are_registered) ... ok
+test_02_registry_default_resolves (test_server_context_messages.ServerContextMessagesTests.test_02_registry_default_resolves) ... ok
+test_03_registry_custom_variant_is_used (test_server_context_messages.ServerContextMessagesTests.test_03_registry_custom_variant_is_used) ... ok
+test_04_corrupt_registry_falls_back_to_factory_default (test_server_context_messages.ServerContextMessagesTests.test_04_corrupt_registry_falls_back_to_factory_default) ... ok
+test_05_dynamic_event_uses_registered_fallback (test_server_context_messages.ServerContextMessagesTests.test_05_dynamic_event_uses_registered_fallback) ... ok
+test_06_final_audit_feedback_resolves (test_server_context_messages.ServerContextMessagesTests.test_06_final_audit_feedback_resolves) ... ok
+test_07_final_audit_template_does_not_own_server_facts (test_server_context_messages.ServerContextMessagesTests.test_07_final_audit_template_does_not_own_server_facts) ... ok
+
+======================================================================
+ERROR: test_server_request_uses_working_context_without_network (test_message_context.MessageContextStorageTests.test_server_request_uses_working_context_without_network)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\server.py", line 4195, in _run_agent_task_impl
+    token = await offline_access_token()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\gigachat_admission.py", line 204, in offline_access_token
+    raise PreSendDenied('real_oauth_disabled')
+ordinary_chat_service.PreSendDenied: real_oauth_disabled
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<scratch>\g\test_message_context.py", line 373, in test_server_request_uses_working_context_without_network
+    compressed_result = asyncio.run(
+                        ^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\asyncio\base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "<scratch>\g\server.py", line 3708, in run_agent_task
+    return await _run_agent_task_impl(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\server.py", line 4208, in _run_agent_task_impl
+    raise RuntimeError(
+RuntimeError: Не удалось получить токен GigaChat до обращения к модели.
+
+----------------------------------------------------------------------
+Ran 29 tests in 1.978s
+
+FAILED (errors=1)
+OFFLINE_NETWORK_DENIALS=0

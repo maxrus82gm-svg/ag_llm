@@ -1,0 +1,47 @@
+{
+  "label": "green-final",
+  "layout": "g",
+  "kind": "tests",
+  "args": [
+    "test_ultra_chat_storage.PublicationOrderTests",
+    "test_ultra_chat_storage.ConcurrencyTests.test_publication_trace_matches_both_readers_across_processes",
+    "test_ultra_chat_read.HistoryTests.test_legacy_prefix_is_immutable_and_both_readers_agree",
+    "test_ultra_chat_read.HistoryTests.test_all_ambiguous_numbers_excluded_before_paging",
+    "test_web_alarm_ultra_chat.DataTests.test_pages_keep_publication_order_when_a_new_raw_arrives",
+    "test_web_alarm_ordinary_application.ApplicationTests.test_numbered_turns_keep_http_and_next_wire_in_publication_order",
+    "test_web_alarm_ordinary_application.ApplicationTests.test_standard_handwritten_legacy_prefix_and_test_refusal",
+    "test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "tests",
+    "test_ultra_chat_storage.PublicationOrderTests",
+    "test_ultra_chat_storage.ConcurrencyTests.test_publication_trace_matches_both_readers_across_processes",
+    "test_ultra_chat_read.HistoryTests.test_legacy_prefix_is_immutable_and_both_readers_agree",
+    "test_ultra_chat_read.HistoryTests.test_all_ambiguous_numbers_excluded_before_paging",
+    "test_web_alarm_ultra_chat.DataTests.test_pages_keep_publication_order_when_a_new_raw_arrives",
+    "test_web_alarm_ordinary_application.ApplicationTests.test_numbered_turns_keep_http_and_next_wire_in_publication_order",
+    "test_web_alarm_ordinary_application.ApplicationTests.test_standard_handwritten_legacy_prefix_and_test_refusal",
+    "test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity"
+  ],
+  "exit": 0,
+  "seconds": 16.47,
+  "raw_sha256": "947d24096c0806b17bc278da5499dd6cd44b9289c66fcf3d9d279328afc75980",
+  "files": {
+    "context_storage.py": "cd0ce63350b3b762d8d227567105cb55abff376e904bd76a074cdd955a903c40",
+    "test_ultra_chat_storage.py": "460d7ba641876933d83cb87119ce8e38dae9c801c0992ef1ffa6ff496e6ac87d",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "40ddd92848edb8ec82fbcd975cfedfe65e81fe444dcb7e511a27eea3632904c1",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "62c7862f9416b01dced6aa1af79a33305208f20f737138f8c9ebf00efbddc126"
+  },
+  "summary": [
+    "Ran 16 tests in 15.710s",
+    "OK",
+    "OFFLINE_NETWORK_DENIALS=0"
+  ]
+}
