@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001\diagnostics\entry.py", line 40, in <module>
+    probes.main(sys.modules[__name__],*args)
+  File "<repo>\reports\ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001\diagnostics\probes.py", line 301, in main
+    assert Path(args[1]).resolve().is_relative_to(E.box)
+                ~~~~^^^
+IndexError: tuple index out of range
+NETWORK_DENIALS=0
+
+EXIT=1

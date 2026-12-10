@@ -1,0 +1,204 @@
+[
+  {
+    "log": "g-clock_control.txt",
+    "original": "logs/g-clock_control.raw",
+    "raw_sha256": "9a41e0d21cf95d5956fd9de1dbd359e42b3095daa81469ec6524008ae0971526",
+    "exit": 0,
+    "counts": [
+      "Ran 1 test in 2.093s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "g-id_control.txt",
+    "original": "logs/g-id_control.raw",
+    "raw_sha256": "8cd714ee515fe50d54f340be907b7a98ca0ae0e94ca22db758ecfb56b136e618",
+    "exit": 0,
+    "counts": [
+      "Ran 1 test in 2.106s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "g-red.txt",
+    "original": "logs/g-red.raw",
+    "raw_sha256": "539e5dc3a5fdaefff65051ebc538c378e6c6d41df02606faebb785c647570546",
+    "exit": 1,
+    "counts": [
+      "Ran 1 test in 1.192s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "g-suite.txt",
+    "original": "logs/g-suite.raw",
+    "raw_sha256": "f6eb0aa0ce7286e369b4829472a81437ff55cb199ce0cd133cab078bdc465e11",
+    "exit": 0,
+    "counts": [
+      "Ran 51 tests in 90.213s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "s-all_equal.txt",
+    "original": "logs/s-all_equal.raw",
+    "raw_sha256": "e27ecb70a54501b372a9b698e6a2f3def53f40f6727300e5a866e69e9abef62d",
+    "exit": 1,
+    "counts": [
+      "Ran 1 test in 1.036s",
+      "FAILED (failures=1)",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "s-clock_control.txt",
+    "original": "logs/s-clock_control.raw",
+    "raw_sha256": "82fedbc6840471cb31856df6a433ac73d73d1d43e3bba564dcb867636f8c7272",
+    "exit": 0,
+    "counts": [
+      "Ran 1 test in 2.252s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "s-env.txt",
+    "original": "logs/s-env.raw",
+    "raw_sha256": "a04ebdfe6bbd0efe49cf440530dea6ed5b1ef89698a931f937c13f6588658749",
+    "exit": 0,
+    "counts": []
+  },
+  {
+    "log": "s-id_control.txt",
+    "original": "logs/s-id_control.raw",
+    "raw_sha256": "ce08b31da8891c66d26ef8739757e261ae117db49b8d5d75e27a30ebbb11c7fc",
+    "exit": 0,
+    "counts": [
+      "Ran 1 test in 2.076s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "s-pip.txt",
+    "original": "logs/s-pip.raw",
+    "raw_sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf",
+    "exit": 0,
+    "counts": []
+  },
+  {
+    "log": "probe-first.txt",
+    "original": "logs/s-probe.raw",
+    "raw_sha256": "fe350dda354da61375c4c843d6e208be014a14977865dd72b0045004f884eb86",
+    "exit": 1,
+    "counts": [
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "s-red.txt",
+    "original": "logs/s-red.raw",
+    "raw_sha256": "bce59fb616c0376dc23c88ae00664d407dc7c2991a6f64ea36036c56ee9f646b",
+    "exit": 1,
+    "counts": [
+      "Ran 1 test in 1.374s",
+      "FAILED (failures=1)",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "s-rollback.txt",
+    "original": "logs/s-rollback.raw",
+    "raw_sha256": "170a7e4c42df92d69b8df92a4f48283de68425686210886989f2cc56a7fd710e",
+    "exit": 1,
+    "counts": [
+      "Ran 1 test in 1.130s",
+      "FAILED (failures=1)",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "s-suite.txt",
+    "original": "logs/s-suite.raw",
+    "raw_sha256": "c5286358000c8efe04d99ee5e5a5a64ee68d56e5a7333d61ae8a292796520ff2",
+    "exit": 1,
+    "counts": [
+      "Ran 138 tests in 238.848s",
+      "FAILED (errors=1)",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "diagnostic-syntax.txt",
+    "original": "final/s-probe.raw",
+    "raw_sha256": "5c2473f450a21043f23c96e50f4352e79405c0c8db940c58c07033114c2cb5b4",
+    "exit": 1,
+    "counts": []
+  },
+  {
+    "log": "s-bench.txt",
+    "original": "trace/s-bench.raw",
+    "raw_sha256": "a5ebb95916103e3f448035e8d7f6b1ea17de82a1d358080209225d230a973bc4",
+    "exit": 0,
+    "counts": [
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "s-m16.txt",
+    "original": "trace/s-m16.raw",
+    "raw_sha256": "010f885b42d108a7db91e8c44055300cfc3f1ff072c4b78620f94726f76044c7",
+    "exit": 0,
+    "counts": [
+      "Ran 1 test in 1.193s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "s-probe.txt",
+    "original": "trace/s-probe.raw",
+    "raw_sha256": "a09a223a9d90d7659710d77450f56ad0520c1628caef7ce62554820ce1aee346",
+    "exit": 0,
+    "counts": [
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "diagnostic-profile.txt",
+    "original": "trace/s-profile.raw",
+    "raw_sha256": "6e655fbdf747e659b1d26b4fe16eef7ec82769c56d3d69568d49626f7b2901a0",
+    "exit": 1,
+    "counts": [
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "s-storage.txt",
+    "original": "trace/s-storage.raw",
+    "raw_sha256": "d2a5e4ab4ebb454b1052a4ca23828dc7d2bcdb78f5ba2764f3f1e9ae4be11f1b",
+    "exit": 0,
+    "counts": [
+      "Ran 24 tests in 13.699s",
+      "OK",
+      "NETWORK_DENIALS=0"
+    ]
+  },
+  {
+    "log": "s-profile.txt",
+    "original": "extra/s-profile.raw",
+    "raw_sha256": "db35c797d104b6aea174d1c9e10ea66011f7b7f28321a561bcf8ee0eb380ba77",
+    "exit": 0,
+    "counts": [
+      "NETWORK_DENIALS=0"
+    ]
+  }
+]

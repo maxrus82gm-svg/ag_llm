@@ -1,0 +1,59 @@
+{
+  "local_reference_only": {
+    "Документация/000_Задачи для агента.md": "49f5d4ad9616f5a6e6b9b546910e9cd2287716b85a57ce70fb3ab189f9a681ae",
+    "Документация/07_Шаблоны задач, отчётов и решений.md": "535849383554f1d2a14310b2a33fa572a94890093eae23a78a2c1c5c8da0a8d7",
+    "Документация/08_Старт.md": "85d16d8b2e465755823672fdf5a6e44664996f38464524967e304deca69daa81",
+    "Документация/18_Регламент сопровождения документации.md": "63343f1a6f8dde1f9528b1b399a9b84267e71b3517e046388b882b82c0fd256b",
+    "Документация/22_Техническая информация.md": "4c09792cca2caa0fa120ec34b1afbab91501e99b1c4f5003f72c5c9cdb502d3b",
+    "Документация/34_TACTICAL_CONTEXT.md": "c7b7428ddc9479495b7672cd7f707e4f77fdac2c6da17ee645476d5714faed0a",
+    "Документация/36.1_Обязательный регламент тестирования для LLM.md": "2710e444dda126bb3fdb10af6d27edae37a3d117722be438d079f03d8c821baf",
+    "Документация/36.2_Профиль тестирования Web Alarm Workspace.md": "d6275fe8eeffef8414ff74367618a74f46a618d375f96e6fcea7324a8274fa9a",
+    "Документация/36.3_Профиль тестирования Ultra.md": "3b32947ce6753d8b8e66b66a70d7f7cd566e5280f01cf485da91db63aec52fb7",
+    "Документация/36.4_Реестр тестов.md": "d35695d3cb419c338566b13b9af5c768adaea7b58718be584779719eaf1479f0",
+    "Документация/36.5_Тактический регламент и чек-лист тестирования.md": "2be96f83504406d52989a2679a6a80af815c12acc379e70716f2871302cbac84",
+    "Документация/40_Оперативная координация направлений.md": "10663aadd4ae2ae95740e4ea173ae3b631d9c6bb324b855a3a534f8178d01b01",
+    "Документация/Блокировка.md": "99d6fc451d662385ea1a6de4fb61a12dda63d188aacd8c1367ded06ce8119a75",
+    "Документация/Правила/DOC-WUA-LAUNCH-01.md": "30d4eaa299d0f1b69f66a325cbe8ab974e86eaa4c2307576461c231366630912",
+    "Документация/Правила/DOC-LOCAL-REPORT-HANDOFF-01.md": "e6fa935dc8c5302ed5e256e324a6894461b983dd898fd51f63db95e5bdc15f81",
+    "Документация/Правила/DOC-TEST-LIFECYCLE-01.md": "fa99fa92db14e3cc990bb258bae4b14d68d01fd4fb1cdc68c50ba5342d3ec69c",
+    "Документация/Правила/DOC-GIT-01.md": "70ce00bb1f27107820bf3e44fc1bdad5371752a047208bc530567775ada6df4f",
+    "tools/task_slot_rotate.py": "7f1fcc451e2461a58230bee26194121fbd20a7aad41d2abf06731f4a4c23eb44",
+    "tools/shared_integration_plan.py": "1ba6230a2fcd59d4a66153c2299ccadb3bb1be25e0be0bd4fd04109315830a1e"
+  },
+  "workflow_context_outside_455": {
+    ".github/workflows/wua-standard-live-offline.yml": {
+      "sha256": "6204cbb8a975c31edbea6d85b570d91fd7403d85ed12775e8bdf605ff17cf9e9",
+      "lf_blob": "b31cbea8815f4d4eae6e1e3edb14cff16df491e4",
+      "lines": [
+        "      - 'test_web_alarm_ordinary_application.py'",
+        "      - 'test_web_alarm_ultra_chat_ui.js'",
+        "    runs-on: windows-latest",
+        "          sparse-checkout: |",
+        "            /test_web_alarm_ultra_chat_ui.js",
+        "          sparse-checkout-cone-mode: false",
+        "          python-version: '3.12'",
+        "          python -m pip install --disable-pip-version-check httpx==0.28.1 pywin32==312",
+        "          python -B -X utf8 -m unittest -v test_web_alarm_standard_live test_web_alarm_live_bootstrap test_web_alarm_gigachat_multimodel test_web_alarm_gigachat_live_control test_web_alarm_ordinary_application test_web_alarm_external_api test_web_alarm_model_cards 2>&1 | Tee-Object -FilePath \"$env:RUNNER_TEMP\\standard-live-offline.log\"",
+        "          node --test test_web_alarm_ultra_chat_ui.js test_web_alarm_evm_ui.js 2>&1 | Tee-Object -FilePath \"$env:RUNNER_TEMP\\\\personal-chat-ui.log\""
+      ]
+    },
+    ".github/workflows/gpt-wua-666-safety-gates.yml": {
+      "sha256": "410f1e0e60d9f29a33966c3f9be853ac829953108205f41bd21544312d01c424",
+      "lf_blob": "33b3ce9012ec57ff84e2f0bcfce1fee8c3d2ea0f",
+      "lines": [
+        "      - 'test_web_alarm_ordinary_application.py'",
+        "      - 'reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py'",
+        "    runs-on: windows-latest",
+        "          sparse-checkout: |",
+        "          sparse-checkout-cone-mode: true",
+        "          python-version: '3.12'",
+        "          python -m pip install --disable-pip-version-check httpx==0.28.1 jsonschema==4.23.0 mcp==2.2.0 pywin32",
+        "          python -B -X utf8 reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py tests test_web_alarm_ultra_chat test_web_alarm_ordinary_application",
+        "          python -B -X utf8 reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py tests test_web_alarm_external_api test_web_alarm_model_cards test_web_alarm_ultra_connections test_independent_external_api.IndependentExternalApiTests",
+        "          node --test test_web_alarm_ultra_chat_ui.js test_web_alarm_evm_ui.js test_web_alarm_operator_ui.js"
+      ]
+    }
+  },
+  "block_lf_blob": "e1e605030e52d30ea808e48356fa2f074d6a2d6f",
+  "plan_read_sha256": "bb90a6ee765a42c598c82a1fec92d3f8cbf7afc8d746aa6d964ba72b0ec77df0"
+}

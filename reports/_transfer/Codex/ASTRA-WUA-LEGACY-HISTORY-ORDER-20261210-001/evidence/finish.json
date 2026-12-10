@@ -1,0 +1,137 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "43fc73bbdc4d5dfdf93bf39a41c01a66aacdfdae5b2573961933526947af09ca",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 305,
+    "b11b": 311,
+    "b11e": 475
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001",
+    "problems": [],
+    "title": "Исследование нестабильной хронологии сообщений в Neuropolis Studio и разработка безопасного решения.",
+    "lines": 252
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001",
+    "copy_sha256": "fb446f916740834dbe8c913c2c28c56822af8a51b315d3a6d5f04df623d909d7",
+    "history_id": "H-CODEX-000070",
+    "history_record": "reports/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "43fc73bbdc4d5dfdf93bf39a41c01a66aacdfdae5b2573961933526947af09ca",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001",
+    "copy_sha256": "fb446f916740834dbe8c913c2c28c56822af8a51b315d3a6d5f04df623d909d7",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/handoff_task.md",
+    "archive_sha256": "f4f46a6030546bc615b3590e7b52c3e1302e19157c58051dda620b0dd2a5f3cd"
+   },
+   "history_id": "H-CODEX-000071",
+   "new_card_sha256": "3082c02575ff4b9895a55b9dc98594e5361a7c588cd301747d95e9d6a5e6d102",
+   "copy_sha256_lf": "80118b92d0ace878b4dfb9964fbe78cb16aa17a9b12f7292abc3923051cd0a8c",
+   "copy_lines": 252,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  },
+  {
+   "command": "apply",
+   "mode": "apply",
+   "task_id": "ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "43fc73bbdc4d5dfdf93bf39a41c01a66aacdfdae5b2573961933526947af09ca",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001",
+    "copy_sha256": "fb446f916740834dbe8c913c2c28c56822af8a51b315d3a6d5f04df623d909d7",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/handoff_task.md",
+    "archive_sha256": "f4f46a6030546bc615b3590e7b52c3e1302e19157c58051dda620b0dd2a5f3cd"
+   },
+   "history_id": "H-CODEX-000071",
+   "new_card_sha256": "3082c02575ff4b9895a55b9dc98594e5361a7c588cd301747d95e9d6a5e6d102",
+   "copy_sha256_lf": "80118b92d0ace878b4dfb9964fbe78cb16aa17a9b12f7292abc3923051cd0a8c",
+   "copy_lines": 252,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "history": {
+    "id": "ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001",
+    "history_id": "H-CODEX-000071",
+    "record": "reports/ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+   },
+   "snapshot_sha256": "b794a963b2c30156baf8067b456287183e7b49acf250c397e309edbca6ee7d71",
+   "result": "ROTATED",
+   "card_unchanged": false
+  },
+  {
+   "command": "readback",
+   "card_sha256": "3082c02575ff4b9895a55b9dc98594e5361a7c588cd301747d95e9d6a5e6d102",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 54,
+    "b11b": 60,
+    "b11e": 315
+   },
+   "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001",
+    "copy_sha256": "80118b92d0ace878b4dfb9964fbe78cb16aa17a9b12f7292abc3923051cd0a8c",
+    "history_id": "H-CODEX-000071",
+    "history_record": "reports/ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  }
+ ],
+ "result": "ROTATED",
+ "task_id": "ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001",
+ "history": {
+  "id": "ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001",
+  "history_id": "H-CODEX-000071",
+  "record": "reports/ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001/task_record.json",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED"
+ }
+}
