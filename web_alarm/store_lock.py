@@ -50,10 +50,23 @@ class InterProcessLock:
         return True
 
     def acquire(self) -> None:
+        self._acquire(create=True)
+
+    def acquire_existing(self) -> bool:
+        """Lock the same byte through a read-only handle. Return False if absent."""
+        return self._acquire(create=False)
+
+    def _acquire(self, *, create: bool) -> bool:
         if self._handle is not None:
             raise RuntimeError(f"lock is already held by this object: {self.path}")
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._handle = self.path.open("a+b")
+        if create:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self._handle = self.path.open("a+b" if create else "rb")
+        except FileNotFoundError:
+            if create:
+                raise
+            return False
         deadline = time.monotonic() + self.timeout
         while not self._try_lock():
             if time.monotonic() >= deadline:
@@ -61,6 +74,7 @@ class InterProcessLock:
                 self._handle = None
                 raise StoreLockTimeout(f"store lock timeout: {self.path}")
             time.sleep(self.poll_interval)
+        return True
 
     def release(self) -> None:
         if self._handle is None:

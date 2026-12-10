@@ -646,5 +646,105 @@ class DataTests(Base):
             self.assertNotIn(self.base.name.encode(), raw)
 
 
+class D7ManagedReadOnlyTests(Base):
+    def standard_server(self):
+        from types import SimpleNamespace
+
+        server = self.start()
+        server.server.web_alarm_launch = SimpleNamespace(standard=True)
+        server.server.web_alarm_instance = {"profile": "standard"}
+        return server
+
+    def get_ok(self, server, path):
+        status, _, raw = server.request("GET", path)
+        self.assertEqual(status, 200, path)
+        return json.loads(raw)
+
+    def test_fresh_standard_gets_do_not_create_binding_lock(self):
+        server = self.standard_server()
+        before = snapshot(self.base)
+        for _ in range(2):
+            status = self.get_ok(server, "/ui/colibri")
+            self.assertEqual((status["available"], status["state"], status["binding"]),
+                             (True, "NOT_CONNECTED", None))
+            for path in (CAP, "/ultra/connections", "/ultra/model-cards"):
+                self.get_ok(server, path)
+            self.assertEqual(snapshot(self.base), before, "GET changed the empty binding store")
+
+    def test_standard_recovers_saved_binding_without_creating_absent_lock(self):
+        from test_web_alarm_colibri_bridge_transport import ReadOnlyCatalogTests
+        from web_alarm.colibri_binding import ClientBinding
+
+        server = self.standard_server()
+        bridge = ReadOnlyCatalogTests("test_only_health_and_models_get_with_empty_body")
+        self.addCleanup(bridge.doCleanups)
+        bridge.setUp()
+        manager = server.api.ultra_connections.managed_client()
+        trust = ClientBinding(str(bridge.profile), bridge.bridge_id)
+        # A previously saved binding without its lock must still be readable.
+        manager.store.replace(trust, expected=None)
+        self.assertFalse(manager.lock_path.exists())
+        before = snapshot(self.base)
+
+        status = self.get_ok(server, "/ui/colibri")
+        self.assertEqual(status["state"], "AVAILABLE")
+        catalog = self.get_ok(server, "/ultra/connections")
+        self.assertEqual(len(catalog["columns"]["local_llm"]["connections"]), 2)
+        self.assertEqual(bridge.calls, [("GET", "/bridge/v1/health"), ("GET", "/bridge/v1/models")])
+        self.assertEqual(manager.store.load(), trust)
+        self.assertEqual(snapshot(self.base), before, "Recovery on GET changed the binding store")
+
+    def test_binding_reader_reuses_existing_lock_without_write_open(self):
+        from web_alarm.colibri_binding import ClientBinding
+        from web_alarm.ultra_connections import UltraConnections
+
+        manager = UltraConnections(self.base / "registry", lock_timeout=0).managed_client()
+        trust = ClientBinding(str(self.base / "profile"), "a" * 32, auto_connect=False)
+        modes = []
+        original_open = Path.open
+
+        def observe(path, mode="r", *args, **kwargs):
+            if path == manager.lock_path:
+                modes.append(mode)
+            return original_open(path, mode, *args, **kwargs)
+
+        with manager._store_lock():
+            manager.store.replace(trust, expected=None)
+        before = snapshot(self.base)
+        with manager._store_lock():
+            with patch.object(Path, "open", observe):
+                busy = manager.status()
+            self.assertEqual((busy["state"], busy["reason"]), ("ERROR", "binding_unavailable"))
+        with patch.object(Path, "open", observe):
+            status = manager.status()
+        self.assertEqual(status["state"], "DISCONNECTED")
+        self.assertEqual(modes, ["rb", "rb"])
+        self.assertEqual(snapshot(self.base), before)
+
+    def test_first_binding_writer_invalidates_old_lockless_snapshot(self):
+        from web_alarm.colibri_binding import ClientBinding
+        from web_alarm.ultra_connections import UltraConnections
+
+        storage = self.base / "registry"
+        reader = UltraConnections(storage, lock_timeout=0).managed_client()
+        writer = UltraConnections(storage, lock_timeout=0).managed_client()
+        trust = ClientBinding(str(self.base / "profile"), "a" * 32, auto_connect=False)
+        reader.store.replace(trust, expected=None)
+        self.assertFalse(reader.lock_path.exists())
+        check_store = reader._check_store
+
+        def read_before_first_writer():
+            check_store()
+            if not reader.lock_path.exists():
+                deleted = writer.act("delete", {"confirmation": "DELETE COLIBRI"})
+                self.assertEqual(deleted["state"], "NOT_CONNECTED")
+
+        with patch.object(reader, "_check_store", read_before_first_writer):
+            status = reader.status()
+        self.assertEqual((status["state"], status["reason"]), ("ERROR", "binding_changed"))
+        self.assertTrue(reader.lock_path.is_file())
+        self.assertIsNone(reader.store.load())
+
+
 if __name__ == "__main__":
     unittest.main()

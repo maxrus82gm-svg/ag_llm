@@ -6,7 +6,7 @@
   "title": "Восстановление D7 — отсутствие побочных записей при GET-запросах.",
   "date": "2026-12-09",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PASS / D7 patch scope VERIFIED on #764; 13/13 D7, 51/51 HTTP, S1 18/18, S2 73/73, negative 7/7, D8 1/1; full CI FAIL External API 82/83; author PARTIAL retained",
   "sources": {
     "assignment": {
       "path": "reports/ASTRA-WUA-D7-READONLY-REPAIR-20261209-001/handoff_task.md",
@@ -15,7 +15,33 @@
     "report": {
       "path": "reports/ASTRA-WUA-D7-READONLY-REPAIR-20261209-001/report.md",
       "sha256": "b9ffae41368092f1ed3d39e64d307e3fdb052a9054d4f2335b61a5ce6aed8daa"
+    },
+    "review": {
+      "path": "reports/CHATGPT-WUA-D7-INDEPENDENT-REVIEW-20261209-001/review.md",
+      "sha256": "ad3e32f866c9f3ad69a30369ee7c6efd1621f548dfebd2b6fac34c034f4c2878"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "ASTRA-WUA-D7-READONLY-REPAIR-20261209-001",
+      "history_id": "H-CODEX-000069",
+      "agent": "codex",
+      "title": "Восстановление D7 — отсутствие побочных записей при GET-запросах.",
+      "date": "2026-12-09",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/ASTRA-WUA-D7-READONLY-REPAIR-20261209-001/handoff_task.md",
+          "sha256": "f4ef42eb3384dfbc92b26aa018015ab0325ef0bde2247a465579b4d725988bd6"
+        },
+        "report": {
+          "path": "reports/ASTRA-WUA-D7-READONLY-REPAIR-20261209-001/report.md",
+          "sha256": "b9ffae41368092f1ed3d39e64d307e3fdb052a9054d4f2335b61a5ce6aed8daa"
+        }
+      },
+      "previous": []
+    }
+  ]
 }

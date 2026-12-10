@@ -1,6 +1,7 @@
 """Explicit, durable READ_ONLY binding for a registered STANDARD instance."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
 import json
@@ -155,6 +156,21 @@ class ManagedClient:
         self._restore()
         require(self.store.load() == self.current, "binding_changed")
 
+    @contextmanager
+    def _read_binding(self):
+        """Validate the binding under the existing lock when one is present."""
+        lock = self._store_lock()
+        try:
+            acquired = lock.acquire_existing()
+            self._check_store()
+            # The first writer creates the lock before replacing the binding.
+            # If it appeared during the read, wait for the writer and recheck.
+            if not acquired and lock.acquire_existing():
+                self._check_store()
+            yield
+        finally:
+            lock.release()
+
     def _status(self):
         _, state, reason = self.connections._local_catalog
         binding = ({"profile": self.current.profile, "bridge_id": self.current.bridge_id,
@@ -169,13 +185,12 @@ class ManagedClient:
         """Bounded pre-dispatch discovery; a late probe cannot restore revoked trust."""
         with self.connections._catalog_lock:
             try:
-                with self._store_lock():
-                    self._check_store()
+                with self._read_binding():
+                    trusted = self.current
             except (BindingError, StoreLockTimeout, OSError) as exc:
                 reason = str(exc) if isinstance(exc, BindingError) else "binding_unavailable"
                 self._mark_unavailable(reason)
                 return {**self._status(), "state": "ERROR", "reason": reason}
-            trusted = self.current
             if trusted is None or not trusted.auto_connect:
                 return self._status()
             # A slow protected discovery remains the one probe for this trust,
@@ -204,8 +219,7 @@ class ManagedClient:
                 targets, launch, fault = None, None, exc.code
             with self.connections._catalog_lock:
                 try:
-                    with self._store_lock():
-                        self._check_store()
+                    with self._read_binding():
                         if self._generation != generation or self.current != trusted or not self.current.auto_connect:
                             return self._status()
                         if fault is None:
