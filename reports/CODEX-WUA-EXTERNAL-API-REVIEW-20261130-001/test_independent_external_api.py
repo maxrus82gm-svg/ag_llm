@@ -137,19 +137,49 @@ class IndependentExternalApiTests(unittest.TestCase):
         self.assertEqual(settings.read_bytes(), before)
 
     def test_cloud_connection_confers_no_generation(self):
-        saved = self.save()
-        self.assertIs(saved["generation_allowed"], False)
-        cards = self.api.model_cards.catalog()
-        model = next(c for c in cards["cards"] if c["provider_id"] == "cloudru")
-        self.assertEqual(model["provider_model_id"], "GigaChat/GigaChat-4-708B-A41")
-        self.assertFalse(model["enabled"])
-        self.assertFalse(self.api.model_cards.is_enabled(model["model_id"]))
-        for action, body in (("check", {}), ("enabled", {"base_revision": 1, "enabled": True})):
-            with self.assertRaises(ApiError):
-                self.api.dispatch("POST", f"/ultra/model-cards/{model['model_id']}/{action}", body)
-        connection = next(row for row in self.api.ultra_connections.catalog()["columns"]["api"]["connections"]
-                          if row["provider"] == "cloudru")
-        self.assertFalse(connection["selectable"])
+        from web_alarm.cloudru_transport import CloudRuTransport
+
+        with patch.object(CloudRuTransport, "exchange",
+                          side_effect=AssertionError("metadata routes must not contact the provider")) as exchange:
+            saved = self.save()
+            self.assertIs(saved["generation_allowed"], False)
+            self.assertTrue(saved["connection"]["enabled"])
+            self.assertTrue(saved["connection"]["credential_present"])
+            cards = self.api.model_cards.catalog()
+            model = next(c for c in cards["cards"] if c["provider_id"] == "cloudru")
+            model_id = model["model_id"]
+            self.assertEqual(model["provider_model_id"], "GigaChat/GigaChat-4-708B-A41")
+            self.assertTrue(model["enabled"])
+            self.assertTrue(self.api.model_cards.is_enabled(model_id))
+            self.assertFalse(model["registry_enabled"])
+            for action, body in (("check", {}), ("enabled", {"base_revision": 1, "enabled": True})):
+                with self.assertRaises(ApiError):
+                    self.api.dispatch("POST", f"/ultra/model-cards/{model_id}/{action}", body)
+            connections = self.api.ultra_connections.catalog()["columns"]["api"]["connections"]
+            connection = next(row for row in connections if row["provider"] == "cloudru")
+            self.assertEqual(connection["status"], "REGISTERED")
+            self.assertFalse(connection["selectable"])
+
+            with self.http() as (request, _, auth):
+                status, body = request("GET", "/ui/ultra-chat/capability")
+                self.assertEqual(status, 200)
+                cap = json.loads(body)["turn_test"]
+                self.assertFalse(cap["real_available"])
+                model = next(row for row in cap["models"] if row["model_id"] == model_id)
+                self.assertEqual(model["availability"], "NOT_APPROVED")
+                status, _ = request("POST", f"/ultra/model-cards/{model_id}/check", headers=auth, body={})
+                self.assertEqual(status, 409)
+
+                status, body = request("POST", headers=auth, body={
+                    "base_revision": saved["revision"], "enabled": False,
+                })
+                self.assertEqual(status, 200)
+                self.assertFalse(json.loads(body)["connection"]["enabled"])
+                self.assertFalse(self.api.model_cards.is_enabled(model_id))
+                status, body = request("GET", "/ui/ultra-chat/capability")
+                self.assertEqual(status, 200)
+                self.assertNotIn(model_id, {row["model_id"] for row in json.loads(body)["turn_test"]["models"]})
+            exchange.assert_not_called()
 
     def test_provider_destination_is_server_owned(self):
         with self.assertRaises(ApiError):

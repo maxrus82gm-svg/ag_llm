@@ -293,5 +293,168 @@ class ExternalApiTests(unittest.TestCase):
         self.assertIsNone(self.get()["connection"])
         self.assertEqual(len(list(self.root.rglob("*.dpapi"))),0)
 
+@unittest.skipUnless(os.name == "nt", "Windows DPAPI")
+class CloudRuAuthorityTests(unittest.TestCase):
+    def setUp(self):
+        from test_web_alarm_ordinary_application import CloudRuApplicationTests
+
+        # Reuse the normal HTTP server, isolated Workspaces, and Cloud.ru fixture.
+        self.case = CloudRuApplicationTests("test_cloudru_stream_standard_turn_reopen_and_ledger")
+        self.addCleanup(self.case.doCleanups)
+        self.case.setUp()
+
+    def ledger(self, workspace):
+        from context_storage import read_workspace_identity_bounded
+        from ultra_budget_ledger import BudgetLedger
+
+        root = Path(self.case.api.registry.get(workspace).workspace_root)
+        return BudgetLedger(root, read_workspace_identity_bounded(root)["workspace_id"])
+
+    def test_catalog_probe_does_not_authorize_a_turn(self):
+        case = self.case
+        server, read, write, base, workspace, _ = case.app()
+        body = case.body()
+        self.assertEqual(case.check_model(server, {})[0], 403)
+        self.assertEqual(case.calls, [])
+        status, checked = case.check_model(server, write)
+        self.assertEqual((status, checked["outcome"], checked["synthetic"]), (200, "CATALOG_VERIFIED", True))
+        self.assertEqual([call[0] for call in case.calls], ["GET"])
+
+        for headers in (read, {"Origin": write["Origin"]}, {**write, "Origin": "http://example.invalid"}):
+            status, _ = case.http(server, "POST", base + "/turns", body, headers)
+            self.assertEqual(status, 403)
+        status, denied = case.http(server, "POST", base + "/turns", body, write)
+        self.assertEqual((status, denied["error"]["code"]), (409, "ordinary_model_selection_changed"))
+        self.assertEqual([call[0] for call in case.calls], ["GET"])
+        self.assertIsNone(case.http(server, "GET", base + "/turns/latest", headers=read)[1]["turn"])
+        self.assertEqual(case.http(server, "GET", base + "/messages", headers=read)[1]["messages"], [])
+        self.assertFalse(self.ledger(workspace).recover().attempts)
+
+    def test_registered_standard_sends_selected_cloudru_without_catalog_preflight(self):
+        from types import SimpleNamespace
+        import httpx
+        import ultra_budget_policy as policy
+        from web_alarm.cloudru_transport import BASE_URL, WIRE_MODEL
+        from web_alarm.turn_service import identities
+
+        case = self.case
+        server, read, write, base, workspace, chat_id = case.app(factory=False)
+        server.web_alarm_launch = SimpleNamespace(standard=True)
+        server.web_alarm_instance = {"profile": "standard"}
+        key = "SYNTHETIC-KEY-STANDARD-NO-PROBE"
+        body = case.body()
+        ledger = self.ledger(workspace)
+        attempt_id = identities(ledger.workspace_id, chat_id, body["idempotency_key"])["attempt_id"]
+        calls = []
+
+        def exchange(request):
+            calls.append((request.method, str(request.url)))
+            self.assertEqual((request.method, str(request.url)), ("POST", BASE_URL + "/chat/completions"))
+            self.assertTrue(request.headers["Authorization"] == "Bearer " + key)
+            receipt, envelope = ledger.reservation(attempt_id)
+            self.assertEqual(receipt.record.state, policy.SENT)
+            self.assertEqual(envelope["wire_utf8"].encode(), request.content)
+            payload = json.loads(request.content)
+            self.assertEqual((payload["model"], payload["stream"]), (WIRE_MODEL, True))
+            events = (
+                {"model": WIRE_MODEL, "choices": [{"index": 0, "delta": {"content": "Synthetic answer"},
+                                                   "finish_reason": "stop"}]},
+                {"choices": [], "usage": {"prompt_tokens": 7, "completion_tokens": 5, "total_tokens": 12}},
+            )
+            sse = "".join("data: " + json.dumps(event) + "\n\n" for event in events) + "data: [DONE]\n\n"
+            return httpx.Response(200, headers={"Content-Type": "text/event-stream"}, content=sse.encode())
+
+        with patch("web_alarm.cloudru_transport.httpx.AsyncHTTPTransport",
+                   return_value=httpx.MockTransport(exchange)) as factory:
+            revision = case.api.model_cards.external_api()["revision"]
+            status, saved = case.http(server, "POST", URL, {
+                "base_revision": revision, "title": "Synthetic STANDARD", "api_key": key,
+                "timeout_seconds": 5,
+            }, write)
+            self.assertEqual(status, 200)
+            self.assertIs(saved["generation_allowed"], False)
+            cap, _, _ = case.tokens(server)
+            model = next(row for row in cap["models"] if row["model_id"] == case.model)
+            self.assertEqual(model["availability"], "AVAILABLE")
+            self.assertEqual(case.http(server, "POST", base + "/model", {"model_ref": case.model}, write)[0], 200)
+            factory.assert_not_called()
+
+            status, turn = case.http(server, "POST", base + "/turns", body, write)
+            self.assertEqual((status, turn.get("state"), turn.get("answer")), (200, "SUCCEEDED", "Synthetic answer"))
+            self.assertEqual(turn["execution_mode"], "CLOUDRU_REAL")
+            self.assertEqual(turn["usage"]["total_tokens"], 12)
+            self.assertEqual(case.http(server, "POST", base + "/turns", body, write)[1]["turn_id"], turn["turn_id"])
+            factory.assert_called_once_with(verify=True, retries=0, trust_env=False)
+        self.assertEqual(calls, [("POST", BASE_URL + "/chat/completions")])
+        self.assertEqual(ledger.reservation(attempt_id)[0].record.state, policy.KNOWN_TERMINAL)
+        page = case.http(server, "GET", base + "/messages", headers=read)[1]
+        self.assertEqual([row["text"] for row in page["messages"]], [body["text"], "Synthetic answer"])
+
+    def test_credential_revocation_after_sent_record_prevents_dispatch(self):
+        import ultra_budget_policy as policy
+        from ultra_budget_ledger import BudgetLedger
+
+        case = self.case
+        server, read, write, base, workspace, _ = case.app()
+        case.select(server, write, base)
+        body = case.body()
+        original = BudgetLedger.mark_sent
+        revoked = []
+
+        def mark_then_revoke(ledger, attempt_id):
+            receipt = original(ledger, attempt_id)
+            cards = case.api.model_cards
+            current = cards.external_api()
+            saved = cards.save_external_api({
+                "base_revision": current["revision"], "title": current["connection"]["title"],
+                "timeout_seconds": current["connection"]["timeout_seconds"],
+                "api_key": "OFFLINE-CLOUDRU-ROTATED-SYNTHETIC-KEY",
+            })
+            revoked.append(saved["connection"]["enabled"])
+            return receipt
+
+        with patch.object(BudgetLedger, "mark_sent", mark_then_revoke):
+            status, turn = case.http(server, "POST", base + "/turns", body, write)
+        self.assertEqual(revoked, [True])
+        self.assertEqual((status, turn.get("state"), turn.get("answer")), (200, "UNKNOWN", None))
+        self.assertEqual(turn["diagnostic_code"], "admission_commit_uncertain")
+        receipt, _ = self.ledger(workspace).reservation(turn["attempt_id"])
+        self.assertEqual(receipt.record.state, policy.UNKNOWN_TERMINAL)
+        self.assertGreater(receipt.record.liability_tokens, 0)
+        self.assertEqual(case.http(server, "POST", base + "/turns", body, write)[1]["state"], "UNKNOWN")
+        page = case.http(server, "GET", base + "/messages", headers=read)[1]
+        self.assertEqual([row["text"] for row in page["messages"]], [body["text"]])
+        self.assertEqual([call[0] for call in case.calls], ["GET"])
+
+    def test_cloudru_budget_denial_stops_before_provider_post(self):
+        from ultra_budget_ledger import BudgetLedger, LedgerDenied
+        from web_alarm import ordinary_chat_bridge
+
+        case = self.case
+        server, read, write, base, workspace, _ = case.app()
+        case.select(server, write, base)
+        bounded = ordinary_chat_bridge.offline_policy()
+        bounded["ordinary"]["max_scope_liability_tokens"] = 1
+        real_reserve = BudgetLedger.reserve
+        denials = []
+
+        def observe_reserve(ledger, *args):
+            try:
+                return real_reserve(ledger, *args)
+            except LedgerDenied as exc:
+                denials.append(str(exc))
+                raise
+
+        with patch.object(ordinary_chat_bridge, "offline_policy", return_value=bounded), \
+                patch.object(BudgetLedger, "reserve", observe_reserve):
+            status, turn = case.http(server, "POST", base + "/turns", case.body(), write)
+        self.assertEqual((status, turn.get("state"), turn.get("answer")), (200, "FAILED", None))
+        self.assertEqual(denials, ["POLICY_DENY:RUN_LIABILITY_EXCEEDED"])
+        self.assertFalse(self.ledger(workspace).recover().attempts)
+        self.assertEqual([call[0] for call in case.calls], ["GET"])
+        page = case.http(server, "GET", base + "/messages", headers=read)[1]
+        self.assertEqual(page["usage_summary"]["attempts"], 0)
+
+
 if __name__=="__main__":
     unittest.main()
