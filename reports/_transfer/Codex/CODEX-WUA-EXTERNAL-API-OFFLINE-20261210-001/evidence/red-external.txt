@@ -1,0 +1,15 @@
+test_cloud_connection_confers_no_generation (test_independent_external_api.IndependentExternalApiTests.test_cloud_connection_confers_no_generation) ... FAIL
+
+======================================================================
+FAIL: test_cloud_connection_confers_no_generation (test_independent_external_api.IndependentExternalApiTests.test_cloud_connection_confers_no_generation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\runtime\E70\red\src\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\test_independent_external_api.py", line 145, in test_cloud_connection_confers_no_generation
+    self.assertFalse(model["enabled"])
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 0.402s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

@@ -1,0 +1,55 @@
+{
+  "basis": {
+    "target_label": "GPT #769",
+    "program_revision_in_assignment": "8af4cbe29f485d418a915b41aa1cbe8c63c23c7d",
+    "published_content_verified": false,
+    "local_basis": "H68 + exact H69 D7 snapshot",
+    "h68_manifest": {
+      "path": "reports/CODEX-WUA-RT002-S2-RECOVERY-20261208-001/source_fingerprints.json",
+      "sha256": "f16e78935d7b71a4c99b647ce1181f97a36b8f121aac70da157398a3dfeecf14"
+    },
+    "h69_overlay": {
+      "path": "reports/ASTRA-WUA-D7-READONLY-REPAIR-20261209-001/source_manifest.json",
+      "sha256": "04d031925a1390f4c204822cad41affaf562454bc018c70f39d27887594a9755"
+    },
+    "closure_size": 455,
+    "unchanged": 453
+  },
+  "changes": {
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/test_independent_external_api.py": {
+      "baseline": {
+        "sha256_lf": "92c29f02035ee21c321469fd1a7705a6aa0874be6bcb372a769986ac50f2ac87",
+        "blob_sha1_lf": "41f06ac5e0ffca01985955c60c0945680b325960",
+        "bytes_lf": 10939
+      },
+      "candidate": {
+        "sha256_lf": "c760b0ecb48bf46bfe435167030e45aed4646f728b8280d6b09bf763f7c779af",
+        "blob_sha1_lf": "3cab09470e82b85ffd8eb37451730e127f20518f",
+        "bytes_lf": 12742
+      }
+    },
+    "test_web_alarm_external_api.py": {
+      "baseline": {
+        "sha256_lf": "223ead875c81f2ac62dec6320b1d4e3b59115c7457c50ac5a7d368b9669a5dbf",
+        "blob_sha1_lf": "733aaffaa11e9efe095a1d6c64f723b7c8444969",
+        "bytes_lf": 16115
+      },
+      "candidate": {
+        "sha256_lf": "8852d484ec6cfaf786f41715c4a58265b2b53511539de215400a43bf0859dc46",
+        "blob_sha1_lf": "aa6210335c7f48d5fc68242e67fdd767389578af",
+        "bytes_lf": 25204
+      }
+    }
+  },
+  "additional_oracle": {
+    "sha256_lf": "3b411222d051859c3e1d5598c70c557a226726e0807f27c5e15cbe391f7c5399",
+    "blob_sha1_lf": "e01eed1b96de1abc187b2b79faec9baf307ca51d",
+    "bytes_lf": 1958
+  },
+  "original_oracle": {
+    "safe_path": "evidence/independent-oracle-before.py",
+    "sha256_lf": "92c29f02035ee21c321469fd1a7705a6aa0874be6bcb372a769986ac50f2ac87",
+    "raw_sha256": "78bec4788028fb4abf14b1a8d955dee2de870d9a2595b42f05f40edd7af9f75e",
+    "raw_path": "reports/_local/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/independent-oracle-before.py"
+  }
+}

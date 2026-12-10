@@ -1,0 +1,28 @@
+test_capability_creates_no_store_lock (test_readonly_recovery.ReadOnlyRecoveryTests.test_capability_creates_no_store_lock) ... ok
+test_first_writer_that_creates_lock_refuses_optimistic_read (test_readonly_recovery.ReadOnlyRecoveryTests.test_first_writer_that_creates_lock_refuses_optimistic_read) ... ok
+test_foreign_chat_metadata_is_refused (test_readonly_recovery.ReadOnlyRecoveryTests.test_foreign_chat_metadata_is_refused) ... ok
+test_history_with_existing_lock_is_read_only (test_readonly_recovery.ReadOnlyRecoveryTests.test_history_with_existing_lock_is_read_only) ... ok
+test_invalid_index_has_no_zero_counters_or_repair (test_readonly_recovery.ReadOnlyRecoveryTests.test_invalid_index_has_no_zero_counters_or_repair) ... ok
+test_missing_writer_lock_stays_absent (test_readonly_recovery.ReadOnlyRecoveryTests.test_missing_writer_lock_stays_absent) ... ok
+test_read_only_handle_serializes_the_real_writer (test_readonly_recovery.ReadOnlyRecoveryTests.test_read_only_handle_serializes_the_real_writer) ... ok
+test_reparse_lock_directory_is_refused (test_readonly_recovery.ReadOnlyRecoveryTests.test_reparse_lock_directory_is_refused) ... ok
+test_N01 (test_d7_negative_controls.D7NegativeControls.test_N01) ... ok
+test_N02 (test_d7_negative_controls.D7NegativeControls.test_N02) ... ok
+test_N03 (test_d7_negative_controls.D7NegativeControls.test_N03) ... ok
+test_N04 (test_d7_negative_controls.D7NegativeControls.test_N04) ... ok
+test_N05 (test_d7_negative_controls.D7NegativeControls.test_N05) ... ok
+test_binding_reader_reuses_existing_lock_without_write_open (test_web_alarm_ultra_chat.D7ManagedReadOnlyTests.test_binding_reader_reuses_existing_lock_without_write_open) ... ok
+test_first_binding_writer_invalidates_old_lockless_snapshot (test_web_alarm_ultra_chat.D7ManagedReadOnlyTests.test_first_binding_writer_invalidates_old_lockless_snapshot) ... ok
+test_fresh_standard_gets_do_not_create_binding_lock (test_web_alarm_ultra_chat.D7ManagedReadOnlyTests.test_fresh_standard_gets_do_not_create_binding_lock) ... ok
+test_standard_recovers_saved_binding_without_creating_absent_lock (test_web_alarm_ultra_chat.D7ManagedReadOnlyTests.test_standard_recovers_saved_binding_without_creating_absent_lock) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 16.380s
+
+OK
+N01 EXPECTED RED: capability changed storage
+N02 EXPECTED RED: history changed storage
+N03 EXPECTED RED: missing writer lock was created by GET
+N04 EXPECTED RED: foreign chat metadata was accepted
+N05 EXPECTED RED: reparse lock directory was accepted
+OFFLINE_NETWORK_DENIALS=0

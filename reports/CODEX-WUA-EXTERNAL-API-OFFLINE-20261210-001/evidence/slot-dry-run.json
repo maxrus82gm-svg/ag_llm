@@ -1,0 +1,66 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "2a63cdb441a680611d38525ea576cb9ffa25e921044dfb9449a457c4ed0c6e88",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 52,
+    "b1e": 214,
+    "b11b": 220,
+    "b11e": 360
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001",
+    "problems": [],
+    "title": "Восстановление External API OFFLINE-проверок и корректного допуска облачных моделей к генерации.",
+    "lines": 161
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-D7-READONLY-REPAIR-20261209-001",
+    "copy_sha256": "39e95aff2934bb3deb4ae5b5b29c7a5e1002db75401364ed2c36aec1c3ee89be",
+    "history_id": "H-CODEX-000069",
+    "history_record": "reports/ASTRA-WUA-D7-READONLY-REPAIR-20261209-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "2a63cdb441a680611d38525ea576cb9ffa25e921044dfb9449a457c4ed0c6e88",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-D7-READONLY-REPAIR-20261209-001",
+    "copy_sha256": "39e95aff2934bb3deb4ae5b5b29c7a5e1002db75401364ed2c36aec1c3ee89be",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/ASTRA-WUA-D7-READONLY-REPAIR-20261209-001/handoff_task.md",
+    "archive_sha256": "f4ef42eb3384dfbc92b26aa018015ab0325ef0bde2247a465579b4d725988bd6"
+   },
+   "history_id": "H-CODEX-000070",
+   "new_card_sha256": "a708cc1dbca6f5cd00f79ab4e193d78f06000933489033694ffd1d522de76496",
+   "copy_sha256_lf": "fb446f916740834dbe8c913c2c28c56822af8a51b315d3a6d5f04df623d909d7",
+   "copy_lines": 161,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  }
+ ],
+ "result": "DRY RUN OK",
+ "task_id": "CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001"
+}
