@@ -6,7 +6,7 @@
   "title": "Исследование нестабильной хронологии сообщений в Neuropolis Studio и разработка безопасного решения.",
   "date": "2026-12-10",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PARTIAL / ANALYSIS ONLY; #770 source + 7 key evidence hashes independently reviewed; deterministic defect and context impact supported by Astra evidence; independent Windows replay NOT RUN; owner agreed repair plan, product defect OPEN; M16 and TEST fixture separate OPEN",
   "sources": {
     "assignment": {
       "path": "reports/ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001/report.md",
       "sha256": "03aaf99a412fbacf04037965a08de7ecfa26b256e3830eec0df6cdaa6163673c"
+    },
+    "review": {
+      "path": "reports/ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001/review_web48.md",
+      "sha256": "caaab4a9e4d9d76979a80f5c3cb9a2b298cce4ab9f12933c5a8585767a3d7f6d"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001",
+      "history_id": "H-CODEX-000071",
+      "agent": "codex",
+      "title": "Исследование нестабильной хронологии сообщений в Neuropolis Studio и разработка безопасного решения.",
+      "date": "2026-12-10",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001/handoff_task.md",
+          "sha256": "b794a963b2c30156baf8067b456287183e7b49acf250c397e309edbca6ee7d71"
+        },
+        "report": {
+          "path": "reports/ASTRA-WUA-LEGACY-HISTORY-ORDER-20261210-001/report.md",
+          "sha256": "03aaf99a412fbacf04037965a08de7ecfa26b256e3830eec0df6cdaa6163673c"
+        }
+      }
+    }
+  ]
 }

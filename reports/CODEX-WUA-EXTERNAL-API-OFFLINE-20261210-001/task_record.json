@@ -6,7 +6,7 @@
   "title": "Восстановление External API OFFLINE-проверок и корректного допуска облачных моделей к генерации.",
   "date": "2026-12-10",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PARTIAL / #770 External API scoped VERIFIED PASS 87/87, independent HOME and hosted WUA 666; full STANDARD 137/138 FAIL legacy order; code #770 subsequently included in main #772, not release acceptance; REAL/GUI/private RAW NOT RUN; followups OPEN",
   "sources": {
     "assignment": {
       "path": "reports/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/report.md",
       "sha256": "8fcd11bf425d59a3135ef2c2e9a4dc32481c902896f61139da8a3db999988a9e"
+    },
+    "review": {
+      "path": "reports/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/review_web48.md",
+      "sha256": "6f0c922eb0077e6aedb1dd3f2d29d98b68bf2936b651e0cacea4ab093a06d850"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001",
+      "history_id": "H-CODEX-000070",
+      "agent": "codex",
+      "title": "Восстановление External API OFFLINE-проверок и корректного допуска облачных моделей к генерации.",
+      "date": "2026-12-10",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/handoff_task.md",
+          "sha256": "f4f46a6030546bc615b3590e7b52c3e1302e19157c58051dda620b0dd2a5f3cd"
+        },
+        "report": {
+          "path": "reports/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/report.md",
+          "sha256": "8fcd11bf425d59a3135ef2c2e9a4dc32481c902896f61139da8a3db999988a9e"
+        }
+      }
+    }
+  ]
 }
