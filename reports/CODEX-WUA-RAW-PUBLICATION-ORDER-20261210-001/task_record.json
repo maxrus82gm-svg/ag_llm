@@ -6,7 +6,7 @@
   "title": "Надёжное сохранение последовательности сообщений и восстановление правильной хронологии диалога.",
   "date": "2026-12-10",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PARTIAL / #774 RAW order independent RED→GREEN, 16/16 focus, RAW/Tk 106 PASS+5 SKIP, storage 21/21, Turn 30/30; 3 hosted workflows SUCCESS; nested cold lock risk confirmed, baseline context ERROR and loopback/TEST followups OPEN; product not accepted",
   "sources": {
     "assignment": {
       "path": "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/report.md",
       "sha256": "a29f26c25427f62029336c019ac286bc9a1acb16e25ffce65b8f114bd424f381"
+    },
+    "review": {
+      "path": "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/review_web48.md",
+      "sha256": "8d0497379c606cfd7db8200804b28a65f95d9f91f882a9872ce78163274e5a8b"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001",
+      "history_id": "H-CODEX-000072",
+      "agent": "codex",
+      "title": "Надёжное сохранение последовательности сообщений и восстановление правильной хронологии диалога.",
+      "date": "2026-12-10",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/handoff_task.md",
+          "sha256": "5040dcfc259f6a269d154ec8ecb023d28e79fabde86d3cbc41d3b7a3df609aa4"
+        },
+        "report": {
+          "path": "reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/report.md",
+          "sha256": "a29f26c25427f62029336c019ac286bc9a1acb16e25ffce65b8f114bd424f381"
+        }
+      }
+    }
+  ]
 }

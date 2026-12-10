@@ -1,0 +1,40 @@
+# WEB48 — H72: независимая проверка RAW order на #774
+
+10.12.2026. H-CODEX-000072 / CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001. Author RESULT READY, [исходный отчёт](report.md), [исходная запись](https://github.com/maxrus82gm-svg/ag_llm/blob/93954a907fff1229701752ceec1a43a84261af78/reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/task_record.json). **PARTIAL / RAW order scoped VERIFIED PASS; полный product closeout OPEN.** Владелец опубликовал main #774 `93954a907fff1229701752ceec1a43a84261af78` с кодом и отчётами. GPT fast-forward до того же SHA для штатного CI, без нового code commit; main не менялся координатором. База #770 `6dc6dd541247b094cfe336659246c56e373cf9e1`.
+
+## Сверка
+GitHub recursive trees (not truncated): 455/455 source blobs/size match, baseline 455/455; изменены ровно context_storage.py и пять разрешённых тестовых файлов. Вне двух пакетов только 6 source/test, карточка и history sequence. По локальным неизменяемым Git objects #774 SHA256 455/455 LF source, 318/318 manifest payloads, detached manifest и patch match; обе копии по 320 файлов идентичны Git blobs, лишних/отсутствующих нет. Manifest SHA256 `336c6ff05d43b350e006e576fe45ddf8376e1eb5ceb2f0aceefd7ab31cf95317`, source manifest `a00acd95d8a845c8a2797cadf55290f9e419a3620189709ee0dd47d2713ca08d`, patch `a9b4c8b2f3daf24b41f25905f78e316ba2a6f262453a52dc7ad3d41306a66141`. H72 author assignment/report SHA match. Author record original bytes preserved at #774; new review metadata follows №18. 15 new test methods/5 strengthened, 9/9 author negative controls (not independently replayed); original selector preserved per [delta](registry_delta.md).
+
+## Независимые HOME OFFLINE
+Изолированный export 455 путей, old #770 restored six originals; отдельные TEMP/HOME, clean env, Python network audit and guarded runner, source hashes and repo index unchanged. Independent harness changes only timestamps/UUID inputs in original method, not assertions or sort. All measured network denials 0.
+
+| Suite | Outcome | Log SHA256 |
+| --- | --- | --- |
+| Equal timestamp old #770 | expected RED 1/1 FAIL | 7ab90146145a6a7a2a32577a2804e67046c082fa8850e92626b754df341815c3 |
+| Equal timestamp #774 | 1/1 PASS | 78c683ccebf8c20245657f6ad40d6399aea4cac404300c601c07dcba157d6498 |
+| Clock rollback old #770 | expected RED 1/1 FAIL | a5684d4f96f0aaa82904afe0b48f19044ecd6165a7b189753068cfc050fdc06e |
+| Clock rollback #774 | 1/1 PASS | 420357eedb1b9c3fcfbbbb9fd385182849fb96183fa1c043aefd17abf0ff7258 |
+| Focused order / recovery / mock wire | 16/16 PASS | 2cd72b365b9b43d341cebef725b3654a34307fa5afcae6940bcfbcc6ff96dce6 |
+| Actual synthetic Turn trace (overlap with focus) | 1/1 PASS; prefetch under outer lock 6 times | c1ed0d2f927d5ffde527f0744671dc911c5b1e94057e6e7f1ddcaef286cfd4db |
+| Context selector #770 | 1 ERROR real_oauth_disabled | f63a41133abf6e26ea5c80071be86201e6ec39d527dfb478e8f071599c59996b |
+| Same context selector #774 | 1 ERROR real_oauth_disabled | aef080b6204d7eaf55efa129ac26f59ae524b4b2d31b18c97713625b8e4b65e9 |
+| RAW/Tk full | 106 PASS / 5 SKIP, exit0 | 65d9f29e7c266a989ff4143e54a6505f381a60766a9316ed5a6c327a7f934778 |
+| Web storage | 21/21 | 0e6c7b556a66afa297dcc9029799c399de0f948541a3ebfb71bfc1f71fcb581c |
+| Turn/service/HTTP | 30/30 | 5fbca4f3987c6cf8accb70c61f2f6f1ab19f4c6e66b9c59aba4b98585ed7c966 |
+
+Local evidence: reports/_local/H72-web48-20261210-225212/ (not published raw local logs). review.json SHA256 `1fadee603fd901ea19d43591912d3d95af1510f8c9e2338772d34e6a0e3567e3`; extended-review.json `cc2f57395d8353b802138cc9ceb5f1e13f3a680b6b5038028f65f6daccf60b82`. Counts overlap, not additive.
+
+## Hosted exact #774
+- [WUA 666](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/48609052047), job 149376025854 SUCCESS; S1 STATIC 18/18, S2 FULL 73/73, negative gates 7/7, D8 step PASS, HTTP 54/54, D7 focused 13/13, managed/launcher 61/61, External API 87/87, browser JS 228/228, guarded HTTP/External network denials 0.
+- [STANDARD](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/48609047967), job 149376006725 SUCCESS, 140/140 Python, 151/151 JS, M16 and both order selectors PASS; httpx 0.28.1, pywin32 312. 
+- [Smoke](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/48609047616) SUCCESS, 4 executed jobs PASS; WA4-A focused+full SKIPPED by push condition. No full-repository/private RAW S1 claim.
+H70 original oracle scoped PASS; successor STANDARD now green. H71 mechanism confirmed by independent exact RED/GREEN, not exact historical trigger. H72 source correctness in verified scope established, release/rollout not accepted.
+
+## OPEN / NEXT
+1. **FOLLOWUP-WUA-RAW-COLD-TURN-LOCK-001 — priority next.** [Author benchmarks](performance.md): cold direct append 23.8–25.9 s at 2100 synthetic RAW; author nested Workspace test peer BUSY at existing 10 s for 1024/2100 on HDD and SSD, warm peer acquires. Independent actual synthetic HTTP Turn trace: `commit_raw_message → _commit → submit → submit_turn`, six prefetch calls with _held_writer_locks nonempty. Source `turn_service.py:284–296,783–842` acquires outer writer before commit; `context_storage.py:781,2281–2349` prefetch therefore remains within that section. No independent quantitative large-chat timing or end-to-end busy rate claim. Proposed separate repair: preflight after auth/identity, prepare cold positions outside outer **write** section; revalidate full identity/stamps/reservation under lock; address all relevant write/recovery paths, never introduce writes to GET, avoid duplicate transport or new caps, verify bounded large-history handling and contention/hot-path scaling. Keep existing 10 s lock, no artificial limit; actual latency criteria based on reproducible before/after, no blanket timeout extension. Separate owner assignment and scope expansion to Turn.
+2. **FOLLOWUP-WUA-CONTEXT-ADMISSION-FIXTURE-001** existing test_message_context.MessageContextStorageTests.test_server_request_uses_working_context_without_network ERROR on #770 and #774. Test line 367 mocks server.get_access_token; server:4195 uses offline_access_token; gigachat_admission.py:199–205 requires active synthetic owner and correctly denies real_oauth_disabled. Repair fixture through actual synthetic admission, not patch away guard; preserve context/body and negative checks. Separate task.
+3. **FOLLOWUP-WUA-EXTERNAL-ORIGIN-LOOPBACK-001** author External API 86/87 with WinError 10053 on test_http_requires_origin_and_write_token; isolated 87/87 and hosted 87/87. FOLLOWUP-WUA-M16-LOOPBACK-ABORT-001 passed #774 STANDARD but cause of historical abort UNKNOWN. Investigate together if useful, keep distinct evidence/causes; no blind retry or auth relaxation.
+4. **FOLLOWUP-WUA-TEST-FIXTURE-GET-MKDIR-001** prior TEST fixture GET mkdir OPEN, out of scope. **FOLLOWUP-WUA-RAW-SYMLINK-COVERAGE-001** five symlink cases SKIPPED on author and independent HOME due existing Windows privilege, junction/hardlink covered where reported; repeat in appropriate isolated environment, no OS privilege change. Author SSD temp copy remains by policy, not cleaned.
+5. Full candidate recheck after repair; M1/H66 residual REAL/GUI gates unchanged. Do not migrate legacy RAW, do not claim recovered lost old chronology. Consistent snapshot/stop all writers/restart contract [recovery](recovery.md); no live user data touched.
+
+PLAN_READ HOME 22:49+05, SHA256 bb90a6ee765a42c598c82a1fec92d3f8cbf7afc8d746aa6d964ba72b0ec77df0 unchanged, both MVP1 IN_PROGRESS. Slot check OK, B1 WAITING/H72 in B1.1, card SHA256 283058cde635617973928f7e5a418906bd2b522d2f2dd6c16897479feb38665b. BLOCK-READ #774 blob e1e605030e52d30ea808e48356fa2f074d6a2d6f: LEGACY-LIVE-01/LEGACY-CAPACITY-01 REMOVE PENDING, LEGACY-H62-DIALOG-01 REVIEW/REMOVE PENDING, LEGACY-WAPI-01 REVIEW OPEN. No new temporary limits. Full history validator, independently replayed 9 mutations, private S1, full-repository/GUI/REAL/POSIX/physical-power-loss NOT RUN. Documentation only; no source edit, slot assignment, rollout, main merge or cleanup. Technical acceptance PARTIAL, next task proposed but unassigned.
