@@ -1,0 +1,45 @@
+{
+  "base": "H74 supplement #777, local normalized source closure (no Git operation)",
+  "source_files": 455,
+  "closure_sha256": "7ed2fc24a8ec39f0caefd2b07b3ddeb767dc12aac364c6b92c13a1bf5f4e3100",
+  "files": {
+    "context_storage.py": {
+      "base_sha256": "37ba5a5a1dd776aefa5ca7babe3864a7e6e4136357b785f18ded8764b0baf122",
+      "base_lf": "d65cbbd13145155e64297f6009468804206071e12f3ea950c356fbb6dc235f08",
+      "candidate_sha256": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+      "candidate_lf": "3884c0b8c4384023b8014ddd2040f944a9706865b3bf6b47fc5a1779f17d9463"
+    },
+    "gigachat_runtime.py": {
+      "base_sha256": "f2a01992e5ba9a11c2c176e2bb570052ea0242374f93dd260ae566df941180be",
+      "base_lf": "4eea2ab75c43807cbe26e6bb88e50821b05e4b7bdd4ec35b546d9419a7315920",
+      "candidate_sha256": "ddf22762c5efc4d1549781df1cf6a86e7559dd57bca012db238bff5280f26fb7",
+      "candidate_lf": "d03798d94492c6427a3d71f74d1de2cc030699a64205f6357999a394abeca19d"
+    },
+    "rt002_multimodel_reconciliation.json": {
+      "base_sha256": "a3066cf7de0421473ba0289e955772c8e92a89e17da7be3492de11b8b0416c16",
+      "base_lf": "a3066cf7de0421473ba0289e955772c8e92a89e17da7be3492de11b8b0416c16",
+      "candidate_sha256": "de44cbe204ff40c73d6e4cd214311c00a51b93230b5ab9c822968ad4b0666e04",
+      "candidate_lf": "de44cbe204ff40c73d6e4cd214311c00a51b93230b5ab9c822968ad4b0666e04"
+    },
+    "test_web_alarm_ordinary_application.py": {
+      "base_sha256": "a025ecf3d1611ac224d5b85f85413949128578000cb41cc4d271467378a76f71",
+      "base_lf": "6c5e67b2fd0554e8d082d574c7555928b54b4fa73d0881eee40f52ffdd7e05b1",
+      "candidate_sha256": "671d8bdaaa1e1bc5b005e823de2f1ec98302f964751c93fe96470d155523dd22",
+      "candidate_lf": "b3f7641569b3a5c579790f9684c38c56225b361dbf3f8a9936fa23e6da6e7bf4"
+    },
+    "web_alarm/turn_service.py": {
+      "base_sha256": "88c1748a9e5821f65d2f89719caae5df0924eb70e9ab13f9ef12b255c0099c84",
+      "base_lf": "64d8568631210ed60e1bc85a4fda47c7c4e9d99cd6a7b7097d8496b5b40dc723",
+      "candidate_sha256": "7d44bcfd2065767889cdfabf891d3b4ee909c799a85296cd65997b04a4602476",
+      "candidate_lf": "9b95e59d5abf307105faf8fb1be3d406f82cfa825fcc0afc6bb6a6b6dc4211bd"
+    }
+  },
+  "unchanged": 450,
+  "old_test_methods_checked": 35,
+  "added_tests": [
+    "PublicationAuthorityTests.test_authorized_cold_io_and_publication_hold_session_guard",
+    "PublicationAuthorityTests.test_turn_access_close_waits_for_active_guard_and_releases_on_error"
+  ],
+  "patch_sha256": "a505eecb56794749828a5b006bd9a1ca62acd298930636d84b7693b0baceb1b2",
+  "historic_red_sha256": "155875965b1961c925cb5ed106e9266c71d3863c56298f66ff828087e2788a14"
+}

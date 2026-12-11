@@ -1,0 +1,361 @@
+--- a/context_storage.py
++++ b/context_storage.py
+@@ -2111,7 +2111,9 @@
+ 
+ 
+ class _WorkspaceWriter:
+-    def __init__(self, root: Path, anchor: _StorageAnchor, metadata: dict[str, Any]) -> None:
++    def __init__(self, root: Path, anchor: _StorageAnchor, metadata: dict[str, Any],
++                 *, raw_read_access=contextlib.nullcontext) -> None:
++        self.raw_read_access = raw_read_access
+         self.root = root
+         self.anchor = anchor
+         self.metadata = metadata
+@@ -2318,15 +2320,17 @@
+             writer.workspace_id, parts[-2])
+ 
+ 
+-def _prefetch_raw_positions(root: str | Path, expected_id: str | None, chat_id: str) -> _RawScan | None:
++def _prefetch_raw_positions(root: str | Path, expected_id: str | None, chat_id: str,
++                            read_access=contextlib.nullcontext) -> _RawScan | None:
+     """Read cold payloads without occupying the Workspace lock. No decisions or writes here."""
+     try:
+-        path = _validate_workspace_root(root)
+-        anchor = _write_anchor(path)
+-        metadata = _read_workspace_metadata_for_write(anchor)
+-        _check_expected_workspace(metadata, expected_id)
+-        reader = _WorkspaceWriter(path, anchor, metadata)
+-        parts, _ = _require_chat_for_write(reader, chat_id)
++        with read_access():
++            path = _validate_workspace_root(root)
++            anchor = _write_anchor(path)
++            metadata = _read_workspace_metadata_for_write(anchor)
++            _check_expected_workspace(metadata, expected_id)
++            reader = _WorkspaceWriter(path, anchor, metadata, raw_read_access=read_access)
++            parts, _ = _require_chat_for_write(reader, chat_id)
+         return _scan_raw_positions(reader, parts, prefetch=True)
+     except (OSError, StorageWriteError, ChatNotFoundError):
+         # A writer may be changing the tree. The locked pass always checks it from scratch.
+@@ -2334,7 +2338,7 @@
+ 
+ 
+ @contextlib.contextmanager
+-def _raw_publication_writer(root, expected_id, chat_id, *, checked_writer=None):
++def _raw_publication_writer(root, expected_id, chat_id, *, checked_writer=None, read_access=contextlib.nullcontext):
+     """Prepare before owning the outer lock. Pin hints for nested commits, even across cache eviction.
+ 
+     Only this context's own, still empty session can be retried. Never repeat the caller's body.
+@@ -2356,7 +2360,7 @@
+             # Admit each read against current authority, then release both locks before cold I/O.
+             with checked_writer():
+                 pass
+-        prepared = _prefetch_raw_positions(root, expected_id, chat_id)
++        prepared = _prefetch_raw_positions(root, expected_id, chat_id, read_access)
+         with writer_session() as writer:
+             if not attempt:
+                 chat_parts, _ = _require_chat_for_write(writer, chat_id)
+@@ -2383,9 +2387,10 @@
+     """Only the locked pass validates every stamp, checks uniqueness and returns a usable maximum."""
+     parts = chat_parts + ("messages",)
+     anchor = writer.anchor
+-    _verify_write_directory(anchor, parts)
+-    directory = anchor.path(parts)
+-    info = directory.stat()
++    with writer.raw_read_access():
++        _verify_write_directory(anchor, parts)
++        directory = anchor.path(parts)
++        info = directory.stat()
+     key = _raw_scan_key(writer, parts, info)
+     active = getattr(_writer_locks_held, "raw", None)
+     prepared = active[1] if active is not None and not prefetch else None
+@@ -2397,49 +2402,58 @@
+     checked = {}
+     seen: set[int] = set()
+     try:
+-        with os.scandir(directory) as entries:
+-            for entry in entries:
+-                name = entry.name
+-                if not name.endswith(".json") or not _MESSAGE_ID_RE.fullmatch(name[:-5]):
+-                    continue
+-                prior = cache.get(name)
+-                st = entry.stat(follow_symlinks=False)
+-                if _is_link_or_reparse(st):
+-                    raise StorageReadError("unsafe_storage_link")
+-                if not stat.S_ISREG(st.st_mode):
+-                    raise StorageReadError("damaged")
+-                # A cheap directory hint avoids a second Windows handle per unchanged file.
+-                # It may only defer work to the locked pass, which ALWAYS checks ChangeTime.
+-                hint = (st.st_size, st.st_mtime_ns)
+-                if prefetch and prior is not None and prior[0][0] == hint:
+-                    checked[name] = prior
+-                    continue
+-                identity = _raw_file_stamp(entry.path, st)
+-                stamp = (hint, identity) if identity is not None else None
+-                if stamp is not None and prior is not None and prior[0] == stamp:
+-                    seq = prior[1]
+-                else:
+-                    record = _read_json_bounded(anchor, parts + (name,), _MAX_WRITER_JSON_BYTES)
+-                    problem = _message_problem(record, name[:-5], chat_parts[-1], writer.workspace_id)
+-                    if problem:
+-                        raise StorageReadError(problem)
+-                    seq = record.get("raw_seq", 0)
+-                if seq and not prefetch:
+-                    if seq in seen:
+-                        raise StorageWriteError("duplicate_raw_seq", "В истории чата повторяется номер RAW MESSAGE.")
+-                    seen.add(seq)
+-                if stamp is not None:
+-                    checked[name] = (stamp, seq)
++        with writer.raw_read_access():
++            stream = os.scandir(directory)
++        with stream:
++            while True:
++                # Cover enumeration, validation and one bounded RAW read with the same grant.
++                # Between files close can revoke it, without taking the chat writer for cold I/O.
++                with writer.raw_read_access():
++                    entry = next(stream, None)
++                    if entry is None:
++                        break
++                    name = entry.name
++                    if not name.endswith(".json") or not _MESSAGE_ID_RE.fullmatch(name[:-5]):
++                        continue
++                    prior = cache.get(name)
++                    st = entry.stat(follow_symlinks=False)
++                    if _is_link_or_reparse(st):
++                        raise StorageReadError("unsafe_storage_link")
++                    if not stat.S_ISREG(st.st_mode):
++                        raise StorageReadError("damaged")
++                    # A cheap directory hint avoids a second Windows handle per unchanged file.
++                    # It may only defer work to the locked pass, which ALWAYS checks ChangeTime.
++                    hint = (st.st_size, st.st_mtime_ns)
++                    if prefetch and prior is not None and prior[0][0] == hint:
++                        checked[name] = prior
++                        continue
++                    identity = _raw_file_stamp(entry.path, st)
++                    stamp = (hint, identity) if identity is not None else None
++                    if stamp is not None and prior is not None and prior[0] == stamp:
++                        seq = prior[1]
++                    else:
++                        record = _read_json_bounded(anchor, parts + (name,), _MAX_WRITER_JSON_BYTES)
++                        problem = _message_problem(record, name[:-5], chat_parts[-1], writer.workspace_id)
++                        if problem:
++                            raise StorageReadError(problem)
++                        seq = record.get("raw_seq", 0)
++                    if seq and not prefetch:
++                        if seq in seen:
++                            raise StorageWriteError("duplicate_raw_seq", "В истории чата повторяется номер RAW MESSAGE.")
++                        seen.add(seq)
++                    if stamp is not None:
++                        checked[name] = (stamp, seq)
+     except StorageReadError as exc:
+         raise _write_refusal(exc) from None
+     except OSError as exc:
+         raise StorageWriteError("storage_unavailable", "Не удалось проверить порядок RAW MESSAGE.") from exc
+-    _verify_write_directory(anchor, parts)
+-    with _raw_scan_lock:
+-        _raw_scans.pop(key, None)
+-        if len(_raw_scans) >= 16:  # bound retained chat snapshots, never the number of messages accepted
+-            _raw_scans.pop(next(iter(_raw_scans)))
+-        _raw_scans[key] = checked
++    with writer.raw_read_access():
++        _verify_write_directory(anchor, parts)
++        with _raw_scan_lock:
++            _raw_scans.pop(key, None)
++            if len(_raw_scans) >= 16:  # bound retained chat snapshots, never the number of messages accepted
++                _raw_scans.pop(next(iter(_raw_scans)))
++            _raw_scans[key] = checked
+     return _RawScan(key, info.st_mtime_ns, checked, max(seen, default=0))
+ 
+ 
+--- a/gigachat_runtime.py
++++ b/gigachat_runtime.py
+@@ -6,6 +6,7 @@
+ """
+ from dataclasses import dataclass, field
+ import asyncio
++import contextlib
+ import hashlib
+ import json
+ from pathlib import Path
+@@ -199,6 +200,9 @@
+             raise PreSendDenied('verified_tls_required')
+         self.trust_identity = hashlib.sha256(b''.join(sorted(self._tls.get_ca_certs(binary_form=True)))).hexdigest()
+         self._mutex = threading.Lock()
++        # Session revocation and each bounded protected storage operation share this fence.
++        self._turn_lock = threading.RLock()
++        self._turn_depth = 0
+         self._closed = False
+         self._close_error = False
+         self._check_user_permission = None
+@@ -285,10 +289,24 @@
+     def _save(self, writer):
+         core._replace_verified(writer.anchor, self._parts, core._json_bytes(self._record()))
+ 
+-    def check(self):
++    def _check_active(self):
+         if (self._closed or time.time() >= self.approval.expires_at
+                 or self._tls.verify_mode != ssl.CERT_REQUIRED or not self._tls.check_hostname):
+             raise PreSendDenied('provider_session_inactive')
++
++    @contextlib.contextmanager
++    def turn_access(self):
++        """Fence one admitted storage operation against close; durable checks stay with its writer."""
++        with self._turn_lock:
++            self._check_active()
++            self._turn_depth += 1
++            try:
++                yield
++            finally:
++                self._turn_depth -= 1
++
++    def check(self):
++        self._check_active()
+         with core._existing_workspace_writer(self.root, self.workspace_id) as writer:
+             if core._read_existing_raw(writer, self._parts) != self._record():
+                 raise PreSendDenied('provider_session_changed')
+@@ -409,8 +427,9 @@
+                 raise PreSendDenied('provider_session_close_unverified')
+             if self._closed:
+                 return
+-            with _LOCK:
+-                if (self.account_id, self.synthetic) in _ACTIVE:
++            # Never wait for the owner Workspace writer with the session fence held.
++            with self._turn_lock, _LOCK:
++                if self._turn_depth or (self.account_id, self.synthetic) in _ACTIVE:
+                     raise PreSendDenied('provider_account_busy')
+                 self._closed = True  # Fence an inference between validate_wire and acquiring _LOCK.
+             try:
+--- a/rt002_multimodel_reconciliation.json
++++ b/rt002_multimodel_reconciliation.json
+@@ -8,7 +8,7 @@
+       "get_access_token": "ca63e40816fdfcefb536115be8950a2fe41655c3ca66b9f27daafda572e11c33"
+     },
+     "gigachat_runtime.py": {
+-      "ProviderSession": "5ec5a633174e267da473e242fbc18c98395f7697f2a3991618ca4359d92ea9b9",
++      "ProviderSession": "9df7a08787470b9c5396be42d21d8ef4824cce82efb8afd08c22a152c52f225b",
+       "RealGigaChatTransport": "5c23005542e57148b0ddbf01fa573018b95fc3a559f4c42ae0234cb7de0c6086",
+       "ModelContract": "b1332b332c55b2e4da3e12055f892b3b73c3dd532c2c15f34fa302ea189e385c",
+       "LiveApproval": "dd920ed7ab346b8fbb9836ef4e8dd876eacafdee9e1ad3dcf6cad1dda641fffa",
+@@ -62,10 +62,10 @@
+   "policy_gates": {
+     "web_alarm.ordinary_provider": "1d073733b0ee0f73d0d7afcd3af23a64c6bdef1053950bdb85491e903430071e",
+     "web_alarm.ordinary_chat_bridge": "70fcc9e451281763edfbbb91f3b630d277c458cd21e35631305c7c0b2b82f3e3",
+-    "web_alarm.turn_service": "d689fab663cdc070c680f88aec888d95060e513abfa3eddd212afb7cf32654d5",
++    "web_alarm.turn_service": "8363aaf7f9c955a7b1e264ede2d6a04e810ea9255cc9f04674b336ed9e8fb066",
+     "web_alarm.ultra_chat": "2697e9ac36010cb3a075606620f046f1673bba43d6081d7cf06cd25d217b73e2",
+     "gigachat_admission": "c902f1faf5e810117284d92d0861fdfd44f131d19cb5fcc72599f085650428ce",
+-    "gigachat_runtime": "784755ddcca1811c90202b6f8eb1568ab3b0922209426753ce8880a319abd357",
++    "gigachat_runtime": "6064049d11684bf59018b43534002dea667877a6a80a9fa0db438080ca2757db",
+     "web_alarm.live_bootstrap": "2afc0692a542b4d5f6619120009b93d7cfc92395bcbf5f7dcb866d6784155fbd",
+     "web_alarm.standard_live": "7b51890a1c81b1261b08f43133313f191059f22591c0f8afc5d3695fb73d8b7c",
+     "web_alarm.chat_sidebar": "3682365fffeadc749242ec503350476f40ccb6dc6f726b73585ed1ee30306380",
+--- a/test_web_alarm_ordinary_application.py
++++ b/test_web_alarm_ordinary_application.py
+@@ -975,6 +975,84 @@
+         self.assertFalse(stopped_scans, 'second preliminary RAW scan reached after scope revocation')
+ 
+ 
++    def test_authorized_cold_io_and_publication_hold_session_guard(self):
++        from contextlib import contextmanager
++
++        seed = Path(core.append_raw_message(self.root, self.cid, 'user', 'fixture')['path'])
++        session = self.fixture.session
++        access, read, scandir = session.turn_access, core._read_file_bounded, os.scandir
++        depth = 0
++        cold = {'directory': 0, 'payload': 0}
++
++        @contextmanager
++        def observe_access():
++            nonlocal depth
++            with access() as admitted:
++                depth += 1
++                try:
++                    yield admitted
++                finally:
++                    depth -= 1
++
++        def observe_directory(path):
++            if isinstance(path, (str, os.PathLike)) and Path(path) == seed.parent and not core._held_writer_locks():
++                self.assertGreater(depth, 0)
++                cold['directory'] += 1
++            return scandir(path)
++
++        def peer_writer():
++            authority = (self.fixture.workspace, self.fixture.wid)
++            with core._existing_workspace_writer(self.root, self.wid, authority_workspace=authority) as writer:
++                return writer.workspace_id
++
++        def observe_read(anchor, parts, limit):
++            if anchor.path(parts) == seed and not core._held_writer_locks():
++                self.assertGreater(depth, 0)
++                if not cold['payload']:
++                    self.assertEqual(pool.submit(peer_writer).result(timeout=10), self.wid)
++                cold['payload'] += 1
++            return read(anchor, parts, limit)
++
++        with ThreadPoolExecutor(1) as pool, patch.object(session, 'turn_access', observe_access), \
++                patch.object(os, 'scandir', observe_directory), patch.object(core, '_read_file_bounded', observe_read):
++            with self.turns._publication_session(self.root, self.wid, self.cid, self.tid, accepting=True):
++                self.assertTrue(core._held_writer_locks())
++                self.assertGreater(depth, 0)
++        self.assertEqual(depth, 0)
++        self.assertGreater(cold['directory'], 0)
++        self.assertGreater(cold['payload'], 0)
++        self.assertEqual(self.fixture.calls, [])
++
++    def test_turn_access_close_waits_for_active_guard_and_releases_on_error(self):
++        session = self.fixture.session
++        gate = session._turn_lock
++        contended = threading.Event()
++
++        class ObservedGate:
++            def __enter__(self):
++                if not gate.acquire(blocking=False):
++                    contended.set()
++                    gate.acquire()
++                return self
++
++            def __exit__(self, *exc):
++                gate.release()
++
++        with ThreadPoolExecutor(1) as pool, patch.object(session, '_turn_lock', ObservedGate()):
++            with self.assertRaisesRegex(RuntimeError, 'fixture unwind'):
++                with session.turn_access(), session.turn_access():
++                    close = pool.submit(session.close)
++                    self.assertTrue(contended.wait(10), 'close did not encounter the active session guard')
++                    self.assertFalse(close.done())
++                    raise RuntimeError('fixture unwind')
++            close.result(timeout=10)
++        with self.assertRaises(chat.PreSendDenied) as refused:
++            with session.turn_access():
++                self.fail('closed session admitted a Turn')
++        self.assertEqual(refused.exception.code, 'provider_session_inactive')
++        self.assert_no_activity()
++
++
+ class PublicationTurnRaceTests(unittest.TestCase):
+     def setUp(self):
+         self.fixture = protocol.ProtocolTests()
+--- a/web_alarm/turn_service.py
++++ b/web_alarm/turn_service.py
+@@ -291,14 +291,18 @@
+         authority = ((self._provider_session.root, self._provider_session.workspace_id)
+                      if self._provider_workspace is not None else None)
+ 
++        turn_access = self._provider_session.turn_access if self._provider_session else contextlib.nullcontext
++
+         @contextlib.contextmanager
+         def checked_writer():
+             with core._existing_workspace_writer(root, workspace_id, authority_workspace=authority) as writer:
+-                self._require_test(root)
+-                yield writer
++                with turn_access():
++                    self._require_test(root)
++                    yield writer
+ 
+         try:
+-            session = (core._raw_publication_writer(root, workspace_id, chat_id, checked_writer=checked_writer)
++            session = (core._raw_publication_writer(root, workspace_id, chat_id, checked_writer=checked_writer,
++                                                    read_access=turn_access)
+                        if publish else checked_writer())
+             with session as writer:
+                 core._require_chat_for_write(writer, chat_id)

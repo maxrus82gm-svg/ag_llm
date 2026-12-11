@@ -1,0 +1,166 @@
+{
+  "environment": "Windows / Python 3.12.10 / isolated H73 runner",
+  "verified_test_results": 131,
+  "runs": {
+    "access-readback": {
+      "exit": 0,
+      "kind": "tests",
+      "selectors": [
+        "test_web_alarm_ordinary_application.PublicationAuthorityTests",
+        "test_web_alarm_ordinary_application.PublicationTurnRaceTests"
+      ],
+      "seconds": 41.53,
+      "raw_sha256": "4943a1f0c9150e48a8068208e78d5e4b73e06f9bb7315dc0ea3d7ccd3df21ffe",
+      "sanitized_sha256": "373f00eabc4ef1693a1cef021b79173267b872e2b087a2cfb17458d116191041",
+      "count": 9
+    },
+    "protocol-readback": {
+      "exit": 0,
+      "kind": "tests",
+      "selectors": [
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_one_provider_session_serves_personal_and_existing_registered_workspace",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_http_model_and_turn_routing_to_registered_old_workspace",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_unregistered_and_damaged_workspaces_never_gain_provider_send",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_close_expiry_and_foreign_workspace_do_not_hide_history",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_raw_commit_failure_recovery_does_not_resend",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_cancel_at_final_boundary_no_post_and_reserved_unknown",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_approval_reuse_expiry_tls_and_default_authority_denied",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_account_owner_fences_other_grant_and_restart",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_crashed_lock_owner_recovers_without_reusing_grant_or_provider_calls",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_legacy_active_without_owner_proof_is_preserved"
+      ],
+      "seconds": 53.34,
+      "raw_sha256": "ad2ce5cd599e50d9c236ad8e609725770a62839bf4aa7aff3f8ee2edae0462f7",
+      "sanitized_sha256": "5868e49210cdac0216b542c5c6116d954c5beab9e6cd459603e4b20bcabf693b",
+      "count": 10
+    },
+    "lifecycle": {
+      "exit": 0,
+      "kind": "tests",
+      "selectors": [
+        "test_ultra_chat_storage.PublicationOrderTests.test_directory_replacement_then_second_change_retries_preparation_only_once",
+        "test_ultra_chat_storage.PublicationOrderTests.test_duplicate_import_after_preparation_refuses_before_reserving",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_assistant_recovery_prepares_again_without_dispatch_after_reserve",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_authority_and_workspace_identity_rechecked_after_preparation",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_cold_turn_allows_other_process_to_publish_before_read_resumes",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated",
+        "test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend",
+        "test_web_alarm_ordinary_application.ApplicationTests.test_freeze_checks_new_history_after_preparation_and_before_dispatch",
+        "test_web_alarm_ordinary_application.PublicationRecoveryTests.test_ordinary_stored_result_recovery_prepares_without_new_transport",
+        "test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution",
+        "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_settles_already_durable_answer_after_publication_failure"
+      ],
+      "seconds": 61.14,
+      "raw_sha256": "8e80a4478e430932b7aa5a1ba573e91d796632ae57280323f8a2a61d7dbbe502",
+      "sanitized_sha256": "5b855a7f97b78b6c836278e54cadb87f8824b20e2668102b4dee9274f4df67af",
+      "count": 12
+    },
+    "s1": {
+      "exit": 0,
+      "kind": "direct",
+      "selectors": [
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "seconds": 20.83,
+      "raw_sha256": "03c8279620da5bec86b3e8872a446d4c344e6e581617df98ea14cfdc2c71bb68",
+      "sanitized_sha256": "0b6a169a439da84c85aa8efcdc8e010ab8665efaeb4dfdee6dcb3707269d9ddd",
+      "count": 18
+    },
+    "s2": {
+      "exit": 0,
+      "kind": "direct",
+      "selectors": [
+        "test_rt002_s2_budget_policy.py"
+      ],
+      "seconds": 15.75,
+      "raw_sha256": "b2e9363f04f9b9601620bc563d35bac43f568b3b46515ac4196260127ae7c9b2",
+      "sanitized_sha256": "53c226b79bb043ac2537fd4d3fc98df8a2862ad093b8eb0cd161fbd7a6e6cfd2",
+      "count": 73
+    },
+    "safety": {
+      "exit": 0,
+      "kind": "tests",
+      "selectors": [
+        "test_wua_666_gates"
+      ],
+      "seconds": 65.45,
+      "raw_sha256": "f176957babee2c73115c55ae70fca6d43a8865bc166611511e57900c58456f79",
+      "sanitized_sha256": "9e76f190aa4f21096fad4162b9fa19f2ac6d74acc9927a5d458650509d364ea0",
+      "count": 7
+    },
+    "external-n08": {
+      "exit": 0,
+      "kind": "tests",
+      "selectors": [
+        "test_independent_external_api.IndependentExternalApiTests.test_s2_policy_boundary",
+        "test_negative_controls.NegativeControls.test_N08"
+      ],
+      "seconds": 40.5,
+      "raw_sha256": "d188a3c51d8106476a2630389a65d7af6dabcda774b0e60ffadcd0d4c191e62f",
+      "sanitized_sha256": "083678ef3697c0056a4836192e9b9a9f4554a3862eb512f2728cf734efcbe734",
+      "count": 2
+    },
+    "cold-1024": {
+      "exit": 0,
+      "kind": "direct",
+      "selectors": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../../../CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/diagnostics/detail.py",
+        "turn",
+        "1024"
+      ],
+      "seconds": 19.83,
+      "raw_sha256": "6995494aaf9fabcd738aa8dbe1fe3be35ce58995babc6d06ac74752fe61ec0db",
+      "sanitized_sha256": "131f59cdd649a7ea068c948e5e6513f40d1c6fc4a08bf86fff1f867ef9cd6bc6",
+      "count": null
+    },
+    "repin-observation": {
+      "exit": 1,
+      "kind": "direct",
+      "selectors": [
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "seconds": 16.05,
+      "raw_sha256": "f1dd3d22ae34c083063a7a69d8182d2f9f54ba1ce3bbccd1dd8eca5e06e399c7",
+      "sanitized_sha256": "2f6ff16cae2509b303f301f803ce70c9f720a85715fc8f3fbf32f88bb18691de",
+      "count": null,
+      "note": "Preliminary S1 refusal with old reference, before final cache-lock alignment. The ProviderSession class and module AST are identical to the final candidate."
+    },
+    "policy-before-final": {
+      "exit": 0,
+      "kind": "direct",
+      "selectors": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../../../H74-turn-access-20261212/verify_scope.py",
+        "before"
+      ],
+      "seconds": 10.86,
+      "raw_sha256": "340fe8a9aaed77e3fe28536560326c69f3627bf2d8956365ebbe70182a006af9",
+      "sanitized_sha256": "5441fdd139eee2ca5088a298ace3d9e858906a825eea0d0807c5a13b589b8204",
+      "count": null
+    },
+    "policy-final": {
+      "exit": 0,
+      "kind": "direct",
+      "selectors": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../../../H74-turn-access-20261212/verify_scope.py",
+        "after"
+      ],
+      "seconds": 28.73,
+      "raw_sha256": "a91b4c50112753e7fe1924c249fdc0a67411c7edfb391b541f6e6d983e0eac4d",
+      "sanitized_sha256": "a1a4063864b3b894e5074438fc0cd09ecf1279e862fe748c6a6469188c6381b5",
+      "count": null
+    },
+    "initial-audit-diagnostic": {
+      "exit": 1,
+      "count": null,
+      "included_in_test_totals": false,
+      "note": "Diagnostic helper initially expected only root findings. S2 also reported their downstream policy paths. Corrected the report-only helper and reran before and after the reference update; product and shipped tests were untouched."
+    }
+  }
+}
