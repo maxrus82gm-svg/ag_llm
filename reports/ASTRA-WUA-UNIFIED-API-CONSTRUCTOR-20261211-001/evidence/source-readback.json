@@ -1,0 +1,48 @@
+{
+  "matched_canonical_files": 455,
+  "heads": {
+    "HEAD": "0fb4a8e3cdb63088cfe9f3981154a073f7652a50",
+    "refs/heads/main": "0fb4a8e3cdb63088cfe9f3981154a073f7652a50",
+    "refs/heads/GPT": "0fb4a8e3cdb63088cfe9f3981154a073f7652a50"
+  },
+  "protected_files": {
+    "Документация/05_Реестр задач.md": {
+      "entry": "b1bd712b99a0b0cf82fb4c1fec06d5caa0231a71f5711f7a26ba9217607fc41b",
+      "exit": "b1bd712b99a0b0cf82fb4c1fec06d5caa0231a71f5711f7a26ba9217607fc41b",
+      "written_by_task": false
+    },
+    ".obsidian/graph.json": {
+      "entry": "ef2ae2f68d051cefa5f1297654c737f25e6b5334ae6993a51d53e2e70f19d4eb",
+      "exit": "ef2ae2f68d051cefa5f1297654c737f25e6b5334ae6993a51d53e2e70f19d4eb",
+      "written_by_task": false
+    },
+    ".obsidian/workspace.json": {
+      "entry": "5f050f31e05365694865d49ac0748b3675c414b144884df0ef79f484dcceecfd",
+      "exit": "2522219f2c9686e33421ef9fb3d9ff165c8455a5eba925592c3e60e1f7fa4ab2",
+      "written_by_task": false
+    }
+  },
+  "launchers": {
+    "Start_WebAlarm_Standard.cmd": {
+      "sha256": "d078f557930a0428790a1fdf4ba565f2c048f48ba8afc38ebd282218ff2f80e4",
+      "command": "\"%~dp0.venv\\Scripts\\python.exe\" -B -u -X utf8 -m web_alarm.launcher --standard",
+      "parent_root_and_fail_closed": true
+    },
+    "Start_WebAlarm_Test.cmd": {
+      "sha256": "70259cf25d8f4a907133761585ef3572008edb88809c175396da3d21cc323df6",
+      "command": "\"%~dp0.venv\\Scripts\\python.exe\" -B -u -X utf8 -m web_alarm.launcher --config \"%~dp0web_alarm\\launch_test_config.json\" --require-test",
+      "parent_root_and_fail_closed": true
+    }
+  },
+  "block_sha256": "99d6fc451d662385ea1a6de4fb61a12dda63d188aacd8c1367ded06ce8119a75",
+  "block_blob": "e1e605030e52d30ea808e48356fa2f074d6a2d6f",
+  "legacy_states": [
+    "LEGACY-LIVE-01 / REMOVE PENDING",
+    "LEGACY-CAPACITY-01 / REMOVE PENDING",
+    "LEGACY-H62-DIALOG-01 / REVIEW / REMOVE PENDING",
+    "LEGACY-WAPI-01 / REVIEW OPEN"
+  ],
+  "shared_plan_sha256": "e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954",
+  "mvp1": "2 x IN_PROGRESS",
+  "entry_card_unchanged": true
+}

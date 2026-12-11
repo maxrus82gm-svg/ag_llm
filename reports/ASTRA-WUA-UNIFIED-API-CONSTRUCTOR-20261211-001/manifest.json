@@ -1,0 +1,362 @@
+{
+  "schema": 1,
+  "task_id": "ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001",
+  "status": "PARTIAL",
+  "author_result": "OFFLINE PATCH READY",
+  "independent_review": "PENDING",
+  "date": "2026-12-11",
+  "timezone": "Asia/Yekaterinburg",
+  "source_base": {
+    "heads": {
+      "HEAD": "0fb4a8e3cdb63088cfe9f3981154a073f7652a50",
+      "refs/heads/main": "0fb4a8e3cdb63088cfe9f3981154a073f7652a50",
+      "refs/heads/GPT": "0fb4a8e3cdb63088cfe9f3981154a073f7652a50"
+    },
+    "verified_files": 455,
+    "inventory": "baseline.json",
+    "inventory_sha256": "d1fb3eeeaa8337d2d31f09a25c0860ce8a09adbc06d355ea9f41e8e766f8809c"
+  },
+  "mode": {
+    "canonical_product_files_edited": 0,
+    "live_generation_attempts": 0,
+    "real_provider_requests": 0,
+    "production_storage_opened": false,
+    "github_publication": false
+  },
+  "decisions": {
+    "new_cloud_models": "configuration and per-profile catalog; new Turn authorization requires reviewed exact contract",
+    "default_cloud_label": "GigaChat/GigaChat-4-708B-A41",
+    "current_official_catalog_display_name": "UNVERIFIED",
+    "private_profile": "Windows DPAPI, original OAuth owner preserved"
+  },
+  "changes": {
+    "model_registry.py": {
+      "baseline_lf": "256eed0d9985d0bbd91d34a538315295b73df5b02402aab6b4addc3ab80c8484",
+      "candidate_lf": "e25cd698467bb481e4371cf35a510e703e94f5af2ae9fff92c95384f9b1f334d",
+      "candidate_bytes": "a47afe85ae553700218d42441eb4ec57f1caf1125451e760d74ac226a64af968",
+      "eol": "CRLF"
+    },
+    "rt002_multimodel_reconciliation.json": {
+      "baseline_lf": "a3066cf7de0421473ba0289e955772c8e92a89e17da7be3492de11b8b0416c16",
+      "candidate_lf": "3b8f35fbcac5a60470ce0d1dd680152f4e969fdb8468e18201c7ce99d6ddf1a1",
+      "candidate_bytes": "3b8f35fbcac5a60470ce0d1dd680152f4e969fdb8468e18201c7ce99d6ddf1a1",
+      "eol": "LF"
+    },
+    "test_web_alarm_api_constructor.py": {
+      "baseline_lf": null,
+      "candidate_lf": "4698056ddd76a455b095d7f3fbdb009e83021a4e1e00d3b9b073a79d4a434136",
+      "candidate_bytes": "4698056ddd76a455b095d7f3fbdb009e83021a4e1e00d3b9b073a79d4a434136",
+      "eol": "LF"
+    },
+    "test_web_alarm_evm_ui.js": {
+      "baseline_lf": "5ef050afc8ae34af3201aa839d5a0045883e108a43c1e6e4384ea0c03f51d1c4",
+      "candidate_lf": "2ee5d56e93391b087183e4569f510dd18a45dc09413debd31c2a95e0958d75d2",
+      "candidate_bytes": "17558430548268da93ae1cfba6901119245ab2c98f9b1229956b0387d857af8b",
+      "eol": "CRLF"
+    },
+    "test_web_alarm_ordinary_application.py": {
+      "baseline_lf": "6c5e67b2fd0554e8d082d574c7555928b54b4fa73d0881eee40f52ffdd7e05b1",
+      "candidate_lf": "d42e071ff17571bc4f427c83a1d22510c032e34eb556aa24651edb6a5bfeee40",
+      "candidate_bytes": "76870d4de1b132dc59ab773b350874ab934621fd98174c1fc1b3afe686f8b678",
+      "eol": "CRLF"
+    },
+    "web_alarm/cloudru_transport.py": {
+      "baseline_lf": "6301cd46cdc18ad6016a6f2488024177fa08b152106cc124f235db2104fee570",
+      "candidate_lf": "d2d5b46049ed2ff5f9e5eeccb108c6259ceadb6fe2a5a0aa251449912bf461f1",
+      "candidate_bytes": "88cd7a0dfcb7335832af0da9e3da76df352fad62f5383403aa908a3cc3423f6b",
+      "eol": "CRLF"
+    },
+    "web_alarm/model_cards.py": {
+      "baseline_lf": "33c50c0dd2553895670012e1cb194c4101b69751de839080380799fc0a85089e",
+      "candidate_lf": "661719becdd088bcea8e6648a31ab67eba25710afe285ca473fc8a56f1322e8d",
+      "candidate_bytes": "ad199a1391d90381bd7a0d5aed878356d472b2a3d9f65ec73bb970ffbd0205c0",
+      "eol": "CRLF"
+    },
+    "web_alarm/ordinary_provider.py": {
+      "baseline_lf": "ac619890b5fb261c95ad99eba0e98b893e4357daaa3cf370261bfc4930207523",
+      "candidate_lf": "bce612e0f0eca2e16dcfe7a676c100ee2f5192cb1765e52876495ef54a103624",
+      "candidate_bytes": "4f49f406a09e9ee13dac3be9aa4843a220c150c30f6f6a2655389effb84ba07f",
+      "eol": "CRLF"
+    },
+    "web_alarm/server.py": {
+      "baseline_lf": "48be0b41e30d7ccbc1f49e5ec505bd844df0356724bbd4ce8fb151a453d1c322",
+      "candidate_lf": "dd8060cdadb9f25c9eb61d2a13d76c47818e338086036440ab2fb7182c4c876c",
+      "candidate_bytes": "9da6d981cba5ff912b9f9d8916dabaf3ebdb4d7f89b1c5749186b3f7038ccadd",
+      "eol": "CRLF"
+    },
+    "web_alarm/turn_service.py": {
+      "baseline_lf": "64d8568631210ed60e1bc85a4fda47c7c4e9d99cd6a7b7097d8496b5b40dc723",
+      "candidate_lf": "810e2a58e2d94bfd11cc94f54a415288d750329b9fd4a0d92ddabd722faf9224",
+      "candidate_bytes": "ff7d6a8729018a1593852b98dc769ecd66c8b55e98d1a1e281ad48272606325f",
+      "eol": "CRLF"
+    },
+    "web_alarm/ui.py": {
+      "baseline_lf": "8fa6848d3404757027492b8c42c6d8455177a560a9f92c55439fcc9544aacecb",
+      "candidate_lf": "3d210caf5b4c476dd0536d4bee36f9817591158cf1cad49eff41132339f89085",
+      "candidate_bytes": "c89fbf98cc9d961e4a0adc1e86a9c3f457c75157e031c37d93e21ad797342d48",
+      "eol": "CRLF"
+    },
+    "web_alarm/ultra_connections.py": {
+      "baseline_lf": "035d48c5f8840762f77e636d8d30cef4440e3e0bf9ce60c942e5b64e02b55991",
+      "candidate_lf": "dc52adb26ee728f1b02fbd4625478d564144929376d1bff0679e3000f6282d75",
+      "candidate_bytes": "3683f2e9792322ef0e8d586617bdc5e564cfb500e85353a00c168f1b0d53bff8",
+      "eol": "CRLF"
+    }
+  },
+  "runtime_dependencies": {
+    "httpx": {
+      "version": "0.28.1",
+      "dist_info": {
+        "METADATA": "531f4bdcf189bd25941b2d33f3942e5898744b6d530b5ac2999542b3e6648dce",
+        "RECORD": "35a6e3b571e5b80d94b5d1905ff8bb9d72fd3db0e115bade4778ec4f41e3eda9"
+      }
+    },
+    "pywin32": {
+      "version": "312",
+      "dist_info": {
+        "METADATA": "77f53e90408dd3bdcf5f73a20d6548504313dee2ad34f8b3794b2202583a84b1",
+        "RECORD": "2e05c3ececec6e47ee295fa1d039608d6cae009f4cfb7bb4a36fe659b11cd42e"
+      }
+    },
+    "mcp": {
+      "version": "2.2.0",
+      "dist_info": {
+        "METADATA": "682e2bce92a038adda1ca98b1250798ae9e30787ed8a4dfc76700c3b16d2468e",
+        "RECORD": "243dae240712155068a64869db8c041e2aa1250734aa25437ea5944f160e2d35"
+      }
+    },
+    "jsonschema": {
+      "version": "4.26.0",
+      "dist_info": {
+        "METADATA": "98b370e46b7e4cfd6e1d0a42b337e4bf6ef84876d100e66548a5a3c37f25010d",
+        "RECORD": "0f5cc3966e8be3ebfb6663ff035030814f88c760d816b336e518e8636eae5fcd"
+      }
+    },
+    "python": {
+      "version": "3.12.10",
+      "executable_sha256": "0b471133e110cfb53a061cad528ce8e517d7b9ac41a0a396c39ad795a487fc14"
+    },
+    "node": {
+      "version": "v22.20.0",
+      "executable_sha256": "fdddbf4581e046b8102815d56208d6a248950bb554570b81519a8a5dacfee95d"
+    },
+    "edge": {
+      "executable_sha256": "a650903e4105d1524e5e71aa19a38879699a803e9393bb60be5a5238c5ed85bd"
+    },
+    "runners": {
+      "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/diagnostics/run.py": "880ee3760def4862a793cf88a7d71b4e9e52591f9b75975bdd1d94f6b2d59099",
+      "reports/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/evidence/test_cloudru_oracle_controls.py": "3b411222d051859c3e1d5598c70c557a226726e0807f27c5e15cbe391f7c5399",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py": "0549ed2a5ea326f8268bd78d71c9b5ecbc885a5391a8ef1e0d7e9b97e03cfa35",
+      "tools/task_slot_rotate.py": "7f1fcc451e2461a58230bee26194121fbd20a7aad41d2abf06731f4a4c23eb44"
+    }
+  },
+  "patch": "diff.patch",
+  "patch_sha256": "e26491ac0f563ac0f287ef5d2158275cadab09f594a7ddbf501c89b838b35611",
+  "evidence_index": "evidence/runs.json",
+  "runs": 38,
+  "acceptance": {
+    "fixed-s1": {
+      "unit": "tests",
+      "run": 18,
+      "passed": 18,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "fixed-s2": {
+      "unit": "tests",
+      "run": 73,
+      "passed": 73,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "http-recovery": {
+      "unit": "tests",
+      "run": 41,
+      "passed": 41,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "negative-final": {
+      "unit": "tests",
+      "run": 17,
+      "passed": 17,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "ordinary-final": {
+      "unit": "tests",
+      "run": 65,
+      "passed": 65,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "protected-final": {
+      "unit": "tests",
+      "run": 8,
+      "passed": 8,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "windows-auth-launch": {
+      "unit": "tests",
+      "run": 83,
+      "passed": 83,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "patch-external-serial": {
+      "unit": "tests",
+      "run": 96,
+      "passed": 96,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "final-edge": {
+      "unit": "browser_cases",
+      "run": 2,
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "final-previews": {
+      "unit": "browser_cases",
+      "run": 2,
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "final-read-error": {
+      "unit": "tests",
+      "run": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    "final-ui": {
+      "unit": "tests",
+      "run": 230,
+      "passed": 230,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit": 0
+    }
+  },
+  "residuals": [
+    "Current official human-readable Cloud.ru name absent from offline sources",
+    "New Cloud.ru profile/wire bindings have no inherited generation authority",
+    "One isolated HTTP read aborted with Windows error 10053; three addressed and full serial reruns passed",
+    "Cause of the historical owner-machine screenshot cannot be attributed from the synthetic reproduction"
+  ],
+  "source_observation": "All 455 canonical source files match entry; pre-existing .obsidian/workspace.json changed externally while task active.",
+  "history_record": "task_record.json",
+  "slot_readback": "evidence/slot-readback.json",
+  "files": {
+    ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+    "architecture.md": "89d935d4d3ac53ed69b07f05de1e4604ab5c5e3b74c79f8faebb744fd21d9c75",
+    "baseline.json": "d1fb3eeeaa8337d2d31f09a25c0860ce8a09adbc06d355ea9f41e8e766f8809c",
+    "capture_ui.py": "346bd0db993a888bd5280b109d0ec03026ff79ecffcaf6dd28b612327dea7a65",
+    "changes.json": "ff6e7f35f770ee154b5c1808e0d1ff238c02e9e11d082723818829763cde0f78",
+    "commands.md": "4ae0abe0d3b1147ee801f97823fe226c8ae18748bc2686e91c38c1ce34ed90b4",
+    "constructor_red.py": "cdc2f2beffa01c3aaf8068e647a5b323f34ae73b71f809432b763c26bd5803d8",
+    "diff.patch": "e26491ac0f563ac0f287ef5d2158275cadab09f594a7ddbf501c89b838b35611",
+    "edge_smoke.py": "2b05d1df658f3e2f4778003a53537b2e0d8ecc0574a27a1249da48d1122cbd5a",
+    "evidence/ast-before-template-fix.json": "515e6685939b807af55da649784c1e02aa665199c23894ccb6ac888bee794d0e",
+    "evidence/ast-review.json": "74b9e3d25e2e4c416c056c2b5986e760f9824157b692dff9bd6606ea72175a13",
+    "evidence/dependencies.json": "6119b3b26ddfeacc1b2774e58a2fe362a2858c7601916a06a1f245c03c48155d",
+    "evidence/finish-dry.json": "b54ea8ac45be5281ac46c57b780d7beb6f97497c04c6d12d7618c2bbb0e684bb",
+    "evidence/finish.json": "6343ef90bce0a6adb91f2926fd72167217f8f742d069bacff3e1353751dd7735",
+    "evidence/git-status-before-finish.txt": "616092a7485971294dcdcef0aff18045b5e924d8d50cb7f2c45126612d4a4aaa",
+    "evidence/git-status-entry.txt": "c46fa0b12cef99a89b4520937b4fac63ecaae97b9fd3b7d22dd4b4c31228ab44",
+    "evidence/name-source.json": "02f1f9440f2bb09ffa8a1d4c05c85f07cd4bcdd36119a3c1962670f1110360c8",
+    "evidence/patch-readback.json": "2b03b57ad6bc00c677b4d3b55047a5a0d43e36318d04666fe4dd6e778cf53725",
+    "evidence/preflight.json": "efe661d8a5e65b4a0b8775c960359d332206cf4895cb5bc638c3fd58d84b5b51",
+    "evidence/runs/catalog-http-green.txt": "805b8a08d23a8dd70860b251171a7252c99ff535ec92bc7028fc178e5eb5a260",
+    "evidence/runs/constructor-first.txt": "427e5a52d99ee0c5e5c778257f5b19bc5e4425dd86e23a85d5be0a4c26d43fd5",
+    "evidence/runs/constructor-integration-fixed.txt": "f198913dff12beddfc0110d8b356cbe206f856092f7130dc588950e682e8c258",
+    "evidence/runs/constructor-integration.txt": "34ee282d4ff9f2e01c24f82b47b9401b83b0eb331451ef4f4c5743fb2d48aa14",
+    "evidence/runs/edge-delivery.txt": "c4daf1d2fd5e3d720fe02c914e528a8e2965e459552490a854f3f1c766347141",
+    "evidence/runs/edge-real-dom.txt": "c4daf1d2fd5e3d720fe02c914e528a8e2965e459552490a854f3f1c766347141",
+    "evidence/runs/external-final.txt": "ed3cd0ada56d3d2f2faccbba6c5fd958226a8014d01aaf0a3e2719125c360a44",
+    "evidence/runs/external-green.txt": "f52cd11cf6b0f487a85fa00a3fb6f539ebc1f33dcc170d7fe5659a40c9f07c9c",
+    "evidence/runs/final-edge.txt": "c4daf1d2fd5e3d720fe02c914e528a8e2965e459552490a854f3f1c766347141",
+    "evidence/runs/final-previews.txt": "0df984811bc32cb9d681305dd6c718abe0e61424f173f4c36ad31963f8a3ad32",
+    "evidence/runs/final-read-error.txt": "692e1fb4d3f3907de98957db350d6d0eb012f7945914ba194acc9223e3a88f52",
+    "evidence/runs/final-ui.txt": "f1037a200169d3a6dfc144669dc63de9005a1c97b19b135c064c9efd4f636ca3",
+    "evidence/runs/fixed-s1.txt": "59e3bb680a5aad08572cc7626b70c455fc147a8da8e12bf0b9c722150bc75eae",
+    "evidence/runs/fixed-s2-unittest.txt": "f4618fa441644c3d7e4cb569aacaf17ae13024e7d9e1dd1e8d5b38aa0ae31ca6",
+    "evidence/runs/fixed-s2.txt": "7459739da86dbab139c4cefceaa64e576b32f8b217048fa7878b8aa093c80e57",
+    "evidence/runs/http-recovery.txt": "b8d6b1b9c6bc8295330a5e8e5a22b3c33ee1a596e08623be29ed80035f2d6212",
+    "evidence/runs/initial-red.txt": "04a44688886b2781888a44b47a2ec3987525d28c61cc633ee8dadd78430d8785",
+    "evidence/runs/negative-final.txt": "ad9f97d74902caf1266191ae7bed89031e7928a6fcbcb39de90609ceb6a97b71",
+    "evidence/runs/ordinary-final.txt": "468bc9613c2a4533a3c0f2b888a56301088db882a14c5e576146b8da76fcd6af",
+    "evidence/runs/patch-external-serial.txt": "b8c710c5c08c2a155e2f68120ed7bf0c33686e89f89da2eb2939d8b4dc821cce",
+    "evidence/runs/patch-http-recheck.txt": "aa1e9bc7cbc0a059b0fcacf73ec1fc9692936102ad7f824c27fe489a92bc6eed",
+    "evidence/runs/protected-final.txt": "38fba9702387ef7ab0a31e977d9ba986f3d5aea3ad06b2a3a7d3c92a78a304a2",
+    "evidence/runs/public-patch-external.txt": "e0ada443c6ee432d36aa2eacc5a635da59655551ab3983d9d2f70e75ffcf49a8",
+    "evidence/runs/python-functional.txt": "bb07fbcbe122ecf4d653999570e0da4b5f3873130083e97a7817f569304b5ffc",
+    "evidence/runs/read-error-g.txt": "58e4ff3e2e80c05634c7fc857fdea43d527651876d4c719c831dac217c732ecf",
+    "evidence/runs/read-error-r.txt": "5a282867da750d61091575650169b4c25a2188ed4197519500b0db300aff9638",
+    "evidence/runs/s1-before.txt": "1a90ed010916c9aa04d91b19a057019e51ec44774e6d8f9d70f9e3021a44b5ea",
+    "evidence/runs/s1-reviewed.txt": "ea7fdecd446b0aa34bc9c02429e17e959e3b2f53d443ab4e3297b1a0d7ccf349",
+    "evidence/runs/s2-before.txt": "b57d7a635939839b49b4aea63b85b0c706460a9c243d0943d017a2dae1239f8a",
+    "evidence/runs/s2-reviewed-unittest.txt": "dd70425f9893ba87f79bac74ed0b98ec5f009c8a769752dffd1800e3ed8f00e7",
+    "evidence/runs/s2-reviewed.txt": "e1f6a4bc2a604f3c39509283e11a750d79ffb99cf8964c7b1525854dd2ab1d6a",
+    "evidence/runs/template-fix.txt": "0e8c171281baf447eec1651fc5b2482cdbdc491afeb02770670b2f3e9cc9ecb8",
+    "evidence/runs/ui-delivery.txt": "0b7742d66144b6f92595046172e865056a4291d4fa8f069affc12ae4edb9d254",
+    "evidence/runs/ui-final.txt": "ee3f7a95f8baa9063b84fb23c2813ea092cc17c398c8dbab3820a26004f97984",
+    "evidence/runs/ui-first.txt": "dcd858ecd86da027ed20d00b6a0a0e91942ae6f97b44a04fd018247c544d7ed2",
+    "evidence/runs/ui-green.txt": "4005cffdb1806447ab0ef320cedc5e56e5c834107735c0d1c1790457b1dba0ca",
+    "evidence/runs/ui-green2.txt": "b0fa9e5db7689490b74b922a914b22b4c262d7b24695c13c2bc14eaf76b0ba0b",
+    "evidence/runs/ui-previews.txt": "f158615c2a42b95770bad9761677718a8514d420305c8396761a82b6f91e2918",
+    "evidence/runs/ui-second.txt": "a5be922678792c34b33c772ed2d9f123c9e3d22283fb859c496d90699123062f",
+    "evidence/runs/windows-auth-launch.txt": "81fad94ff368f84b99951ec40e540b202249e7f5306d5bab71dcfdb9d6d389ee",
+    "evidence/runs.json": "5d5ce760b0e2bcc504d783a6f7f4d2485279ade56f31a4def3702b922931f24c",
+    "evidence/slot-entry.json": "f269a4402433d0bd4c6fbb3ee9d2234653c3c70b9e3f5b259c8fd927a3d92a33",
+    "evidence/slot-pre-finish.json": "f269a4402433d0bd4c6fbb3ee9d2234653c3c70b9e3f5b259c8fd927a3d92a33",
+    "evidence/slot-readback.json": "75686af8f9de190369fbd2b8396c4ddb88ec690ef011985c2f2a7d6a882e7945",
+    "evidence/source-readback.json": "58326a74b7bfaea2ac4257bbb24247562ad8eee01a376739bb10a0142efa9736",
+    "evidence/tested-tree-equivalence.json": "6a62684f921f88e2bd3e66777520d9023729d2b9930d1c27bfef9d06b489edc5",
+    "evidence/ui/constructor-cloudru.png": "6c6c8d7ba7828f1d52b92c1b3f3cb3acedf7ac2cfe193fc892b8259a635e659f",
+    "evidence/ui/constructor-gigachat.png": "0eaf333f9e1b40cadbded043e2d6034b3c0098ee743b8ea2c5cc9b5a30d5a2c4",
+    "handoff_task.md": "81b5aac6be16cd9e4ce8cd28809bfa9fa6d860584e15b700593389fc962d4e53",
+    "prepare.py": "1d3843c00ff105c27bf297bf4d2a16a6e63957cc41d86ba2d79a978239b37b03",
+    "probe_read.py": "04e9241c57f4d3c882dce5fbf54977897b9c916c2427711349cbc0dfc3a03bca",
+    "registry_delta.md": "247d44d4ec815b002752f463688117482b845c4451559131edfb54bf402ab84c",
+    "report.md": "3b9d7e751ea1eec0148df04d85cca98867fc02826c68d97500dcdc6537d337b8",
+    "repro_helpers/run.py": "880ee3760def4862a793cf88a7d71b4e9e52591f9b75975bdd1d94f6b2d59099",
+    "repro_helpers/test_cloudru_oracle_controls.py": "3b411222d051859c3e1d5598c70c557a226726e0807f27c5e15cbe391f7c5399",
+    "review_ast.py": "6f7b64d8dd009f2d5c831ed2c48f7fde06df3416de262428a71288f456ea2c33",
+    "task_record.json": "be4a058ea68d40d82357af84f1ad7dd731fa82609f115449d18c45548c1296a2"
+  },
+  "history_id": "H-CODEX-000075",
+  "slot": {
+    "block1": "WAITING",
+    "block1_1": "ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001",
+    "history_id": "H-CODEX-000075",
+    "result": "OK",
+    "card_sha256": "3abea3cc4e35a2f0cbf142ba60b8cbdb16c54f047ae49ed972a02e0ce085cdac"
+  }
+}

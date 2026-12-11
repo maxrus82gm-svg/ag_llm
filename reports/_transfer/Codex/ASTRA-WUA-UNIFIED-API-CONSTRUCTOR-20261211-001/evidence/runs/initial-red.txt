@@ -1,0 +1,115 @@
+test_definitions_and_protocols (test_web_alarm_api_constructor.ConstructorTests.test_definitions_and_protocols) ... ERROR
+test_independent_profiles_one_key_many_models_and_no_disclosure (test_web_alarm_api_constructor.ConstructorTests.test_independent_profiles_one_key_many_models_and_no_disclosure) ... ERROR
+test_legacy_read_migrate_replay_stale_write_and_secret (test_web_alarm_api_constructor.ConstructorTests.test_legacy_read_migrate_replay_stale_write_and_secret) ... ERROR
+test_native_alias_restart_and_server_owned_oauth (test_web_alarm_api_constructor.ConstructorTests.test_native_alias_restart_and_server_owned_oauth) ... ERROR
+test_refused_edits_are_atomic (test_web_alarm_api_constructor.ConstructorTests.test_refused_edits_are_atomic) ... ERROR
+
+======================================================================
+ERROR: test_definitions_and_protocols (test_web_alarm_api_constructor.ConstructorTests.test_definitions_and_protocols)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 42, in test_definitions_and_protocols
+    defs = self.get()["constructor"]["providers"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyError: 'providers'
+
+======================================================================
+ERROR: test_independent_profiles_one_key_many_models_and_no_disclosure (test_web_alarm_api_constructor.ConstructorTests.test_independent_profiles_one_key_many_models_and_no_disclosure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\web_alarm\server.py", line 445, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\web_alarm\model_cards.py", line 656, in save_external_api
+    raise ModelCardRequestError("Invalid external API fields")
+web_alarm.model_cards.ModelCardRequestError: Invalid external API fields
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 51, in test_independent_profiles_one_key_many_models_and_no_disclosure
+    first = self.cloud()["constructor"]
+            ^^^^^^^^^^^^
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 38, in cloud
+    return self.edit(**dict({"profile_id": None, "title": "Cloud A", "timeout_seconds": 30,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 35, in edit
+    return self.post(edit={"provider_id": provider, "protocol": proto, **fields})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 31, in post
+    return self.api.dispatch("POST", ROUTE, {"base_revision": self.get()["revision"], **body})[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\web_alarm\server.py", line 1183, in dispatch
+    raise ApiError(400, "invalid_model_card_request", str(exc)) from exc
+web_alarm.server.ApiError: Invalid external API fields
+
+======================================================================
+ERROR: test_legacy_read_migrate_replay_stale_write_and_secret (test_web_alarm_api_constructor.ConstructorTests.test_legacy_read_migrate_replay_stale_write_and_secret)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 89, in test_legacy_read_migrate_replay_stale_write_and_secret
+    public = self.get()["constructor"]["models"][CLOUDRU_MODEL_ID]
+             ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'models'
+
+======================================================================
+ERROR: test_native_alias_restart_and_server_owned_oauth (test_web_alarm_api_constructor.ConstructorTests.test_native_alias_restart_and_server_owned_oauth)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\web_alarm\server.py", line 445, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\web_alarm\model_cards.py", line 656, in save_external_api
+    raise ModelCardRequestError("Invalid external API fields")
+web_alarm.model_cards.ModelCardRequestError: Invalid external API fields
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 69, in test_native_alias_restart_and_server_owned_oauth
+    self.edit("gigachat",profile_id=original["profile_id"],model_id=m,display_name="Свой Max")
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 35, in edit
+    return self.post(edit={"provider_id": provider, "protocol": proto, **fields})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 31, in post
+    return self.api.dispatch("POST", ROUTE, {"base_revision": self.get()["revision"], **body})[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\web_alarm\server.py", line 1183, in dispatch
+    raise ApiError(400, "invalid_model_card_request", str(exc)) from exc
+web_alarm.server.ApiError: Invalid external API fields
+
+======================================================================
+ERROR: test_refused_edits_are_atomic (test_web_alarm_api_constructor.ConstructorTests.test_refused_edits_are_atomic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\g\web_alarm\server.py", line 445, in dispatch
+    return 200, self.model_cards.save_external_api(_require_object(body))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\web_alarm\model_cards.py", line 656, in save_external_api
+    raise ModelCardRequestError("Invalid external API fields")
+web_alarm.model_cards.ModelCardRequestError: Invalid external API fields
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 108, in test_refused_edits_are_atomic
+    result=self.cloud()
+           ^^^^^^^^^^^^
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 38, in cloud
+    return self.edit(**dict({"profile_id": None, "title": "Cloud A", "timeout_seconds": 30,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 35, in edit
+    return self.post(edit={"provider_id": provider, "protocol": proto, **fields})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\test_web_alarm_api_constructor.py", line 31, in post
+    return self.api.dispatch("POST", ROUTE, {"base_revision": self.get()["revision"], **body})[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\g\web_alarm\server.py", line 1183, in dispatch
+    raise ApiError(400, "invalid_model_card_request", str(exc)) from exc
+web_alarm.server.ApiError: Invalid external API fields
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.834s
+
+FAILED (errors=5)
+OFFLINE_NETWORK_DENIALS=0

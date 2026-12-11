@@ -1,0 +1,66 @@
+{
+  "command": "finish",
+  "card": "Документация/000_Задачи Codex.md",
+  "steps": [
+    {
+      "command": "check",
+      "card_sha256": "d321fc4b165685177e493316775e24f4ebaa0f7330065b03825bd418ae093507",
+      "eol": "CRLF",
+      "marker_lines": {
+        "b1b": 52,
+        "b1e": 412,
+        "b11b": 418,
+        "b11e": 648
+      },
+      "block1": {
+        "state": "TASK",
+        "task_id": "ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001",
+        "problems": [],
+        "title": "ASTRA — Универсальный конструктор API Neuropolis Studio",
+        "lines": 359
+      },
+      "block1_1": {
+        "state": "FILLED",
+        "task_id": "CODEX-WUA-H73-AST-RECONCILIATION-20261211-001",
+        "copy_sha256": "bc8a7531614bb0242cc4a39fb04bc6ce1af137473faa0d5f19fb01000499eea3",
+        "history_id": "H-CODEX-000074",
+        "history_record": "reports/CODEX-WUA-H73-AST-RECONCILIATION-20261211-001/task_record.json",
+        "problems": []
+      },
+      "problems": [],
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "mode": "dry-run",
+      "task_id": "ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "old_card_sha256": "d321fc4b165685177e493316775e24f4ebaa0f7330065b03825bd418ae093507",
+      "previous_slot": {
+        "state": "FILLED",
+        "task_id": "CODEX-WUA-H73-AST-RECONCILIATION-20261211-001",
+        "copy_sha256": "bc8a7531614bb0242cc4a39fb04bc6ce1af137473faa0d5f19fb01000499eea3",
+        "publication": "NOT VERIFIED",
+        "archived": "IN_SNAPSHOT",
+        "action": "REUSED",
+        "locator": "reports/CODEX-WUA-H73-AST-RECONCILIATION-20261211-001/handoff_task.md",
+        "archive_sha256": "8701ebb2400a1d6af28b51182f775af950e7f2886687c2bd61730a36fcf05576"
+      },
+      "history_id": "H-CODEX-000075",
+      "new_card_sha256": "3abea3cc4e35a2f0cbf142ba60b8cbdb16c54f047ae49ed972a02e0ce085cdac",
+      "copy_sha256_lf": "695a4e7d82e22609871a3f77dad4734bbaed1285401c156cf16be128902e53c2",
+      "copy_lines": 359,
+      "copied_exact": true,
+      "outside_slots_unchanged": true,
+      "block1_after": "WAITING",
+      "eol": "CRLF",
+      "snapshot": "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/handoff_task.md",
+      "snapshot_state": "NEW",
+      "chat_amendments": 0,
+      "result": "DRY RUN OK",
+      "planned_action": "ROTATED"
+    }
+  ],
+  "result": "DRY RUN OK",
+  "task_id": "ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001"
+}

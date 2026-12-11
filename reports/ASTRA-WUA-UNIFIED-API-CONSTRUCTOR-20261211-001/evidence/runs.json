@@ -1,0 +1,1305 @@
+[
+  {
+    "label": "catalog-http-green",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered"
+    ],
+    "exit": 0,
+    "seconds": 2.09,
+    "unit": "tests",
+    "run": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 1,
+    "runner_summary": [
+      "Ran 1 test in 1.316s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "caf8caa936e87e25f1a730676d2decd7f6790afbd875a8fe13093ef7a320befe",
+    "published_sha256": "805b8a08d23a8dd70860b251171a7252c99ff535ec92bc7028fc178e5eb5a260"
+  },
+  {
+    "label": "constructor-first",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_api_constructor",
+      "test_web_alarm_external_api",
+      "test_independent_external_api",
+      "test_web_alarm_model_cards"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_api_constructor",
+      "test_web_alarm_external_api",
+      "test_independent_external_api",
+      "test_web_alarm_model_cards"
+    ],
+    "exit": 1,
+    "seconds": 56.8,
+    "unit": "tests",
+    "run": 77,
+    "failed": 3,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 74,
+    "runner_summary": [
+      "Ran 77 tests in 55.751s",
+      "FAILED (failures=3)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "0fee4a8fd77472466948a96e5da4816b0763d6596abe912a471006ddf8206052",
+    "published_sha256": "427e5a52d99ee0c5e5c778257f5b19bc5e4425dd86e23a85d5be0a4c26d43fd5"
+  },
+  {
+    "label": "constructor-integration-fixed",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_api_constructor",
+      "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+      "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_label_snapshots_old_raw_wire_replay_and_new_turn"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_api_constructor",
+      "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+      "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_label_snapshots_old_raw_wire_replay_and_new_turn"
+    ],
+    "exit": 1,
+    "seconds": 12.11,
+    "unit": "tests",
+    "run": 10,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 9,
+    "runner_summary": [
+      "Ran 10 tests in 11.379s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "3fcf39658d912529ad4b1cf8b77f67e0a2a1d8e94c83ca5cedef925053002a13",
+    "published_sha256": "f198913dff12beddfc0110d8b356cbe206f856092f7130dc588950e682e8c258"
+  },
+  {
+    "label": "constructor-integration",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_api_constructor",
+      "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+      "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_label_snapshots_old_raw_wire_replay_and_new_turn"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_api_constructor",
+      "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+      "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_label_snapshots_old_raw_wire_replay_and_new_turn"
+    ],
+    "exit": 1,
+    "seconds": 12.77,
+    "unit": "tests",
+    "run": 10,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 9,
+    "runner_summary": [
+      "Ran 10 tests in 11.971s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "d23e22675982696640bfe5f00870898f401db00394c0479ea84801fbfb059524",
+    "published_sha256": "34ee282d4ff9f2e01c24f82b47b9401b83b0eb331451ef4f4c5743fb2d48aa14"
+  },
+  {
+    "label": "edge-delivery",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "constructor_edge_smoke.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "constructor_edge_smoke.py"
+    ],
+    "exit": 0,
+    "seconds": 26.75,
+    "unit": "browser_cases",
+    "run": 2,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 2,
+    "runner_summary": [],
+    "raw_sha256": "39f058da54830d8cd7d5a5fb0862631ef3991d8cd41953cfb663449bdb21e95d",
+    "published_sha256": "c4daf1d2fd5e3d720fe02c914e528a8e2965e459552490a854f3f1c766347141"
+  },
+  {
+    "label": "edge-real-dom",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "constructor_edge_smoke.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "constructor_edge_smoke.py"
+    ],
+    "exit": 0,
+    "seconds": 22.84,
+    "unit": "browser_cases",
+    "run": 2,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 2,
+    "runner_summary": [],
+    "raw_sha256": "39f058da54830d8cd7d5a5fb0862631ef3991d8cd41953cfb663449bdb21e95d",
+    "published_sha256": "c4daf1d2fd5e3d720fe02c914e528a8e2965e459552490a854f3f1c766347141"
+  },
+  {
+    "label": "external-final",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_model_cards",
+      "test_web_alarm_external_api",
+      "test_web_alarm_ultra_connections",
+      "test_independent_external_api",
+      "test_web_alarm_api_constructor"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_model_cards",
+      "test_web_alarm_external_api",
+      "test_web_alarm_ultra_connections",
+      "test_independent_external_api",
+      "test_web_alarm_api_constructor"
+    ],
+    "exit": 1,
+    "seconds": 97.36,
+    "unit": "tests",
+    "run": 95,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 94,
+    "runner_summary": [
+      "Ran 95 tests in 96.289s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "34efe659b719331526c4e1d1e042845f03108927b49a158fc7137d49e7be8ec8",
+    "published_sha256": "ed3cd0ada56d3d2f2faccbba6c5fd958226a8014d01aaf0a3e2719125c360a44"
+  },
+  {
+    "label": "external-green",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_model_cards",
+      "test_web_alarm_external_api",
+      "test_web_alarm_ultra_connections",
+      "test_independent_external_api",
+      "test_web_alarm_api_constructor"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_model_cards",
+      "test_web_alarm_external_api",
+      "test_web_alarm_ultra_connections",
+      "test_independent_external_api",
+      "test_web_alarm_api_constructor"
+    ],
+    "exit": 1,
+    "seconds": 96.28,
+    "unit": "tests",
+    "run": 96,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 95,
+    "runner_summary": [
+      "Ran 96 tests in 95.067s",
+      "FAILED (failures=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "c35c18cbf0e81bcce2b2f94d840e2815313c6208472a5d7279da295389dd660d",
+    "published_sha256": "f52cd11cf6b0f487a85fa00a3fb6f539ebc1f33dcc170d7fe5659a40c9f07c9c"
+  },
+  {
+    "label": "fixed-s1",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+    ],
+    "exit": 0,
+    "seconds": 17.2,
+    "unit": "tests",
+    "run": 18,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 18,
+    "runner_summary": [
+      "Ran 18 tests in 16.792s",
+      "OK",
+      "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0"
+    ],
+    "raw_sha256": "c560521d419ec6ad1589b758bc8ee8de61db7e9c14d6c4410319e87ae08a9a61",
+    "published_sha256": "59e3bb680a5aad08572cc7626b70c455fc147a8da8e12bf0b9c722150bc75eae"
+  },
+  {
+    "label": "fixed-s2",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "test_rt002_s2_budget_policy.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "test_rt002_s2_budget_policy.py"
+    ],
+    "exit": 0,
+    "seconds": 13.02,
+    "unit": "tests",
+    "run": 73,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 73,
+    "runner_summary": [],
+    "raw_sha256": "1113a17e4e2aec98a813deabda0c0a0472d0e481b29e3a6aac2997064a2f2750",
+    "published_sha256": "7459739da86dbab139c4cefceaa64e576b32f8b217048fa7878b8aa093c80e57"
+  },
+  {
+    "label": "http-recovery",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_ultra_chat",
+      "test_readonly_recovery.ReadOnlyRecoveryTests",
+      "test_d7_negative_controls.D7NegativeControls"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_ultra_chat",
+      "test_readonly_recovery.ReadOnlyRecoveryTests",
+      "test_d7_negative_controls.D7NegativeControls"
+    ],
+    "exit": 0,
+    "seconds": 91.72,
+    "unit": "tests",
+    "run": 41,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 41,
+    "runner_summary": [
+      "Ran 41 tests in 90.754s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "618ed2451cf136bafe5882cde03becc19d7e41c057ee8f0acbb29def50497d92",
+    "published_sha256": "b8d6b1b9c6bc8295330a5e8e5a22b3c33ee1a596e08623be29ed80035f2d6212"
+  },
+  {
+    "label": "initial-red",
+    "scratch_batch": "u75",
+    "layout": "g",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_api_constructor"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_api_constructor"
+    ],
+    "exit": 1,
+    "seconds": 1.7,
+    "unit": "tests",
+    "run": 5,
+    "failed": 0,
+    "errors": 5,
+    "skipped": 0,
+    "passed": 0,
+    "runner_summary": [
+      "Ran 5 tests in 0.834s",
+      "FAILED (errors=5)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "68e0a6e9e80ac07c74e37d321e5bd1d7b4394480abbe3643d607e630b376a149",
+    "published_sha256": "04a44688886b2781888a44b47a2ec3987525d28c61cc633ee8dadd78430d8785"
+  },
+  {
+    "label": "negative-final",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_negative_controls.NegativeControls",
+      "test_cloudru_oracle_controls.CloudRuOracleControls",
+      "test_wua_666_gates"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_negative_controls.NegativeControls",
+      "test_cloudru_oracle_controls.CloudRuOracleControls",
+      "test_wua_666_gates"
+    ],
+    "exit": 0,
+    "seconds": 119.94,
+    "unit": "tests",
+    "run": 17,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 17,
+    "runner_summary": [
+      "Ran 17 tests in 118.559s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "c7be366bba9703a176eeeea2caab404b7f4bf3558fc985f0ad358614f9a15760",
+    "published_sha256": "ad9f97d74902caf1266191ae7bed89031e7928a6fcbcb39de90609ceb6a97b71"
+  },
+  {
+    "label": "ordinary-final",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_ordinary_application",
+      "test_web_alarm_ultra_chat_turn_service",
+      "test_web_alarm_ultra_chat_s5_recovery"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_ordinary_application",
+      "test_web_alarm_ultra_chat_turn_service",
+      "test_web_alarm_ultra_chat_s5_recovery"
+    ],
+    "exit": 0,
+    "seconds": 293.05,
+    "unit": "tests",
+    "run": 65,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 65,
+    "runner_summary": [
+      "Ran 65 tests in 291.846s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "1eae57b5c8170a1d371bcb22d4810ba1193c2fefc08614e64aa5b826c4765809",
+    "published_sha256": "468bc9613c2a4533a3c0f2b888a56301088db882a14c5e576146b8da76fcd6af"
+  },
+  {
+    "label": "protected-final",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_independent_external_api.IndependentExternalApiTests.test_s2_policy_boundary",
+      "test_wua_666_gates"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_independent_external_api.IndependentExternalApiTests.test_s2_policy_boundary",
+      "test_wua_666_gates"
+    ],
+    "exit": 0,
+    "seconds": 72.89,
+    "unit": "tests",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 8,
+    "runner_summary": [
+      "Ran 8 tests in 72.170s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "bde7279ba12108cbf298b7fb7dba0b906b37ff136b7ae73d9fea77cfbeb2fdc8",
+    "published_sha256": "38fba9702387ef7ab0a31e977d9ba986f3d5aea3ad06b2a3a7d3c92a78a304a2"
+  },
+  {
+    "label": "python-functional",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_api_constructor",
+      "test_web_alarm_model_cards",
+      "test_web_alarm_external_api",
+      "test_web_alarm_ordinary_application"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_api_constructor",
+      "test_web_alarm_model_cards",
+      "test_web_alarm_external_api",
+      "test_web_alarm_ordinary_application"
+    ],
+    "exit": 0,
+    "seconds": 145.59,
+    "unit": "tests",
+    "run": 97,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 97,
+    "runner_summary": [
+      "Ran 97 tests in 144.634s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "850b42792e6cc3d3a30c2c072a3412ec82c6efc21e1eb558876ff79e26124cdd",
+    "published_sha256": "bb07fbcbe122ecf4d653999570e0da4b5f3873130083e97a7817f569304b5ffc"
+  },
+  {
+    "label": "read-error-g",
+    "scratch_batch": "u75",
+    "layout": "g",
+    "kind": "direct",
+    "selectors": [
+      "constructor_read_probe.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "constructor_read_probe.py"
+    ],
+    "exit": 1,
+    "seconds": 1.12,
+    "unit": "tests",
+    "run": 1,
+    "failed": 1,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 0,
+    "runner_summary": [
+      "# tests 1",
+      "# pass 0",
+      "# fail 1",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "raw_sha256": "eedafd6b90751e8f8e167e4471350dcf39a7b0c46e1e78e6e42d06571ccbf0ec",
+    "published_sha256": "58e4ff3e2e80c05634c7fc857fdea43d527651876d4c719c831dac217c732ecf"
+  },
+  {
+    "label": "read-error-r",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "constructor_read_probe.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "constructor_read_probe.py"
+    ],
+    "exit": 0,
+    "seconds": 1.27,
+    "unit": "tests",
+    "run": 1,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 1,
+    "runner_summary": [
+      "# tests 1",
+      "# pass 1",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "raw_sha256": "ea90c147d92e93721e0e8393601fe064bcf0335a72efa30e1c6a144fe4bddcae",
+    "published_sha256": "5a282867da750d61091575650169b4c25a2188ed4197519500b0db300aff9638"
+  },
+  {
+    "label": "s1-before",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+    ],
+    "exit": 1,
+    "seconds": 16.53,
+    "unit": "tests",
+    "run": 18,
+    "failed": 3,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 15,
+    "runner_summary": [
+      "Ran 18 tests in 16.173s",
+      "FAILED (failures=5)",
+      "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=False violations=0"
+    ],
+    "raw_sha256": "36b584eeed2c9eb56e424674f5a9874d5312bda2352e32cbeb6c171ebfe38d2c",
+    "published_sha256": "1a90ed010916c9aa04d91b19a057019e51ec44774e6d8f9d70f9e3021a44b5ea"
+  },
+  {
+    "label": "s1-reviewed",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+    ],
+    "exit": 0,
+    "seconds": 22.92,
+    "unit": "tests",
+    "run": 18,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 18,
+    "runner_summary": [
+      "Ran 18 tests in 22.362s",
+      "OK",
+      "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0"
+    ],
+    "raw_sha256": "7c39b87650258e0ee7ced5cc402d0d137003ea49a31ec83be08c4f806f560f56",
+    "published_sha256": "ea7fdecd446b0aa34bc9c02429e17e959e3b2f53d443ab4e3297b1a0d7ccf349"
+  },
+  {
+    "label": "s2-before",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "test_rt002_s2_budget_policy.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "test_rt002_s2_budget_policy.py"
+    ],
+    "exit": 1,
+    "seconds": 14.55,
+    "unit": "tests",
+    "run": 73,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 72,
+    "runner_summary": [
+      "Ran 73 tests in 14.132s",
+      "FAILED (failures=1)"
+    ],
+    "raw_sha256": "f90e0b700074661754ab65b17e49bb573508a403743cb506c5c980aa17d57feb",
+    "published_sha256": "b57d7a635939839b49b4aea63b85b0c706460a9c243d0943d017a2dae1239f8a"
+  },
+  {
+    "label": "s2-reviewed",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "test_rt002_s2_budget_policy.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "test_rt002_s2_budget_policy.py"
+    ],
+    "exit": 0,
+    "seconds": 17.47,
+    "unit": "tests",
+    "run": 73,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 73,
+    "runner_summary": [],
+    "raw_sha256": "6391419ad7c0a0eca3fe287aa718841d0d08fc63a96d1c2286431e15b69de627",
+    "published_sha256": "e1f6a4bc2a604f3c39509283e11a750d79ffb99cf8964c7b1525854dd2ab1d6a"
+  },
+  {
+    "label": "template-fix",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_external_api.ExternalApiTests.test_constructor_templates_revision_and_destination",
+      "test_web_alarm_api_constructor.ConstructorTests.test_templates_for_saved_manual_wires_outlive_profile_without_grant"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_external_api.ExternalApiTests.test_constructor_templates_revision_and_destination",
+      "test_web_alarm_api_constructor.ConstructorTests.test_templates_for_saved_manual_wires_outlive_profile_without_grant"
+    ],
+    "exit": 0,
+    "seconds": 3.14,
+    "unit": "tests",
+    "run": 2,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 2,
+    "runner_summary": [
+      "Ran 2 tests in 2.242s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "112e663c6ab119b72dad692dafba2551a014dca2274cb506886ae6aa23ed62ed",
+    "published_sha256": "0e8c171281baf447eec1651fc5b2482cdbdc491afeb02770670b2f3e9cc9ecb8"
+  },
+  {
+    "label": "ui-delivery",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "js",
+    "selectors": [
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js",
+      "test_web_alarm_operator_ui.js"
+    ],
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js",
+      "test_web_alarm_operator_ui.js"
+    ],
+    "exit": 0,
+    "seconds": 2.38,
+    "unit": "tests",
+    "run": 230,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 230,
+    "runner_summary": [
+      "# tests 230",
+      "# pass 230",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "raw_sha256": "0b7742d66144b6f92595046172e865056a4291d4fa8f069affc12ae4edb9d254",
+    "published_sha256": "0b7742d66144b6f92595046172e865056a4291d4fa8f069affc12ae4edb9d254"
+  },
+  {
+    "label": "ui-final",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "js",
+    "selectors": [
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js",
+      "test_web_alarm_operator_ui.js"
+    ],
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js",
+      "test_web_alarm_operator_ui.js"
+    ],
+    "exit": 0,
+    "seconds": 2.34,
+    "unit": "tests",
+    "run": 230,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 230,
+    "runner_summary": [
+      "# tests 230",
+      "# pass 230",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "raw_sha256": "ee3f7a95f8baa9063b84fb23c2813ea092cc17c398c8dbab3820a26004f97984",
+    "published_sha256": "ee3f7a95f8baa9063b84fb23c2813ea092cc17c398c8dbab3820a26004f97984"
+  },
+  {
+    "label": "ui-first",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "js",
+    "selectors": [
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js"
+    ],
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js"
+    ],
+    "exit": 1,
+    "seconds": 2.17,
+    "unit": "tests",
+    "run": 151,
+    "failed": 10,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 141,
+    "runner_summary": [
+      "# tests 151",
+      "# pass 141",
+      "# fail 10",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "raw_sha256": "54289626e34d5bc6c2e95faff19750bd438a0bc3b0f0ec4cdb31a8556b5328f7",
+    "published_sha256": "dcd858ecd86da027ed20d00b6a0a0e91942ae6f97b44a04fd018247c544d7ed2"
+  },
+  {
+    "label": "ui-green",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "js",
+    "selectors": [
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js"
+    ],
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js"
+    ],
+    "exit": 1,
+    "seconds": 1.89,
+    "unit": "tests",
+    "run": 153,
+    "failed": 1,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 152,
+    "runner_summary": [
+      "# tests 153",
+      "# pass 152",
+      "# fail 1",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "raw_sha256": "7a226e5fca1d92b2a0d44bdf453b32187608dc95485c2484fc03cfa0606f9b37",
+    "published_sha256": "4005cffdb1806447ab0ef320cedc5e56e5c834107735c0d1c1790457b1dba0ca"
+  },
+  {
+    "label": "ui-green2",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "js",
+    "selectors": [
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js"
+    ],
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js"
+    ],
+    "exit": 0,
+    "seconds": 1.92,
+    "unit": "tests",
+    "run": 153,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 153,
+    "runner_summary": [
+      "# tests 153",
+      "# pass 153",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "raw_sha256": "b0fa9e5db7689490b74b922a914b22b4c262d7b24695c13c2bc14eaf76b0ba0b",
+    "published_sha256": "b0fa9e5db7689490b74b922a914b22b4c262d7b24695c13c2bc14eaf76b0ba0b"
+  },
+  {
+    "label": "ui-previews",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "constructor_capture.py",
+      "../../../ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/evidence"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "constructor_capture.py",
+      "../../../ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/evidence"
+    ],
+    "exit": 0,
+    "seconds": 23.05,
+    "unit": "browser_cases",
+    "run": 2,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 2,
+    "runner_summary": [],
+    "raw_sha256": "e431bfd87adf7667b2195340e81a06c9a7cbd28d1191bd8b49a95e60fbafd08f",
+    "published_sha256": "f158615c2a42b95770bad9761677718a8514d420305c8396761a82b6f91e2918"
+  },
+  {
+    "label": "ui-second",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "js",
+    "selectors": [
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js"
+    ],
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js"
+    ],
+    "exit": 1,
+    "seconds": 1.86,
+    "unit": "tests",
+    "run": 153,
+    "failed": 2,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 151,
+    "runner_summary": [
+      "# tests 153",
+      "# pass 151",
+      "# fail 2",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "raw_sha256": "b2e84efe25d2fe90bfecb0c36306a3a8c54ebfbe3df80a9bc1f563716ad4316d",
+    "published_sha256": "a5be922678792c34b33c772ed2d9f123c9e3d22283fb859c496d90699123062f"
+  },
+  {
+    "label": "windows-auth-launch",
+    "scratch_batch": "u75",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_standard_live",
+      "test_web_alarm_live_bootstrap",
+      "test_web_alarm_gigachat_multimodel",
+      "test_web_alarm_gigachat_live_control",
+      "test_web_alarm_launcher"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_standard_live",
+      "test_web_alarm_live_bootstrap",
+      "test_web_alarm_gigachat_multimodel",
+      "test_web_alarm_gigachat_live_control",
+      "test_web_alarm_launcher"
+    ],
+    "exit": 0,
+    "seconds": 299.19,
+    "unit": "tests",
+    "run": 83,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 83,
+    "runner_summary": [
+      "Ran 83 tests in 298.177s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "ece474cce576278f1fb939688e162939132147872a30e002eec5e29cdd555e62",
+    "published_sha256": "81fad94ff368f84b99951ec40e540b202249e7f5306d5bab71dcfdb9d6d389ee"
+  },
+  {
+    "label": "patch-external-serial",
+    "scratch_batch": "u75-delivery",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_model_cards",
+      "test_web_alarm_external_api",
+      "test_web_alarm_ultra_connections",
+      "test_independent_external_api",
+      "test_web_alarm_api_constructor"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_model_cards",
+      "test_web_alarm_external_api",
+      "test_web_alarm_ultra_connections",
+      "test_independent_external_api",
+      "test_web_alarm_api_constructor"
+    ],
+    "exit": 0,
+    "seconds": 62.3,
+    "unit": "tests",
+    "run": 96,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 96,
+    "runner_summary": [
+      "Ran 96 tests in 61.644s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "ababc26ac94c38f7420c3367c31831f65b2c2354361dc0d0882ec3fc673a6635",
+    "published_sha256": "b8c710c5c08c2a155e2f68120ed7bf0c33686e89f89da2eb2939d8b4dc821cce"
+  },
+  {
+    "label": "patch-http-recheck",
+    "scratch_batch": "u75-delivery",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_independent_external_api.IndependentExternalApiTests.test_body_and_methods",
+      "test_independent_external_api.IndependentExternalApiTests.test_body_and_methods",
+      "test_independent_external_api.IndependentExternalApiTests.test_body_and_methods"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_independent_external_api.IndependentExternalApiTests.test_body_and_methods",
+      "test_independent_external_api.IndependentExternalApiTests.test_body_and_methods",
+      "test_independent_external_api.IndependentExternalApiTests.test_body_and_methods"
+    ],
+    "exit": 0,
+    "seconds": 2.48,
+    "unit": "tests",
+    "run": 3,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 3,
+    "runner_summary": [
+      "Ran 3 tests in 2.020s",
+      "OK",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "590caee452395a3db8f4145a6596a2ebde28f78e3ddf9b9b24ca53ef7c058099",
+    "published_sha256": "aa1e9bc7cbc0a059b0fcacf73ec1fc9692936102ad7f824c27fe489a92bc6eed"
+  },
+  {
+    "label": "public-patch-external",
+    "scratch_batch": "u75-delivery",
+    "layout": "r",
+    "kind": "tests",
+    "selectors": [
+      "test_web_alarm_model_cards",
+      "test_web_alarm_external_api",
+      "test_web_alarm_ultra_connections",
+      "test_independent_external_api",
+      "test_web_alarm_api_constructor"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+      "tests",
+      "test_web_alarm_model_cards",
+      "test_web_alarm_external_api",
+      "test_web_alarm_ultra_connections",
+      "test_independent_external_api",
+      "test_web_alarm_api_constructor"
+    ],
+    "exit": 1,
+    "seconds": 80.88,
+    "unit": "tests",
+    "run": 96,
+    "failed": 0,
+    "errors": 1,
+    "skipped": 0,
+    "passed": 95,
+    "runner_summary": [
+      "Ran 96 tests in 79.243s",
+      "FAILED (errors=1)",
+      "OFFLINE_NETWORK_DENIALS=0"
+    ],
+    "raw_sha256": "65989c28466f705bfd076009d545082b7d3ab3b375b7f3b0c50746cf3ae65532",
+    "published_sha256": "e0ada443c6ee432d36aa2eacc5a635da59655551ab3983d9d2f70e75ffcf49a8"
+  },
+  {
+    "label": "final-edge",
+    "scratch_batch": "u75-final",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "constructor_edge_smoke.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "constructor_edge_smoke.py"
+    ],
+    "exit": 0,
+    "seconds": 40.58,
+    "unit": "browser_cases",
+    "run": 2,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 2,
+    "runner_summary": [],
+    "raw_sha256": "39f058da54830d8cd7d5a5fb0862631ef3991d8cd41953cfb663449bdb21e95d",
+    "published_sha256": "c4daf1d2fd5e3d720fe02c914e528a8e2965e459552490a854f3f1c766347141"
+  },
+  {
+    "label": "final-previews",
+    "scratch_batch": "u75-final",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "constructor_capture.py",
+      "../../../ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/evidence/ui"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "constructor_capture.py",
+      "../../../ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/evidence/ui"
+    ],
+    "exit": 0,
+    "seconds": 40.25,
+    "unit": "browser_cases",
+    "run": 2,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 2,
+    "runner_summary": [],
+    "raw_sha256": "bf5aceba37a7ab305b99e0c8030439835efa508efe2d84522da9ba1e8159ce76",
+    "published_sha256": "0df984811bc32cb9d681305dd6c718abe0e61424f173f4c36ad31963f8a3ad32"
+  },
+  {
+    "label": "final-read-error",
+    "scratch_batch": "u75-final",
+    "layout": "r",
+    "kind": "direct",
+    "selectors": [
+      "constructor_read_probe.py"
+    ],
+    "command": [
+      "<repo>\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "constructor_read_probe.py"
+    ],
+    "exit": 0,
+    "seconds": 1.53,
+    "unit": "tests",
+    "run": 1,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 1,
+    "runner_summary": [
+      "# tests 1",
+      "# pass 1",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "raw_sha256": "2816dc130d074b7a584b0c56f6565ebc8a8e4ffbfa91f03d5b47fa2cdd5b71e6",
+    "published_sha256": "692e1fb4d3f3907de98957db350d6d0eb012f7945914ba194acc9223e3a88f52"
+  },
+  {
+    "label": "final-ui",
+    "scratch_batch": "u75-final",
+    "layout": "r",
+    "kind": "js",
+    "selectors": [
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js",
+      "test_web_alarm_operator_ui.js"
+    ],
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "test_web_alarm_evm_ui.js",
+      "test_web_alarm_ultra_chat_ui.js",
+      "test_web_alarm_operator_ui.js"
+    ],
+    "exit": 0,
+    "seconds": 2.17,
+    "unit": "tests",
+    "run": 230,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 230,
+    "runner_summary": [
+      "# tests 230",
+      "# pass 230",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "raw_sha256": "f1037a200169d3a6dfc144669dc63de9005a1c97b19b135c064c9efd4f636ca3",
+    "published_sha256": "f1037a200169d3a6dfc144669dc63de9005a1c97b19b135c064c9efd4f636ca3"
+  }
+]
