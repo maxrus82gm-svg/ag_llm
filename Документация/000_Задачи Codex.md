@@ -313,6 +313,8 @@ NEXT: WEB49 проверяет кандидат, при необходимост
 
 # БЛОК 4 — НЕЗАВИСИМАЯ ПРИЁМКА
 
+**WEB49 / 11.12.2026 — H-CODEX-000074 / H73 successor: PARTIAL / SCOPED INDEPENDENT PASS OF SUPPLEMENT.** H74 исходная сдача VERIFIED FAIL (3 PASS/2 RED); дополнение #777 e3a9be06: независимый HOME OFFLINE 125/125, S1 18/18, S2 73/73, Safety 7/7, External/N08 2/2, lifecycle 12/12, protocol 6/6, authority 7/7; N08 ожидаемый RED, guard denials 0; cold1024 peer committed 124,115 мс (wait 0,330 мс), 7/1032 payload reads под writer. Полная приёмка, hosted CI, REAL/GUI/loaded-build и остаточные FOLLOWUP OPEN. Owner merge e886224a9001d5c60269e3133a9bbacdad861a0d unchanged source 455/455. [WEB49 review](../reports/H74-publication-authority-fix/review_web49.md). БЛОК 1/1.1 сохранены; следующая TASK только owner assign; no new REAL GO.
+
 **WEB46 / 08.12.2026 — H-CODEX-000066 / WUA-UNIFIED-API-REAL-20261205-001: PARTIAL / REVIEW DIAGNOSTIC RECORDED.** H66 #754: independent SSE 11/11 (parent 9/11), fields 10/10, grouping 6/6; 34+43 evidence, 9 source/257 deps LF fingerprints match; hosted 134 Python +151 JS PASS, S1 STATIC 13/16 FAIL; REAL/OWNER GUI after fix NOT RUN. [Review](../reports/WUA-UNIFIED-API-REAL-20261205-001/review_web46.md). S1→S2/D8, REAL, GUI, progressive stream, deployment-version provenance OPEN. Author finish retained; no new assignment, code, CI change or merge.
 
 **WEB46 / H65:** exact #749 independent 18/18 scoped OFFLINE PASS, [CI 47405857044](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/47405857044); full product OPEN; metadata review pending.

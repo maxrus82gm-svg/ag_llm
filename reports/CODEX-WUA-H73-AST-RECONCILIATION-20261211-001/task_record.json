@@ -6,7 +6,7 @@
   "title": "Завершение технической приёмки оптимизации RAW/Turn и восстановление защитных проверок S2.",
   "date": "2026-12-11",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PARTIAL / Original H74 VERIFIED FAIL (3 PASS/2 RED); supplement #777 e3a9be06 scoped independent HOME OFFLINE 125/125 PASS; S1 18/18, S2 73/73, Safety 7/7, N08 expected RED, cold1024 peer 124 ms; hosted/full release, GUI/REAL and residual gates OPEN.",
   "sources": {
     "assignment": {
       "path": "reports/CODEX-WUA-H73-AST-RECONCILIATION-20261211-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/CODEX-WUA-H73-AST-RECONCILIATION-20261211-001/report.md",
       "sha256": "2c885081249dd4953d57494d9c4ac299a562d822c90c52c5fd47a622241f280b"
+    },
+    "review": {
+      "path": "reports/H74-publication-authority-fix/review_web49.md",
+      "sha256": "afdc99700f13a73eaa561f8c145ba8260699896792bf974fc9a33ba9b6ff9aa9"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "CODEX-WUA-H73-AST-RECONCILIATION-20261211-001",
+      "history_id": "H-CODEX-000074",
+      "agent": "codex",
+      "title": "Завершение технической приёмки оптимизации RAW/Turn и восстановление защитных проверок S2.",
+      "date": "2026-12-11",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/CODEX-WUA-H73-AST-RECONCILIATION-20261211-001/handoff_task.md",
+          "sha256": "8701ebb2400a1d6af28b51182f775af950e7f2886687c2bd61730a36fcf05576"
+        },
+        "report": {
+          "path": "reports/CODEX-WUA-H73-AST-RECONCILIATION-20261211-001/report.md",
+          "sha256": "2c885081249dd4953d57494d9c4ac299a562d822c90c52c5fd47a622241f280b"
+        }
+      }
+    }
+  ]
 }

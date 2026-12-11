@@ -2,7 +2,7 @@
 
 **04.12.2026 — OWNER-DEC-TEMP-BLOCK-20261204-001 / TEMP-BLOCK-01:** канон №000, BLOCK-READ at entry/TASK/finish/merge, no new artificial block without explicit consent. LEGACY-LIVE-01, LEGACY-CAPACITY-01, LEGACY-H62-DIALOG-01, LEGACY-WAPI-01 OPEN. General LIVE HOLD revoked; CAPACITY telemetry-only; auth/identity/idempotency/atomic Manager admission/TEST isolation retained. Full audit OPEN; historical H62 OFFLINE PASS not current gate. See №05/06 and Блокировка.md.
 
-**WEB49 / 11.12.2026 — текущий срез.** #776 `2427257a98c3eff9e2e677682490cc7b340f5194`: H73 SUBMITTED/PARTIAL, independent NOT VERIFIED; H72 #774 scoped VERIFIED PASS (WUA 666, STANDARD и smoke SUCCESS — [review](../reports/CODEX-WUA-RAW-PUBLICATION-ORDER-20261210-001/review_web48.md)). Этап 7 №37 функционально достигнут, формальные этапы 6–7/MVP1 PARTIAL. Context fixture/loopback/TEST mkdir/coverage OPEN. [Прежний срез](https://github.com/maxrus82gm-svg/ag_llm/blob/2427257a98c3eff9e2e677682490cc7b340f5194/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md).
+**WEB49 / 11.12.2026 — текущий срез.** Owner main merge e886224a9001d5c60269e3133a9bbacdad861a0d; H72 #774 chronology scoped VERIFIED; H73 #776 original PARTIAL/authority RED confirmed by H74; H74 supplement #777 e3a9be06 scoped independent 125/125 PASS, source closure unchanged. [WEB49 review](../reports/H74-publication-authority-fix/review_web49.md). Этап 7 №37 функционально достигнут, формальные 6–7/MVP1 PARTIAL. Context fixture/loopback/TEST mkdir/coverage, hosted/full release OPEN. [Прежний срез](https://github.com/maxrus82gm-svg/ag_llm/blob/222b78fd5e071b251d26bdb254862a592080864c/Документация/34_TACTICAL_CONTEXT.md).
 
 ### Цель и ближайший приоритет
 
@@ -10,7 +10,7 @@
 
 ### Текущая задача / разделение ответственности
 
-H72: independent RED→GREEN, focus16, RAW/Tk106 PASS+5 SKIP, storage21, Turn30; 455 source/318 package hashes, chronology scoped PASS, legacy unchanged. H71 причина, H70 External API 87/87 scoped PASS. H73 AUTHOR PARTIAL: 2100 RAW lock SSD 12,57→0,44 с, HDD 12,98→0,72 с; peer BUSY 8/20→0/20; 12/12 new, 5/5 mutations, STANDARD142/142, Ordinary56/56; 4 AST/safety FAIL, context ERROR, 6 SKIP. Independent OPEN ([отчёт](../reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/report.md)); текущий локальный слот отдельно не проверялся. Не считать author/hosted PASS продуктовой приёмкой.
+H72: independent RED→GREEN, focus16, RAW/Tk106 PASS+5 SKIP, storage21, Turn30; 455 source/318 package hashes, chronology scoped PASS, legacy unchanged. H71 причина, H70 External API 87/87 scoped PASS. H73 AUTHOR PARTIAL: 2100 RAW lock SSD 12,57→0,44 с, HDD 12,98→0,72 с; peer BUSY 8/20→0/20; 12/12 new, 5/5 mutations, STANDARD142/142, Ordinary56/56; 4 AST/safety FAIL, context ERROR, 6 SKIP. H74 original verified FAIL; corrected supplement independent PASS scoped 125/125, 1024 cold peer 124 ms; full gates OPEN ([отчёт](../reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/report.md)); текущий локальный слот отдельно не проверялся. [WEB49 review](../reports/H74-publication-authority-fix/review_web49.md). Не считать scoped PASS продуктовой приёмкой.
 
 ### Colibri / WUA-COLIBRI-BRIDGE-001
 
@@ -34,7 +34,7 @@ External API E1: H66 shared editor/template CRUD, protected DPAPI/native OAuth, 
 
 ### Shared local plan / coordination gate
 
-[[34.1_Общий план развития WUA и Colibri]] — единственный физический канон HOME. PLAN_READ HOME 11.12.2026 08:01:07+05 exit0 SHA e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954, both MVP1 IN_PROGRESS unchanged. LOCAL-PLAN-01 before TASK/значимый результат/closeout, helper lock/CAS only own row; archive after both ACCEPTED. №34.1/34.1.1 local-only, no publish/copy/force add. GitHub-first GPT/GPT_2_local, owner merge main; no stash/reset/clean on dirty overlap. №08/18.
+[[34.1_Общий план развития WUA и Colibri]] — единственный физический канон HOME. PLAN_READ HOME 11.12.2026 (повтор после merge) exit0 SHA e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954, both MVP1 IN_PROGRESS unchanged. LOCAL-PLAN-01 before TASK/значимый результат/closeout, helper lock/CAS only own row; archive after both ACCEPTED. №34.1/34.1.1 local-only, no publish/copy/force add. GitHub-first GPT/GPT_2_local, owner merge main; no stash/reset/clean on dirty overlap. №08/18.
 
 ### Открытые продолжения, которые нельзя потерять
 
@@ -50,11 +50,11 @@ External API E1: H66 shared editor/template CRUD, protected DPAPI/native OAuth, 
 
 ### Current evidence locators and next
 
-1. NEXT H73 / FOLLOWUP-WUA-RAW-COLD-TURN-LOCK-001: кандидат сдан, independent/AST/safety OPEN. Сохранить locked revalidation, idempotency/GET/ACL и H72 порядок; context fixture, loopback M16/Origin, TEST mkdir, symlink coverage отдельно; CI/owner gates. Old RAW не мигрировать.
+1. H73/H74: исходные RED сохранены, исправление #777 e3a9be06 independent PASS 125/125, owner main merge подтверждён; контроль AST и N08 пройдены. Остаточные context fixture, loopback M16/Origin, TEST GET mkdir, symlink/POSIX coverage и hosted/full product gates по №05/36.5. Old RAW не мигрировать; не повторять идентичные тесты без причины. [WEB49 review](../reports/H74-publication-authority-fix/review_web49.md).
 2. После относящихся OFFLINE gates — E1: общий конструктор/карточки, имя GigaChat 4, правильные статусы; local EVM: auto-refresh, Manager/slot/admission и metrics. Basic OWNER cloud/local answers PASS, не повторять ради ответа. Residual identity/terminal/history/usage/status, paid отдельно (H66 2/2 used), UNKNOWN no retry, atomic Manager admission. Stream/reasoning/deployment-ID, queue/stop/reconnect, telemetry — отдельные FOLLOWUP. Затем совместный MVP1; далее №37 §5 и №43.
-3. Документационная оптимизация — отдельная работа, №08/40/18/000 обновлены №737–739; №36.1 сокращается без изменения норм, не coding TASK. Независимая приёмка документации ещё не завершена. Не считать сокращение техническим PASS. №37 верхняя карта обязательна через №08; №05 112/112 records, автоматическое пополнение и архитектурный аудит OPEN.
+3. Документационная оптимизация — отдельная работа, №08/40/18/000 обновлены №737–739; №36.1 сокращается без изменения норм, не coding TASK. Независимая приёмка документации ещё не завершена. Не считать сокращение техническим PASS. №37 верхняя карта обязательна через №08; №05 113/113 records, №08/18/000 — однократная выборка 30 задач и стартовый доклад по №37/34.1/34; end-to-end нового чата OPEN, автоматическое пополнение и архитектурный аудит OPEN.
 
-**Обслуживание №34:** после значимого результата заменять состояние, завершённое оставлять лишь как зависимость NEXT. Перед вытеснением проверить адрес сохранения уникального факта, активного OPEN и правила; history №05/06/reports по ID, архитектура — профиль. Цель 15–25 тыс. символов, абсолютный предел 50 тыс.; измерить при входе/обновлении/closeout по №18, зафиксировать DOC SIZE HOLD/OPEN при превышении. Историю по необходимости до 5 кратких результатов, до 10 при обосновании, не читать архивы целиком.
+**Обслуживание №34:** после значимого результата заменять состояние, завершённое оставлять лишь как зависимость NEXT. Перед вытеснением проверить адрес сохранения уникального факта, активного OPEN и правила; history №05/06/reports по ID, архитектура — профиль. Цель 15–25 тыс. символов, абсолютный предел 50 тыс.; измерить при входе/обновлении/closeout по №18, зафиксировать DOC SIZE HOLD/OPEN при превышении. История: 30 кратких TASK один раз при входе в новый WEB-чат через выборку №08/18; затем только адресно, не читать архивы целиком.
 
 ## Сохранённые адреса прежней редакции
 
