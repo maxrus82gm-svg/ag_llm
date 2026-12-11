@@ -1,0 +1,236 @@
+--- a/context_storage.py
++++ b/context_storage.py
+@@ -2040,7 +2040,7 @@
+ 
+ 
+ @contextlib.contextmanager
+-def _workspace_writer_lock(anchor: _StorageAnchor):
++def _workspace_writer_lock(anchor: _StorageAnchor, *, wait: bool = True):
+     """Exclusive writer of one physical Workspace folder: other threads and processes wait or time out."""
+     parts = (ULTRA_DIRNAME, LOCKS_DIRNAME, WRITER_LOCK_NAME)
+     key = anchor.expected(parts)
+@@ -2066,7 +2066,7 @@
+             raise _write_refusal(StorageReadError("unsafe_storage_link"))
+         deadline = time.monotonic() + WRITER_LOCK_TIMEOUT_SECONDS
+         while not _try_lock_byte(handle):
+-            if time.monotonic() >= deadline:
++            if not wait or time.monotonic() >= deadline:
+                 raise WorkspaceBusyError()
+             time.sleep(_WRITER_LOCK_POLL_SECONDS)
+     except BaseException:
+@@ -2127,12 +2127,40 @@
+ 
+ 
+ @contextlib.contextmanager
+-def _existing_workspace_writer(workspace_root: str | Path, expected_workspace_id: str | None = None):
++def _workspace_and_authority_locks(anchor, authority_workspace):
++    """Own both existing writer locks without waiting for one while holding the other."""
++    authority_root, authority_id = authority_workspace
++    authority = _write_anchor(_validate_workspace_root(authority_root))
++    _check_expected_workspace(_read_workspace_metadata_for_write(authority), authority_id)
++    ordered = sorted((anchor, authority), key=lambda item: item.final)
++    deadline = time.monotonic() + WRITER_LOCK_TIMEOUT_SECONDS
++    while True:
++        with contextlib.ExitStack() as locks:
++            try:
++                for item in ordered:
++                    locks.enter_context(_workspace_writer_lock(item, wait=False))
++            except WorkspaceBusyError:
++                pass
++            else:
++                _check_expected_workspace(_read_workspace_metadata_for_write(authority), authority_id)
++                yield
++                return
++        # A caller's outer lock cannot be released here. Never wait across that lock.
++        if _held_writer_locks() or time.monotonic() >= deadline:
++            raise WorkspaceBusyError()
++        time.sleep(_WRITER_LOCK_POLL_SECONDS)
++
++
++@contextlib.contextmanager
++def _existing_workspace_writer(workspace_root: str | Path, expected_workspace_id: str | None = None,
++                               *, authority_workspace=None):
+     """Writer session of an existing Workspace; refuses before creating anything (not even the lock file)."""
+     root = _validate_workspace_root(workspace_root)
+     anchor = _write_anchor(root)
+     _check_expected_workspace(_read_workspace_metadata_for_write(anchor), expected_workspace_id)
+-    with _workspace_writer_lock(anchor):
++    locks = (_workspace_writer_lock(anchor) if authority_workspace is None
++             else _workspace_and_authority_locks(anchor, authority_workspace))
++    with locks:
+         metadata = _read_workspace_metadata_for_write(anchor)  # it may have changed while this writer waited
+         _check_expected_workspace(metadata, expected_workspace_id)
+         yield _WorkspaceWriter(root, anchor, metadata)
+@@ -2306,28 +2334,30 @@
+ 
+ 
+ @contextlib.contextmanager
+-def _raw_publication_writer(root, expected_id, chat_id, *, recheck=None):
++def _raw_publication_writer(root, expected_id, chat_id, *, checked_writer=None):
+     """Prepare before owning the outer lock. Pin hints for nested commits, even across cache eviction.
+ 
+     Only this context's own, still empty session can be retried. Never repeat the caller's body.
+     Directory identity/time is a retry hint only. The actual commit checks every file under lock.
+     """
++    writer_session = (checked_writer if checked_writer is not None
++                      else lambda: _existing_workspace_writer(root, expected_id))
+     scope = (os.path.normcase(os.path.abspath(root)), chat_id)
+     active = getattr(_writer_locks_held, "raw", None)
+     # Turn already owns the outer session. Re-enter the normal writer contract, including
+     # identity checks. The scan below independently keys hints by physical directory.
+     if active is not None and active[0] == scope:
+-        if recheck is not None:
+-            recheck()
+-        with _existing_workspace_writer(root, expected_id) as writer:
++        with writer_session() as writer:
+             yield writer
+         return
+ 
+     for attempt in range(2):
++        if checked_writer is not None:
++            # Admit each read against current authority, then release both locks before cold I/O.
++            with checked_writer():
++                pass
+         prepared = _prefetch_raw_positions(root, expected_id, chat_id)
+-        if recheck is not None:
+-            recheck()
+-        with _existing_workspace_writer(root, expected_id) as writer:
++        with writer_session() as writer:
+             if not attempt:
+                 chat_parts, _ = _require_chat_for_write(writer, chat_id)
+                 parts = chat_parts + ("messages",)
+--- a/rt002_multimodel_reconciliation.json
++++ b/rt002_multimodel_reconciliation.json
+@@ -62,7 +62,7 @@
+   "policy_gates": {
+     "web_alarm.ordinary_provider": "1d073733b0ee0f73d0d7afcd3af23a64c6bdef1053950bdb85491e903430071e",
+     "web_alarm.ordinary_chat_bridge": "70fcc9e451281763edfbbb91f3b630d277c458cd21e35631305c7c0b2b82f3e3",
+-    "web_alarm.turn_service": "4dd412b5bdb80a870b1f26f075d73323ec0de86d75c33272cfc188dada350f96",
++    "web_alarm.turn_service": "d689fab663cdc070c680f88aec888d95060e513abfa3eddd212afb7cf32654d5",
+     "web_alarm.ultra_chat": "2697e9ac36010cb3a075606620f046f1673bba43d6081d7cf06cd25d217b73e2",
+     "gigachat_admission": "c902f1faf5e810117284d92d0861fdfd44f131d19cb5fcc72599f085650428ce",
+     "gigachat_runtime": "784755ddcca1811c90202b6f8eb1568ab3b0922209426753ce8880a319abd357",
+--- a/test_web_alarm_ordinary_application.py
++++ b/test_web_alarm_ordinary_application.py
+@@ -871,6 +871,63 @@
+         self.assertIn(outcome, ('provider_session_inactive', 'turn_storage_unavailable'),
+                       'closed scope reached the publication body after a contended acquisition')
+ 
++    def test_personal_workspace_rechecks_its_own_provider_session(self):
++        fixture = self.fixture
++        personal = fixture.app._fixture_turns(fixture.workspace, context_ref='stage5:' + fixture.cid)
++        self.assertIsNone(personal._provider_workspace)
++        prepare = core._prefetch_raw_positions
++
++        def close_after_read(*args):
++            result = prepare(*args)
++            self.assertFalse(core._held_writer_locks())
++            fixture.session.close()
++            return result
++
++        with patch.object(core, '_prefetch_raw_positions', close_after_read):
++            with self.assertRaises(chat.PreSendDenied) as refused:
++                with personal._session(fixture.workspace, fixture.wid, fixture.cid, publish=True):
++                    self.fail('publication admitted after closing the personal session')
++        self.assertEqual(refused.exception.code, 'provider_session_inactive')
++        self.assertEqual(fixture.calls, [])
++        self.assertEqual(BudgetLedger(fixture.workspace, fixture.wid).recover().attempts, ())
++
++    def test_wait_for_authority_lock_leaves_target_workspace_available(self):
++        prepared = threading.Event()
++        holding = threading.Event()
++        contended = threading.Event()
++        prepare = core._prefetch_raw_positions
++        try_lock = core._try_lock_byte
++        owner_lock = Path(self.fixture.workspace) / '.ultra/locks/writer.lock'
++
++        def after_read(*args):
++            result = prepare(*args)
++            self.assertFalse(core._held_writer_locks())
++            prepared.set()
++            self.assertTrue(holding.wait(10))
++            return result
++
++        def observe_lock(handle):
++            acquired = try_lock(handle)
++            if not acquired and holding.is_set() and Path(handle.name) == owner_lock:
++                contended.set()
++            return acquired
++
++        with patch.object(core, '_prefetch_raw_positions', after_read), \
++                patch.object(core, '_try_lock_byte', observe_lock), ThreadPoolExecutor(1) as pool:
++            future = pool.submit(self.observe_admission)
++            try:
++                self.assertTrue(prepared.wait(10))
++                with core._existing_workspace_writer(self.fixture.workspace, self.fixture.wid):
++                    holding.set()
++                    self.assertTrue(contended.wait(5), 'the publisher did not try the authority lock')
++                    # The other thread waits for this personal writer. Its target stays available.
++                    with core._existing_workspace_writer(self.root, self.wid) as writer:
++                        self.assertEqual(writer.workspace_id, self.wid)
++            finally:
++                holding.set()
++            self.assertEqual(future.result(timeout=10), 'entered')
++        self.assert_no_activity()
++
+     def test_revocation_between_preparation_attempts_stops_before_next_raw_scan(self):
+         from contextlib import contextmanager
+         seed = core.append_raw_message(self.root, self.cid, 'user', 'seed')
+--- a/web_alarm/turn_service.py
++++ b/web_alarm/turn_service.py
+@@ -263,18 +263,22 @@
+         return {'available': bool(self.test_roots), 'mode': 'TEST' if self.test_roots else 'DISABLED',
+                 'references': dict(REFERENCES), 'label': 'TEST · локальный имитатор · без LLM'}
+ 
++    def _require_root(self, root):
++        if Path(root).resolve() not in self.test_roots:
++            raise UltraChatError(403, 'test_turn_unavailable', 'TEST sending is disabled for this Workspace')
++
+     def _require_test(self, root):
+-        # Explicit synthetic root allowlist; registration by itself grants no TEST execution permission.
++        self._require_root(root)
+         if self._provider_workspace is not None:
+             self._provider_workspace.check()  # registry + identity + audit + live authority on every operation
++        elif self._provider_session is not None:
++            self._provider_session.check()
+         if self._colibri_scope is not None:
+             self._colibri_scope.check()
+         from .cloudru_transport import CloudRuTransport, REAL_MODE
+         transport = getattr(self._offline_adapter, '_transport', None)
+         if type(transport) is CloudRuTransport and transport.mode == REAL_MODE:
+             transport.check_workspace()
+-        if Path(root).resolve() not in self.test_roots:
+-            raise UltraChatError(403, 'test_turn_unavailable', 'TEST sending is disabled for this Workspace')
+ 
+     def _ordinary(self):
+         from .ordinary_chat_bridge import OrdinaryCoreAdapter
+@@ -282,15 +286,24 @@
+ 
+     @contextlib.contextmanager
+     def _session(self, root, workspace_id, chat_id, *, publish=False):
+-        self._require_test(root)
++        from ordinary_chat_service import PreSendDenied
++        self._require_root(root)  # Reject an unlisted root before opening its writer.
++        authority = ((self._provider_session.root, self._provider_session.workspace_id)
++                     if self._provider_workspace is not None else None)
++
++        @contextlib.contextmanager
++        def checked_writer():
++            with core._existing_workspace_writer(root, workspace_id, authority_workspace=authority) as writer:
++                self._require_test(root)
++                yield writer
++
+         try:
+-            session = (core._raw_publication_writer(root, workspace_id, chat_id,
+-                                                    recheck=lambda: self._require_test(root))
+-                       if publish else core._existing_workspace_writer(root, workspace_id))
++            session = (core._raw_publication_writer(root, workspace_id, chat_id, checked_writer=checked_writer)
++                       if publish else checked_writer())
+             with session as writer:
+                 core._require_chat_for_write(writer, chat_id)
+                 yield
+-        except UltraChatError:
++        except (UltraChatError, PreSendDenied):
+             raise
+         except core.ChatNotFoundError:
+             raise UltraChatError(404, 'chat_not_found', 'Chat is not in this Workspace') from None

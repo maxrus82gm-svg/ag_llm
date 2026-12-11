@@ -769,3 +769,304 @@ class PublicationRecoveryTests(unittest.TestCase):
             self.assertEqual(fixture.app.submit_turn(fixture.ws,fixture.cid,body),result)
         self.assertEqual((phases,len(fixture.posts())),([False],1))
         self.assertEqual([m['raw_seq'] for m in core.load_chat_messages(fixture.workspace,fixture.cid)],[1,3])
+
+
+class PublicationAuthorityTests(unittest.TestCase):
+    '''Contract for an enrolled secondary Workspace and a real, synthetic provider session.'''
+
+    def setUp(self):
+        self.fixture = protocol.ProtocolTests()
+        self.addCleanup(self.fixture.doCleanups)
+        self.fixture.setUp()
+        ws, self.cid, self.root, self.wid = self.fixture._older_registered_workspace()
+        selection = self.fixture.app.chat_model(ws, self.cid, {'model_ref': MODEL_ID})
+        self.assertTrue(selection['enrolled'])
+        self.turns = self.fixture.app._fixture_turns(self.root, context_ref='stage5:' + self.cid)
+        self.scope = self.turns._provider_workspace
+        self.assertIsNotNone(self.scope)
+        self.scope.check()
+        self.tid = 'turn_' + '1' * 64
+        self.chat_dir = self.root / '.ultra/chats' / self.cid
+
+    def observe_admission(self):
+        # The body only observes entry. No submit, RAW, transport or budget action is requested.
+        try:
+            with self.turns._publication_session(self.root, self.wid, self.cid, self.tid, accepting=True):
+                return 'entered'
+        except (chat.PreSendDenied, UltraChatError) as refusal:
+            return refusal.code
+
+    def assert_no_activity(self):
+        self.assertEqual(self.fixture.calls, [])
+        self.assertEqual(BudgetLedger(self.root, self.wid).recover().attempts, ())
+        self.assertIsNone(runs.load_run_summary(self.root, self.tid, self.cid))
+        self.assertEqual(list((self.chat_dir / 'messages').glob('*.json')), [])
+
+    def close_scope(self):
+        self.fixture.session.close()
+        with self.assertRaises(chat.PreSendDenied) as refused:
+            self.scope.check()
+        self.assertEqual(refused.exception.code, 'provider_session_inactive')
+
+    def test_scope_closed_during_preparation_refuses_entry(self):
+        prepare = core._prefetch_raw_positions
+        phases = []
+
+        def observe(*args):
+            result = prepare(*args)
+            phases.append(bool(core._held_writer_locks()))
+            self.close_scope()
+            return result
+
+        with patch.object(core, '_prefetch_raw_positions', observe):
+            outcome = self.observe_admission()
+        self.assertEqual(phases, [False])
+        self.assert_no_activity()
+        self.assertIn(outcome, ('provider_session_inactive', 'turn_storage_unavailable'))
+
+    def observe_after_wait(self, during_wait):
+        prepared = threading.Event()
+        holding = threading.Event()
+        contended = threading.Event()
+        acquired = threading.Event()
+        prepare = core._prefetch_raw_positions
+        lock_byte = core._try_lock_byte
+        owner = threading.get_ident()
+
+        def after_read(*args):
+            result = prepare(*args)
+            prepared.set()
+            self.assertTrue(holding.wait(20), 'holder did not acquire the target writer')
+            return result
+
+        def observe_lock(handle):
+            got = lock_byte(handle)
+            if (threading.get_ident() != owner and holding.is_set()
+                    and Path(handle.name) == self.root / '.ultra/locks/writer.lock'):
+                if not got:
+                    contended.set()
+                elif contended.is_set():
+                    acquired.set()
+            return got
+
+        with patch.object(core, '_prefetch_raw_positions', after_read), \
+                patch.object(core, '_try_lock_byte', observe_lock), ThreadPoolExecutor(1) as pool:
+            future = pool.submit(self.observe_admission)
+            try:
+                self.assertTrue(prepared.wait(20), 'preparation was not reached')
+                with core._existing_workspace_writer(self.root, self.wid):
+                    holding.set()
+                    self.assertTrue(contended.wait(5), 'no actual byte-lock contention')
+                    during_wait()
+            finally:
+                holding.set()
+            outcome = future.result(timeout=20)
+        self.assertTrue(acquired.is_set(), 'writer did not acquire the target after waiting')
+        self.assert_no_activity()
+        return outcome
+
+    def test_scope_closed_while_waiting_for_final_writer_refuses_entry(self):
+        self.assertEqual(self.observe_after_wait(self.scope.check), 'entered')
+        outcome = self.observe_after_wait(self.close_scope)
+        self.assertIn(outcome, ('provider_session_inactive', 'turn_storage_unavailable'),
+                      'closed scope reached the publication body after a contended acquisition')
+
+    def test_personal_workspace_rechecks_its_own_provider_session(self):
+        fixture = self.fixture
+        personal = fixture.app._fixture_turns(fixture.workspace, context_ref='stage5:' + fixture.cid)
+        self.assertIsNone(personal._provider_workspace)
+        prepare = core._prefetch_raw_positions
+
+        def close_after_read(*args):
+            result = prepare(*args)
+            self.assertFalse(core._held_writer_locks())
+            fixture.session.close()
+            return result
+
+        with patch.object(core, '_prefetch_raw_positions', close_after_read):
+            with self.assertRaises(chat.PreSendDenied) as refused:
+                with personal._session(fixture.workspace, fixture.wid, fixture.cid, publish=True):
+                    self.fail('publication admitted after closing the personal session')
+        self.assertEqual(refused.exception.code, 'provider_session_inactive')
+        self.assertEqual(fixture.calls, [])
+        self.assertEqual(BudgetLedger(fixture.workspace, fixture.wid).recover().attempts, ())
+
+    def test_wait_for_authority_lock_leaves_target_workspace_available(self):
+        prepared = threading.Event()
+        holding = threading.Event()
+        contended = threading.Event()
+        prepare = core._prefetch_raw_positions
+        try_lock = core._try_lock_byte
+        owner_lock = Path(self.fixture.workspace) / '.ultra/locks/writer.lock'
+
+        def after_read(*args):
+            result = prepare(*args)
+            self.assertFalse(core._held_writer_locks())
+            prepared.set()
+            self.assertTrue(holding.wait(10))
+            return result
+
+        def observe_lock(handle):
+            acquired = try_lock(handle)
+            if not acquired and holding.is_set() and Path(handle.name) == owner_lock:
+                contended.set()
+            return acquired
+
+        with patch.object(core, '_prefetch_raw_positions', after_read), \
+                patch.object(core, '_try_lock_byte', observe_lock), ThreadPoolExecutor(1) as pool:
+            future = pool.submit(self.observe_admission)
+            try:
+                self.assertTrue(prepared.wait(10))
+                with core._existing_workspace_writer(self.fixture.workspace, self.fixture.wid):
+                    holding.set()
+                    self.assertTrue(contended.wait(5), 'the publisher did not try the authority lock')
+                    # The other thread waits for this personal writer. Its target stays available.
+                    with core._existing_workspace_writer(self.root, self.wid) as writer:
+                        self.assertEqual(writer.workspace_id, self.wid)
+            finally:
+                holding.set()
+            self.assertEqual(future.result(timeout=10), 'entered')
+        self.assert_no_activity()
+
+    def test_revocation_between_preparation_attempts_stops_before_next_raw_scan(self):
+        from contextlib import contextmanager
+        seed = core.append_raw_message(self.root, self.cid, 'user', 'seed')
+        folder = Path(seed['path']).parent
+        prepare = core._prefetch_raw_positions
+        scan = core._scan_raw_positions
+        writer = core._existing_workspace_writer
+        prepared = []
+        stopped_scans = []
+        revoked = False
+
+        def change_directory_once(*args):
+            result = prepare(*args)
+            prepared.append(True)
+            if len(prepared) == 1:
+                stamp = folder.stat()
+                os.utime(folder, ns=(stamp.st_atime_ns, stamp.st_mtime_ns + 2_000_000_000))
+            return result
+
+        @contextmanager
+        def close_after_first_attempt(root, *args, **kwargs):
+            nonlocal revoked
+            with writer(root, *args, **kwargs) as owned:
+                yield owned
+            if Path(root) == self.root and prepared and not revoked:
+                self.close_scope()
+                revoked = True
+
+        def observe_scan(owned, parts, *, prefetch=False):
+            if revoked and prefetch:
+                # Stop at the scan boundary before reading any retired scope's payload.
+                stopped_scans.append(True)
+                return None
+            return scan(owned, parts, prefetch=prefetch)
+
+        with patch.object(core, '_prefetch_raw_positions', change_directory_once), \
+                patch.object(core, '_existing_workspace_writer', close_after_first_attempt), \
+                patch.object(core, '_scan_raw_positions', observe_scan):
+            outcome = self.observe_admission()
+        self.assertTrue(revoked)
+        self.assertIn(outcome, ('provider_session_inactive', 'turn_storage_unavailable'))
+        self.assertEqual(len(core.load_chat_messages(self.root, self.cid)), 1)
+        self.assertEqual(self.fixture.calls, [])
+        self.assertEqual(BudgetLedger(self.root, self.wid).recover().attempts, ())
+        self.assertFalse(stopped_scans, 'second preliminary RAW scan reached after scope revocation')
+
+
+class PublicationTurnRaceTests(unittest.TestCase):
+    def setUp(self):
+        self.fixture = protocol.ProtocolTests()
+        self.addCleanup(self.fixture.doCleanups)
+        self.fixture.setUp()
+        self.fixture.discover()
+        self.fixture.app.chat_model(self.fixture.ws, self.fixture.cid, {'model_ref': MODEL_ID})
+
+    def paused_preparation(self, *, after_response):
+        from contextlib import contextmanager
+        prepare = core._prefetch_raw_positions
+        reached, release = threading.Event(), threading.Event()
+        observer = threading.get_ident()
+
+        def pause(*args):
+            result = prepare(*args)
+            if (threading.get_ident() != observer and not reached.is_set()
+                    and bool(self.fixture.posts()) == after_response):
+                self.assertFalse(core._held_writer_locks())
+                reached.set()
+                if not release.wait(25):
+                    raise AssertionError('publication observer was not released')
+            return result
+
+        @contextmanager
+        def paused():
+            with patch.object(core, '_prefetch_raw_positions', pause):
+                try:
+                    yield reached
+                finally:
+                    release.set()
+
+        return paused()
+
+    def test_competing_body_during_preparation_keeps_winners_wire_and_single_reservation(self):
+        from web_alarm.turn_service import identities
+        case = self.fixture
+        other = OrdinaryApplicationChatService(case.registry, case.factory)
+        first = case.body('first request', MODEL_ID)
+        winner = {**first, 'text': 'winning request'}
+        core.save_project_context(case.workspace, 'initial context')
+        with ThreadPoolExecutor(1) as pool:
+            with self.paused_preparation(after_response=False) as reached:
+                future = pool.submit(case.app.submit_turn, case.ws, case.cid, first)
+                self.assertTrue(reached.wait(15), 'first acceptance did not start preparing')
+                core.save_project_context(case.workspace, 'context at acceptance')
+                result = other.submit_turn(case.ws, case.cid, winner)
+                self.assertEqual(result['state'], 'SUCCEEDED')
+                core.save_project_context(case.workspace, 'later context')
+            with self.assertRaises(UltraChatError) as conflict:
+                future.result(timeout=15)
+        self.assertEqual(conflict.exception.code, 'idempotency_conflict')
+        replay = case.app.submit_turn(case.ws, case.cid, winner)
+        self.assertEqual((replay['turn_id'], replay['state']), (result['turn_id'], 'SUCCEEDED'))
+        self.assertEqual(len(case.posts()), 1)
+        wire = case.posts()[0][2]
+        messages = json.loads(wire)['messages']
+        self.assertEqual([msg['content'] for msg in messages], ['context at acceptance', 'winning request'])
+        ledger = BudgetLedger(case.workspace, case.wid)
+        self.assertEqual(len(ledger.recover().attempts), 1)
+        attempt = identities(case.wid, case.cid, first['idempotency_key'])['attempt_id']
+        receipt, binding = ledger.reservation(attempt)
+        self.assertEqual(receipt.record.state, policy.KNOWN_TERMINAL)
+        self.assertEqual(binding['wire_utf8'].encode(), wire)
+        raws = core.load_chat_messages(case.workspace, case.cid)
+        self.assertEqual([r['raw_seq'] for r in raws], [1, 2])
+        self.assertEqual(raws[0]['original_text'], winner['text'])
+
+    def test_cancel_during_terminal_preparation_preserves_sent_binding_and_discards_late_answer(self):
+        from web_alarm.turn_service import identities
+        case = self.fixture
+        body = case.body('synthetic request', MODEL_ID)
+        ids = identities(case.wid, case.cid, body['idempotency_key'])
+        ledger = BudgetLedger(case.workspace, case.wid)
+        with ThreadPoolExecutor(1) as pool:
+            with self.paused_preparation(after_response=True) as reached:
+                future = pool.submit(case.app.submit_turn, case.ws, case.cid, body)
+                self.assertTrue(reached.wait(15), 'terminal publication did not start preparing')
+                sent, before = ledger.reservation(ids['attempt_id'])
+                self.assertEqual(sent.record.state, policy.SENT)
+                core.save_project_context(case.workspace, 'edited after response')
+                cancelled = case.app._turn_request('cancel', case.ws, case.cid, ids['turn_id'], {})
+                self.assertTrue(cancelled['cancel_requested'])
+            self.assertEqual(future.result(timeout=15)['state'], 'UNKNOWN')
+        replay = case.app.submit_turn(case.ws, case.cid, body)
+        self.assertEqual((replay['state'], replay['cancel_requested']), ('UNKNOWN', True))
+        self.assertEqual(len(case.posts()), 1)
+        self.assertEqual(len(ledger.recover().attempts), 1)
+        receipt, after = ledger.reservation(ids['attempt_id'])
+        self.assertEqual(receipt.record.state, policy.KNOWN_TERMINAL)
+        self.assertEqual(after, before)
+        self.assertEqual(after['wire_utf8'].encode(), case.posts()[0][2])
+        self.assertEqual([r['role'] for r in core.load_chat_messages(case.workspace, case.cid)], ['user'])
+        events = [r['event'] for r in runs.load_stream_records(case.workspace, ids['run_id'], 'SERVER')]
+        self.assertEqual(events.count('turn_result_discarded'), 1)

@@ -1,0 +1,144 @@
+--- a/test_web_alarm_ordinary_application.py
++++ b/test_web_alarm_ordinary_application.py
+@@ -769,3 +769,141 @@
+             self.assertEqual(fixture.app.submit_turn(fixture.ws,fixture.cid,body),result)
+         self.assertEqual((phases,len(fixture.posts())),([False],1))
+         self.assertEqual([m['raw_seq'] for m in core.load_chat_messages(fixture.workspace,fixture.cid)],[1,3])
++
++
++class PublicationAuthorityTests(unittest.TestCase):
++    '''Contract for an enrolled secondary Workspace and a real, synthetic provider session.'''
++
++    def setUp(self):
++        self.fixture = protocol.ProtocolTests()
++        self.addCleanup(self.fixture.doCleanups)
++        self.fixture.setUp()
++        ws, self.cid, self.root, self.wid = self.fixture._older_registered_workspace()
++        selection = self.fixture.app.chat_model(ws, self.cid, {'model_ref': MODEL_ID})
++        self.assertTrue(selection['enrolled'])
++        self.turns = self.fixture.app._fixture_turns(self.root, context_ref='stage5:' + self.cid)
++        self.scope = self.turns._provider_workspace
++        self.assertIsNotNone(self.scope)
++        self.scope.check()
++        self.tid = 'turn_' + '1' * 64
++        self.chat_dir = self.root / '.ultra/chats' / self.cid
++
++    def observe_admission(self):
++        # The body only observes entry. No submit, RAW, transport or budget action is requested.
++        try:
++            with self.turns._publication_session(self.root, self.wid, self.cid, self.tid, accepting=True):
++                return 'entered'
++        except (chat.PreSendDenied, UltraChatError) as refusal:
++            return refusal.code
++
++    def assert_no_activity(self):
++        self.assertEqual(self.fixture.calls, [])
++        self.assertEqual(BudgetLedger(self.root, self.wid).recover().attempts, ())
++        self.assertIsNone(runs.load_run_summary(self.root, self.tid, self.cid))
++        self.assertEqual(list((self.chat_dir / 'messages').glob('*.json')), [])
++
++    def close_scope(self):
++        self.fixture.session.close()
++        with self.assertRaises(chat.PreSendDenied) as refused:
++            self.scope.check()
++        self.assertEqual(refused.exception.code, 'provider_session_inactive')
++
++    def test_scope_closed_during_preparation_refuses_entry(self):
++        prepare = core._prefetch_raw_positions
++        phases = []
++
++        def observe(*args):
++            result = prepare(*args)
++            phases.append(bool(core._held_writer_locks()))
++            self.close_scope()
++            return result
++
++        with patch.object(core, '_prefetch_raw_positions', observe):
++            outcome = self.observe_admission()
++        self.assertEqual(phases, [False])
++        self.assert_no_activity()
++        self.assertIn(outcome, ('provider_session_inactive', 'turn_storage_unavailable'))
++
++    def test_scope_closed_while_waiting_for_final_writer_refuses_entry(self):
++        prepared = threading.Event()
++        holding = threading.Event()
++        contended = threading.Event()
++        acquired = threading.Event()
++        prepare = core._prefetch_raw_positions
++        lock_byte = core._try_lock_byte
++        owner = threading.get_ident()
++
++        def after_read(*args):
++            result = prepare(*args)
++            prepared.set()
++            self.assertTrue(holding.wait(20), 'holder did not acquire the target writer')
++            return result
++
++        def observe_lock(handle):
++            got = lock_byte(handle)
++            if threading.get_ident() != owner and holding.is_set():
++                if not got:
++                    contended.set()
++                elif contended.is_set():
++                    acquired.set()
++            return got
++
++        with patch.object(core, '_prefetch_raw_positions', after_read), \
++                patch.object(core, '_try_lock_byte', observe_lock), ThreadPoolExecutor(1) as pool:
++            future = pool.submit(self.observe_admission)
++            try:
++                self.assertTrue(prepared.wait(20), 'preparation was not reached')
++                with core._existing_workspace_writer(self.root, self.wid):
++                    holding.set()
++                    self.assertTrue(contended.wait(5), 'no actual byte-lock contention')
++                    self.close_scope()
++            finally:
++                holding.set()
++            outcome = future.result(timeout=20)
++        self.assertTrue(acquired.is_set(), 'writer did not acquire the target after waiting')
++        self.assert_no_activity()
++        self.assertIn(outcome, ('provider_session_inactive', 'turn_storage_unavailable'),
++                      'closed scope reached the publication body after a contended acquisition')
++
++    def test_retry_checks_scope_before_starting_another_preparation(self):
++        from contextlib import contextmanager
++        # The scope stays valid. Observe the order of the checks on a real directory retry.
++        seed = core.append_raw_message(self.root, self.cid, 'user', 'seed')
++        folder = Path(seed['path']).parent
++        events = []
++        prepare, writer, check = core._prefetch_raw_positions, core._existing_workspace_writer, self.scope.check
++        first_released = False
++
++        def checked():
++            check()
++            events.append('scope')
++
++        def observe_prepare(*args):
++            if first_released:
++                self.assertIn('scope', events[events.index('release') + 1:],
++                              'retry began RAW preparation without a fresh scope check')
++            result = prepare(*args)
++            events.append('prepare')
++            if events.count('prepare') == 1:
++                stamp = folder.stat()
++                os.utime(folder, ns=(stamp.st_atime_ns, stamp.st_mtime_ns + 2_000_000_000))
++            return result
++
++        @contextmanager
++        def observe_writer(root, *args, **kwargs):
++            nonlocal first_released
++            with writer(root, *args, **kwargs) as owned:
++                yield owned
++            if Path(root) == self.root and 'prepare' in events and not first_released:
++                events.append('release')
++                first_released = True
++
++        with patch.object(self.scope, 'check', checked), \
++                patch.object(core, '_existing_workspace_writer', observe_writer), \
++                patch.object(core, '_prefetch_raw_positions', observe_prepare):
++            self.assertEqual(self.observe_admission(), 'entered')
++        self.assertTrue(first_released)
++        self.assertEqual(events.count('prepare'), 2)
++        self.assertEqual(len(core.load_chat_messages(self.root, self.cid)), 1)
++        self.assertEqual(self.fixture.calls, [])
++        self.assertEqual(BudgetLedger(self.root, self.wid).recover().attempts, ())

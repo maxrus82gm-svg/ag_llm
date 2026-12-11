@@ -1,0 +1,59 @@
+{
+  "task_id": "CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001",
+  "history_id": "H-CODEX-000073",
+  "reviewer": "WEB49",
+  "time": "2026-12-11T00:19:50.156702+05:00",
+  "candidate": "2427257a98c3eff9e2e677682490cc7b340f5194",
+  "baseline": "a077dfbc19c579f79e70245ac1ce20785d99d3a7",
+  "verdict": "PARTIAL / independent scoped contention RED-GREEN and 12 target PASS; S2 gate FAIL; product not accepted",
+  "source_manifest": {
+    "candidate": 455,
+    "baseline": 455,
+    "changed": 9,
+    "candidate_sha256_mismatch": 0,
+    "package_payloads": 341,
+    "packages_identical_count": 343,
+    "manifest_sha256": "9660f552ee2166b9d15be3f1fde2dc4c002595abd833a147da3ce7832038143d"
+  },
+  "runs": {
+    "red": "expected 1 FAIL, peer observed occupied Workspace byte lock",
+    "green": "12/12 PASS, network denials 0",
+    "first_policy_unittest": "0 collected, 1 skip, NOT RUN; corrected via standalone S2",
+    "s2_before": "73/73 PASS",
+    "s2_after": "72/73 PASS, 1 FAIL, no isolation violations"
+  },
+  "ast": {
+    "approved": "4dd412b5bdb80a870b1f26f075d73323ec0de86d75c33272cfc188dada350f96",
+    "observed": "89316971735b71034850a3bd0ab6eaafebf7ee40e6f708cd29816dc102db9585",
+    "graph_sha256": "4b1f35b9dd42967144c159dc2c9a462c70943b1479ae51e944048e4324cc22fa",
+    "nodes": 103,
+    "edges": 536,
+    "issues": {
+      "OFFLINE_ADMISSION_GATE_CHANGED": 1,
+      "PRODUCTION_REACHES_POLICY": 31
+    },
+    "pin_changed": false
+  },
+  "open": [
+    "security pin review and separate approved change; dependent gates and exact SHA CI",
+    "cold total latency and warm overhead; fallback locked reads possible",
+    "ordinary 256-file context refusal and delayed refusal; additional context limits require audit",
+    "prior context fixture, M16/Origin, TEST mkdir, symlink, POSIX coverage"
+  ],
+  "not_run": [
+    "independent quantitative full HDD/SSD bench",
+    "independent 5 mutation controls",
+    "full remaining safety/external/standard suites on candidate",
+    "REAL/GUI/rollout",
+    "private provenance"
+  ],
+  "log_sha256": {
+    "red.log": "f921a747cd59ec81d747e1f9597b4c68c495bf02d857d3d6dd26915d01b0ce6d",
+    "green.log": "153d690f96f96bff8ee8056559fead0fe1b47bb1013b05d401732af7befb2c45",
+    "policy-before.log": "56e88bc48adfb7314d7b3ee4e7877fe1a1bb8015ea0208c1f44b9fa91bc9ea2c",
+    "policy-after.log": "56e88bc48adfb7314d7b3ee4e7877fe1a1bb8015ea0208c1f44b9fa91bc9ea2c",
+    "s2-before.log": "e8d5caa91136d64bfbaa2b5aab6adf85995a4b4e065885d514be1d8a26bc7c4d",
+    "s2-after.log": "33c70566bacd0f4e8736c0bd3931428dd55b4449f6930a3cd3b4dbbd30a6806b"
+  },
+  "plan_sha256": "bb90a6ee765a42c598c82a1fec92d3f8cbf7afc8d746aa6d964ba72b0ec77df0"
+}

@@ -1,0 +1,352 @@
+{
+  "schema": "codex-task-package-v1",
+  "task_id": "CODEX-WUA-H73-AST-RECONCILIATION-20261211-001",
+  "date": "2026-12-11",
+  "timezone": "Asia/Yekaterinburg",
+  "author": "Astra / Codex",
+  "coordinator": "WEB_49",
+  "status": "FAIL",
+  "review": "NOT VERIFIED",
+  "scope": "OFFLINE safety review of H73; production read-only",
+  "base": {
+    "assignment_number": 776,
+    "sha": "2427257a98c3eff9e2e677682490cc7b340f5194",
+    "previous_history_id": "H-CODEX-000073",
+    "sources": 455,
+    "h73_package_members_verified": 341,
+    "provenance": "local manifests and independent WEB49 export"
+  },
+  "history_id": "H-CODEX-000074",
+  "slot": "WAITING confirmed by readback",
+  "source_manifest": "source_manifest.json",
+  "source_manifest_sha256": "4435257df2cc5e4b0f11562f774d473777e56335b71f89c21eedc6297936bf38",
+  "source_changes": [
+    "test_web_alarm_ordinary_application.py"
+  ],
+  "production_changes": [],
+  "report": "report.md",
+  "report_sha256": "2c885081249dd4953d57494d9c4ac299a562d822c90c52c5fd47a622241f280b",
+  "security_review": "security_review.md",
+  "registry_delta": "registry_delta.md",
+  "commands": "commands.md",
+  "patch": "reconciliation.patch",
+  "patch_sha256": "54dee09444ff90b40bf27307624b96e82847d7712db4a420f97ab5bf73f7ea90",
+  "pin": {
+    "decision": "REJECT H73 reference update",
+    "working_reference_bytes_sha256": "41c68470560bb77b130ca89706c425f100ccb40a1bf9338589063f0b0b50bfc4",
+    "old_ast": "4dd412b5bdb80a870b1f26f075d73323ec0de86d75c33272cfc188dada350f96",
+    "h73_ast_hypothesis_only": {
+      "disposable_layout": "v",
+      "file": "rt002_multimodel_reconciliation.json",
+      "changed_field": "policy_gates.web_alarm.turn_service",
+      "old": "4dd412b5bdb80a870b1f26f075d73323ec0de86d75c33272cfc188dada350f96",
+      "new": "89316971735b71034850a3bd0ab6eaafebf7ee40e6f708cd29816dc102db9585",
+      "file_sha256": "4b8f6cb0bb6e5a2daf43836b2049deef9afb314bd5e20e310b41864887562b8c"
+    },
+    "scope_revoked_during_lock_wait": "FAIL",
+    "scope_revoked_before_retry": "FAIL"
+  },
+  "executed": {
+    "ledger": "evidence/runs.json",
+    "runner_invocations": 12,
+    "final_H73_reference": {
+      "new_regressions": {
+        "passed": 3,
+        "failed": 2
+      },
+      "s2_full": "72/73",
+      "safety_selector": "0/1",
+      "external_selector": "0/1",
+      "N08": "0/1"
+    },
+    "isolated_hypothesis": {
+      "s2_full": "73/73",
+      "safety_full": "7/7",
+      "external_selector": "1/1",
+      "N08": "1/1 with actual forbidden import detected",
+      "inert_AST_change": "gate rejects"
+    }
+  },
+  "initial_red": "evidence/runs/scope-first.txt",
+  "final_red": "evidence/runs/final-risk.txt",
+  "reused": "evidence/reuse-matrix.json",
+  "reused_rows": 44,
+  "web49_prior": "evidence/web49/review_web49.json",
+  "test_registry": "evidence/added-selectors.json",
+  "not_run": [
+    "real API",
+    "paid generation",
+    "hosted CI",
+    "independent H74 review",
+    "repeat full External 87 and controls 8",
+    "repeat separate H73 performance and 12 old regressions"
+  ],
+  "open": [
+    "authorization after final writer wait",
+    "authorization before retry RAW scan",
+    "external independent acceptance"
+  ],
+  "next": "separate production fix and review of fixed AST by WEB_49",
+  "doc_impact": [
+    "05",
+    "06",
+    "34",
+    "36.4",
+    "36.5",
+    "40",
+    "H73 history"
+  ],
+  "transfer": "reports/_transfer/Codex/CODEX-WUA-H73-AST-RECONCILIATION-20261211-001",
+  "hash_coverage": "Every package member at submission except manifest.json and manifest.sha256; detached SHA-256 covers manifest.json. The official history is a submission pending review.",
+  "files": {
+    ".gitattributes": {
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "bytes": 8
+    },
+    "commands.md": {
+      "sha256": "c7c56c98407e6d6f28fbdf3a81cce50660a313be84e30e4827118ef4977c62b9",
+      "bytes": 6529
+    },
+    "diagnostics/compare.py": {
+      "sha256": "740676741ea58eb95c16ac54dba7f931bd12df09050487043f037fc417dfc311",
+      "bytes": 1338
+    },
+    "diagnostics/policy.py": {
+      "sha256": "afa08fd74537910d4405a935c86113b31f88b0c8433625d96f8c948154ee1f5d",
+      "bytes": 2393
+    },
+    "diagnostics/prepare.py": {
+      "sha256": "3e0c601eed1912cd6892cf7dc1a2eaeaf1857ccb3ea013b2e9a6940841d4fc4b",
+      "bytes": 3740
+    },
+    "diagnostics/prior.py": {
+      "sha256": "d921e0471e4055165c9b913ad8f9bb4883ddccdf42085ccf38cb3516cb71fe58",
+      "bytes": 2050
+    },
+    "evidence/added-selectors.json": {
+      "sha256": "64aa10361453952b08ad224c2f7929637309b868546e0a0e25336418318d42e9",
+      "bytes": 691
+    },
+    "evidence/assignment-check.json": {
+      "sha256": "7b34a706bd49e94e3c5a425271139a819e6e343b0f071e88f7559efa26647b66",
+      "bytes": 260
+    },
+    "evidence/development/scope-first.patch": {
+      "sha256": "4b11e2943003c8d03095d8a2529eb83ecd4c194e22c54866f54613f55ef3607a",
+      "bytes": 6787
+    },
+    "evidence/development/scope-target.patch": {
+      "sha256": "3979450fa9291a995b97ba7acba8a4cbb746dc34227945367a6542e3e6735d7f",
+      "bytes": 12354
+    },
+    "evidence/exit-checks.json": {
+      "sha256": "488febafd6986358ee4be42cd58f19173916e460c7946c61eb0486028f8d0966",
+      "bytes": 3779
+    },
+    "evidence/finish.json": {
+      "sha256": "954e3ba5f91a340f186457135faf7b103972cf41df7bba8828a302962104418a",
+      "bytes": 5075
+    },
+    "evidence/history-verification.json": {
+      "sha256": "cfb4900c157337c68111ec8b508e486dd7ac3933d7233dd8bff78c896f4a66bc",
+      "bytes": 1760
+    },
+    "evidence/package-validation.json": {
+      "sha256": "b5786e4105c9c89461d7e14206aee265783dc4b92bcb587619c87ecac2fed1fe",
+      "bytes": 631
+    },
+    "evidence/preflight.json": {
+      "sha256": "01f7f3498f3e62cfc5e8a9b5916a510ac9b629001b84d4755e3192f9f1ed12f1",
+      "bytes": 6283
+    },
+    "evidence/production-methods.json": {
+      "sha256": "990411617a48c590020c16feda73b735696a4104563abc1f5883eac90547b366",
+      "bytes": 17541
+    },
+    "evidence/reconstruction.json": {
+      "sha256": "593eb72e7c683efa649822ce8deb0c9b5b819edb0429a4bb99b91bfc91311a4e",
+      "bytes": 491
+    },
+    "evidence/restored-prior.json": {
+      "sha256": "d5ba7ff65e7432bd5336464b47b07e20182992781e5cbccf1a61790d70bb986b",
+      "bytes": 1194
+    },
+    "evidence/reuse-matrix.json": {
+      "sha256": "6a13db665904dbcf32527e9476fae89582c9f09bc7bf8831d079a7cf68ae55df",
+      "bytes": 57241
+    },
+    "evidence/runs/final-dependent.json": {
+      "sha256": "bcf4b4c2e2ae3dc1a402e0635c524462477eb44ae508ccc0c7f4bbf628b355fc",
+      "bytes": 2429
+    },
+    "evidence/runs/final-dependent.txt": {
+      "sha256": "7b2b677c1c2006a8548de6b408a05b2c05a9c0885b7974918f30ec42a52c17b5",
+      "bytes": 8432
+    },
+    "evidence/runs/final-risk.json": {
+      "sha256": "4b849c24152bff04718febfccb2da5a2b7839bf330995db9215e81877b48e76d",
+      "bytes": 2246
+    },
+    "evidence/runs/final-risk.txt": {
+      "sha256": "155875965b1961c925cb5ed106e9266c71d3863c56298f66ff828087e2788a14",
+      "bytes": 2710
+    },
+    "evidence/runs/final-s2.json": {
+      "sha256": "cf43220b3256d4e0b351352e7208b397cf139814e0b0ffab1543f24b6f09c39d",
+      "bytes": 1926
+    },
+    "evidence/runs/final-s2.txt": {
+      "sha256": "3290bdab4d3cba4a6db3d3ef0287de079043e2f0812b91fd82887b2f582c56af",
+      "bytes": 1800
+    },
+    "evidence/runs/pin-external.json": {
+      "sha256": "d2e49d025bda3af413501a2bf21474c6e14537d1e19ab1b6c60b129aaf6a5f50",
+      "bytes": 2133
+    },
+    "evidence/runs/pin-external.txt": {
+      "sha256": "1c64714cd4381a6bb9eff61b0d457ef77a5b05988fd372fb5e5f5572d160d038",
+      "bytes": 239
+    },
+    "evidence/runs/pin-n08.json": {
+      "sha256": "8308b30d36c8cbea31c3ce31c1d0f86c00f9086c11bd4bb0f66aee6c64033734",
+      "bytes": 2063
+    },
+    "evidence/runs/pin-n08.txt": {
+      "sha256": "0ce89ea1f5e56dbf0f7e4ec8f4d3962ea6e3616950310b2b8ff0b85d34f155c9",
+      "bytes": 278
+    },
+    "evidence/runs/pin-s2.json": {
+      "sha256": "704697950ab8b38e9246c9d9bfa85ac4e08462e468a88d9c0d9eaf8e1ff3539b",
+      "bytes": 1863
+    },
+    "evidence/runs/pin-s2.txt": {
+      "sha256": "65e0cc31c1f2c11fc0153ef36b47fd93e11d2498d049885c827032984c49d573",
+      "bytes": 785
+    },
+    "evidence/runs/pin-safety.json": {
+      "sha256": "24ea00a669f99595b27bfc1b948880597b9ff30f111bda6db9edbb72a849a797",
+      "bytes": 2006
+    },
+    "evidence/runs/pin-safety.txt": {
+      "sha256": "468dbe966415459a9716a15412376c3d33e8e9d17657e04de4ec8af00958150c",
+      "bytes": 1028
+    },
+    "evidence/runs/policy-control.json": {
+      "sha256": "fda2a6da7ce5bd472bfbb0c379619e8f627b7343f2308ae5c5c53f0c209b86d3",
+      "bytes": 2306
+    },
+    "evidence/runs/policy-control.txt": {
+      "sha256": "008ae31b87a9e2a8dba13368066550315e4c102f92884a8f3f611b26baad435a",
+      "bytes": 682
+    },
+    "evidence/runs/policy-shipped.json": {
+      "sha256": "407b50fbd2fd6c49c6a0c967606d021f4663b69e488cc059548628711fc97f61",
+      "bytes": 2300
+    },
+    "evidence/runs/policy-shipped.txt": {
+      "sha256": "437b0c61b30062e2750056bbf87d55d0f59c376014d3cf618f9f1b8d6449a793",
+      "bytes": 6366
+    },
+    "evidence/runs/race-check.json": {
+      "sha256": "8c4c4640a6d8fdef1ead26614bacca8fea9e91baf745bad20acaf249abe7fcdf",
+      "bytes": 2089
+    },
+    "evidence/runs/race-check.txt": {
+      "sha256": "4527748b4f59fcee4e30fd13ee40e44fa3c79d79dc5218a02a311c868d60c27b",
+      "bytes": 602
+    },
+    "evidence/runs/scope-first.json": {
+      "sha256": "4b3d44a60bbea5c5528d575bd53a40e31c7a8beda67af8ac6904039bdc6cf8dd",
+      "bytes": 2108
+    },
+    "evidence/runs/scope-first.txt": {
+      "sha256": "2b66f74c2f70a39ec4c9ccc9b0f802d428d77e5c06b90773ff04e365c62e1f1a",
+      "bytes": 3501
+    },
+    "evidence/runs/scope-target.json": {
+      "sha256": "23975730cfcc215ae02950563a337a152a7abbae3a05136a42bb27406603a2b1",
+      "bytes": 2110
+    },
+    "evidence/runs/scope-target.txt": {
+      "sha256": "7bfb9ead209ffd435e8604395ac9a8e638a79f9c62c82b799a57264a997fca85",
+      "bytes": 3501
+    },
+    "evidence/runs.json": {
+      "sha256": "3f8f378ec922391525956a696659ecdf1f886e954195fd61d7fd12778ed13564",
+      "bytes": 9181
+    },
+    "evidence/slot-entry.json": {
+      "sha256": "1e80e4e84cb2b38ad92d8abd176a261e680726c6be3bc3a723f6d6d58ffb2b1c",
+      "bytes": 972
+    },
+    "evidence/slot-readback.json": {
+      "sha256": "3bc3fcd3869a8bafe40ed04547176ff5b0fb992c8592abde4bd00a38699ec5f4",
+      "bytes": 727
+    },
+    "evidence/web49/green.log": {
+      "sha256": "cfaf2dd02846cb27982faec21826eea9d05d9c75a02ce448dd1075f58f30aad0",
+      "bytes": 17311
+    },
+    "evidence/web49/policy-after.log": {
+      "sha256": "d9009afe0eeb539911d5643e53f93b8136ecf8f05f6d089e9f4bd2194dd981fb",
+      "bytes": 252
+    },
+    "evidence/web49/policy-before.log": {
+      "sha256": "d9009afe0eeb539911d5643e53f93b8136ecf8f05f6d089e9f4bd2194dd981fb",
+      "bytes": 252
+    },
+    "evidence/web49/red.log": {
+      "sha256": "4c1f4e6a3f5839214756cd061a76e010231f15ea87a621c7725c0b1ef03ce6c5",
+      "bytes": 2022
+    },
+    "evidence/web49/review_web49.json": {
+      "sha256": "eb9e72b1555adb028115be1ef9588a20d11ef0da475689192f6e6260cbec7ace",
+      "bytes": 2664
+    },
+    "evidence/web49/s2-after.log": {
+      "sha256": "2e1eb9815111a8082ccadace345790430a1ee97aa63a11667dcef7e8053d9212",
+      "bytes": 1809
+    },
+    "evidence/web49/s2-before.log": {
+      "sha256": "95019ad37e907f5798ab42293cca90f30d4d74ea9051f0ea69f660689bf794d3",
+      "bytes": 793
+    },
+    "handoff_task.md": {
+      "sha256": "8701ebb2400a1d6af28b51182f775af950e7f2886687c2bd61730a36fcf05576",
+      "bytes": 13573
+    },
+    "reconciliation.patch": {
+      "sha256": "54dee09444ff90b40bf27307624b96e82847d7712db4a420f97ab5bf73f7ea90",
+      "bytes": 12678
+    },
+    "registry_delta.md": {
+      "sha256": "fd307f51f9ed4416e748ed4a8ad899fc6ee629c13ef573ad54c71f8aebb36810",
+      "bytes": 5632
+    },
+    "report.md": {
+      "sha256": "2c885081249dd4953d57494d9c4ac299a562d822c90c52c5fd47a622241f280b",
+      "bytes": 13640
+    },
+    "security_review.md": {
+      "sha256": "e70f8192044582ce81f7dfd44b035de85cdd915b11d26dd4fa39f1766cfdc068",
+      "bytes": 17625
+    },
+    "snapshot/test_web_alarm_ordinary_application.py.txt": {
+      "sha256": "f33d1c049a6e645d6e95486cf33f56338a0ed614296fb2e977c90ad6f77e4b97",
+      "bytes": 59994
+    },
+    "source_manifest.json": {
+      "sha256": "4435257df2cc5e4b0f11562f774d473777e56335b71f89c21eedc6297936bf38",
+      "bytes": 239181
+    },
+    "task_record.json": {
+      "sha256": "cc43ba874bb63c63ebeea920915dab55b429d139614f62fb74f9d99d7767dce8",
+      "bytes": 819
+    }
+  },
+  "finish": "evidence/finish.json",
+  "readback": "evidence/slot-readback.json",
+  "verification": "evidence/history-verification.json",
+  "record": "task_record.json",
+  "assignment": "handoff_task.md"
+}

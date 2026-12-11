@@ -1,0 +1,23 @@
+{
+  "result": "PASS",
+  "against_final_test_layout": 455,
+  "unchanged_relative_to_H74": 451,
+  "exact_working_file_hashes": {
+    "context_storage.py": "37ba5a5a1dd776aefa5ca7babe3864a7e6e4136357b785f18ded8764b0baf122",
+    "rt002_multimodel_reconciliation.json": "a3066cf7de0421473ba0289e955772c8e92a89e17da7be3492de11b8b0416c16",
+    "test_web_alarm_ordinary_application.py": "a025ecf3d1611ac224d5b85f85413949128578000cb41cc4d271467378a76f71",
+    "web_alarm/turn_service.py": "88c1748a9e5821f65d2f89719caae5df0924eb70e9ab13f9ef12b255c0099c84"
+  },
+  "confirmed_ast": "d689fab663cdc070c680f88aec888d95060e513abfa3eddd212afb7cf32654d5",
+  "control_changed_keys": [
+    "policy_gates.web_alarm.turn_service"
+  ],
+  "H74_signed_report_sha256": "2c885081249dd4953d57494d9c4ac299a562d822c90c52c5fd47a622241f280b",
+  "H74_history_record_sha256": "cc43ba874bb63c63ebeea920915dab55b429d139614f62fb74f9d99d7767dce8",
+  "card": {
+    "sha256": "39adb5c3dd410f2d90e2d26597fe59dc7ee05b4c5eb9ae5a452c5d64a75b65a4",
+    "block1": "WAITING",
+    "block1_1_history": "H-CODEX-000074",
+    "new_slot_assignment": false
+  }
+}

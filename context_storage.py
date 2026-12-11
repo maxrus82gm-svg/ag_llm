@@ -2040,7 +2040,7 @@ def _release_lock_byte(handle: Any) -> None:
 
 
 @contextlib.contextmanager
-def _workspace_writer_lock(anchor: _StorageAnchor):
+def _workspace_writer_lock(anchor: _StorageAnchor, *, wait: bool = True):
     """Exclusive writer of one physical Workspace folder: other threads and processes wait or time out."""
     parts = (ULTRA_DIRNAME, LOCKS_DIRNAME, WRITER_LOCK_NAME)
     key = anchor.expected(parts)
@@ -2066,7 +2066,7 @@ def _workspace_writer_lock(anchor: _StorageAnchor):
             raise _write_refusal(StorageReadError("unsafe_storage_link"))
         deadline = time.monotonic() + WRITER_LOCK_TIMEOUT_SECONDS
         while not _try_lock_byte(handle):
-            if time.monotonic() >= deadline:
+            if not wait or time.monotonic() >= deadline:
                 raise WorkspaceBusyError()
             time.sleep(_WRITER_LOCK_POLL_SECONDS)
     except BaseException:
@@ -2127,12 +2127,40 @@ def _check_expected_workspace(metadata: dict[str, Any], expected_workspace_id: s
 
 
 @contextlib.contextmanager
-def _existing_workspace_writer(workspace_root: str | Path, expected_workspace_id: str | None = None):
+def _workspace_and_authority_locks(anchor, authority_workspace):
+    """Own both existing writer locks without waiting for one while holding the other."""
+    authority_root, authority_id = authority_workspace
+    authority = _write_anchor(_validate_workspace_root(authority_root))
+    _check_expected_workspace(_read_workspace_metadata_for_write(authority), authority_id)
+    ordered = sorted((anchor, authority), key=lambda item: item.final)
+    deadline = time.monotonic() + WRITER_LOCK_TIMEOUT_SECONDS
+    while True:
+        with contextlib.ExitStack() as locks:
+            try:
+                for item in ordered:
+                    locks.enter_context(_workspace_writer_lock(item, wait=False))
+            except WorkspaceBusyError:
+                pass
+            else:
+                _check_expected_workspace(_read_workspace_metadata_for_write(authority), authority_id)
+                yield
+                return
+        # A caller's outer lock cannot be released here. Never wait across that lock.
+        if _held_writer_locks() or time.monotonic() >= deadline:
+            raise WorkspaceBusyError()
+        time.sleep(_WRITER_LOCK_POLL_SECONDS)
+
+
+@contextlib.contextmanager
+def _existing_workspace_writer(workspace_root: str | Path, expected_workspace_id: str | None = None,
+                               *, authority_workspace=None):
     """Writer session of an existing Workspace; refuses before creating anything (not even the lock file)."""
     root = _validate_workspace_root(workspace_root)
     anchor = _write_anchor(root)
     _check_expected_workspace(_read_workspace_metadata_for_write(anchor), expected_workspace_id)
-    with _workspace_writer_lock(anchor):
+    locks = (_workspace_writer_lock(anchor) if authority_workspace is None
+             else _workspace_and_authority_locks(anchor, authority_workspace))
+    with locks:
         metadata = _read_workspace_metadata_for_write(anchor)  # it may have changed while this writer waited
         _check_expected_workspace(metadata, expected_workspace_id)
         yield _WorkspaceWriter(root, anchor, metadata)
@@ -2306,28 +2334,30 @@ def _prefetch_raw_positions(root: str | Path, expected_id: str | None, chat_id: 
 
 
 @contextlib.contextmanager
-def _raw_publication_writer(root, expected_id, chat_id, *, recheck=None):
+def _raw_publication_writer(root, expected_id, chat_id, *, checked_writer=None):
     """Prepare before owning the outer lock. Pin hints for nested commits, even across cache eviction.
 
     Only this context's own, still empty session can be retried. Never repeat the caller's body.
     Directory identity/time is a retry hint only. The actual commit checks every file under lock.
     """
+    writer_session = (checked_writer if checked_writer is not None
+                      else lambda: _existing_workspace_writer(root, expected_id))
     scope = (os.path.normcase(os.path.abspath(root)), chat_id)
     active = getattr(_writer_locks_held, "raw", None)
     # Turn already owns the outer session. Re-enter the normal writer contract, including
     # identity checks. The scan below independently keys hints by physical directory.
     if active is not None and active[0] == scope:
-        if recheck is not None:
-            recheck()
-        with _existing_workspace_writer(root, expected_id) as writer:
+        with writer_session() as writer:
             yield writer
         return
 
     for attempt in range(2):
+        if checked_writer is not None:
+            # Admit each read against current authority, then release both locks before cold I/O.
+            with checked_writer():
+                pass
         prepared = _prefetch_raw_positions(root, expected_id, chat_id)
-        if recheck is not None:
-            recheck()
-        with _existing_workspace_writer(root, expected_id) as writer:
+        with writer_session() as writer:
             if not attempt:
                 chat_parts, _ = _require_chat_for_write(writer, chat_id)
                 parts = chat_parts + ("messages",)

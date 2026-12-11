@@ -1,0 +1,33 @@
+{
+  "files": {
+    "context_storage.py": {
+      "before_bytes_sha256": "dfdb1c4d2ab02ef924a590362201d01f5d7be3be7476269a36e7b80a8fb7853a",
+      "after_bytes_sha256": "37ba5a5a1dd776aefa5ca7babe3864a7e6e4136357b785f18ded8764b0baf122",
+      "after_lf_sha256": "d65cbbd13145155e64297f6009468804206071e12f3ea950c356fbb6dc235f08"
+    },
+    "rt002_multimodel_reconciliation.json": {
+      "before_bytes_sha256": "41c68470560bb77b130ca89706c425f100ccb40a1bf9338589063f0b0b50bfc4",
+      "after_bytes_sha256": "a3066cf7de0421473ba0289e955772c8e92a89e17da7be3492de11b8b0416c16",
+      "after_lf_sha256": "a3066cf7de0421473ba0289e955772c8e92a89e17da7be3492de11b8b0416c16"
+    },
+    "test_web_alarm_ordinary_application.py": {
+      "before_bytes_sha256": "0ad57fff472675222027be6b2e727f93c8fed7b0c2ccfad180f79bd743314ecf",
+      "after_bytes_sha256": "a025ecf3d1611ac224d5b85f85413949128578000cb41cc4d271467378a76f71",
+      "after_lf_sha256": "6c5e67b2fd0554e8d082d574c7555928b54b4fa73d0881eee40f52ffdd7e05b1"
+    },
+    "web_alarm/turn_service.py": {
+      "before_bytes_sha256": "64974e2b9dedebe22ffd738fc4ebf216ab605e42c5343826ce9680d3be8b8933",
+      "after_bytes_sha256": "88c1748a9e5821f65d2f89719caae5df0924eb70e9ab13f9ef12b255c0099c84",
+      "after_lf_sha256": "64d8568631210ed60e1bc85a4fda47c7c4e9d99cd6a7b7097d8496b5b40dc723"
+    }
+  },
+  "unchanged_paths": 451,
+  "old_test_methods_preserved": 33,
+  "new_test_methods": [
+    "PublicationAuthorityTests.test_personal_workspace_rechecks_its_own_provider_session",
+    "PublicationAuthorityTests.test_wait_for_authority_lock_leaves_target_workspace_available"
+  ],
+  "patch_sha256": "ad60596f53eaf1f6d1123873646dbb758b14fd7410a5067b9d5109ff036c4e78",
+  "bidirectional_patch_verified": true,
+  "H74_manifest_sha256": "59a88e0429d9a130c42edc6244b0d4592e26bd00541533f97aade2778af3ec4d"
+}

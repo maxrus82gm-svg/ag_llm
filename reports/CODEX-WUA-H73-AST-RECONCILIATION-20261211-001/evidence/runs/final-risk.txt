@@ -1,0 +1,27 @@
+test_revocation_between_preparation_attempts_stops_before_next_raw_scan (test_web_alarm_ordinary_application.PublicationAuthorityTests.test_revocation_between_preparation_attempts_stops_before_next_raw_scan) ... FAIL
+test_scope_closed_during_preparation_refuses_entry (test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_during_preparation_refuses_entry) ... ok
+test_scope_closed_while_waiting_for_final_writer_refuses_entry (test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_while_waiting_for_final_writer_refuses_entry) ... FAIL
+test_cancel_during_terminal_preparation_preserves_sent_binding_and_discards_late_answer (test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_cancel_during_terminal_preparation_preserves_sent_binding_and_discards_late_answer) ... ok
+test_competing_body_during_preparation_keeps_winners_wire_and_single_reservation (test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_competing_body_during_preparation_keeps_winners_wire_and_single_reservation) ... ok
+
+======================================================================
+FAIL: test_revocation_between_preparation_attempts_stops_before_next_raw_scan (test_web_alarm_ordinary_application.PublicationAuthorityTests.test_revocation_between_preparation_attempts_stops_before_next_raw_scan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ordinary_application.py", line 918, in test_revocation_between_preparation_attempts_stops_before_next_raw_scan
+    self.assertFalse(stopped_scans, 'second preliminary RAW scan reached after scope revocation')
+AssertionError: [True] is not false : second preliminary RAW scan reached after scope revocation
+
+======================================================================
+FAIL: test_scope_closed_while_waiting_for_final_writer_refuses_entry (test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_while_waiting_for_final_writer_refuses_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ordinary_application.py", line 871, in test_scope_closed_while_waiting_for_final_writer_refuses_entry
+    self.assertIn(outcome, ('provider_session_inactive', 'turn_storage_unavailable'),
+AssertionError: 'entered' not found in ('provider_session_inactive', 'turn_storage_unavailable') : closed scope reached the publication body after a contended acquisition
+
+----------------------------------------------------------------------
+Ran 5 tests in 12.241s
+
+FAILED (failures=2)
+OFFLINE_NETWORK_DENIALS=0

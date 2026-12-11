@@ -1,0 +1,103 @@
+{
+  "id": "CODEX-WUA-H73-AST-RECONCILIATION-20261211-001",
+  "observed": "2026-12-11T07:51:10.962227+05:00",
+  "mode": "OFFLINE",
+  "source_basis": "owner assignment and WEB49 local export, no Git operation",
+  "number": 776,
+  "sha": "2427257a98c3eff9e2e677682490cc7b340f5194",
+  "plan": "PLAN_SHA256=e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954",
+  "entry_plan": "PLAN_SHA256=bb90a6ee765a42c598c82a1fec92d3f8cbf7afc8d746aa6d964ba72b0ec77df0",
+  "plan_states": [
+    [
+      "WUA-COLIBRI-BRIDGE-001/MVP1",
+      "P1",
+      "IN_PROGRESS"
+    ],
+    [
+      "WUA-COLIBRI-BRIDGE-001/MVP1",
+      "P1",
+      "IN_PROGRESS"
+    ]
+  ],
+  "scope_file_sha256": "99d6fc451d662385ea1a6de4fb61a12dda63d188aacd8c1367ded06ce8119a75",
+  "scope_lf_blob": "e1e605030e52d30ea808e48356fa2f074d6a2d6f",
+  "slot_sha256": "6720448c7ba9cd017ed7b1d44ddfaba2a8fa120d4d558cbe54e3518e0b4fb17b",
+  "documents": {
+    "Документация/08_Старт.md": "85d16d8b2e465755823672fdf5a6e44664996f38464524967e304deca69daa81",
+    "Документация/000_Задачи для агента.md": "49f5d4ad9616f5a6e6b9b546910e9cd2287716b85a57ce70fb3ab189f9a681ae",
+    "Документация/07_Шаблоны задач, отчётов и решений.md": "535849383554f1d2a14310b2a33fa572a94890093eae23a78a2c1c5c8da0a8d7",
+    "Документация/18_Регламент сопровождения документации.md": "63343f1a6f8dde1f9528b1b399a9b84267e71b3517e046388b882b82c0fd256b",
+    "Документация/36.1_Обязательный регламент тестирования для LLM.md": "2710e444dda126bb3fdb10af6d27edae37a3d117722be438d079f03d8c821baf",
+    "Документация/36.2_Профиль тестирования Web Alarm Workspace.md": "d6275fe8eeffef8414ff74367618a74f46a618d375f96e6fcea7324a8274fa9a",
+    "Документация/36.3_Профиль тестирования Ultra.md": "3b32947ce6753d8b8e66b66a70d7f7cd566e5280f01cf485da91db63aec52fb7",
+    "Документация/36.4_Реестр тестов.md": "5ec54c2f925364ca5aa890b0ef6a31a901c2385c2659a06c483f43a6cb4d65f8",
+    "Документация/36.5_Тактический регламент и чек-лист тестирования.md": "fa61012f36fca65b2c1db66b79ba8184519d3cd0bcb6fb36a77c9936333f551d",
+    "Документация/22_Техническая информация.md": "4c09792cca2caa0fa120ec34b1afbab91501e99b1c4f5003f72c5c9cdb502d3b",
+    "Документация/34_TACTICAL_CONTEXT.md": "47d07b6639fbf18ffe1f3b6d3fc7375261f78c772551cd5354bca49cdfad54f7",
+    "Документация/40_Оперативная координация направлений.md": "9194a9c2cca4a55a2c882e9090bf8e8ac2e4a3c57fcfaec26e7323161e63e54f",
+    "Документация/Блокировка.md": "99d6fc451d662385ea1a6de4fb61a12dda63d188aacd8c1367ded06ce8119a75",
+    "Документация/05_Реестр задач.md": "e6fd6d9ffce8cf70a4635c7865c84b8937f4714d166bd6d259bbbacd43180757",
+    "Документация/36_Единая архитектура тестирования.md": "add099c68450cd3aa1c5589d37dff78417e5e7b705dbb8d4247443dd22d97587",
+    "Документация/34.1_Общий план развития WUA и Colibri.md": "e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954"
+  },
+  "environment": {
+    "windows": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "modules": {
+      "httpx": "0.28.1",
+      "pywin32": "312",
+      "jsonschema": "4.26.0",
+      "mcp": "2.2.0"
+    },
+    "imports": [
+      "httpx",
+      "win32api",
+      "win32con",
+      "win32security",
+      "jsonschema",
+      "mcp"
+    ],
+    "pip_check": "No broken requirements found.",
+    "node": "v22.20.0"
+  },
+  "prior_environment_equal": true,
+  "checked_h73_source_paths": 455,
+  "checked_h73_payloads": 341,
+  "prior_author": {
+    "report.md": "33dc60fbd1d32ae73c36a2d6e1f0cda36b5d82b554a16fb89f5387cb13c3e31b",
+    "registry_delta.md": "880b4a3aeced61a09e59fdee4c141dced07adc9827544a8bddd2ac287534aa9e",
+    "raw-cold.patch": "b6a66f13e9113d7ae2df8fe4223d220f2f4c5f5e25a28867838f4a16722fe345",
+    "source_manifest.json": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68",
+    "performance.md": "d1ae31a81aadeb8b43049187aaacd31512f6ab0b67912d8dc4c3cb4460151c86",
+    "manifest.json": "9660f552ee2166b9d15be3f1fde2dc4c002595abd833a147da3ce7832038143d",
+    "evidence/gate-comparison.json": "df20a33d38781fec0961b137036a293652b66b491f9d57f81c7c3e350120f043",
+    "evidence/runs.json": "97b08695592a3c89730a0481824eb5658f858938f65afb34a5303fa27bf2042b",
+    "evidence/matrix.json": "1f3f7f19020a2956efd1a520576d110cbe0834ef248507f29b1fd4facaaca2cd",
+    "evidence/timings.json": "0085522d2a127a40479a8e338a1753b166bae5db6630d93aad73ce80200ed9ea",
+    "diagnostics/run.py": "880ee3760def4862a793cf88a7d71b4e9e52591f9b75975bdd1d94f6b2d59099",
+    "evidence/identity.json": "46097204ec6a627865e0c655be77150a8b734268f83e31e1807c4d036227a376"
+  },
+  "web49": {
+    "review_sha256": "2d7b742597bfaf99cddf61e846f5225117de5f6a51a0c71ff485fef4650dd141",
+    "logs": {
+      "red.log": "f921a747cd59ec81d747e1f9597b4c68c495bf02d857d3d6dd26915d01b0ce6d",
+      "green.log": "153d690f96f96bff8ee8056559fead0fe1b47bb1013b05d401732af7befb2c45",
+      "policy-before.log": "56e88bc48adfb7314d7b3ee4e7877fe1a1bb8015ea0208c1f44b9fa91bc9ea2c",
+      "policy-after.log": "56e88bc48adfb7314d7b3ee4e7877fe1a1bb8015ea0208c1f44b9fa91bc9ea2c",
+      "s2-before.log": "e8d5caa91136d64bfbaa2b5aab6adf85995a4b4e065885d514be1d8a26bc7c4d",
+      "s2-after.log": "33c70566bacd0f4e8736c0bd3931428dd55b4449f6930a3cd3b4dbbd30a6806b"
+    },
+    "exact_after_paths": 455,
+    "old_mismatches": [
+      "test_ultra_chat_storage.py",
+      "test_web_alarm_agent_chat.py",
+      "test_web_alarm_ordinary_application.py",
+      "test_web_alarm_ultra_chat_s5_recovery.py",
+      "test_web_alarm_ultra_chat_turn_http.py",
+      "test_web_alarm_ultra_chat_turn_service.py"
+    ],
+    "old_turn_verified": true
+  },
+  "current_reference_sha256": "41c68470560bb77b130ca89706c425f100ccb40a1bf9338589063f0b0b50bfc4",
+  "hypothetical_reference_sha256": "4b8f6cb0bb6e5a2daf43836b2049deef9afb314bd5e20e310b41864887562b8c"
+}

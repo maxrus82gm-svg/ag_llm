@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "base_counts": {
+    "g": 455,
+    "v": 455,
+    "r": 455
+  },
+  "method": "Compared all exact bytes in three rebuilt layouts to the three final executed layouts",
+  "working_changed_sha256": "0ad57fff472675222027be6b2e727f93c8fed7b0c2ccfad180f79bd743314ecf",
+  "recreated_intermediate_versions": [
+    "evidence/development/scope-first.patch",
+    "evidence/development/scope-target.patch"
+  ],
+  "production_method_comparison": "evidence/production-methods.json"
+}

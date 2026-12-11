@@ -1,0 +1,162 @@
+{
+  "runner": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/diagnostics/run.py",
+  "runner_sha256": "880ee3760def4862a793cf88a7d71b4e9e52591f9b75975bdd1d94f6b2d59099",
+  "guard_sha256": "0549ed2a5ea326f8268bd78d71c9b5ecbc885a5391a8ef1e0d7e9b97e03cfa35",
+  "environment": "Windows 11; Python 3.12.10; dedicated TEMP/HOME and closed network under existing guarded entry points",
+  "behavioral_runs_before_pin": [
+    "authority",
+    "lifecycle",
+    "protocol"
+  ],
+  "suites_after_pin": [
+    "s1",
+    "s2",
+    "safety",
+    "external-n08"
+  ],
+  "before_pin_dependency": "Only test_rt002_s1_routes.py names the reconciliation JSON in the 455-file Python source closure. S2 imports the reconciled policy references from it. The runtime has no such dependency.",
+  "passed_suite_tests": 125,
+  "prior_h74_red": {
+    "passed": 3,
+    "failed": 2,
+    "output": "evidence/original-red.txt"
+  },
+  "early_iteration": {
+    "label": "h74-green",
+    "tests": 5,
+    "exit": 0,
+    "raw_sha256": "5b87e1ce86e2d471f55a1165df397a272432554ef6b4eb0ff478b7522a9d7c60",
+    "included_in_totals": false
+  },
+  "runs": {
+    "authority": {
+      "receipt": "evidence/authority.json",
+      "primary_output": "evidence/authority.txt",
+      "exit": 0,
+      "raw_sha256": "8e551844b444d8fca6291657c29f6a3b367451ac56c37d694c85ee81a286b116",
+      "layout": "r",
+      "kind": "tests",
+      "tests": 7,
+      "passed": 7,
+      "skipped": 0
+    },
+    "lifecycle": {
+      "receipt": "evidence/lifecycle.json",
+      "primary_output": "evidence/lifecycle.txt",
+      "exit": 0,
+      "raw_sha256": "cb9f48f5cc327efc208ed270f253dfe7b01983bb6d1b9a4919e0c47eb428d225",
+      "layout": "r",
+      "kind": "tests",
+      "tests": 12,
+      "passed": 12,
+      "skipped": 0
+    },
+    "protocol": {
+      "receipt": "evidence/protocol.json",
+      "primary_output": "evidence/protocol.txt",
+      "exit": 0,
+      "raw_sha256": "c386ad91bf58f5d5e245726094167f590342dbf55bea31abd890c51607d9eb49",
+      "layout": "r",
+      "kind": "tests",
+      "tests": 6,
+      "passed": 6,
+      "skipped": 0
+    },
+    "s1": {
+      "receipt": "evidence/s1.json",
+      "primary_output": "evidence/s1.txt",
+      "exit": 0,
+      "raw_sha256": "b144a15deb6957b991cab767d9220428ef7b210f72fca11c08e9102489d6157f",
+      "layout": "r",
+      "kind": "direct",
+      "tests": 18,
+      "passed": 18,
+      "skipped": 0
+    },
+    "s2": {
+      "receipt": "evidence/s2.json",
+      "primary_output": "evidence/s2.txt",
+      "exit": 0,
+      "raw_sha256": "1c3bc2bf20a73bc4631c9e31c858f66a324278009ef486bd4294a63a85b7378c",
+      "layout": "r",
+      "kind": "direct",
+      "tests": 73,
+      "passed": 73,
+      "skipped": 0
+    },
+    "safety": {
+      "receipt": "evidence/safety.json",
+      "primary_output": "evidence/safety.txt",
+      "exit": 0,
+      "raw_sha256": "9d4c890c7970eca5194235d924828efe8859a81eeb7a4e9fd211f17223457d0c",
+      "layout": "r",
+      "kind": "tests",
+      "tests": 7,
+      "passed": 7,
+      "skipped": 0
+    },
+    "external-n08": {
+      "receipt": "evidence/external-n08.json",
+      "primary_output": "evidence/external-n08.txt",
+      "exit": 0,
+      "raw_sha256": "5bd915d451d7b0c2afc06f96e07718c06e194ac0e5f6436627bc1ecad4550c95",
+      "layout": "r",
+      "kind": "tests",
+      "tests": 2,
+      "passed": 2,
+      "skipped": 0
+    },
+    "before-pin": {
+      "receipt": "evidence/before-pin.json",
+      "primary_output": "evidence/before-pin.txt",
+      "exit": 0,
+      "raw_sha256": "190173b3e58b8d9d4b34e8578d09ef70744e616352b6a77e09f1f79133f059c3",
+      "layout": "r",
+      "kind": "direct",
+      "graph_sha256": "4b1f35b9dd42967144c159dc2c9a462c70943b1479ae51e944048e4324cc22fa",
+      "reference": "4dd412b5bdb80a870b1f26f075d73323ec0de86d75c33272cfc188dada350f96",
+      "calculated": "d689fab663cdc070c680f88aec888d95060e513abfa3eddd212afb7cf32654d5",
+      "policy_issues": 32
+    },
+    "candidate-control": {
+      "receipt": "evidence/candidate-control.json",
+      "primary_output": "evidence/candidate-control.txt",
+      "exit": 0,
+      "raw_sha256": "ac57a8851f3ead5b60024947016405887c90693fb800e6048ead3e5ca1450663",
+      "layout": "r",
+      "kind": "direct",
+      "graph_sha256": "4b1f35b9dd42967144c159dc2c9a462c70943b1479ae51e944048e4324cc22fa",
+      "reference": "d689fab663cdc070c680f88aec888d95060e513abfa3eddd212afb7cf32654d5",
+      "calculated": "d689fab663cdc070c680f88aec888d95060e513abfa3eddd212afb7cf32654d5",
+      "policy_issues": 0
+    },
+    "cold-1024": {
+      "receipt": "evidence/cold-1024.json",
+      "primary_output": "evidence/cold-1024.txt",
+      "exit": 0,
+      "raw_sha256": "51ecb82cd536a3a222e5f83942018996e8f030fe53f016e42e48ca056ef09620",
+      "layout": "r",
+      "kind": "direct",
+      "cold_ms": 8680.978,
+      "cold_peer_commit_ms": 148.113,
+      "cold_peer_writer_wait_ms": 0.30610000248998404,
+      "payload_reads": 1032,
+      "payload_reads_with_writer": 7,
+      "history_messages": 1024
+    },
+    "prior-cold-1024": {
+      "receipt": "evidence/prior-cold-1024.json",
+      "primary_output": "evidence/prior-cold-1024.txt",
+      "exit": 0,
+      "raw_sha256": "6a6edece7ce69d25a017a0f8be22627a3f477f02437de247a19ffba8833458f8",
+      "layout": "g",
+      "kind": "direct",
+      "cold_ms": 9311.891,
+      "cold_peer_commit_ms": 158.878,
+      "cold_peer_writer_wait_ms": 0.42100000428035855,
+      "payload_reads": 1032,
+      "payload_reads_with_writer": 7,
+      "history_messages": 1024
+    }
+  }
+}

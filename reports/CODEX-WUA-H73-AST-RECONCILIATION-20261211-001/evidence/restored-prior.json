@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "baseline": "reverse H73 patch, exact pre-H73 byte hashes including original EOL",
+  "web49": "independent source export uses LF; compared all three normalized contents",
+  "files": {
+    "context_storage.py": {
+      "baseline_bytes_sha256": "cd0ce63350b3b762d8d227567105cb55abff376e904bd76a074cdd955a903c40",
+      "web49_bytes_sha256": "1adf94be41cef89f65fa5286499396518bd093a41df73603ef20a6464add00ae",
+      "shared_lf_sha256": "1adf94be41cef89f65fa5286499396518bd093a41df73603ef20a6464add00ae"
+    },
+    "web_alarm/turn_service.py": {
+      "baseline_bytes_sha256": "1f8a778a0427a755d53d4f393bbd3aa9abdde7ddb27f5cce173b93894656267e",
+      "web49_bytes_sha256": "9f9ba346f09499bdd496256eb56f9c0173f7bbd7c6a3d62c0fe995e2387bc4c0",
+      "shared_lf_sha256": "9f9ba346f09499bdd496256eb56f9c0173f7bbd7c6a3d62c0fe995e2387bc4c0"
+    },
+    "web_alarm/agent_loop.py": {
+      "baseline_bytes_sha256": "e442deecd33c16bd3a32121464fb8986dc5c56d6980799d0393fcbfb0bc89070",
+      "web49_bytes_sha256": "cd9301668a71c7a22c28043258ef059b23f44082f05aacfcbf54dab274744084",
+      "shared_lf_sha256": "cd9301668a71c7a22c28043258ef059b23f44082f05aacfcbf54dab274744084"
+    }
+  }
+}

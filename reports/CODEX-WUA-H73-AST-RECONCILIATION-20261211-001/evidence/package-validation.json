@@ -1,0 +1,20 @@
+{
+  "result": "PASS",
+  "checks": {
+    "primary_runner_receipts_and_unmodified_local_raw_logs": 12,
+    "reused_and_traceable_groups": 44,
+    "patch_forward_and_reverse_exact": true,
+    "original_test_byte_prefix_preserved": true,
+    "same_as_final_tested_snapshot": true,
+    "readable_reconstructed_layouts": 3,
+    "intra_package_document_links": {
+      "report.md": 17,
+      "registry_delta.md": 6,
+      "security_review.md": 11,
+      "commands.md": 6
+    },
+    "official_receipt_link": "verified after finish"
+  },
+  "network": "OFFLINE guarded runs only",
+  "source": "evidence/runs.json and source_manifest.json"
+}

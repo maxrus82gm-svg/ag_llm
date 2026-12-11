@@ -1,0 +1,49 @@
+test_retry_checks_scope_before_starting_another_preparation (test_web_alarm_ordinary_application.PublicationAuthorityTests.test_retry_checks_scope_before_starting_another_preparation) ... FAIL
+test_scope_closed_during_preparation_refuses_entry (test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_during_preparation_refuses_entry) ... ok
+test_scope_closed_while_waiting_for_final_writer_refuses_entry (test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_while_waiting_for_final_writer_refuses_entry) ... FAIL
+
+======================================================================
+FAIL: test_retry_checks_scope_before_starting_another_preparation (test_web_alarm_ordinary_application.PublicationAuthorityTests.test_retry_checks_scope_before_starting_another_preparation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ordinary_application.py", line 905, in test_retry_checks_scope_before_starting_another_preparation
+    self.assertEqual(self.observe_admission(), 'entered')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\r\test_web_alarm_ordinary_application.py", line 794, in observe_admission
+    with self.turns._publication_session(self.root, self.wid, self.cid, self.tid, accepting=True):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\r\web_alarm\turn_service.py", line 329, in _publication_session
+    with self._session(root, workspace_id, chat_id, publish=True):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\r\web_alarm\turn_service.py", line 290, in _session
+    with session as writer:
+         ^^^^^^^
+  File "<python>\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<scratch>\r\context_storage.py", line 2327, in _raw_publication_writer
+    prepared = _prefetch_raw_positions(root, expected_id, chat_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\r\test_web_alarm_ordinary_application.py", line 884, in observe_prepare
+    self.assertIn('scope', events[events.index('release') + 1:],
+AssertionError: 'scope' not found in [] : retry began RAW preparation without a fresh scope check
+
+======================================================================
+FAIL: test_scope_closed_while_waiting_for_final_writer_refuses_entry (test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_while_waiting_for_final_writer_refuses_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\r\test_web_alarm_ordinary_application.py", line 866, in test_scope_closed_while_waiting_for_final_writer_refuses_entry
+    self.assertIn(outcome, ('provider_session_inactive', 'turn_storage_unavailable'),
+AssertionError: 'entered' not found in ('provider_session_inactive', 'turn_storage_unavailable') : closed scope reached the publication body after a contended acquisition
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.885s
+
+FAILED (failures=2)
+OFFLINE_NETWORK_DENIALS=0

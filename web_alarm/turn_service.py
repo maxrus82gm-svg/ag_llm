@@ -263,18 +263,22 @@ class TurnService(AgentTurnSupport):
         return {'available': bool(self.test_roots), 'mode': 'TEST' if self.test_roots else 'DISABLED',
                 'references': dict(REFERENCES), 'label': 'TEST · локальный имитатор · без LLM'}
 
+    def _require_root(self, root):
+        if Path(root).resolve() not in self.test_roots:
+            raise UltraChatError(403, 'test_turn_unavailable', 'TEST sending is disabled for this Workspace')
+
     def _require_test(self, root):
-        # Explicit synthetic root allowlist; registration by itself grants no TEST execution permission.
+        self._require_root(root)
         if self._provider_workspace is not None:
             self._provider_workspace.check()  # registry + identity + audit + live authority on every operation
+        elif self._provider_session is not None:
+            self._provider_session.check()
         if self._colibri_scope is not None:
             self._colibri_scope.check()
         from .cloudru_transport import CloudRuTransport, REAL_MODE
         transport = getattr(self._offline_adapter, '_transport', None)
         if type(transport) is CloudRuTransport and transport.mode == REAL_MODE:
             transport.check_workspace()
-        if Path(root).resolve() not in self.test_roots:
-            raise UltraChatError(403, 'test_turn_unavailable', 'TEST sending is disabled for this Workspace')
 
     def _ordinary(self):
         from .ordinary_chat_bridge import OrdinaryCoreAdapter
@@ -282,15 +286,24 @@ class TurnService(AgentTurnSupport):
 
     @contextlib.contextmanager
     def _session(self, root, workspace_id, chat_id, *, publish=False):
-        self._require_test(root)
+        from ordinary_chat_service import PreSendDenied
+        self._require_root(root)  # Reject an unlisted root before opening its writer.
+        authority = ((self._provider_session.root, self._provider_session.workspace_id)
+                     if self._provider_workspace is not None else None)
+
+        @contextlib.contextmanager
+        def checked_writer():
+            with core._existing_workspace_writer(root, workspace_id, authority_workspace=authority) as writer:
+                self._require_test(root)
+                yield writer
+
         try:
-            session = (core._raw_publication_writer(root, workspace_id, chat_id,
-                                                    recheck=lambda: self._require_test(root))
-                       if publish else core._existing_workspace_writer(root, workspace_id))
+            session = (core._raw_publication_writer(root, workspace_id, chat_id, checked_writer=checked_writer)
+                       if publish else checked_writer())
             with session as writer:
                 core._require_chat_for_write(writer, chat_id)
                 yield
-        except UltraChatError:
+        except (UltraChatError, PreSendDenied):
             raise
         except core.ChatNotFoundError:
             raise UltraChatError(404, 'chat_not_found', 'Chat is not in this Workspace') from None

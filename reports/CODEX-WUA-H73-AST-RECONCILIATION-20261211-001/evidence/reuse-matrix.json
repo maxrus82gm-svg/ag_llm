@@ -1,0 +1,1051 @@
+{
+  "current_scope": "Historical selectors only on shipped reference and production, not a verdict on the new risk or an independent H74 acceptance.",
+  "verified_closure": {
+    "before_path": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/source_manifest.json",
+    "before_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68",
+    "count": 455,
+    "unchanged_after": 454,
+    "extended_tests": {
+      "before_bytes_sha256": "6ff3bf9e2ad8c15ee830425dfa99b2f59b0c3d3a845c9c217dbcf4b81f81d05a",
+      "after_bytes_sha256": "0ad57fff472675222027be6b2e727f93c8fed7b0c2ccfad180f79bd743314ecf",
+      "before": {
+        "sha256_lf": "e30433837f4cf1b8e183a84ba5d6e457ca0f0ac2b5e3fbf5a46ee2da09683365",
+        "git_blob_sha1_lf": "661261d8906645063f3870c5d8bd9021e2395112",
+        "size_bytes_lf": 47944
+      },
+      "after": {
+        "sha256_lf": "f33d1c049a6e645d6e95486cf33f56338a0ed614296fb2e977c90ad6f77e4b97",
+        "git_blob_sha1_lf": "9e5bdc3f44c27c394db9dc16cf1e9f0d4d19623e",
+        "size_bytes_lf": 59994
+      },
+      "eol": "CRLF",
+      "added_lines": 244,
+      "new_selectors": [
+        "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_during_preparation_refuses_entry",
+        "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_while_waiting_for_final_writer_refuses_entry",
+        "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_revocation_between_preparation_attempts_stops_before_next_raw_scan",
+        "test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_competing_body_during_preparation_keeps_winners_wire_and_single_reservation",
+        "test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_cancel_during_terminal_preparation_preserves_sent_binding_and_discards_late_answer"
+      ],
+      "preserved_prefix": "6ff3bf9e2ad8c15ee830425dfa99b2f59b0c3d3a845c9c217dbcf4b81f81d05a",
+      "preserved_ast_nodes": 28
+    },
+    "three_production_modules_equal": true,
+    "fixtures_and_contracts": "covered by 455-path manifest; original test module preserved byte for byte as prefix; new TestCase classes only",
+    "other_runners_and_configuration": {
+      "Start_WebAlarm_Standard.cmd": "d078f557930a0428790a1fdf4ba565f2c048f48ba8afc38ebd282218ff2f80e4",
+      "Start_WebAlarm_Test.cmd": "70259cf25d8f4a907133761585ef3572008edb88809c175396da3d21cc323df6",
+      "reports/CODEX-WUA-CHAT-ORDINARY-CORE-BRIDGE-001/guard/sitecustomize.py": "408f9cb95d9f780985784c48349d35ef9cc3a042168d61d92bd39a2608966c26",
+      "reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001/guard/sitecustomize.py": "63d2f02d1397a856698a60644bc86decb062d37dbf904494503fb4bec58c096c",
+      "reports/CODEX-WUA-D7-READONLY-RECOVERY-20261130-001/offline_runner.py": "06c83386ff2634b35a5516268d14a1b8537a7f695e3ea5db7c9b6763d6dae3cf",
+      "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py": "0549ed2a5ea326f8268bd78d71c9b5ecbc885a5391a8ef1e0d7e9b97e03cfa35",
+      "rt002_multimodel_reconciliation.json": "41c68470560bb77b130ca89706c425f100ccb40a1bf9338589063f0b0b50bfc4",
+      "test_rt002_s1_routes.py": "8b08f4bd67aeb77d33c42d56a29a545e0d5a33854c7b4919fbabdd51f88ad809",
+      "test_rt002_s2_budget_policy.py": "369e1f30760d46733e446eafe7e1866cb150287d4fc0152490262a2802bc4c84",
+      "test_wua_666_gates.py": "f52c4b926897e903e3f6bf286b6ad96f682942f1800617f22d083a3127ee0af9"
+    },
+    "h73_diagnostics": {
+      "measure.py": "c9544090dcedc4cdc0fdda38e2bc08b184939a8c057759b67843f9d720552a21",
+      "detail.py": "19f8851e5d3babe701c92c6f133cdbe38ff8f5688d9cba77badd0d30ed0f7838",
+      "stall.py": "72c67cce1ea31d9b716f5c7c29400981959421f981f366f7556677882ec66708",
+      "entry.py": "423d215ed101af0fde0598d3af5f834a48269c736f3564000fd478a69fd4f2de",
+      "run.py": "880ee3760def4862a793cf88a7d71b4e9e52591f9b75975bdd1d94f6b2d59099",
+      "controls.py": "b49dbf87e7d50631d5a6f7c70a05b3d2af3db6a1d726f521f5bcf40b91e77f6d",
+      "launcher_env.py": "903068a706e6dc8033f5a457601eca5fd6284bc74a9a9bfb70d5af7945281b19",
+      "prepare.py": "036762715a015776ec312cb1969623e38a13eb8aedcb95fe4621ba7a05c32d0b",
+      "test_cloudru_oracle_controls.py": "3b411222d051859c3e1d5598c70c557a226726e0807f27c5e15cbe391f7c5399"
+    },
+    "environment": {
+      "windows": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.10",
+      "modules": {
+        "httpx": "0.28.1",
+        "pywin32": "312",
+        "jsonschema": "4.26.0",
+        "mcp": "2.2.0"
+      },
+      "imports": [
+        "httpx",
+        "win32api",
+        "win32con",
+        "win32security",
+        "jsonschema",
+        "mcp"
+      ],
+      "pip_check": "No broken requirements found.",
+      "node": "v22.20.0"
+    }
+  },
+  "rows": [
+    {
+      "group": "target",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_cold_turn_allows_other_process_to_publish_before_read_resumes",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_authority_and_workspace_identity_rechecked_after_preparation",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_assistant_recovery_prepares_again_without_dispatch_after_reserve",
+        "test_web_alarm_ordinary_application.ApplicationTests.test_freeze_checks_new_history_after_preparation_and_before_dispatch",
+        "test_web_alarm_ordinary_application.PublicationRecoveryTests.test_ordinary_stored_result_recovery_prepares_without_new_transport",
+        "test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution",
+        "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_settles_already_durable_answer_after_publication_failure",
+        "test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend",
+        "test_ultra_chat_storage.PublicationOrderTests.test_directory_replacement_then_second_change_retries_preparation_only_once",
+        "test_ultra_chat_storage.PublicationOrderTests.test_duplicate_import_after_preparation_refuses_before_reserving"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 12,
+        "passed": 12,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/target.txt",
+      "sha256": "b25b07b2640b6c92545f34e0fc5b13468065a4cfbe44d31de6b98f880fe7f117",
+      "original_stdout_sha256": "f79ffdb5a291f58a54d329954565923bffb6b568ea9fa05b814070e7d2b1f1c6",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/target.json",
+      "command_sha256": "7841375c52cab1fc516eb37ea84fd37d6f9ce9e4001c76161bd77152a9c1cd53",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "raw",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained. Platform skips retained, without wider coverage claims.",
+      "selector": [
+        "test_ultra_chat_storage",
+        "test_ultra_chat_read"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 113,
+        "passed": 108,
+        "fail": 0,
+        "error": 0,
+        "skip": 5
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/raw.txt",
+      "sha256": "3ed5d6d7736f9aac9058e7c68ca587971f9b7215b88ebfc7b66a7ba5bf138e6f",
+      "original_stdout_sha256": "da8f9fa389b8b9c4073ca6c568a084162d0cf9538a7dfe859cca34f94741fa1b",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/raw.json",
+      "command_sha256": "3e31be79e3d863d6461e8f783bb7b3059040794b0cb591bd334e765051b5e4da",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "web-storage",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_ultra_chat_storage"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 21,
+        "passed": 21,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/web-storage.txt",
+      "sha256": "19ae25218056e2a3a1d469540297e576cf0473ad609bf64144d4bfb0b5f48636",
+      "original_stdout_sha256": "bb99e014f43be7fb8d466ddaddcf82b7b1a96f252f2bfb65655e932563ec1ad0",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/web-storage.json",
+      "command_sha256": "2c5f390de1ef0e7c4b7d2cb40cae10b4050dbcf3002f9284332d803a10cf034e",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "turn",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_ultra_chat_turn",
+        "test_web_alarm_ultra_chat_turn_service",
+        "test_web_alarm_ultra_chat_turn_http"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 36,
+        "passed": 36,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/turn.txt",
+      "sha256": "c27aefa732c89753b78cac2fbdc0154e812e35ff2202b925040290b8f3883cca",
+      "original_stdout_sha256": "99fb3ac771343f5ccf7ca5d486602c3542c4a82ba8a6d1cbb23d76335eed42e8",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/turn.json",
+      "command_sha256": "b588660075d5eea5c2f616f43cc8c415d678c995f0978c78ee86adfec36cf05f",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "s4-s5",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_cancel_ready_has_no_attempt",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_corrupt_durable_components_refused_without_mutation",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_errors_and_usage_have_durable_classifications",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_fake_answer_survives_reopen",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_invalid_model_context_and_authority_do_not_write",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_legacy_turn_with_adapter_retains_v1",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_no_oauth_http_or_credentials_and_guard_controls",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_process_crash_at_three_boundaries",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_ready_snapshot_survives_adapter_settings_change",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_result_ack_lost_recovers_exact_answer",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_revoked_model_never_replaced",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_s4a_wire_durable_start_and_replay",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_two_writers_and_late_cancel",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_valid_run_checksum_cannot_bypass_attempt_and_usage_binding",
+        "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_guard_and_provider_controls",
+        "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_http_reply_disconnect_does_not_replace_success_with_500_or_repeat",
+        "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_tk_cancel_control_and_reopen_unknown",
+        "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_tk_controls_and_history_shared_with_web",
+        "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_context_isolation_model_binding_restart_and_conflict",
+        "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_error_and_unavailable_storage",
+        "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_explicit_repeat_recovers_pending_result",
+        "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_model_refusal_leaves_no_turn_or_raw",
+        "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_new_process_reuses_original_key_without_transport",
+        "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_refuses_foreign_registered_path_before_reading_history",
+        "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_tampered_assistant_is_not_projected_as_success",
+        "test_web_alarm_ultra_chat_s5.OfflineChatTests.test_two_messages_save_fake_answers",
+        "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_active_user_uses_authoritative_turn_state",
+        "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_after_start_preserves_unknown_raw_http_history_and_context_policy",
+        "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_before_execution_preserves_raw_http_history_and_context_policy",
+        "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_settles_already_durable_answer_after_publication_failure"
+      ],
+      "kind": "early",
+      "layout": "g",
+      "counts": {
+        "run": 30,
+        "passed": 30,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/s4-s5.txt",
+      "sha256": "0700174c94ba4c56bf9f938407075aa889acf716a8e96919d386595ef0faa896",
+      "original_stdout_sha256": "406a21da87a37232464f7f92476906d2f9570031b1ffa5f5dbb0d7ba3b690982",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/s4-s5.json",
+      "command_sha256": "5d467882654cc9f71b1543c729bc75e5dd87ef4543004c6c6d170a26cb1dcf37",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "s5-normal",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_http_cancel_reopen_usage_and_standard_gate"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 1,
+        "passed": 1,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/s5-normal.txt",
+      "sha256": "fe28ad4846c2cdac25b23654aa80c9fd5c8a515ac6142be940e6b67b00da3256",
+      "original_stdout_sha256": "5b3cf7930694c926cc14f7966a0f6e56f12bbf2f61ca584396135223107efb9a",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/s5-normal.json",
+      "command_sha256": "24244ab116d19b7af6cfbcb8658a767e38948532384b0ea0ea84a66787e3448b",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "bridge",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_ordinary_core_bridge",
+        "test_web_alarm_ordinary_admission"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 31,
+        "passed": 31,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/bridge.txt",
+      "sha256": "b4d3ef2e6b1b5d57fa972b8867402a2aeaa3efb57e66efd38e53bd44a53b4482",
+      "original_stdout_sha256": "e88c425d9a307a161c6423fafb81862740f9b7d40ad4847f3dac00c312737d73",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/bridge.json",
+      "command_sha256": "8a7f7b49e89afe6bb2762b4e4ae4390ce78f5e48618e5f216d0afb588583bdbe",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "agent",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained. Platform skips retained, without wider coverage claims.",
+      "selector": [
+        "test_web_alarm_agent_chat",
+        "test_web_alarm_agent_legacy_read",
+        "test_web_alarm_agent_loop",
+        "test_web_alarm_agent_provider_codec",
+        "test_web_alarm_agent_tool_runtime"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 106,
+        "passed": 105,
+        "fail": 0,
+        "error": 0,
+        "skip": 1
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/agent.txt",
+      "sha256": "b498bf876e6806474df533ba266c9971a60b3345506228283bafe663a066c698",
+      "original_stdout_sha256": "541fc544dc3f439eb08cfe67a272498a50289fc16dc64e341f3324e91d8e3a5b",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/agent.json",
+      "command_sha256": "6ddd210256d0125ccce23fca884a6bf94b50043923a66d3df6234493123cc13d",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "colibri",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_colibri_standard_wiring"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 14,
+        "passed": 14,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/colibri.txt",
+      "sha256": "47d90bcd0827f5773fd24723a39044a1c504909076d029fe764a984761c3a745",
+      "original_stdout_sha256": "7cf59f0e7bb4a71bb63329e31be03010393a5a3cba5b5d8d87b0d864a2f16828",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/colibri.json",
+      "command_sha256": "2d09aea7fb81755611f7183e5d6773654069701e9ae95fb7980fc37ad9226951",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "ordinary",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained. The current discovery also collects the new classes. Counts describe the prior selectors only.",
+      "selector": [
+        "suite"
+      ],
+      "kind": "h71",
+      "layout": "g",
+      "counts": {
+        "run": 56,
+        "passed": 56,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/ordinary.txt",
+      "sha256": "6189e1c7674d001a27a4a9710e20c345c5002d574133566a8ed886328533c92e",
+      "original_stdout_sha256": "62683bba449a60de89da3f73659bb5e6c537bd7027cdb7991300ea7d21486b2b",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/ordinary.json",
+      "command_sha256": "8e4a3986d0d34af21439ccea7d640ca2c5f8c32f043586ef5f3b2cc205c0d020",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "standard",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained. The current discovery also collects the new classes. Counts describe the prior selectors only.",
+      "selector": [
+        "suite"
+      ],
+      "kind": "h71",
+      "layout": "s",
+      "counts": {
+        "run": 142,
+        "passed": 142,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/standard.txt",
+      "sha256": "5bf3215d8e4728f81c887e384db453b1d7d3f1d4b9cea19b8a4d15a7e7342767",
+      "original_stdout_sha256": "12506bf6cc81ee7d45655037c94dde1d49f56ad0269b9f04d139a63a00f78357",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/standard.json",
+      "command_sha256": "71bc08fabad1596ddb41c7f75806981272b9c753fe70dab1048b8c627072c0b6",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "green-original",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "red"
+      ],
+      "kind": "h71",
+      "layout": "s",
+      "counts": {
+        "run": 1,
+        "passed": 1,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/green-original.txt",
+      "sha256": "bc30bdcc3c816dcd2937cf58f312a99ee4f3047aa09bc4e09672767814c0ab15",
+      "original_stdout_sha256": "3dea4d987848728a56d8c6deb66fb28b6f4c8bcc53b6f4852c80e88e3b042ae9",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/green-original.json",
+      "command_sha256": "e63ebd3749ad8b9467c7a3a20b4e3811db5bf6c25d8ce00d441be7eda3315d27",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "green-all",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "all_equal"
+      ],
+      "kind": "h71",
+      "layout": "s",
+      "counts": {
+        "run": 1,
+        "passed": 1,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/green-all.txt",
+      "sha256": "52ebc72c942fc10cb9e1815e344b8430016f245bdf48e010d6d54db11dcbd490",
+      "original_stdout_sha256": "da805d9caae807841efb44f272fab2a2bb9c5fb1df1435403a96e97450d241d7",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/green-all.json",
+      "command_sha256": "6ec53437916a5faee433131120c3de0f4fd2f4666fc8f8844c1466440fcee6cd",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "green-rollback",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "rollback"
+      ],
+      "kind": "h71",
+      "layout": "s",
+      "counts": {
+        "run": 1,
+        "passed": 1,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/green-rollback.txt",
+      "sha256": "debe8358c2181acf24ee551eeb8ddf349eefd923f5635ce31ef21cc077ec17b7",
+      "original_stdout_sha256": "f13af0f3b3ff6d01c996cd206d845f545a284f173f1c73c9539cd72b6dcebd7a",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/green-rollback.json",
+      "command_sha256": "3c08505af8226429d3a582936bbfe34a2ab93e400a7d8fca90970369ff429824",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "green-guard",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "red"
+      ],
+      "kind": "h71",
+      "layout": "g",
+      "counts": {
+        "run": 1,
+        "passed": 1,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/green-guard.txt",
+      "sha256": "754d2b0c9946dbbc27fe90faedabc6bc75f8c13c63b3fb54b0211ac5993b6e87",
+      "original_stdout_sha256": "49141922c0f9af5c164d0555295b09a961b6469e2b61874bafa1fea01e35ddd0",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/green-guard.json",
+      "command_sha256": "7ffa5e98f05cc1f2991d79990370afe134280b20f281409a2019cc9a75d2bd8a",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "green-final",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_ultra_chat_storage.PublicationOrderTests",
+        "test_ultra_chat_storage.ConcurrencyTests.test_publication_trace_matches_both_readers_across_processes",
+        "test_ultra_chat_read.HistoryTests.test_legacy_prefix_is_immutable_and_both_readers_agree",
+        "test_ultra_chat_read.HistoryTests.test_all_ambiguous_numbers_excluded_before_paging",
+        "test_web_alarm_ultra_chat.DataTests.test_pages_keep_publication_order_when_a_new_raw_arrives",
+        "test_web_alarm_ordinary_application.ApplicationTests.test_numbered_turns_keep_http_and_next_wire_in_publication_order",
+        "test_web_alarm_ordinary_application.ApplicationTests.test_standard_handwritten_legacy_prefix_and_test_refusal",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_process_exit_recovery_and_raw_identity"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 18,
+        "passed": 18,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/green-final.txt",
+      "sha256": "09d23c8e5237a82514594de8bc8b48bbb66c7b5397491606c273df87f5d0e668",
+      "original_stdout_sha256": "1245aa122a22bcf51b1acc5a75483151313e93588b047d96981b0bcb00a99727",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/green-final.json",
+      "command_sha256": "87483b57ee22c9b60d1ddbff07654c8072e8c039b3299168f066a5b765a44e43",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "s1",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "kind": "direct",
+      "layout": "g",
+      "counts": {
+        "run": 18,
+        "passed": 18,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/s1.txt",
+      "sha256": "e3d834734d99ceb21bce6612e90ba5f13b680d4f1df788bf33f132656fc13320",
+      "original_stdout_sha256": "38f41c66529665dd6ce2e11afed23d5c633bf3ac8bf9f5a4505a966581e0f4ef",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/s1.json",
+      "command_sha256": "46998319735816d49f516a066bdc8fdbdde8c0723653e7d89b4c510f1c2a61a3",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "s2",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained. Historical failure retained as baseline. See new targeted and isolated gate outputs.",
+      "selector": [
+        "test_rt002_s2_budget_policy.py"
+      ],
+      "kind": "direct",
+      "layout": "g",
+      "counts": {
+        "run": 73,
+        "passed": 72,
+        "fail": 1,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/s2.txt",
+      "sha256": "f0b0d59e016a7dffb829893f66f67df6c6980830d0d0fe99bf6a29ef01121805",
+      "original_stdout_sha256": "0175aff4d42232a4e214567a34671910b5b05ae499614ba40272669166044354",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/s2.json",
+      "command_sha256": "112581a6d49dbd8f1276adc2b0407f465fc09321ac45acb9ca1372b1c0270912",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "safety",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained. Historical failure retained as baseline. See new targeted and isolated gate outputs.",
+      "selector": [
+        "test_wua_666_gates"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 7,
+        "passed": 6,
+        "fail": 1,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/safety.txt",
+      "sha256": "947617aafa739767773ea4d0c193472b6d596b590e47e967faa613620c2c2dd6",
+      "original_stdout_sha256": "6f59403744bbb183dca412cef8386b52a109d919b9a79685d55a755fe7fe181c",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/safety.json",
+      "command_sha256": "fbc658f6d7d2969650a72f069276547176a6e7a52507ce4a7c260dcdf3c86f2d",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "external-serial",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained. Historical failure retained as baseline. See new targeted and isolated gate outputs.",
+      "selector": [
+        "test_web_alarm_external_api",
+        "test_web_alarm_model_cards",
+        "test_web_alarm_ultra_connections",
+        "test_independent_external_api.IndependentExternalApiTests"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 87,
+        "passed": 86,
+        "fail": 1,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/external-serial.txt",
+      "sha256": "a8c8331e8491a7e0f7dcff978a2266d39b445033b4b7fc870e4132b28191ff27",
+      "original_stdout_sha256": "77640df1fca9db8b5905088a855eec48aa8467c9e49bb0edc878a018606fb95d",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/external-serial.json",
+      "command_sha256": "fb012874f244a75964907fd98e5e992588d7845a56b2c479b6eca881d59c0894",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "external-controls",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained. Historical failure retained as baseline. See new targeted and isolated gate outputs.",
+      "selector": [
+        "test_negative_controls.NegativeControls"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 8,
+        "passed": 7,
+        "fail": 1,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/external-controls.txt",
+      "sha256": "144cebd32c2a6362566d7554d7fa35584326516833b0507930536782cf9ef933",
+      "original_stdout_sha256": "bc554175ae1a9f57365542568f56bce5234476a59cee47dc1cdeb117280f95a4",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/external-controls.json",
+      "command_sha256": "aac1e8cdd10aed5099b31440c7cff44ebc84b8dfac840822f85a93892f929823",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "h70-controls",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_cloudru_oracle_controls.CloudRuOracleControls"
+      ],
+      "kind": "tests",
+      "layout": "m",
+      "counts": {
+        "run": 2,
+        "passed": 2,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/h70-controls.txt",
+      "sha256": "70366dcc6f959735ed0b9506c81db42e35a4f0f921f2bca26bcc5e7a455299cb",
+      "original_stdout_sha256": "dcd24da45a8ad91bef5a22fe30031659d7fe846f6c36b811ee863627d85f37f1",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/h70-controls.json",
+      "command_sha256": "81e976d642a11b462824f5dcaec3d971fa409e9c28a8ee1caffe76c698205d7a",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "d7d8",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_readonly_recovery.ReadOnlyRecoveryTests",
+        "test_d7_negative_controls.D7NegativeControls",
+        "test_web_alarm_ultra_chat.D7ManagedReadOnlyTests",
+        "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 18,
+        "passed": 18,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/d7d8.txt",
+      "sha256": "325715b4f8e39bbd96c0e5c24f4c3ce0d2d44fe3bc07d684557b434d98d07851",
+      "original_stdout_sha256": "7cf745acdf0b20fcc1bb679f8c98cd72fd67a977d6cad3af68ee8a7f7313c389",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/d7d8.json",
+      "command_sha256": "b4f9f33b53855fb33179b93499b91f0b8543e34661a6b480805eba6b309d9700",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "launcher",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_colibri_bridge_transport",
+        "test_web_alarm_launcher"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 61,
+        "passed": 61,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/launcher.txt",
+      "sha256": "8f936b98cc1b974a60a7ba5b2f14ade519d6c77192c17a2bef1c5d3eb1f64b8e",
+      "original_stdout_sha256": "7731a699db085a5f59b9e418c8a43d84ef4699c7c851265c26c425c68704bb57",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/launcher.json",
+      "command_sha256": "f6b1f6bcf7066cf5777db654b1a039f4b39cdcfd1017f1112849051656c28083",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "activation",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_ordinary_test_activation"
+      ],
+      "kind": "tests",
+      "layout": "a",
+      "counts": {
+        "run": 3,
+        "passed": 3,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/activation.txt",
+      "sha256": "3a33fd8336d4332fba8e37352d41a396493997a66ea2f38eacffb1a2217e1415",
+      "original_stdout_sha256": "d87fc8af872378e60d67f8f6484ad602409b2f4ba83b65c323e391a954df3d72",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/activation.json",
+      "command_sha256": "8a94bddedf57206c831f2cb9022eb7ced84d31467256926639799b93e164f116",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "js",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_ultra_chat_ui.js",
+        "test_web_alarm_evm_ui.js",
+        "test_web_alarm_operator_ui.js"
+      ],
+      "kind": "js",
+      "layout": "g",
+      "counts": {
+        "run": 228,
+        "passed": 228,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/js.txt",
+      "sha256": "9c3a43f9bc309709bdb8b542b6dc7c9820e7fe412d51c9e7b008cc7a22e2f605",
+      "original_stdout_sha256": "9c3a43f9bc309709bdb8b542b6dc7c9820e7fe412d51c9e7b008cc7a22e2f605",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/js.json",
+      "command_sha256": "2f4c7e5145ad372cc1f73bcdd18cf9945558b64bd285bec52cebd8fea613438e",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "js-standard",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_ultra_chat_ui.js",
+        "test_web_alarm_evm_ui.js"
+      ],
+      "kind": "js",
+      "layout": "s",
+      "counts": {
+        "run": 151,
+        "passed": 151,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/js-standard.txt",
+      "sha256": "ac9749f2ecb0c3a4af2fdaf7023f1e4543531e91772ca9277827f4eeaabae981",
+      "original_stdout_sha256": "ac9749f2ecb0c3a4af2fdaf7023f1e4543531e91772ca9277827f4eeaabae981",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/js-standard.json",
+      "command_sha256": "5b7eaa9d914d8c4ddd8b9fe767ace1d3a65a30dca9587ee89541a6d4a2959f89",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "smoke",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained.",
+      "selector": [
+        "test_web_alarm_mutation_executor.PositiveTests.test_started_is_persisted_before_the_first_physical_write",
+        "test_web_alarm_mutation_executor.PositiveTests.test_replay_of_the_same_contract_never_repeats_the_side_effect",
+        "test_web_alarm_mutation_executor.PositiveTests.test_create_and_delete",
+        "test_web_alarm_mutation_executor.AdmissionTests.test_changed_pre_state_is_never_overwritten",
+        "test_web_alarm_mutation_executor.AdmissionTests.test_closed_and_archived_tasks_admit_nothing"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 5,
+        "passed": 5,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/smoke.txt",
+      "sha256": "2e5ac67ba362bbd942380c23e66386a38b52687c86c76a19360a4c16776c128c",
+      "original_stdout_sha256": "bf865269201493abcd8383215461bf9df2d41ad52f5be47f2d77635a6dd233df",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/smoke.json",
+      "command_sha256": "337cd98894a73b9b4cace6eff18fea9f951e7772936e89fa16fe5a4f7f4caa5b",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "context",
+      "owner": "Codex H73 author",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "decision": "REUSED EVIDENCE / NOT RERUN (historical selection)",
+      "why": "Same production, dependencies, fixtures, configuration and runner in the verified H73 source closure. Previous selected cases retained. Historical fixture ERROR outside H74; no new result.",
+      "selector": [
+        "test_context_registry",
+        "test_message_context",
+        "test_chat_create_atomicity",
+        "test_server_context_messages"
+      ],
+      "kind": "tests",
+      "layout": "g",
+      "counts": {
+        "run": 29,
+        "passed": 28,
+        "fail": 0,
+        "error": 1,
+        "skip": 0
+      },
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/context.txt",
+      "sha256": "662febc35faf52a09cd948249106ce6919a523536094feb09ae1fb34e730193f",
+      "original_stdout_sha256": "96a05de3ee2405adc16ed2cc23d002e036b25485c02dc252be5e85ecdbc10c85",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/context.json",
+      "command_sha256": "74983ac6ce60620d8f20dbb7e4b258b75d2d95fb27e40213332a2190ba195552",
+      "closure_sha256": "4e2ae40835675344390f08ff2d449621bb4e4ffa94c6fb308c719649fbc8de68"
+    },
+    {
+      "group": "neg-lock",
+      "owner": "Codex H73 author",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "historical_exit": 1,
+      "expected_red": "peer observed occupied Workspace byte lock",
+      "selector": "test_web_alarm_ultra_chat_turn_service.TurnTests.test_cold_turn_allows_other_process_to_publish_before_read_resumes",
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-lock.txt",
+      "sha256": "1bcf8f8db3472e6e11a86bf503df4272eddeba8064e5853557de14879c195c04",
+      "control": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-lock.mutation.json",
+      "control_sha256": "a5694a7646062e9812491e1de59b5f52460114fcec7c0a177dfb96a970be860a",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-lock.json",
+      "command_sha256": "7ee7010cf960cf109a30256db1914b362cfb4becabbf5c08cbacca82df4498bb",
+      "why": "Mutation and restoration recorded at H73. Unmodified working production and H73 test functions."
+    },
+    {
+      "group": "neg-stale",
+      "owner": "Codex H73 author",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "historical_exit": 1,
+      "expected_red": "StorageWriteError not raised",
+      "selector": "test_ultra_chat_storage.PublicationOrderTests.test_duplicate_import_after_preparation_refuses_before_reserving",
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-stale.txt",
+      "sha256": "43898544557f776ac2e72931c6696c2b9ab2d4abc22ed20685970374e61c4094",
+      "control": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-stale.mutation.json",
+      "control_sha256": "ddaa7ccf3968f5b2a6381667d424ab5ccedf571bd2fd3f0fb5db6f3a3bde34e7",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-stale.json",
+      "command_sha256": "d366d0ad4f2e47c4b189852cea9aa63f8edc55433dc97944a6eccb0656446735",
+      "why": "Mutation and restoration recorded at H73. Unmodified working production and H73 test functions."
+    },
+    {
+      "group": "neg-dispatch",
+      "owner": "Codex H73 author",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "historical_exit": 1,
+      "expected_red": "([2], 2)",
+      "selector": "test_web_alarm_ultra_chat_turn_service.TurnTests.test_assistant_recovery_prepares_again_without_dispatch_after_reserve",
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-dispatch.txt",
+      "sha256": "56ddbf83d7f88fd10d560de11c71bd63e0fefa9739279a0b9e405245f987800a",
+      "control": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-dispatch.mutation.json",
+      "control_sha256": "d9d2fc67bfc760738b9afaf47d40691f60330c6fb21c7a93c2ffe2ddaccf4122",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-dispatch.json",
+      "command_sha256": "0a8a15d483aa32c1a5b32902e8d8f9ee3d3324927e62e4396852d13d8876af8c",
+      "why": "Mutation and restoration recorded at H73. Unmodified working production and H73 test functions."
+    },
+    {
+      "group": "neg-evict",
+      "owner": "Codex H73 author",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "historical_exit": 1,
+      "expected_red": "eviction caused a cold locked read",
+      "selector": "test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance",
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-evict.txt",
+      "sha256": "52467113c5646ca9298b3e7c4a60507348dc1983cf458d8122935aa967871370",
+      "control": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-evict.mutation.json",
+      "control_sha256": "066e8dd2b76609d453475586d47cc25e0c99b5b84895b83de02d15dbda6110e2",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-evict.json",
+      "command_sha256": "5a88b44b57757b52b93fdeb27551bd833bbf250adc88dbc3098212360ee725ec",
+      "why": "Mutation and restoration recorded at H73. Unmodified working production and H73 test functions."
+    },
+    {
+      "group": "neg-agent",
+      "owner": "Codex H73 author",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "historical_exit": 1,
+      "expected_red": "False, True, False",
+      "selector": "test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution",
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-agent.txt",
+      "sha256": "0ee500a0b3545f9ccd8acffaa7642d1a6ad99e6c1daf785ac33b7c7bdd4ff5ac",
+      "control": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-agent.mutation.json",
+      "control_sha256": "a780b527c121c17763e787b7f5dac85a12f7cda0a6354f0bca22849725886319",
+      "command": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/after-ssd/neg-agent.json",
+      "command_sha256": "3eadf6796a6ced45bec60b1694d23f0e8df24554be827807e95c7a352409db68",
+      "why": "Mutation and restoration recorded at H73. Unmodified working production and H73 test functions."
+    },
+    {
+      "group": "performance.md",
+      "owner": "Codex H73 author",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/performance.md",
+      "sha256": "d1ae31a81aadeb8b43049187aaacd31512f6ab0b67912d8dc4c3cb4460151c86",
+      "why": "Quantitative profile and original logs come from H73. H74 changes only test definitions."
+    },
+    {
+      "group": "evidence/timings.json",
+      "owner": "Codex H73 author",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/timings.json",
+      "sha256": "0085522d2a127a40479a8e338a1753b166bae5db6630d93aad73ce80200ed9ea",
+      "why": "Quantitative profile and original logs come from H73. H74 changes only test definitions."
+    },
+    {
+      "group": "evidence/runs.json",
+      "owner": "Codex H73 author",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/runs.json",
+      "sha256": "97b08695592a3c89730a0481824eb5658f858938f65afb34a5303fa27bf2042b",
+      "why": "Quantitative profile and original logs come from H73. H74 changes only test definitions."
+    },
+    {
+      "group": "evidence/gate-comparison.json",
+      "owner": "Codex H73 author",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "log": "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/evidence/gate-comparison.json",
+      "sha256": "df20a33d38781fec0961b137036a293652b66b491f9d57f81c7c3e350120f043",
+      "why": "Quantitative profile and original logs come from H73. H74 changes only test definitions."
+    },
+    {
+      "group": "red.log",
+      "owner": "WEB49 independent H73",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "basis": "a077dfbc19c579f79e70245ac1ce20785d99d3a7",
+      "source": "reports/_local/h73-web49-001650/red.log",
+      "original_sha256": "f921a747cd59ec81d747e1f9597b4c68c495bf02d857d3d6dd26915d01b0ce6d",
+      "copy": "evidence/web49/red.log",
+      "sanitized_sha256": "4c1f4e6a3f5839214756cd061a76e010231f15ea87a621c7725c0b1ef03ce6c5",
+      "why": "Independent local export and log bytes verified against review. Before uses the new test functions with original production. Original policy runs were corrected by standalone execution."
+    },
+    {
+      "group": "green.log",
+      "owner": "WEB49 independent H73",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "source": "reports/_local/h73-web49-001650/green.log",
+      "original_sha256": "153d690f96f96bff8ee8056559fead0fe1b47bb1013b05d401732af7befb2c45",
+      "copy": "evidence/web49/green.log",
+      "sanitized_sha256": "cfaf2dd02846cb27982faec21826eea9d05d9c75a02ce448dd1075f58f30aad0",
+      "why": "Independent local export and log bytes verified against review. Before uses the new test functions with original production. Original policy runs were corrected by standalone execution."
+    },
+    {
+      "group": "policy-before.log",
+      "owner": "WEB49 independent H73",
+      "decision": "NOT RUN / 0 collected by module loader",
+      "basis": "a077dfbc19c579f79e70245ac1ce20785d99d3a7",
+      "source": "reports/_local/h73-web49-001650/policy-before.log",
+      "original_sha256": "56e88bc48adfb7314d7b3ee4e7877fe1a1bb8015ea0208c1f44b9fa91bc9ea2c",
+      "copy": "evidence/web49/policy-before.log",
+      "sanitized_sha256": "d9009afe0eeb539911d5643e53f93b8136ecf8f05f6d089e9f4bd2194dd981fb",
+      "why": "Independent local export and log bytes verified against review. Before uses the new test functions with original production. Original policy runs were corrected by standalone execution."
+    },
+    {
+      "group": "policy-after.log",
+      "owner": "WEB49 independent H73",
+      "decision": "NOT RUN / 0 collected by module loader",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "source": "reports/_local/h73-web49-001650/policy-after.log",
+      "original_sha256": "56e88bc48adfb7314d7b3ee4e7877fe1a1bb8015ea0208c1f44b9fa91bc9ea2c",
+      "copy": "evidence/web49/policy-after.log",
+      "sanitized_sha256": "d9009afe0eeb539911d5643e53f93b8136ecf8f05f6d089e9f4bd2194dd981fb",
+      "why": "Independent local export and log bytes verified against review. Before uses the new test functions with original production. Original policy runs were corrected by standalone execution."
+    },
+    {
+      "group": "s2-before.log",
+      "owner": "WEB49 independent H73",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "basis": "a077dfbc19c579f79e70245ac1ce20785d99d3a7",
+      "source": "reports/_local/h73-web49-001650/s2-before.log",
+      "original_sha256": "e8d5caa91136d64bfbaa2b5aab6adf85995a4b4e065885d514be1d8a26bc7c4d",
+      "copy": "evidence/web49/s2-before.log",
+      "sanitized_sha256": "95019ad37e907f5798ab42293cca90f30d4d74ea9051f0ea69f660689bf794d3",
+      "why": "Independent local export and log bytes verified against review. Before uses the new test functions with original production. Original policy runs were corrected by standalone execution."
+    },
+    {
+      "group": "s2-after.log",
+      "owner": "WEB49 independent H73",
+      "decision": "REUSED EVIDENCE / NOT RERUN",
+      "basis": "2427257a98c3eff9e2e677682490cc7b340f5194",
+      "source": "reports/_local/h73-web49-001650/s2-after.log",
+      "original_sha256": "33c70566bacd0f4e8736c0bd3931428dd55b4449f6930a3cd3b4dbbd30a6806b",
+      "copy": "evidence/web49/s2-after.log",
+      "sanitized_sha256": "2e1eb9815111a8082ccadace345790430a1ee97aa63a11667dcef7e8053d9212",
+      "why": "Independent local export and log bytes verified against review. Before uses the new test functions with original production. Original policy runs were corrected by standalone execution."
+    }
+  ]
+}

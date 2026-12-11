@@ -1,0 +1,242 @@
+--- a/test_web_alarm_ordinary_application.py
++++ b/test_web_alarm_ordinary_application.py
+@@ -769,3 +769,239 @@
+             self.assertEqual(fixture.app.submit_turn(fixture.ws,fixture.cid,body),result)
+         self.assertEqual((phases,len(fixture.posts())),([False],1))
+         self.assertEqual([m['raw_seq'] for m in core.load_chat_messages(fixture.workspace,fixture.cid)],[1,3])
++
++
++class PublicationAuthorityTests(unittest.TestCase):
++    '''Contract for an enrolled secondary Workspace and a real, synthetic provider session.'''
++
++    def setUp(self):
++        self.fixture = protocol.ProtocolTests()
++        self.addCleanup(self.fixture.doCleanups)
++        self.fixture.setUp()
++        ws, self.cid, self.root, self.wid = self.fixture._older_registered_workspace()
++        selection = self.fixture.app.chat_model(ws, self.cid, {'model_ref': MODEL_ID})
++        self.assertTrue(selection['enrolled'])
++        self.turns = self.fixture.app._fixture_turns(self.root, context_ref='stage5:' + self.cid)
++        self.scope = self.turns._provider_workspace
++        self.assertIsNotNone(self.scope)
++        self.scope.check()
++        self.tid = 'turn_' + '1' * 64
++        self.chat_dir = self.root / '.ultra/chats' / self.cid
++
++    def observe_admission(self):
++        # The body only observes entry. No submit, RAW, transport or budget action is requested.
++        try:
++            with self.turns._publication_session(self.root, self.wid, self.cid, self.tid, accepting=True):
++                return 'entered'
++        except (chat.PreSendDenied, UltraChatError) as refusal:
++            return refusal.code
++
++    def assert_no_activity(self):
++        self.assertEqual(self.fixture.calls, [])
++        self.assertEqual(BudgetLedger(self.root, self.wid).recover().attempts, ())
++        self.assertIsNone(runs.load_run_summary(self.root, self.tid, self.cid))
++        self.assertEqual(list((self.chat_dir / 'messages').glob('*.json')), [])
++
++    def close_scope(self):
++        self.fixture.session.close()
++        with self.assertRaises(chat.PreSendDenied) as refused:
++            self.scope.check()
++        self.assertEqual(refused.exception.code, 'provider_session_inactive')
++
++    def test_scope_closed_during_preparation_refuses_entry(self):
++        prepare = core._prefetch_raw_positions
++        phases = []
++
++        def observe(*args):
++            result = prepare(*args)
++            phases.append(bool(core._held_writer_locks()))
++            self.close_scope()
++            return result
++
++        with patch.object(core, '_prefetch_raw_positions', observe):
++            outcome = self.observe_admission()
++        self.assertEqual(phases, [False])
++        self.assert_no_activity()
++        self.assertIn(outcome, ('provider_session_inactive', 'turn_storage_unavailable'))
++
++    def test_scope_closed_while_waiting_for_final_writer_refuses_entry(self):
++        prepared = threading.Event()
++        holding = threading.Event()
++        contended = threading.Event()
++        acquired = threading.Event()
++        prepare = core._prefetch_raw_positions
++        lock_byte = core._try_lock_byte
++        owner = threading.get_ident()
++
++        def after_read(*args):
++            result = prepare(*args)
++            prepared.set()
++            self.assertTrue(holding.wait(20), 'holder did not acquire the target writer')
++            return result
++
++        def observe_lock(handle):
++            got = lock_byte(handle)
++            if (threading.get_ident() != owner and holding.is_set()
++                    and Path(handle.name) == self.root / '.ultra/locks/writer.lock'):
++                if not got:
++                    contended.set()
++                elif contended.is_set():
++                    acquired.set()
++            return got
++
++        with patch.object(core, '_prefetch_raw_positions', after_read), \
++                patch.object(core, '_try_lock_byte', observe_lock), ThreadPoolExecutor(1) as pool:
++            future = pool.submit(self.observe_admission)
++            try:
++                self.assertTrue(prepared.wait(20), 'preparation was not reached')
++                with core._existing_workspace_writer(self.root, self.wid):
++                    holding.set()
++                    self.assertTrue(contended.wait(5), 'no actual byte-lock contention')
++                    self.close_scope()
++            finally:
++                holding.set()
++            outcome = future.result(timeout=20)
++        self.assertTrue(acquired.is_set(), 'writer did not acquire the target after waiting')
++        self.assert_no_activity()
++        self.assertIn(outcome, ('provider_session_inactive', 'turn_storage_unavailable'),
++                      'closed scope reached the publication body after a contended acquisition')
++
++    def test_retry_checks_scope_before_starting_another_preparation(self):
++        from contextlib import contextmanager
++        # The scope stays valid. Observe the order of the checks on a real directory retry.
++        seed = core.append_raw_message(self.root, self.cid, 'user', 'seed')
++        folder = Path(seed['path']).parent
++        events = []
++        prepare, writer, check = core._prefetch_raw_positions, core._existing_workspace_writer, self.scope.check
++        first_released = False
++
++        def checked():
++            check()
++            events.append('scope')
++
++        def observe_prepare(*args):
++            if first_released:
++                self.assertIn('scope', events[events.index('release') + 1:],
++                              'retry began RAW preparation without a fresh scope check')
++            result = prepare(*args)
++            events.append('prepare')
++            if events.count('prepare') == 1:
++                stamp = folder.stat()
++                os.utime(folder, ns=(stamp.st_atime_ns, stamp.st_mtime_ns + 2_000_000_000))
++            return result
++
++        @contextmanager
++        def observe_writer(root, *args, **kwargs):
++            nonlocal first_released
++            with writer(root, *args, **kwargs) as owned:
++                yield owned
++            if Path(root) == self.root and 'prepare' in events and not first_released:
++                events.append('release')
++                first_released = True
++
++        with patch.object(self.scope, 'check', checked), \
++                patch.object(core, '_existing_workspace_writer', observe_writer), \
++                patch.object(core, '_prefetch_raw_positions', observe_prepare):
++            self.assertEqual(self.observe_admission(), 'entered')
++        self.assertTrue(first_released)
++        self.assertEqual(events.count('prepare'), 2)
++        self.assertEqual(len(core.load_chat_messages(self.root, self.cid)), 1)
++        self.assertEqual(self.fixture.calls, [])
++        self.assertEqual(BudgetLedger(self.root, self.wid).recover().attempts, ())
++
++
++class PublicationTurnRaceTests(unittest.TestCase):
++    def setUp(self):
++        self.fixture = protocol.ProtocolTests()
++        self.addCleanup(self.fixture.doCleanups)
++        self.fixture.setUp()
++        self.fixture.discover()
++        self.fixture.app.chat_model(self.fixture.ws, self.fixture.cid, {'model_ref': MODEL_ID})
++
++    def paused_preparation(self, *, after_response):
++        from contextlib import contextmanager
++        prepare = core._prefetch_raw_positions
++        reached, release = threading.Event(), threading.Event()
++        observer = threading.get_ident()
++
++        def pause(*args):
++            result = prepare(*args)
++            if (threading.get_ident() != observer and not reached.is_set()
++                    and bool(self.fixture.posts()) == after_response):
++                self.assertFalse(core._held_writer_locks())
++                reached.set()
++                if not release.wait(25):
++                    raise AssertionError('publication observer was not released')
++            return result
++
++        @contextmanager
++        def paused():
++            with patch.object(core, '_prefetch_raw_positions', pause):
++                try:
++                    yield reached
++                finally:
++                    release.set()
++
++        return paused()
++
++    def test_competing_body_during_preparation_keeps_winners_wire_and_single_reservation(self):
++        from web_alarm.turn_service import identities
++        case = self.fixture
++        other = OrdinaryApplicationChatService(case.registry, case.factory)
++        first = case.body('first request', MODEL_ID)
++        winner = {**first, 'text': 'winning request'}
++        core.save_project_context(case.workspace, 'initial context')
++        with ThreadPoolExecutor(1) as pool:
++            with self.paused_preparation(after_response=False) as reached:
++                future = pool.submit(case.app.submit_turn, case.ws, case.cid, first)
++                self.assertTrue(reached.wait(15), 'first acceptance did not start preparing')
++                core.save_project_context(case.workspace, 'context at acceptance')
++                result = other.submit_turn(case.ws, case.cid, winner)
++                self.assertEqual(result['state'], 'SUCCEEDED')
++                core.save_project_context(case.workspace, 'later context')
++            with self.assertRaises(UltraChatError) as conflict:
++                future.result(timeout=15)
++        self.assertEqual(conflict.exception.code, 'idempotency_conflict')
++        replay = case.app.submit_turn(case.ws, case.cid, winner)
++        self.assertEqual((replay['turn_id'], replay['state']), (result['turn_id'], 'SUCCEEDED'))
++        self.assertEqual(len(case.posts()), 1)
++        wire = case.posts()[0][2]
++        messages = json.loads(wire)['messages']
++        self.assertEqual([msg['content'] for msg in messages], ['context at acceptance', 'winning request'])
++        ledger = BudgetLedger(case.workspace, case.wid)
++        self.assertEqual(len(ledger.recover().attempts), 1)
++        attempt = identities(case.wid, case.cid, first['idempotency_key'])['attempt_id']
++        receipt, binding = ledger.reservation(attempt)
++        self.assertEqual(receipt.record.state, policy.KNOWN_TERMINAL)
++        self.assertEqual(binding['wire_utf8'].encode(), wire)
++        raws = core.load_chat_messages(case.workspace, case.cid)
++        self.assertEqual([r['raw_seq'] for r in raws], [1, 2])
++        self.assertEqual(raws[0]['original_text'], winner['text'])
++
++    def test_cancel_during_terminal_preparation_preserves_sent_binding_and_discards_late_answer(self):
++        from web_alarm.turn_service import identities
++        case = self.fixture
++        body = case.body('synthetic request', MODEL_ID)
++        ids = identities(case.wid, case.cid, body['idempotency_key'])
++        ledger = BudgetLedger(case.workspace, case.wid)
++        with ThreadPoolExecutor(1) as pool:
++            with self.paused_preparation(after_response=True) as reached:
++                future = pool.submit(case.app.submit_turn, case.ws, case.cid, body)
++                self.assertTrue(reached.wait(15), 'terminal publication did not start preparing')
++                sent, before = ledger.reservation(ids['attempt_id'])
++                self.assertEqual(sent.record.state, policy.SENT)
++                core.save_project_context(case.workspace, 'edited after response')
++                cancelled = case.app._turn_request('cancel', case.ws, case.cid, ids['turn_id'], {})
++                self.assertTrue(cancelled['cancel_requested'])
++            self.assertEqual(future.result(timeout=15)['state'], 'UNKNOWN')
++        replay = case.app.submit_turn(case.ws, case.cid, body)
++        self.assertEqual((replay['state'], replay['cancel_requested']), ('UNKNOWN', True))
++        self.assertEqual(len(case.posts()), 1)
++        self.assertEqual(len(ledger.recover().attempts), 1)
++        receipt, after = ledger.reservation(ids['attempt_id'])
++        self.assertEqual(receipt.record.state, policy.KNOWN_TERMINAL)
++        self.assertEqual(after, before)
++        self.assertEqual(after['wire_utf8'].encode(), case.posts()[0][2])
++        self.assertEqual([r['role'] for r in core.load_chat_messages(case.workspace, case.cid)], ['user'])
++        events = [r['event'] for r in runs.load_stream_records(case.workspace, ids['run_id'], 'SERVER')]
++        self.assertEqual(events.count('turn_result_discarded'), 1)

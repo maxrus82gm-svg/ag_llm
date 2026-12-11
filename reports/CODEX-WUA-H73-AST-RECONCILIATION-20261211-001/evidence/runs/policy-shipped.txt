@@ -1,0 +1,172 @@
+{
+  "label": "shipped",
+  "baseline_ast": "4dd412b5bdb80a870b1f26f075d73323ec0de86d75c33272cfc188dada350f96",
+  "observed_ast": "89316971735b71034850a3bd0ab6eaafebf7ee40e6f708cd29816dc102db9585",
+  "reference": "4dd412b5bdb80a870b1f26f075d73323ec0de86d75c33272cfc188dada350f96",
+  "source": "6ffec67824c7e94c565dc0a5840d3fdb59ec717e46feb5afea3836c5238807bc",
+  "graph_sha256": "4b1f35b9dd42967144c159dc2c9a462c70943b1479ae51e944048e4324cc22fa",
+  "nodes": 103,
+  "edges": 536,
+  "issues": [
+    [
+      "compressor_runtime",
+      0,
+      "PRODUCTION_REACHES_POLICY:compressor_runtime -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "gigachat_admission",
+      0,
+      "PRODUCTION_REACHES_POLICY:gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "gigachat_runtime",
+      0,
+      "PRODUCTION_REACHES_POLICY:gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "gigachat_transport",
+      0,
+      "PRODUCTION_REACHES_POLICY:gigachat_transport -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "ordinary_chat_service",
+      0,
+      "PRODUCTION_REACHES_POLICY:ordinary_chat_service -> gigachat_transport -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "ordinary_gigachat_transport",
+      0,
+      "PRODUCTION_REACHES_POLICY:ordinary_gigachat_transport -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "planner_runtime",
+      0,
+      "PRODUCTION_REACHES_POLICY:planner_runtime -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "probe_gigachat_models",
+      0,
+      "PRODUCTION_REACHES_POLICY:probe_gigachat_models -> server -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "server",
+      0,
+      "PRODUCTION_REACHES_POLICY:server -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "task_planner",
+      0,
+      "PRODUCTION_REACHES_POLICY:task_planner -> planner_runtime -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "ultra_ui",
+      0,
+      "PRODUCTION_REACHES_POLICY:ultra_ui -> web_alarm.ultra_chat -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "verifier_runtime",
+      0,
+      "PRODUCTION_REACHES_POLICY:verifier_runtime -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "wa4a_acceptance",
+      0,
+      "PRODUCTION_REACHES_POLICY:wa4a_acceptance -> web_alarm.server -> web_alarm.ordinary_provider -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "wa4o_ui_demo",
+      0,
+      "PRODUCTION_REACHES_POLICY:wa4o_ui_demo -> web_alarm.server -> web_alarm.ordinary_provider -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.__main__",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.__main__ -> web_alarm.cli -> web_alarm.server -> web_alarm.ordinary_provider -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.agent_loop",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.agent_loop -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.agent_provider_codec",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.agent_provider_codec -> web_alarm.agent_loop -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.chat_sidebar",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.chat_sidebar -> web_alarm.ultra_chat -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.cli",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.cli -> web_alarm.server -> web_alarm.ordinary_provider -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.cloudru_transport",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.cloudru_transport -> web_alarm.ultra_chat -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.colibri_turn",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.colibri_turn -> web_alarm.ultra_chat -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.launcher",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.launcher -> web_alarm.ordinary_provider -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.live_bootstrap",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.live_bootstrap -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.ordinary_chat_bridge",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.ordinary_chat_bridge -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.ordinary_chat_test_adapter",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.ordinary_chat_test_adapter -> ordinary_chat_service -> gigachat_transport -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.ordinary_provider",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.ordinary_provider -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.ordinary_test_fixture",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.ordinary_test_fixture -> web_alarm.ultra_chat -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.server",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.server -> web_alarm.ordinary_provider -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.standard_live",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.standard_live -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.turn_service",
+      0,
+      "OFFLINE_ADMISSION_GATE_CHANGED"
+    ],
+    [
+      "web_alarm.turn_service",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.turn_service -> ultra_budget_policy"
+    ],
+    [
+      "web_alarm.ultra_chat",
+      0,
+      "PRODUCTION_REACHES_POLICY:web_alarm.ultra_chat -> web_alarm.turn_service -> ultra_budget_policy"
+    ]
+  ]
+}
