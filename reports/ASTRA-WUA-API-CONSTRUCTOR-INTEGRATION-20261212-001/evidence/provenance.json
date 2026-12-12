@@ -1,0 +1,255 @@
+{
+  "task": "ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001",
+  "declared_build": 783,
+  "head": "UNKNOWN / GIT_DATA_REQUIRED",
+  "source_sha256": "97c5445107e43d2df276c681dc45f7b23eb29bbb72bca3999eecdc9a8788c9fd",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "block1_sha256_lf": "d67194eae41586eebfcdd501d11e8d9baf004b50edbc693b3e736d953b338e9c",
+  "before_slot_sha256": "0a2e94d796666c773450e8bab33e0d219c51337343af8ac894e4ac8fa88aa008",
+  "after_slot_sha256": "a997998cff23d914b7db94000dda099d5744964e0657251113b2f173086470e7",
+  "middle_sha256": "8e3cfb801417d0f114a520c51f56c8e0135d54ff14ad762bdc9ef76d4eaa23ea",
+  "docs_and_tools": {
+    "Документация/08_Старт.md": {
+      "sha256": "d13f9cd35d8794536a82886970eb1bcf7379e8ac58094efaf60e1841b0b83009",
+      "blob_lf": "0ac8d167d5757d6c03cd75b5e60ec02cfe7d7b22"
+    },
+    "Документация/000_Задачи для агента.md": {
+      "sha256": "ed7f8d3e01eb7e3180b30aa3cae8fde15ff11f266e5702667c5b38e499fb4fa4",
+      "blob_lf": "7500d2515fb6cc6a2aff2a9933e292e90eb70170"
+    },
+    "Документация/18_Регламент сопровождения документации.md": {
+      "sha256": "564d25162180c94f8817de1ada0260a76b6e097a67cab2b7313b641a7e0cf8da",
+      "blob_lf": "0946b53eec0d71d2c59cdac1e8763c9ced813c38"
+    },
+    "Документация/36.1_Обязательный регламент тестирования для LLM.md": {
+      "sha256": "84847f802d6f5d25a84231fb8e70e1fe26ca13a643c2d9f958831ed0f08a19d7",
+      "blob_lf": "f0637f11af3bfe97ee05682ca7aea2d3b6b551c8"
+    },
+    "Документация/36.4_Реестр тестов.md": {
+      "sha256": "e71f034704d8c380ab691e5a959edebbe944dd985a419679d132ed60219e0379",
+      "blob_lf": "9cfad682aee6940228d2a1cefb6d3b399ad4875b"
+    },
+    "Документация/36.5_Тактический регламент и чек-лист тестирования.md": {
+      "sha256": "35b0aaa299901193565b9eb5bf3205a9f87e004742c3cbaf5a4fc724fad75974",
+      "blob_lf": "f7e3edcf5f04c721111eb35490c236f6c752fb69"
+    },
+    "Документация/37_Старт перехода - Web Alarm Ultra.md": {
+      "sha256": "f1985ec80e83a6f00f119c38c636a9ffbd47b0bbfd3cca45043a8f67c10ac785",
+      "blob_lf": "5af8c16dd9798d2cbdbed0690b2c448c92344ba9"
+    },
+    "Документация/Блокировка.md": {
+      "sha256": "99d6fc451d662385ea1a6de4fb61a12dda63d188aacd8c1367ded06ce8119a75",
+      "blob_lf": "e1e605030e52d30ea808e48356fa2f074d6a2d6f"
+    },
+    "reports/CHATGPT-WUA-DOC-HANDOFF-20261212-001/report.md": {
+      "sha256": "6d3dd1c11631e8404e7c28e3d48b41697e5dfffd4622b3a055b67c3e7549634e",
+      "blob_lf": "50b1ddf9f6166f48e745a9e93e2aba7505accbbb"
+    },
+    "tools/task_slot_rotate.py": {
+      "sha256": "7f1fcc451e2461a58230bee26194121fbd20a7aad41d2abf06731f4a4c23eb44",
+      "blob_lf": "d6dbbb6ec7295bfa6e3b1bdb3a2427e28aa9b77b"
+    },
+    "tools/task_history.py": {
+      "sha256": "7f0f027ebe88949d44df6d5dd21a5ff0e2bcbf7d9f95375812e140551b559d9f",
+      "blob_lf": "bbeba8c4453568fb5eb4391cad3417667521bce5"
+    },
+    ".gitignore": {
+      "sha256": "8f0d12768141bb9f12b25de7691548f4c09407f9ae7e52a6bacf096f0aa4f1c7",
+      "blob_lf": "6dc536ae9f6886c33f8ee62b2abd2174e6c68e90"
+    },
+    ".github/workflows/gpt-wua-666-safety-gates.yml": {
+      "sha256": "410f1e0e60d9f29a33966c3f9be853ac829953108205f41bd21544312d01c424",
+      "blob_lf": "33b3ce9012ec57ff84e2f0bcfce1fee8c3d2ea0f"
+    },
+    ".github/workflows/wua-standard-live-offline.yml": {
+      "sha256": "6204cbb8a975c31edbea6d85b570d91fd7403d85ed12775e8bdf605ff17cf9e9",
+      "blob_lf": "b31cbea8815f4d4eae6e1e3edb14cff16df491e4"
+    },
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/manifest.json": {
+      "sha256": "fe4f71bd21aef2da984809ec34089cbb1d367830fdfa7b43c6c384f9a3d9a33e",
+      "blob_lf": "c4827056e0fb6c873d6b439ffd61b68f37882385"
+    },
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py": {
+      "sha256": "880ee3760def4862a793cf88a7d71b4e9e52591f9b75975bdd1d94f6b2d59099",
+      "blob_lf": "ba7735e83cc9b8e384eb3b881bda7b5721b51b99"
+    },
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/test_cloudru_oracle_controls.py": {
+      "sha256": "3b411222d051859c3e1d5598c70c557a226726e0807f27c5e15cbe391f7c5399",
+      "blob_lf": "e01eed1b96de1abc187b2b79faec9baf307ca51d"
+    },
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/probe_read.py": {
+      "sha256": "04e9241c57f4d3c882dce5fbf54977897b9c916c2427711349cbc0dfc3a03bca",
+      "blob_lf": "3f14ef7942dabf494b78d8a709f1855b6dd29cb3"
+    },
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/edge_smoke.py": {
+      "sha256": "2b05d1df658f3e2f4778003a53537b2e0d8ecc0574a27a1249da48d1122cbd5a",
+      "blob_lf": "e068382730a18b2d4649fd89978507655be4c2f2"
+    },
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/prepare.py": {
+      "sha256": "1d3843c00ff105c27bf297bf4d2a16a6e63957cc41d86ba2d79a978239b37b03",
+      "blob_lf": "dd1a6ecf0f11741e99515b4700dec19d3e77d565"
+    },
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/baseline.json": {
+      "sha256": "d1fb3eeeaa8337d2d31f09a25c0860ce8a09adbc06d355ea9f41e8e766f8809c",
+      "blob_lf": "1779a28a5ea0eca75c1f128577cad0a9e99a61bf"
+    },
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/changes.json": {
+      "sha256": "ff6e7f35f770ee154b5c1808e0d1ff238c02e9e11d082723818829763cde0f78",
+      "blob_lf": "4064ce57c1ad7ad16deed53ba8ba937f3221930e"
+    },
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/diff.patch": {
+      "sha256": "e26491ac0f563ac0f287ef5d2158275cadab09f594a7ddbf501c89b838b35611",
+      "blob_lf": "b21bae72921fb0d4e620445026c136779fd91585"
+    },
+    "reports/H74-turn-access-20261212/manifest.json": {
+      "sha256": "3a23881d10c797bf235ac4f67a4b6505dfef8d9315b34826ff468ab576a01fa3",
+      "blob_lf": "d63cacede026bdb4137b40f81db1b3c94da7b2f0"
+    },
+    "reports/H74-turn-access-20261212/evidence/runs.json": {
+      "sha256": "128802db4bed75c1f10e7b396a88323b10b3d7984d3f48d719201e5f1451de7e",
+      "blob_lf": "944865a9b666f12747d3d369c532c3a89b7f8adf"
+    },
+    "reports/H74-turn-access-20261212/evidence/sources.json": {
+      "sha256": "8bc5547f05570e25517f0a04759a1fd327a0117088e0255dddef78a1062ca5f5",
+      "blob_lf": "05a09fb6562e2e50a02331d695acd43018ea7fdf"
+    },
+    "reports/H74-turn-access-20261212/fix.patch": {
+      "sha256": "a505eecb56794749828a5b006bd9a1ca62acd298930636d84b7693b0baceb1b2",
+      "blob_lf": "085c3819490f864011bc440a5a3c9d94f5be1c2c"
+    },
+    "reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/diagnostics/detail.py": {
+      "sha256": "19f8851e5d3babe701c92c6f133cdbe38ff8f5688d9cba77badd0d30ed0f7838",
+      "blob_lf": "a5de7c970f2d3196c890aba3dcfb345882539b85"
+    },
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py": {
+      "sha256": "0549ed2a5ea326f8268bd78d71c9b5ecbc885a5391a8ef1e0d7e9b97e03cfa35",
+      "blob_lf": "9a2c5fdb47bb2f4182325a6b59714306d6563748"
+    },
+    "reports/CODEX-WUA-H73-AST-RECONCILIATION-20261211-001/evidence/runs/final-risk.txt": {
+      "sha256": "155875965b1961c925cb5ed106e9266c71d3863c56298f66ff828087e2788a14",
+      "blob_lf": "bef38562da023b8ee6a91c7d21735e53de796b18"
+    },
+    "reports/CODEX-WUA-EXTERNAL-API-OFFLINE-20261210-001/evidence/test_cloudru_oracle_controls.py": {
+      "sha256": "3b411222d051859c3e1d5598c70c557a226726e0807f27c5e15cbe391f7c5399",
+      "blob_lf": "e01eed1b96de1abc187b2b79faec9baf307ca51d"
+    },
+    "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/audit.py": {
+      "sha256": "acce303209d351fbb20e21c4a3207d938b9ca0b8a0989ec4cb89d9766b78f511",
+      "blob_lf": "b298b066ca0746e6e565ea3b60526942d391edb1"
+    },
+    "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/web50_probe.py": {
+      "sha256": "387008fd19aec4f42f68ff6c5ff662fa4ac3e7478b58003a58237c4e71be38ef",
+      "blob_lf": "5a2010e5a763313d943102fa86a406666bf12a2f"
+    },
+    "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/verify.py": {
+      "sha256": "86dadf854393831ed7fab42a6fc839d068ebcb7fbb2f6dc488f4de8b384a40db",
+      "blob_lf": "0d137cc4c3515acccafa27053f51f410290245bc"
+    },
+    "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/reconstruct.py": {
+      "sha256": "67399c3b324a43bd6c165b420945ce30274640ea80c4826cefda1503d0aa68f2",
+      "blob_lf": "499255f8daa02e0544b1b3ca1fedd6ccbc034fab"
+    },
+    "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/evidence/reconstruction.json": {
+      "sha256": "e593a84ca923a65d14c7ed67eef37e99e4b977cd54384bccbf1739940dd48ca5",
+      "blob_lf": "8f93168084f1c9ebdbbfcf716e9537e38bcf55f4"
+    },
+    "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/amendment_01.md": {
+      "sha256": "04266fe38e606a082068462d61d967b126b62f1e2955ad23ddd25eb49c3ac954",
+      "blob_lf": "0a913143e169e73ce04e30e32ffb842e64718133"
+    }
+  },
+  "environment": {
+    "httpx": {
+      "version": "0.28.1",
+      "dist_info": {
+        "METADATA": "531f4bdcf189bd25941b2d33f3942e5898744b6d530b5ac2999542b3e6648dce",
+        "RECORD": "35a6e3b571e5b80d94b5d1905ff8bb9d72fd3db0e115bade4778ec4f41e3eda9"
+      }
+    },
+    "pywin32": {
+      "version": "312",
+      "dist_info": {
+        "METADATA": "77f53e90408dd3bdcf5f73a20d6548504313dee2ad34f8b3794b2202583a84b1",
+        "RECORD": "2e05c3ececec6e47ee295fa1d039608d6cae009f4cfb7bb4a36fe659b11cd42e"
+      }
+    },
+    "mcp": {
+      "version": "2.2.0",
+      "dist_info": {
+        "METADATA": "682e2bce92a038adda1ca98b1250798ae9e30787ed8a4dfc76700c3b16d2468e",
+        "RECORD": "243dae240712155068a64869db8c041e2aa1250734aa25437ea5944f160e2d35"
+      }
+    },
+    "jsonschema": {
+      "version": "4.26.0",
+      "dist_info": {
+        "METADATA": "98b370e46b7e4cfd6e1d0a42b337e4bf6ef84876d100e66548a5a3c37f25010d",
+        "RECORD": "0f5cc3966e8be3ebfb6663ff035030814f88c760d816b336e518e8636eae5fcd"
+      }
+    },
+    "python": {
+      "version": "3.12.10",
+      "executable_sha256": "0b471133e110cfb53a061cad528ce8e517d7b9ac41a0a396c39ad795a487fc14"
+    },
+    "node": {
+      "version": "v22.20.0",
+      "executable_sha256": "fdddbf4581e046b8102815d56208d6a248950bb554570b81519a8a5dacfee95d"
+    }
+  },
+  "changed_dependencies_vs_H75": [],
+  "web50_reference": {
+    "head": "6fefcbe9aaa99bde4eb45c10b4b5eb1f21650129",
+    "files": 456,
+    "results": {
+      "h74": 0,
+      "api": 0
+    },
+    "source_unchanged": true,
+    "probe_sha256": "387008fd19aec4f42f68ff6c5ff662fa4ac3e7478b58003a58237c4e71be38ef"
+  },
+  "source_readback": {
+    "HOME": {
+      "files": 456,
+      "exact": 456,
+      "differences": {}
+    },
+    "web50-verify-782-1212/r": {
+      "files": 456,
+      "exact": 456,
+      "differences": {}
+    },
+    "i76/app": {
+      "files": 456,
+      "exact": 455,
+      "differences": {
+        "WEB_ALARM_START.md": "054e8e2f9fc0557989bfc0a67d4faeb549ad2c8f8700d49bf8f1118179c06651"
+      }
+    },
+    "i76/gates": {
+      "files": 456,
+      "exact": 455,
+      "differences": {
+        "WEB_ALARM_START.md": "054e8e2f9fc0557989bfc0a67d4faeb549ad2c8f8700d49bf8f1118179c06651"
+      }
+    },
+    "i76/edge": {
+      "files": 456,
+      "exact": 455,
+      "differences": {
+        "WEB_ALARM_START.md": "054e8e2f9fc0557989bfc0a67d4faeb549ad2c8f8700d49bf8f1118179c06651"
+      }
+    },
+    "i76/storage": {
+      "files": 456,
+      "exact": 455,
+      "differences": {
+        "WEB_ALARM_START.md": "054e8e2f9fc0557989bfc0a67d4faeb549ad2c8f8700d49bf8f1118179c06651"
+      }
+    },
+    "r76/final": {
+      "files": 456,
+      "exact": 456,
+      "differences": {}
+    }
+  }
+}

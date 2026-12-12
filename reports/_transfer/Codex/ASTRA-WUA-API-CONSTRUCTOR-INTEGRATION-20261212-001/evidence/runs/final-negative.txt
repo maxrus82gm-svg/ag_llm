@@ -1,0 +1,26 @@
+test_N01 (test_negative_controls.NegativeControls.test_N01) ... ok
+test_N02 (test_negative_controls.NegativeControls.test_N02) ... ok
+test_N03 (test_negative_controls.NegativeControls.test_N03) ... ok
+test_N04 (test_negative_controls.NegativeControls.test_N04) ... ok
+test_N05 (test_negative_controls.NegativeControls.test_N05) ... ok
+test_N06 (test_negative_controls.NegativeControls.test_N06) ... ok
+test_N07 (test_negative_controls.NegativeControls.test_N07) ... ok
+test_N08 (test_negative_controls.NegativeControls.test_N08) ... ok
+test_artificial_hold_is_detected (test_cloudru_oracle_controls.CloudRuOracleControls.test_artificial_hold_is_detected) ... ok
+test_unexpected_dispatch_in_mock_trace_is_detected (test_cloudru_oracle_controls.CloudRuOracleControls.test_unexpected_dispatch_in_mock_trace_is_detected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 60.986s
+
+OK
+N01: EXPECTED RED (test_local_write_capability: 200 != 403)
+N02: EXPECTED RED (test_no_plaintext: canary appeared in durable storage)
+N03: EXPECTED RED (test_no_response_or_diagnostic_echo: canary appeared in response)
+N04: EXPECTED RED (test_stale_revision_does_not_write: ApiError not raised)
+N05: EXPECTED RED (test_failed_rotation_keeps_referenced_secret: previous credential was removed before commit)
+N06: EXPECTED RED (test_cloud_connection_confers_no_generation: True is not false)
+N07: EXPECTED RED (test_provider_destination_is_server_owned: ApiError not raised)
+N08: EXPECTED RED (test_s2_policy_boundary: PRODUCTION_REACHES_POLICY:planner_runtime)
+STANDARD_NOT_HELD EXPECTED RED test_registered_standard_sends_selected_cloudru_without_catalog_preflight
+CATALOG_NO_POST EXPECTED RED test_catalog_probe_does_not_authorize_a_turn
+OFFLINE_NETWORK_DENIALS=0

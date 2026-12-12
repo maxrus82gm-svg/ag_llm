@@ -399,6 +399,39 @@ class CloudRuApplicationTests(s5.Fixture):
                          ["user"])
 
 
+class OrdinaryTerminalBindingTests(s5.Fixture):
+    def test_changed_binding_after_sent_keeps_liability_and_reopens_unknown(self):
+        fixture = transport.OfflineHTTPFixture(body=b'{}')
+        self.service = OrdinaryCoreChatService(self.registry, self.root, http_fixture=fixture)
+        ws, cid = self.create_chat('Terminal binding')
+        root = Path(self.registry.get(ws).workspace_root)
+        wid = core.read_workspace_identity_bounded(root)['workspace_id']
+        ledger = BudgetLedger(root, wid)
+        body = self.body('original request')
+        token = transport.OfflineHTTPFixture.token
+        sent = []
+
+        async def change_transport(client):
+            value = await token(client)
+            sent.append(ledger.recover().attempts[0])
+            self.service._owners[(wid, cid)][1]._offline_adapter._transport = object()
+            return value
+
+        with patch.object(transport.OfflineHTTPFixture, 'token', change_transport):
+            with self.assertRaises(UltraChatError) as refusal:
+                self.service.submit_turn(ws, cid, body)
+        self.assertEqual((refusal.exception.status, refusal.exception.code), (409, 'ordinary_binding_changed'))
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0].state, policy.SENT)
+        self.assertGreater(sent[0].liability_tokens, 0)
+        reopened = OrdinaryCoreChatService(self.registry, self.root, http_fixture=fixture)
+        self.assertEqual(reopened.submit_turn(ws, cid, body)['state'], 'UNKNOWN')
+        self.assertEqual(ledger.recover().attempts, tuple(sent))
+        self.assertEqual([row['role'] for row in core.load_chat_messages(root, cid)], ['user'])
+        self.assertEqual(fixture.requests, [])
+        self.assertEqual(fixture.token_calls, 1)
+
+
 class ApplicationTests(s5.Fixture):
     serve = s5.HttpAndTkTests.serve
     http = s5.HttpAndTkTests.http

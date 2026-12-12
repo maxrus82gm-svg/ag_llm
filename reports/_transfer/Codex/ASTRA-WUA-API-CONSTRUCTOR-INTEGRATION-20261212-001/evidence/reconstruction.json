@@ -1,0 +1,40 @@
+{
+  "779": {
+    "count": 76,
+    "manifest": "fe4f71bd21aef2da984809ec34089cbb1d367830fdfa7b43c6c384f9a3d9a33e",
+    "changed": 12,
+    "patch": "e26491ac0f563ac0f287ef5d2158275cadab09f594a7ddbf501c89b838b35611"
+  },
+  "780": {
+    "count": 23,
+    "manifest": "3a23881d10c797bf235ac4f67a4b6505dfef8d9315b34826ff468ab576a01fa3",
+    "changed": 5,
+    "patch": "a505eecb56794749828a5b006bd9a1ca62acd298930636d84b7693b0baceb1b2"
+  },
+  "baseline": {
+    "files": 455,
+    "closure_lf": "7ed2fc24a8ec39f0caefd2b07b3ddeb767dc12aac364c6b92c13a1bf5f4e3100",
+    "byte_matches": 455
+  },
+  "shared": [
+    "rt002_multimodel_reconciliation.json",
+    "test_web_alarm_ordinary_application.py",
+    "web_alarm/turn_service.py"
+  ],
+  "before_reconciliation": {
+    "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+    "gigachat_runtime.py": "ddf22762c5efc4d1549781df1cf6a86e7559dd57bca012db238bff5280f26fb7",
+    "model_registry.py": "a47afe85ae553700218d42441eb4ec57f1caf1125451e760d74ac226a64af968",
+    "rt002_multimodel_reconciliation.json": "a3066cf7de0421473ba0289e955772c8e92a89e17da7be3492de11b8b0416c16",
+    "test_web_alarm_api_constructor.py": "4698056ddd76a455b095d7f3fbdb009e83021a4e1e00d3b9b073a79d4a434136",
+    "test_web_alarm_evm_ui.js": "17558430548268da93ae1cfba6901119245ab2c98f9b1229956b0387d857af8b",
+    "test_web_alarm_ordinary_application.py": "4e1797b69fa0ce2632f74f4e2c2ad62f1ad693d4d5b0ec388cf1c244d209bc44",
+    "web_alarm/cloudru_transport.py": "88cd7a0dfcb7335832af0da9e3da76df352fad62f5383403aa908a3cc3423f6b",
+    "web_alarm/model_cards.py": "ad199a1391d90381bd7a0d5aed878356d472b2a3d9f65ec73bb970ffbd0205c0",
+    "web_alarm/ordinary_provider.py": "4f49f406a09e9ee13dac3be9aa4843a220c150c30f6f6a2655389effb84ba07f",
+    "web_alarm/server.py": "9da6d981cba5ff912b9f9d8916dabaf3ebdb4d7f89b1c5749186b3f7038ccadd",
+    "web_alarm/turn_service.py": "63e146ded99be46da9abf3d41fa3f905762d6e70d051354829eb389c4f79b0db",
+    "web_alarm/ui.py": "c89fbf98cc9d961e4a0adc1e86a9c3f457c75157e031c37d93e21ad797342d48",
+    "web_alarm/ultra_connections.py": "3683f2e9792322ef0e8d586617bdc5e564cfb500e85353a00c168f1b0d53bff8"
+  }
+}

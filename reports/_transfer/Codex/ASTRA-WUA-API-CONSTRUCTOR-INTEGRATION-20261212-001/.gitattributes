@@ -1,0 +1,11 @@
+# Preserve byte hashes of newly published snapshots and receipts across Windows checkouts.
+*.md text eol=lf
+*.patch text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.py text eol=lf
+# The existing probe and first receipt keep their original checkout settings.
+web50_probe.py !text !eol
+evidence/reconstruction.json !text !eol
+# The shell test embeds five CRLF lines in a mixed diagnostic receipt.
+evidence/runs/run-core-bridge.txt -text !eol

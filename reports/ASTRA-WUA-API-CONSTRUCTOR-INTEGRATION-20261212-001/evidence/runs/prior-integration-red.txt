@@ -1,0 +1,19 @@
+test_cloud_name_is_a_default_not_a_wire_id_or_a_forced_alias (test_web_alarm_api_constructor.ConstructorTests.test_cloud_name_is_a_default_not_a_wire_id_or_a_forced_alias) ... FAIL
+test_extra_cloud_binding_never_inherits_primary_turn_authority (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_extra_cloud_binding_never_inherits_primary_turn_authority) ... ok
+
+======================================================================
+FAIL: test_cloud_name_is_a_default_not_a_wire_id_or_a_forced_alias (test_web_alarm_api_constructor.ConstructorTests.test_cloud_name_is_a_default_not_a_wire_id_or_a_forced_alias)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\union\test_web_alarm_api_constructor.py", line 55, in test_cloud_name_is_a_default_not_a_wire_id_or_a_forced_alias
+    self.assertEqual(models[CLOUDRU_MODEL_ID]["display_name"], "GigaChat 4")
+AssertionError: 'GigaChat/GigaChat-4-708B-A41' != 'GigaChat 4'
+- GigaChat/GigaChat-4-708B-A41
++ GigaChat 4
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.038s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

@@ -1,0 +1,49 @@
+ID H-CODEX-000076; part record; lines 1-20/20
+{
+  "schema": 1,
+  "id": "ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001",
+  "history_id": "H-CODEX-000076",
+  "agent": "codex",
+  "title": "ASTRA — Интеграция универсального конструктора API и исправлений безопасности TurnService",
+  "date": "2026-12-12",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED",
+  "sources": {
+    "assignment": {
+      "path": "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/handoff_task.md",
+      "sha256": "5e8e4fd28643afbdc2739eb9bc8d0fb6e7970403c65389dc35bda0b2074cf813"
+    },
+    "report": {
+      "path": "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/report.md",
+      "sha256": "9cc5053939dace4bbce0808f5b867f3cd308c353d8d2b71cb71d551b6f953282"
+    }
+  }
+}
+
+ID H-CODEX-000076; part assignment; lines 1-12/367
+# Снимок постановки `ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001` — перенос БЛОК 1 → БЛОК 1.1
+
+| Поле | Значение |
+|---|---|
+| TASK ID | `ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001` |
+| Карточка | `Документация/000_Задачи Codex.md` |
+| Дата переноса | 2026-12-12 |
+| Статус | `SUBMITTED / REVIEW PENDING` — сдано исполнителем; независимая приёмка не выполнена |
+| SHA-256 постановки (UTF-8, концы строк LF) | `d67194eae41586eebfcdd501d11e8d9baf004b50edbc693b3e736d953b338e9c` |
+| Строк постановки | 296 |
+| CHAT-ONLY AMENDMENT | 1, ниже |
+| Отчёт | `reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/report.md` |
+
+ID H-CODEX-000076; part report; lines 1-12/70
+# Интеграция конструктора внешних API и безопасности TurnService
+
+**TASK ID:** `ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001`  
+**12.12.2026 · Astra · RESULT READY / AUTHOR TESTED OFFLINE · независимая приёмка OPEN**  
+Профиль №37, этап 4 E1 и этап 6. Передача владельцем [AMENDMENT 01](amendment_01.md) продолжает ту же постановку. Применён №18 в редакции от 12.12.2026. Состояние сдачи удостоверяют штатная запись task_record.json, точный снимок handoff_task.md и evidence/finish.json с evidence/readback.json. Результат технической работы и результат приёмки учитываются отдельно.
+
+## Что сделано
+
+1. Сверены [отчёт WEB_50](../CHATGPT-WUA-DOC-HANDOFF-20261212-001/report.md), исходная карточка, H75, дополнение H74, журналы и рабочие исходники. Обе реализации уже присутствовали в проекте. Сохранены пять исходных материалов предшественника, его RED, неполные попытки, исходные манифесты, история и документы. [Происхождение](evidence/provenance.json), [первичные попытки](evidence/input_runs.json).
+2. Подтверждена совместимость пересечений в TurnService, тестах Ordinary и контроле S1/S2. В составе 14 путей объединены 12 и 5 путей с тремя пересечениями. Сохранены H74, один редактор EVM и реестр, динамические поля, несколько моделей на одном профиле, защищённое хранение, миграция, пользовательские имена, история и статусы. Для известного ID по умолчанию показывается GigaChat 4. Имя не меняет технический ID. Повторное добавление модели сохраняет метаданные. [Разбор конфликтов, блокировок и AST](architecture.md).
+3. Обнаружен и устранён воспроизводимый дефект обработки отказа после регистрации SENT. Продолжение меняет только одну точку в web_alarm/turn_service.py, добавляет постоянный тест в test_web_alarm_ordinary_application.py и корректирует один проверенный отпечаток в rt002_multimodel_reconciliation.json. [Три файла](continuation.patch), [их SHA до и после](evidence/candidate.json). Локальные LLM, Client, Manager, контракт Colibri, launcher, общие документы и рабочие данные не менялись.
+

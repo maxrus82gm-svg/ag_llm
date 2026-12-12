@@ -1,0 +1,53 @@
+{
+  "task": "CLAUDE-RT002-S2-001",
+  "mode": "core",
+  "sandbox": "<scratch>\\bb30b4\\temp\\claude-rt002-s2-14c3j8w0",
+  "python": "3.12.10",
+  "gate": {
+    "status": "FAIL",
+    "exit_code": 1,
+    "reasons": [
+      "FAILURES:1"
+    ]
+  },
+  "counts": {
+    "run": 73,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "manifest_size": 73,
+  "failures": [
+    "__main__.IsolationTests.test_no_production_module_imports_the_policy_yet"
+  ],
+  "errors": [],
+  "skipped": [],
+  "isolation_violations": [],
+  "problems": [],
+  "selected": null,
+  "dataset_sha256": "8a3ea10b75280ece550138af9a912b161997e17f5f3f17c894686961babf90ce",
+  "elapsed_seconds": 10.467,
+  "log": "<scratch>\\bb30b4\\temp\\claude-rt002-s2-14c3j8w0\\unittest.log",
+  "log_sha256": "eb157d375f2c18e5098b1eedf47deb50b7c004637087a3a9439e62fb209ef487"
+}
+
+FAIL: test_no_production_module_imports_the_policy_yet (__main__.IsolationTests.test_no_production_module_imports_the_policy_yet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\green\test_rt002_s2_budget_policy.py", line 1906, in test_no_production_module_imports_the_policy_yet
+    self.assertEqual(result["issues"], [])
+AssertionError: Lists differ: [('compressor_runtime', 0, 'PRODUCTION_REA[4927 chars]cy')] != []
+
+First list contains 32 additional elements.
+First extra element 0:
+('compressor_runtime', 0, 'PRODUCTION_REACHES_POLICY:compressor_runtime -> gigachat_admission -> gigachat_runtime -> web_alarm.turn_service -> ultra_budget_policy')
+
+Diff is 5589 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 73 tests in 10.464s
+
+FAILED (failures=1)
+

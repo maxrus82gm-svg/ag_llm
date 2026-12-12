@@ -1,0 +1,72 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "82b0a1265c41e9a8b8ae68afacf79a9079d8c5d676bb8b7dc04f157bae0025b4",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 54,
+    "b1e": 351,
+    "b11b": 357,
+    "b11e": 719
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001",
+    "problems": [],
+    "title": "ASTRA — Интеграция универсального конструктора API и исправлений безопасности TurnService",
+    "lines": 296
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001",
+    "copy_sha256": "695a4e7d82e22609871a3f77dad4734bbaed1285401c156cf16be128902e53c2",
+    "history_id": "H-CODEX-000075",
+    "history_record": "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "82b0a1265c41e9a8b8ae68afacf79a9079d8c5d676bb8b7dc04f157bae0025b4",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001",
+    "copy_sha256": "695a4e7d82e22609871a3f77dad4734bbaed1285401c156cf16be128902e53c2",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/handoff_task.md",
+    "archive_sha256": "81b5aac6be16cd9e4ce8cd28809bfa9fa6d860584e15b700593389fc962d4e53"
+   },
+   "history_id": "H-CODEX-000076",
+   "new_card_sha256": "256b6f475af23e645837bf807ac7de9d2bc3d6c9af5d6283b6a36c76e1f64cbc",
+   "copy_sha256_lf": "d67194eae41586eebfcdd501d11e8d9baf004b50edbc693b3e736d953b338e9c",
+   "copy_lines": 296,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 1,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  }
+ ],
+ "result": "REFUSED",
+ "problems": [
+  {
+   "code": "ARCHIVE_CREATE_FAILED",
+   "detail": "handoff_task.md: PermissionError"
+  }
+ ],
+ "card_unchanged": true
+}

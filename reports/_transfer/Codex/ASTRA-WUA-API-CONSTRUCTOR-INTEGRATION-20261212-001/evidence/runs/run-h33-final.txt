@@ -1,0 +1,66 @@
+test_cancel_during_token_wait_zero_http_no_retry (test_web_alarm_gigachat_transport.HTTPTransportTests.test_cancel_during_token_wait_zero_http_no_retry) ... ok
+test_post_token_binding_or_client_url_changes_are_zero_http (test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_token_binding_or_client_url_changes_are_zero_http) ... 
+  test_post_token_binding_or_client_url_changes_are_zero_http (test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_token_binding_or_client_url_changes_are_zero_http) (mode='policy') ... ERROR
+  test_post_token_binding_or_client_url_changes_are_zero_http (test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_token_binding_or_client_url_changes_are_zero_http) (mode='transport') ... ERROR
+
+======================================================================
+ERROR: test_post_token_binding_or_client_url_changes_are_zero_http (test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_token_binding_or_client_url_changes_are_zero_http) (mode='policy')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\final\test_web_alarm_gigachat_transport.py", line 247, in test_post_token_binding_or_client_url_changes_are_zero_http
+    try:self.assertNotEqual(self.service.submit_turn(ws,cid,self.body(mode))['state'],'SUCCEEDED')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\ultra_chat.py", line 615, in submit_turn
+    return turns.submit(root, workspace_id, chat_id,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\turn_service.py", line 912, in submit
+    return self._execute(root,workspace_id,chat_id,ids['turn_id'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\turn_service.py", line 937, in _execute
+    return self._execute_bound(root,workspace_id,chat_id,turn_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\turn_service.py", line 971, in _execute_bound
+    return self._execute_offline(root, workspace_id, chat_id, turn_id, start, prepared)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\turn_service.py", line 1116, in _execute_offline
+    self._ordinary_terminal(root, workspace_id, turn, prepared, result)
+  File "<scratch>\final\web_alarm\turn_service.py", line 1074, in _ordinary_terminal
+    expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\turn_service.py", line 1003, in _ordinary_envelope
+    raise chat.PreSendDenied('ordinary_binding_changed')
+ordinary_chat_service.PreSendDenied: ordinary_binding_changed
+
+======================================================================
+ERROR: test_post_token_binding_or_client_url_changes_are_zero_http (test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_token_binding_or_client_url_changes_are_zero_http) (mode='transport')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\final\test_web_alarm_gigachat_transport.py", line 247, in test_post_token_binding_or_client_url_changes_are_zero_http
+    try:self.assertNotEqual(self.service.submit_turn(ws,cid,self.body(mode))['state'],'SUCCEEDED')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\ultra_chat.py", line 615, in submit_turn
+    return turns.submit(root, workspace_id, chat_id,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\turn_service.py", line 912, in submit
+    return self._execute(root,workspace_id,chat_id,ids['turn_id'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\turn_service.py", line 937, in _execute
+    return self._execute_bound(root,workspace_id,chat_id,turn_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\turn_service.py", line 971, in _execute_bound
+    return self._execute_offline(root, workspace_id, chat_id, turn_id, start, prepared)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\turn_service.py", line 1116, in _execute_offline
+    self._ordinary_terminal(root, workspace_id, turn, prepared, result)
+  File "<scratch>\final\web_alarm\turn_service.py", line 1074, in _ordinary_terminal
+    expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\final\web_alarm\turn_service.py", line 1003, in _ordinary_envelope
+    raise chat.PreSendDenied('ordinary_binding_changed')
+ordinary_chat_service.PreSendDenied: ordinary_binding_changed
+
+----------------------------------------------------------------------
+Ran 2 tests in 13.621s
+
+FAILED (errors=2)
+OFFLINE_NETWORK_DENIALS=0

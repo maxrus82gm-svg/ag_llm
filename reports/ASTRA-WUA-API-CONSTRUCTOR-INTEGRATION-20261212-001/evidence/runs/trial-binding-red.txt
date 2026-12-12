@@ -1,0 +1,34 @@
+test_changed_binding_after_sent_keeps_liability_and_reopens_unknown (test_web_alarm_ordinary_application.OrdinaryTerminalBindingTests.test_changed_binding_after_sent_keeps_liability_and_reopens_unknown) ... ERROR
+
+======================================================================
+ERROR: test_changed_binding_after_sent_keeps_liability_and_reopens_unknown (test_web_alarm_ordinary_application.OrdinaryTerminalBindingTests.test_changed_binding_after_sent_keeps_liability_and_reopens_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_ordinary_application.py", line 422, in test_changed_binding_after_sent_keeps_liability_and_reopens_unknown
+    self.service.submit_turn(ws, cid, body)
+  File "<scratch>\red\web_alarm\ultra_chat.py", line 615, in submit_turn
+    return turns.submit(root, workspace_id, chat_id,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\turn_service.py", line 912, in submit
+    return self._execute(root,workspace_id,chat_id,ids['turn_id'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\turn_service.py", line 937, in _execute
+    return self._execute_bound(root,workspace_id,chat_id,turn_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\turn_service.py", line 971, in _execute_bound
+    return self._execute_offline(root, workspace_id, chat_id, turn_id, start, prepared)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\turn_service.py", line 1116, in _execute_offline
+    self._ordinary_terminal(root, workspace_id, turn, prepared, result)
+  File "<scratch>\red\web_alarm\turn_service.py", line 1074, in _ordinary_terminal
+    expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\turn_service.py", line 1003, in _ordinary_envelope
+    raise chat.PreSendDenied('ordinary_binding_changed')
+ordinary_chat_service.PreSendDenied: ordinary_binding_changed
+
+----------------------------------------------------------------------
+Ran 1 test in 2.026s
+
+FAILED (errors=1)
+OFFLINE_NETWORK_DENIALS=0

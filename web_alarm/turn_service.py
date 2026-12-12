@@ -1071,7 +1071,14 @@ class TurnService(AgentTurnSupport):
         receipt, envelope = ledger.reservation(turn['attempt_id'])
         if receipt.record.state != 'SENT':
             raise ValueError('Ordinary terminal has no committed SENT')
-        expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))
+        try:
+            expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))
+        except chat.PreSendDenied as exc:
+            if exc.code != 'ordinary_binding_changed':
+                raise
+            # SENT is durable. A changed binding cannot prove zero send or settle the reservation.
+            raise UltraChatError(409, 'ordinary_binding_changed',
+                                 'Turn binding changed after admission. The outcome is unknown.') from None
         if envelope != expected_envelope:
             raise ValueError('Ordinary terminal envelope changed')
         usage = None

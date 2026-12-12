@@ -1,0 +1,109 @@
+{
+  "task_id": "ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001",
+  "history_id": "H-CODEX-000076",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED",
+  "result": "OK",
+  "mode": "tools/task_slot_rotate.py finish --headless --apply with expected-card-sha256, unchanged assignment and 1 chat-only amendment",
+  "first_attempt": {
+    "result": "REFUSED",
+    "problem": {
+      "code": "ARCHIVE_CREATE_FAILED",
+      "detail": "handoff_task.md: PermissionError"
+    },
+    "card_unchanged": true,
+    "reason": "atomic immutable archive creation refused in sandbox; same command succeeded outside sandbox"
+  },
+  "steps": [
+    {
+      "command": "check",
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "result": "DRY RUN OK"
+    },
+    {
+      "command": "apply",
+      "result": "ROTATED"
+    },
+    {
+      "command": "readback",
+      "result": "OK"
+    }
+  ],
+  "before": "82b0a1265c41e9a8b8ae68afacf79a9079d8c5d676bb8b7dc04f157bae0025b4",
+  "after": "256b6f475af23e645837bf807ac7de9d2bc3d6c9af5d6283b6a36c76e1f64cbc",
+  "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+  },
+  "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001",
+    "copy_sha256": "d67194eae41586eebfcdd501d11e8d9baf004b50edbc693b3e736d953b338e9c",
+    "history_id": "H-CODEX-000076",
+    "history_record": "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/task_record.json",
+    "problems": []
+  },
+  "outside_slots_verified": {
+    "before_slot_sha256": "0a2e94d796666c773450e8bab33e0d219c51337343af8ac894e4ac8fa88aa008",
+    "middle_sha256": "8e3cfb801417d0f114a520c51f56c8e0135d54ff14ad762bdc9ef76d4eaa23ea",
+    "after_slot_sha256": "a997998cff23d914b7db94000dda099d5744964e0657251113b2f173086470e7"
+  },
+  "assignment_copy_lf_sha256": "d67194eae41586eebfcdd501d11e8d9baf004b50edbc693b3e736d953b338e9c",
+  "copied_exact": true,
+  "assignment_lines": 296,
+  "chat_amendment_count": 1,
+  "amendment_lf_sha256": "04266fe38e606a082068462d61d967b126b62f1e2955ad23ddd25eb49c3ac954",
+  "amendment_exact": true,
+  "previous_history_id": "H-CODEX-000075",
+  "previous_history_preserved": {
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/task_record.json": "be4a058ea68d40d82357af84f1ad7dd731fa82609f115449d18c45548c1296a2",
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/handoff_task.md": "81b5aac6be16cd9e4ce8cd28809bfa9fa6d860584e15b700593389fc962d4e53",
+    "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/report.md": "3b9d7e751ea1eec0148df04d85cca98867fc02826c68d97500dcdc6537d337b8"
+  },
+  "task_record_sha256": "23c01e6e8369c0b431a92aa3e3230fd538d6306c951c6902e500f649bafe17d8",
+  "sources": {
+    "assignment": {
+      "path": "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/handoff_task.md",
+      "sha256": "5e8e4fd28643afbdc2739eb9bc8d0fb6e7970403c65389dc35bda0b2074cf813"
+    },
+    "report": {
+      "path": "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/report.md",
+      "sha256": "9cc5053939dace4bbce0808f5b867f3cd308c353d8d2b71cb71d551b6f953282"
+    }
+  },
+  "history_read_command": "python -B -X utf8 tools/task_history.py --max-tokens 4000 read --id H-CODEX-000076",
+  "history_parts": "record and both source files compared via --part and successive --start-line / --lines (12 lines per chunk)",
+  "history_read_verified": {
+    "assignment": {
+      "lines": 367,
+      "history_read_sha256_lf": "5e8e4fd28643afbdc2739eb9bc8d0fb6e7970403c65389dc35bda0b2074cf813",
+      "compared": true
+    },
+    "report": {
+      "lines": 70,
+      "history_read_sha256_lf": "9cc5053939dace4bbce0808f5b867f3cd308c353d8d2b71cb71d551b6f953282",
+      "compared": true
+    }
+  },
+  "history_record_projection_equal": true,
+  "previous_field_omitted_by_reader": "verified empty in canonical task_record.json",
+  "pre_finish_manifest_sha256": "d8ceb01b4fe150b698d2cb057244cfe03dea8ecf2ce2d2b6bf8eda4b166fb738",
+  "pre_finish_payload_equal": true,
+  "transfer": {
+    "sha256": "72df69a83d34594e2618e9c86ca58fb4d70b4d935f212d3d6c5429a80feef696",
+    "files": 114,
+    "bytes": 1784113
+  },
+  "source_sha256": "508395f292244fec04847dcafc3cd0bcc514c38cc922eb0cd565a1cf8e9d7ccd",
+  "sources_verified": 456,
+  "block_read": {
+    "sha256": "99d6fc451d662385ea1a6de4fb61a12dda63d188aacd8c1367ded06ce8119a75",
+    "blob_lf": "e1e605030e52d30ea808e48356fa2f074d6a2d6f"
+  },
+  "git_head": "UNKNOWN / GIT_DATA_REQUIRED",
+  "ci_b": "NOT RUN"
+}

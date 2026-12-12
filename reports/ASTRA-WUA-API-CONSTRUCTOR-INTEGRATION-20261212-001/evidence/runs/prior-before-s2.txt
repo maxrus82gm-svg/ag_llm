@@ -1,0 +1,60 @@
+{
+  "task": "CLAUDE-RT002-S2-001",
+  "mode": "core",
+  "sandbox": "<scratch>\\b50e36\\temp\\claude-rt002-s2-9m6pmpc9",
+  "python": "3.12.10",
+  "gate": {
+    "status": "FAIL",
+    "exit_code": 1,
+    "reasons": [
+      "ERRORS:1"
+    ]
+  },
+  "counts": {
+    "run": 73,
+    "failures": 0,
+    "errors": 1,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "manifest_size": 73,
+  "failures": [],
+  "errors": [
+    "__main__.IsolationTests.test_no_production_module_imports_the_policy_yet"
+  ],
+  "skipped": [],
+  "isolation_violations": [],
+  "problems": [],
+  "selected": null,
+  "dataset_sha256": "8a3ea10b75280ece550138af9a912b161997e17f5f3f17c894686961babf90ce",
+  "elapsed_seconds": 4.383,
+  "log": "<scratch>\\b50e36\\temp\\claude-rt002-s2-9m6pmpc9\\unittest.log",
+  "log_sha256": "4dda4eca3cf3d2d96ccf3335af7e8576a21851f72424c2e144e886fc07e0b517"
+}
+
+ERROR: test_no_production_module_imports_the_policy_yet (__main__.IsolationTests.test_no_production_module_imports_the_policy_yet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\union\test_rt002_s2_budget_policy.py", line 1903, in test_no_production_module_imports_the_policy_yet
+    sources, packages = policy_isolation_sources()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\union\test_rt002_s2_budget_policy.py", line 1862, in policy_isolation_sources
+    events = _import_events(name, source, name in packages)[0]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\union\test_rt002_s2_budget_policy.py", line 1672, in _import_events
+    tree = ast.parse(source)
+           ^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\ast.py", line 52, in parse
+    return compile(source, filename, mode, flags,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<unknown>", line 1
+    ﻿import threading
+    ^
+SyntaxError: invalid non-printable character U+FEFF
+
+----------------------------------------------------------------------
+Ran 73 tests in 4.379s
+
+FAILED (errors=1)
+

@@ -1,0 +1,71 @@
+--- a/rt002_multimodel_reconciliation.json
++++ b/rt002_multimodel_reconciliation.json
+@@ -64,7 +64,7 @@
+   "policy_gates": {
+     "web_alarm.ordinary_provider": "20452c1e70e266e74586fa8b651a475c2280d79bcc6fa4a6aa46ac473e4fa3b7",
+     "web_alarm.ordinary_chat_bridge": "70fcc9e451281763edfbbb91f3b630d277c458cd21e35631305c7c0b2b82f3e3",
+-    "web_alarm.turn_service": "30dcf74b81b7903ad090ca6ffb2c429b9cfa50f2ec6f97c6d175764301ad75c1",
++    "web_alarm.turn_service": "ca4d19efb80ab20ae8f7cf0918484521f5fc8c0c8898cfbc8e91324758e80ca3",
+     "web_alarm.ultra_chat": "2697e9ac36010cb3a075606620f046f1673bba43d6081d7cf06cd25d217b73e2",
+     "gigachat_admission": "c902f1faf5e810117284d92d0861fdfd44f131d19cb5fcc72599f085650428ce",
+     "gigachat_runtime": "6064049d11684bf59018b43534002dea667877a6a80a9fa0db438080ca2757db",
+--- a/test_web_alarm_ordinary_application.py
++++ b/test_web_alarm_ordinary_application.py
+@@ -397,6 +397,39 @@
+         self.assertIsNone(result["answer"])
+         self.assertEqual([item["role"] for item in self.http(server, "GET", base + "/messages", headers=read)[1]["messages"]],
+                          ["user"])
++
++
++class OrdinaryTerminalBindingTests(s5.Fixture):
++    def test_changed_binding_after_sent_keeps_liability_and_reopens_unknown(self):
++        fixture = transport.OfflineHTTPFixture(body=b'{}')
++        self.service = OrdinaryCoreChatService(self.registry, self.root, http_fixture=fixture)
++        ws, cid = self.create_chat('Terminal binding')
++        root = Path(self.registry.get(ws).workspace_root)
++        wid = core.read_workspace_identity_bounded(root)['workspace_id']
++        ledger = BudgetLedger(root, wid)
++        body = self.body('original request')
++        token = transport.OfflineHTTPFixture.token
++        sent = []
++
++        async def change_transport(client):
++            value = await token(client)
++            sent.append(ledger.recover().attempts[0])
++            self.service._owners[(wid, cid)][1]._offline_adapter._transport = object()
++            return value
++
++        with patch.object(transport.OfflineHTTPFixture, 'token', change_transport):
++            with self.assertRaises(UltraChatError) as refusal:
++                self.service.submit_turn(ws, cid, body)
++        self.assertEqual((refusal.exception.status, refusal.exception.code), (409, 'ordinary_binding_changed'))
++        self.assertEqual(len(sent), 1)
++        self.assertEqual(sent[0].state, policy.SENT)
++        self.assertGreater(sent[0].liability_tokens, 0)
++        reopened = OrdinaryCoreChatService(self.registry, self.root, http_fixture=fixture)
++        self.assertEqual(reopened.submit_turn(ws, cid, body)['state'], 'UNKNOWN')
++        self.assertEqual(ledger.recover().attempts, tuple(sent))
++        self.assertEqual([row['role'] for row in core.load_chat_messages(root, cid)], ['user'])
++        self.assertEqual(fixture.requests, [])
++        self.assertEqual(fixture.token_calls, 1)
+ 
+ 
+ class ApplicationTests(s5.Fixture):
+--- a/web_alarm/turn_service.py
++++ b/web_alarm/turn_service.py
+@@ -1071,7 +1071,14 @@
+         receipt, envelope = ledger.reservation(turn['attempt_id'])
+         if receipt.record.state != 'SENT':
+             raise ValueError('Ordinary terminal has no committed SENT')
+-        expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))
++        try:
++            expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))
++        except chat.PreSendDenied as exc:
++            if exc.code != 'ordinary_binding_changed':
++                raise
++            # SENT is durable. A changed binding cannot prove zero send or settle the reservation.
++            raise UltraChatError(409, 'ordinary_binding_changed',
++                                 'Turn binding changed after admission. The outcome is unknown.') from None
+         if envelope != expected_envelope:
+             raise ValueError('Ordinary terminal envelope changed')
+         usage = None

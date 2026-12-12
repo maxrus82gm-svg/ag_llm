@@ -1,0 +1,324 @@
+{
+  "h74": {
+    "lifecycle": {
+      "test_ultra_chat_storage.PublicationOrderTests.test_directory_replacement_then_second_change_retries_preparation_only_once": [
+        "run-storage"
+      ],
+      "test_ultra_chat_storage.PublicationOrderTests.test_duplicate_import_after_preparation_refuses_before_reserving": [
+        "run-storage"
+      ],
+      "test_web_alarm_ultra_chat_turn_service.TurnTests.test_assistant_recovery_prepares_again_without_dispatch_after_reserve": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ultra_chat_turn_service.TurnTests.test_authority_and_workspace_identity_rechecked_after_preparation": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ultra_chat_turn_service.TurnTests.test_cold_turn_allows_other_process_to_publish_before_read_resumes": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ultra_chat_turn_service.TurnTests.test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend": [
+        "final-turn-http-agent"
+      ],
+      "test_web_alarm_ordinary_application.ApplicationTests.test_freeze_checks_new_history_after_preparation_and_before_dispatch": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ordinary_application.PublicationRecoveryTests.test_ordinary_stored_result_recovery_prepares_without_new_transport": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution": [
+        "final-turn-http-agent"
+      ],
+      "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_settles_already_durable_answer_after_publication_failure": [
+        "final-ordinary"
+      ]
+    },
+    "protocol-readback": {
+      "test_web_alarm_gigachat_multimodel.ProtocolTests.test_one_provider_session_serves_personal_and_existing_registered_workspace": [
+        "final-auth-launch"
+      ],
+      "test_web_alarm_gigachat_multimodel.ProtocolTests.test_http_model_and_turn_routing_to_registered_old_workspace": [
+        "final-auth-launch"
+      ],
+      "test_web_alarm_gigachat_multimodel.ProtocolTests.test_unregistered_and_damaged_workspaces_never_gain_provider_send": [
+        "final-auth-launch"
+      ],
+      "test_web_alarm_gigachat_multimodel.ProtocolTests.test_close_expiry_and_foreign_workspace_do_not_hide_history": [
+        "final-auth-launch"
+      ],
+      "test_web_alarm_gigachat_multimodel.ProtocolTests.test_raw_commit_failure_recovery_does_not_resend": [
+        "final-auth-launch"
+      ],
+      "test_web_alarm_gigachat_multimodel.ProtocolTests.test_cancel_at_final_boundary_no_post_and_reserved_unknown": [
+        "final-auth-launch"
+      ],
+      "test_web_alarm_gigachat_multimodel.ProtocolTests.test_approval_reuse_expiry_tls_and_default_authority_denied": [
+        "final-auth-launch"
+      ],
+      "test_web_alarm_gigachat_multimodel.ProtocolTests.test_account_owner_fences_other_grant_and_restart": [
+        "final-auth-launch"
+      ],
+      "test_web_alarm_gigachat_multimodel.ProtocolTests.test_crashed_lock_owner_recovers_without_reusing_grant_or_provider_calls": [
+        "final-auth-launch"
+      ],
+      "test_web_alarm_gigachat_multimodel.ProtocolTests.test_legacy_active_without_owner_proof_is_preserved": [
+        "final-auth-launch"
+      ]
+    },
+    "access-readback": {
+      "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_authorized_cold_io_and_publication_hold_session_guard": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_personal_workspace_rechecks_its_own_provider_session": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_revocation_between_preparation_attempts_stops_before_next_raw_scan": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_during_preparation_refuses_entry": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_while_waiting_for_final_writer_refuses_entry": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_turn_access_close_waits_for_active_guard_and_releases_on_error": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_wait_for_authority_lock_leaves_target_workspace_available": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_cancel_during_terminal_preparation_preserves_sent_binding_and_discards_late_answer": [
+        "final-ordinary"
+      ],
+      "test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_competing_body_during_preparation_keeps_winners_wire_and_single_reservation": [
+        "final-ordinary"
+      ]
+    }
+  },
+  "modules": {
+    "test_web_alarm_ordinary_core_bridge": {
+      "path": "test_web_alarm_ordinary_core_bridge.py",
+      "blob_lf": "ea8d726e877b3d5b2fb1ef89afc048fbcd085c07",
+      "sha256": "c0439774f8268a9903607dcb41d24df9795bb6340c9833dd47ea348e6015931f"
+    },
+    "test_web_alarm_ordinary_admission": {
+      "path": "test_web_alarm_ordinary_admission.py",
+      "blob_lf": "1f7b8ad62c529f5257ae856e217f1f6b29c780e5",
+      "sha256": "09ca986b91aede7bfcfd82989e7507a47994bf496ab7fad1247e0d30933168cb"
+    },
+    "test_web_alarm_ordinary_test_activation": {
+      "path": "test_web_alarm_ordinary_test_activation.py",
+      "blob_lf": "e0783081aa38920ead34e027eacb97c865c0854f",
+      "sha256": "3f1774c430ce98f60afc1f7fae4c89224b26d22c39021250b6b3d96203ea9bc8"
+    },
+    "test_web_alarm_test_model_persist": {
+      "path": "test_web_alarm_test_model_persist.py",
+      "blob_lf": "7a86f901240ca3e34283a8a174c16fab0a6110a0",
+      "sha256": "f1c1db7a8fbdc57f12ef52cd2e48f7356ac1f1923f3852c667e355d7ffc3979a"
+    },
+    "test_rt002_s1_routes": {
+      "path": "test_rt002_s1_routes.py",
+      "blob_lf": "bf26f0f2b45295d20680c887c8d0bfea2779b224",
+      "sha256": "8b08f4bd67aeb77d33c42d56a29a545e0d5a33854c7b4919fbabdd51f88ad809"
+    },
+    "test_wua_666_gates": {
+      "path": "test_wua_666_gates.py",
+      "blob_lf": "c507df76d2e1bd630e43ec99ae0cb23bdf8f9cf4",
+      "sha256": "f52c4b926897e903e3f6bf286b6ad96f682942f1800617f22d083a3127ee0af9"
+    },
+    "test_web_alarm_evm_unified": {
+      "path": "test_web_alarm_evm_unified.py",
+      "blob_lf": "6550a1e4fe02bcfcaf4a1c935182ff2a7d39171a",
+      "sha256": "f7e4608a35d151b1774c7b18b7eb5e7ff85ba630f5783599d50cc657d0a08d77"
+    },
+    "test_web_alarm_standard_credential_env": {
+      "path": "test_web_alarm_standard_credential_env.py",
+      "blob_lf": "9a1979e21fda0044058a5cf0fc391b815f9820bb",
+      "sha256": "f1343344b98914b936c619c51966720a567524c91dac7622cbc024b9db4b8c3d"
+    },
+    "test_web_alarm_gigachat_transport": {
+      "path": "test_web_alarm_gigachat_transport.py",
+      "blob_lf": "b729bdc2424b26737d61229c82a882f5a66d0083",
+      "sha256": "7ec32516bdd263ab07abad4ef284056d15ff42428066c1b72a736f6d755ea5bc"
+    },
+    "test_web_alarm_gigachat_ultra_preflight": {
+      "path": "test_web_alarm_gigachat_ultra_preflight.py",
+      "blob_lf": "d31b769857ca2997383080f55c6da0f3b0121f99",
+      "sha256": "476ed591969f71ee277980617ed71ad5185d89fae336baa1ae93c9bbd1f2a849"
+    },
+    "test_web_alarm_standard_live": {
+      "path": "test_web_alarm_standard_live.py",
+      "blob_lf": "de530a79e4fc3ad0c2606328062353e41f6f3b8c",
+      "sha256": "88ac6a331359f1b6794348e101304dc4b9659ca916763bd21ece98565cb300dc"
+    },
+    "test_web_alarm_live_bootstrap": {
+      "path": "test_web_alarm_live_bootstrap.py",
+      "blob_lf": "b090049c4b6285f5aaf4278113e1b83d2040a9eb",
+      "sha256": "02b8e78576970229cc55c914e23f75f24f62c8aba29275642a28db3aa247a7d7"
+    },
+    "test_web_alarm_gigachat_multimodel": {
+      "path": "test_web_alarm_gigachat_multimodel.py",
+      "blob_lf": "93ddaa68ddba1f58b7cf45a4b672d48e9bea3abf",
+      "sha256": "b62f2a91c44bacbaf9755d97d80186fac87165f53c859adde5cb95727621f916"
+    },
+    "test_web_alarm_gigachat_live_control": {
+      "path": "test_web_alarm_gigachat_live_control.py",
+      "blob_lf": "0dbc05b99ad47306fc95936e40944a762c524f8c",
+      "sha256": "8116e94f4e281ea69221e6fe27e76914d0f2c54822f1acb004f7879feacf291b"
+    },
+    "test_web_alarm_launcher": {
+      "path": "test_web_alarm_launcher.py",
+      "blob_lf": "d418446c72bfc098936ab764766b2a12ddab5a30",
+      "sha256": "3b88cd36415a08df09a1b0d79f9734a09b8909d412d9b1e736bfca672fdeb6f4"
+    },
+    "test_web_alarm_colibri_bridge_transport": {
+      "path": "test_web_alarm_colibri_bridge_transport.py",
+      "blob_lf": "72379408a48aa053c5fc6a6ca4527a5066965de2",
+      "sha256": "8a979d4558938294d038123f2bded65c4d625dc19b3844699d14219b5fe674dd"
+    },
+    "test_web_alarm_colibri_standard_wiring": {
+      "path": "test_web_alarm_colibri_standard_wiring.py",
+      "blob_lf": "e80104d9e8cd5602a77525a9741c33ab69ce7eef",
+      "sha256": "dd5357f54f8ff1af745c9ada7b05bbf85d6715141fc66eaa4cdfa228404a4999"
+    },
+    "test_web_alarm_model_cards": {
+      "path": "test_web_alarm_model_cards.py",
+      "blob_lf": "6e0e9e9e0cc45bf16a49c82ea0763fba92eb0de3",
+      "sha256": "927c1a411213065071f7feac57913f91dd1f8d9e8a2d8d60b3d8a3406e96a617"
+    },
+    "test_web_alarm_external_api": {
+      "path": "test_web_alarm_external_api.py",
+      "blob_lf": "aa6210335c7f48d5fc68242e67fdd767389578af",
+      "sha256": "4dd0574efba1c66b7caea8e86d1626aee28a1bae74650144cd16b69113f35f71"
+    },
+    "test_web_alarm_ultra_connections": {
+      "path": "test_web_alarm_ultra_connections.py",
+      "blob_lf": "b17a093afb65a6f0419ecf11c56d882b0cfc2d13",
+      "sha256": "624b4f69f9070c427a9b33c55b7ca7e5a81bdce22f9b216977c6477be83ce229"
+    },
+    "test_independent_external_api": {
+      "path": "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/test_independent_external_api.py",
+      "blob_lf": "3cab09470e82b85ffd8eb37451730e127f20518f",
+      "sha256": "8bf1ec4842dc567103483f23b0a0c420263d948d4a0cbd71a6d23cc637ca2e35"
+    },
+    "test_web_alarm_api_constructor": {
+      "path": "test_web_alarm_api_constructor.py",
+      "blob_lf": "5730680735dd933f49afef89c975cd43ad39e795",
+      "sha256": "073bac80afe3afd1fc6b33b78e9f73d6ed12c6167a735788c978b0111fa7005c"
+    },
+    "test_web_alarm_ultra_chat": {
+      "path": "test_web_alarm_ultra_chat.py",
+      "blob_lf": "62c59b5546e642485e5d86760a28df12318a3212",
+      "sha256": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd"
+    },
+    "test_readonly_recovery": {
+      "path": "reports/CODEX-WUA-D7-READONLY-RECOVERY-20261130-001/test_readonly_recovery.py",
+      "blob_lf": "b5cf5639e17cdc3fce577ea675779eeb86298347",
+      "sha256": "b6ab7743ecbeb1462cf30e73cd708163cf916ffcee96d51cf09f14415e8d414f"
+    },
+    "test_d7_negative_controls": {
+      "path": "reports/CODEX-WUA-D7-READONLY-RECOVERY-20261130-001/test_d7_negative_controls.py",
+      "blob_lf": "a64671b771bd2c4acd6f07be5e98e9b20c96a563",
+      "sha256": "010d5836ffcf9f9d431b6bf990c3b862e21e47c18388cf02ab9b0ce797641639"
+    },
+    "test_negative_controls": {
+      "path": "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/test_negative_controls.py",
+      "blob_lf": "4d63a571684d3eea343a78948e9280ac4a27c160",
+      "sha256": "b89f5ad1922e89de83c71431b9cd39433161834b1dc0612091aa4a6745878f2c"
+    },
+    "test_cloudru_oracle_controls": {
+      "path": "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/test_cloudru_oracle_controls.py",
+      "blob_lf": "e01eed1b96de1abc187b2b79faec9baf307ca51d",
+      "sha256": "3b411222d051859c3e1d5598c70c557a226726e0807f27c5e15cbe391f7c5399"
+    },
+    "test_web_alarm_ordinary_application": {
+      "path": "test_web_alarm_ordinary_application.py",
+      "blob_lf": "67b233d072fb87d5347bd9cf8861d6e794c7ae4f",
+      "sha256": "f3c4a27f9e0640d258d2b888ed3295f6a9c949ee81ef35bb6fa251f23256f455"
+    },
+    "test_web_alarm_ultra_chat_turn_service": {
+      "path": "test_web_alarm_ultra_chat_turn_service.py",
+      "blob_lf": "7a691d1cfeb36d1a460d877edc7e5a63ae39d77b",
+      "sha256": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351"
+    },
+    "test_web_alarm_ultra_chat_s5_recovery": {
+      "path": "test_web_alarm_ultra_chat_s5_recovery.py",
+      "blob_lf": "c1a4b0b67c9867d3cf5b25ceaaeb8655950d1408",
+      "sha256": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891"
+    },
+    "test_web_alarm_ultra_chat_turn_http": {
+      "path": "test_web_alarm_ultra_chat_turn_http.py",
+      "blob_lf": "4823f9d8a4ab7f9f10e564ce0db27ee1c63613eb",
+      "sha256": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268"
+    },
+    "test_web_alarm_agent_chat": {
+      "path": "test_web_alarm_agent_chat.py",
+      "blob_lf": "03947b90b772f00856997c70b60b23e662b72a06",
+      "sha256": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378"
+    },
+    "test_web_alarm_ultra_chat_storage": {
+      "path": "test_web_alarm_ultra_chat_storage.py",
+      "blob_lf": "87d13f9e5479f36ef8f05ace5bc5c2f1dd78154f",
+      "sha256": "b5e1e29bab2f30a44d4483f431efb30160c2125b9ed3675b23f192fccf1bcb95"
+    },
+    "test_web50_probe": {
+      "path": "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/web50_probe.py",
+      "blob_lf": "5a2010e5a763313d943102fa86a406666bf12a2f",
+      "sha256": "387008fd19aec4f42f68ff6c5ff662fa4ac3e7478b58003a58237c4e71be38ef"
+    },
+    "test_ultra_chat_storage": {
+      "path": "test_ultra_chat_storage.py",
+      "blob_lf": "42a08f4ba7f9d8574d000971feccf425687523a1",
+      "sha256": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312"
+    },
+    "test_ultra_chat_read": {
+      "path": "test_ultra_chat_read.py",
+      "blob_lf": "0e85824dc30b0e9a3ad458599048f7d8e3af62bd",
+      "sha256": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd"
+    }
+  },
+  "seen_by_module": {
+    "test_web_alarm_ordinary_core_bridge": 14,
+    "test_web_alarm_ordinary_admission": 17,
+    "test_web_alarm_ordinary_test_activation": 3,
+    "test_web_alarm_test_model_persist": 9,
+    "test_rt002_s1_routes": 18,
+    "test_wua_666_gates": 7,
+    "test_web_alarm_evm_unified": 4,
+    "test_web_alarm_standard_credential_env": 4,
+    "test_web_alarm_gigachat_transport": 18,
+    "test_web_alarm_gigachat_ultra_preflight": 10,
+    "test_web_alarm_standard_live": 13,
+    "test_web_alarm_live_bootstrap": 6,
+    "test_web_alarm_gigachat_multimodel": 34,
+    "test_web_alarm_gigachat_live_control": 4,
+    "test_web_alarm_launcher": 26,
+    "test_web_alarm_colibri_bridge_transport": 35,
+    "test_web_alarm_colibri_standard_wiring": 14,
+    "test_web_alarm_model_cards": 39,
+    "test_web_alarm_external_api": 18,
+    "test_web_alarm_ultra_connections": 15,
+    "test_independent_external_api": 15,
+    "test_web_alarm_api_constructor": 10,
+    "test_web_alarm_ultra_chat": 28,
+    "test_readonly_recovery": 8,
+    "test_d7_negative_controls": 5,
+    "test_negative_controls": 8,
+    "test_cloudru_oracle_controls": 2,
+    "test_web_alarm_ordinary_application": 41,
+    "test_web_alarm_ultra_chat_turn_service": 24,
+    "test_web_alarm_ultra_chat_s5_recovery": 4,
+    "test_web_alarm_ultra_chat_turn_http": 9,
+    "test_web_alarm_agent_chat": 12,
+    "test_web_alarm_ultra_chat_storage": 21,
+    "test_web50_probe": 1,
+    "test_ultra_chat_storage": 83,
+    "test_ultra_chat_read": 30
+  },
+  "duplicates": {}
+}
