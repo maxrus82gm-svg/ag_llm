@@ -1,0 +1,67 @@
+{
+  "continuation.patch": 456,
+  "rollback_783.patch": 456,
+  "diff.patch": 456,
+  "legacy_exclude": "test_web_alarm_api_constructor.py",
+  "rollback.patch": 455,
+  "baseline": 456,
+  "src": 456,
+  "transfer": {
+    "files": 114,
+    "sha256": "72df69a83d34594e2618e9c86ca58fb4d70b4d935f212d3d6c5429a80feef696",
+    "eol_only": {
+      "evidence/reconstruction.json": "CRLF",
+      "web50_probe.py": "CRLF at LF line 59"
+    }
+  },
+  "permanent": {
+    "files": 111,
+    "sha256": "8e6eae9e6d3fbe36421a92d19ce6e8a8bc3747ed217e6cf072ddf1ef8a87c6c9",
+    "eol_only": {
+      "evidence/reconstruction.json": "CRLF",
+      "web50_probe.py": "CRLF at LF line 59"
+    }
+  },
+  "shared": 104,
+  "references": 8,
+  "history": {
+    "assignment": "d67194eae41586eebfcdd501d11e8d9baf004b50edbc693b3e736d953b338e9c",
+    "amendment": "04266fe38e606a082068462d61d967b126b62f1e2955ad23ddd25eb49c3ac954",
+    "previous": 3,
+    "sources": 2
+  },
+  "author_final": {
+    "cmd-recheck": 43,
+    "s1": 18,
+    "s2": 73,
+    "safety": 7,
+    "api-extra": 36,
+    "auth-launch": 83,
+    "colibri": 49,
+    "external": 97,
+    "http": 41,
+    "negative": 10,
+    "ordinary": 69,
+    "read-error": 1,
+    "turn-http-agent": 42,
+    "web50": 1
+  },
+  "reused": {
+    "ui": 231,
+    "storage": 108,
+    "skip": 5
+  },
+  "ast": {
+    "before": "30dcf74b81b7903ad090ca6ffb2c429b9cfa50f2ec6f97c6d175764301ad75c1",
+    "after": "ca4d19efb80ab20ae8f7cf0918484521f5fc8c0c8898cfbc8e91324758e80ca3",
+    "method": "TurnService._ordinary_terminal",
+    "retained": 40,
+    "added": [
+      [
+        "OrdinaryTerminalBindingTests",
+        "test_changed_binding_after_sent_keeps_liability_and_reopens_unknown"
+      ]
+    ]
+  },
+  "legacy_scope": "454 code, test and dependency paths at #780, WEB_ALARM_START.md intentionally outside code rollback, constructor test excluded in old build"
+}

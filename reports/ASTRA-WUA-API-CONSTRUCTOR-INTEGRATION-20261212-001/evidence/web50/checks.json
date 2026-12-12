@@ -1,0 +1,404 @@
+{
+  "head": "6ac53329afffe58b7189a401ab2393cd56b9198d",
+  "previous": "01ea8da0faf0f8f79d35ddeb1b928d98e89ea89d",
+  "legacy": "9c8f77fe9d0f407b98776fb7a31c0b9f60d9bd6f",
+  "task": "ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001",
+  "history": "H-CODEX-000076",
+  "date": "2026-12-12",
+  "reviewer": "ChatGPT WEB_50",
+  "profile": "Web Alarm Ultra / E1, TurnService / OFFLINE",
+  "source_manifest_sha256": "2c5f7fb3ea9b9e29be40a65b8e784e57400c2aa21c65cad3ff1e0b9b5196298e",
+  "linux": {
+    "python": "3.12.16",
+    "httpx": "0.28.1",
+    "mcp": "1.29.0",
+    "runner_lf_sha256": "a5a507760277395cd9bc682f31a39ff2f0eb31fcbff587336cccf5aec52ff1ee",
+    "mode": "isolated offline fixture, loopback only",
+    "interpreter_flags": "-I -B -X utf8",
+    "attempts": {
+      "boundary-current": {
+        "revision": 784,
+        "raw_sha256": "794b6dd57b6986f7eed0aa8d1ed1b610ed35473295bd16c1cb693dd2bc970e81",
+        "selectors": [
+          "review_h76.CommitBoundary.test_synthetic_reply_received_before_binding_change",
+          "review_h76.CommitBoundary.test_unrelated_refusal_keeps_identity",
+          "review_h76.CommitBoundary.test_reserved_is_not_sent",
+          "review_h76.CommitBoundary.test_not_started_skips_terminal"
+        ],
+        "collected": 4,
+        "seconds": 0.266,
+        "result": "OK",
+        "network_denials": 0
+      },
+      "boundary-prior": {
+        "revision": 783,
+        "raw_sha256": "7834e388683b2141d133075d9cdfb970216a7219444e583c1bffc0c83f11d124",
+        "selectors": [
+          "review_h76.CommitBoundary.test_synthetic_reply_received_before_binding_change"
+        ],
+        "collected": 1,
+        "seconds": 0.184,
+        "result": "FAILED (errors=1)",
+        "network_denials": 0,
+        "excerpt": "======================================================================\nERROR: test_synthetic_reply_received_before_binding_change (review_h76.CommitBoundary.test_synthetic_reply_received_before_binding_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/tests/review_h76.py\", line 26, in test_synthetic_reply_received_before_binding_change\n    self.service.submit_turn(ws,cid,body)\n  File \"<isolated>/baseline/web_alarm/ultra_chat.py\", line 615, in submit_turn\n    return turns.submit(root, workspace_id, chat_id,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 912, in submit\n    return self._execute(root,workspace_id,chat_id,ids['turn_id'])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 937, in _execute\n    return self._execute_bound(root,workspace_id,chat_id,turn_id)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 971, in _execute_bound\n    return self._execute_offline(root, workspace_id, chat_id, turn_id, start, prepared)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 1116, in _execute_offline\n    self._ordinary_terminal(root, workspace_id, turn, prepared, result)\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 1074, in _ordinary_terminal\n    expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 1003, in _ordinary_envelope\n    raise chat.PreSendDenied('ordinary_binding_changed')\nordinary_chat_service.PreSendDenied: ordinary_binding_changed\n\n----------------------------------------------------------------------\nRan 1 test in 0.184s\n\nFAILED (errors=1)\nOFFLINE_NETWORK_DENIALS=0\n"
+      },
+      "boundary-red": {
+        "revision": 783,
+        "raw_sha256": "5f6818f7f5f83214788444187c0cb0708f9bc7ea0c7ca9e3b13828a866c2e7eb",
+        "selectors": [
+          "review_h76.CommitBoundary.test_synthetic_reply_received_before_binding_change"
+        ],
+        "collected": 1,
+        "seconds": 0.0,
+        "result": "FAILED (errors=1)",
+        "network_denials": 0,
+        "excerpt": "======================================================================\nERROR: test_synthetic_reply_received_before_binding_change (review_h76.CommitBoundary.test_synthetic_reply_received_before_binding_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/baseline/test_web_alarm_gigachat_transport.py\", line 37, in setUp\n    super().setUp()\n    ^^^^^^^^^^^^^\nTypeError: super(type, obj): obj must be an instance or subtype of type\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\nOFFLINE_NETWORK_DENIALS=0\n",
+        "invalid_harness": "Excluded. Test fixture required HTTPTransportTests as superclass. Replaced by boundary-prior and boundary-current. No product edit."
+      },
+      "boundary": {
+        "revision": 784,
+        "raw_sha256": "20a9409c4de8703e8441770caf66ebce71fea4990f995200b1f8a823a195d56b",
+        "selectors": [
+          "review_h76.CommitBoundary.test_not_started_skips_terminal",
+          "review_h76.CommitBoundary.test_reserved_is_not_sent",
+          "review_h76.CommitBoundary.test_synthetic_reply_received_before_binding_change",
+          "review_h76.CommitBoundary.test_unrelated_refusal_keeps_identity"
+        ],
+        "collected": 4,
+        "seconds": 0.001,
+        "result": "FAILED (errors=4)",
+        "network_denials": 0,
+        "excerpt": "======================================================================\nERROR: test_not_started_skips_terminal (review_h76.CommitBoundary.test_not_started_skips_terminal)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/src/test_web_alarm_gigachat_transport.py\", line 37, in setUp\n    super().setUp()\n    ^^^^^^^^^^^^^\nTypeError: super(type, obj): obj must be an instance or subtype of type\n\n======================================================================\nERROR: test_reserved_is_not_sent (review_h76.CommitBoundary.test_reserved_is_not_sent)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/src/test_web_alarm_gigachat_transport.py\", line 37, in setUp\n    super().setUp()\n    ^^^^^^^^^^^^^\nTypeError: super(type, obj): obj must be an instance or subtype of type\n\n======================================================================\nERROR: test_synthetic_reply_received_before_binding_change (review_h76.CommitBoundary.test_synthetic_reply_received_before_binding_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/src/test_web_alarm_gigachat_transport.py\", line 37, in setUp\n    super().setUp()\n    ^^^^^^^^^^^^^\nTypeError: super(type, obj): obj must be an instance or subtype of type\n\n======================================================================\nERROR: test_unrelated_refusal_keeps_identity (review_h76.CommitBoundary.test_unrelated_refusal_keeps_identity)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/src/test_web_alarm_gigachat_transport.py\", line 37, in setUp\n    super().setUp()\n    ^^^^^^^^^^^^^\nTypeError: super(type, obj): obj must be an instance or subtype of type\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (errors=4)\nOFFLINE_NETWORK_DENIALS=0\n",
+        "invalid_harness": "Excluded. Test fixture required HTTPTransportTests as superclass. Replaced by boundary-prior and boundary-current. No product edit."
+      },
+      "cancel-repeat": {
+        "revision": 784,
+        "raw_sha256": "4570a48402a19420c75ce3d88409d893b0bd3720daeac69368df338d228ef007",
+        "selectors": [
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_cancel_during_token_wait_zero_http_no_retry"
+        ],
+        "collected": 20,
+        "seconds": 6.367,
+        "result": "OK",
+        "network_denials": 0,
+        "iterations": 20
+      },
+      "candidate-green": {
+        "revision": 784,
+        "raw_sha256": "9d5d0894d24c01f8b0214cbc382bd0347d6b3d10fe2fadc2d6fe43378f89c7aa",
+        "selectors": [
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_binding_change_after_http_reply_preserves_sent_on_reopen"
+        ],
+        "collected": 1,
+        "seconds": 0.239,
+        "result": "OK",
+        "network_denials": 0
+      },
+      "candidate-red": {
+        "revision": 783,
+        "raw_sha256": "f61f08123ea2cecc20ec3e5a304e511656cc9d4f41058ac49db7d40944aca4e0",
+        "selectors": [
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_binding_change_after_http_reply_preserves_sent_on_reopen"
+        ],
+        "collected": 1,
+        "seconds": 0.18,
+        "result": "FAILED (errors=1)",
+        "network_denials": 0,
+        "excerpt": "======================================================================\nERROR: test_binding_change_after_http_reply_preserves_sent_on_reopen (test_web_alarm_gigachat_transport.HTTPTransportTests.test_binding_change_after_http_reply_preserves_sent_on_reopen)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/candidate-red/test_web_alarm_gigachat_transport.py\", line 268, in test_binding_change_after_http_reply_preserves_sent_on_reopen\n    self.service.submit_turn(ws, cid, body)\n  File \"<isolated>/candidate-red/web_alarm/ultra_chat.py\", line 615, in submit_turn\n    return turns.submit(root, workspace_id, chat_id,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/candidate-red/web_alarm/turn_service.py\", line 912, in submit\n    return self._execute(root,workspace_id,chat_id,ids['turn_id'])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/candidate-red/web_alarm/turn_service.py\", line 937, in _execute\n    return self._execute_bound(root,workspace_id,chat_id,turn_id)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/candidate-red/web_alarm/turn_service.py\", line 971, in _execute_bound\n    return self._execute_offline(root, workspace_id, chat_id, turn_id, start, prepared)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/candidate-red/web_alarm/turn_service.py\", line 1116, in _execute_offline\n    self._ordinary_terminal(root, workspace_id, turn, prepared, result)\n  File \"<isolated>/candidate-red/web_alarm/turn_service.py\", line 1074, in _ordinary_terminal\n    expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/candidate-red/web_alarm/turn_service.py\", line 1003, in _ordinary_envelope\n    raise chat.PreSendDenied('ordinary_binding_changed')\nordinary_chat_service.PreSendDenied: ordinary_binding_changed\n\n----------------------------------------------------------------------\nRan 1 test in 0.180s\n\nFAILED (errors=1)\nOFFLINE_NETWORK_DENIALS=0\n"
+      },
+      "focus": {
+        "revision": 784,
+        "raw_sha256": "44520d4b199aadac027f2bbaf2ef1665f97bb43b8d9cee396de7d2f863c5d167",
+        "selectors": [
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_browser_config_unknown_models_and_env_do_not_enable_real",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_budget_denials_and_invalid_enrollment_zero_token_http",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_cancel_during_token_wait_zero_http_no_retry",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_concurrent_duplicate_has_single_http_and_no_second_owner",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_crash_after_sent_or_after_http_reopen_no_retry",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_deadline_after_http_preserves_unknown_liability",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_direct_untrusted_authority_and_real_factory_are_zero_token_http",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_exact_http_bytes_headers_sent_binding_usage_and_reopen",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_forged_missing_replay_wrongwire_receipt_zero_token_http",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_http_status_json_size_and_provider_errors_no_refresh_retry",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_low_level_forged_turn_and_replayed_capability_are_denied",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_multi_chat_context_and_partial_invalid_missing_reasoning_usage",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_admission_http_byte_substitution_is_zero_http",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_sent_changes_block_before_token",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_token_binding_or_client_url_changes_are_zero_http",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_terminal_failure_reopen_does_not_resend",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_transport_timeout_token_failure_no_automatic_retry",
+          "test_web_alarm_ordinary_application.OrdinaryTerminalBindingTests.test_changed_binding_after_sent_keeps_liability_and_reopens_unknown",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_authorized_cold_io_and_publication_hold_session_guard",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_personal_workspace_rechecks_its_own_provider_session",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_revocation_between_preparation_attempts_stops_before_next_raw_scan",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_during_preparation_refuses_entry",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_while_waiting_for_final_writer_refuses_entry",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_turn_access_close_waits_for_active_guard_and_releases_on_error",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_wait_for_authority_lock_leaves_target_workspace_available",
+          "test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_cancel_during_terminal_preparation_preserves_sent_binding_and_discards_late_answer",
+          "test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_competing_body_during_preparation_keeps_winners_wire_and_single_reservation",
+          "test_web50_probe.IndependentColdRevoke.test_close_contends_on_first_physical_read_and_denies_second",
+          "test_web_alarm_api_constructor.ConstructorTests.test_definitions_and_protocols",
+          "test_web_alarm_api_constructor.ConstructorTests.test_native_alias_restart_and_server_owned_oauth",
+          "test_web_alarm_api_constructor.ConstructorTests.test_all_native_models_share_oauth_profiles_preserve_ids_and_names"
+        ],
+        "collected": 31,
+        "seconds": 12.857,
+        "result": "OK",
+        "network_denials": 0
+      },
+      "h74": {
+        "revision": 784,
+        "raw_sha256": "ac1f857a8515b56bcd502071431e13ad7ac5a46776b4e2ed9cdcdff9dcd962fe",
+        "selectors": [
+          "test_ultra_chat_storage.PublicationOrderTests.test_directory_replacement_then_second_change_retries_preparation_only_once",
+          "test_ultra_chat_storage.PublicationOrderTests.test_duplicate_import_after_preparation_refuses_before_reserving",
+          "test_web_alarm_ultra_chat_turn_service.TurnTests.test_assistant_recovery_prepares_again_without_dispatch_after_reserve",
+          "test_web_alarm_ultra_chat_turn_service.TurnTests.test_authority_and_workspace_identity_rechecked_after_preparation",
+          "test_web_alarm_ultra_chat_turn_service.TurnTests.test_cold_turn_allows_other_process_to_publish_before_read_resumes",
+          "test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance",
+          "test_web_alarm_ultra_chat_turn_service.TurnTests.test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated",
+          "test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend",
+          "test_web_alarm_ordinary_application.ApplicationTests.test_freeze_checks_new_history_after_preparation_and_before_dispatch",
+          "test_web_alarm_ordinary_application.PublicationRecoveryTests.test_ordinary_stored_result_recovery_prepares_without_new_transport",
+          "test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution",
+          "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_settles_already_durable_answer_after_publication_failure",
+          "test_web_alarm_gigachat_multimodel.ProtocolTests.test_one_provider_session_serves_personal_and_existing_registered_workspace",
+          "test_web_alarm_gigachat_multimodel.ProtocolTests.test_http_model_and_turn_routing_to_registered_old_workspace",
+          "test_web_alarm_gigachat_multimodel.ProtocolTests.test_unregistered_and_damaged_workspaces_never_gain_provider_send",
+          "test_web_alarm_gigachat_multimodel.ProtocolTests.test_close_expiry_and_foreign_workspace_do_not_hide_history",
+          "test_web_alarm_gigachat_multimodel.ProtocolTests.test_raw_commit_failure_recovery_does_not_resend",
+          "test_web_alarm_gigachat_multimodel.ProtocolTests.test_cancel_at_final_boundary_no_post_and_reserved_unknown",
+          "test_web_alarm_gigachat_multimodel.ProtocolTests.test_approval_reuse_expiry_tls_and_default_authority_denied",
+          "test_web_alarm_gigachat_multimodel.ProtocolTests.test_account_owner_fences_other_grant_and_restart",
+          "test_web_alarm_gigachat_multimodel.ProtocolTests.test_crashed_lock_owner_recovers_without_reusing_grant_or_provider_calls",
+          "test_web_alarm_gigachat_multimodel.ProtocolTests.test_legacy_active_without_owner_proof_is_preserved",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_authorized_cold_io_and_publication_hold_session_guard",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_personal_workspace_rechecks_its_own_provider_session",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_revocation_between_preparation_attempts_stops_before_next_raw_scan",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_during_preparation_refuses_entry",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_while_waiting_for_final_writer_refuses_entry",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_turn_access_close_waits_for_active_guard_and_releases_on_error",
+          "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_wait_for_authority_lock_leaves_target_workspace_available",
+          "test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_cancel_during_terminal_preparation_preserves_sent_binding_and_discards_late_answer",
+          "test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_competing_body_during_preparation_keeps_winners_wire_and_single_reservation"
+        ],
+        "collected": 31,
+        "seconds": 7.869,
+        "result": "FAILED (errors=1)",
+        "network_denials": 0,
+        "excerpt": "======================================================================\nERROR: test_agent_terminal_recovers_after_raw_publication_without_reexecution (test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/src/test_web_alarm_agent_chat.py\", line 24, in setUp\n    import server\n  File \"<isolated>/src/server.py\", line 20, in <module>\n    from mcp.server.mcpserver import MCPServer\nModuleNotFoundError: No module named 'mcp.server.mcpserver'\n\n----------------------------------------------------------------------\nRan 31 tests in 7.869s\n\nFAILED (errors=1)\nOFFLINE_NETWORK_DENIALS=0\n",
+        "environment": "30 passed, 1 import error. Local MCP 1.29.0 lacks mcp.server.mcpserver. See Windows rerun with MCP 2.2.0."
+      },
+      "legacy-link": {
+        "revision": 780,
+        "raw_sha256": "b6d880ec430ae0a0dde150cd3734918a0f0269aef263c0ed25a2d3a3e3093c1d",
+        "selectors": [
+          "test_ultra_chat_storage.ReplaceHardeningTests.test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one"
+        ],
+        "collected": 1,
+        "seconds": 0.008,
+        "result": "FAILED (failures=1)",
+        "network_denials": 0,
+        "excerpt": "======================================================================\nFAIL: test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one (test_ultra_chat_storage.ReplaceHardeningTests.test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/legacy/test_ultra_chat_storage.py\", line 1691, in test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one\n    self.assertEqual((caught.exception.code, tree(outside)), (\"unsafe_storage_link\", before))\nAssertionError: Tuples differ: ('project_context_unreadable', {'.': ('dir'[134 chars]3')}) != ('unsafe_storage_link', {'.': ('dir', 17970[127 chars]3')})\n\nFirst differing element 0:\n'project_context_unreadable'\n'unsafe_storage_link'\n\n- ('project_context_unreadable',\n+ ('unsafe_storage_link',\n   {'.': ('dir', 1797064604937738080),\n    'keep.txt': ('file',\n                 23,\n                 1797064604939016390,\n                 'e4c2fbdac8559db0d61c9ab5fa3cdd8e4cd269905fe34c7ff08ec9f59a2ddf73')})\n\n----------------------------------------------------------------------\nRan 1 test in 0.008s\n\nFAILED (failures=1)\nOFFLINE_NETWORK_DENIALS=0\n"
+      },
+      "link-diag-baseline": {
+        "revision": 783,
+        "raw_sha256": "7d70bf3927b85d1c54cf5c53f88b99e336a2f9eccfcc25c22b4338cc68bb9de7",
+        "selectors": [
+          "link_diagnostic.InspectLink.test_link_boundary"
+        ],
+        "collected": 1,
+        "seconds": 0.006,
+        "result": "OK",
+        "network_denials": 0,
+        "excerpt": "ELOOP project_context_unreadable outside, history and symlink preserved\nOFFLINE_NETWORK_DENIALS=0\n"
+      },
+      "link-diag-legacy": {
+        "revision": 780,
+        "raw_sha256": "7d70bf3927b85d1c54cf5c53f88b99e336a2f9eccfcc25c22b4338cc68bb9de7",
+        "selectors": [
+          "link_diagnostic.InspectLink.test_link_boundary"
+        ],
+        "collected": 1,
+        "seconds": 0.006,
+        "result": "OK",
+        "network_denials": 0,
+        "excerpt": "ELOOP project_context_unreadable outside, history and symlink preserved\nOFFLINE_NETWORK_DENIALS=0\n"
+      },
+      "link-diag-src": {
+        "revision": 784,
+        "raw_sha256": "7d70bf3927b85d1c54cf5c53f88b99e336a2f9eccfcc25c22b4338cc68bb9de7",
+        "selectors": [
+          "link_diagnostic.InspectLink.test_link_boundary"
+        ],
+        "collected": 1,
+        "seconds": 0.006,
+        "result": "OK",
+        "network_denials": 0,
+        "excerpt": "ELOOP project_context_unreadable outside, history and symlink preserved\nOFFLINE_NETWORK_DENIALS=0\n"
+      },
+      "loopback": {
+        "revision": 784,
+        "raw_sha256": "f8bb79e2c959dc9fb49c90e308066b97ef216b4d7a0527a2030a521585b9ef01",
+        "selectors": [
+          "check_http.BrowserBoundary.test_policy_change_on_loopback"
+        ],
+        "collected": 1,
+        "seconds": 0.743,
+        "result": "OK",
+        "network_denials": 0
+      },
+      "original-h33": {
+        "revision": 783,
+        "raw_sha256": "dfb6a87ebda3162a1e0252f544ecec518db7b9e9a4a95d06b6eb78faf2ee2a9c",
+        "selectors": [
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_token_binding_or_client_url_changes_are_zero_http"
+        ],
+        "collected": 1,
+        "seconds": 0.745,
+        "result": "FAILED (errors=2)",
+        "network_denials": 0,
+        "excerpt": "======================================================================\nERROR: test_post_token_binding_or_client_url_changes_are_zero_http (test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_token_binding_or_client_url_changes_are_zero_http) (mode='policy')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/baseline/test_web_alarm_gigachat_transport.py\", line 247, in test_post_token_binding_or_client_url_changes_are_zero_http\n    try:self.assertNotEqual(self.service.submit_turn(ws,cid,self.body(mode))['state'],'SUCCEEDED')\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/ultra_chat.py\", line 615, in submit_turn\n    return turns.submit(root, workspace_id, chat_id,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 912, in submit\n    return self._execute(root,workspace_id,chat_id,ids['turn_id'])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 937, in _execute\n    return self._execute_bound(root,workspace_id,chat_id,turn_id)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 971, in _execute_bound\n    return self._execute_offline(root, workspace_id, chat_id, turn_id, start, prepared)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 1116, in _execute_offline\n    self._ordinary_terminal(root, workspace_id, turn, prepared, result)\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 1074, in _ordinary_terminal\n    expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 1003, in _ordinary_envelope\n    raise chat.PreSendDenied('ordinary_binding_changed')\nordinary_chat_service.PreSendDenied: ordinary_binding_changed\n\n======================================================================\nERROR: test_post_token_binding_or_client_url_changes_are_zero_http (test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_token_binding_or_client_url_changes_are_zero_http) (mode='transport')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/baseline/test_web_alarm_gigachat_transport.py\", line 247, in test_post_token_binding_or_client_url_changes_are_zero_http\n    try:self.assertNotEqual(self.service.submit_turn(ws,cid,self.body(mode))['state'],'SUCCEEDED')\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/ultra_chat.py\", line 615, in submit_turn\n    return turns.submit(root, workspace_id, chat_id,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 912, in submit\n    return self._execute(root,workspace_id,chat_id,ids['turn_id'])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 937, in _execute\n    return self._execute_bound(root,workspace_id,chat_id,turn_id)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 971, in _execute_bound\n    return self._execute_offline(root, workspace_id, chat_id, turn_id, start, prepared)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 1116, in _execute_offline\n    self._ordinary_terminal(root, workspace_id, turn, prepared, result)\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 1074, in _ordinary_terminal\n    expected_envelope = self._ordinary_envelope(root, turn, prepared, self._offline_adapter.wire(prepared))\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<isolated>/baseline/web_alarm/turn_service.py\", line 1003, in _ordinary_envelope\n    raise chat.PreSendDenied('ordinary_binding_changed')\nordinary_chat_service.PreSendDenied: ordinary_binding_changed\n\n----------------------------------------------------------------------\nRan 1 test in 0.745s\n\nFAILED (errors=2)\nOFFLINE_NETWORK_DENIALS=0\n"
+      },
+      "pilot": {
+        "revision": 784,
+        "raw_sha256": "23dd74b2dedfadf717a7a65a48ddbd268c0818986a8df1ebcde68936bd3ea664",
+        "selectors": [
+          "test_web_alarm_ordinary_application.OrdinaryTerminalBindingTests.test_changed_binding_after_sent_keeps_liability_and_reopens_unknown",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_token_binding_or_client_url_changes_are_zero_http",
+          "test_web_alarm_gigachat_transport.HTTPTransportTests.test_cancel_during_token_wait_zero_http_no_retry",
+          "test_web50_probe.IndependentColdRevoke.test_close_contends_on_first_physical_read_and_denies_second"
+        ],
+        "collected": 4,
+        "seconds": 1.319,
+        "result": "OK",
+        "network_denials": 0
+      },
+      "prior-links": {
+        "revision": 783,
+        "raw_sha256": "70dfdf952aeef9b701e5e41264f8576593bf21a97b58374e25b7b4f00e3d0b7d",
+        "selectors": [
+          "test_ultra_chat_storage.LockTests.test_the_lock_file_is_never_a_symlink_when_the_platform_allows_creating_one",
+          "test_ultra_chat_storage.MessageContextPathTests.test_a_state_file_symlink_is_refused_when_the_platform_allows_creating_one",
+          "test_ultra_chat_storage.MessageContextPathTests.test_directory_symlinks_are_refused_when_the_platform_allows_creating_them",
+          "test_ultra_chat_storage.ReplaceHardeningTests.test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one",
+          "test_ultra_chat_read.PathSafetyTests.test_file_symlink_is_refused_when_the_platform_allows_creating_one"
+        ],
+        "collected": 5,
+        "seconds": 0.053,
+        "result": "FAILED (failures=1)",
+        "network_denials": 0,
+        "excerpt": "======================================================================\nFAIL: test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one (test_ultra_chat_storage.ReplaceHardeningTests.test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/baseline/test_ultra_chat_storage.py\", line 1691, in test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one\n    self.assertEqual((caught.exception.code, tree(outside)), (\"unsafe_storage_link\", before))\nAssertionError: Tuples differ: ('project_context_unreadable', {'.': ('dir'[134 chars]3')}) != ('unsafe_storage_link', {'.': ('dir', 17970[127 chars]3')})\n\nFirst differing element 0:\n'project_context_unreadable'\n'unsafe_storage_link'\n\n- ('project_context_unreadable',\n+ ('unsafe_storage_link',\n   {'.': ('dir', 1797064605160412342),\n    'keep.txt': ('file',\n                 23,\n                 1797064605161588047,\n                 'e4c2fbdac8559db0d61c9ab5fa3cdd8e4cd269905fe34c7ff08ec9f59a2ddf73')})\n\n----------------------------------------------------------------------\nRan 5 tests in 0.053s\n\nFAILED (failures=1)\nOFFLINE_NETWORK_DENIALS=0\n"
+      },
+      "symlinks": {
+        "revision": 784,
+        "raw_sha256": "c3d617865046b632c6f7b73294cc9a2f4a502655aefbae0cfbed9c0fef4eac80",
+        "selectors": [
+          "test_ultra_chat_storage.LockTests.test_the_lock_file_is_never_a_symlink_when_the_platform_allows_creating_one",
+          "test_ultra_chat_storage.MessageContextPathTests.test_a_state_file_symlink_is_refused_when_the_platform_allows_creating_one",
+          "test_ultra_chat_storage.MessageContextPathTests.test_directory_symlinks_are_refused_when_the_platform_allows_creating_them",
+          "test_ultra_chat_storage.ReplaceHardeningTests.test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one",
+          "test_ultra_chat_read.PathSafetyTests.test_file_symlink_is_refused_when_the_platform_allows_creating_one"
+        ],
+        "collected": 5,
+        "seconds": 0.053,
+        "result": "FAILED (failures=1)",
+        "network_denials": 0,
+        "excerpt": "======================================================================\nFAIL: test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one (test_ultra_chat_storage.ReplaceHardeningTests.test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<isolated>/src/test_ultra_chat_storage.py\", line 1691, in test_a_project_context_symlink_is_refused_when_the_platform_allows_creating_one\n    self.assertEqual((caught.exception.code, tree(outside)), (\"unsafe_storage_link\", before))\nAssertionError: Tuples differ: ('project_context_unreadable', {'.': ('dir'[134 chars]3')}) != ('unsafe_storage_link', {'.': ('dir', 17970[127 chars]3')})\n\nFirst differing element 0:\n'project_context_unreadable'\n'unsafe_storage_link'\n\n- ('project_context_unreadable',\n+ ('unsafe_storage_link',\n   {'.': ('dir', 1797064538419251943),\n    'keep.txt': ('file',\n                 23,\n                 1797064538420373756,\n                 'e4c2fbdac8559db0d61c9ab5fa3cdd8e4cd269905fe34c7ff08ec9f59a2ddf73')})\n\n----------------------------------------------------------------------\nRan 5 tests in 0.053s\n\nFAILED (failures=1)\nOFFLINE_NETWORK_DENIALS=0\n"
+      }
+    }
+  },
+  "windows": {
+    "api": {
+      "python": "3.12.10",
+      "httpx": "0.28.1",
+      "pywin32": "312",
+      "mcp": "2.2.0",
+      "pip_check": 0,
+      "interpreter_flags": "-I -B -X utf8",
+      "checks_before_and_after": 456,
+      "exit": 0,
+      "passed": 18,
+      "raw_sha256": "b64b692b7e1711a8dbd046f94ae1dda03e2051f3c2df6cb8d526af6fb7f632f8",
+      "raw_bytes": 3132,
+      "network_denials": 0,
+      "selectors": [
+        "test_web_alarm_api_constructor.ConstructorTests.test_all_native_models_share_oauth_profiles_preserve_ids_and_names",
+        "test_web_alarm_api_constructor.ConstructorTests.test_cloud_name_is_a_default_not_a_wire_id_or_a_forced_alias",
+        "test_web_alarm_api_constructor.ConstructorTests.test_concurrent_cas_retains_winner_and_one_key",
+        "test_web_alarm_api_constructor.ConstructorTests.test_definitions_and_protocols",
+        "test_web_alarm_api_constructor.ConstructorTests.test_independent_profiles_one_key_many_models_and_no_disclosure",
+        "test_web_alarm_api_constructor.ConstructorTests.test_legacy_read_migrate_replay_stale_write_and_secret",
+        "test_web_alarm_api_constructor.ConstructorTests.test_native_alias_restart_and_server_owned_oauth",
+        "test_web_alarm_api_constructor.ConstructorTests.test_other_profile_changes_and_model_toggle_fence_old_pin",
+        "test_web_alarm_api_constructor.ConstructorTests.test_refused_edits_are_atomic",
+        "test_web_alarm_api_constructor.ConstructorTests.test_templates_for_saved_manual_wires_outlive_profile_without_grant",
+        "test_web_alarm_ordinary_application.OrdinaryTerminalBindingTests.test_changed_binding_after_sent_keeps_liability_and_reopens_unknown",
+        "test_web_alarm_gigachat_transport.HTTPTransportTests.test_post_token_binding_or_client_url_changes_are_zero_http",
+        "test_web_alarm_gigachat_transport.HTTPTransportTests.test_cancel_during_token_wait_zero_http_no_retry",
+        "test_web_alarm_gigachat_transport.HTTPTransportTests.test_cancel_during_token_wait_zero_http_no_retry",
+        "test_web_alarm_gigachat_transport.HTTPTransportTests.test_cancel_during_token_wait_zero_http_no_retry",
+        "test_web_alarm_gigachat_transport.HTTPTransportTests.test_cancel_during_token_wait_zero_http_no_retry",
+        "test_web_alarm_gigachat_transport.HTTPTransportTests.test_cancel_during_token_wait_zero_http_no_retry",
+        "test_web_alarm_gigachat_transport.HTTPTransportTests.test_cancel_during_token_wait_zero_http_no_retry"
+      ],
+      "excerpt": "Ran 18 tests in 29.269s\n\nOK\nOFFLINE_NETWORK_DENIALS=0"
+    },
+    "h74": {
+      "python": "3.12.10",
+      "httpx": "0.28.1",
+      "pywin32": "312",
+      "mcp": "2.2.0",
+      "pip_check": 0,
+      "interpreter_flags": "-I -B -X utf8",
+      "checks_before_and_after": 456,
+      "exit": 0,
+      "passed": 31,
+      "raw_sha256": "cd855e23ede807a0f4ab540c1f59d31feff5a97b7f767e9b4244fbec315ac62c",
+      "raw_bytes": 11928,
+      "network_denials": 0,
+      "selectors": [
+        "test_ultra_chat_storage.PublicationOrderTests.test_directory_replacement_then_second_change_retries_preparation_only_once",
+        "test_ultra_chat_storage.PublicationOrderTests.test_duplicate_import_after_preparation_refuses_before_reserving",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_assistant_recovery_prepares_again_without_dispatch_after_reserve",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_authority_and_workspace_identity_rechecked_after_preparation",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_cold_turn_allows_other_process_to_publish_before_read_resumes",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_eviction_and_changed_raw_between_preparation_and_acceptance",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_other_writer_enters_same_chat_during_preparation_and_result_is_revalidated",
+        "test_web_alarm_ultra_chat_turn_http.PublicationRecoveryTests.test_colibri_pending_answer_reconciles_cancels_or_replays_without_resend",
+        "test_web_alarm_ordinary_application.ApplicationTests.test_freeze_checks_new_history_after_preparation_and_before_dispatch",
+        "test_web_alarm_ordinary_application.PublicationRecoveryTests.test_ordinary_stored_result_recovery_prepares_without_new_transport",
+        "test_web_alarm_agent_chat.AgentChatTests.test_agent_terminal_recovers_after_raw_publication_without_reexecution",
+        "test_web_alarm_ultra_chat_s5_recovery.RecoveryTests.test_cancel_settles_already_durable_answer_after_publication_failure",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_one_provider_session_serves_personal_and_existing_registered_workspace",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_http_model_and_turn_routing_to_registered_old_workspace",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_unregistered_and_damaged_workspaces_never_gain_provider_send",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_close_expiry_and_foreign_workspace_do_not_hide_history",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_raw_commit_failure_recovery_does_not_resend",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_cancel_at_final_boundary_no_post_and_reserved_unknown",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_approval_reuse_expiry_tls_and_default_authority_denied",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_account_owner_fences_other_grant_and_restart",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_crashed_lock_owner_recovers_without_reusing_grant_or_provider_calls",
+        "test_web_alarm_gigachat_multimodel.ProtocolTests.test_legacy_active_without_owner_proof_is_preserved",
+        "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_authorized_cold_io_and_publication_hold_session_guard",
+        "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_personal_workspace_rechecks_its_own_provider_session",
+        "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_revocation_between_preparation_attempts_stops_before_next_raw_scan",
+        "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_during_preparation_refuses_entry",
+        "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_scope_closed_while_waiting_for_final_writer_refuses_entry",
+        "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_turn_access_close_waits_for_active_guard_and_releases_on_error",
+        "test_web_alarm_ordinary_application.PublicationAuthorityTests.test_wait_for_authority_lock_leaves_target_workspace_available",
+        "test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_cancel_during_terminal_preparation_preserves_sent_binding_and_discards_late_answer",
+        "test_web_alarm_ordinary_application.PublicationTurnRaceTests.test_competing_body_during_preparation_keeps_winners_wire_and_single_reservation"
+      ],
+      "excerpt": "Ran 31 tests in 80.920s\n\nOK\nOFFLINE_NETWORK_DENIALS=0"
+    }
+  },
+  "attachments_sha256": {
+    "author_record.json": "23c01e6e8369c0b431a92aa3e3230fd538d6306c951c6902e500f649bafe17d8",
+    "ci.json": "35ad6ab7376d6921656e5c0d2f61c007b636836dc2d21d4d044e5194c2f3ca16",
+    "h33_after_reply.patch": "b73d8432a69608081765a66764f085be6b11fa82804496a644196c6f4980d80a",
+    "probes.md": "08bc142d412d976fba2d4ab98c463b5c9e83f659a3dc40374bc4b58aaac4dd81",
+    "verified.json": "d5158d657b1ec69ed34fd1cedc8e5e8894fe7f33ec5e1693ae7e782edf7fe040"
+  }
+}

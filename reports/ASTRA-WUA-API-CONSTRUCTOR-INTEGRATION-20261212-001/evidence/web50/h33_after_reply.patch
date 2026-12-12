@@ -1,0 +1,36 @@
+--- a/test_web_alarm_gigachat_transport.py
++++ b/test_web_alarm_gigachat_transport.py
+@@ -250,6 +250,33 @@
+                     for p in patches:p.stop()
+                 self.assertEqual(self.fixture.requests,[])
+                 self.assertGreater(ledger.recover().attempts[0].liability_tokens,0)
++
++    def test_binding_change_after_http_reply_preserves_sent_on_reopen(self):
++        ws, cid, root, wid, ledger = self.project()
++        body = self.body('H33 changed binding after a synthetic reply')
++        sent = []
++        handle = httpx.MockTransport.handle_async_request
++
++        async def change_after_reply(mock, request):
++            response = await handle(mock, request)
++            sent.append(ledger.recover().attempts[0])
++            self.service._owners[(wid, cid)][1]._offline_adapter._transport = object()
++            return response
++
++        with patch.object(httpx.MockTransport, 'handle_async_request', change_after_reply):
++            with self.assertRaises(UltraChatError) as caught:
++                self.service.submit_turn(ws, cid, body)
++        self.assertEqual((caught.exception.status, caught.exception.code),
++                         (409, 'ordinary_binding_changed'))
++        self.assertEqual(len(sent), 1)
++        self.assertEqual(sent[0].state, policy.SENT)
++        self.assertGreater(sent[0].liability_tokens, 0)
++        reopened = OrdinaryCoreChatService(self.registry, self.root, http_fixture=self.fixture)
++        for _ in range(2):
++            self.assertEqual(reopened.submit_turn(ws, cid, body)['state'], 'UNKNOWN')
++        self.assertEqual(ledger.recover().attempts, tuple(sent))
++        self.assertEqual([m['role'] for m in core.load_chat_messages(root, cid)], ['user'])
++        self.assertEqual((self.fixture.token_calls, len(self.fixture.requests)), (1, 1))
+ 
+     def test_concurrent_duplicate_has_single_http_and_no_second_owner(self):
+         ws,cid,_,_,_=self.project();entered=threading.Event();release=threading.Event()

@@ -1,0 +1,304 @@
+{
+  "commit": "6ac53329afffe58b7189a401ab2393cd56b9198d",
+  "branch": "GPT",
+  "event": "push",
+  "runs": [
+    {
+      "id": 48952928498,
+      "workflow": "Web Alarm smoke",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/48952928498",
+      "result": "success",
+      "jobs": [
+        {
+          "id": 150564162452,
+          "name": "WA4-R DIAG / 80 race rounds / Windows",
+          "result": "success",
+          "sha_observed_in_job_log": true,
+          "steps": [
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Run guarded WA4-R closeout diagnostic separately (80 rounds)",
+              "success"
+            ],
+            [
+              "Upload independent WA4-R diagnostic evidence",
+              "success"
+            ]
+          ],
+          "counts": [
+            "Ran 20 tests in 105.916s",
+            "OK"
+          ]
+        },
+        {
+          "id": 150564162674,
+          "name": "WA-017 dying closeout race / 80 rounds / Windows",
+          "result": "success",
+          "sha_observed_in_job_log": true,
+          "steps": [
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Run guarded WA-017 crash versus writer race (80 rounds, no assertion changes)",
+              "success"
+            ],
+            [
+              "Upload WA-017 crash race evidence, including failures",
+              "success"
+            ]
+          ],
+          "counts": [
+            "Ran 20 tests in 53.748s",
+            "OK"
+          ]
+        },
+        {
+          "id": 150564162694,
+          "name": "WA4-A direct-close race / 80 rounds / Windows",
+          "result": "success",
+          "sha_observed_in_job_log": true,
+          "steps": [
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Run isolated WA4-A mutation versus direct TASK closure (80 rounds)",
+              "success"
+            ],
+            [
+              "Upload independent direct-close race evidence",
+              "success"
+            ]
+          ],
+          "counts": [
+            "Ran 20 tests in 120.158s",
+            "OK"
+          ]
+        },
+        {
+          "id": 150564162731,
+          "name": "WA4-E smoke / Python 3.12 / Windows",
+          "result": "success",
+          "sha_observed_in_job_log": true,
+          "steps": [
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Check Python",
+              "success"
+            ],
+            [
+              "Run five isolated WA4-E tests",
+              "success"
+            ]
+          ],
+          "counts": [
+            "Ran 5 tests in 3.143s",
+            "OK"
+          ]
+        },
+        {
+          "id": 150564163651,
+          "name": "WA4-A focused + full / Python 3.12 / Windows",
+          "result": "skipped",
+          "sha_observed_in_job_log": null,
+          "counts": []
+        }
+      ]
+    },
+    {
+      "id": 48952928515,
+      "workflow": "WUA STANDARD LIVE bounded OFFLINE Windows",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/48952928515",
+      "result": "success",
+      "jobs": [
+        {
+          "id": 150564162524,
+          "name": "guarded-offline",
+          "result": "success",
+          "sha_observed_in_job_log": true,
+          "steps": [
+            [
+              "Run actions/checkout@v4",
+              "success"
+            ],
+            [
+              "Run actions/setup-python@v5",
+              "success"
+            ],
+            [
+              "Install test-only HTTP and Windows credential dependencies",
+              "success"
+            ],
+            [
+              "Confirm isolated source and no live credentials",
+              "success"
+            ],
+            [
+              "Print changed AST fingerprints for independent reconciliation (diagnostic)",
+              "success"
+            ],
+            [
+              "New guarded launch and existing provider regressions (NO REAL)",
+              "success"
+            ],
+            [
+              "Run deterministic browser JS regression without network",
+              "success"
+            ],
+            [
+              "Upload independent Windows log",
+              "success"
+            ]
+          ],
+          "counts": [
+            "Ran 155 tests in 121.281s",
+            "OK",
+            "# tests 154",
+            "# pass 154",
+            "# fail 0",
+            "# skipped 0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 48952928459,
+      "workflow": "WUA 666 S1 static + S2 full + D8 offline",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/48952928459",
+      "result": "success",
+      "jobs": [
+        {
+          "id": 150564162264,
+          "name": "windows-offline",
+          "result": "success",
+          "sha_observed_in_job_log": true,
+          "steps": [
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Run actions/checkout@v4",
+              "success"
+            ],
+            [
+              "Run actions/setup-python@v5",
+              "success"
+            ],
+            [
+              "Test-only Python dependencies",
+              "success"
+            ],
+            [
+              "Verify exact MCP Python SDK used by WUA",
+              "success"
+            ],
+            [
+              "S1 STATIC source census - NOT the private-RAW full S1 gate",
+              "success"
+            ],
+            [
+              "S2 FULL 73-case guarded offline gate",
+              "success"
+            ],
+            [
+              "D8 read-only transport isolation",
+              "success"
+            ],
+            [
+              "S1 S2 negative controls",
+              "success"
+            ],
+            [
+              "Ultra Chat HTTP and ordinary application regression",
+              "success"
+            ],
+            [
+              "D7 focused read-only recovery and expected RED controls",
+              "success"
+            ],
+            [
+              "H46 and managed Client binding OFFLINE",
+              "success"
+            ],
+            [
+              "External API DPAPI and HTTP authorization OFFLINE",
+              "success"
+            ],
+            [
+              "Browser UI JavaScript regression",
+              "success"
+            ]
+          ],
+          "counts": [
+            "MCP_SERVER_IMPORT_PASS",
+            "Ran 18 tests in 19.685s",
+            "OK",
+            "    \"status\": \"PASS\",",
+            "    \"run\": 73,",
+            "  \"manifest_size\": 73,",
+            "Ran 1 test in 1.223s",
+            "OK",
+            "Ran 7 tests in 68.760s",
+            "OK",
+            "Ran 69 tests in 75.131s",
+            "OK",
+            "OFFLINE_NETWORK_DENIALS=0",
+            "Ran 13 tests in 13.121s",
+            "OK",
+            "Ran 61 tests in 22.542s",
+            "OK",
+            "Ran 87 tests in 41.421s",
+            "OK",
+            "OFFLINE_NETWORK_DENIALS=0",
+            "# tests 231",
+            "# pass 231",
+            "# fail 0",
+            "# skipped 0"
+          ]
+        }
+      ]
+    }
+  ]
+}
