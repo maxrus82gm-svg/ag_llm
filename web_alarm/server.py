@@ -251,6 +251,8 @@ class WebAlarmApi:
         self.model_cards = ModelCards(self.tasks.storage_root, self.ultra_connections,
                                       tk_state_path=tk_state_path, checker=api_checker)
         self.ultra_connections.model_cards = self.model_cards
+        # Public, per-launch namespace for same-origin UI selection, not an access token.
+        self.profile_session = secrets.token_hex(16)
 
     @property
     def storage_root(self) -> Path:
@@ -371,6 +373,7 @@ class WebAlarmApi:
         body: Any = None,
         *,
         cloudru_check=None,
+        catalog_access=None,
     ) -> tuple[int, dict[str, Any]]:
         method = method.upper()
         parsed = urlsplit(raw_path)
@@ -437,17 +440,26 @@ class WebAlarmApi:
                     raise ApiError(400, "invalid_model_card_request", "Query parameters are not supported")
                 return 200, self.model_cards.catalog()
             if parts == EXTERNAL_API_ROUTE:
+                from . import api_profiles
                 if query:
                     raise ApiError(400, "invalid_model_card_request", "Query parameters are not supported")
                 if method == "GET":
-                    return 200, self.model_cards.external_api()
+                    return 200, api_profiles.present(self.model_cards, self.model_cards.external_api(), self.profile_session)
                 if method == "POST":
                     fields = _require_object(body)
                     if set(fields) == {"base_revision", "catalog_profile"}:
                         if cloudru_check is None or type(fields["catalog_profile"]) is not str or type(fields["base_revision"]) is not int:
                             raise ApiError(403, "catalog_unavailable", "Catalog access is unavailable")
                         return 200, cloudru_check(profile_id=fields["catalog_profile"], revision=fields["base_revision"])
-                    return 200, self.model_cards.save_external_api(fields)
+                    if set(fields) == {"base_revision", "api_profile", "catalog_draft"}:
+                        return 200, api_profiles.catalog(self.model_cards, fields, catalog_access)
+                    if set(fields) == {"select_api_profile"}:
+                        _, _, _, raw = self.model_cards._external_snapshot()
+                        api_profiles.require_access(raw, fields["select_api_profile"])
+                        state = self.model_cards.external_api()
+                    else:
+                        state = self.model_cards.save_external_api(fields)
+                    return 200, api_profiles.present(self.model_cards, state, self.profile_session)
                 raise ApiError(405, "method_not_allowed", "external-api supports GET and POST")
             if parts == ["ultra", "model-cards", "view"]:  # manual order of the EVM columns and favourites
                 if method != "POST":
@@ -1587,11 +1599,13 @@ class _JsonHandler(BaseHTTPRequestHandler):
             body = (self._read_body(external_api=external_api) if self.command == "POST"
                     else self._read_body() if self.command in {"PUT", "PATCH"} and not external_api
                     else None)
-            catalog_request = (external_api and type(body) is dict and set(body) == {"base_revision", "catalog_profile"})
+            catalog_request = (external_api and type(body) is dict and set(body) in (
+                {"base_revision", "catalog_profile"}, {"base_revision", "api_profile", "catalog_draft"}))
             if self.command == "POST" and (catalog_request or parts == ["ultra", "model-cards",
                                                       self.api.model_cards.EXTERNAL_MODEL_ID, "check"]):
                 status, payload = self.api.dispatch(self.command, self.path, body,
-                    cloudru_check=self.server.web_alarm_cloudru_catalog_check)
+                    cloudru_check=self.server.web_alarm_cloudru_catalog_check,
+                    catalog_access=self.server.web_alarm_catalog_access)
             else:
                 status, payload = self.api.dispatch(self.command, self.path, body)
             self._send_json(status, payload)
@@ -1699,6 +1713,7 @@ def create_server(
         if test_turn_roots else OrdinaryApplicationChatService(
             api.registry, ordinary_factory if ordinary_factory is not None else OrdinaryProviderFactory(), api=api))  # type: ignore[attr-defined]
     server.web_alarm_cloudru_catalog_check = None
+    server.web_alarm_catalog_access = None
     if isinstance(server.web_alarm_ultra_chat, OrdinaryApplicationChatService):
         def registered_standard():
             launch = getattr(server, "web_alarm_launch", None)
@@ -1708,6 +1723,16 @@ def create_server(
                     and server.web_alarm_ultra_chat_write_access.capability()["available"])
         server.web_alarm_ultra_chat._registered_standard = registered_standard
         server.web_alarm_cloudru_catalog_check = server.web_alarm_ultra_chat.check_cloudru
+
+        def catalog_access():
+            # Same factory and live STANDARD check as check_cloudru. Only the
+            # registered application's synthetic fixture can replace the adapter.
+            service = server.web_alarm_ultra_chat
+            fixture = service._factory._cloudru_fixture
+            if service._api is not api or (fixture is None and not service._cloudru_standard()):
+                raise CheckRefusedError("Catalog access unavailable")
+            return fixture
+        server.web_alarm_catalog_access = catalog_access
     return server
 
 

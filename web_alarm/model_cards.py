@@ -704,7 +704,9 @@ class ModelCards:
         saved = raw.get("api_templates", {})
         if type(saved) is not dict or any(not re.fullmatch(r"[0-9a-f]{32}", k) for k in saved):
             raise ModelCardsStoreError("Invalid API template directory")
-        return {k: {"values": self._template_values(v, stored=True)} for k, v in saved.items()}
+        from .api_profiles import template
+        return {k: {"values": template(self, v) if type(v) is dict and "provider_id" in v
+                    else self._template_values(v, stored=True)} for k, v in saved.items()}
 
     def _edit_template(self, raw, change, revision):
         import uuid
@@ -803,7 +805,8 @@ class ModelCards:
                     if pid != replacing or new_key is None:
                         raise ModelCardsStoreError("Protected API key requires replacement") from None
 
-    def _apply_api_edit(self, profiles, models, edit, revision, raw):
+    def _apply_api_edit(self, profiles, models, edit, revision, raw, *, owner=None, selections=None):
+        from . import api_profiles
         from uuid import uuid4
         from model_registry import MODEL_REGISTRY
         from .external_api_secrets import SecretError, protect_secret, write_credential
@@ -830,6 +833,9 @@ class ModelCards:
                                  or prev.get("protocol", protocol.protocol_id) != protocol.protocol_id):
             raise ModelCardRequestError("Profile belongs to another provider or protocol")
         prof = dict(prev or {})
+        if owner is not None:
+            api_profiles.require_access(raw, owner, None if create else prof)
+            prof["api_profile"] = owner
         prof.update(provider=provider.provider_id, protocol=protocol.protocol_id,
                     title=_clean_title(edit.get("title", prof.get("title", self._default_profile(provider.provider_id)["title"]))))
         for field in LIMITS:
@@ -876,7 +882,10 @@ class ModelCards:
             models[mid] = model
         key = edit.get("api_key")
         texts = [v for k, v in edit.items() if k != "api_key" and isinstance(v, str)]
+        if owner is not None:
+            texts.extend(api_profiles.apply_selections(self, models, selections, pid, provider.provider_id, protocol))
         if key is not None:
+            texts.extend(g["title"] for g in api_profiles.groups(raw).values())
             # Check previously saved, browser-visible values too, before sealing a new key.
             texts.extend(v for record in [*profiles.values(), *models.values(), *raw.get("api_templates", {}).values()]
                          if isinstance(record, dict) for k,v in record.items()
@@ -923,12 +932,41 @@ class ModelCards:
             if self._settings()["invalid_enabled"]:
                 raise ModelCardsStoreError("EVM enabled state requires review")
             self._templates(raw)
+            from . import api_profiles
             fields = {k:v for k,v in body.items() if k != "base_revision"}
+            if fields.keys() in ({"new_api_profile"}, {"provider_template"}, {"provider_template","template_id"}):
+                if "new_api_profile" in fields:
+                    title = _clean_title(fields["new_api_profile"])
+                    self._protect_text(profiles, [title])
+                    saved = {"saved_api_profile": api_profiles.add_group(raw, title)}
+                else:
+                    from uuid import uuid4
+                    template = api_profiles.template(self, fields["provider_template"])
+                    self._protect_text(profiles, [v for v in template.values() if type(v) is str])
+                    tid = fields.get("template_id", uuid4().hex)
+                    if "template_id" in fields and (type(tid) is not str or tid not in raw.get("api_templates", {})):
+                        raise ModelCardRequestError("Unknown or protected template")
+                    raw["api_templates"] = {**raw.get("api_templates", {}), tid:template}
+                    saved = {"saved_template":tid}
+                self._write(self.settings_path, {**raw, "schema":SETTINGS_SCHEMA, "version":SCHEMA_VERSION,
+                                                 "revision":revision+1})
+                return {**self.external_api(), **saved}
             if fields.keys() == {"template"}:
                 return self._edit_template(raw, fields["template"], revision)
             pid = default_profile_id("cloudru")
             mid = new_file = old_id = None
-            legacy_client = not ({"edit", "delete_profile"} & fields.keys())
+            if fields.keys() in ({"api_profile", "delete_profile"}, {"api_profile", "edit"}):
+                owner = fields.pop("api_profile")
+                target = fields.get("delete_profile")
+                if "edit" in fields and type(fields["edit"]) is dict:
+                    target = fields["edit"].get("profile_id")
+                if type(target) is not str or target not in profiles:
+                    raise ModelCardRequestError("Unknown connection profile")
+                api_profiles.require_access(raw, owner, profiles[target])
+            scoped = fields.keys() == {"api_profile", "connection", "selections"}
+            if scoped:
+                api_profiles.require_access(raw, fields["api_profile"])
+            legacy_client = not scoped and not ({"edit", "delete_profile"} & fields.keys())
             if fields.keys() == {"delete_profile"} or (fields.keys() == {"delete"} and fields["delete"] is True):
                 pid = fields.get("delete_profile", pid)
                 if type(pid) is not str or not _ID.fullmatch(pid):
@@ -940,7 +978,9 @@ class ModelCards:
                 old_id = profiles.pop(pid)["credential_id"]
                 models = {k:v for k,v in models.items() if not isinstance(v,dict) or v.get("profile_id") != pid}
             else:
-                if fields.keys() == {"edit"}:
+                if scoped:
+                    edit = api_profiles.connection_edit(self, fields["connection"])
+                elif fields.keys() == {"edit"}:
                     edit = fields["edit"]
                 elif fields.keys() == {"enabled"} and previous is not None:
                     edit = {"provider_id":"cloudru", "protocol":"openai-chat", "profile_id":pid,
@@ -953,7 +993,10 @@ class ModelCards:
                         raise ModelCardRequestError("Invalid external API fields")
                     edit = {**fields,"provider_id":"cloudru","protocol":"openai-chat",
                             "profile_id":pid if previous else None,"provider_model_id":self.EXTERNAL_WIRE_ID}
-                pid, mid, new_file, old_id = self._apply_api_edit(profiles, models, edit, revision, raw)
+                pid, mid, new_file, old_id = self._apply_api_edit(
+                    profiles, models, edit, revision, raw,
+                    owner=fields.get("api_profile") if scoped else None,
+                    selections=fields.get("selections") if scoped else None)
             updated = {**raw, "profiles":profiles, "models":models, "schema":SETTINGS_SCHEMA,
                        "version":SCHEMA_VERSION, "revision":revision+1}
             updated.pop("external_api", None)

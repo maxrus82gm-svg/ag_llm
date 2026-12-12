@@ -408,6 +408,151 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 #studioChatSettings{position:relative}
 #studioChatSettingsPanel{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(23rem,85vw);padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 #studioChatStoragePath{overflow-wrap:anywhere}
+/* Shared Neuropolis roles (design document 45). */
+:root{--np-canvas:#101A24;--np-surface:#16222D;--np-field:#1E2E3D;--np-row:#1B2C3A;--np-hover:#263F53;--np-selected:#294E6B;--np-border:#6988A1;--np-text:#EFF5FC;--np-muted:#ACBFD0;--np-primary:#379CEC;--np-on-primary:#031B30;--np-secondary:#243746;--np-focus:#A4D8FF;--np-success:#78E5B3;--np-warning:#FFD19C;--np-error:#FFB6A1}
+#evmSettingsWindow{grid-template-columns:minmax(0,1fr);padding:12px}
+.api-window{--stroke:color-mix(in srgb,var(--np-border) 52%,transparent);--control:40px;position:relative;padding:0;gap:0;min-width:0;max-height:calc(100dvh - 24px);width:min(762px,100%);background:var(--np-surface);border:1px solid var(--np-border);border-radius:16px;color:var(--np-text);font:400 14px/20px Inter,"Segoe UI",system-ui,sans-serif;overscroll-behavior:contain}
+.api-window *{min-width:0}
+.api-window [hidden]{display:none!important}
+.api-window>*,.api-window #evmBuiltInSettings>*{flex-shrink:0}
+.api-window h3,.api-window h4,.api-window dl,.api-window dd,.api-window p,.api-window label{margin:0;overflow-wrap:anywhere}
+.api-window h3:focus{outline:none}
+.api-window h3{display:block;font:700 20px/26px Inter,"Segoe UI",system-ui,sans-serif}
+.api-window h4{font-size:17px;line-height:24px}
+.api-window label{font-size:14px;line-height:20px;font-weight:600;margin-bottom:6px;color:var(--np-text)}
+.api-window :is(input,textarea,select,button){border:1px solid var(--np-border);background:var(--np-field);color:var(--np-text);border-radius:8px;min-height:var(--control);font:inherit;padding:8px 11px;max-width:100%;margin:0}
+.api-window select,.api-window input{height:var(--control);text-overflow:ellipsis}
+.api-window select{cursor:pointer}
+.api-window input::placeholder{color:var(--np-muted);opacity:1;letter-spacing:normal}
+.api-window input::-ms-reveal{display:none}
+.api-window button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--np-secondary);font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.api-window :is(input,select,button,textarea):disabled{cursor:default;opacity:.72}
+.api-window button:hover:enabled,.api-window button:focus-visible{background:var(--np-hover)}
+.api-window :focus-visible{outline:2px solid var(--np-focus);outline-offset:1px}
+.api-window svg{flex-shrink:0;vertical-align:middle}
+.api-window :is(.api-icon,.api-link,.api-title){border:none;background:none;min-height:24px;padding:0;color:var(--blue)}
+.api-window .api-icon{width:32px;min-width:32px}
+.api-window .api-title{color:var(--np-text);font-size:14px;text-align:left;justify-content:start}
+.api-row,.api-foot,.api-tabs,.api-bar,.api-secret,.api-search{display:flex;align-items:center;gap:8px}
+.api-row{justify-content:space-between;flex-wrap:wrap}
+.api-bar{background:var(--np-canvas);border-bottom:1px solid var(--stroke);padding:0 20px;min-height:38px;color:var(--np-muted);font-size:12px;font-weight:600}
+.api-bar svg,.api-window #apiShield{color:var(--blue)}
+.api-bar span{padding:0 4px;color:var(--np-border)}
+.api-head{padding:18px 20px 16px;border-bottom:1px solid var(--stroke)}
+.api-heading{align-items:flex-start;flex-wrap:nowrap;gap:16px}
+.api-heading>div{flex:1}
+.api-note,.api-window .api-note{color:var(--np-muted);font-size:12px;line-height:18px;overflow-wrap:anywhere}
+.api-heading .api-note{margin-top:5px;font-size:13px}
+.api-heading{padding-block:1px}
+.api-tabs button{min-width:82px}
+.api-window .api-connection[aria-pressed=true]{background:color-mix(in srgb,var(--np-selected) 56%,var(--np-surface))}
+.api-window .api-connection{gap:11px}
+#apiRows .api-gridrow>span:nth-child(2),#apiRows .api-gridrow>span:last-child{color:var(--np-muted)}
+#apiRows .api-gridrow>span:first-child{gap:13px}
+#apiCount,#apiAdded{font-size:13px}
+#externalApiStatus[data-announcement]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+#apiOwner{width:220px;background:var(--np-secondary);margin-top:4px}
+.api-tabs{flex-wrap:wrap;margin-top:12px}
+.api-tabs button{padding-inline:11px;background:var(--np-field)}
+.api-tabs button[aria-selected=true],.api-window .api-connection[aria-pressed=true]{background:var(--np-selected);border-color:var(--blue)}
+#externalApiPanel{padding:16px 20px}
+.api-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:16px}
+.api-grid h4{align-self:end;margin-bottom:8px}
+.api-wide{grid-column:1/-1}
+.api-protocol,.api-key,.api-search>div{position:relative}
+.api-protocol select:disabled{appearance:none;opacity:1;padding-right:36px}
+#apiFixed,#apiFindIcon{position:absolute;inset:0 12px 0 auto;display:grid;place-items:center;pointer-events:none;color:var(--np-muted)}
+.api-secret{align-items:end;gap:12px}
+.api-secret>div,.api-search>div,.api-search>input{flex:1}
+#apiNativeAuth{align-self:center}
+#apiCheck{width:216px}
+#externalApiKey{padding-right:84px;letter-spacing:2px}
+.api-key button{position:absolute;right:5px;height:calc(var(--control) - 6px);top:3px}
+#apiKeyEdit{right:42px}
+.api-verification{margin:14px 0 16px;justify-content:start;column-gap:24px}
+.api-verification span{display:inline-flex;align-items:center;gap:7px}
+.api-verification svg,.api-ok{color:var(--np-success)}
+#templateCopy{margin-left:auto}
+.api-list-head{padding:12px 0;border-top:1px solid var(--stroke)}
+#apiConnections{display:grid;gap:6px}
+.api-window .api-connection{display:flex;width:100%;text-align:left;background:var(--np-row);border-color:var(--stroke);font-weight:400;min-height:50px;padding:9px 12px;font-size:14px}
+.api-connection .api-connection-name{flex:1;color:var(--np-muted);overflow-wrap:anywhere}
+.api-connection strong{color:var(--np-text)}
+.api-connection .api-provider{display:grid;place-items:center;color:var(--blue);width:28px;height:28px;flex-shrink:0;border:1px solid var(--stroke);border-radius:8px}
+.api-connection .api-provider[data-provider=gigachat]{color:var(--np-success)}
+#apiManage summary{list-style:none;position:absolute;right:18px;top:4px;padding:3px 8px;cursor:pointer;font-size:18px}
+#apiManage[open] .api-row{margin-top:12px;justify-content:flex-end}
+.api-sub{margin:5px 0 12px;color:var(--np-muted);overflow-wrap:anywhere}
+.api-search{gap:12px;margin:12px 0 16px}
+#apiFindIcon{left:12px;right:auto}
+#apiSearch{padding-left:42px}
+#apiCatalogRead{width:184px}
+.api-table,.api-facts,#apiSecurity{border:1px solid var(--stroke);border-radius:10px;overflow:hidden;background:var(--np-row)}
+.api-gridrow{display:grid;grid-template-columns:26% 22% 11% 19% 22%;align-items:center;min-height:47px;border-top:1px solid var(--stroke);padding:0 14px}
+.api-gridrow>span{display:flex;align-items:center;gap:9px;padding:4px;overflow-wrap:anywhere;font-size:13px}
+.api-gridrow>span:nth-child(3),.api-gridrow>span:nth-child(4){justify-content:center}
+.api-table>.api-gridrow{background:var(--np-field);border:none;min-height:43px;padding:0 14px;margin:0;font-weight:700}
+.api-window .api-gridrow input{appearance:none;flex:none;display:grid;place-items:center;cursor:pointer;width:18px;height:18px;min-height:18px;padding:0;border-radius:4px;background:var(--np-surface)}
+.api-gridrow input:checked{background:var(--np-primary);border-color:var(--np-primary)}
+.api-gridrow input:checked:disabled{background:var(--np-border);border-color:var(--np-border)}
+.api-gridrow input:checked:after{content:"";width:9px;height:5px;border:solid var(--np-on-primary);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.api-gridrow input:checked:disabled:after{border-color:var(--np-text)}
+#apiRows .api-gridrow:hover{background:var(--np-hover)}
+#apiRows .api-icon{min-width:20px;width:20px}
+#apiRows .api-note{padding:14px}
+.api-info{padding-top:10px}
+#apiModelFields{border-top:1px solid var(--stroke);padding-top:12px;margin-top:12px}
+#apiModelFields>.api-row{margin-bottom:12px;overflow-wrap:anywhere}
+.api-limits{margin:14px 0 18px;align-items:start}
+.api-limits .api-note{margin-top:5px}
+.api-window .api-facts{margin:10px 0 16px;display:grid;grid-template-columns:30% 1fr}
+.api-facts>*{padding:12px 16px;border-bottom:1px solid var(--stroke);overflow-wrap:anywhere}
+.api-facts dt{color:var(--np-muted)}
+.api-facts>*:nth-last-child(-n+2){border-bottom:none}
+#apiSecurity{display:flex;width:100%;min-height:54px;padding:10px 16px;text-align:left;font-size:14px}
+#apiSecurity span:nth-child(3){margin-left:auto;font-size:13px;color:var(--np-muted);font-weight:400}
+#apiSecurityInfo{padding-top:10px}
+#externalApiStatus:not(:empty),#evmSetError{padding:0 20px 10px;overflow-wrap:anywhere}
+#evmSetError{color:var(--np-error)}
+#externalApiStatus:empty{display:none}
+.api-foot{position:sticky;bottom:0;z-index:2;justify-content:flex-end;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--stroke);background:var(--np-surface)}
+.api-foot button{min-width:100px}
+#evmSetDraft{margin-right:auto}
+#externalApiSave,#apiDecisionSave{background:var(--np-primary);color:var(--np-on-primary);border-color:var(--np-focus);padding-inline:18px;font-weight:700}
+#externalApiSave:disabled{opacity:.55}
+#externalApiSave:enabled:hover,#apiDecisionSave:hover{filter:brightness(1.12)}
+#apiDecision{width:min(490px,92vw);border:1px solid var(--np-border);border-radius:14px;background:var(--np-surface);color:var(--np-text);padding:20px}
+#apiDecision::backdrop{background:#0009}
+#apiDecision p{margin:12px 0 18px}
+@media(pointer:coarse){.api-window{--control:44px}}
+@media(max-width:720px){
+ .api-heading,.api-secret{align-items:stretch;flex-direction:column}
+ #apiOwner,#apiCheck{width:100%;margin:0}
+ .api-grid{grid-template-columns:1fr}
+ .api-grid h4{margin:0}
+ .api-heading{gap:10px}
+ .api-table>.api-gridrow{display:none}
+ .api-gridrow{grid-template-columns:1fr 1fr;padding:10px 0;gap:6px}
+ .api-gridrow>span:nth-child(3),.api-gridrow>span:nth-child(4){justify-content:flex-start}
+ .api-gridrow>span:first-child,.api-gridrow>span:last-child{grid-column:1/-1}
+ .api-gridrow>span[data-label]::before{content:attr(data-label);font-size:12px;color:var(--np-muted)}
+ .api-gridrow>span:nth-child(2){grid-column:1/-1}
+ .api-window .api-facts{grid-template-columns:1fr}
+ .api-facts dt{padding-bottom:0;border-bottom:none}
+ .api-facts dd{padding-top:4px}
+ .api-foot button{min-width:0}
+ .api-foot #evmSetDraft{flex-basis:100%}
+}
+@media(max-width:500px){
+ #evmSettingsWindow{padding:6px}
+ .api-window{max-height:calc(100dvh - 12px)}
+ .api-search{flex-direction:column;align-items:stretch}
+ #apiCatalogRead{width:100%}
+ .api-gridrow>span[data-label]{grid-column:1/-1}
+ .api-connection .api-note{max-width:74px}
+ .api-tabs button{flex:auto}
+ #apiSecurity{flex-wrap:wrap;justify-content:start}
+}
 </style>
 </head>
 <body>
@@ -691,7 +836,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div class="evm-head">
 <div><span class="eyebrow">EVM · Модели</span><h2 id="evmHeading" tabindex="-1">Подключения</h2>
 <p class="muted">Модели берутся из общего реестра Ultra. Статус API считает сервер по подтверждённым ответам; подключение и проверка выполняются только по вашему действию.</p></div>
-<div class="row"><button type="button" id="apiDirectory">Шаблоны API</button><span id="evmState" class="live" role="status">Реестр ещё не загружен</span><button type="button" id="evmRefresh">↻ Обновить список</button></div>
+<div class="row"><button type="button" id="apiDirectory">Профили API</button><span id="evmState" class="live" role="status">Реестр ещё не загружен</span><button type="button" id="evmRefresh">↻ Обновить список</button></div>
 </div>
 <div class="evm-toasts"><div id="evmError" class="notice error" role="alert" hidden></div>
 <div id="evmNotice" class="notice success" role="status" hidden></div></div>
@@ -718,49 +863,71 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div id="evmExternal" hidden><div class="evm-external-head"><strong id="evmExternalTitle">Карточка модели</strong><div class="row"><button type="button" id="evmTopmost">Поверх всех окон: ВЫКЛ</button><button type="button" id="evmExternalRefresh">↻ Обновить</button><button type="button" id="evmExternalClose">Закрыть окно ×</button></div></div><p id="evmExternalMove" class="evm-external-move">Перенос на другой монитор: перетаскивайте окно за системный заголовок браузера, а не за карточку. В Windows также работает Win + Shift + ←/→.</p><div id="evmExternalCard" class="evm-external-card"></div></div>
 <div id="evmPeek" class="evm-peek" role="dialog" aria-modal="false" aria-label="Быстрый просмотр" tabindex="-1" hidden></div>
 <div id="evmGhost" class="evm-ghost" aria-hidden="true" hidden></div><div id="evmDropLine" class="evm-drop-line" aria-hidden="true" hidden></div>
-<div id="evmSettingsWindow" class="evm-backdrop" hidden><div class="evm-window" role="dialog" aria-modal="true" aria-labelledby="evmSetTitle">
-<div class="section-head"><h3 id="evmSetTitle" tabindex="-1">Настройки провайдера и модели</h3><button type="button" id="evmSetClose">Закрыть ×</button></div>
+<div id="evmSettingsWindow" class="evm-backdrop" hidden>
+<div class="evm-window api-window" role="dialog" aria-modal="true" aria-labelledby="evmSetTitle">
+<div class="api-bar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 1l5 3v6l-5 3-5-3V4zM7 10l5 3v6l-5 3-5-3v-6zm10 0 5 3v6l-5 3-5-3v-6zM7 4l5 3 5-3m-5 3v6M2 13l5 3 5-3 5 3 5-3M7 16v6m10-6v6"/></svg>Нейрополис <span>/</span> EVM</div>
 <div id="evmBuiltInSettings">
-<p id="evmSetModel" class="muted">—</p>
-<div class="tabs" role="tablist" aria-label="Разделы настроек"><button type="button" role="tab" id="evmTabConn" aria-selected="true" aria-controls="evmPaneConn">Подключение</button><button type="button" role="tab" id="evmTabModel" aria-selected="false" aria-controls="evmPaneModel" tabindex="-1">Модель</button><button type="button" role="tab" id="evmTabMore" aria-selected="false" aria-controls="evmPaneMore" tabindex="-1">Дополнительно</button></div>
+<div class="api-head">
+<div class="api-row api-heading"><div><h3 id="evmSetTitle" tabindex="-1">Настройки провайдера и моделей</h3><div id="apiCount" class="api-note">Выберите профиль</div></div>
+<select id="apiOwner" aria-label="Профиль API"><option value="">Профиль API: Не выбран</option></select></div>
+<div class="api-tabs" role="tablist" aria-label="Разделы настроек"><button type="button" role="tab" id="evmTabConn" aria-selected="true" aria-controls="evmPaneConn">Подключение</button><button type="button" role="tab" id="evmTabModel" aria-selected="false" aria-controls="evmPaneModel" tabindex="-1">Модели</button><button type="button" role="tab" id="evmTabMore" aria-selected="false" aria-controls="evmPaneMore" tabindex="-1">Дополнительно</button></div>
+</div>
+<div id="externalApiPanel" hidden>
 <div id="evmPaneConn" role="tabpanel" aria-labelledby="evmTabConn">
-<div class="form-grid"><div><label for="evmSetProvider">Провайдер</label><select id="evmSetProvider" aria-describedby="evmSetProviders"></select></div><div><label for="apiProtocol">Протокол</label><select id="apiProtocol"></select></div><div><label for="evmSetProfile">Профиль подключения</label><select id="evmSetProfile"></select></div></div>
-<div id="externalApiPanel" hidden class="form-panel" aria-labelledby="externalApiTitle">
-<h3 id="externalApiTitle">Параметры подключения</h3>
-<div id="apiChoices">
-<label>Шаблон параметров<select id="externalApiTemplate"></select></label>
-<div class="row"><button id="templateCopy" type="button">Сохранить как новый шаблон</button><button id="templateUpdate" type="button">Обновить шаблон</button><button id="templateDelete" type="button">Удалить шаблон</button></div>
-<p class="muted" id="apiHint"></p></div>
-<div class="form-grid">
-<label>Название подключения<input id="externalApiName" maxlength="80" autocomplete="off"></label>
-<label>Адрес API<input id="externalApiUrl" autocomplete="off" spellcheck="false"></label>
-<label>Модель провайдера<input list="apiCatalogModels" id="externalApiModel" autocomplete="off" spellcheck="false"></label>
-<label>Тайм-аут, с<input id="externalApiTimeout" type="number" min="5" max="120" step="1"></label>
-<label id="apiSecretLabel">Ключ API<input id="externalApiKey" type="text" disabled style="-webkit-text-security:disc" autocomplete="off" autocapitalize="off" data-lpignore="true" data-1p-ignore="true" maxlength="4096" spellcheck="false"></label>
+<div class="api-grid">
+<h4>Подключение к провайдеру</h4>
+<div><label for="externalApiTemplate">Выберите шаблон провайдера</label><select id="externalApiTemplate" disabled></select></div>
+<div><label for="externalApiName">Название подключения</label><input id="externalApiName" maxlength="80" autocomplete="off" disabled></div>
+<div><label for="apiProtocol">Протокол</label><div class="api-protocol"><select id="apiProtocol" disabled></select><span id="apiFixed" aria-hidden="true"></span></div></div>
+<div class="api-wide"><label for="externalApiUrl">Адрес API</label><input id="externalApiUrl" type="url" autocomplete="off" spellcheck="false" disabled></div>
+<div class="api-wide api-secret">
+<div id="apiSecretLabel"><label for="externalApiKey">Ключ API</label><div class="api-key"><input id="externalApiKey" type="text" disabled style="-webkit-text-security:disc" autocomplete="off" autocapitalize="off" data-lpignore="true" data-1p-ignore="true" maxlength="4096" spellcheck="false"><button type="button" id="apiKeyEdit" class="api-icon" aria-label="Заменить ключ" title="Ввести новый ключ"></button><button type="button" id="apiEye" class="api-icon" aria-label="Показать введённый ключ" title="Показать только новый ввод" disabled></button></div></div>
+<div id="apiNativeAuth" class="api-note" hidden></div>
+<button type="button" id="apiCheck" disabled>Проверить подключение</button>
 </div>
-<datalist id="apiCatalogModels"></datalist><button type="button" id="apiCatalogRead">Получить каталог</button> <button type="button" id="apiAddModel">Добавить модель в этот профиль</button>
-<p id="apiSecurity" class="muted">Ключ хранится под Windows DPAPI и не входит в шаблон. Проверка читает каталог без генерации. Изменения вступают в силу после сохранения.</p>
 </div>
-<dl id="evmSetConnFacts" class="facts-list"></dl>
-
-<p id="evmSetProviders" class="muted">—</p>
+<div class="api-row api-verification">
+<span id="apiKeyState" class="api-note"></span><span id="apiAccess" class="api-note"></span><button type="button" class="api-link" id="templateCopy" disabled>Сохранить как шаблон</button></div>
+<div class="api-row api-list-head"><strong id="apiConnectionsTitle">Мои подключения</strong><button type="button" id="apiAddConnection" class="api-link" disabled>＋　Добавить</button></div>
+<div id="apiConnections"></div>
+<details id="apiManage" hidden><summary title="Управление подключением и шаблоном" aria-label="Управление подключением и шаблоном">⋯</summary><div class="api-row">
+<button type="button" id="externalApiToggle" hidden>Отключить подключение</button>
+<button type="button" id="externalApiDelete" hidden>Удалить подключение</button>
+<button type="button" id="templateUpdate" hidden>Обновить шаблон</button>
+<button type="button" id="templateDelete" hidden>Удалить шаблон</button></div></details>
 </div>
 <div id="evmPaneModel" role="tabpanel" aria-labelledby="evmTabModel" hidden>
-<label for="apiModelLabel">Отображаемое название модели</label><input id="apiModelLabel" maxlength="80" autocomplete="off">
-<dl id="evmSetModelFacts" class="facts-list"></dl>
-<div class="form-grid"><div><label for="evmSetParams">Количество параметров, млрд</label><input id="evmSetParams" type="number" min="0" step="any" inputmode="decimal" placeholder="Неизвестно"></div><div><label>Источник характеристики<span id="evmSetParamsSource" class="muted" style="display:block;margin-top:9px">—</span></label></div>
-<div class="wide"><label for="evmSetDescription">Сильные стороны модели</label><textarea id="evmSetDescription" maxlength="500" aria-describedby="evmSetDescCount"></textarea><p id="evmSetDescCount" class="muted">0 / 500</p></div></div>
+<h4>Выбор моделей</h4><div class="api-sub" id="apiModelConnection"></div>
+<div class="api-search"><div><span id="apiFindIcon" aria-hidden="true"></span><input type="search" id="apiSearch" placeholder="Найти модель" aria-label="Найти модель по названию или ID" disabled></div><button type="button" id="apiCatalogRead" disabled>Обновить каталог</button></div>
+<div class="api-table" role="table" aria-label="Модели подключения">
+<div class="api-gridrow" role="row"><span role="columnheader">Модель</span><span role="columnheader">В Нейрополисе</span><span role="columnheader">В чат</span><span role="columnheader">В блюпринты</span><span role="columnheader">Генерация</span></div>
+<div id="apiRows" role="rowgroup"></div></div>
+<div class="api-row api-info"><button type="button" class="api-link" id="apiAddModel" disabled>＋ Ввести ID вручную</button><span id="apiAdded" class="api-note"></span></div>
+<div class="api-search" id="apiManual" hidden><input id="externalApiModel" aria-label="ID модели у провайдера" maxlength="128" placeholder="ID модели у провайдера" autocomplete="off" spellcheck="false"><button type="button" id="apiManualApply">Добавить по ID</button></div>
+<div id="apiModelFields" hidden><div class="api-row"><strong id="evmSetModel"></strong><button type="button" id="apiCollapseModel" class="api-link">Свернуть</button></div>
+<div class="api-grid">
+<div><label for="apiModelLabel">Отображаемое название модели</label><input id="apiModelLabel" maxlength="80" autocomplete="off"></div>
+<div><label for="evmSetParams">Количество параметров, млрд</label><input id="evmSetParams" inputmode="decimal" placeholder="Неизвестно"><span id="evmSetParamsSource" class="api-note"></span></div>
+<div class="api-wide"><label for="evmSetDescription">Сильные стороны модели</label><textarea id="evmSetDescription" maxlength="500" aria-describedby="evmSetDescCount"></textarea><span id="evmSetDescCount" class="api-note"></span></div>
+</div></div>
 </div>
 <div id="evmPaneMore" role="tabpanel" aria-labelledby="evmTabMore" hidden>
-<div class="form-grid"><div><label for="evmSetDiagLimit">Предел текста диагностики, символов</label><input id="evmSetDiagLimit" type="number" min="200" max="4000" step="1"></div></div>
-<p class="muted">Параметры относятся к профилю подключения и действуют для всех его моделей. Изменение таймаута требует нового подтверждения API; срок актуальности меняет только границу между ✓ и !.</p>
+<h4>Дополнительные настройки</h4><div class="api-sub" id="apiMoreConnection"></div>
+<div class="api-grid api-limits">
+<div><label for="externalApiTimeout">Тайм-аут запроса, с</label><input id="externalApiTimeout" type="number" min="5" max="120" step="1" disabled><div class="api-note">От 5 до 120 секунд</div></div>
+<div><label for="evmSetDiagLimit">Лимит диагностики, символов</label><input id="evmSetDiagLimit" type="number" min="200" max="4000" step="1" disabled><div class="api-note">От 200 до 4 000 символов</div></div></div>
+<strong>Сведения о подключении</strong><dl id="evmSetConnFacts" class="api-facts"></dl>
+<button type="button" id="apiSecurity" disabled><span id="apiShield" aria-hidden="true"></span><strong>Безопасность профиля</strong><span>Вход без PIN-кода</span>›</button>
+<p id="apiSecurityInfo" class="api-note" hidden>Защита профиля пока недоступна. В будущем можно будет ограничить доступ к интерфейсу без остановки выполняющихся запросов. Сейчас PIN-код не задан.</p>
 </div>
-<p id="evmSetDraft" class="muted" hidden>Есть несохранённые изменения. Они сохраняются, пока открыта страница, даже если закрыть окно.</p>
-<div id="evmSetError" class="notice error" role="alert" hidden></div>
-<p id="externalApiStatus" role="status" class="muted"></p>
-<div class="row"><button type="button" id="externalApiSave" class="primary" disabled>Сохранить</button><button type="button" id="apiCheck">Проверить подключение</button><button type="button" id="externalApiToggle" hidden>Отключить</button><button type="button" id="externalApiDelete" hidden>Удалить</button><button type="button" id="externalApiCancel">Закрыть</button></div>
-<div class="window-actions"><button type="button" id="evmSetReset">Отменить изменения</button></div>
 </div>
+<div id="evmSetError" role="alert" hidden></div><div id="externalApiStatus" class="api-note" role="status"></div>
+<div class="api-foot"><span id="evmSetDraft" class="api-note" hidden>Есть несохранённые изменения</span>
+<button type="button" id="evmSetReset" class="api-link" hidden>Отменить изменения</button>
+<button type="button" id="externalApiSave" disabled>Сохранить</button><button type="button" id="externalApiCancel">Закрыть</button></div>
+</div>
+<dialog id="apiDecision" aria-labelledby="apiDecisionTitle"><h4 id="apiDecisionTitle">Сохранить изменения?</h4><p>При отказе от изменений новый ключ и другие несохранённые данные будут удалены из формы.</p>
+<div class="api-row"><button type="button" id="apiDecisionSave">Сохранить</button><button type="button" id="apiDiscard">Отбросить правки</button><button type="button" id="apiStay">Остаться</button></div></dialog>
 </div></div>
 <div id="evmCheckWindow" class="evm-backdrop" hidden><div class="evm-window small" role="dialog" aria-modal="true" aria-labelledby="evmCheckTitle">
 <span class="eyebrow">Диагностика подключения</span>
@@ -1233,7 +1400,7 @@ $('showWorkspaces').onclick=()=>{$('layout').className=$('layout').className==='
 $('showTasks').onclick=()=>{$('layout').className=$('layout').className==='layout show-tasks'?'layout':'layout show-tasks'};
 $('workspaceForm').onsubmit=e=>{e.preventDefault();create('workspace')};
 $('taskForm').onsubmit=e=>{e.preventDefault();create('task')};
-window.addEventListener('beforeunload',e=>{if(view.mode==='draft'&&view.draft?.dirty){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(view.mode==='draft'&&view.draft?.dirty||editor.dirty||externalApiBusy){e.preventDefault();e.returnValue=''}});
 $('copyNext').onclick=()=>{
   if(view.fresh&&view.data?.operator.coherent)copy(view.data.next_safe_action)
 }
@@ -1264,7 +1431,10 @@ const EXTERNAL_MODEL=queryValue('evm_window'),EXTERNAL_TOP=queryValue('evm_top')
 let externalPip=null;
 if(EXTERNAL_MODEL&&document.body?.getAttribute?.('data-stage5-offline')!=='true')document.body.classList.add('evm-external');
 const evmChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('web-alarm-evm-v1'):null;
-if(evmChannel)evmChannel.onmessage=()=>{if(evm.view==='evm'||EXTERNAL_MODEL)loadEvm();if(chat.started)loadChatAccess()};
+if(evmChannel)evmChannel.onmessage=e=>{
+  if(e?.data?.kind==='api_profile'||e?.data?.kind==='model_state')syncApiSession(e.data);
+  if(evm.view==='evm'||EXTERNAL_MODEL)loadEvm();if(chat.started)loadChatAccess()
+};
 const EVM_STATUS={REGISTERED:['В реестре',''],DISABLED:['Отключена в реестре','bad'],NOT_CONNECTED:['Ещё не подключено','unknown'],READ_ONLY:['Только каталог',''],READ_ONLY_UNAVAILABLE:['Каталог недоступен','unknown'],AVAILABLE:['Реестр загружен',''],REGISTRY_UNAVAILABLE:['Реестр недоступен','bad']};
 function evmTag(code){const [label,cls]=EVM_STATUS[code]||[String(code??'Неизвестно'),'unknown'];const t=element('span',label,'tag'+(cls?' '+cls:''));t.setAttribute('title',String(code??''));return t}
 // Sections share one shell; their URL hashes also support direct navigation.
@@ -1277,12 +1447,18 @@ function rememberView(name){
 }
 function showView(name,initial=false){
   if(stage5Offline)name='chat';
+  if(name!=='evm'&&evm.window?.kind==='settings'){
+    if(externalApiBusy)return;
+    if(editor.dirty)return changeContext(()=>{editor.dirty=false;closeWindow();return showView(name,initial)});
+    closeWindow();
+  }
   if(!VIEWS[name])name='chat';const previous=evm.view;evm.view=name;
   if(name!=='evm'){closePeek();pinCancel();$('externalApiKey').value=''}  // pinned windows stay (hidden with EVM), the preview goes
   for(const [key,[region,button]] of Object.entries(VIEWS)){$(region).hidden=key!==name;$(button).setAttribute('aria-pressed',String(key===name))}
   $('showWorkspaces').hidden=name!=='operator';$('showTasks').hidden=name!=='operator';
   $('skipLink').setAttribute('href',VIEWS[name][2]);text('skipLink',VIEWS[name][3]);
   if(!initial)rememberView(name);
+  if(!stage5Offline&&name!=='operator'&&(initial||previous==='operator')&&!apiSession.directory)syncApiSession();
   if(name==='blueprint'){if(!initial)$('blueprintHeading').focus();if(window.UltraBlueprint)window.UltraBlueprint.open();return}
   if(name==='evm'){if(!initial)$('evmHeading').focus();return loadEvm()}
   if(name==='chat'){
@@ -2200,6 +2376,7 @@ const EVM_TABS={conn:['evmTabConn','evmPaneConn'],model:['evmTabModel','evmPaneM
 const PROFILE_FIELDS=[['timeout_seconds','externalApiTimeout'],['diagnostic_limit_chars','evmSetDiagLimit']];
 function selectTab(name){
   evm.tab=EVM_TABS[name]?name:'conn';
+  concealKey();text('externalApiSave',evm.tab==='model'?'Сохранить изменения':'Сохранить');
   for(const [key,[tab,pane]] of Object.entries(EVM_TABS)){$(tab).setAttribute('aria-selected',String(key===evm.tab));$(tab).setAttribute('tabindex',key===evm.tab?'0':'-1');$(pane).hidden=key!==evm.tab}
 }
 function profileValues(id){const p=evm.cards?.profiles.find(x=>x.profile_id===id)||{};return Object.fromEntries(PROFILE_FIELDS.map(([k])=>[k,p[k]==null?'':String(p[k])]))}
@@ -2220,6 +2397,7 @@ function openWindow(kind,id,tab,from){
 }
 function closeWindow(){
   if(!evm.window||externalApiBusy)return;
+  if(evm.window.kind==='settings'&&editor.dirty)return changeContext(()=>{editor.dirty=false;closeWindow()});
   clearApiEditor();evm.window=null;$('evmSettingsWindow').hidden=true;$('evmCheckWindow').hidden=true;
   renderEvm();const back=evm.returnTo;evm.returnTo=null;
   if(back&&!restoreFocus(back.key))evm.copen[Object.keys(evm.copen).find(k=>k.endsWith('|'+back.id))]?.focus();
@@ -2282,108 +2460,348 @@ async function sendCheck(){
 $('viewEvm').onclick=()=>showView('evm');
 $('viewOperator').onclick=()=>showView('operator');
 $('evmRefresh').onclick=()=>loadEvm();
-// Shared connection editor. Native profiles retain their server credentials and advanced tabs.
-const apiInputs={title:'externalApiName',base_url:'externalApiUrl',provider_model_id:'externalApiModel',
-  timeout_seconds:'externalApiTimeout',api_key:'externalApiKey'};
+// A UI profile groups independent H76 connections. It never grants Turn access.
 let externalApiState=null,externalApiBusy=false,externalApiEpoch=0;
-const editor={provider:'',protocol:'',profile:'',model:'',revision:0,dirty:false,catalog:null};
 const constructorRoute='/ultra/model-cards/external-api';
-function clearApiEditor(){
-  externalApiEpoch++;externalApiState=null;editor.dirty=false;editor.catalog=null;$('externalApiKey').value='';
-  $('externalApiPanel').hidden=true;$('externalApiSave').disabled=true;
+const apiSession={owner:'',connection:'',session:'',directory:null,sequence:0,waiting:false};
+const editor={profile:'',model:'',provider:'',protocol:'',revision:0,dirty:false,catalog:null,
+  rows:new Map(),active:'',checking:false,request:0,decision:null,conflict:false};
+const apiGlyphs={
+  pencil:'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4',eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  lock:'M6 10h12q2 0 2 2v8H4v-8q0-2 2-2M7 10V7a5 5 0 0 1 10 0v3',
+  shield:'M12 2l9 4v6q0 7-9 10-9-3-9-10V6z',search:'M17 17l5 5M18 10a8 8 0 1 0-16 0a8 8 0 1 0 16 0',
+  cloud:'M6 19a5 5 0 0 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8Z',
+  link:'M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
+  play:'M6 4l13 8-13 8Z',check:'M22 11a10 10 0 1 1-6-8M7 12l4 4L21 5',
+  refresh:'M21 5v6h-6M3 19v-6h6M21 11a9 9 0 0 0-16-5M3 13a9 9 0 0 0 16 5',
+  copy:'M5 8h10v13H3V8h2M9 5V2h12v13h-3'
+};
+function apiGlyph(key){
+  if(!document.createElementNS)return element('span','');
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  for(const [k,v] of Object.entries({width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
+      'stroke-linecap':'round','stroke-linejoin':'round','stroke-width':1.7,'aria-hidden':true}))svg.setAttribute(k,v);
+  path.setAttribute('d',apiGlyphs[key]);svg.append(path);return svg
 }
+for(const [id,key] of Object.entries({apiFixed:'lock',apiKeyEdit:'pencil',apiEye:'eye',apiShield:'shield',apiFindIcon:'search'}))$(id).replaceChildren(apiGlyph(key));
+for(const [id,key] of [['templateCopy','copy'],['apiCatalogRead','refresh']])$(id).replaceChildren(apiGlyph(key),element('span',$(id).textContent));
 function apiDirectory(){return externalApiState?.constructor}
 function options(id,rows,selected){
   $(id).replaceChildren(...rows.map(([key,label])=>{const o=element('option',label);o.value=key;return o}));
   $(id).value=selected;
 }
-function apiValues(){
-  return {title:$('externalApiName').value.trim(),base_url:$('externalApiUrl').value,
-    provider_model_id:$('externalApiModel').value.trim(),timeout_seconds:Number($('externalApiTimeout').value)};
+function apiPlural(n,forms){
+  const k=n%10;return n+' '+forms[n%100>=11&&n%100<=14?2:k===1?0:k>=2&&k<=4?1:2]
 }
-function readEditorDraft(){
-  const values=apiValues();
-  return {base_revision:editor.revision,profile_id:editor.profile,title:values.title,wire:values.provider_model_id,
-    label:$('apiModelLabel').value,params:$('evmSetParams').value,description:$('evmSetDescription').value,
-    profile:{timeout_seconds:$('externalApiTimeout').value,diagnostic_limit_chars:$('evmSetDiagLimit').value}};
+function modelCount(n){return apiPlural(n,['модель','модели','моделей'])}
+function protocolName(p){return ({'openai-chat':'OpenAI Chat Completions','gigachat-oauth':'GigaChat OAuth'})[p]||p||''}
+function currentDefinition(){return apiDirectory()?.providers?.[editor.provider]}
+function currentProtocol(){return currentDefinition()?.protocols?.[editor.protocol]}
+function connectionRows(){
+  return Object.entries(apiDirectory()?.profiles||{}).filter(([,p])=>p.api_profile===apiSession.owner)
 }
-function editDraft(){
-  if(!externalApiState)return;
-  editor.dirty=true;const d=readEditorDraft();
-  if(editor.model)evm.drafts[editor.model]=d;
-  settingsHints(d);$('evmSetDraft').hidden=!editor.model;constructorControls();
+function apiStatus(message,error=false,announceOnly=false){
+  if(announceOnly)$('externalApiStatus').setAttribute('data-announcement','true');
+  else $('externalApiStatus').removeAttribute?.('data-announcement');
+  text('externalApiStatus',error?'':message);notice('evmSetError',error?message:'')
+}
+function apiOwnerOptions(){
+  const owners=apiDirectory()?.api_profiles||{};
+  options('apiOwner',[['','Профиль API: Не выбран'],...Object.entries(owners).map(([k,v])=>[k,'Профиль API: '+v.title]),
+    ['+','＋ Создать профиль…']],apiSession.owner);
+}
+function profileKey(){return 'webAlarm.apiProfile.'+apiSession.session}
+function currentSelection(){
+  try{return JSON.parse(localStorage.getItem(profileKey())||'null')}catch(_){return null}
+}
+function validDirectory(state){
+  const dir=Object.hasOwn(state||{},'constructor')&&state.constructor;
+  return !!(Number.isInteger(state?.revision)&&state.generation_allowed===false&&dir?.providers&&dir.profiles&&
+    dir.models&&dir.api_profiles&&Object.keys(dir.providers).length&&typeof state.profile_session==='string')
+}
+function acceptDirectory(state){
+  if(!validDirectory(state))throw Error('profile_directory');
+  if(apiSession.session!==state.profile_session){
+    apiSession.owner='';apiSession.connection='';apiSession.session=state.profile_session;
+  }
+  apiSession.directory=state.constructor;
+}
+function apiModelVisible(model,place){
+  if(model.is_local||model.kind==='local'||!model.model_id||stage5Offline)return true;
+  const dir=apiSession.directory,item=dir?.models[model.model_id];
+  if(!item)return true; // Local, MCP and providers outside the API directory.
+  const link=dir.profiles[item.profile_id];
+  return !apiSession.waiting&&link?.api_profile===(apiSession.owner||'main')&&item[place]===true;
+}
+function refreshApiChoices(){
+  if(picker.open){if(modelChat())renderModelOptions(false);else closePicker(false)}
+  window.UltraBlueprint?.refreshModels?.();
+}
+function publishApiSelection(){
+  const next={owner:apiSession.owner,connection:apiSession.connection,revision:editor.revision};
+  try{localStorage.setItem(profileKey(),JSON.stringify(next))}catch(_){}
+  evmChannel?.postMessage({kind:'api_profile',session:apiSession.session,...next});
+  refreshApiChoices();
+}
+function invalidateCatalog(){
+  editor.request++;editor.checking=false;editor.catalog=null;editor.rejected=false;
+  for(const [id,row] of editor.rows)if(!row.id&&!row.manual&&!row.add)editor.rows.delete(id);
+}
+function concealKey(){
+  if(!window.CSS?.supports?.('-webkit-text-security','disc'))$('externalApiKey').type='password';
+  $('externalApiKey').style.webkitTextSecurity='disc';$('apiEye').setAttribute('aria-pressed','false');
+  $('apiEye').setAttribute('aria-label','Показать введённый ключ')
+}
+function wipeEditor(){
+  externalApiEpoch++;invalidateCatalog();editor.rows.clear();
+  Object.assign(editor,{profile:'',model:'',provider:'',protocol:'',dirty:false,active:'',conflict:false});
+  for(const id of ['externalApiName','externalApiUrl','externalApiTimeout','evmSetDiagLimit','externalApiKey','apiSearch',
+    'externalApiModel','apiModelLabel','evmSetParams','evmSetDescription'])$(id).value='';
+  for(const id of ['apiConnections','apiRows','apiAdded','apiMoreConnection','apiModelConnection','apiKeyState','apiAccess',
+    'evmSetConnFacts','evmSetModel','apiNativeAuth','apiProtocol','externalApiTemplate'])$(id).replaceChildren();
+  $('apiManage').open=false;$('apiSecurityInfo').hidden=$('apiModelFields').hidden=$('apiManual').hidden=true;
+  $('externalApiKey').placeholder='';concealKey();apiStatus('');
+  text('apiCount','Выберите профиль');text('apiConnectionsTitle','Мои подключения');
+  $('apiSecretLabel').hidden=false;$('apiNativeAuth').hidden=true;
+  $('apiAddModel').hidden=false;$('apiFixed').hidden=true;
+  constructorControls();
+}
+function clearApiEditor(){
+  externalApiState=null;wipeEditor();$('externalApiPanel').hidden=true;
+}
+function profileActions(){
+  const saved=apiDirectory()?.profiles?.[editor.profile],p=currentProtocol();
+  const t=apiDirectory()?.templates?.[$('externalApiTemplate').value];
+  const manage=!!(saved&&p?.auth==='dpapi'),custom=!!(t&&!t.builtin);
+  $('externalApiDelete').hidden=$('externalApiToggle').hidden=!manage;
+  text('externalApiToggle',saved?.enabled===false?'Включить подключение':'Отключить подключение');
+  $('templateUpdate').hidden=$('templateDelete').hidden=!custom;
+  $('apiManage').hidden=!(manage||custom);
 }
 function constructorControls(){
-  const dir=apiDirectory(),def=dir?.providers?.[editor.provider],proto=def?.protocols?.[editor.protocol];
-  const saved=dir?.profiles?.[editor.profile],t=dir?.templates?.[$('externalApiTemplate').value];
-  const v=apiValues(),secret=$('externalApiKey');
-  const valid=!!proto&&v.base_url===def.base_url&&!!v.title&&Number.isInteger(v.timeout_seconds)&&
-    v.timeout_seconds>=5&&v.timeout_seconds<=120;
-  const dpapi=proto?.auth==='dpapi';
-  $('apiSecretLabel').hidden=!dpapi;secret.disabled=externalApiBusy||!dpapi;
-  if(!dpapi)secret.value='';
-  $('externalApiSave').disabled=externalApiBusy||!valid||!!(dpapi&&!saved&&!secret.value);
-  $('externalApiDelete').hidden=$('externalApiToggle').hidden=!dpapi||!saved;
-  $('externalApiToggle').textContent=saved?.enabled===false?'Включить подключение':'Отключить подключение';
-  $('externalApiDelete').disabled=$('externalApiToggle').disabled=externalApiBusy;
-  $('apiCheck').textContent=proto?.catalog?'Проверить каталог':'Проверить чат';
-  $('apiCheck').disabled=externalApiBusy||!editor.model||editor.dirty||!!secret.value||
-    (proto?.catalog&&saved?.enabled!==true);
-  $('apiCatalogRead').hidden=!proto?.catalog;
-  $('apiAddModel').hidden=!saved||!editor.model;
-  $('apiAddModel').disabled=externalApiBusy||editor.dirty||!!secret.value;
-  $('apiCatalogRead').disabled=externalApiBusy||!saved?.enabled||editor.dirty||!!secret.value;
-  $('templateCopy').disabled=externalApiBusy||!valid||!v.provider_model_id;
-  $('templateUpdate').disabled=externalApiBusy||!valid||!t||!!t.builtin;
-  $('templateDelete').disabled=externalApiBusy||!t||!!t.builtin;
+  const on=!!(apiSession.owner&&externalApiState&&!apiSession.waiting),p=currentProtocol();
+  const lock=externalApiBusy||!on;
+  const saved=apiDirectory()?.profiles?.[editor.profile],key=$('externalApiKey');
+  const secret=p?.auth==='dpapi',credential=!!key.value||saved?.credential_state==='VALID';
+  const address=$('externalApiUrl').value.trim(),valid=!!p&&address===currentDefinition()?.base_url;
+  const changed=editor.dirty,stale=editor.conflict;
+  $('apiOwner').disabled=externalApiBusy||!externalApiState;
+  for(const id of ['externalApiName','externalApiTemplate','apiSearch','apiAddConnection','apiSecurity',
+     'externalApiTimeout','evmSetDiagLimit','apiManualApply','externalApiModel',
+     'apiModelLabel','evmSetParams','evmSetDescription','templateUpdate','templateDelete','externalApiToggle','externalApiDelete'])$(id).disabled=lock;
+  $('externalApiUrl').disabled=lock;$('externalApiUrl').readOnly=!!saved;
+  $('apiProtocol').disabled=lock||!!saved||Object.keys(currentDefinition()?.protocols||{}).length<2;
+  $('apiFixed').hidden=!p||!$('apiProtocol').disabled;
+  key.disabled=lock||!secret;$('apiKeyEdit').disabled=key.disabled;$('apiEye').disabled=key.disabled||!key.value;
+  $('externalApiSave').disabled=lock||!valid||!changed||stale||editor.rejected||!$('externalApiName').value.trim()||!!(secret&&!credential);
   $('externalApiCancel').disabled=externalApiBusy;
-  for(const id of ['evmSetProvider','apiProtocol','evmSetProfile','externalApiTemplate','externalApiName',
-    'externalApiTimeout','externalApiModel','apiModelLabel','evmSetParams','evmSetDescription','evmSetDiagLimit']){
-    $(id).disabled=externalApiBusy||!proto;
-  }
-  $('evmSetProvider').disabled||=!!editor.model;
-  $('apiProtocol').disabled||=!!saved||Object.keys(def?.protocols||{}).length<2;
-  $('evmSetProfile').disabled||=!!editor.model&&dpapi;
+  $('evmSetDraft').hidden=!changed;$('evmSetReset').hidden=!(changed||stale);
+  $('evmSetReset').disabled=externalApiBusy;
+  $('apiCheck').disabled=$('apiCatalogRead').disabled=lock||stale||!valid||editor.checking||saved?.enabled===false||!!(secret&&!credential);
+  $('apiAddModel').disabled=lock||!p?.manual_model;
+  $('templateCopy').disabled=lock||!valid||stale;
+  $('externalApiPanel').inert=externalApiBusy;
+  profileActions();
+  text('externalApiSave',evm.tab==='model'?'Сохранить изменения':'Сохранить');
+  if(!on)return;
+  const native=p?.auth==='server';
+  $('apiSecretLabel').hidden=!!native;$('apiNativeAuth').hidden=!native;
+  if(native)text('apiNativeAuth','Авторизация GigaChat на сервере. Ключ в браузер не передаётся.');
+  const state=(id,value,ok)=>$(id).replaceChildren(...(ok?[apiGlyph('check')]:[]),element('span',value));
+  state('apiKeyState',!secret?'':key.value?'Ключ изменён':credential?'Ключ сохранён':saved?'Ключ требует проверки':'Ключ не задан',secret&&credential&&!key.value);
+  const loaded=editor.catalog?.verified;
+  state('apiAccess',editor.checking?'Идёт проверка…':loaded?(editor.catalog.rows.length?'Каталог загружен':'Каталог пуст'):
+    p&&!p.catalog?'Провайдер не предоставляет каталог':saved?.enabled===false?'Подключение отключено':'Доступ не проверен',loaded);
+  const name=$('externalApiName').value.trim();
+  for(const id of ['apiModelConnection','apiMoreConnection'])text(id,'Подключение:  '+(name||'Новое подключение'));
+  const cred=evm.cards?.providers?.find(v=>v.provider_id===editor.provider)?.credential;
+  facts('evmSetConnFacts',[['Протокол',protocolName(editor.protocol)],['Адрес API',address],
+    ['Авторизация',secret?'Ключ API':currentDefinition()?.auth_label],
+    ...(native&&cred?[['Источник ключа',cred.present?'Объявлена '+cred.source+'. Значение в браузер не передаётся':'Переменная сервера не объявлена']]:[])]);
 }
-function fillConstructor(draft){
-  const dir=apiDirectory(),def=dir.providers[editor.provider];
-  const profile=dir.profiles[editor.profile],model=dir.models[editor.model],proto=def.protocols[editor.protocol];
-  const card=editor.model?cardData(editor.model):null;
-  options('evmSetProvider',Object.entries(dir.providers).map(([k,v])=>[k,v.display_name]),editor.provider);
-  options('apiProtocol',Object.keys(def.protocols).map(k=>[k,k]),editor.protocol);
-  options('evmSetProfile',[['','Новый профиль'],...Object.entries(dir.profiles).filter(([,v])=>
-    v.provider_id===editor.provider&&v.protocol===editor.protocol).map(([k,v])=>[k,v.title])],editor.profile);
-  options('externalApiTemplate',[['','Без шаблона'],...Object.entries(dir.templates||{}).map(([k,t])=>[k,t.values.title])],'');
-  options('apiCatalogModels',editor.catalog?.profile===editor.profile?editor.catalog.rows.map(wire=>[wire,wire]):
-    Object.values(dir.models).filter(v=>v.provider_id===editor.provider).map(v=>[v.provider_model_id,v.display_name]),'');
-  $('externalApiName').value=draft?.title??profile?.title??'';
-  $('externalApiUrl').value=def.base_url;$('externalApiUrl').readOnly=true;
-  $('externalApiModel').value=draft?.wire??model?.provider_model_id??'';$('externalApiModel').readOnly=!!model;
-  $('externalApiKey').value='';$('externalApiKey').placeholder=profile?'Оставьте пустым, чтобы сохранить ключ':'Ключ провайдера';
-  $('externalApiTimeout').value=String(draft?.profile.timeout_seconds??profile?.timeout_seconds??proto.defaults?.timeout_seconds??30);
-  $('evmSetDiagLimit').value=String(draft?.profile.diagnostic_limit_chars??profile?.diagnostic_limit_chars??proto.defaults?.diagnostic_limit_chars??1000);
-  $('apiModelLabel').value=draft?.label??model?.display_name??'';
-  $('evmSetDescription').value=draft?.description??card?.description??'';
-  $('evmSetParams').value=String(draft?.params??card?.params_billion??'');
-  text('evmSetModel',model?(model.display_name===model.provider_model_id?model.display_name:model.display_name+' · '+model.provider_model_id):'Новое подключение или модель');
-  const sourceProvider=evm.cards?.providers?.find(v=>v.provider_id===editor.provider);
-  const cred=sourceProvider?.credential;
-  facts('evmSetConnFacts',[['Авторизация',def.auth_label],['Адаптер',sourceProvider?.adapter||editor.protocol],
-    ['Тип доступа API',sourceProvider?.scope?.label],['Адрес OAuth',sourceProvider?.oauth_url],['Адрес API',def.base_url],
-    ['Источник ключа',proto.auth==='server'&&cred?(cred.present?'Объявлена '+cred.source+'. Значение в браузер не передаётся':'Переменная сервера не объявлена'):null],
-    ['Версия настроек подключения',card?.settings_version],
-    ['Ключ',proto.auth==='server'?null:profile?.credential_state==='VALID'?'Сохранён':profile?'Требует проверки':'Не задан']].filter(([,value])=>value!=null));
-  facts('evmSetModelFacts',[['Модель провайдера',model?.provider_model_id],['Идентификатор',editor.model],['Подключение',card?.connection_id]]);
-  text('evmSetProviders',!editor.model?(proto.manual_model?'Выберите ID из каталога или введите его вручную.':'Выберите модель из зарегистрированных у этого провайдера.'):'');
-  text('apiHint','Шаблон заполняет только параметры подключения.');
-  text('apiSecurity',proto.auth==='dpapi'?'Ключ хранится под Windows DPAPI. Чтение каталога не отправляет сообщение.':def.auth_label);
-  for(const [field,inputId] of Object.entries(apiInputs)){
-    const input=$(inputId),label=input.closest?.('label');if(label)label.hidden=!proto.fields.includes(field);
-    input.required=!profile&&(proto.required_on_create||[]).includes(field);
-  }
-  $('apiSecurity').hidden=proto.auth==='server';$('evmSetDraft').hidden=!draft;
-  settingsHints(readEditorDraft());constructorControls();
+function savedRow(id,m){
+  const card=cardData(id);
+  return {id,wire:m.provider_model_id,name:m.display_name,add:true,chat:m.chat,blueprints:m.blueprints,
+          params:String(m.params_billion??card?.params_billion??''),description:m.description??card?.description??''}
 }
+function newRow(wire){
+  return {id:'',wire,name:wire,add:false,chat:false,blueprints:false,params:'',description:''}
+}
+function renderConnections(){
+  const dir=apiDirectory(),links=connectionRows();
+  const ids=new Set(links.map(([id])=>id)),models=Object.values(dir.models).filter(v=>ids.has(v.profile_id));
+  const providers=new Set(links.map(([,p])=>p.provider_id)).size;
+  text('apiCount',apiPlural(providers,['провайдер','провайдера','провайдеров'])+' · '+modelCount(models.length));
+  text('apiConnectionsTitle','Мои подключения · '+links.length);
+  $('apiConnections').replaceChildren(...links.map(([id,p])=>{
+    const button=element('button','','api-connection');button.type='button';
+    button.setAttribute('aria-pressed',String(id===editor.profile));
+    const logo=element('span','','api-provider');logo.setAttribute('data-provider',p.provider_id);
+    logo.append(apiGlyph(p.provider_id==='cloudru'?'cloud':'link'));
+    const name=element('span','','api-connection-name');
+    name.append(element('strong',dir.providers[p.provider_id].display_name),element('span','  ·  '+p.title+(p.enabled===false?' · отключено':'')));
+    button.append(logo,name,element('span',modelCount(models.filter(m=>m.profile_id===id).length),'api-note'),element('span','›'));
+    button.onclick=()=>changeContext(()=>selectConnection(id));return button
+  }));
+}
+function providerTemplates(){
+  const dir=apiDirectory(),p=dir.profiles[editor.profile];
+  const allowed=id=>!p||id===p.provider_id;
+  const items=[['','Без шаблона']];
+  for(const [id,d] of Object.entries(dir.providers))if(allowed(id))items.push([id,d.display_name]);
+  for(const [key,t] of Object.entries(dir.templates||{})){
+    if(t.builtin)continue;
+    const v=t.values,provider=v.provider_id||providerForAddress(v.base_url);
+    if(provider&&allowed(provider))items.push([key,v.title||dir.providers[provider].display_name+' · '+v.timeout_seconds+' с · '+(v.diagnostic_limit_chars||1000)+' симв.'])
+  }
+  options('externalApiTemplate',items,p?.provider_id||'')
+}
+function providerForAddress(value){
+  return Object.entries(apiDirectory()?.providers||{}).find(([,p])=>p.base_url===value)?.[0]||''
+}
+function useProvider(provider,protocol){
+  const changed=editor.provider!==provider;
+  editor.provider=provider;
+  const d=currentDefinition();
+  editor.protocol=protocol||d?.default_protocol||'';
+  options('apiProtocol',Object.keys(d?.protocols||{}).map(k=>[k,protocolName(k)]),editor.protocol);
+  if(changed){$('externalApiKey').value='';concealKey();editor.rows.clear();editor.active='';$('apiModelFields').hidden=true}
+}
+function selectTemplate(){
+  const id=$('externalApiTemplate').value,d=apiDirectory(),t=d.templates?.[id]?.values;
+  const p=d.profiles[editor.profile];
+  const provider=d.providers[id]?id:(t?.provider_id||providerForAddress(t?.base_url));
+  if(!provider&&p){$('externalApiTemplate').value=p.provider_id;return}
+  if(p&&provider!==p.provider_id)return;
+  useProvider(provider,t?.protocol||p?.protocol);
+  $('externalApiUrl').value=currentDefinition()?.base_url||'';
+  if(t?.timeout_seconds)$('externalApiTimeout').value=String(t.timeout_seconds);
+  if(t?.diagnostic_limit_chars)$('evmSetDiagLimit').value=String(t.diagnostic_limit_chars);
+  markApiEdit(true);
+}
+function selectConnection(pid,model='',keep=null,share=true){
+  const d=apiDirectory(),owner=apiSession.owner;
+  const profile=d?.profiles?.[pid];
+  if(pid&&profile?.api_profile!==owner)return;
+  wipeEditor();editor.profile=pid;editor.model=model;editor.catalog=keep;
+  apiSession.connection=pid;evm.window.id=model||null;
+  useProvider(profile?.provider_id||'',profile?.protocol);
+  const def=currentDefinition();
+  $('externalApiUrl').value=def?.base_url||'';
+  $('externalApiName').value=profile?.title||'';
+  $('externalApiTimeout').value=String(profile?.timeout_seconds??30);
+  $('evmSetDiagLimit').value=String(profile?.diagnostic_limit_chars??1000);
+  $('externalApiKey').placeholder=profile?.credential_state==='VALID'?'• • • • • • • • • • • •':'';
+  for(const [id,m] of Object.entries(d.models))if(m.profile_id===pid)editor.rows.set(m.provider_model_id,savedRow(id,m));
+  mergeCatalog(keep?.rows||[]);
+  providerTemplates();renderConnections();renderApiRows();constructorControls();
+  if(model&&d.models[model]?.profile_id===pid)expandApiRow(d.models[model].provider_model_id);
+  if(share&&pid)publishApiSelection()
+}
+function mergeCatalog(wires){
+  for(const wire of wires)if(!editor.rows.has(wire))editor.rows.set(wire,newRow(wire))
+}
+function expandApiRow(wire){
+  const r=editor.rows.get(wire);
+  if(!r)return;
+  editor.active=wire;editor.model=r.id;
+  $('apiModelFields').hidden=false;text('evmSetModel',wire);
+  $('apiModelLabel').value=r.name;$('evmSetParams').value=r.params;$('evmSetDescription').value=r.description;
+  settingsHints(r);$('evmSetDescription').focus()
+}
+function rowFieldChanged(){
+  const r=editor.rows.get(editor.active);if(!r)return;
+  r.name=$('apiModelLabel').value;r.params=$('evmSetParams').value;r.description=$('evmSetDescription').value;
+  r.metadata=r.changed=r.add=true;
+  settingsHints(r);markApiEdit();
+}
+function renderApiRows(){
+  const q=$('apiSearch').value.toLocaleLowerCase().trim();
+  const order=new Set([...(editor.catalog?.rows||[]),...editor.rows.keys()]);
+  const rows=Array.from(order,id=>editor.rows.get(id)).filter(Boolean);
+  const matched=rows.filter(r=>!q||(r.name+' '+r.wire).toLocaleLowerCase().includes(q));
+  const cell=(label='')=>{const el=element('span');el.setAttribute('role','cell');if(label)el.setAttribute('data-label',label);return el};
+  const list=matched.map(r=>{
+    const row=element('div','','api-gridrow');row.setAttribute('role','row');
+    const name=cell(),status=cell('В Нейрополисе'),inChat=cell('В чат'),inBlueprints=cell('В блюпринты'),test=cell('Генерация');
+    function flag(field,label){
+      const el=element('input');el.type='checkbox';el.checked=r[field];el.disabled=field==='add'&&!!r.id;
+      el.setAttribute('aria-label',label+' · '+(r.name||r.wire));
+      el.onchange=()=>{
+        if(el.disabled||externalApiBusy||editor.rows.get(r.wire)!==r)return;
+        r[field]=el.checked;
+        if(field==='add'&&!r.add){r.chat=r.blueprints=false}
+        if(field!=='add'&&r[field])r.add=true;
+        r.changed=true;markApiEdit();
+        $('apiRows').children[matched.indexOf(r)]?.children[field==='add'?0:field==='chat'?2:3]?.children[0]?.focus()
+      };return el
+    }
+    const label=element('button',r.name||r.wire,'api-title');label.type='button';label.title=r.wire;
+    label.onclick=()=>expandApiRow(r.wire);
+    name.append(flag('add','Добавить'),label);
+    status.textContent=r.id?'Добавлена':r.add?'К добавлению':'В каталоге';
+    inChat.append(flag('chat','В чат'));inBlueprints.append(flag('blueprints','В блюпринты'));
+    const c=r.id?cardData(r.id):null;
+    const confirmed=!editor.dirty&&!$('externalApiKey').value&&c?.api?.last_success_source==='diagnostic'&&c.api.reason==='CONFIRMED';
+    if(confirmed)test.append(element('strong','✓  Проверена','api-ok'));
+    else{
+      const probe=element('button','','api-icon');probe.type='button';probe.append(apiGlyph('play'));
+      probe.title='Проверить одну модель';probe.setAttribute('aria-label','Проверить чат · '+r.wire);
+      probe.onclick=()=>probeModel(r);test.append(element('span','Не проверена'),probe)
+    }
+    row.append(name,status,inChat,inBlueprints,test);return row
+  });
+  $('apiRows').replaceChildren(...(list.length?list:[element('div',q?'Совпадений нет':currentProtocol()?.manual_model?
+    'Проверьте подключение или введите ID вручную.':'В подключении пока нет моделей.','api-note')]));
+  text('apiAdded','Добавлено: '+rows.filter(r=>r.id).length+' из '+rows.length);
+}
+function addManualModel(){
+  const wire=$('externalApiModel').value.trim(),key=$('externalApiKey').value;
+  if(!currentProtocol()?.manual_model||!/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(wire)||key&&wire.includes(key)){
+    apiStatus('Проверьте ID модели. Используйте идентификатор из справочника провайдера.',true);return
+  }
+  const r=editor.rows.get(wire)||newRow(wire);
+  r.manual=true;editor.rows.set(wire,r);
+  if(!r.add){r.add=r.changed=true;markApiEdit()}
+  $('externalApiModel').value=$('apiSearch').value='';$('apiManual').hidden=true;
+  renderApiRows();expandApiRow(wire)
+}
+function markApiEdit(reset=false){
+  if(!externalApiState||externalApiBusy||!apiSession.owner)return;
+  if(reset){invalidateCatalog();renderApiRows()}
+  editor.dirty=true;apiStatus('');constructorControls();
+  if(!reset&&!$('evmPaneModel').hidden)renderApiRows();
+}
+function checkedLimits(){
+  const values={};
+  for(const [field,id] of PROFILE_FIELDS){
+    const value=Number($(id).value);
+    const [low,high]=apiDirectory().limits[field];
+    if(!Number.isInteger(value)||value<low||value>high)throw Error(field);
+    values[field]=value
+  }
+  return values
+}
+function apiConnection(){
+  return {provider_id:editor.provider,protocol:editor.protocol,base_url:$('externalApiUrl').value.trim(),...checkedLimits()}
+}
+function changedRows(){
+  const rows=[];
+  for(const r of editor.rows.values()){
+    if(!r.add||!r.changed)continue;
+    const item={provider_model_id:r.wire,chat:r.chat,blueprints:r.blueprints};
+    if(r.metadata){
+      const n=r.params.trim()?Number(r.params.trim().replace(',','.')):null;
+      if(n!==null&&(!Number.isFinite(n)||n<=0||n>100000))throw Error('params');
+      if(r.name.trim())item.display_name=r.name.trim();
+      item.description=r.description;item.params_billion=n
+    }
+    rows.push(item)
+  }
+  return rows
+}
+
 function apiFailure(error,stage){
   if(error?.code==='model_cards_state_error')return 'Не удалось прочитать хранилище настроек. Сохранённые данные требуют проверки.';
   if(error?.code==='check_refused')return 'Каталог недоступен. Проверьте сохранённый профиль и его авторизацию.';
@@ -2395,171 +2813,307 @@ function apiFailure(error,stage){
   if(stage==='render')return 'Настройки получены. Не удалось отобразить поля конструктора.';
   return 'Связь со Studio прервана. Откройте настройки повторно.';
 }
+function askChanges(){
+  const dialog=$('apiDecision');
+  return new Promise(resolve=>{
+    editor.decision=choice=>{editor.decision=null;dialog.close?.();resolve(choice)};
+    dialog.oncancel=e=>{e.preventDefault();editor.decision?.('stay')};
+    dialog.showModal?.();$('apiStay').focus()
+  })
+}
+async function changeContext(action){
+  if(externalApiBusy||editor.decision)return false;
+  if(editor.dirty){
+    const choice=await askChanges();
+    if(choice==='stay'||(choice==='save'&&!await saveConstructor()))return false;
+  }
+  await action();return true
+}
+function showSession(state,owner,connection,id,share){
+  externalApiState=state;acceptDirectory(state);apiSession.waiting=false;apiSession.owner=owner;
+  editor.revision=state.revision;
+  apiOwnerOptions();
+  if(!owner){apiSession.connection='';wipeEditor()}
+  else{
+    const rows=connectionRows();
+    const chosen=rows.some(([k])=>k===connection)?connection:rows[0]?.[0]||'';
+    selectConnection(chosen,id,null,false)
+  }
+  if(share)publishApiSelection();else refreshApiChoices();
+}
+async function chooseApiProfile(owner,connection='',share=true,id=''){
+  const opened=evm.window?.kind==='settings';
+  if(opened)wipeEditor();
+  const version=++apiSession.sequence;
+  apiSession.waiting=true;apiSession.owner='';apiSession.connection='';
+  if(opened){$('apiOwner').value=owner;constructorControls();text('apiCount','Загрузка профиля…')}
+  refreshApiChoices();
+  try{
+    const state=owner?await chatPost(constructorRoute,{select_api_profile:owner}):await api(constructorRoute);
+    if(version!==apiSession.sequence)return;
+    if(!validDirectory(state)||owner&&!Object.hasOwn(state.constructor.api_profiles,owner))throw Error();
+    acceptDirectory(state);apiSession.waiting=false;
+    if(evm.window?.kind==='settings')showSession(state,owner,connection,id,share);
+    else{
+      apiSession.owner=owner;apiSession.connection=connection;
+      if(share)publishApiSelection();else refreshApiChoices();
+    }
+  }catch(error){
+    if(version!==apiSession.sequence)return;
+    apiSession.waiting=false;
+    if(evm.window?.kind==='settings'){
+      $('apiOwner').value='';wipeEditor();apiStatus('Профиль недоступен. Повторите выбор.',true)
+    }
+    refreshApiChoices()
+  }
+}
+async function syncApiSession(event){
+  if(stage5Offline)return;
+  if(event?.kind==='api_profile'&&apiSession.session&&event.session!==apiSession.session)return;
+  const active=evm.window?.kind==='settings';
+  if(externalApiBusy){editor.deferredSync=event;return}
+  if(active&&editor.dirty&&event?.kind!=='api_profile'){
+    editor.conflict=true;invalidateCatalog();constructorControls();apiStatus('Настройки изменены в другом окне. Обновите форму перед сохранением.',true);return
+  }
+  const next=event?.kind==='api_profile'?event:currentSelection();
+  if(active&&next&&event?.kind==='api_profile'){
+    if(next.owner===apiSession.owner&&next.connection===apiSession.connection&&editor.dirty){
+      if(next.revision>editor.revision){
+        editor.conflict=true;invalidateCatalog();constructorControls();apiStatus('Настройки изменены в другом окне. Обновите форму перед сохранением.',true)
+      }
+      return
+    }
+    const switched=await changeContext(()=>chooseApiProfile(next.owner,next.connection,false));
+    if(!switched)publishApiSelection();
+    return
+  }
+  const seq=++apiSession.sequence;
+  try{
+    const state=await api(constructorRoute);
+    if(seq!==apiSession.sequence||!validDirectory(state))return;
+    acceptDirectory(state);
+    const saved=event?.kind==='api_profile'?event:currentSelection();
+    const owner=saved?.owner??apiSession.owner,connection=saved?.connection??apiSession.connection;
+    if(owner&&Object.hasOwn(state.constructor.api_profiles,owner)){
+      await chooseApiProfile(owner,connection,false)
+    }else if(active&&evm.window?.kind==='settings')showSession(state,'','',null,false);
+    else{apiSession.owner='';apiSession.connection='';refreshApiChoices()}
+  }catch(_){/* other providers remain usable if this directory is unavailable */}
+}
+function apiChanged(){
+  acceptDirectory(externalApiState);publishApiSelection();
+  loadEvm().catch(()=>{});if(chat.started)loadChatAccess().catch(()=>{})
+}
+function unlockApi(){
+  externalApiBusy=false;constructorControls();
+  const deferred=editor.deferredSync;editor.deferredSync=null;if(deferred)syncApiSession(deferred)
+}
+async function changeOwner(){
+  const id=$('apiOwner').value;$('apiOwner').value=apiSession.owner;
+  if(id===apiSession.owner)return;
+  let title='';
+  if(id==='+'){title=window.prompt('Название нового профиля API')?.trim();if(!title)return}
+  return changeContext(async()=>{
+    if(id!=='+')return chooseApiProfile(id);
+    externalApiBusy=true;constructorControls();
+    try{
+      const data=await chatPost(constructorRoute,{base_revision:editor.revision,new_api_profile:title});
+      if(!data.saved_api_profile)throw Error();
+      await chooseApiProfile(data.saved_api_profile)
+    }catch(error){apiStatus('Не удалось создать профиль. Проверьте имя и обновите список.',true)}
+    finally{unlockApi()}
+  })
+}
 async function openConstructor(id=null,tab='conn',check=false){
   if(externalApiBusy||stage5Offline)return;
-  clearApiEditor();const epoch=externalApiEpoch;
-  evm.window={kind:'settings',id};evm.setError='';notice('evmSetError','');fillWindow();
+  if(editor.dirty)return changeContext(()=>{editor.dirty=false;return openConstructor(id,tab,check)});
+  clearApiEditor();const epoch=externalApiEpoch,seq=++apiSession.sequence;
+  evm.window={kind:'settings',id};evm.setError='';fillWindow();
   $('evmBuiltInSettings').hidden=false;$('externalApiPanel').hidden=false;
-  for(const f of [...Object.values(apiInputs),'apiModelLabel','evmSetParams','evmSetDescription'])$(f).value='';
-  $('externalApiKey').disabled=true;selectTab(tab);text('externalApiStatus','Читаем настройки…');
+  selectTab(tab);apiStatus('Читаем настройки…');
   let stage='read';
   try{
-    const state=await api(constructorRoute);if(epoch!==externalApiEpoch)return;
-    stage='schema';
-    const dir=Object.hasOwn(state||{},'constructor')&&state.constructor;
-    if(!Number.isInteger(state?.revision)||state.generation_allowed!==false||!dir?.providers||
-      !dir.profiles||!dir.models||!Object.keys(dir.providers).length||id&&!dir.models[id])throw Error();
-    stage='render';externalApiState=state;
-    const model=id?dir.models[id]:null,d=id?evm.drafts[id]:null;
-    editor.model=id||'';editor.provider=model?.provider_id||(dir.providers.cloudru?'cloudru':Object.keys(dir.providers)[0]);
-    editor.profile=d?.profile_id??model?.profile_id??'';
-    editor.protocol=dir.profiles[editor.profile]?.protocol??dir.providers[editor.provider].default_protocol;
-    editor.revision=d?.base_revision??state.revision;editor.dirty=!!d;
-    fillConstructor(d);text('externalApiStatus','');
-    $(tab==='model'?'evmSetDescription':'evmSetTitle').focus();
-    if(check)await checkConstructor();
+    const state=await api(constructorRoute);
+    if(epoch!==externalApiEpoch||seq!==apiSession.sequence)return;
+    stage='schema';if(!validDirectory(state))throw Error();
+    stage='render';acceptDirectory(state);
+    const dir=state.constructor,selection=currentSelection(),model=dir.models[id];
+    if(!Object.values(dir.providers).every(p=>p.protocols&&p.protocols[p.default_protocol]))throw Error();
+    const selected=selection?.owner||apiSession.owner;
+    const owner=Object.hasOwn(dir.api_profiles,selected)?selected:'';
+    const target=model&&dir.profiles[model.profile_id]?.api_profile===owner?model:null;
+    const connection=target?.profile_id||selection?.connection||apiSession.connection;
+    if(owner)await chooseApiProfile(owner,connection,false,target?id:'');
+    else showSession(state,'','',null,false);
+    if(evm.window?.kind!=='settings')return;
+    if(!target||tab!=='model')$('evmSetTitle').focus();
+    if(check&&target&&editor.profile===target.profile_id)await checkConstructor()
   }catch(error){if(epoch===externalApiEpoch){
-    externalApiState=null;constructorControls();text('externalApiStatus',apiFailure(error,stage));
+    externalApiState=null;wipeEditor();apiStatus(apiFailure(error,stage),true)
   }}
 }
 async function saveConstructor(action='save'){
-  if(!externalApiState||externalApiBusy)return;
-  const p=apiDirectory().profiles[editor.profile],v=apiValues(),d=readEditorDraft();
-  let body;
-  if(action==='delete'){
-    if(!p||!window.confirm('Удалить подключение и его карточки? История чатов сохранится.'))return;
-    body={delete_profile:editor.profile};
-  }else if(action==='toggle'){
-    if(!p)return;
-    body={edit:{provider_id:editor.provider,protocol:editor.protocol,profile_id:editor.profile,profile_enabled:!p.enabled}};
+  if(!externalApiState||externalApiBusy||!apiSession.owner)return false;
+  const p=apiDirectory().profiles[editor.profile],secret=$('externalApiKey');
+  let data;
+  if(action==='delete'||action==='toggle'){
+    if(!p||editor.dirty){apiStatus('Сначала сохраните или отмените правки.',true);return false}
+    if(action==='delete'&&!window.confirm('Удалить подключение «'+p.title+'», его привязки и защищённый ключ? История диалогов сохранится.'))return false;
+    data=action==='delete'?{api_profile:apiSession.owner,delete_profile:editor.profile}:{api_profile:apiSession.owner,edit:{profile_id:editor.profile,provider_id:editor.provider,protocol:editor.protocol,profile_enabled:!p.enabled}}
   }else{
-    constructorControls();if($('externalApiSave').disabled)return;
-    const params=d.params.trim()===''?null:Number(d.params.replace(',','.'));
-    if(params!==null&&(!Number.isFinite(params)||params<=0)){notice('evmSetError','Количество параметров — положительное число или пустое поле.');return}
-    const edit={provider_id:editor.provider,protocol:editor.protocol,profile_id:editor.profile||null,
-      title:v.title,timeout_seconds:v.timeout_seconds,diagnostic_limit_chars:Number(d.profile.diagnostic_limit_chars)};
-    if(editor.model)edit.model_id=editor.model;
-    if(v.provider_model_id)edit.provider_model_id=v.provider_model_id;
-    if(editor.model||v.provider_model_id){
-      if(d.label.trim()&&(!editor.model||d.label.trim()!==apiDirectory().models[editor.model]?.display_name))
-        edit.display_name=d.label.trim();
-      // Adding the same wire to a profile can resolve to an existing model.
-      // Empty inputs in the add form must not erase that model's saved fields.
-      if(editor.model||d.description)edit.description=d.description;
-      if(editor.model||params!==null)edit.params_billion=params;
+    if($('externalApiSave').disabled){apiStatus('Проверьте название, адрес, доступность ключа и версию настроек.',true);return false}
+    try{
+      const connection={...apiConnection(),profile_id:editor.profile||null,title:$('externalApiName').value.trim()};
+      if(secret.value)connection.api_key=secret.value;
+      data={api_profile:apiSession.owner,connection,selections:changedRows()}
+    }catch(error){
+      apiStatus(error.message==='params'?'Количество параметров — положительное число до 100 000.':'Проверьте диапазоны на вкладке «Дополнительно».',true);return false
     }
-    if($('externalApiKey').value)edit.api_key=$('externalApiKey').value;
-    body={edit};
   }
-  $('externalApiKey').value='';externalApiBusy=true;constructorControls();
+  const keep=action==='save'?editor.catalog:null,model=editor.model;
+  secret.value='';
+  externalApiBusy=true;editor.request++;editor.checking=false;concealKey();constructorControls();
   try{
-    const state=await chatPost(constructorRoute,{base_revision:editor.revision,...body});
-    if(!Number.isInteger(state?.revision)||!Object.hasOwn(state,'constructor')||!state.constructor.profiles)throw Error();
-    if(editor.model)delete evm.drafts[editor.model];
-    externalApiState=state;editor.revision=state.revision;editor.dirty=false;
-    editor.profile=action==='delete'?'':state.saved_profile_id||editor.profile;
-    editor.model=action==='delete'?'':state.saved_model_id||editor.model;
-    evm.window.id=editor.model||null;
-    fillConstructor();notice('evmSetError','');
-    text('externalApiStatus',state.old_credential_cleanup===false?'Сохранено. Старый защищённый файл требует очистки.':'Настройки сохранены.');
-    evmSay('Настройки сохранены: '+(apiDirectory().models[editor.model]?.display_name||v.title));
-    evmChannel?.postMessage({kind:'model_state'});await loadEvm();if(chat.started)await loadChatAccess();
-  }catch(error){const message=apiFailure(error,'write');text('externalApiStatus',message);notice('evmSetError',message)}
-  finally{externalApiBusy=false;constructorControls()}
+    const state=await chatPost(constructorRoute,{base_revision:editor.revision,...data});
+    if(!validDirectory(state)||state.revision!==editor.revision+1)throw Error();
+    externalApiState=state;editor.revision=state.revision;
+    selectConnection(action==='delete'?'':state.saved_profile_id||editor.profile,'',keep,false);
+    apiStatus(state.old_credential_cleanup===false?'Сохранено. Старый защищённый файл требует очистки.':'Настройки сохранены.');
+    if(action==='save'&&model)evmSay('Настройки сохранены: '+(state.constructor.models[model]?.display_name||nameOf(model)));
+    apiChanged();return true
+  }catch(error){
+    if(error.code==='settings_revision_conflict'||error.httpStatus===409&&error.code!=='model_cards_state_error'){
+      editor.conflict=true;invalidateCatalog()
+    }
+    if(data.connection?.api_key)invalidateCatalog();
+    apiStatus(apiFailure(error,'write'),true);return false
+  }finally{unlockApi()}
 }
-async function checkConstructor(list=false){
-  if(!externalApiState||externalApiBusy||$('externalApiKey').value||editor.dirty)return;
-  const proto=apiDirectory().providers[editor.provider].protocols[editor.protocol];
-  if(!proto.catalog){if(editor.model)openWindow('check',editor.model);return}
-  if(!editor.profile)return;
+async function saveApiTemplate(action){
+  if(!externalApiState||externalApiBusy||!apiSession.owner)return;
+  const id=$('externalApiTemplate').value;
+  if(action==='delete'&&!window.confirm('Удалить этот шаблон? Подключения сохранятся.'))return;
+  let body;
+  try{
+    if(action==='delete')body={template:{delete:id}};
+    else body={provider_template:apiConnection(),...(action==='update'?{template_id:id}:{})};
+  }catch(_){apiStatus('Проверьте диапазоны на вкладке «Дополнительно».',true);return}
   externalApiBusy=true;constructorControls();
   try{
-    let result;
-    if(!list&&editor.model===apiDirectory().model_id){
-      result=await chatPost('/ultra/model-cards/'+encodeURIComponent(editor.model)+'/check',{});
-    }else{
-      result=await chatPost(constructorRoute,{base_revision:editor.revision,catalog_profile:editor.profile});
-      if(result.outcome!=='CATALOG_READ'||!Array.isArray(result.models)||result.generation_confirmed!==false)throw Error();
-      editor.catalog={profile:editor.profile,rows:result.models};
-      options('apiCatalogModels',result.models.map(w=>[w,w]),'');
-    }
-    const selected=apiDirectory().models[editor.model]?.provider_model_id;
-    const message=result.outcome==='CATALOG_READ'&&list?'Каталог прочитан · '+result.models.length+' моделей.':
-      result.outcome==='CATALOG_VERIFIED'||result.models?.includes(selected)?'Модель найдена в каталоге.':'Доступность модели не подтверждена.';
-    text('externalApiStatus',message+' Генерация не проверялась.');
-    if(chat.started&&result.outcome==='CATALOG_VERIFIED')await loadChatAccess().catch(()=>{});
-  }catch(error){text('externalApiStatus',error?.httpStatus?apiFailure(error,'read'):'Не удалось подтвердить каталог.')}
-  finally{externalApiBusy=false;constructorControls()}
+    const state=await chatPost(constructorRoute,{base_revision:editor.revision,...body});
+    if(!validDirectory(state))throw Error();
+    editor.revision=state.revision;externalApiState=state;acceptDirectory(state);
+    providerTemplates();$('externalApiTemplate').value=state.saved_template||editor.provider;
+    apiStatus(action==='delete'?'Шаблон удалён.':'Шаблон сохранён без имени подключения, моделей и ключа.');
+    evmChannel?.postMessage({kind:'model_state'})
+  }catch(error){apiStatus(apiFailure(error,'write'),true)}
+  finally{unlockApi()}
 }
+async function checkConstructor(){
+  if(!externalApiState||$('apiCheck').disabled)return;
+  const p=currentProtocol();
+  const manual=p.manual_model?' Введите ID модели вручную.':' Используйте зарегистрированные модели.';
+  if(!p.catalog){apiStatus('Провайдер не предоставляет каталог.'+manual);return}
+  const draft={provider_id:editor.provider,profile_id:editor.profile||null,base_url:$('externalApiUrl').value.trim(),
+    protocol:editor.protocol,timeout_seconds:Number($('externalApiTimeout').value)};
+  if(!Number.isInteger(draft.timeout_seconds)||draft.timeout_seconds<5||draft.timeout_seconds>120){
+    apiStatus('Проверьте тайм-аут на вкладке «Дополнительно».',true);return
+  }
+  const secret=$('externalApiKey').value;if(secret)draft.api_key=secret;
+  const {revision,profile}=editor,owner=apiSession.owner,epoch=externalApiEpoch,seq=++editor.request;
+  const current=()=>epoch===externalApiEpoch&&seq===editor.request&&owner===apiSession.owner&&profile===editor.profile&&revision===editor.revision;
+  editor.checking=true;editor.catalog=null;apiStatus('');constructorControls();
+  try{
+    const result=await chatPost(constructorRoute,{base_revision:revision,api_profile:owner,catalog_draft:draft},(draft.timeout_seconds+5)*1000);
+    if(!current())return;
+    const messages={CATALOG_DENIED:'Провайдер отклонил ключ. Проверьте ввод.',
+      CATALOG_TIMEOUT:'Время ожидания истекло. Проверьте соединение и повторите попытку.',
+      CATALOG_UNSUPPORTED:'Провайдер не предоставляет каталог.'+manual,
+      CATALOG_UNAVAILABLE:'Не удалось получить каталог. Проверьте подключение и повторите попытку.'+manual};
+    if(Object.hasOwn(messages,result.outcome)){
+      if(secret&&result.outcome==='CATALOG_DENIED')editor.rejected=true;
+      apiStatus(messages[result.outcome],true);return
+    }
+    if(!['CATALOG_READ','CATALOG_EMPTY'].includes(result.outcome)||!Array.isArray(result.models)||result.generation_confirmed!==false)throw Error();
+    const wires=[...new Set(result.models)];
+    for(const [id,r] of editor.rows)if(!r.id&&!r.manual&&!r.add)editor.rows.delete(id);
+    mergeCatalog(wires);editor.rejected=false;editor.catalog={verified:true,rows:wires};
+    renderApiRows();apiStatus(!wires.length?'Каталог пуст.'+manual:editor.dirty?
+      'Каталог доступен. Изменения не сохранены.':'Каталог загружен. Генерация не проверялась.',false,!!wires.length&&!editor.dirty)
+  }catch(error){if(current())apiStatus(apiFailure(error,'check'),true)}
+  finally{if(seq===editor.request){editor.checking=false;constructorControls()}}
+}
+async function probeModel(r){
+  if(!r.id||editor.dirty){apiStatus('Сначала сохраните модель и изменения подключения.');return}
+  if(currentProtocol()?.auth!=='server'){
+    apiStatus('Для этого адаптера отдельная проба генерации пока недоступна. Каталог не подтверждает ответ модели.');return
+  }
+  if(!cardData(r.id)){apiStatus('Обновите список моделей перед проверкой.',true);return}
+  openWindow('check',r.id)
+}
+
 async function toggleApiModel(c,enabled){
   if(evm.saving)return;evm.saving=true;
   try{
     const state=await api(constructorRoute),p=state.constructor.profiles[c.profile_id];
-    await chatPost(constructorRoute,{base_revision:state.revision,edit:{model_id:c.model_id,profile_id:c.profile_id,
+    await chatPost(constructorRoute,{base_revision:state.revision,api_profile:p.api_profile,edit:{model_id:c.model_id,profile_id:c.profile_id,
       provider_id:c.provider_id,protocol:p.protocol,enabled}});
     evmChannel?.postMessage({kind:'model_state'});await loadEvm();if(chat.started)await loadChatAccess();
   }catch(error){notice('evmError',apiFailure(error,'write'))}finally{evm.saving=false}
 }
-function selectTemplate(){
-  const t=apiDirectory()?.templates?.[$('externalApiTemplate').value];if(!t)return;
-  const d=apiDirectory(),v=t.values;
-  const provider=Object.entries(d.providers).find(([,def])=>def.base_url===v.base_url);
-  if(!provider||editor.model&&(editor.provider!==provider[0]||v.provider_model_id!==d.models[editor.model].provider_model_id))return;
-  if(editor.provider!==provider[0]){editor.provider=provider[0];editor.protocol=provider[1].default_protocol;editor.profile=''}
-  const chosen=$('externalApiTemplate').value;
-  fillConstructor();$('externalApiTemplate').value=chosen;
-  $('externalApiName').value=v.title;$('externalApiModel').value=v.provider_model_id;
-  $('externalApiTimeout').value=String(v.timeout_seconds);editDraft();
-}
-async function changeTemplate(action){
-  if(!externalApiState||externalApiBusy)return;
-  if($('externalApiKey').value){text('externalApiStatus','Очистите ключ перед сохранением шаблона.');return}
-  const id=$('externalApiTemplate').value,values=apiValues(),old=apiDirectory().templates;
-  if(action==='delete'&&!window.confirm('Удалить шаблон?'))return;
-  const template=action==='delete'?{delete:id}:action==='copy'?{values}:{id,values};
-  externalApiBusy=true;constructorControls();
-  try{
-    const state=await chatPost(constructorRoute,{base_revision:editor.revision,template});
-    externalApiState=state;editor.revision=state.revision;
-    const next=action==='delete'?'':action==='copy'?Object.keys(apiDirectory().templates).find(k=>!old[k]):id;
-    const d=readEditorDraft();if(editor.model&&editor.dirty)evm.drafts[editor.model]=d;
-    fillConstructor(d);$('externalApiTemplate').value=next||'';text('externalApiStatus','Шаблоны обновлены.');
-  }catch(error){text('externalApiStatus',apiFailure(error,'write'))}
-  finally{externalApiBusy=false;constructorControls()}
-}
 $('externalApiOpen').onclick=$('apiDirectory').onclick=()=>openConstructor();
-if(typeof CSS==='undefined'||!CSS.supports?.('-webkit-text-security','disc'))$('externalApiKey').type='password';
-$('evmSetProvider').onchange=()=>{
-  const provider=$('evmSetProvider').value;editor.provider=provider;
-  editor.protocol=apiDirectory().providers[provider].default_protocol;editor.profile='';editor.dirty=false;fillConstructor();
-};
-$('apiProtocol').onchange=()=>{editor.protocol=$('apiProtocol').value;editor.profile='';editor.dirty=false;fillConstructor()};
-$('evmSetProfile').onchange=()=>{
-  const d=readEditorDraft();editor.profile=$('evmSetProfile').value;
-  const p=apiDirectory().profiles[editor.profile];d.profile_id=editor.profile;d.title=p?.title||'';
-  d.profile={timeout_seconds:p?.timeout_seconds??30,diagnostic_limit_chars:p?.diagnostic_limit_chars??1000};
-  fillConstructor(editor.model?d:null);editor.dirty=false;if(editor.model)editDraft();
-};
-$('apiAddModel').onclick=()=>{
-  if(!editor.profile||editor.dirty||externalApiBusy||$('externalApiKey').value)return;
-  editor.model='';evm.window.id=null;fillConstructor();selectTab('conn');$('externalApiModel').focus();
-};
+$('apiOwner').onchange=changeOwner;
+$('apiDecisionSave').onclick=()=>editor.decision?.('save');
+$('apiDiscard').onclick=()=>editor.decision?.('discard');
+$('apiStay').onclick=()=>editor.decision?.('stay');
 $('externalApiTemplate').onchange=selectTemplate;
-for(const [id,action] of [['templateCopy','copy'],['templateUpdate','update'],['templateDelete','delete']])
-  $(id).onclick=()=>changeTemplate(action);
-for(const id of [...Object.values(apiInputs),'apiModelLabel','evmSetParams','evmSetDescription','evmSetDiagLimit'])
-  $(id).oninput=id==='externalApiKey'?()=>constructorControls():editDraft;
-$('apiCheck').onclick=()=>checkConstructor();$('apiCatalogRead').onclick=()=>checkConstructor(true);
+$('apiProtocol').onchange=()=>{editor.protocol=$('apiProtocol').value;$('externalApiKey').value='';concealKey();markApiEdit(true)};
+$('externalApiUrl').oninput=()=>{
+  const provider=providerForAddress($('externalApiUrl').value.trim());
+  if(!editor.profile&&editor.provider!==provider){
+    useProvider(provider);$('externalApiTemplate').value=''
+  }
+  markApiEdit(true)
+};
+$('externalApiKey').oninput=()=>{concealKey();markApiEdit(true)};
+$('apiKeyEdit').onclick=()=>{$('externalApiKey').focus();$('externalApiKey').select?.()};
+$('apiEye').onclick=()=>{
+  if(!$('externalApiKey').value||$('apiEye').disabled)return;
+  if($('apiEye').getAttribute('aria-pressed')==='true'){concealKey();return}
+  $('externalApiKey').type='text';$('externalApiKey').style.webkitTextSecurity='none';$('apiEye').setAttribute('aria-pressed','true');
+  $('apiEye').setAttribute('aria-label','Скрыть введённый ключ')
+};
+for(const id of ['externalApiName','externalApiTimeout','evmSetDiagLimit'])$(id).oninput=()=>markApiEdit();
+for(const id of ['apiModelLabel','evmSetParams','evmSetDescription'])$(id).oninput=rowFieldChanged;
+$('apiSearch').oninput=renderApiRows;
+$('apiAddConnection').onclick=()=>changeContext(()=>selectConnection(''));
+$('apiAddModel').onclick=()=>{$('apiManual').hidden=false;$('externalApiModel').focus()};
+$('apiManualApply').onclick=addManualModel;
+$('externalApiModel').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addManualModel()}};
+$('apiCollapseModel').onclick=()=>{$('apiModelFields').hidden=true;editor.active=''};
+$('apiSecurity').onclick=()=>{$('apiSecurityInfo').hidden=!$('apiSecurityInfo').hidden;$('apiSecurity').setAttribute('aria-expanded',String(!$('apiSecurityInfo').hidden))};
+$('templateCopy').onclick=()=>saveApiTemplate('copy');$('templateUpdate').onclick=()=>saveApiTemplate('update');$('templateDelete').onclick=()=>saveApiTemplate('delete');
+$('apiCheck').onclick=$('apiCatalogRead').onclick=checkConstructor;
 $('externalApiSave').onclick=()=>saveConstructor();$('externalApiDelete').onclick=()=>saveConstructor('delete');
 $('externalApiToggle').onclick=()=>saveConstructor('toggle');$('externalApiCancel').onclick=()=>closeWindow();
+$('evmSetReset').onclick=()=>{if(externalApiBusy)return;editor.dirty=false;return openConstructor(editor.model||null,evm.tab)};
+if(!evmChannel)window.addEventListener?.('storage',e=>{
+  if(!evmChannel&&apiSession.session&&e.key===profileKey())syncApiSession({kind:'api_profile',session:apiSession.session,...currentSelection()})
+});
 
 $('evmPeek').onmouseenter=()=>clearTimeout(evm.peekTimer);
 $('evmPeek').onmouseleave=()=>peekLeave();
 $('evmPeek').onpointerdown=ev=>previewPress(ev);  // a press inside the preview pins it where it stands
 $('evmView').onscroll=()=>{if(evm.peek.id)positionPeek()};
-for(const [key,[tab]] of Object.entries(EVM_TABS))$(tab).onclick=()=>selectTab(key);
-$('evmSetReset').onclick=()=>{if(externalApiBusy)return;const id=editor.model;delete evm.drafts[id];return openConstructor(id||null,evm.tab)};
-$('evmSetClose').onclick=()=>closeWindow();
+for(const [key,[tab]] of Object.entries(EVM_TABS)){
+  $(tab).onclick=()=>selectTab(key);
+  $(tab).onkeydown=e=>{
+    const tabs=Object.keys(EVM_TABS),index=tabs.indexOf(key);
+    const next={ArrowLeft:(index+2)%3,ArrowRight:(index+1)%3,Home:0,End:2}[e.key];
+    if(next===undefined)return;e.preventDefault();selectTab(tabs[next]);$(EVM_TABS[evm.tab][0]).focus()
+  }
+}
+
 $('evmCheckClose').onclick=()=>closeWindow();
 $('evmCheckConnect').onclick=()=>evmLiveControl(true);
 $('evmCheckSend').onclick=()=>sendCheck();
@@ -2582,6 +3136,7 @@ function escapeKey(e){
   if(picker.open){closePicker(true);return}
   if(evm.drag){cancelDrag();return}
   if(evm.winDrag){pinCancel();return}
+  if(editor.decision)return;
   if(evm.window){closeWindow();return}
   if(evm.peek.id)closePeek({focus:true})  // the preview only: pinned windows close with their own «×»
 }
@@ -3597,7 +4152,7 @@ function labelModelGroups(options,models){
   });
 }
 function renderModelOptions(focus=true){
-  const models=[...chatTurn.models].sort(compareModelGroups);
+  const models=chatTurn.models.filter(m=>apiModelVisible(m,'chat')).sort(compareModelGroups);
   const options=models.map(m=>{
     const button=element('button');
     renderModelOption(button,m);
@@ -3649,7 +4204,7 @@ async function openPicker(){
     const data=await api('/ultra/connections');
     if(!picker.open||epoch!==picker.epoch)return;
     if(!validEvm(data))throw new Error('Некорректный ответ сервера о моделях');
-    const s=data.selection.chat,models=data.columns.api.connections.filter(c=>c.status!=='DISABLED').sort(compareModelGroups);
+    const s=data.selection.chat,models=data.columns.api.connections.filter(c=>c.status!=='DISABLED'&&apiModelVisible(c,'chat')).sort(compareModelGroups);
     const items=models.map(c=>{
       const b=element('button',c.display_name+(c.selectable?'':' — недоступна'));b.type='button';b.setAttribute('role','option');
       b.setAttribute('aria-selected',String(s.state==='SAVED'&&s.connection_id===c.connection_id));b.disabled=!c.selectable;

@@ -1,0 +1,137 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "6055f64552d7211a0e76625655d39f46ddc419685e55f3390f2e87c6d16e90df",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 54,
+    "b1e": 125,
+    "b11b": 131,
+    "b11e": 430
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+    "problems": [],
+    "title": "Нейрополис / EVM — общий профиль API, проверка подключения и выбор моделей для чата и блюпринтов",
+    "lines": 70
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001",
+    "copy_sha256": "d67194eae41586eebfcdd501d11e8d9baf004b50edbc693b3e736d953b338e9c",
+    "history_id": "H-CODEX-000076",
+    "history_record": "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "6055f64552d7211a0e76625655d39f46ddc419685e55f3390f2e87c6d16e90df",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001",
+    "copy_sha256": "d67194eae41586eebfcdd501d11e8d9baf004b50edbc693b3e736d953b338e9c",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/handoff_task.md",
+    "archive_sha256": "5e8e4fd28643afbdc2739eb9bc8d0fb6e7970403c65389dc35bda0b2074cf813"
+   },
+   "history_id": "H-CODEX-000077",
+   "new_card_sha256": "dcea666d6a7e21ec2c2ead5980369e34515adfe6d2336adcc04151bea6b5a320",
+   "copy_sha256_lf": "53da8aa3b66b0e4471cdc5425af0b94336f4d4ff3e82b71c14837352c5fa2d30",
+   "copy_lines": 70,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  },
+  {
+   "command": "apply",
+   "mode": "apply",
+   "task_id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "6055f64552d7211a0e76625655d39f46ddc419685e55f3390f2e87c6d16e90df",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001",
+    "copy_sha256": "d67194eae41586eebfcdd501d11e8d9baf004b50edbc693b3e736d953b338e9c",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/handoff_task.md",
+    "archive_sha256": "5e8e4fd28643afbdc2739eb9bc8d0fb6e7970403c65389dc35bda0b2074cf813"
+   },
+   "history_id": "H-CODEX-000077",
+   "new_card_sha256": "dcea666d6a7e21ec2c2ead5980369e34515adfe6d2336adcc04151bea6b5a320",
+   "copy_sha256_lf": "53da8aa3b66b0e4471cdc5425af0b94336f4d4ff3e82b71c14837352c5fa2d30",
+   "copy_lines": 70,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 0,
+   "history": {
+    "id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+    "history_id": "H-CODEX-000077",
+    "record": "reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+   },
+   "snapshot_sha256": "761d1e19f7d936703705bb94ea93770c6e82c9ce3ddb425d35ea3818abb29770",
+   "result": "ROTATED",
+   "card_unchanged": false
+  },
+  {
+   "command": "readback",
+   "card_sha256": "dcea666d6a7e21ec2c2ead5980369e34515adfe6d2336adcc04151bea6b5a320",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 54,
+    "b1e": 56,
+    "b11b": 62,
+    "b11e": 135
+   },
+   "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+    "copy_sha256": "53da8aa3b66b0e4471cdc5425af0b94336f4d4ff3e82b71c14837352c5fa2d30",
+    "history_id": "H-CODEX-000077",
+    "history_record": "reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  }
+ ],
+ "result": "ROTATED",
+ "task_id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+ "history": {
+  "id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+  "history_id": "H-CODEX-000077",
+  "record": "reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/task_record.json",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED"
+ }
+}

@@ -1,0 +1,155 @@
+test_errors_are_distinct_and_never_echo_draft (test_web_alarm_api_profiles.CatalogTests.test_errors_are_distinct_and_never_echo_draft) ... FAIL
+test_unsaved_key_dedup_empty_saved_and_no_generation (test_web_alarm_api_profiles.CatalogTests.test_unsaved_key_dedup_empty_saved_and_no_generation) ... FAIL
+test_wrong_destination_owner_token_and_stale_cas_refused (test_web_alarm_api_profiles.CatalogTests.test_wrong_destination_owner_token_and_stale_cas_refused) ... ok
+test_four_destinations_independent_and_no_implicit_removal (test_web_alarm_api_profiles.ProfileTests.test_four_destinations_independent_and_no_implicit_removal) ... ERROR
+test_invalid_batch_rolls_back_even_after_valid_first_row (test_web_alarm_api_profiles.ProfileTests.test_invalid_batch_rolls_back_even_after_valid_first_row) ... ok
+test_legacy_read_is_pure_and_visibility_does_not_change_authority (test_web_alarm_api_profiles.ProfileTests.test_legacy_read_is_pure_and_visibility_does_not_change_authority) ... ERROR
+test_rotation_storage_error_retains_old_key_and_metadata (test_web_alarm_api_profiles.ProfileTests.test_rotation_storage_error_retains_old_key_and_metadata) ... ERROR
+test_same_wire_separate_owners_and_connections (test_web_alarm_api_profiles.ProfileTests.test_same_wire_separate_owners_and_connections) ... ERROR
+test_template_excludes_user_name_key_and_model (test_web_alarm_api_profiles.ProfileTests.test_template_excludes_user_name_key_and_model) ... ERROR
+
+======================================================================
+ERROR: test_four_destinations_independent_and_no_implicit_removal (test_web_alarm_api_profiles.ProfileTests.test_four_destinations_independent_and_no_implicit_removal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\web_alarm\server.py", line 450, in dispatch
+    return 200, self.model_cards.save_external_api(fields)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\model_cards.py", line 953, in save_external_api
+    raise ModelCardRequestError("Invalid external API fields")
+web_alarm.model_cards.ModelCardRequestError: Invalid external API fields
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 50, in test_four_destinations_independent_and_no_implicit_removal
+    saved = self.save(rows=rows)
+            ^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 45, in save
+    return self.post(api_profile=owner, connection=info, selections=rows or [])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 38, in post
+    return self.api.dispatch("POST", ROUTE, {"base_revision": self.state()["revision"], **body})[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\server.py", line 1188, in dispatch
+    raise ApiError(400, "invalid_model_card_request", str(exc)) from exc
+web_alarm.server.ApiError: Invalid external API fields
+
+======================================================================
+ERROR: test_legacy_read_is_pure_and_visibility_does_not_change_authority (test_web_alarm_api_profiles.ProfileTests.test_legacy_read_is_pure_and_visibility_does_not_change_authority)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 73, in test_legacy_read_is_pure_and_visibility_does_not_change_authority
+    self.assertTrue(m["chat"] and m["blueprints"])
+                    ~^^^^^^^^
+KeyError: 'chat'
+
+======================================================================
+ERROR: test_rotation_storage_error_retains_old_key_and_metadata (test_web_alarm_api_profiles.ProfileTests.test_rotation_storage_error_retains_old_key_and_metadata)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\web_alarm\server.py", line 450, in dispatch
+    return 200, self.model_cards.save_external_api(fields)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\model_cards.py", line 953, in save_external_api
+    raise ModelCardRequestError("Invalid external API fields")
+web_alarm.model_cards.ModelCardRequestError: Invalid external API fields
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 117, in test_rotation_storage_error_retains_old_key_and_metadata
+    pid = self.save(rows=[selection(CLOUDRU_WIRE_ID, True, description="Хранить")])["saved_profile_id"]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 45, in save
+    return self.post(api_profile=owner, connection=info, selections=rows or [])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 38, in post
+    return self.api.dispatch("POST", ROUTE, {"base_revision": self.state()["revision"], **body})[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\server.py", line 1188, in dispatch
+    raise ApiError(400, "invalid_model_card_request", str(exc)) from exc
+web_alarm.server.ApiError: Invalid external API fields
+
+======================================================================
+ERROR: test_same_wire_separate_owners_and_connections (test_web_alarm_api_profiles.ProfileTests.test_same_wire_separate_owners_and_connections)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\web_alarm\server.py", line 450, in dispatch
+    return 200, self.model_cards.save_external_api(fields)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\model_cards.py", line 953, in save_external_api
+    raise ModelCardRequestError("Invalid external API fields")
+web_alarm.model_cards.ModelCardRequestError: Invalid external API fields
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 85, in test_same_wire_separate_owners_and_connections
+    one = self.save(rows=[selection(WIRE, True)])["saved_profile_id"]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 45, in save
+    return self.post(api_profile=owner, connection=info, selections=rows or [])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 38, in post
+    return self.api.dispatch("POST", ROUTE, {"base_revision": self.state()["revision"], **body})[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\server.py", line 1188, in dispatch
+    raise ApiError(400, "invalid_model_card_request", str(exc)) from exc
+web_alarm.server.ApiError: Invalid external API fields
+
+======================================================================
+ERROR: test_template_excludes_user_name_key_and_model (test_web_alarm_api_profiles.ProfileTests.test_template_excludes_user_name_key_and_model)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\web_alarm\server.py", line 450, in dispatch
+    return 200, self.model_cards.save_external_api(fields)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\model_cards.py", line 953, in save_external_api
+    raise ModelCardRequestError("Invalid external API fields")
+web_alarm.model_cards.ModelCardRequestError: Invalid external API fields
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 129, in test_template_excludes_user_name_key_and_model
+    pid = self.save(rows=[selection(WIRE)])["saved_profile_id"]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 45, in save
+    return self.post(api_profile=owner, connection=info, selections=rows or [])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 38, in post
+    return self.api.dispatch("POST", ROUTE, {"base_revision": self.state()["revision"], **body})[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\red\web_alarm\server.py", line 1188, in dispatch
+    raise ApiError(400, "invalid_model_card_request", str(exc)) from exc
+web_alarm.server.ApiError: Invalid external API fields
+
+======================================================================
+FAIL: test_errors_are_distinct_and_never_echo_draft (test_web_alarm_api_profiles.CatalogTests.test_errors_are_distinct_and_never_echo_draft)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 190, in test_errors_are_distinct_and_never_echo_draft
+    self.assertEqual((status, result.get("outcome")), (200,expected))
+AssertionError: Tuples differ: (400, None) != (200, 'CATALOG_DENIED')
+
+First differing element 0:
+400
+200
+
+- (400, None)
++ (200, 'CATALOG_DENIED')
+
+======================================================================
+FAIL: test_unsaved_key_dedup_empty_saved_and_no_generation (test_web_alarm_api_profiles.CatalogTests.test_unsaved_key_dedup_empty_saved_and_no_generation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_api_profiles.py", line 161, in test_unsaved_key_dedup_empty_saved_and_no_generation
+    self.assertEqual(status, 200)
+AssertionError: 400 != 200
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.931s
+
+FAILED (failures=2, errors=5)
+OFFLINE_NETWORK_DENIALS=0

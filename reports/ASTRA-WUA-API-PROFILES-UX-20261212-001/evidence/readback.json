@@ -1,0 +1,94 @@
+{
+  "task_id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+  "history_id": "H-CODEX-000077",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED",
+  "result": "OK",
+  "mode": "tools/task_slot_rotate.py finish --headless --apply with expected-card-sha256, unchanged assignment, no amendments",
+  "steps": [
+    {
+      "command": "check",
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "result": "DRY RUN OK"
+    },
+    {
+      "command": "apply",
+      "result": "ROTATED"
+    },
+    {
+      "command": "readback",
+      "result": "OK"
+    }
+  ],
+  "before": "6055f64552d7211a0e76625655d39f46ddc419685e55f3390f2e87c6d16e90df",
+  "after": "dcea666d6a7e21ec2c2ead5980369e34515adfe6d2336adcc04151bea6b5a320",
+  "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+  },
+  "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+    "copy_sha256": "53da8aa3b66b0e4471cdc5425af0b94336f4d4ff3e82b71c14837352c5fa2d30",
+    "history_id": "H-CODEX-000077",
+    "history_record": "reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/task_record.json",
+    "problems": []
+  },
+  "outside_slots_verified": {
+    "before_slot_sha256": "0a2e94d796666c773450e8bab33e0d219c51337343af8ac894e4ac8fa88aa008",
+    "middle_sha256": "8e3cfb801417d0f114a520c51f56c8e0135d54ff14ad762bdc9ef76d4eaa23ea",
+    "after_slot_sha256": "a997998cff23d914b7db94000dda099d5744964e0657251113b2f173086470e7"
+  },
+  "assignment_copy_lf_sha256": "53da8aa3b66b0e4471cdc5425af0b94336f4d4ff3e82b71c14837352c5fa2d30",
+  "copied_exact": true,
+  "assignment_lines": 70,
+  "chat_amendment_count": 0,
+  "previous_history_id": "H-CODEX-000076",
+  "previous_history_preserved": "72bd361a9dd134cc07d9f492c5887ae5affb0b5bf6adc73914fd0892dd198cd2",
+  "task_record_sha256": "dd54e15b59f39d6cd11db3e7ea7d24ca4b326706a08d89adc37072c6b54bbfbf",
+  "sources": {
+    "assignment": {
+      "path": "reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/handoff_task.md",
+      "sha256": "761d1e19f7d936703705bb94ea93770c6e82c9ce3ddb425d35ea3818abb29770"
+    },
+    "report": {
+      "path": "reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/report.md",
+      "sha256": "e0b100dc6ba5fb4d427bbd0f920616cb0e7cde58ded6b3a5f07bbaf9599d2b12"
+    }
+  },
+  "history_read_command": "python -B -X utf8 tools/task_history.py --max-tokens 4000 read --id H-CODEX-000077",
+  "history_parts": "record and both source files compared via --part and successive --start-line / --lines (4 lines per chunk)",
+  "history_read_verified": {
+    "assignment": {
+      "lines": 88,
+      "history_read_sha256_lf": "761d1e19f7d936703705bb94ea93770c6e82c9ce3ddb425d35ea3818abb29770",
+      "compared": true
+    },
+    "report": {
+      "lines": 48,
+      "history_read_sha256_lf": "e0b100dc6ba5fb4d427bbd0f920616cb0e7cde58ded6b3a5f07bbaf9599d2b12",
+      "compared": true
+    }
+  },
+  "history_record_projection_equal": true,
+  "previous_field_omitted_by_reader": "verified empty in canonical task_record.json",
+  "pre_finish_manifest_sha256": "6333977b9adf5de4fbad9c29e5ac0552a1e4494c1448f3276df9e49a1a818a5a",
+  "pre_finish_payload_equal": true,
+  "transfer": {
+    "sha256": "8002f853c6c77058a63a6fe2b461f8da86dcdfbf5dc9f3b545c2d60f3710e5cb",
+    "files": 80,
+    "bytes": 3033716
+  },
+  "source_sha256": "f515b09075732b36adc290ad58fe5b8536b47400d27b5a922ba0568d0683c630",
+  "sources_verified": 458,
+  "block_read": {
+    "sha256": "99d6fc451d662385ea1a6de4fb61a12dda63d188aacd8c1367ded06ce8119a75",
+    "blob_lf": "e1e605030e52d30ea808e48356fa2f074d6a2d6f"
+  },
+  "git_head": "UNVERIFIED / GIT_DATA_REQUIRED",
+  "ci": "NOT RUN"
+}

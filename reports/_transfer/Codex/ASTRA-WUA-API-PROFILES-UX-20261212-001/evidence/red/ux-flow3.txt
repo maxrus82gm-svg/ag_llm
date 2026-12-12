@@ -1,0 +1,17 @@
+interactive-100 0 {"scene": "interactive", "checks": ["same origin windows, changed owner and retained tabs", "DeepSeek added to blueprints only", "dirty stay and discard"], "error": "blueprint executor", "result": "FAIL", "pixels": [1500, 1350]}
+{"adapter_calls": ["GET", "GET", "GET"], "results": [false]}
+Traceback (most recent call last):
+  File "<scratch>\js\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\js\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "../../../ASTRA-WUA-API-PROFILES-UX-20261212-001/browser.py", line 95, in <module>
+    main()
+  File "../../../ASTRA-WUA-API-PROFILES-UX-20261212-001/browser.py", line 89, in main
+    assert all(checked)
+           ^^^^^^^^^^^^
+AssertionError
