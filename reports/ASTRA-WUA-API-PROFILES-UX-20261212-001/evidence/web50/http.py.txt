@@ -1,0 +1,69 @@
+"""Pinned H77 on loopback. Ephemeral memory vault only. No DPAPI claim."""
+from pathlib import Path
+from web_alarm import external_api_secrets as secrets
+from test_web_alarm_ordinary_application import CloudRuApplicationTests
+from test_web_alarm_api_constructor import ROUTE
+
+import json, sys
+db={}
+def write(root,identity,data):
+    db[identity]=data
+    return Path(root)/('external-api-'+identity+'.dpapi')
+def read(root,identity):
+    if identity not in db: raise secrets.SecretError("missing")
+    return db[identity]
+secrets.protect_secret=lambda x:x
+secrets.write_credential=write
+secrets.read_credential=read
+secrets.remove_credential=lambda root, identity: db.pop(identity,None) is not None
+c=CloudRuApplicationTests('test_cloudru_stream_standard_turn_reopen_and_ledger')
+c.setUp()
+try:
+    cards=c.api.model_cards
+    def put(**body):
+        return c.api.dispatch('POST',ROUTE,dict(base_revision=cards.external_api()['revision'],**body))[1]
+    alt=put(new_api_profile='Другой')['saved_api_profile']
+    work=put(new_api_profile='Рабочий')['saved_api_profile']
+    for oid,title in [(work,'Work'),(alt,'Other')]:
+        put(api_profile=oid,connection=dict(provider_id='cloudru',protocol='openai-chat',base_url=cards.EXTERNAL_URL,
+              profile_id=None,title=title,timeout_seconds=30,diagnostic_limit_chars=1000,api_key=c.key),
+            selections=[dict(provider_model_id='alias-one',chat=True,blueprints=False)])
+    c.catalog_ids=['alias-one','two','three']
+    server=c.serve(ordinary_factory=c.factory)
+    origin=f'http://127.0.0.1:{server.server_address[1]}'
+    _,_,write_token=c.tokens(server)
+    def request(state,**body):
+        return c.http(server,'POST',ROUTE,dict(base_revision=state['revision'],**body),write_token)
+    def state():
+        return c.http(server,'GET',ROUTE)[1]
+    def names(s):
+        return s['constructor']['profiles']
+    start=state()
+    pid=next(key for key,v in names(start).items() if v['api_profile']==work)
+    def conn(title,**extra):
+        return dict(provider_id="cloudru",protocol="openai-chat",base_url=cards.EXTERNAL_URL,
+              profile_id=pid,title=title,timeout_seconds=30,diagnostic_limit_chars=1000,**extra)
+    def check(x,label):
+        assert x,label
+        print('PASS',label)
+    info=conn('Work')
+    for field in ('title','diagnostic_limit_chars'):del info[field]
+    code,reply=request(start,api_profile=work,catalog_draft=info)
+    check(code==200 and reply['models']==c.catalog_ids and not reply['generation_confirmed'] and start==state(),'one catalog, no persistence and no generation')
+    args=dict(api_profile=work,connection=conn('First'),selections=[dict(provider_model_id='two',chat=False,blueprints=True)])
+    code,fresh=request(start,**args)
+    check(code==200 and fresh['revision']==start['revision']+1 and len(c.calls)==1,'one save without second provider request')
+    code,stale=request(start,api_profile=work,connection=conn('Old'),selections=[dict(provider_model_id='three',chat=True,blueprints=True)])
+    check(code==409 and names(state())[pid]['title']=='First' and not any(m['provider_model_id']=='three' for m in state()['constructor']['models'].values()),'two editors: stale write does not change title or append model')
+    code,other=request(fresh,api_profile=alt,connection=conn('Other'),selections=[])
+    check(code>=400 and state()['revision']==fresh['revision'],'wrong owner cannot change connection')
+    snapshot=state()
+    code,resp=request(snapshot,api_profile=work,connection=conn('Dup'),selections=[dict(provider_model_id='two',chat=True,blueprints=False)]*2)
+    check(code>=400 and state()==snapshot,'duplicate wire rejected atomically')
+    code,resp=request(snapshot,api_profile=work,connection=conn('Mixed'),selections=[dict(provider_model_id='two',chat=True,blueprints=False),dict(provider_model_id='three',chat=False,blueprints=True)])
+    out=state()
+    rows={(m['profile_id'],m['provider_model_id']):(m['chat'],m['blueprints']) for m in out['constructor']['models'].values()}
+    check(code==200 and rows[pid,'two']==(True,False) and rows[pid,'three']==(False,True) and rows[pid,'alias-one']==(True,False),'mixed edit + add preserves previous assignment')
+    check(len(c.calls)==1 and c.calls[0][0]=='GET' and c.key not in json.dumps(out),'no repeated calls or generation, synthetic value absent in readback')
+finally:
+    c.doCleanups()

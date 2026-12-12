@@ -1,0 +1,132 @@
+{
+  "commit": "8fe9f3a817bcf21a6ffde8ca489894207e883162",
+  "branch": "GPT",
+  "event": "push",
+  "runs": [
+    {
+      "id": 48977741508,
+      "name": "WUA STANDARD LIVE bounded OFFLINE Windows",
+      "result": "success",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/48977741508",
+      "jobs": [
+        {
+          "id": 150643021752,
+          "name": "guarded-offline",
+          "conclusion": "success",
+          "sha_observed_in_job_log": true,
+          "profiles_module": false,
+          "constructor_module": false,
+          "observations": [
+            "Ran 155 tests in 122.274s",
+            "ok 65 - Profiles start empty and deny editing; every tab preserves its place and clears the previous profile during access",
+            "ok 66 - An older catalog cannot change the switched owner, connection or a newly entered credential",
+            "ok 67 - An explicit decision saves before switching or stays with a dirty draft on a write failure",
+            "ok 68 - Destination checkboxes, search by name or ID, refresh and four states never send a text request",
+            "ok 69 - Draft key denied by provider cannot overwrite a working credential and an address change invalidates the probe",
+            "ok 70 - Only a confirmed single diagnostic may label generation checked",
+            "# tests 160",
+            "# pass 160",
+            "# fail 0",
+            "# skipped 0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 48977741483,
+      "name": "Web Alarm smoke",
+      "result": "success",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/48977741483",
+      "jobs": [
+        {
+          "id": 150643021702,
+          "name": "WA-017 dying closeout race / 80 rounds / Windows",
+          "conclusion": "success",
+          "sha_observed_in_job_log": true,
+          "profiles_module": false,
+          "constructor_module": false,
+          "observations": [
+            "Ran 20 tests in 92.880s"
+          ]
+        },
+        {
+          "id": 150643021971,
+          "name": "WA4-A direct-close race / 80 rounds / Windows",
+          "conclusion": "success",
+          "sha_observed_in_job_log": true,
+          "profiles_module": false,
+          "constructor_module": false,
+          "observations": [
+            "Ran 20 tests in 117.773s"
+          ]
+        },
+        {
+          "id": 150643021975,
+          "name": "WA4-E smoke / Python 3.12 / Windows",
+          "conclusion": "success",
+          "sha_observed_in_job_log": true,
+          "profiles_module": false,
+          "constructor_module": false,
+          "observations": [
+            "Ran 5 tests in 5.910s"
+          ]
+        },
+        {
+          "id": 150643022004,
+          "name": "WA4-R DIAG / 80 race rounds / Windows",
+          "conclusion": "success",
+          "sha_observed_in_job_log": true,
+          "profiles_module": false,
+          "constructor_module": false,
+          "observations": [
+            "Ran 20 tests in 145.034s"
+          ]
+        },
+        {
+          "id": 150643023504,
+          "name": "WA4-A focused + full / Python 3.12 / Windows",
+          "conclusion": "skipped",
+          "sha_observed_in_job_log": null,
+          "profiles_module": null,
+          "constructor_module": null,
+          "observations": []
+        }
+      ]
+    },
+    {
+      "id": 48977741496,
+      "name": "WUA 666 S1 static + S2 full + D8 offline",
+      "result": "success",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/48977741496",
+      "jobs": [
+        {
+          "id": 150643021684,
+          "name": "windows-offline",
+          "conclusion": "success",
+          "sha_observed_in_job_log": true,
+          "profiles_module": false,
+          "constructor_module": false,
+          "observations": [
+            "Ran 18 tests in 15.075s",
+            "Ran 1 test in 1.065s",
+            "Ran 7 tests in 52.376s",
+            "Ran 69 tests in 65.954s",
+            "Ran 13 tests in 16.869s",
+            "Ran 61 tests in 21.515s",
+            "Ran 87 tests in 32.071s",
+            "ok 65 - Profiles start empty and deny editing; every tab preserves its place and clears the previous profile during access",
+            "ok 66 - An older catalog cannot change the switched owner, connection or a newly entered credential",
+            "ok 67 - An explicit decision saves before switching or stays with a dirty draft on a write failure",
+            "ok 68 - Destination checkboxes, search by name or ID, refresh and four states never send a text request",
+            "ok 69 - Draft key denied by provider cannot overwrite a working credential and an address change invalidates the probe",
+            "ok 70 - Only a confirmed single diagnostic may label generation checked",
+            "# tests 237",
+            "# pass 237",
+            "# fail 0",
+            "# skipped 0"
+          ]
+        }
+      ]
+    }
+  ]
+}

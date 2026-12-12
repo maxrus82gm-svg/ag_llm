@@ -1,0 +1,207 @@
+{
+  "source": "8fe9f3a817bcf21a6ffde8ca489894207e883162",
+  "branch": "GPT",
+  "task": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+  "history": "H-CODEX-000077",
+  "review": "REVISE",
+  "reviewer": "WEB_50",
+  "date": "2026-12-12",
+  "published_files": {
+    "source_sha256": "f515b09075732b36adc290ad58fe5b8536b47400d27b5a922ba0568d0683c630",
+    "input_lf": 456,
+    "output_lf": 458,
+    "changed": {
+      "test_web_alarm_api_profiles.py": "0209ab1f13237adc158bd522cb035ee541a5bb30",
+      "test_web_alarm_evm_ui.js": "b9ace2179a91c09aff2c17f7250b0983801f1e7c",
+      "web_alarm/api_profiles.py": "b68b305297f088460dee45225860e502ed70c270",
+      "web_alarm/blueprint_ui.py": "745f610fe0fbcffc9d1bff2c1ae4aef4309ce9fb",
+      "web_alarm/model_cards.py": "27d5e13d0d52ebe664d96d29768f0397e0a3330a",
+      "web_alarm/server.py": "70e27d02e7a9b90751eef064b971878037029156",
+      "web_alarm/ui.py": "969ed1db7e40380c962943582336e753f4dae8dd"
+    },
+    "forward_match": 458,
+    "rollback_match": 456,
+    "base": "H76 sources.json, №787 -> №788 compare",
+    "canonical_manifest": "65207623714bde6d0eca3e4b8245d784d085bfa6ea3f6f0931bad4597dfabd0c",
+    "permanent_verified_before_review": 76,
+    "transfer_manifest": "8002f853c6c77058a63a6fe2b461f8da86dcdfbf5dc9f3b545c2d60f3710e5cb",
+    "transfer_verified": 80,
+    "identical_to_permanent": 70,
+    "reference_copies_lf_checked": 8,
+    "other_exchange_files": [
+      "references/index.json",
+      "HANDOFF.md"
+    ],
+    "snapshot_verified": "53da8aa3b66b0e4471cdc5425af0b94336f4d4ff3e82b71c14837352c5fa2d30",
+    "report_verified": "e0b100dc6ba5fb4d427bbd0f920616cb0e7cde58ded6b3a5f07bbaf9599d2b12",
+    "card_crlf_verified": "dcea666d6a7e21ec2c2ead5980369e34515adfe6d2336adcc04151bea6b5a320",
+    "pdf_checked": "2ae7027371f376fa5e1821826f64643a99610a9d4a023883a7b169c00e5b1a14"
+  },
+  "author": {
+    "groups": {
+      "s1": 18,
+      "s2": 73,
+      "safety": 7,
+      "negative": 10,
+      "ui": 237,
+      "external": 109,
+      "web50": 1,
+      "ordinary": 69,
+      "http": 41,
+      "auth-launch": 83,
+      "api-extra": 36,
+      "turn-http-agent": 42,
+      "blueprints": 16,
+      "core-bridge": 42,
+      "cmd-recheck": 1,
+      "after-reply": 1,
+      "h33-http": 1,
+      "web50-controls": 4
+    },
+    "passed_executions": 791,
+    "logs_verified": 21,
+    "edge_scenarios": 15,
+    "reread": "core-bridge: 42 pass, 1 failed; cmd-recheck: 1 pass",
+    "NOT_RERUN": "H74/H33 full lists, Windows storage, DPAPI and original Edge sweep"
+  },
+  "controls": {
+    "os": "Linux",
+    "python": "3.12.16",
+    "node": "v24.24.0",
+    "network": "OFFLINE; HTTP on loopback with CloudRuFixture only",
+    "scripts": {
+      "http.py.txt": "9cd7334c3ef8dc82eac6ad8bda01a8a474852672f2cf49ee7b54ca3394f3041f",
+      "offline_runner.py.txt": "a5a507760277395cd9bc682f31a39ff2f0eb31fcbff587336cccf5aec52ff1ee",
+      "two.cjs.txt": "16701103897fcb877af5bc3e4972913c99e77139dc096f14af5f488f93f29b6c"
+    },
+    "two_windows": {
+      "method": "Node VM, two project DOM fixtures, native BroadcastChannel + a shared Map for storage, simulated API, unmodified production script from ui.py",
+      "exit": 1,
+      "repeat": 5,
+      "repeat_log_sha256": [
+        "541056093a9358b4705207aa6b24f89d5cbf006f836599efba57ad9cb921e05b",
+        "541056093a9358b4705207aa6b24f89d5cbf006f836599efba57ad9cb921e05b",
+        "541056093a9358b4705207aa6b24f89d5cbf006f836599efba57ad9cb921e05b",
+        "541056093a9358b4705207aa6b24f89d5cbf006f836599efba57ad9cb921e05b",
+        "541056093a9358b4705207aa6b24f89d5cbf006f836599efba57ad9cb921e05b"
+      ],
+      "order": [
+        "window A",
+        "window B",
+        "persisted owner"
+      ],
+      "pass_count": 5,
+      "fail_count": 2,
+      "observations": [
+        {
+          "decision": "clean",
+          "actual": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "expected": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "writes": 0,
+          "dirtyB": false,
+          "pass": true
+        },
+        {
+          "decision": "stay",
+          "actual": [
+            "main",
+            "main",
+            "main"
+          ],
+          "expected": [
+            "main",
+            "main",
+            "main"
+          ],
+          "writes": 0,
+          "dirtyB": true,
+          "pass": true
+        },
+        {
+          "decision": "discard",
+          "actual": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "expected": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "writes": 0,
+          "dirtyB": false,
+          "pass": true
+        },
+        {
+          "decision": "save",
+          "actual": [
+            "main",
+            "personal",
+            "main"
+          ],
+          "expected": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "writes": 1,
+          "dirtyB": false,
+          "pass": false
+        },
+        {
+          "afterDenial": "title",
+          "enabled": false,
+          "deniedValueResubmitted": false,
+          "pass": true
+        },
+        {
+          "afterDenial": "key",
+          "enabled": true,
+          "deniedValueResubmitted": false,
+          "pass": true
+        },
+        {
+          "afterDenial": "template",
+          "enabled": true,
+          "deniedValueResubmitted": true,
+          "pass": false
+        }
+      ]
+    },
+    "server": {
+      "method": "Project HTTP service, fake provider and volatile memory vault. No Windows DPAPI or ACL claim.",
+      "exit": 0,
+      "pass_count": 7,
+      "fail_count": 0,
+      "log": [
+        "PASS one catalog, no persistence and no generation",
+        "PASS one save without second provider request",
+        "PASS two editors: stale write does not change title or append model",
+        "PASS wrong owner cannot change connection",
+        "PASS duplicate wire rejected atomically",
+        "PASS mixed edit + add preserves previous assignment",
+        "PASS no repeated calls or generation, synthetic value absent in readback"
+      ]
+    },
+    "setup": [
+      "No independent Chromium GUI: wrapper installed but no browser binary. Read author Edge screenshots and DOM data.",
+      "Initial DOM adapter lacked chat capability data. Supplied the same synthetic read response as the project fixture before scoring the scenarios."
+    ]
+  },
+  "not_run": [
+    "REAL",
+    "paid diagnostics",
+    "owner STANDARD UX",
+    "physical touch",
+    "clean Windows run of both full constructor modules by verifier"
+  ]
+}
