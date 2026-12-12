@@ -1,0 +1,630 @@
+{
+  "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+  "history_id": "H-CODEX-000078",
+  "date": "2026-12-13",
+  "reviewer": "WEB_51",
+  "result": "REVISE",
+  "source": "2ca87e2626d3903c8a63dbebb63316bec7aa2a06",
+  "parent": "6cf34faca8763efa31284b8f59bf65515e02f688",
+  "author_record": "84d12bff5571b6a5f1f2c5ed398d1e8265aa707f8e73009cca0bfb6c3c518689",
+  "report": "9fef168a32d7fe8961fe0b82b8820245010cc0aab3b86776301dcee3dcea59e7",
+  "snapshot": "da654767d4b45f88c2f02787cebd43a8551e878855459fe2f9df47ac4f016d32",
+  "amendment": "07cabdbeb077f5838055d9d8b98d4254c7ad05eac04c083850df7756bdbc2472",
+  "admission": {
+    "source_count": 459,
+    "source_sha256": "c41f91699217b09b9585a07bb0f4aea328c15eedfb60c91c920cf3b445684cbb",
+    "baseline_lf_match": 14,
+    "rollback_files": 14,
+    "restored": 458,
+    "forward": 15,
+    "ast_changes": 17,
+    "logs": 48,
+    "author_count_with_reruns": 807,
+    "edge_author": 31,
+    "canonical_files_excluding_manifest": 132,
+    "canonical_manifest": "f22edd378ac8be93e47a44115bf58084fc24790682de7b71be016539683602c3",
+    "transfer_files_excluding_manifest": 126,
+    "transfer_manifest": "b680da37109ff931144aabd9b4f4a6bc9d845332f1e5737d6b76052b41d2f1f0",
+    "transfer_matches_permanent": true,
+    "real_author_only": {
+      "wire": "GigaChat/GigaChat-4-708B-A41",
+      "post_count": 1,
+      "body_sha256": "4e5cc57e1570be83d3666b1ade886b181e8f7a73ffe02ae3d2aa18c60fc4682a",
+      "http_status": 200,
+      "outcome": "CONFIRMED",
+      "ledger": "KNOWN_TERMINAL",
+      "reply": "Принято"
+    },
+    "review_real_calls": 0
+  },
+  "tests": {
+    "test_rt002_s1_routes.py": "aa15cb003ea445db084533d55db6aed58faaf390",
+    "test_rt002_s2_budget_policy.py": "93088ca49562dba48ab1d200847c90ce68db0134",
+    "test_web_alarm_api_constructor.py": "5730680735dd933f49afef89c975cd43ad39e795",
+    "test_web_alarm_api_model_diagnostics.py": "38ae7bf150f58e7759ff3556382eff8b2501bc30",
+    "test_web_alarm_api_profiles.py": "5ef1301dcf482324e3fe4de52f70c85905bf8ad7",
+    "test_web_alarm_blueprints.py": "a33c702e3d3a6859d3fee7e6f98141096e80f4fd",
+    "test_web_alarm_colibri_bridge_transport.py": "72379408a48aa053c5fc6a6ca4527a5066965de2",
+    "test_web_alarm_evm_ui.js": "005796477d234264663a3143f0fbb75418da6289",
+    "test_web_alarm_external_api.py": "aa6210335c7f48d5fc68242e67fdd767389578af",
+    "test_web_alarm_model_cards.py": "6e0e9e9e0cc45bf16a49c82ea0763fba92eb0de3",
+    "test_wua_666_gates.py": "c507df76d2e1bd630e43ec99ae0cb23bdf8f9cf4",
+    "web_alarm/model_cards.py": "df3c6066d88bd35d06e8bb6ef6b85b5c0c0c1c23",
+    "web_alarm/server.py": "f7e211122a9b31b8325fd4c7c6e1e3f51d900c7a",
+    "web_alarm/ui.py": "93e4220abc462c5a40a704787790b98b2f7dfc98"
+  },
+  "linux": {
+    "python": "3.12.16",
+    "node": "24.24.0",
+    "httpx": "0.28.1",
+    "network": "OFFLINE, isolated, loopback + synthetic transport",
+    "s1_first": "14 ok, 4 import errors mcp 1.29.0. Windows used 2.2.0, 18/18.",
+    "s2_first": "-I standalone: missing sibling module. Standard invocation succeeded.",
+    "s2": {
+      "run": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "safety": 7,
+    "negative": 8,
+    "js": 244,
+    "native_vault_attempt": "108 collected, 69 pass, 1 failure, 24 errors, 14 skips including standalone S2. Windows store unavailable.",
+    "fixture_run": [
+      {
+        "module": "test_web_alarm_api_constructor",
+        "verdict": "ok",
+        "count": 10
+      },
+      {
+        "module": "test_web_alarm_api_model_diagnostics",
+        "verdict": "ok",
+        "count": 7
+      },
+      {
+        "module": "test_web_alarm_api_profiles",
+        "verdict": "ok",
+        "count": 14
+      },
+      {
+        "module": "test_web_alarm_blueprints",
+        "verdict": "ok",
+        "count": 16
+      },
+      {
+        "module": "test_web_alarm_evm_unified",
+        "verdict": "ok",
+        "count": 4
+      },
+      {
+        "module": "test_web_alarm_external_api",
+        "verdict": "ok",
+        "count": 5
+      },
+      {
+        "module": "test_web_alarm_external_api",
+        "verdict": "skipped",
+        "count": 13
+      },
+      {
+        "module": "test_web_alarm_model_cards",
+        "verdict": "ok",
+        "count": 39
+      }
+    ],
+    "fixture_claim": "95 ok, 13 Windows skips. No DPAPI/ACL attestation.",
+    "h77_http": [
+      "PASS one catalog, no persistence and no generation",
+      "PASS one save without second provider request",
+      "PASS two editors: stale write does not change title or append model",
+      "PASS wrong owner cannot change connection",
+      "PASS duplicate wire rejected atomically",
+      "PASS mixed edit + add preserves previous assignment",
+      "PASS no repeated calls or generation, synthetic value absent in readback"
+    ],
+    "h77_original_oracle": {
+      "before": [
+        {
+          "decision": "clean",
+          "actual": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "expected": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "writes": 0,
+          "dirtyB": false,
+          "pass": true
+        },
+        {
+          "decision": "stay",
+          "actual": [
+            "main",
+            "main",
+            "main"
+          ],
+          "expected": [
+            "main",
+            "main",
+            "main"
+          ],
+          "writes": 0,
+          "dirtyB": true,
+          "pass": true
+        },
+        {
+          "decision": "discard",
+          "actual": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "expected": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "writes": 0,
+          "dirtyB": false,
+          "pass": true
+        },
+        {
+          "decision": "save",
+          "actual": [
+            "main",
+            "personal",
+            "main"
+          ],
+          "expected": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "writes": 1,
+          "dirtyB": false,
+          "pass": false
+        },
+        {
+          "afterDenial": "title",
+          "enabled": false,
+          "deniedValueResubmitted": false,
+          "pass": true
+        },
+        {
+          "afterDenial": "key",
+          "enabled": true,
+          "deniedValueResubmitted": false,
+          "pass": true
+        },
+        {
+          "afterDenial": "template",
+          "enabled": true,
+          "deniedValueResubmitted": true,
+          "pass": false
+        }
+      ],
+      "after": [
+        {
+          "decision": "clean",
+          "actual": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "expected": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "writes": 0,
+          "dirtyB": false,
+          "pass": true
+        },
+        {
+          "decision": "stay",
+          "actual": [
+            "personal",
+            "main",
+            "personal"
+          ],
+          "expected": [
+            "main",
+            "main",
+            "main"
+          ],
+          "writes": 0,
+          "dirtyB": true,
+          "pass": false
+        },
+        {
+          "decision": "discard",
+          "actual": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "expected": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "writes": 0,
+          "dirtyB": false,
+          "pass": true
+        },
+        {
+          "decision": "save",
+          "actual": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "expected": [
+            "personal",
+            "personal",
+            "personal"
+          ],
+          "writes": 1,
+          "dirtyB": false,
+          "pass": true
+        },
+        {
+          "afterDenial": "title",
+          "enabled": false,
+          "deniedValueResubmitted": false,
+          "pass": true
+        },
+        {
+          "afterDenial": "key",
+          "enabled": true,
+          "deniedValueResubmitted": false,
+          "pass": true
+        },
+        {
+          "afterDenial": "template",
+          "enabled": false,
+          "deniedValueResubmitted": false,
+          "pass": true
+        }
+      ]
+    },
+    "stay_note": "Stay preserves the local draft. Do not revert the other window or the shared choice.",
+    "repeated_oracle": [
+      {
+        "decision": "clean",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "stay",
+        "actual": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": true,
+        "pass": true
+      },
+      {
+        "decision": "discard",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "save",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 1,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "title",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "key",
+        "enabled": true,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "template",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      }
+    ],
+    "repeat_count": 5,
+    "readonly_prev": {
+      "checks": [
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        }
+      ],
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "readonly_current": {
+      "checks": [
+        {
+          "http": 200,
+          "outcome": "LIVE_CHECK_NOT_AUTHORIZED",
+          "transport_unchanged": true,
+          "network_calls": 0
+        },
+        {
+          "http": 200,
+          "outcome": "LIVE_CHECK_NOT_AUTHORIZED",
+          "transport_unchanged": true,
+          "network_calls": 0
+        },
+        {
+          "http": 200,
+          "outcome": "LIVE_CHECK_NOT_AUTHORIZED",
+          "transport_unchanged": true,
+          "network_calls": 0
+        }
+      ],
+      "failures": 3,
+      "errors": 0,
+      "skips": 0
+    },
+    "colibri_module": "32 pass, 1 FAIL, 2 Windows skips",
+    "ui": [
+      "PASS save externalApiTimeout 4 writes 0",
+      "PASS save externalApiTimeout 5 writes 1",
+      "PASS save externalApiTimeout 120 writes 1",
+      "PASS save externalApiTimeout 121 writes 0",
+      "PASS save evmSetDiagLimit 199 writes 0",
+      "PASS save evmSetDiagLimit 200 writes 1",
+      "PASS save evmSetDiagLimit 4000 writes 1",
+      "PASS save evmSetDiagLimit 4001 writes 0",
+      "PASS backdrop, preserve second edit, revert both and close",
+      "PASS refused key retype",
+      "PASS refused key clear",
+      "PASS refused key recheck",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(12.12.2026, 21:54:30)\"",
+      "FAIL fresh window FAILED previous shown true current output reply \"OFFLINE answer\\n(12.12.2026, 21:54:30)\"",
+      "FAIL fresh window UNKNOWN previous shown true current output reply \"OFFLINE answer\\n(12.12.2026, 21:54:30)\"",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(12.12.2026, 21:54:31)\""
+    ],
+    "working_history_equal": true,
+    "exit_codes": {
+      "readonly_prev": 0,
+      "readonly_current": 1,
+      "colibri_module": 1,
+      "loop": 1,
+      "ui": 1,
+      "h77_http": 0,
+      "h77_repeated": 0,
+      "first_shimless": 1,
+      "fixture": 0,
+      "s1_linux": 1,
+      "s2_linux": 0,
+      "safety": 0,
+      "negative": 0,
+      "js": 0
+    }
+  },
+  "history_before_review": {
+    "records": 120,
+    "references": 298,
+    "preexisting_issues": [
+      [
+        "H-CHATGPT-000001",
+        "assignment",
+        "CRLF only"
+      ],
+      [
+        "H-CHATGPT-000001",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CHATGPT-000026",
+        "assignment",
+        "different"
+      ],
+      [
+        "H-CHATGPT-000026",
+        "report",
+        "different"
+      ],
+      [
+        "H-CLAUDE-000002",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000001",
+        "legacy",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000001",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000002",
+        "legacy",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000003",
+        "legacy",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000004",
+        "legacy",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000005",
+        "assignment",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000005",
+        "legacy",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000006",
+        "legacy",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000007",
+        "legacy",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000008",
+        "legacy",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000009",
+        "legacy",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000010",
+        "legacy",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000024",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000028",
+        "review",
+        "missing field"
+      ],
+      [
+        "H-CODEX-000032",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000033",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000034",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000037",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000044",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000045",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000046",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000052",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000056",
+        "report",
+        "CRLF only"
+      ],
+      [
+        "H-CODEX-000068",
+        "report",
+        "CRLF only"
+      ]
+    ]
+  },
+  "evidence_sha256": {
+    "ci.json": "983a1d670234dc55bfeb0317f23e2fb8dff0e4f526be17792eff0438373ff49e",
+    "fixture.py.txt": "c5c625d7ee4485c4e43ca83d7b3d31d52dca204f77a7ae6e85a9d32525b54c26",
+    "loop.jsonl.txt": "757592b63ba63599c4c155ee0b90c0bcfad90a034de7e0c60724c898ebb163ff",
+    "loop.py.txt": "3e3c34a6eab7ca98b8148108a9242c21b02c780747541850e7d61a11714b2e7d",
+    "readonly.py.txt": "64fd3805cb670c3dc59ca7f954ff932c6a66e58967bd21db6017a6deaf19549b",
+    "repeat.cjs.txt": "2a5823a90a4dc8e9d1ee373944e8344f30d1f05c6dbdf2d7de82a3817aff6b32",
+    "ui.cjs.txt": "d5f7b65b3600a93aad89a813758d919e0cb67aef6fd07e0a5d46a72f23bc16be"
+  }
+}

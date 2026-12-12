@@ -1,0 +1,65 @@
+// Run from a clean repository root with Node 22+. No network, no credentials.
+// node ui.cjs loop.log   (JSON rows from loop.py until its expected RED on #791)
+const fs=require('node:fs'), assert=require('node:assert/strict');
+const src=fs.readFileSync('test_web_alarm_evm_ui.js','utf8');
+const fixture=src.slice(0,src.indexOf("test('E1 Ultra Chat"))+
+ src.slice(src.indexOf('function typeApi('),src.indexOf("test('External API uses one dialog"));
+const {cloudEditor,harness,conn,mcard,cards,typeApi,settle}=new Function('require','__dirname',
+ fixture+'\nreturn {cloudEditor,harness,conn,mcard,cards,typeApi,settle}')(require,process.cwd());
+(async()=>{
+ const log=fs.readFileSync(process.argv[2],'utf8').split('\n').filter(x=>x.startsWith('{"mode"')).map(JSON.parse);
+ assert.equal(log.length,4);
+ for (const [id,values,rx] of [['externalApiTimeout',[4,5,120,121],/5 до 120/],['evmSetDiagLimit',[199,200,4000,4001],/200 до 4 000/]]){
+  for (const [i,n] of values.entries()){
+   const h=await cloudEditor();
+   h.onEditorPost=()=>({...h.apiEditor,revision:5,saved_profile_id:'cloud-A'});
+   h.el('evmTabMore').onclick();
+   typeApi(h,id,String(n));
+   assert(!h.el('evmSetError').textContent);
+   await h.el('externalApiSave').onclick();
+   const accepted=i===1||i===2;
+   if(!accepted){assert.match(h.el('evmSetError').textContent,rx);assert.equal(h.el(id).value,String(n))}
+   assert.equal(h.writes().length,accepted?1:0);
+   console.log('PASS save',id,n,'writes',h.writes().length);
+  }
+ }
+ const d=await cloudEditor();
+ typeApi(d,'externalApiTimeout','31');typeApi(d,'evmSetDiagLimit','999');typeApi(d,'externalApiTimeout','30');
+ d.el('evmSettingsWindow').onclick?.({target:d.el('evmSettingsWindow')});
+ assert.equal(d.el('evmSettingsWindow').hidden,false);assert.equal(d.run('!!editor.decision'),false);
+ d.el('externalApiCancel').onclick();d.el('apiStay').onclick();await settle();
+ assert.equal(d.el('evmSetDiagLimit').value,'999');assert.equal(d.run('editor.dirty'),true);
+ typeApi(d,'evmSetDiagLimit','1000');d.el('externalApiCancel').onclick();await settle();
+ assert.equal(d.el('evmSettingsWindow').hidden,true);assert.equal(d.writes().length,0);
+ console.log('PASS backdrop, preserve second edit, revert both and close');
+ for (const action of ['retype','clear','recheck']){
+  const h=await cloudEditor();
+  h.onEditorPost=body=>body.catalog_draft?{outcome:'CATALOG_DENIED',models:[],generation_confirmed:false}:{...h.apiEditor,revision:5,saved_profile_id:'cloud-A'};
+  typeApi(h,'externalApiKey','OFFLINE-REFUSED');await h.el('apiCheck').onclick();
+  typeApi(h,'externalApiName','Edited');
+  if(action==='retype'){typeApi(h,'externalApiKey','OFFLINE-NEW');typeApi(h,'externalApiKey','OFFLINE-REFUSED')}
+  if(action==='clear')typeApi(h,'externalApiKey','');
+  if(action==='recheck'){
+   h.onEditorPost=()=>({outcome:'CATALOG_READ',models:['A'],generation_confirmed:false});
+   await h.el('apiCheck').onclick();assert.equal(h.run('editor.rejected'),false)
+  }
+  assert.equal(h.el('externalApiSave').disabled,action==='retype');
+  if(action==='clear'){await h.el('externalApiSave').onclick();assert.equal('api_key' in h.writes().at(-1).connection,false)}
+  console.log('PASS refused key',action)
+ }
+ let failed=0;
+ for(const r of log){
+  const h=harness();await settle();
+  const c=mcard('alpha','Trial',{api:{last_success_source:'diagnostic',last_success_at:r.prior_at,indicator:r.indicator,
+   reason:r.reason,color:r.indicator==='GREEN'?'green':r.indicator==='UNKNOWN'?'gray':'red'},last_diagnostic_reply:r.previous,
+   last_reply_at:r.prior_at,last_output:r.last_output});
+  await h.openEvm([conn('alpha','Trial')],cards([c]));
+  h.run("openWindow('check','alpha')");
+  const output=h.el('evmCheckOutput'),previous=h.el('checkPrevious');
+  assert.ok(previous.textContent.includes('OFFLINE answer'));
+  const pass=(output.textContent.includes('OFFLINE answer')&&output.className==='output reply')===(r.outcome==='CONFIRMED');
+  console.log(pass?'PASS':'FAIL','fresh window',r.outcome,'previous shown',!!previous.textContent,'current',output.className,JSON.stringify(output.textContent));
+  if(!pass)failed++;
+ }
+ assert.equal(failed,0,'fresh window shows previous success as current after error or unknown')
+})().catch(e=>{console.error(e);process.exitCode=1});

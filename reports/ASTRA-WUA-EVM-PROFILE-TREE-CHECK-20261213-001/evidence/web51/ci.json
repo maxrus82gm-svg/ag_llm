@@ -1,0 +1,448 @@
+{
+  "task": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+  "history": "H-CODEX-000078",
+  "head": "2ca87e2626d3903c8a63dbebb63316bec7aa2a06",
+  "date": "2026-12-13",
+  "trigger": {
+    "event": "push",
+    "ref": "GPT",
+    "from": "6cf34faca8763efa31284b8f59bf65515e02f688",
+    "to": "2ca87e2626d3903c8a63dbebb63316bec7aa2a06",
+    "force": false
+  },
+  "runs": [
+    {
+      "id": 49025002420,
+      "sha": "2ca87e2626d3903c8a63dbebb63316bec7aa2a06",
+      "name": "WUA STANDARD LIVE bounded OFFLINE Windows",
+      "workflow": ".github/workflows/wua-standard-live-offline.yml",
+      "attempt": 1,
+      "created_at": "2026-12-12T20:53:46Z",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49025002420",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 150795358136,
+          "name": "guarded-offline",
+          "conclusion": "success",
+          "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49025002420/job/150795358136",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Run actions/checkout@v4",
+              "success"
+            ],
+            [
+              "Run actions/setup-python@v5",
+              "success"
+            ],
+            [
+              "Install test-only HTTP and Windows credential dependencies",
+              "success"
+            ],
+            [
+              "Confirm isolated source and no live credentials",
+              "success"
+            ],
+            [
+              "Print changed AST fingerprints for independent reconciliation (diagnostic)",
+              "success"
+            ],
+            [
+              "New guarded launch and existing provider regressions (NO REAL)",
+              "success"
+            ],
+            [
+              "Run deterministic browser JS regression without network",
+              "success"
+            ],
+            [
+              "Upload independent Windows log",
+              "success"
+            ],
+            [
+              "Post Run actions/setup-python@v5",
+              "success"
+            ],
+            [
+              "Post Run actions/checkout@v4",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ],
+          "results": [
+            "WINDOWS_TEST_DEPS httpx=0.28.1 pywin32=312",
+            "Ran 155 tests in 121.183s",
+            "OK",
+            "ok 72 - H77-SYNC remote profile survives saving A exactly once in second editor",
+            "ok 73 - H77-KEY rejected value stays rejected across same-provider template and leave-save",
+            "# tests 167",
+            "# pass 167",
+            "# fail 0",
+            "# skipped 0"
+          ],
+          "decoded_log_sha256": "050fffd4276b94dfff0afaf74d6ed174783f1ac876e49d4235d9f7ac09b20d5f"
+        }
+      ]
+    },
+    {
+      "id": 49025002572,
+      "sha": "2ca87e2626d3903c8a63dbebb63316bec7aa2a06",
+      "name": "Web Alarm smoke",
+      "workflow": ".github/workflows/web-alarm-tests.yml",
+      "attempt": 1,
+      "created_at": "2026-12-12T20:53:46Z",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49025002572",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 150795358407,
+          "name": "WA-017 dying closeout race / 80 rounds / Windows",
+          "conclusion": "success",
+          "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49025002572/job/150795358407",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Run guarded WA-017 crash versus writer race (80 rounds, no assertion changes)",
+              "success"
+            ],
+            [
+              "Upload WA-017 crash race evidence, including failures",
+              "success"
+            ],
+            [
+              "Post Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Post Checkout project",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ],
+          "results": [
+            "Ran 20 tests in 52.405s",
+            "OK"
+          ],
+          "decoded_log_sha256": "3a25aa705e26499db7fe6696dd9e713a70d4d25b966ce4ab2ece4a4e5af09b08"
+        },
+        {
+          "id": 150795358670,
+          "name": "WA4-E smoke / Python 3.12 / Windows",
+          "conclusion": "success",
+          "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49025002572/job/150795358670",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Check Python",
+              "success"
+            ],
+            [
+              "Run five isolated WA4-E tests",
+              "success"
+            ],
+            [
+              "Post Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Post Checkout project",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ],
+          "results": [
+            "Ran 5 tests in 11.332s",
+            "OK"
+          ],
+          "decoded_log_sha256": "ced45bfe40418f7860470ad9c6384a94f0309754a4ea77e4a57d927d74e4353e"
+        },
+        {
+          "id": 150795358697,
+          "name": "WA4-R DIAG / 80 race rounds / Windows",
+          "conclusion": "success",
+          "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49025002572/job/150795358697",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Run guarded WA4-R closeout diagnostic separately (80 rounds)",
+              "success"
+            ],
+            [
+              "Upload independent WA4-R diagnostic evidence",
+              "success"
+            ],
+            [
+              "Post Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Post Checkout project",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ],
+          "results": [
+            "Ran 20 tests in 124.956s",
+            "OK"
+          ],
+          "decoded_log_sha256": "83fe8adc122bb241309d7f1c7905964ae03f69e6ccc7a5fe7959aa164d25d2e3"
+        },
+        {
+          "id": 150795358709,
+          "name": "WA4-A direct-close race / 80 rounds / Windows",
+          "conclusion": "success",
+          "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49025002572/job/150795358709",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Run isolated WA4-A mutation versus direct TASK closure (80 rounds)",
+              "success"
+            ],
+            [
+              "Upload independent direct-close race evidence",
+              "success"
+            ],
+            [
+              "Post Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Post Checkout project",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ],
+          "results": [
+            "Ran 20 tests in 93.163s",
+            "OK"
+          ],
+          "decoded_log_sha256": "c846f404120bb93cf72ccbc4952beead3e99949b65771ce99576290426225269"
+        },
+        {
+          "id": 150795360239,
+          "name": "WA4-A focused + full / Python 3.12 / Windows",
+          "conclusion": "skipped",
+          "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49025002572/job/150795360239"
+        }
+      ]
+    },
+    {
+      "id": 49025002388,
+      "sha": "2ca87e2626d3903c8a63dbebb63316bec7aa2a06",
+      "name": "WUA 666 S1 static + S2 full + D8 offline",
+      "workflow": ".github/workflows/gpt-wua-666-safety-gates.yml",
+      "attempt": 1,
+      "created_at": "2026-12-12T20:53:46Z",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49025002388",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 150795357825,
+          "name": "windows-offline",
+          "conclusion": "failure",
+          "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49025002388/job/150795357825",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Run actions/checkout@v4",
+              "success"
+            ],
+            [
+              "Run actions/setup-python@v5",
+              "success"
+            ],
+            [
+              "Test-only Python dependencies",
+              "success"
+            ],
+            [
+              "Verify exact MCP Python SDK used by WUA",
+              "success"
+            ],
+            [
+              "S1 STATIC source census - NOT the private-RAW full S1 gate",
+              "success"
+            ],
+            [
+              "S2 FULL 73-case guarded offline gate",
+              "success"
+            ],
+            [
+              "D8 read-only transport isolation",
+              "success"
+            ],
+            [
+              "S1 S2 negative controls",
+              "success"
+            ],
+            [
+              "Ultra Chat HTTP and ordinary application regression",
+              "success"
+            ],
+            [
+              "D7 focused read-only recovery and expected RED controls",
+              "success"
+            ],
+            [
+              "H46 and managed Client binding OFFLINE",
+              "failure"
+            ],
+            [
+              "External API DPAPI and HTTP authorization OFFLINE",
+              "skipped"
+            ],
+            [
+              "Browser UI JavaScript regression",
+              "skipped"
+            ],
+            [
+              "Post Run actions/setup-python@v5",
+              "skipped"
+            ],
+            [
+              "Post Run actions/checkout@v4",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ],
+          "results": [
+            "MCP_SERVER_IMPORT_PASS",
+            "Ran 18 tests in 10.217s",
+            "OK",
+            "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0",
+            "\"status\": \"PASS\",",
+            "\"exit_code\": 0,",
+            "\"run\": 73,",
+            "\"failures\": 0,",
+            "\"errors\": 0,",
+            "\"skipped\": 0,",
+            "\"failures\": [],",
+            "\"errors\": [],",
+            "\"skipped\": [],",
+            "Ran 1 test in 0.945s",
+            "OK",
+            "Ran 7 tests in 36.313s",
+            "OK",
+            "Ran 69 tests in 53.085s",
+            "OK",
+            "Ran 13 tests in 11.187s",
+            "OK",
+            "N01 EXPECTED RED: capability changed storage",
+            "N02 EXPECTED RED: history changed storage",
+            "N03 EXPECTED RED: missing writer lock was created by GET",
+            "N04 EXPECTED RED: foreign chat metadata was accepted",
+            "N05 EXPECTED RED: reparse lock directory was accepted",
+            "FAIL: test_catalog_projection_is_read_only_and_keeps_stale_targets (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets)",
+            "AssertionError: 200 != 409",
+            "Ran 61 tests in 20.715s",
+            "FAILED (failures=1)",
+            "##[error]Process completed with exit code 1."
+          ],
+          "first_failure": [
+            "FAIL: test_catalog_projection_is_read_only_and_keeps_stale_targets (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets)",
+            "----------------------------------------------------------------------",
+            "Traceback (most recent call last):",
+            "File \"test_web_alarm_colibri_bridge_transport.py\", line 450, in test_catalog_projection_is_read_only_and_keeps_stale_targets",
+            "self.assertEqual(request(\"POST\", f\"/ultra/model-cards/{ref}/check\", {}, headers)[0], 409)",
+            "AssertionError: 200 != 409",
+            "",
+            "----------------------------------------------------------------------",
+            "Ran 61 tests in 20.715s",
+            "",
+            "FAILED (failures=1)"
+          ],
+          "decoded_log_sha256": "a0a83f77ff9a27afb0d25a4734671fcb04a7a5f976b6e15b318bb0c4d61eb218"
+        }
+      ]
+    }
+  ]
+}

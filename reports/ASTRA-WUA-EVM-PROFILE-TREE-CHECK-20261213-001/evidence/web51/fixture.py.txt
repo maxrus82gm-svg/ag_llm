@@ -1,0 +1,26 @@
+"""Linux-only stand-in for Windows DPAPI for disposable fake credentials. No Windows assurance."""
+import os,sys,runpy,tempfile
+from pathlib import Path
+from unittest.mock import patch
+root=Path.cwd()
+assert os.name=="posix" and os.environ.get('CODEX_REVIEW_SANDBOX')
+box=Path(os.environ['CODEX_REVIEW_SANDBOX']).resolve()
+assert box.parent == root.parent
+sys.path.insert(0,str(root))
+import web_alarm.external_api_secrets as fake
+def inside(p):
+    assert Path(p).resolve().is_relative_to(box)
+def store(root, identity, sealed):
+    inside(root)
+    path=fake.secret_path(root,identity,create=True)
+    with path.open("xb") as f: f.write(sealed)
+    return path
+def mkdir(p):
+    inside(p)
+    p.mkdir(mode=0o700)
+def encode(data, protect):
+    if protect: return b'FIXTURE:'+data[::-1]
+    if not data.startswith(b'FIXTURE:'): raise fake.SecretError('invalid fixture')
+    return data[8:][::-1]
+with patch.multiple(fake,_crypt=encode,_create_private_directory=mkdir,_windows_private_acl=inside,write_credential=store):
+    runpy.run_path(str(root/"reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py"),run_name="__main__")
