@@ -45,7 +45,6 @@ SCHEMA_VERSION = 1
 # EVM board: a column section -> the catalog column it shows and the connection kind its ids carry.
 BOARD_COLUMNS = {"api": ("api", "api"), "mcp": ("mcp_agents", "mcp"), "local": ("local_llm", "local")}
 VIEW_SECTIONS = ("favorites", *BOARD_COLUMNS)
-MAX_VIEW_IDS = 500
 # Pinned EVM windows (CLAUDE-WUA-EVM-PINNED-MULTIWINDOW-001): one per entry, window position in CSS pixels of the page.
 MAX_WINDOWS = 24
 MAX_LAYOUT_COORD = 100_000
@@ -586,9 +585,8 @@ class ModelCards:
         return profiles, models
 
     def _cloud_model_id(self, profile_id, wire):
-        if profile_id == default_profile_id("cloudru") and wire == self.EXTERNAL_WIRE_ID:
-            return self.EXTERNAL_MODEL_ID
-        return "cloudru_" + hashlib.sha256((profile_id + "\n" + wire).encode("ascii")).hexdigest()
+        from model_registry import cloudru_model_id
+        return cloudru_model_id(profile_id, wire)
 
     def _cloud_display_name(self, model):
         if "display_name" in model:
@@ -812,7 +810,7 @@ class ModelCards:
         from .external_api_secrets import SecretError, protect_secret, write_credential
         allowed = {"provider_id", "protocol", "profile_id", "model_id", "provider_model_id",
                    "title", "timeout_seconds", "diagnostic_limit_chars", "api_key", "display_name",
-                   "description", "params_billion", "enabled", "profile_enabled"}
+                   "description", "params_billion", "enabled", "profile_enabled", "test_message"}
         if type(edit) is not dict or set(edit) - allowed or "profile_id" not in edit:
             raise ModelCardRequestError("Invalid constructor fields")
         provider = BUILTIN_PROVIDERS.get(edit.get("provider_id")) if type(edit.get("provider_id")) is str else None
@@ -840,6 +838,8 @@ class ModelCards:
                     title=_clean_title(edit.get("title", prof.get("title", self._default_profile(provider.provider_id)["title"]))))
         for field in LIMITS:
             prof[field] = _int_in(field, edit.get(field, prof.get(field, PROFILE_DEFAULTS[field])))
+        if "test_message" in edit:
+            prof["test_message"] = api_profiles.check_message(edit["test_message"])
         mid = edit.get("model_id")
         wire = self._wire_id(edit["provider_model_id"]) if "provider_model_id" in edit else None
         if mid is not None and (type(mid) is not str or not _ID.fullmatch(mid)):
@@ -1240,7 +1240,7 @@ class ModelCards:
         valid = not isinstance(revision, bool) and isinstance(revision, int) and revision >= 0 and isinstance(sections, dict)
         for section in VIEW_SECTIONS if valid else ():
             ids = sections.get(section, [])
-            if (not isinstance(ids, list) or len(ids) > MAX_VIEW_IDS or len(set(map(str, ids))) != len(ids)
+            if (not isinstance(ids, list) or len(set(map(str, ids))) != len(ids)
                     or not all(isinstance(x, str) and _CONNECTION_ID.fullmatch(x) for x in ids)):
                 valid = False
                 break
@@ -1277,7 +1277,7 @@ class ModelCards:
         section, order = body.get("section"), body.get("order")
         if section not in VIEW_SECTIONS:
             raise ModelCardRequestError("section must be one of: " + ", ".join(VIEW_SECTIONS))
-        if (not isinstance(order, list) or len(order) > MAX_VIEW_IDS
+        if (not isinstance(order, list)
                 or not all(isinstance(x, str) and _CONNECTION_ID.fullmatch(x) for x in order)):
             raise ModelCardRequestError("order must be a list of connection ids <kind>:<provider>:<id>")
         if len(set(order)) != len(order):
@@ -1377,7 +1377,7 @@ class ModelCards:
         entry = settings["models"].get(spec.model_id, {})
         params = entry.get("params_billion")
         status = self.api_status(record, settings_version=version, thresholds=settings["indication"]["thresholds"],
-                                 checks_state=ctx["checks"]["state"], registry_enabled=bool(spec.enabled),
+                                 checks_state=ctx["checks"]["state"], registry_enabled=bool(spec.enabled or spec.provider == "cloudru"),
                                  adapter_state=_adapter_state(provider) if provider else "MISSING")
         enabled = (settings["state"] != "CORRUPT" and spec.model_id not in settings["invalid_enabled"]
                    and bool(entry.get("enabled", True)))
@@ -1407,7 +1407,7 @@ class ModelCards:
             indicator, reason = "UNKNOWN", "STATE_CORRUPT"
         elif not enabled:
             indicator, reason = "GRAY", "MODEL_DISABLED"
-        elif spec.provider == "cloudru":
+        elif spec.provider == "cloudru" and reason == "NEVER_CONFIRMED":
             indicator, reason = "UNKNOWN", "EXTERNAL_NOT_VERIFIED"
         elif catalog_only:
             indicator, reason = "UNKNOWN", "LOCAL_CATALOG_ONLY"
@@ -1432,6 +1432,9 @@ class ModelCards:
             "description": entry.get("description", ""), "profile_id": profile["profile_id"],
             "settings_version": version, "roles": role_states(spec.model_id, ctx["tk"], ctx["chat"]),
             "api": status, "last_output": last_output,
+            "last_diagnostic_reply": (safe_text(record.get("last_diagnostic_reply", ""), profile["diagnostic_limit_chars"])
+                                      if isinstance(record, dict) else ""),
+            "last_reply_at": record.get("last_reply_at") if isinstance(record, dict) else None,
         }
 
     def catalog(self) -> dict[str, Any]:
@@ -1696,11 +1699,12 @@ class ModelCards:
         self._record(connection_id, update)
 
     def record_chat_success(self, model_id: str, settings_version: str, *, turn_id: str | None = None,
-                            diagnostic: bool = False) -> bool:
+                            diagnostic: bool = False, reply: str | None = None) -> bool:
         """Extension point for an ordinary Ultra Chat answer: it refreshes the confirmation only when the
         server knows the exact model and the settings version the answer was produced with."""
         card = self.card(model_id)
-        if settings_version != card["settings_version"] or not card["registry_enabled"]:
+        if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
+                                                                  else card["registry_enabled"]):
             return False
         at = self.now().isoformat()
         source = "diagnostic" if diagnostic else "chat"
@@ -1709,6 +1713,10 @@ class ModelCards:
                 return False
             record.update(settings_version=settings_version, last_success_at=at,
                           last_success_source=source, last_success_turn_id=turn_id, last_event="success")
+            if diagnostic and reply:
+                record["last_diagnostic_reply"] = safe_text(reply, 8192)
+                record["last_reply_at"] = at
+                record["last_output"] = {"kind": "reply", "at": at, "text": record["last_diagnostic_reply"]}
             record["last_diagnostic_at" if diagnostic else "last_generation_at"] = at
             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
                                  {"at": at, "outcome": "CONFIRMED", "source": source,
@@ -1720,7 +1728,8 @@ class ModelCards:
                             diagnostic: bool = False) -> bool:
         """A failed or uncertain REAL Turn invalidates a prior confirmation once."""
         card = self.card(model_id)
-        if settings_version != card["settings_version"] or not card["registry_enabled"]:
+        if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
+                                                                  else card["registry_enabled"]):
             return False
         at = self.now().isoformat()
         safe_code = safe_text(code, 60)
@@ -1740,7 +1749,8 @@ class ModelCards:
     def record_chat_unknown(self, model_id: str, settings_version: str, *, turn_id: str,
                             diagnostic: bool = False) -> bool:
         card = self.card(model_id)
-        if settings_version != card["settings_version"] or not card["registry_enabled"]:
+        if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
+                                                                  else card["registry_enabled"]):
             return False
         at = self.now().isoformat()
         def update(record: dict[str, Any]) -> bool:

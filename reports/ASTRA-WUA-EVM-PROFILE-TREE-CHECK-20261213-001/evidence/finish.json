@@ -1,0 +1,137 @@
+{
+  "command": "finish",
+  "card": "Документация/000_Задачи Codex.md",
+  "steps": [
+    {
+      "command": "check",
+      "card_sha256": "d45f63d7a5ad2b4aca1b0b5d250695ac4adf5970000bcfb1ad04eb6d821d1548",
+      "eol": "CRLF",
+      "marker_lines": {
+        "b1b": 54,
+        "b1e": 860,
+        "b11b": 866,
+        "b11e": 939
+      },
+      "block1": {
+        "state": "TASK",
+        "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+        "problems": [],
+        "title": "Нейрополис / EVM — дерево провайдеров, профили API, управление видимостью моделей, роли и единая диагностика генерации.",
+        "lines": 805
+      },
+      "block1_1": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+        "copy_sha256": "53da8aa3b66b0e4471cdc5425af0b94336f4d4ff3e82b71c14837352c5fa2d30",
+        "history_id": "H-CODEX-000077",
+        "history_record": "reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/task_record.json",
+        "problems": []
+      },
+      "problems": [],
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "mode": "dry-run",
+      "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "old_card_sha256": "d45f63d7a5ad2b4aca1b0b5d250695ac4adf5970000bcfb1ad04eb6d821d1548",
+      "previous_slot": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+        "copy_sha256": "53da8aa3b66b0e4471cdc5425af0b94336f4d4ff3e82b71c14837352c5fa2d30",
+        "publication": "NOT VERIFIED",
+        "archived": "IN_SNAPSHOT",
+        "action": "REUSED",
+        "locator": "reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/handoff_task.md",
+        "archive_sha256": "761d1e19f7d936703705bb94ea93770c6e82c9ce3ddb425d35ea3818abb29770"
+      },
+      "history_id": "H-CODEX-000078",
+      "new_card_sha256": "dbef03a52f3be01053f0e140cb91b3a20312c64a031f43d887f9e07a246d334e",
+      "copy_sha256_lf": "da654767d4b45f88c2f02787cebd43a8551e878855459fe2f9df47ac4f016d32",
+      "copy_lines": 805,
+      "copied_exact": true,
+      "outside_slots_unchanged": true,
+      "block1_after": "WAITING",
+      "eol": "CRLF",
+      "snapshot": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/handoff_task.md",
+      "snapshot_state": "NEW",
+      "chat_amendments": 1,
+      "result": "DRY RUN OK",
+      "planned_action": "ROTATED"
+    },
+    {
+      "command": "apply",
+      "mode": "apply",
+      "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "old_card_sha256": "d45f63d7a5ad2b4aca1b0b5d250695ac4adf5970000bcfb1ad04eb6d821d1548",
+      "previous_slot": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-API-PROFILES-UX-20261212-001",
+        "copy_sha256": "53da8aa3b66b0e4471cdc5425af0b94336f4d4ff3e82b71c14837352c5fa2d30",
+        "publication": "NOT VERIFIED",
+        "archived": "IN_SNAPSHOT",
+        "action": "REUSED",
+        "locator": "reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/handoff_task.md",
+        "archive_sha256": "761d1e19f7d936703705bb94ea93770c6e82c9ce3ddb425d35ea3818abb29770"
+      },
+      "history_id": "H-CODEX-000078",
+      "new_card_sha256": "dbef03a52f3be01053f0e140cb91b3a20312c64a031f43d887f9e07a246d334e",
+      "copy_sha256_lf": "da654767d4b45f88c2f02787cebd43a8551e878855459fe2f9df47ac4f016d32",
+      "copy_lines": 805,
+      "copied_exact": true,
+      "outside_slots_unchanged": true,
+      "block1_after": "WAITING",
+      "eol": "CRLF",
+      "snapshot": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/handoff_task.md",
+      "snapshot_state": "NEW",
+      "chat_amendments": 1,
+      "history": {
+        "id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+        "history_id": "H-CODEX-000078",
+        "record": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/task_record.json",
+        "status": "SUBMITTED / REVIEW PENDING",
+        "review": "NOT VERIFIED"
+      },
+      "snapshot_sha256": "781183c2611f8253c700e3051e4a1a9b7d07ba36527f1b59a42ea9fbcf695cd0",
+      "result": "ROTATED",
+      "card_unchanged": false
+    },
+    {
+      "command": "readback",
+      "card_sha256": "dbef03a52f3be01053f0e140cb91b3a20312c64a031f43d887f9e07a246d334e",
+      "eol": "CRLF",
+      "marker_lines": {
+        "b1b": 54,
+        "b1e": 56,
+        "b11b": 62,
+        "b11e": 870
+      },
+      "block1": {
+        "state": "WAITING",
+        "problems": [],
+        "lines": 1
+      },
+      "block1_1": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+        "copy_sha256": "da654767d4b45f88c2f02787cebd43a8551e878855459fe2f9df47ac4f016d32",
+        "history_id": "H-CODEX-000078",
+        "history_record": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/task_record.json",
+        "problems": []
+      },
+      "problems": [],
+      "result": "OK"
+    }
+  ],
+  "result": "ROTATED",
+  "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+  "history": {
+    "id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+    "history_id": "H-CODEX-000078",
+    "record": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+  }
+}

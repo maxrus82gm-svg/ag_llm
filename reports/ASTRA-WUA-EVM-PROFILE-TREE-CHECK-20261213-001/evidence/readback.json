@@ -1,0 +1,96 @@
+{
+  "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+  "history_id": "H-CODEX-000078",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED",
+  "result": "OK",
+  "command": "python -B -X utf8 tools/task_slot_rotate.py finish --card \"Документация/000_Задачи Codex.md\" --task-id ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001 --chat-amendment reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/amendment_01.md --headless --expected-card-sha256 d45f63d7a5ad2b4aca1b0b5d250695ac4adf5970000bcfb1ad04eb6d821d1548 --apply",
+  "steps": [
+    {
+      "command": "check",
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "result": "DRY RUN OK"
+    },
+    {
+      "command": "apply",
+      "result": "ROTATED"
+    },
+    {
+      "command": "readback",
+      "result": "OK"
+    }
+  ],
+  "before": "d45f63d7a5ad2b4aca1b0b5d250695ac4adf5970000bcfb1ad04eb6d821d1548",
+  "after": "dbef03a52f3be01053f0e140cb91b3a20312c64a031f43d887f9e07a246d334e",
+  "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+  },
+  "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+    "copy_sha256": "da654767d4b45f88c2f02787cebd43a8551e878855459fe2f9df47ac4f016d32",
+    "history_id": "H-CODEX-000078",
+    "history_record": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/task_record.json",
+    "problems": []
+  },
+  "outside_slots_verified": [
+    "0a2e94d796666c773450e8bab33e0d219c51337343af8ac894e4ac8fa88aa008",
+    "8e3cfb801417d0f114a520c51f56c8e0135d54ff14ad762bdc9ef76d4eaa23ea",
+    "a997998cff23d914b7db94000dda099d5744964e0657251113b2f173086470e7"
+  ],
+  "assignment_copy_lf_sha256": "da654767d4b45f88c2f02787cebd43a8551e878855459fe2f9df47ac4f016d32",
+  "copied_exact": true,
+  "assignment_lines": 805,
+  "chat_amendment_count": 1,
+  "chat_amendment_lf_sha256": "07cabdbeb077f5838055d9d8b98d4254c7ad05eac04c083850df7756bdbc2472",
+  "previous_history_id": "H-CODEX-000077",
+  "previous_history_preserved": "dd54e15b59f39d6cd11db3e7ea7d24ca4b326706a08d89adc37072c6b54bbfbf",
+  "task_record_sha256": "84d12bff5571b6a5f1f2c5ed398d1e8265aa707f8e73009cca0bfb6c3c518689",
+  "sources": {
+    "assignment": {
+      "path": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/handoff_task.md",
+      "sha256": "781183c2611f8253c700e3051e4a1a9b7d07ba36527f1b59a42ea9fbcf695cd0"
+    },
+    "report": {
+      "path": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/report.md",
+      "sha256": "9fef168a32d7fe8961fe0b82b8820245010cc0aab3b86776301dcee3dcea59e7"
+    }
+  },
+  "history_read_command": "python -B -X utf8 tools/task_history.py --max-tokens 4000 read --id H-CODEX-000078",
+  "history_read_verified": {
+    "record": {
+      "address": "ID H-CODEX-000078; part record; lines 1-20/20",
+      "matched": true,
+      "body_read_sha256": "52396f3765672692c0a8007d2157ee4db4cf31d3e5ae9a56ebca2421022ee72e"
+    },
+    "assignment": {
+      "address": "ID H-CODEX-000078; part assignment; lines 1-5/855",
+      "matched": true,
+      "body_read_sha256": "2ea24ccf36edf131bba6f5c62ca180cce83b83976cd1f8fb7b8d5998426b0acc"
+    },
+    "report": {
+      "address": "ID H-CODEX-000078; part report; lines 1-5/61",
+      "matched": true,
+      "body_read_sha256": "1107587fc0a3dbe0394b22b7c8fea769077ad9badc1bf42ebc6a473f6e9bee7e"
+    }
+  },
+  "history_record_projection_equal": true,
+  "transfer": {
+    "manifest_sha256": "b680da37109ff931144aabd9b4f4a6bc9d845332f1e5737d6b76052b41d2f1f0",
+    "files": 127,
+    "identical_pre_finish_payload": true
+  },
+  "source_sha256": "c41f91699217b09b9585a07bb0f4aea328c15eedfb60c91c920cf3b445684cbb",
+  "sources_verified": 459,
+  "block_read": {
+    "sha256": "99d6fc451d662385ea1a6de4fb61a12dda63d188aacd8c1367ded06ce8119a75",
+    "blob_lf": "e1e605030e52d30ea808e48356fa2f074d6a2d6f"
+  },
+  "git_head": "NOT RUN / GIT_DATA_REQUIRED",
+  "ci": "NOT RUN"
+}

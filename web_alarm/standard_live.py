@@ -156,7 +156,7 @@ def personal_chat_registration(registry, *, storage_root=None):
         return None
 
 
-def prepare_personal_chat(api, *, initial_chat_id=None, storage_root=None):
+def prepare_personal_chat(api, *, initial_chat_id=None, storage_root=None, technical=False):
     """Create the private local chat store only after an explicit owner action.
 
     A browser personal-create POST or optional operator LIVE consent can create
@@ -188,7 +188,9 @@ def prepare_personal_chat(api, *, initial_chat_id=None, storage_root=None):
         identity = core.ensure_workspace_storage(root)
         wid = identity["workspace_id"]
         BudgetLedger(root, wid).initialize()
-        if initial_chat_id is None:
+        if technical:
+            pass  # The diagnostic creates only its reserved technical record.
+        elif initial_chat_id is None:
             core.create_chat_record(root, title="Первый диалог", expected_workspace_id=wid)
         else:
             core.create_chat_record(root, title="Новый чат", chat_id=initial_chat_id,

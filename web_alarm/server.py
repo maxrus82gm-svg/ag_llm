@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import threading
 from pathlib import Path
 from typing import Any, Mapping, Sequence
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlsplit, unquote
 
 from .closeout import CloseoutError, CloseoutService
 from .context_pack import EntryContextPackBuilder
@@ -486,7 +486,19 @@ class WebAlarmApi:
                 if parts[3] == "settings":
                     return 200, {"card": self.model_cards.save_settings(parts[2], data)}
                 if data:
-                    raise ApiError(400, "invalid_model_card_request", "the check accepts only an empty object")
+                    if set(data) != {"preview"} or type(data["preview"]) is not dict:
+                        raise ApiError(400, "invalid_model_card_request", "Expected one confirmed preview")
+                    checker = self.model_cards.checker
+                    if not hasattr(checker, "confirm"):
+                        raise CheckRefusedError("Provider unavailable")
+                    return 200, checker.confirm(self.model_cards, parts[2], data["preview"])
+                if hasattr(self.model_cards.checker, "confirm") and parts[2] != self.model_cards.EXTERNAL_MODEL_ID:
+                    # Preserve the read-only response for legacy empty probes.
+                    # Never convert an empty request into a paid generation.
+                    checker = self.model_cards.checker
+                    return 200, {"outcome":"LIVE_CHECK_NOT_AUTHORIZED", "network_calls":0,
+                                 "message":checker.reason or "Preview required",
+                                 "card":self.model_cards.card(parts[2])}
                 if parts[2] == self.model_cards.EXTERNAL_MODEL_ID:
                     if cloudru_check is not None:
                         return 200, cloudru_check()
@@ -1349,6 +1361,9 @@ class _JsonHandler(BaseHTTPRequestHandler):
         body, body_problem = self._ultra_chat_body() if self.command not in {'GET', 'HEAD'} else (b'', None)
         self._require_local_ui_origin('ultra_chat_forbidden', 'Neuropolis Chat')
         service = self.server.web_alarm_ultra_chat
+        from .ordinary_provider import DIAGNOSTICS
+        if DIAGNOSTICS in unquote(path).split("/"):
+            raise ApiError(404, "chat_not_found", "Not a user conversation")
         query = urlsplit(self.path).query
         if self.command == 'POST' and service.is_write_path(path):
             self._ultra_chat_write(path, query, body, body_problem)

@@ -1105,7 +1105,7 @@ RECON_REFERENCES.update(_MVP_RECON['references'])
 # Cloud.ru #746 extends this exact adapter with guarded STANDARD execution.
 # Keep the full AST and reference census mandatory for every send path.
 RECON_PINS["ordinary_chat_bridge.py"]["OrdinaryCoreAdapter"] = (
-    "936369a3b0c54ee3995c242d8904ac82895071b7b0022331258c4563b175d954"
+    "128678203badcc394b1bf1c8a5dcd328ae8b0631c40a2627aebbb391acdf9c25"
 )
 
 
@@ -1703,6 +1703,11 @@ class StaticRouteInventoryTests(unittest.TestCase):
                            "CLOUDRU_GET_OR_POST"): 1})
         mutations = [
             ("cloudru_transport.py", cloud, cloud.replace('("GET", "/models")', '("GET", "/other")', 1)),
+            ("cloudru_transport.py", cloud, cloud.replace("event[\"model\"] not in allowed", "False", 1)),
+            ("cloudru_transport.py", cloud, cloud.replace("expected=prepared.model.provider_model_id", "expected=WIRE_MODEL", 1)),
+            ("ordinary_chat_bridge.py", bridge, bridge.replace("body[\"model_ref\"] != self._cloud_model.model_id", "False", 1)),
+            ("turn_service.py", turn, turn.replace("snapshot[\"model\"] != vars(expected)", "False", 1)),
+            ("model_registry.py", model, model.replace("profile_id + ", "'' + ", 1)),
             ("cloudru_transport.py", cloud, cloud.replace('retries=0', 'retries=1', 1)),
             ("cloudru_transport.py", cloud, cloud.replace('follow_redirects=False', 'follow_redirects=True', 1)),
             ("cloudru_transport.py", cloud, cloud.replace('            async with client.stream(method, request.url,',

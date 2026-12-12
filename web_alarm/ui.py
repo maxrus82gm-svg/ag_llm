@@ -488,7 +488,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 #apiSearch{padding-left:42px}
 #apiCatalogRead{width:184px}
 .api-table,.api-facts,#apiSecurity{border:1px solid var(--stroke);border-radius:10px;overflow:hidden;background:var(--np-row)}
-.api-gridrow{display:grid;grid-template-columns:26% 22% 11% 19% 22%;align-items:center;min-height:47px;border-top:1px solid var(--stroke);padding:0 14px}
+.api-gridrow{display:grid;grid-template-columns:minmax(0,1.3fr) 17% 9% 16% 12% 22%;align-items:center;min-height:47px;border-top:1px solid var(--stroke);padding:0 14px}
 .api-gridrow>span{display:flex;align-items:center;gap:9px;padding:4px;overflow-wrap:anywhere;font-size:13px}
 .api-gridrow>span:nth-child(3),.api-gridrow>span:nth-child(4){justify-content:center}
 .api-table>.api-gridrow{background:var(--np-field);border:none;min-height:43px;padding:0 14px;margin:0;font-weight:700}
@@ -553,6 +553,68 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
  .api-tabs button{flex:auto}
  #apiSecurity{flex-wrap:wrap;justify-content:start}
 }
+/* API overview, scoped to the existing board and its shared card copies. */
+#evmApiCol{background:var(--np-canvas);border:1px solid #38566d;gap:12px;padding:14px;container-type:inline-size}
+#evmApiCol .section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #39556e;padding-bottom:12px}
+#evmApiTitle{font-size:18px}
+#treeOwner,#externalApiOpen,.branch-head{background:var(--np-field);border:1px solid #486880;border-radius:8px;color:var(--np-text)}
+#treeOwner{width:min(175px,55%);min-height:40px;padding:6px 12px}
+#externalApiOpen{font-size:14px;font-weight:600;min-height:40px;color:var(--np-focus);border-color:#5386ac}
+#externalApiOpen:hover,.branch-head button:hover{background:var(--np-hover)}
+#evmApiList{gap:12px}
+.api-branch,.branch-toggle,.branch-items,.branch-name{min-width:0}
+.branch-head{display:flex;align-items:center;flex-wrap:wrap;padding:2px;gap:2px}
+.branch-head button,.model-play{border:0;background:transparent;color:var(--np-focus);min-height:40px;padding:4px 10px}
+.branch-head .branch-toggle{display:grid;flex:1 1 124px;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:3px 6px;text-align:left;color:var(--np-text);overflow-wrap:anywhere}
+.branch-name{font-weight:700;font-size:15px}
+.branch-name small,.branch-toggle .csub{font-size:12px;font-weight:400;color:var(--np-muted)}
+.branch-toggle:before{content:"";grid-row:span 2;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.branch-toggle[aria-expanded=true]:before{transform:rotate(45deg)}
+.branch-head .branch-settings{font-size:13px;font-weight:500;min-width:0}
+.branch-items{margin:0 0 0 15px;padding:8px 0 0 14px;border-left:1px solid #537c9e}
+.branch-items>.ccard{position:relative;background:var(--np-surface);border-radius:8px}
+.branch-items>.ccard:before{content:"";position:absolute;left:-15px;top:24px;width:14px;border-bottom:1px solid #537c9e}
+.branch-items .ccard.expanded{box-shadow:none;border-color:#587993}
+.tree-empty{color:var(--np-muted);padding:12px 4px;margin:0;text-align:center}
+.chead.with-play{grid-template-columns:auto minmax(0,1fr) repeat(4,auto);gap:0}
+.chead.with-play .cquick,.model-play,.chead.with-play .star{padding:0;min-width:28px;width:28px;height:36px}
+.model-play{color:var(--np-focus);font-size:15px;line-height:1}
+.model-play:disabled{opacity:.5;cursor:default}
+.model-play:enabled:hover{background:var(--np-hover)}
+.with-play .cname:after{content:"⌄";color:var(--np-muted);font-size:13px;margin-left:8px}
+.with-play .copen[aria-expanded=true] .cname:after{content:"⌃"}
+.assigned-summary{color:var(--np-success);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.api-quick,.api-quick label,.api-message .api-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.api-quick{gap:8px 16px;padding:8px 0 12px;border-bottom:1px solid #3c5971}
+.api-quick label,.role input.api-personal{cursor:pointer}
+.mcard input.api-personal{flex:0 0 17px;width:17px;height:17px;min-height:17px;accent-color:#86cfff;padding:0;margin:0}
+.mcard:has(.api-quick) .roles{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:12px 8px}
+.mcard:has(.api-quick) .role{font-size:13px;gap:5px}
+.rating-hint{font-weight:400;color:var(--np-muted);font-size:12px;line-height:1.55}
+.api-message{display:grid;gap:6px;margin:16px 0}
+.api-message .api-row{justify-content:space-between}
+#apiTestMessage{min-height:88px;resize:vertical}
+#evmCheckWindow .evm-window{width:min(620px,100%);background:var(--np-surface);padding:20px;gap:12px}
+#checkScope,#checkMessage,#checkPrevious{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+#checkPrevious:empty{display:none}
+#checkMessage{padding:14px;border:1px solid #4d718d;border-radius:8px;background:var(--np-canvas);color:var(--np-text);font-family:inherit}
+#evmCheckWindow .window-actions{gap:8px;flex-wrap:wrap}
+#evmCheckSend{color:var(--np-on-primary);background:var(--np-primary);min-height:44px}
+#apiRows .model-play{flex-shrink:0}
+.api-gridrow>span:nth-child(5){justify-content:center}
+@media(min-width:1200px){.evm-board{grid-template-columns:minmax(178px,.78fr) minmax(420px,1.96fr) minmax(164px,.74fr) minmax(220px,1fr)}}
+@container(max-width:365px){.branch-items{margin-left:4px;padding-left:9px}.branch-items>.ccard:before{width:9px;left:-10px}.with-play .cquick{display:none}.chead.with-play{grid-template-columns:auto minmax(0,1fr) auto auto}}
+@media(max-width:680px){.api-gridrow>span:nth-child(5){justify-content:flex-start}.api-message .api-row{justify-content:flex-start}}
+#evmApiTitle abbr{text-decoration:none}
+#evmFavCol{container-type:inline-size}
+@container(max-width:265px){
+  .chead.with-play{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto}
+  .chead.with-play .copen{grid-column:2/-1}
+  .chead.with-play .model-play{grid-column:2;justify-self:end}
+}
+@container(min-width:535px){.cexp .mcard:has(.api-quick) .roles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#evmApiCol .model-play:disabled{opacity:.42}
+#apiTabs[hidden],#externalApiPanel[hidden],.branch-items[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -854,7 +916,9 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 </div></div>
 <div class="evm-columns evm-board">
 <section class="evm-col" aria-labelledby="evmFavTitle" id="evmFavCol"><div class="section-head"><h3 id="evmFavTitle">★ Избранное</h3><span id="evmFavState" class="tag">0</span></div><div id="evmFavList" class="evm-list" aria-label="Избранное"></div><p id="evmFavEmpty" class="muted">Перетащите модель сюда или отметьте её звёздочкой ☆. Здесь хранится ссылка: модель остаётся в своей колонке.</p></section>
-<section class="evm-col" aria-labelledby="evmApiTitle" id="evmApiCol"><div class="section-head"><h3 id="evmApiTitle">API</h3><span id="evmApiState" class="tag">—</span></div><div id="evmApiList" class="evm-list" aria-label="Модели API"></div><button type="button" class="evm-add" id="externalApiOpen">+ Добавить API</button>
+<section class="evm-col" aria-labelledby="evmApiTitle" id="evmApiCol"><div class="section-head"><h3 id="evmApiTitle">Профиль <abbr title="Интерфейс программирования приложений">API</abbr></h3><span id="evmApiState" hidden></span><select id="treeOwner" aria-label="Профиль API"></select></div>
+<button type="button" class="evm-add" id="externalApiOpen">＋ Добавить провайдера</button>
+<div id="evmApiList" class="evm-list" aria-label="Подключения и модели API"></div>
 </section>
 <section class="evm-col" aria-labelledby="evmMcpTitle" id="evmMcpCol"><div class="section-head"><h3 id="evmMcpTitle">MCP / Агенты</h3><span id="evmMcpState" class="tag">—</span></div><div id="evmMcpList" class="evm-list" aria-label="Подключения MCP и агентов"></div><p id="evmMcpEmpty" class="muted">Подключений пока нет: источник MCP и агентов не подключён. Здесь ничего не запускается.</p><p class="evm-add" aria-disabled="true">+ Добавить — следующий этап</p></section>
 <section class="evm-col" aria-labelledby="evmLocalTitle" id="evmLocalCol"><div class="section-head"><h3 id="evmLocalTitle">Локальные LLM</h3><span id="evmLocalState" class="tag">—</span></div><div id="evmClientBinding" class="panel" hidden><p class="side-title">Клиент Нейрополис</p><p id="evmClientState" role="status" class="muted">Не подключён</p><label for="evmClientProfile">Защищённый профиль Client</label><div class="path-row"><input id="evmClientProfile" type="text" maxlength="2048" autocomplete="off" placeholder="Абсолютный путь"><button id="evmClientBrowse" type="button">Обзор…</button></div><label for="evmClientId">Bridge ID (32 символа)</label><input id="evmClientId" type="text" maxlength="32" autocomplete="off" spellcheck="false"><div class="row"><button id="evmClientConnect" type="button" disabled>Подключить</button><button id="evmClientRefresh" type="button" disabled>Обновить каталог</button><button id="evmClientDisconnect" type="button" disabled>Отключить</button><button id="evmClientDelete" type="button" disabled>Удалить подключение</button></div><p id="evmClientError" role="status" class="muted"></p><p class="muted">Каталог обновляется отдельно; отправка идёт через доверенный Client.</p></div><p id="evmLocalCatalogStatus" class="muted" role="status" hidden></p><div id="evmLocalList" class="evm-list" aria-label="Локальные модели"></div><p id="evmLocalEmpty" class="muted">Локальных моделей пока нет: их источник не подключён. Здесь ничего не запускается.</p></section>
@@ -870,7 +934,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div class="api-head">
 <div class="api-row api-heading"><div><h3 id="evmSetTitle" tabindex="-1">Настройки провайдера и моделей</h3><div id="apiCount" class="api-note">Выберите профиль</div></div>
 <select id="apiOwner" aria-label="Профиль API"><option value="">Профиль API: Не выбран</option></select></div>
-<div class="api-tabs" role="tablist" aria-label="Разделы настроек"><button type="button" role="tab" id="evmTabConn" aria-selected="true" aria-controls="evmPaneConn">Подключение</button><button type="button" role="tab" id="evmTabModel" aria-selected="false" aria-controls="evmPaneModel" tabindex="-1">Модели</button><button type="button" role="tab" id="evmTabMore" aria-selected="false" aria-controls="evmPaneMore" tabindex="-1">Дополнительно</button></div>
+<div id="apiTabs" class="api-tabs" role="tablist" aria-label="Разделы настроек"><button type="button" role="tab" id="evmTabConn" aria-selected="true" aria-controls="evmPaneConn">Подключение</button><button type="button" role="tab" id="evmTabModel" aria-selected="false" aria-controls="evmPaneModel" tabindex="-1">Модели</button><button type="button" role="tab" id="evmTabMore" aria-selected="false" aria-controls="evmPaneMore" tabindex="-1">Дополнительно</button></div>
 </div>
 <div id="externalApiPanel" hidden>
 <div id="evmPaneConn" role="tabpanel" aria-labelledby="evmTabConn">
@@ -900,7 +964,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <h4>Выбор моделей</h4><div class="api-sub" id="apiModelConnection"></div>
 <div class="api-search"><div><span id="apiFindIcon" aria-hidden="true"></span><input type="search" id="apiSearch" placeholder="Найти модель" aria-label="Найти модель по названию или ID" disabled></div><button type="button" id="apiCatalogRead" disabled>Обновить каталог</button></div>
 <div class="api-table" role="table" aria-label="Модели подключения">
-<div class="api-gridrow" role="row"><span role="columnheader">Модель</span><span role="columnheader">В Нейрополисе</span><span role="columnheader">В чат</span><span role="columnheader">В блюпринты</span><span role="columnheader">Генерация</span></div>
+<div class="api-gridrow" role="row"><span role="columnheader">Модель</span><span role="columnheader">В Нейрополисе</span><span role="columnheader">В чат</span><span role="columnheader">В блюпринты</span><span role="columnheader">В обзор</span><span role="columnheader">Генерация</span></div>
 <div id="apiRows" role="rowgroup"></div></div>
 <div class="api-row api-info"><button type="button" class="api-link" id="apiAddModel" disabled>＋ Ввести ID вручную</button><span id="apiAdded" class="api-note"></span></div>
 <div class="api-search" id="apiManual" hidden><input id="externalApiModel" aria-label="ID модели у провайдера" maxlength="128" placeholder="ID модели у провайдера" autocomplete="off" spellcheck="false"><button type="button" id="apiManualApply">Добавить по ID</button></div>
@@ -916,6 +980,9 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div class="api-grid api-limits">
 <div><label for="externalApiTimeout">Тайм-аут запроса, с</label><input id="externalApiTimeout" type="number" min="5" max="120" step="1" disabled><div class="api-note">От 5 до 120 секунд</div></div>
 <div><label for="evmSetDiagLimit">Лимит диагностики, символов</label><input id="evmSetDiagLimit" type="number" min="200" max="4000" step="1" disabled><div class="api-note">От 200 до 4 000 символов</div></div></div>
+<div class="api-message"><label for="apiTestMessage">Проверочное сообщение</label>
+<textarea id="apiTestMessage" rows="3" spellcheck="false" disabled></textarea>
+<div class="api-row"><span class="api-note" id="apiMessageSize"></span><button type="button" id="resetTestMessage">Вернуть исходный текст</button></div></div>
 <strong>Сведения о подключении</strong><dl id="evmSetConnFacts" class="api-facts"></dl>
 <button type="button" id="apiSecurity" disabled><span id="apiShield" aria-hidden="true"></span><strong>Безопасность профиля</strong><span>Вход без PIN-кода</span>›</button>
 <p id="apiSecurityInfo" class="api-note" hidden>Защита профиля пока недоступна. В будущем можно будет ограничить доступ к интерфейсу без остановки выполняющихся запросов. Сейчас PIN-код не задан.</p>
@@ -932,7 +999,8 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div id="evmCheckWindow" class="evm-backdrop" hidden><div class="evm-window small" role="dialog" aria-modal="true" aria-labelledby="evmCheckTitle">
 <span class="eyebrow">Диагностика подключения</span>
 <h3 id="evmCheckTitle" tabindex="-1"><span id="evmCheckName">Проверка API</span><span id="evmCheckDot"></span></h3>
-<p id="evmCheckLast" class="muted">—</p>
+<p id="checkScope"></p><p id="checkSize" class="muted"></p><pre id="checkMessage"></pre>
+<p id="checkPrevious" class="muted"></p><p id="evmCheckLast" class="muted">—</p>
 <div><p class="output-label">ОТВЕТ МОДЕЛИ</p><div id="evmCheckOutput" class="output info" role="status" aria-live="polite">—</div></div>
 <div class="window-actions"><button type="button" id="evmCheckClose">Закрыть</button><button type="button" id="evmCheckConnect">Подключить GigaChat в EVM</button><button type="button" id="evmCheckSend" class="primary">Отправить тестовое сообщение</button></div>
 <p id="evmCheckNote" class="muted">—</p>
@@ -1432,6 +1500,7 @@ let externalPip=null;
 if(EXTERNAL_MODEL&&document.body?.getAttribute?.('data-stage5-offline')!=='true')document.body.classList.add('evm-external');
 const evmChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('web-alarm-evm-v1'):null;
 if(evmChannel)evmChannel.onmessage=e=>{
+  if(e?.data?.kind==='check_state')delete evm.outputs[e.data.id];
   if(e?.data?.kind==='api_profile'||e?.data?.kind==='model_state')syncApiSession(e.data);
   if(evm.view==='evm'||EXTERNAL_MODEL)loadEvm();if(chat.started)loadChatAccess()
 };
@@ -1508,13 +1577,98 @@ function apiDot(a){
   return d
 }
 const ROLE_MARK={assigned:['✓','yes','назначена'],assigned_off:['✓','off','назначена, но роль выключена'],assigned_pending:['✓','off','назначена, но роль пока не работает'],not_assigned:['×','no','не назначена'],not_in_runtime:['–','na','такой роли в runtime пока нет'],unknown:['?','unknown','источник назначений недоступен']};
-function roleItem(def,state){
+function branchOf(id){
+  const c=entryOf(id);
+  return apiSession.directory?.models[c?.base.model_id]?.profile_id||c?.card?.profile_id||'';
+}
+function renderProviders(ids){
+  const dir=apiSession.directory,list=$('evmApiList'),owner=apiSession.owner;
+  options('treeOwner',[['','Не выбран'],...Object.entries(dir?.api_profiles||{}).map(([id,p])=>[id,p.title]),['+','＋ Создать профиль…']],owner);
+  $('treeOwner').disabled=!dir||externalApiBusy;
+  $('externalApiOpen').disabled=!owner||apiSession.waiting;
+  if(!owner||apiSession.waiting){
+    list.replaceChildren(element('p',apiSession.waiting?'Загрузка…':'Выберите свой профиль API','tree-empty'));return
+  }
+  const groups=new Map(Object.entries(dir?.profiles||{}).filter(([,p])=>p.api_profile===owner).map(([pid])=>[pid,[]]));
+  const outside=[];
+  for(const id of ids)(groups.get(branchOf(id))||outside).push(id);
+  const branches=[];
+  for(const [pid,models] of groups){
+    const p=dir.profiles[pid],name=dir.providers[p.provider_id]?.display_name||p.provider_id;
+    const branch=element('section',null,'api-branch'),head=element('div',null,'branch-head');
+    branch.setAttribute('data-profile',pid);
+    const toggle=element('button',null,'branch-toggle'),settings=element('button','⚙ Настройки','branch-settings');
+    toggle.type=settings.type='button';
+    const title=element('span',name,'branch-name');title.append(element('small','  '+models.length));
+    const state=!p.enabled?'Отключено':p.provider_id==='gigachat'?providerStatus(evm.live||{}):
+      p.credential_state==='VALID'?'Ключ сохранён':'Проверьте ключ';
+    toggle.append(title,element('span',[p.title!==name?p.title:'',state].filter(Boolean).join(' · '),'csub'));
+    settings.setAttribute('aria-label','Настройки · '+p.title);
+    settings.onclick=()=>openConstructor(null,'conn',false,pid);
+    head.append(toggle,settings);
+    const nested=element('div',null,'branch-items evm-list'),key='webAlarm.evm.branch.'+owner+'.'+pid;
+    let expanded=false;
+    try{expanded=localStorage.getItem(key)==='1'}catch(_){}
+    function show(){
+      toggle.setAttribute('aria-expanded',String(expanded));nested.hidden=!expanded;
+    }
+    toggle.onclick=()=>{expanded=!expanded;show();try{localStorage.setItem(key,expanded?'1':'0')}catch(_){}};
+    show();
+    nested.append(...models.map(id=>compactCard(id,'api')).filter(Boolean));
+    if(!models.length)nested.append(element('p','Выберите модели для обзора в настройках.','tree-empty'));
+    branch.append(head,nested);branches.push(branch);
+  }
+  list.replaceChildren(...branches,...outside.map(id=>compactCard(id,'api')).filter(Boolean));
+}
+function roleSource(c){
+  const states=new Map(c.roles.map(r=>[r.role,r.state]));
+  if(states.has('chat')&&chatTurn.ordinary&&chat.chat){
+    states.set('chat',chatTurn.model?(chatTurn.model===c.model_id?'assigned':'not_assigned'):'unknown')
+  }
+  return states
+}
+function personalSwitch(c,field,label,role=''){
+  const item=apiSession.directory.models[c.model_id],el=element('input',null,'api-personal');
+  el.type='checkbox';el.checked=role?item.ratings?.includes(role)===true:item[field]===true;
+  el.setAttribute('aria-label',label+' · '+c.display_name);el.title=label;
+  el.onchange=async()=>{
+    const checked=el.checked;el.disabled=true;
+    const patch=role?{ratings:checked?[...(item.ratings||[]),role]:(item.ratings||[]).filter(r=>r!==role)}:{[field]:checked};
+    if(!await savePreference(c,item,patch))el.checked=!checked;
+    el.disabled=false
+  };
+  return el
+}
+async function savePreference(c,item,patch){
+  const dir=apiSession.directory,p=dir?.profiles[item.profile_id];
+  if(evm.saving||externalApiBusy||!p||dir.models[c.model_id]!==item||p.api_profile!==apiSession.owner)return false;
+  evm.saving=true;
+  const {provider_id,protocol,title,timeout_seconds,diagnostic_limit_chars}=p;
+  try{
+    const state=await chatPost(constructorRoute,{base_revision:apiSession.revision,api_profile:p.api_profile,
+      connection:{profile_id:item.profile_id,provider_id,protocol,title,timeout_seconds,diagnostic_limit_chars,base_url:dir.providers[provider_id].base_url},
+      selections:[{provider_model_id:item.provider_model_id,chat:item.chat,blueprints:item.blueprints,overview:item.overview!==false,...patch}]});
+    if(!validDirectory(state))throw Error();
+    acceptDirectory(state);notifyApiWrite(state.revision);await loadEvm();return true
+  }catch(error){notice('evmError',apiFailure(error,'write'));return false}
+  finally{evm.saving=false}
+}
+function quickVisibility(c){
+  const box=element('div',null,'api-quick');
+  for(const [k,text] of [['chat','В чат'],['blueprints','В блюпринты']]){
+    const label=element('label');label.append(personalSwitch(c,k,text),element('span',text));box.append(label)
+  }
+  return box
+}
+function roleItem(def,state,c){
   const [mark,cls,label]=ROLE_MARK[state]||ROLE_MARK.unknown;
   const item=element('span',null,'role');item.setAttribute('data-role',def.role);item.setAttribute('data-state',ROLE_MARK[state]?state:'unknown');
   const m=element('span',mark,'mark '+cls);m.setAttribute('aria-hidden','true');
   const name=element('span',def.label,'name');name.setAttribute('tabindex','0');
   name.setAttribute('data-hint',def.hint+' Сейчас: '+label+'.');name.setAttribute('aria-label',def.label+' — '+label+'. '+def.hint);
-  item.append(m,name);return item
+  item.append(m);
+  if(c)item.append(personalSwitch(c,'ratings','Хорошо справляется · '+def.label,def.role));
+  item.append(name);return item
 }
 function paramsText(v){return (typeof v==='number'?String(v).replace('.',','):'—')+' млрд'}
 function fmtTime(iso){const d=new Date(iso);return isNaN(d.getTime())?String(iso):d.toLocaleString('ru-RU')}
@@ -1553,6 +1707,7 @@ function modelCard(c,data,section,inst){
   const catalogOnly=c.local_target?.bridge_mode==='READ_ONLY';
   const providerState=c.provider_id==='gigachat'?(evm.liveBusy?(evm.liveAction==='start'?'Подключение выполняется':'Отключение выполняется'):
     evm.liveFailure?(evm.liveFailure==='disconnect'?'Ошибка отключения':'Ошибка подключения'):evm.live?.real_available?'GigaChat подключён':evm.live?.mode==='ORDINARY'?providerStatus(evm.live):'Состояние неизвестно'):
+    c.provider_id==='cloudru'?(apiSession.directory?.profiles[c.profile_id]?.title||'Cloud.ru'):
     c.provider_id==='colibri'?(c.local_target?.status==='READY'?'Менеджер Нейрополис · READY (OFFLINE)':
       'Менеджер Нейрополис · '+(c.local_target?.status||'недоступен')):'Подключение этого провайдера не подтверждено';
   const stateLine=element('p',catalogOnly?
@@ -1560,8 +1715,10 @@ function modelCard(c,data,section,inst){
       'Связь с каталогом недоступна. Генерация пока недоступна.')+' Статус модели — '+c.local_target.status+'.':
     'Модель: '+(permitted?'включена':'отключена')+' · Провайдер: '+providerState+' · Работоспособность: '+apiText(c.api),'mcard-note');
   const sub=element('div',null,'mcard-sub');sub.append(element('strong','Назначенные роли'),element('span','Наведите на название для описания','mcard-note'));
-  const states=new Map(c.roles.map(r=>[r.role,r.state]));
-  const roles=element('div',null,'roles');roles.append(...data.role_definitions.map(def=>roleItem(def,states.get(def.role))));
+  const states=roleSource(c);
+  const personal=!c.is_local&&apiSession.directory?.models[c.model_id];
+  if(personal)sub.append(element('span','✓ Назначена   × Не назначена   – Недоступна   ? Нет данных   ☑ Моя оценка «Хорошо справляется»','rating-hint'));
+  const roles=element('div',null,'roles');roles.append(...data.role_definitions.map(def=>roleItem(def,states.get(def.role),personal?c:null)));
   // The description is edited in «Настройки → Модель»; the command and a click on the box lead there directly.
   const edit=fk(editButton('✎ Изменить описание',c,'link'),inst,'edit');edit.onclick=()=>openWindow('settings',c.model_id,'model',inst+':edit');
   const label=element('div',null,'mcard-sub');label.append(element('span','Сильные стороны модели','mcard-label'),edit);
@@ -1582,13 +1739,16 @@ function modelCard(c,data,section,inst){
     actions.append(external);
   }else{
     if(c.provider_id==='cloudru'){
-      check.textContent='Проверить каталог';check.onclick=()=>openConstructor(c.model_id,'conn',true);
+      check.textContent='▶ Проверить модель';check.disabled=!!playReason(c);check.title=playReason(c);
+      if(check.disabled)stateLine.append(element('span',' · '+check.title));
       toggle.onclick=()=>toggleApiModel(c,!enabled);
       if(c.profile_enabled===false){toggle.disabled=true;toggle.title='Включите профиль в настройках подключения.'}
     }
     actions.append(settings,check,toggle,external);
   }
-  card.append(head,stateLine,sub,roles,label,strengths,actions);
+  card.append(head,stateLine);
+  if(personal)card.append(quickVisibility(c));
+  card.append(sub,roles,label,strengths,actions);
   if(evm.drafts[c.model_id])card.append(element('p','Есть несохранённые изменения настроек.','mcard-note'));
   return card
 }
@@ -1610,22 +1770,23 @@ function rolesSourceText(cards){
 function summaryText(cards){
   if(!cards)return 'нет данных';
   const n=Object.fromEntries(Object.keys(API_MARK).map(k=>[k,0]));
-  for(const c of cards.cards)n[apiIndicator(c.api)||'UNKNOWN']++;
+  for(const c of cards.cards)if(apiModelVisible(c,'overview'))n[apiIndicator(c.api)||'UNKNOWN']++;
   return Object.entries(API_MARK).map(([k,[,mark]])=>mark+' '+n[k]).join(' · ')
 }
 // One source per entry for every column: the catalog entry plus its card data, if the server has it.
 function entryOf(id){
   const cols=evm.data?.columns||{};
   const base=[...(cols.api?.connections||[]),...(cols.mcp_agents?.connections||[]),...(cols.local_llm?.connections||[])].find(c=>c?.connection_id===id);
+  if(base&&id.startsWith('api:')&&!apiModelVisible(base,'overview'))return null;
   return base?{base,card:evm.cards?.cards.find(c=>c.connection_id===id)||null,kind:String(id).split(':')[0]}:null
 }
 function favorites(){return evm.cards?.view?.sections?.favorites||[]}
-function sectionIds(section){
+function sectionIds(section,all=false){
   if(section==='favorites')return favorites().filter(id=>entryOf(id));
   const column={api:'api',mcp:'mcp_agents',local:'local_llm'}[section];
   const natural=(evm.data?.columns?.[column]?.connections||[]).map(c=>c.connection_id);
   const saved=(evm.cards?.view?.sections?.[section]||[]).filter(id=>natural.includes(id));  // the server order, checked against the catalog
-  return saved.concat(natural.filter(id=>!saved.includes(id)))
+  return saved.concat(natural.filter(id=>!saved.includes(id))).filter(id=>all||section!=='api'||entryOf(id))
 }
 function nameOf(id){
   const e=entryOf(id);
@@ -1651,6 +1812,14 @@ function compactCard(id,section){
   if(typeof e.card?.params_billion==='number')title.append(element('span',paramsText(e.card.params_billion),'params'));
   const provider=e.card?(evm.cards.providers.find(p=>p.provider_id===e.card.provider_id)?.display_name||e.card.provider_id):(e.base.provider||'');
   const body=element('div',null,'cbody');body.append(title,element('span',[KIND_LABEL[e.kind]||e.kind,provider].filter(Boolean).join(' · '),'csub'));
+  if(e.kind==='api'&&e.card){
+    const roles=roleSource(e.card);
+    const assigned=evm.cards.role_definitions.filter(r=>roles.get(r.role)==='assigned').map(r=>r.label);
+    if(assigned.length){
+      const icons=element('span','✓ '+assigned.join(' · '),'csub assigned-summary');
+      icons.title='Назначенные роли · '+assigned.join(', ');body.append(icons)
+    }
+  }
   const quick=fk(element('button','⧉','cquick'),inst,'quick');quick.type='button';quick.setAttribute('aria-haspopup','dialog');
   quick.setAttribute('aria-expanded',String(!!pinned(id)));quick.setAttribute('aria-label',(pinned(id)?'Показать окно модели: ':'Закрепить в отдельном окне: ')+name);
   quick.setAttribute('title','Отдельное окно (то же — Ctrl + клик); Ctrl + наведение — быстрый просмотр');
@@ -1662,7 +1831,12 @@ function compactCard(id,section){
   star.onclick=ev=>{ev?.stopPropagation?.();toggleFavorite(id)};  // the star never opens the card
   for(const b of [quick,external,star])b.onpointerdown=ev=>{  // a press on them never starts a drag, and never ends as a click of the card
     ev?.stopPropagation?.();evm.suppressUntil=Infinity};  // (released elsewhere on the row, the browser clicks the row)
-  open.append(body);head.append(grip,open,quick,external,star);
+  open.append(body);head.append(grip,open,quick,external);
+  if(e.kind==='api'&&e.card){
+    mark(head,'with-play',true);
+    head.append(playButton(e.card,playReason(e.card)))
+  }
+  head.append(star);
   const part=element('div',null,'cexp');part.id='evmx'+(++evm.uid);part.setAttribute('role','region');part.setAttribute('aria-label','Карточка: '+name);
   open.setAttribute('aria-controls',part.id);
   el.append(head,part);
@@ -1811,7 +1985,7 @@ function renderEvm(){
     (evm.liveFailure==='disconnect'?'Ошибка отключения':'Ошибка подключения')+' · проверьте состояние перед повтором':live.real_available?
     'GigaChat подключён · реальные отправки разрешены':providerStatus(live));
   renderIndication();
-  $('evmLiveStart').disabled=!ready||live.real_available||evm.liveBusy;
+  $('evmLiveStart').disabled=!ready||live.real_available||live.provider_state==='RESTORE_REQUIRED'||evm.liveBusy;
   $('evmLiveStop').disabled=!ready||!(live.real_available||['RESTORE_REQUIRED','BLOCKED'].includes(live.provider_state))||evm.liveBusy;
   $('evmApiState').replaceChildren(evmTag(cols.api.state));
   $('evmMcpState').replaceChildren(evmTag(cols.mcp_agents.state));
@@ -1839,15 +2013,16 @@ function renderEvm(){
   evm.ccards={};evm.cheads={};evm.copen={};evm.cquick={};evm.cexp={};evm.fk={};
   for(const [section,list,empty] of SECTIONS){
     const ids=sectionIds(section);
-    $(list).replaceChildren(...ids.map(id=>compactCard(id,section)).filter(Boolean));
+    if(section==='api')renderProviders(ids);
+    else $(list).replaceChildren(...ids.map(id=>compactCard(id,section)).filter(Boolean));
     if(empty)$(empty).hidden=ids.length>0;
   }
-  for(const key of [...evm.expanded])if(!evm.ccards[key])evm.expanded.delete(key);
+  for(const key of [...evm.expanded])if(!apiSession.waiting&&!evm.ccards[key])evm.expanded.delete(key);
   if(evm.drag)mark(evm.ccards[evm.drag.section+'|'+evm.drag.id],'dragging',true);
   text('evmFavState',String(sectionIds('favorites').length));
-  const count=cols.api.connections.length+(cols.local_llm?.connections?.length||0);
+  const count=sectionIds('api').length+(cols.local_llm?.connections?.length||0);
   text('evmState',count?'Моделей в реестре: '+count:'Реестр пуст');
-  if(evm.peek.id){if(entryOf(evm.peek.id)&&evm.ccards[evm.peek.section+'|'+evm.peek.id])fillPeek();else closePeek()}
+  if(!apiSession.waiting&&evm.peek.id){if(entryOf(evm.peek.id)&&evm.ccards[evm.peek.section+'|'+evm.peek.id])fillPeek();else closePeek()}
   for(const id of evm.pinOrder)fillPin(id);  // the same windows, same places: only their content is new
   if(EXTERNAL_MODEL)renderExternalCard();
   restoreFocus(focusKey)
@@ -2171,7 +2346,7 @@ function restorePins(){  // once per page load: the saved windows come back wher
 function placeAllPins(){for(const p of Object.values(evm.pins))placePin(p)}
 // Keyboard Alt+arrows remains available for ordering; visible cards use drag and drop.
 function moveCard(section,id,delta){
-  const ids=sectionIds(section),i=ids.indexOf(id),j=i+delta;
+  const ids=sectionIds(section).filter(v=>section!=='api'||branchOf(v)===branchOf(id)),i=ids.indexOf(id),j=i+delta;
   if(i<0||j<0||j>=ids.length)return;
   [ids[i],ids[j]]=[ids[j],ids[i]];
   saveOrder(section,ids)
@@ -2227,7 +2402,7 @@ function dropTarget(x,y){  // the column under the pointer, if this card may go 
   for(const section of d.section==='favorites'?['favorites']:[d.section,'favorites']){
     const c=rectOf($(COLUMNS[section]));
     if(!c||x<c.left||x>c.right||y<c.top||y>c.bottom)continue;
-    const ids=sectionIds(section).filter(i=>i!==d.id);
+    const ids=sectionIds(section).filter(i=>i!==d.id&&(section!=='api'||branchOf(i)===branchOf(d.id)));
     let index=ids.length;
     for(let i=0;i<ids.length;i++){const r=rectOf(evm.ccards[section+'|'+ids[i]]);if(r&&y<r.top+r.height/2){index=i;break}}
     return {section,index,ids}
@@ -2289,9 +2464,14 @@ function endDrag(){
   if(evm.peek.id)positionPeek()
 }
 function dropAt(d){
-  const before=sectionIds(d.target),order=before.filter(i=>i!==d.id),adding=d.target==='favorites'&&d.section!=='favorites';
+  const before=sectionIds(d.target).filter(i=>d.target!=='api'||branchOf(i)===branchOf(d.id)),order=before.filter(i=>i!==d.id),adding=d.target==='favorites'&&d.section!=='favorites';
   order.splice(Math.min(d.index,order.length),0,d.id);
   if(order.join(' ')===before.join(' ')){if(adding)evmSay('Уже в избранном: '+nameOf(d.id));return}  // the same place: nothing to save
+  if(d.target==='favorites'){
+    let next=0;
+    const merged=favorites().map(id=>entryOf(id)?order[next++]:id).concat(order.slice(next));
+    order.splice(0,order.length,...merged)
+  }
   saveOrder(d.target,order,adding?(before.includes(d.id)?'Уже было в избранном — место изменено: ':'Добавлено в избранное: ')+nameOf(d.id):null)
 }
 // EVM messages are toasts over the bottom of the window (.evm-toasts), outside the flow: showing one never moves the
@@ -2305,6 +2485,11 @@ function toggleFavorite(id){
 async function saveOrder(section,order,done){
   if(!evm.cards?.view||evm.viewSaving)return;
   evm.viewSaving=true;notice('evmError','');notice('evmNotice','');
+  if(section==='api'){
+    let i=0;
+    const moved=new Set(order);
+    order=sectionIds(section,true).map(id=>moved.has(id)?order[i++]:id)
+  }
   const before=evm.cards.view;
   evm.cards.view={...before,sections:{...before.sections,[section]:order}};renderEvm();  // shown at once; the server decides
   try{
@@ -2323,11 +2508,12 @@ async function loadEvm(){
   const client=await api('/ui/colibri').catch(()=>null);
   if(epoch!==evm.epoch)return;
   clientBinding=client?.available===true?client:null;
-  const [catalog,cards,capability]=await Promise.allSettled([api('/ultra/connections'),api('/ultra/model-cards'),api('/ui/ultra-chat/capability')]);
+  const [catalog,cards,capability,profiles]=await Promise.allSettled([api('/ultra/connections'),api('/ultra/model-cards'),api('/ui/ultra-chat/capability'),stage5Offline?null:readDirectory()]);
   if(epoch!==evm.epoch)return;
   try{
     if(catalog.status==='rejected')throw catalog.reason;
     if(!validEvm(catalog.value))throw new Error('Некорректный ответ сервера о подключениях');
+    if(validDirectory(profiles.value))acceptDirectory(profiles.value);
     evm.data=catalog.value;
     evm.live=capability.status==='fulfilled'?capability.value?.turn_test||null:null;
     if(cards.status==='fulfilled'&&validCards(cards.value)){evm.cards=cards.value;evm.cardsError=null}
@@ -2337,7 +2523,8 @@ async function loadEvm(){
     if(evm.cardsError)notice('evmError','Карточки моделей недоступны: '+evm.cardsError);
     if(!EXTERNAL_MODEL)restorePins();
     if(damaged.length)notice('evmError','Повреждены '+damaged.join(' и ')+'. Файл сохранён для разбора; следующее сохранение начнёт запись заново, статусы до новой проверки — ×.');
-    if(evm.window)fillWindow()
+    if(evm.window)fillWindow();
+    if(evm.window?.kind==='settings'&&apiSession.owner&&!editor.dirty)renderApiRows()
   }catch(e){
     notice('evmError','Не удалось получить подключения: '+e.message);text('evmState','Список не обновлён')
   }finally{$('evmRefresh').disabled=false}
@@ -2411,29 +2598,65 @@ function settingsHints(d){
   text('evmSetDescCount',d.description.length+' / '+(evm.cards?.limits?.description??500));
   text('evmSetParamsSource',String(d.params).trim()===''?'Неизвестно — не указано':'Указано пользователем');
 }
+function previewOf(c){
+  const dir=apiSession.directory,item=dir?.models[c.model_id],p=dir?.profiles[item?.profile_id];
+  if(apiSession.waiting||!p||!apiSession.owner||p.api_profile!==apiSession.owner||
+     item.profile_id!==c.profile_id||item.provider_model_id!==c.provider_model_id)return null;
+  return {api_profile:apiSession.owner,revision:apiSession.revision,profile_id:item.profile_id,model_id:c.model_id,
+    provider_id:c.provider_id,provider_model_id:c.provider_model_id,settings_version:c.settings_version,
+    message:p.test_message??dir.default_test_message??evm.cards.test_message}
+}
+function playReason(c){
+  if(!c)return 'Сначала сохраните модель';
+  const dir=apiSession.directory,item=dir?.models[c.model_id];
+  if(!previewOf(c))return 'Обновите профиль';
+  if(item?.text_candidate===false)return 'Модель не поддерживает текстовый ответ';
+  if(!c.enabled)return 'Модель или подключение отключено';
+  if(c.provider_id==='cloudru'){
+    if(dir.profiles[item.profile_id].credential_state!=='VALID')return 'Требуется ключ API';
+    return dir.cloudru_diagnostics?'':'Требуется подключение STANDARD'
+  }
+  if(evm.liveBusy)return 'Проверяем подключение';
+  if(c.api.availability==='UNAVAILABLE'||c.api.availability==='NOT_APPROVED')return 'Модель недоступна на этом аккаунте';
+  if(evm.live?.provider_state==='BLOCKED')return providerStatus(evm.live);
+  if(evm.live?.provider_state!=='RESTORE_REQUIRED'&&!evm.live?.real_available)return 'Провайдер не подключён';
+  return evm.cards.live_check?.authorized===true?'':evm.cards.live_check?.reason||'Нет допуска к проверке'
+}
+function playButton(c,why){
+  const button=element('button','▶','model-play');button.type='button';
+  button.disabled=!!why;button.title=why||'Проверить модель';
+  button.setAttribute('aria-label',button.title+' · '+(c?.display_name||''));
+  button.onpointerdown=e=>e?.stopPropagation?.();
+  button.onclick=e=>{e?.stopPropagation?.();if(!button.disabled)probeModel({id:c.model_id})};
+  return button
+}
 function fillCheck(){
-  const c=cardData(evm.window.id),live=evm.cards.live_check;
-  const disconnected=evm.live?.mode==='ORDINARY'&&!evm.live.real_available;
-  const canCheck=c.enabled!==false&&evm.live?.real_available===true&&live.authorized===true&&!evm.liveBusy;
+  const w=evm.window,c=cardData(w.id),dir=apiSession.directory,live=evm.cards.live_check;
+  if(!w.preview)w.preview=previewOf(c);
+  const x=w.preview,why=playReason(c),stale=!x||JSON.stringify(x)!==JSON.stringify(previewOf(c));
+  const disconnected=evm.live?.mode==='ORDINARY'&&!evm.live.real_available&&evm.live.provider_state!=='RESTORE_REQUIRED';
+  const canCheck=!stale&&!why&&!w.sent;
   text('evmCheckName','Проверка API — '+c.display_name);$('evmCheckDot').replaceChildren(apiDot(c.api));
   text('evmCheckLast','Последний успешный ответ: '+(c.api.last_success_at?fmtTime(c.api.last_success_at)+(c.api.last_success_source==='chat'?' (обычный запрос)':''):'отсутствует')+' · '+apiText(c.api));
+  text('checkPrevious',c.last_diagnostic_reply?'Последняя успешная проба · '+fmtTime(c.last_reply_at)+'\n'+c.last_diagnostic_reply:'');
+  const p=dir?.profiles[x?.profile_id];
+  text('checkScope',stale?'Настройки изменились. Откройте проверку заново.':
+    [dir.api_profiles[x.api_profile]?.title,dir.providers[x.provider_id]?.display_name||x.provider_id,p.title].join('  /  ')+'\nID  '+x.provider_model_id);
+  text('checkMessage',stale?'':x.message);
+  text('checkSize',stale?'':'Одно сообщение · '+Array.from(x.message).length+' симв. · Без истории, инструкций и инструментов');
   const out=evm.outputs[c.model_id]||(c.last_output?{kind:c.last_output.kind==='reply'?'reply':c.last_output.kind==='unknown'?'info':'error',text:c.last_output.text+'\n('+fmtTime(c.last_output.at)+')'}:
-    {kind:'info',text:c.enabled===false?'Модель отключена в EVM. Включите её перед проверкой.':disconnected?
-      'Провайдер не подключён. Подключите GigaChat в EVM, затем отдельно подтвердите тестовый запрос.':
-      !canCheck?'Проверка сейчас недоступна: '+(live.reason||'нет подтверждённого допуска к модели.'):
-      'Нажмите «Отправить тестовое сообщение», чтобы проверить подключение и увидеть ответ модели.'});
+    {kind:'info',text:c.enabled===false?'Модель отключена в EVM. Включите её перед проверкой.':why||
+      (evm.live?.provider_state==='RESTORE_REQUIRED'&&c.provider_id==='gigachat'?'Разрешение сохранено. Сессия восстановится при отправке.':
+      'Ответ появится здесь после отправки.')});
   text('evmCheckOutput',out.text);$('evmCheckOutput').className='output '+out.kind;
-  text('evmCheckNote','Тестовое сообщение: «'+evm.cards.test_message+'». '+(canCheck?
-    'Настоящий запрос может тарифицироваться; перед отправкой потребуется отдельное подтверждение.':
-    c.enabled===false?'Модель отключена; запрос не отправляется.':disconnected?
-    'Провайдер не подключён; запрос не отправляется.':'Отправка сейчас недоступна; запрос не отправляется.'));
+  text('evmCheckNote',stale?'Отправка отменена. Обновите предпросмотр.':why||'Один запрос может тарифицироваться. Автоматического повтора нет.');
   $('evmCheckConnect').hidden=!disconnected||c.provider_id!=='gigachat';
   $('evmCheckConnect').disabled=evm.liveBusy||evm.checking;
   $('evmCheckSend').disabled=evm.checking||!canCheck
 }
 function checkOutput(r){
   if(r?.outcome==='LIVE_CHECK_NOT_AUTHORIZED')return {kind:'info',text:'Сообщение не отправлялось. '+r.message+' Статус API не изменён.'};
-  if(r?.outcome==='SIMULATED')return {kind:'info',text:'ИМИТАЦИЯ — настоящий запрос не отправлялся, статус API не изменён.\n'+(r.text||'')};
+  if(r?.outcome==='SIMULATED')return {kind:'info',text:(r.state==='SUCCEEDED'?'Успешная проба · ':r.state?'Ошибка пробы · ':'')+'ИМИТАЦИЯ — настоящий запрос не отправлялся, статус API не изменён.\n'+(r.text||'')};
   if(r?.outcome==='CONFIRMED')return {kind:'reply',text:String(r.text||'')};
   if(r?.outcome==='FAILED')return {kind:'error',text:String(r.text||'Проверка завершилась отказом')};
   if(r?.outcome==='UNKNOWN')return {kind:'info',text:'Исход проверки неизвестен. Автоматической повторной отправки нет. '+String(r.text||'')};
@@ -2441,20 +2664,27 @@ function checkOutput(r){
 }
 async function sendCheck(){
   const c=evm.window?.kind==='check'?cardData(evm.window.id):null;if(!c||evm.checking)return;
-  if(c.enabled===false||evm.live?.real_available!==true||evm.cards.live_check?.authorized!==true){
+  const w=evm.window;
+  if(w.sent)return;
+  if(playReason(c)||!w.preview||JSON.stringify(w.preview)!==JSON.stringify(previewOf(c))){
     evm.outputs[c.model_id]={kind:'info',text:c.enabled===false?'Модель отключена в EVM. Запрос не отправлялся.':
       'Провайдер не подключён или допуск к проверке отсутствует. Запрос не отправлялся.'};fillCheck();return
   }
-  if(!window.confirm('Отправить одно тестовое сообщение модели '+c.display_name+' через GigaChat? Запрос может тарифицироваться. Автоматического повтора нет.'))return;
-  const id=c.model_id;evm.checking=true;evm.outputs[id]={kind:'info',text:'Проверяем…'};fillCheck();
+  if(!window.confirm('Отправить одно тестовое сообщение модели '+c.display_name+' через '+c.provider_id+'? Запрос может тарифицироваться. Автоматического повтора нет.'))return;
+  const id=c.model_id;w.sent=true;evm.checking=true;evm.outputs[id]={kind:'info',text:'Проверяем…'};fillCheck();
   try{
     if(!chatEdit.token)await loadChatWriteAccess();
-    evm.outputs[id]=checkOutput(await api('/ultra/model-cards/'+encodeURIComponent(id)+'/check',
-      {method:'POST',headers:{[CHAT_WRITE_HEADER]:chatEdit.token},body:{},timeoutMs:130000}))
+    if(evm.window!==w||JSON.stringify(w.preview)!==JSON.stringify(previewOf(c))||playReason(c))throw {httpStatus:409,code:'preview_changed'};
+    const preview={...w.preview,request_id:crypto.randomUUID().replaceAll('-','')};
+    const output=checkOutput(await api('/ultra/model-cards/'+encodeURIComponent(id)+'/check',
+      {method:'POST',headers:{[CHAT_WRITE_HEADER]:chatEdit.token},body:{preview},timeoutMs:130000}));
+    if(evm.window===w)evm.outputs[id]=output;else delete evm.outputs[id]
   }
-  catch(e){evm.outputs[id]={kind:'info',text:e.httpStatus&&e.httpStatus<500?
+  catch(e){if(evm.window!==w)delete evm.outputs[id];else evm.outputs[id]={kind:'info',text:e.httpStatus&&e.httpStatus<500?
     'Проверка не выполнена: '+(e.code||e.message):'Исход проверки неизвестен. Автоматического повтора нет. '+(e.code||e.message)}}
   evm.checking=false;
+  evmChannel?.postMessage({kind:'check_state',id});
+  if(!evmChannel)try{localStorage.setItem(profileKey()+'.check',String(Date.now()))}catch(_){}
   await loadEvm()  // the indicator always comes from the server, never from this answer
 }
 $('viewEvm').onclick=()=>showView('evm');
@@ -2515,6 +2745,10 @@ function profileKey(){return 'webAlarm.apiProfile.'+apiSession.session}
 function currentSelection(){
   try{return JSON.parse(localStorage.getItem(profileKey())||'null')}catch(_){return null}
 }
+function readDirectory(){
+  if(!apiSession.loading)apiSession.loading=api(constructorRoute).finally(()=>{apiSession.loading=null});
+  return apiSession.loading
+}
 function validDirectory(state){
   const dir=Object.hasOwn(state||{},'constructor')&&state.constructor;
   return !!(Number.isInteger(state?.revision)&&state.generation_allowed===false&&dir?.providers&&dir.profiles&&
@@ -2525,27 +2759,34 @@ function acceptDirectory(state){
   if(apiSession.session!==state.profile_session){
     apiSession.owner='';apiSession.connection='';apiSession.session=state.profile_session;
   }
-  apiSession.directory=state.constructor;
+  else if(state.revision<apiSession.revision)return;
+  apiSession.directory=state.constructor;apiSession.revision=state.revision;
 }
 function apiModelVisible(model,place){
   if(model.is_local||model.kind==='local'||!model.model_id||stage5Offline)return true;
   const dir=apiSession.directory,item=dir?.models[model.model_id];
-  if(!item)return true; // Local, MCP and providers outside the API directory.
+  // A legacy OFFLINE capability can supply only pre-filtered model references.
+  if(!dir&&place==='chat'&&chatTurn.executionMode==='OFFLINE_APPLICATION'&&!model.provider_model_id)return true;
+  if(!item)return !['gigachat','cloudru'].includes(model.provider_id||model.provider);
   const link=dir.profiles[item.profile_id];
-  return !apiSession.waiting&&link?.api_profile===(apiSession.owner||'main')&&item[place]===true;
+  return !apiSession.waiting&&!!apiSession.owner&&link?.api_profile===apiSession.owner&&(place==='overview'?item.overview!==false:item[place]===true);
 }
 function refreshApiChoices(){
+  if(evm.data&&!apiSession.waiting)renderEvm();
+  if(evm.window?.kind==='check'&&!apiSession.waiting){
+    if(!apiSession.owner||evm.window.preview?.api_profile!==apiSession.owner)closeWindow();else fillWindow()
+  }
   if(picker.open){if(modelChat())renderModelOptions(false);else closePicker(false)}
   window.UltraBlueprint?.refreshModels?.();
 }
 function publishApiSelection(){
-  const next={owner:apiSession.owner,connection:apiSession.connection,revision:editor.revision};
+  const next={owner:apiSession.owner,connection:apiSession.connection,revision:editor.revision,stamp:Date.now()+'-'+Math.random()};
   try{localStorage.setItem(profileKey(),JSON.stringify(next))}catch(_){}
   evmChannel?.postMessage({kind:'api_profile',session:apiSession.session,...next});
   refreshApiChoices();
 }
 function invalidateCatalog(){
-  editor.request++;editor.checking=false;editor.catalog=null;editor.rejected=false;
+  editor.request++;editor.checking=false;editor.catalog=null;
   for(const [id,row] of editor.rows)if(!row.id&&!row.manual&&!row.add)editor.rows.delete(id);
 }
 function concealKey(){
@@ -2554,15 +2795,15 @@ function concealKey(){
   $('apiEye').setAttribute('aria-label','Показать введённый ключ')
 }
 function wipeEditor(){
-  externalApiEpoch++;invalidateCatalog();editor.rows.clear();
+  externalApiEpoch++;invalidateCatalog();editor.rows.clear();editor.rejected=false;editor.isRejected=null;
   Object.assign(editor,{profile:'',model:'',provider:'',protocol:'',dirty:false,active:'',conflict:false});
-  for(const id of ['externalApiName','externalApiUrl','externalApiTimeout','evmSetDiagLimit','externalApiKey','apiSearch',
+  for(const id of ['externalApiName','externalApiUrl','externalApiTimeout','evmSetDiagLimit','apiTestMessage','externalApiKey','apiSearch',
     'externalApiModel','apiModelLabel','evmSetParams','evmSetDescription'])$(id).value='';
   for(const id of ['apiConnections','apiRows','apiAdded','apiMoreConnection','apiModelConnection','apiKeyState','apiAccess',
     'evmSetConnFacts','evmSetModel','apiNativeAuth','apiProtocol','externalApiTemplate'])$(id).replaceChildren();
   $('apiManage').open=false;$('apiSecurityInfo').hidden=$('apiModelFields').hidden=$('apiManual').hidden=true;
   $('externalApiKey').placeholder='';concealKey();apiStatus('');
-  text('apiCount','Выберите профиль');text('apiConnectionsTitle','Мои подключения');
+  text('apiCount','Выберите свой профиль API');text('apiConnectionsTitle','Мои подключения');
   $('apiSecretLabel').hidden=false;$('apiNativeAuth').hidden=true;
   $('apiAddModel').hidden=false;$('apiFixed').hidden=true;
   constructorControls();
@@ -2582,13 +2823,14 @@ function profileActions(){
 function constructorControls(){
   const on=!!(apiSession.owner&&externalApiState&&!apiSession.waiting),p=currentProtocol();
   const lock=externalApiBusy||!on;
+  $('apiTabs').hidden=$('externalApiPanel').hidden=$('externalApiSave').hidden=!on;
   const saved=apiDirectory()?.profiles?.[editor.profile],key=$('externalApiKey');
   const secret=p?.auth==='dpapi',credential=!!key.value||saved?.credential_state==='VALID';
   const address=$('externalApiUrl').value.trim(),valid=!!p&&address===currentDefinition()?.base_url;
   const changed=editor.dirty,stale=editor.conflict;
   $('apiOwner').disabled=externalApiBusy||!externalApiState;
   for(const id of ['externalApiName','externalApiTemplate','apiSearch','apiAddConnection','apiSecurity',
-     'externalApiTimeout','evmSetDiagLimit','apiManualApply','externalApiModel',
+     'externalApiTimeout','evmSetDiagLimit','apiTestMessage','resetTestMessage','apiManualApply','externalApiModel',
      'apiModelLabel','evmSetParams','evmSetDescription','templateUpdate','templateDelete','externalApiToggle','externalApiDelete'])$(id).disabled=lock;
   $('externalApiUrl').disabled=lock;$('externalApiUrl').readOnly=!!saved;
   $('apiProtocol').disabled=lock||!!saved||Object.keys(currentDefinition()?.protocols||{}).length<2;
@@ -2607,12 +2849,16 @@ function constructorControls(){
   if(!on)return;
   const native=p?.auth==='server';
   $('apiSecretLabel').hidden=!!native;$('apiNativeAuth').hidden=!native;
-  if(native)text('apiNativeAuth','Авторизация GigaChat на сервере. Ключ в браузер не передаётся.');
+  if(native){
+    const present=evm.cards?.providers?.find(v=>v.provider_id===editor.provider)?.credential?.present;
+    text('apiNativeAuth','Ключ API · '+(present===true?'задан на сервере':present===false?'не задан на сервере':'серверная авторизация')+'. Ключ в браузер не передаётся.')
+  }
+  text('apiMessageSize',Array.from($('apiTestMessage').value).length+' / 500 символов · Только одно сообщение');
   const state=(id,value,ok)=>$(id).replaceChildren(...(ok?[apiGlyph('check')]:[]),element('span',value));
   state('apiKeyState',!secret?'':key.value?'Ключ изменён':credential?'Ключ сохранён':saved?'Ключ требует проверки':'Ключ не задан',secret&&credential&&!key.value);
   const loaded=editor.catalog?.verified;
   state('apiAccess',editor.checking?'Идёт проверка…':loaded?(editor.catalog.rows.length?'Каталог загружен':'Каталог пуст'):
-    p&&!p.catalog?'Провайдер не предоставляет каталог':saved?.enabled===false?'Подключение отключено':'Доступ не проверен',loaded);
+    p&&!p.catalog&&editor.provider!=='gigachat'?'Провайдер не предоставляет каталог':saved?.enabled===false?'Подключение отключено':'Доступ не проверен',loaded);
   const name=$('externalApiName').value.trim();
   for(const id of ['apiModelConnection','apiMoreConnection'])text(id,'Подключение:  '+(name||'Новое подключение'));
   const cred=evm.cards?.providers?.find(v=>v.provider_id===editor.provider)?.credential;
@@ -2622,11 +2868,11 @@ function constructorControls(){
 }
 function savedRow(id,m){
   const card=cardData(id);
-  return {id,wire:m.provider_model_id,name:m.display_name,add:true,chat:m.chat,blueprints:m.blueprints,
+  return {id,wire:m.provider_model_id,name:m.display_name,add:true,overview:m.overview!==false,chat:m.chat,blueprints:m.blueprints,
           params:String(m.params_billion??card?.params_billion??''),description:m.description??card?.description??''}
 }
 function newRow(wire){
-  return {id:'',wire,name:wire,add:false,chat:false,blueprints:false,params:'',description:''}
+  return {id:'',wire,name:wire,add:false,overview:false,chat:false,blueprints:false,params:'',description:''}
 }
 function renderConnections(){
   const dir=apiDirectory(),links=connectionRows();
@@ -2666,7 +2912,7 @@ function useProvider(provider,protocol){
   const d=currentDefinition();
   editor.protocol=protocol||d?.default_protocol||'';
   options('apiProtocol',Object.keys(d?.protocols||{}).map(k=>[k,protocolName(k)]),editor.protocol);
-  if(changed){$('externalApiKey').value='';concealKey();editor.rows.clear();editor.active='';$('apiModelFields').hidden=true}
+  if(changed){editor.rejected=false;editor.isRejected=null;$('externalApiKey').value='';concealKey();editor.rows.clear();editor.active='';$('apiModelFields').hidden=true}
 }
 function selectTemplate(){
   const id=$('externalApiTemplate').value,d=apiDirectory(),t=d.templates?.[id]?.values;
@@ -2692,6 +2938,8 @@ function selectConnection(pid,model='',keep=null,share=true){
   $('externalApiName').value=profile?.title||'';
   $('externalApiTimeout').value=String(profile?.timeout_seconds??30);
   $('evmSetDiagLimit').value=String(profile?.diagnostic_limit_chars??1000);
+  $('apiTestMessage').value=profile?.test_message??defaultTestMessage();
+  editor.baseline=formFields();
   $('externalApiKey').placeholder=profile?.credential_state==='VALID'?'• • • • • • • • • • • •':'';
   for(const [id,m] of Object.entries(d.models))if(m.profile_id===pid)editor.rows.set(m.provider_model_id,savedRow(id,m));
   mergeCatalog(keep?.rows||[]);
@@ -2724,17 +2972,17 @@ function renderApiRows(){
   const cell=(label='')=>{const el=element('span');el.setAttribute('role','cell');if(label)el.setAttribute('data-label',label);return el};
   const list=matched.map(r=>{
     const row=element('div','','api-gridrow');row.setAttribute('role','row');
-    const name=cell(),status=cell('В Нейрополисе'),inChat=cell('В чат'),inBlueprints=cell('В блюпринты'),test=cell('Генерация');
+    const name=cell(),status=cell('В Нейрополисе'),inChat=cell('В чат'),inBlueprints=cell('В блюпринты'),overview=cell('В обзор'),test=cell('Генерация');
     function flag(field,label){
       const el=element('input');el.type='checkbox';el.checked=r[field];el.disabled=field==='add'&&!!r.id;
       el.setAttribute('aria-label',label+' · '+(r.name||r.wire));
       el.onchange=()=>{
         if(el.disabled||externalApiBusy||editor.rows.get(r.wire)!==r)return;
         r[field]=el.checked;
-        if(field==='add'&&!r.add){r.chat=r.blueprints=false}
+        if(field==='add'&&!r.add){r.overview=r.chat=r.blueprints=false}
         if(field!=='add'&&r[field])r.add=true;
         r.changed=true;markApiEdit();
-        $('apiRows').children[matched.indexOf(r)]?.children[field==='add'?0:field==='chat'?2:3]?.children[0]?.focus()
+        $('apiRows').children[matched.indexOf(r)]?.children[field==='add'?0:field==='chat'?2:field==='blueprints'?3:4]?.children[0]?.focus()
       };return el
     }
     const label=element('button',r.name||r.wire,'api-title');label.type='button';label.title=r.wire;
@@ -2744,13 +2992,11 @@ function renderApiRows(){
     inChat.append(flag('chat','В чат'));inBlueprints.append(flag('blueprints','В блюпринты'));
     const c=r.id?cardData(r.id):null;
     const confirmed=!editor.dirty&&!$('externalApiKey').value&&c?.api?.last_success_source==='diagnostic'&&c.api.reason==='CONFIRMED';
-    if(confirmed)test.append(element('strong','✓  Проверена','api-ok'));
-    else{
-      const probe=element('button','','api-icon');probe.type='button';probe.append(apiGlyph('play'));
-      probe.title='Проверить одну модель';probe.setAttribute('aria-label','Проверить чат · '+r.wire);
-      probe.onclick=()=>probeModel(r);test.append(element('span','Не проверена'),probe)
-    }
-    row.append(name,status,inChat,inBlueprints,test);return row
+    const why=!r.id||editor.dirty?'Сначала сохраните изменения':playReason(c);
+    const success=confirmed?'✓ Проверена':c?.api?.reason==='CONFIRMED'?'✓ Есть ответ':'Не проверена';
+    test.append(element('span',why&&success!=='Не проверена'?success+' · '+why:why||success,confirmed?'api-ok':''),playButton(c,why));
+    overview.append(flag('overview','В обзор'));
+    row.append(name,status,inChat,inBlueprints,overview,test);return row
   });
   $('apiRows').replaceChildren(...(list.length?list:[element('div',q?'Совпадений нет':currentProtocol()?.manual_model?
     'Проверьте подключение или введите ID вручную.':'В подключении пока нет моделей.','api-note')]));
@@ -2767,10 +3013,19 @@ function addManualModel(){
   $('externalApiModel').value=$('apiSearch').value='';$('apiManual').hidden=true;
   renderApiRows();expandApiRow(wire)
 }
+function defaultTestMessage(){return apiDirectory()?.default_test_message??evm.cards?.test_message??''}
+function formFields(){
+  return JSON.stringify([editor.provider,editor.protocol,...['externalApiName','externalApiUrl','externalApiTimeout','evmSetDiagLimit','apiTestMessage'].map(k=>$(k).value)])
+}
 function markApiEdit(reset=false){
   if(!externalApiState||externalApiBusy||!apiSession.owner)return;
   if(reset){invalidateCatalog();renderApiRows()}
-  editor.dirty=true;apiStatus('');constructorControls();
+  for(const row of editor.rows.values()){
+    const prior=row.id?savedRow(row.id,apiDirectory().models[row.id]):null;
+    row.changed=prior?['name','description','params','overview','chat','blueprints'].some(k=>row[k]!==prior[k]):row.add
+  }
+  editor.dirty=!!$('externalApiKey').value||formFields()!==editor.baseline||[...editor.rows.values()].some(r=>r.changed);
+  apiStatus(editor.rejected?'Провайдер отклонил ключ. Измените его или очистите поле.':'',editor.rejected);constructorControls();
   if(!reset&&!$('evmPaneModel').hidden)renderApiRows();
 }
 function checkedLimits(){
@@ -2791,6 +3046,7 @@ function changedRows(){
   for(const r of editor.rows.values()){
     if(!r.add||!r.changed)continue;
     const item={provider_model_id:r.wire,chat:r.chat,blueprints:r.blueprints};
+    if(!r.id||r.overview!==(apiDirectory().models[r.id].overview!==false))item.overview=r.overview;
     if(r.metadata){
       const n=r.params.trim()?Number(r.params.trim().replace(',','.')):null;
       if(n!==null&&(!Number.isFinite(n)||n<=0||n>100000))throw Error('params');
@@ -2871,7 +3127,14 @@ async function syncApiSession(event){
   if(stage5Offline)return;
   if(event?.kind==='api_profile'&&apiSession.session&&event.session!==apiSession.session)return;
   const active=evm.window?.kind==='settings';
-  if(externalApiBusy){editor.deferredSync=event;return}
+  if(externalApiBusy||editor.decision||editor.following){
+    if(event?.kind==='api_profile'||!editor.deferredSync)editor.deferredSync=event;
+    return
+  }
+  if(event?.kind==='api_profile'&&event.stamp){
+    const latest=currentSelection();
+    if(latest?.stamp&&latest.stamp!==event.stamp)return;
+  }
   if(active&&editor.dirty&&event?.kind!=='api_profile'){
     editor.conflict=true;invalidateCatalog();constructorControls();apiStatus('Настройки изменены в другом окне. Обновите форму перед сохранением.',true);return
   }
@@ -2883,13 +3146,20 @@ async function syncApiSession(event){
       }
       return
     }
-    const switched=await changeContext(()=>chooseApiProfile(next.owner,next.connection,false));
-    if(!switched)publishApiSelection();
+    editor.following=true;
+    try{
+      const switched=await changeContext(()=>{
+        const target=editor.deferredSync?.kind==='api_profile'?editor.deferredSync:next;
+        editor.deferredSync=null;
+        return chooseApiProfile(target.owner,target.connection,false)
+      });
+      if(!switched)editor.deferredSync=null; // stay local without reverting a peer
+    }finally{editor.following=false;flushSync()}
     return
   }
   const seq=++apiSession.sequence;
   try{
-    const state=await api(constructorRoute);
+    const state=await readDirectory();
     if(seq!==apiSession.sequence||!validDirectory(state))return;
     acceptDirectory(state);
     const saved=event?.kind==='api_profile'?event:currentSelection();
@@ -2900,16 +3170,25 @@ async function syncApiSession(event){
     else{apiSession.owner='';apiSession.connection='';refreshApiChoices()}
   }catch(_){/* other providers remain usable if this directory is unavailable */}
 }
+function notifyApiWrite(revision){
+  refreshApiChoices();
+  // A data write is not a profile selection. Peers keep their current intent.
+  evmChannel?.postMessage({kind:'model_state',revision});
+  if(!evmChannel)try{localStorage.setItem(profileKey()+'.revision',String(revision))}catch(_){}
+}
 function apiChanged(){
-  acceptDirectory(externalApiState);publishApiSelection();
+  acceptDirectory(externalApiState);notifyApiWrite(editor.revision);
   loadEvm().catch(()=>{});if(chat.started)loadChatAccess().catch(()=>{})
 }
 function unlockApi(){
-  externalApiBusy=false;constructorControls();
+  externalApiBusy=false;constructorControls();flushSync()
+}
+function flushSync(){
+  if(editor.following||externalApiBusy||editor.decision)return;
   const deferred=editor.deferredSync;editor.deferredSync=null;if(deferred)syncApiSession(deferred)
 }
-async function changeOwner(){
-  const id=$('apiOwner').value;$('apiOwner').value=apiSession.owner;
+async function changeOwner(source='apiOwner'){
+  const id=$(source).value;$(source).value=apiSession.owner;
   if(id===apiSession.owner)return;
   let title='';
   if(id==='+'){title=window.prompt('Название нового профиля API')?.trim();if(!title)return}
@@ -2917,16 +3196,16 @@ async function changeOwner(){
     if(id!=='+')return chooseApiProfile(id);
     externalApiBusy=true;constructorControls();
     try{
-      const data=await chatPost(constructorRoute,{base_revision:editor.revision,new_api_profile:title});
+      const data=await chatPost(constructorRoute,{base_revision:apiSession.revision,new_api_profile:title});
       if(!data.saved_api_profile)throw Error();
       await chooseApiProfile(data.saved_api_profile)
     }catch(error){apiStatus('Не удалось создать профиль. Проверьте имя и обновите список.',true)}
     finally{unlockApi()}
   })
 }
-async function openConstructor(id=null,tab='conn',check=false){
+async function openConstructor(id=null,tab='conn',check=false,pid=null){
   if(externalApiBusy||stage5Offline)return;
-  if(editor.dirty)return changeContext(()=>{editor.dirty=false;return openConstructor(id,tab,check)});
+  if(editor.dirty)return changeContext(()=>{editor.dirty=false;return openConstructor(id,tab,check,pid)});
   clearApiEditor();const epoch=externalApiEpoch,seq=++apiSession.sequence;
   evm.window={kind:'settings',id};evm.setError='';fillWindow();
   $('evmBuiltInSettings').hidden=false;$('externalApiPanel').hidden=false;
@@ -2939,13 +3218,14 @@ async function openConstructor(id=null,tab='conn',check=false){
     stage='render';acceptDirectory(state);
     const dir=state.constructor,selection=currentSelection(),model=dir.models[id];
     if(!Object.values(dir.providers).every(p=>p.protocols&&p.protocols[p.default_protocol]))throw Error();
-    const selected=selection?.owner||apiSession.owner;
+    const selected=selection?.owner??apiSession.owner;
     const owner=Object.hasOwn(dir.api_profiles,selected)?selected:'';
     const target=model&&dir.profiles[model.profile_id]?.api_profile===owner?model:null;
-    const connection=target?.profile_id||selection?.connection||apiSession.connection;
+    const connection=pid??(target?.profile_id||selection?.connection||apiSession.connection);
     if(owner)await chooseApiProfile(owner,connection,false,target?id:'');
     else showSession(state,'','',null,false);
     if(evm.window?.kind!=='settings')return;
+    if(owner&&pid==='')selectConnection('');
     if(!target||tab!=='model')$('evmSetTitle').focus();
     if(check&&target&&editor.profile===target.profile_id)await checkConstructor()
   }catch(error){if(epoch===externalApiEpoch){
@@ -2964,10 +3244,18 @@ async function saveConstructor(action='save'){
     if($('externalApiSave').disabled){apiStatus('Проверьте название, адрес, доступность ключа и версию настроек.',true);return false}
     try{
       const connection={...apiConnection(),profile_id:editor.profile||null,title:$('externalApiName').value.trim()};
+      const message=$('apiTestMessage').value;
+      if(!message.trim()||Array.from(message).length>500||/[\x00-\x09\x0b-\x1f\x7f]/.test(message))throw Error('message');
+      if(message!==(p?.test_message??defaultTestMessage()))connection.test_message=message;
       if(secret.value)connection.api_key=secret.value;
       data={api_profile:apiSession.owner,connection,selections:changedRows()}
     }catch(error){
-      apiStatus(error.message==='params'?'Количество параметров — положительное число до 100 000.':'Проверьте диапазоны на вкладке «Дополнительно».',true);return false
+      const [id,label]=({params:['evmSetParams','Количество параметров — положительное число до 100 000.'],
+        message:['apiTestMessage','Проверочное сообщение должно содержать от 1 до 500 печатных символов.'],
+        timeout_seconds:['externalApiTimeout','Тайм-аут — целое число от 5 до 120 секунд.'],
+        diagnostic_limit_chars:['evmSetDiagLimit','Лимит диагностики — целое число от 200 до 4 000 символов.']})[error.message]||['externalApiName','Проверьте поля подключения.'];
+      selectTab(id==='evmSetParams'?'model':id==='externalApiName'?'conn':'more');
+      apiStatus(label,true);$(id).focus();return false
     }
   }
   const keep=action==='save'?editor.catalog:null,model=editor.model;
@@ -2985,7 +3273,7 @@ async function saveConstructor(action='save'){
     if(error.code==='settings_revision_conflict'||error.httpStatus===409&&error.code!=='model_cards_state_error'){
       editor.conflict=true;invalidateCatalog()
     }
-    if(data.connection?.api_key)invalidateCatalog();
+    if(data.connection?.api_key){invalidateCatalog();secret.value=data.connection.api_key;concealKey()}
     apiStatus(apiFailure(error,'write'),true);return false
   }finally{unlockApi()}
 }
@@ -3013,7 +3301,7 @@ async function checkConstructor(){
   if(!externalApiState||$('apiCheck').disabled)return;
   const p=currentProtocol();
   const manual=p.manual_model?' Введите ID модели вручную.':' Используйте зарегистрированные модели.';
-  if(!p.catalog){apiStatus('Провайдер не предоставляет каталог.'+manual);return}
+  if(!p.catalog&&editor.provider!=='gigachat'){apiStatus('Провайдер не предоставляет каталог.'+manual);return}
   const draft={provider_id:editor.provider,profile_id:editor.profile||null,base_url:$('externalApiUrl').value.trim(),
     protocol:editor.protocol,timeout_seconds:Number($('externalApiTimeout').value)};
   if(!Number.isInteger(draft.timeout_seconds)||draft.timeout_seconds<5||draft.timeout_seconds>120){
@@ -3031,23 +3319,23 @@ async function checkConstructor(){
       CATALOG_UNSUPPORTED:'Провайдер не предоставляет каталог.'+manual,
       CATALOG_UNAVAILABLE:'Не удалось получить каталог. Проверьте подключение и повторите попытку.'+manual};
     if(Object.hasOwn(messages,result.outcome)){
-      if(secret&&result.outcome==='CATALOG_DENIED')editor.rejected=true;
+      if(secret&&result.outcome==='CATALOG_DENIED'){
+        editor.rejected=true;editor.isRejected=value=>value===secret
+      }
       apiStatus(messages[result.outcome],true);return
     }
     if(!['CATALOG_READ','CATALOG_EMPTY'].includes(result.outcome)||!Array.isArray(result.models)||result.generation_confirmed!==false)throw Error();
     const wires=[...new Set(result.models)];
     for(const [id,r] of editor.rows)if(!r.id&&!r.manual&&!r.add)editor.rows.delete(id);
-    mergeCatalog(wires);editor.rejected=false;editor.catalog={verified:true,rows:wires};
-    renderApiRows();apiStatus(!wires.length?'Каталог пуст.'+manual:editor.dirty?
+    mergeCatalog(wires);editor.rejected=false;editor.isRejected=null;editor.catalog={verified:true,rows:wires};
+    renderApiRows();if(wires.length)selectTab('model');
+    apiStatus(result.session_catalog?'Авторизация действительна. Каталог текущей сессии.':!wires.length?'Каталог пуст.'+manual:editor.dirty?
       'Каталог доступен. Изменения не сохранены.':'Каталог загружен. Генерация не проверялась.',false,!!wires.length&&!editor.dirty)
   }catch(error){if(current())apiStatus(apiFailure(error,'check'),true)}
   finally{if(seq===editor.request){editor.checking=false;constructorControls()}}
 }
 async function probeModel(r){
   if(!r.id||editor.dirty){apiStatus('Сначала сохраните модель и изменения подключения.');return}
-  if(currentProtocol()?.auth!=='server'){
-    apiStatus('Для этого адаптера отдельная проба генерации пока недоступна. Каталог не подтверждает ответ модели.');return
-  }
   if(!cardData(r.id)){apiStatus('Обновите список моделей перед проверкой.',true);return}
   openWindow('check',r.id)
 }
@@ -3061,8 +3349,10 @@ async function toggleApiModel(c,enabled){
     evmChannel?.postMessage({kind:'model_state'});await loadEvm();if(chat.started)await loadChatAccess();
   }catch(error){notice('evmError',apiFailure(error,'write'))}finally{evm.saving=false}
 }
-$('externalApiOpen').onclick=$('apiDirectory').onclick=()=>openConstructor();
-$('apiOwner').onchange=changeOwner;
+$('externalApiOpen').onclick=()=>openConstructor(null,'conn',false,'');
+$('apiDirectory').onclick=()=>openConstructor();
+$('apiOwner').onchange=()=>changeOwner();
+$('treeOwner').onchange=()=>changeOwner('treeOwner');
 $('apiDecisionSave').onclick=()=>editor.decision?.('save');
 $('apiDiscard').onclick=()=>editor.decision?.('discard');
 $('apiStay').onclick=()=>editor.decision?.('stay');
@@ -3075,7 +3365,7 @@ $('externalApiUrl').oninput=()=>{
   }
   markApiEdit(true)
 };
-$('externalApiKey').oninput=()=>{concealKey();markApiEdit(true)};
+$('externalApiKey').oninput=()=>{editor.rejected=!!editor.isRejected?.($('externalApiKey').value);concealKey();markApiEdit(true)};
 $('apiKeyEdit').onclick=()=>{$('externalApiKey').focus();$('externalApiKey').select?.()};
 $('apiEye').onclick=()=>{
   if(!$('externalApiKey').value||$('apiEye').disabled)return;
@@ -3083,7 +3373,9 @@ $('apiEye').onclick=()=>{
   $('externalApiKey').type='text';$('externalApiKey').style.webkitTextSecurity='none';$('apiEye').setAttribute('aria-pressed','true');
   $('apiEye').setAttribute('aria-label','Скрыть введённый ключ')
 };
-for(const id of ['externalApiName','externalApiTimeout','evmSetDiagLimit'])$(id).oninput=()=>markApiEdit();
+for(const id of ['externalApiName','evmSetDiagLimit','apiTestMessage'])$(id).oninput=()=>markApiEdit();
+$('externalApiTimeout').oninput=()=>markApiEdit(true);
+$('resetTestMessage').onclick=()=>{$('apiTestMessage').value=defaultTestMessage();markApiEdit()};
 for(const id of ['apiModelLabel','evmSetParams','evmSetDescription'])$(id).oninput=rowFieldChanged;
 $('apiSearch').oninput=renderApiRows;
 $('apiAddConnection').onclick=()=>changeContext(()=>selectConnection(''));
@@ -3098,6 +3390,8 @@ $('externalApiSave').onclick=()=>saveConstructor();$('externalApiDelete').onclic
 $('externalApiToggle').onclick=()=>saveConstructor('toggle');$('externalApiCancel').onclick=()=>closeWindow();
 $('evmSetReset').onclick=()=>{if(externalApiBusy)return;editor.dirty=false;return openConstructor(editor.model||null,evm.tab)};
 if(!evmChannel)window.addEventListener?.('storage',e=>{
+  if(!evmChannel&&apiSession.session&&e.key===profileKey()+'.check'){evm.outputs={};if(evm.view==='evm')loadEvm()}
+  if(!evmChannel&&apiSession.session&&e.key===profileKey()+'.revision'){syncApiSession({kind:'model_state'});if(evm.view==='evm')loadEvm()}
   if(!evmChannel&&apiSession.session&&e.key===profileKey())syncApiSession({kind:'api_profile',session:apiSession.session,...currentSelection()})
 });
 
@@ -3130,7 +3424,7 @@ $('evmClientRefresh').onclick=()=>clientAction('refresh');
 $('evmClientDisconnect').onclick=()=>clientAction('disconnect');
 $('evmClientDelete').onclick=()=>clientAction('delete');
 $('evmClientBrowse').onclick=browseClientProfile;
-for(const id of ['evmSettingsWindow','evmCheckWindow'])$(id).onclick=e=>{if(e?.target===$(id))closeWindow()};
+$('evmCheckWindow').onclick=e=>{if(e?.target===$('evmCheckWindow'))closeWindow()};
 function escapeKey(e){
   if(e?.key!=='Escape')return;
   if(picker.open){closePicker(true);return}
@@ -4129,7 +4423,7 @@ function renderModelOption(button,model){
   const suffix=model.availability==='UNAVAILABLE'?' · недоступна':
     model.availability==='NOT_APPROVED'?' · ожидает проверки':
     model.availability==='UNVERIFIED'?' · доступ не проверен':'';
-  button.textContent=chatModelLabel(model)+suffix;
+  button.textContent=chatModelLabel(model)+(model.connection_title?' · '+model.connection_title:'')+suffix;
   if(model.api)button.append(apiDot(model.api));
   button.disabled=chatTurn.ordinary&&(model.is_local||model.provider_id==='cloudru'||chatTurn.executionMode==='REAL')&&model.availability!=='AVAILABLE';
   button.setAttribute('aria-disabled',String(button.disabled));

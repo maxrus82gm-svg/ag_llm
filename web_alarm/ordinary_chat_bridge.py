@@ -71,6 +71,7 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
                          response=response)
         self._context_loader = context_loader
         self._evm_profile = None
+        self._preview_guard = None
         if http_fixture is not None:
             self._transport = GigaChatTransport(http_fixture)
 
@@ -94,6 +95,8 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
         return adapter
 
     def admission_snapshot(self, prepared):
+        if self._preview_guard is not None:
+            self._preview_guard()
         if type(self._transport) is RealGigaChatTransport:
             session = self._transport.session
             wire = policy.serialize_request_body(prepared.payload)
@@ -118,13 +121,18 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
             return dict(endpoint=cloudru.BASE_URL + "/chat/completions", wire_bytes=len(wire),
                         wire_sha256=hashlib.sha256(wire).hexdigest(), policy=raw,
                         policy_sha256=policy.validate_policy(raw).revision_sha256,
-                        provider_mode=self._transport.mode, profile_revision=self._transport.pin[0])
+                        provider_mode=self._transport.mode, profile_revision=self._transport.pin[0],
+                        profile_id=self._cloud_profile, **({'evm_profile':self._evm_profile} if self._evm_profile else {}))
         endpoint = self._transport.endpoint if type(self._transport) is GigaChatTransport else None
         return admission_snapshot(prepared, endpoint=endpoint)
 
     @classmethod
-    def for_cloudru(cls, fixture, key_for_pin, pin, *, context_ref, context_loader, workspace=None):
+    def for_cloudru(cls, fixture, key_for_pin, pin, *, context_ref, context_loader, workspace=None,
+                    profile_id="cloudru-default", wire_model=cloudru.WIRE_MODEL, evm_profile=None):
         adapter = cls(context_ref=context_ref, response=None, context_loader=context_loader)
+        adapter._cloud_profile = profile_id
+        adapter._cloud_model = cloudru.bound_model(profile_id, wire_model)
+        adapter._evm_profile = evm_profile
         adapter._limits = replace(adapter._limits, timeout_seconds=pin[2])
         if fixture is None:
             adapter._limits = replace(adapter._limits, max_response_bytes=524288)
@@ -137,7 +145,8 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
 
     def valid_model(self, prepared):
         if type(self._transport) is cloudru.CloudRuTransport:
-            return cloudru.verify(prepared)
+            return (self._cloud_model == cloudru.bound_model(self._cloud_profile, prepared.model.provider_model_id)
+                    and cloudru.verify(prepared, model=self._cloud_model))
         return chat._model(prepared.model.model_id) == prepared.model
 
     def freeze(self, body):
@@ -149,7 +158,9 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
             key = self._transport.key()
             if key in body["text"] or any(key in item["content"] for item in self._context):
                 raise chat.PreparationError("cloudru_sensitive_context")
-            prepared = cloudru.prepare(self._context, body["text"], self._context_ref, self._limits)
+            if body["model_ref"] != self._cloud_model.model_id:
+                raise chat.PreparationError("cloudru_model_mismatch")
+            prepared = cloudru.prepare(self._context, body["text"], self._context_ref, self._limits, model=self._cloud_model)
             return {"model": vars(prepared.model), "limits": vars(prepared.limits),
                     "context": [vars(message) for message in prepared.messages[:-1]],
                     "request_ref": prepared.request_ref}

@@ -1,0 +1,2612 @@
+--- a/model_registry.py
++++ b/model_registry.py
+@@ -1,5 +1,7 @@
+ from __future__ import annotations
+ 
++import hashlib
++import re
+ from dataclasses import dataclass, replace
+ from types import MappingProxyType
+ from typing import Mapping
+@@ -7,6 +9,22 @@
+ CLOUDRU_MODEL_ID = "cloudru_gigachat4_708b"
+ CLOUDRU_WIRE_ID = "GigaChat/GigaChat-4-708B-A41"
+ CLOUDRU_BASE_URL = "https://foundation-models.api.cloud.ru/v1"
++
++
++def cloudru_model_id(profile_id, wire):
++    """One stable identity for discovery, registration, dispatch and recovery."""
++    if (type(profile_id) is not str or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,79}", profile_id)
++            or type(wire) is not str or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}", wire)):
++        raise ValueError("Invalid Cloud.ru binding")
++    if profile_id == "cloudru-default" and wire == CLOUDRU_WIRE_ID:
++        return CLOUDRU_MODEL_ID
++    return "cloudru_" + hashlib.sha256((profile_id + "\n" + wire).encode("ascii")).hexdigest()
++
++
++def cloudru_text_candidate(wire):
++    # Unknown text deployments are eligible for an explicit attempt, never
++    # inferred to be working from their name or from a catalog response.
++    return not re.search(r"(?:^|[/_.:-])(?:embeddings?|embed|rerank(?:er)?|whisper|tts|stable-diffusion|flux)(?:$|[/_.:-])", wire, re.I)
+ 
+ 
+ @dataclass(frozen=True)
+--- a/rt002_multimodel_reconciliation.json
++++ b/rt002_multimodel_reconciliation.json
+@@ -18,7 +18,7 @@
+       "account_owner_lock": "e4ab08d7bfd106d0aab3078d4f7bc055b5d7b57ecdd369f7251dc28b0eea32f3"
+     },
+     "ordinary_chat_bridge.py": {
+-      "OrdinaryCoreAdapter": "936369a3b0c54ee3995c242d8904ac82895071b7b0022331258c4563b175d954",
++      "OrdinaryCoreAdapter": "128678203badcc394b1bf1c8a5dcd328ae8b0631c40a2627aebbb391acdf9c25",
+       "_UsageCapture": "e39c1c6ed5f4c98a514c8e4ea138ec34f6f5944a7aaa449e5859511a4e8c0d55"
+     },
+     "launcher.py": {
+@@ -40,38 +40,44 @@
+       "_consent_binding": "3ffb11c04322dcf8cadbfc891b7d618724735257faeba87b72d0a81141b5e8ed"
+     },
+     "cloudru_transport.py": {
+-      "CloudRuTransport": "9e76db2372a3eeb46a2d4fc8eeab4e77a51406519fb43ddfb83391fab784922c",
+-      "WireRequest": "34276c9c21f6b16c4422669745e19cad1d2b9c12739e011ce6527d36123904f1"
++      "CloudRuTransport": "caf3b5e334fe0d1dddc351a890798ea36e644b1a1992acdf7fcf1829c5958096",
++      "WireRequest": "34276c9c21f6b16c4422669745e19cad1d2b9c12739e011ce6527d36123904f1",
++      "prepare": "0415f570a05cbb3daeb3acb51bc116bae8c5439f01044be22bb1e206beb4bf06",
++      "verify": "9a51a42474b9d73d63c75dfdaec9cfab28eb5bbb4cd12c01a2836b6b63384383",
++      "bound_model": "2bc79c0bd5df3794731c6df84128eed14efba4ac29ba1247427ff56583425568",
++      "stream_response": "7da4c85af623a82bf269d3cecc33fce8e85ec0ad36a3a9269869df659dac1c33"
+     },
+     "model_registry.py": {
+-      "CLOUDRU_BASE_URL": "2736e1a972cafca3fde66083fd24c2e001bf76ebac953f8b3d4f5f5bc65287af"
++      "CLOUDRU_BASE_URL": "2736e1a972cafca3fde66083fd24c2e001bf76ebac953f8b3d4f5f5bc65287af",
++      "cloudru_model_id": "254bf519076bc2287c48d41835cba358d0f42c58d694d1eaecb932eb93a74207",
++      "cloudru_text_candidate": "f2a1991f318cd6db5a948334e1370cc77db67253b713ff0033d1e51a9056d1c2"
+     },
+     "turn_service.py": {
+-      "TurnService._verify_offline_binding": "8327f2b0977287ca36f000e198ebf55398018187b2633f8c76f3a0517ec3f9ca"
++      "TurnService._verify_offline_binding": "b633c1b50ead02143590a5b5282bfc060b760787cd20969a45526126bddd0495"
+     }
+   },
+   "references": {
+     "gigachat_admission.py": "b9c12295f18eb3e9ac11b80eec51b0b8f5bf63f28d6c63e5821d7d1072abdc28",
+     "gigachat_transport.py": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "gigachat_runtime.py": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+-    "ordinary_chat_bridge.py": "2bc675b5e50f65a661a2cba0d9e7be6a9dad078a351ae80174c423cb2a39282e",
++    "ordinary_chat_bridge.py": "4e30475ac814a78755288467e67786b6fba65aa3a680c13defae922e4ab3e5cb",
+     "launcher.py": "f4b717469e0909100a901f8e7f136b979c9e8ce070d7a271051c95dcdce97d8c",
+     "model_cards.py": "37ea54bec37307b1a490b5028da3a1379695032da0f669a35f7c8e3b36be3329",
+-    "cloudru_transport.py": "b1c63ce6d913ae4981a12b46bbbd80ad91bcb62571a385856770da95e8c470f4",
++    "cloudru_transport.py": "ab6c164fcb1271018086d096ebe79c78f65eb704097297ed9bd11ca87a508c7b",
+     "model_registry.py": "6a201ed595782768380325dd8b3babde3a433f56ce61ce70a7da6acd099b06d8",
+-    "turn_service.py": "f3c78e917e7ec1ea817d3017858faf1ba2398e6fcc508a35dfc52fe549f8497d"
++    "turn_service.py": "3c313d23ed9187e6121a00e1070611830ec37eee3e49095ece1abb96af0c9368"
+   },
+   "policy_gates": {
+-    "web_alarm.ordinary_provider": "20452c1e70e266e74586fa8b651a475c2280d79bcc6fa4a6aa46ac473e4fa3b7",
+-    "web_alarm.ordinary_chat_bridge": "70fcc9e451281763edfbbb91f3b630d277c458cd21e35631305c7c0b2b82f3e3",
+-    "web_alarm.turn_service": "ca4d19efb80ab20ae8f7cf0918484521f5fc8c0c8898cfbc8e91324758e80ca3",
++    "web_alarm.ordinary_provider": "61f510ad1b135aa3d3363eebb148fa6d828d5df91f09bdbceebe696e7ca9a836",
++    "web_alarm.ordinary_chat_bridge": "37aed989d2960a7c7311dfac52495f8ebefbb0afe7c3b3a6c5999d2ca7467ea2",
++    "web_alarm.turn_service": "fe4fc5151df2552280ac5f344a8465f13760c60c3fa76abaf8a354b846c5ab82",
+     "web_alarm.ultra_chat": "2697e9ac36010cb3a075606620f046f1673bba43d6081d7cf06cd25d217b73e2",
+     "gigachat_admission": "c902f1faf5e810117284d92d0861fdfd44f131d19cb5fcc72599f085650428ce",
+     "gigachat_runtime": "6064049d11684bf59018b43534002dea667877a6a80a9fa0db438080ca2757db",
+     "web_alarm.live_bootstrap": "2afc0692a542b4d5f6619120009b93d7cfc92395bcbf5f7dcb866d6784155fbd",
+-    "web_alarm.standard_live": "7b51890a1c81b1261b08f43133313f191059f22591c0f8afc5d3695fb73d8b7c",
++    "web_alarm.standard_live": "794b386c826f98926046adf736befaf7d974ee67c73c8aa2e71f5f6965e26378",
+     "web_alarm.chat_sidebar": "3682365fffeadc749242ec503350476f40ccb6dc6f726b73585ed1ee30306380",
+-    "web_alarm.cloudru_transport": "e17d0dd64bfa9d610819d77a25d80d4502b989eab73155a52cdfd696af52612a"
++    "web_alarm.cloudru_transport": "329c0c9d10be904d4a46e874870db5fe100d2d89f52769278c7c5987f0f2147c"
+   },
+-  "review_note": "#666 source review: launcher main only authorises interactive standard --live; EVM run_check refuses Colibri LIVE and catalog reads snapshots; pinned original S1 reference census remains, extra dynamic EVM caller now exact. S2 current budget policy/ledger import gates explicitly pinned; unknown import root and opaque imports still DENY. Pure TEST model catalog separated from history read adapter. No production activation. Persistent STANDARD consent: reviewed existing account lease, runtime renewal and read-only Ordinary reconciliation; exact S1/S2 pins updated without adding network sinks or budget import roots. | 08.12.2026 CODEX-WUA-RT002-S1-STATIC-20261208-001: #729 launcher help name, #746 guarded Cloud.ru adapter, #754 API metadata. Exact Cloud.ru host, endpoint reference census and one GET/models or POST/chat/completions stream site; eight historical LLM sites unchanged. S2 policy pins not repinned by this S1 change."
++  "review_note": "#666 source review: launcher main only authorises interactive standard --live; EVM run_check refuses Colibri LIVE and catalog reads snapshots; pinned original S1 reference census remains, extra dynamic EVM caller now exact. S2 current budget policy/ledger import gates explicitly pinned; unknown import root and opaque imports still DENY. Pure TEST model catalog separated from history read adapter. No production activation. Persistent STANDARD consent: reviewed existing account lease, runtime renewal and read-only Ordinary reconciliation; exact S1/S2 pins updated without adding network sinks or budget import roots. | 08.12.2026 CODEX-WUA-RT002-S1-STATIC-20261208-001: #729 launcher help name, #746 guarded Cloud.ru adapter, #754 API metadata. Exact Cloud.ru host, endpoint reference census and one GET/models or POST/chat/completions stream site; eight historical LLM sites unchanged. S2 policy pins not repinned by this S1 change. | ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001 per owner amendment. Preserve exact Cloud.ru endpoint, SSE, accounting and no-retry checks. Bind wire to saved profile at acceptance, dispatch and recovery. Pin canonical identity, preparation and stream parser as well. Independent review pending."
+ }
+--- a/test_rt002_s1_routes.py
++++ b/test_rt002_s1_routes.py
+@@ -1105,7 +1105,7 @@
+ # Cloud.ru #746 extends this exact adapter with guarded STANDARD execution.
+ # Keep the full AST and reference census mandatory for every send path.
+ RECON_PINS["ordinary_chat_bridge.py"]["OrdinaryCoreAdapter"] = (
+-    "936369a3b0c54ee3995c242d8904ac82895071b7b0022331258c4563b175d954"
++    "128678203badcc394b1bf1c8a5dcd328ae8b0631c40a2627aebbb391acdf9c25"
+ )
+ 
+ 
+@@ -1703,6 +1703,11 @@
+                            "CLOUDRU_GET_OR_POST"): 1})
+         mutations = [
+             ("cloudru_transport.py", cloud, cloud.replace('("GET", "/models")', '("GET", "/other")', 1)),
++            ("cloudru_transport.py", cloud, cloud.replace("event[\"model\"] not in allowed", "False", 1)),
++            ("cloudru_transport.py", cloud, cloud.replace("expected=prepared.model.provider_model_id", "expected=WIRE_MODEL", 1)),
++            ("ordinary_chat_bridge.py", bridge, bridge.replace("body[\"model_ref\"] != self._cloud_model.model_id", "False", 1)),
++            ("turn_service.py", turn, turn.replace("snapshot[\"model\"] != vars(expected)", "False", 1)),
++            ("model_registry.py", model, model.replace("profile_id + ", "'' + ", 1)),
+             ("cloudru_transport.py", cloud, cloud.replace('retries=0', 'retries=1', 1)),
+             ("cloudru_transport.py", cloud, cloud.replace('follow_redirects=False', 'follow_redirects=True', 1)),
+             ("cloudru_transport.py", cloud, cloud.replace('            async with client.stream(method, request.url,',
+--- /dev/null
++++ b/test_web_alarm_api_model_diagnostics.py
+@@ -0,0 +1,289 @@
++"""Synthetic-only probes through the actual Ordinary endpoints and bounded transports."""
++import json
++import os
++from pathlib import Path
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++from uuid import uuid4
++
++import httpx
++from model_registry import CLOUDRU_WIRE_ID, cloudru_model_id
++from test_web_alarm_api_profiles import draft, selection
++from test_web_alarm_api_constructor import ROUTE
++from web_alarm.ordinary_provider import DIAGNOSTICS
++from web_alarm.standard_live import prepare_personal_chat
++from ultra_budget_ledger import BudgetLedger
++
++TEXT = "  Контроль 🌿\nТолько это сообщение.  "
++SECOND = "GigaChat/GigaChat-4-37B-A3"
++
++
++def confirmation(cards, mid, message=TEXT):
++    card = cards.card(mid)
++    return dict(api_profile="main", message=message, request_id=uuid4().hex,
++                revision=cards.external_api()["revision"],
++                **{k:card[k] for k in ("model_id","profile_id","provider_id","provider_model_id","settings_version")})
++
++
++def reply(wire, text="OFFLINE answer"):
++    events = [
++        {"model":wire, "choices":[{"index":0, "delta":{"content":text}, "finish_reason":"stop"}]},
++        {"choices":[], "usage":{"prompt_tokens":7, "completion_tokens":5, "total_tokens":12}}]
++    sse = "".join("data: "+json.dumps(e)+"\n\n" for e in events)+"data: [DONE]\n\n"
++    return httpx.Response(200, headers={"Content-Type":"text/event-stream"}, content=sse.encode())
++
++
++class ModelDiagnostics(unittest.TestCase):
++    def setUp(self):
++        from test_web_alarm_ordinary_application import CloudRuApplicationTests
++        self.case = c = CloudRuApplicationTests("test_cloudru_stream_standard_turn_reopen_and_ledger")
++        self.addCleanup(c.doCleanups)
++        c.setUp()
++        self.server, self.read, self.write, self.base, _, _ = c.app(factory=False)
++        self.server.web_alarm_launch = SimpleNamespace(standard=True)
++        self.server.web_alarm_instance = {"profile":"standard"}
++        self.cards = c.api.model_cards
++        self.personal, self.root, self.wid = prepare_personal_chat(c.api)
++        self.observed = []
++        self.mode = "answer"
++        transport = patch("web_alarm.cloudru_transport.httpx.AsyncHTTPTransport",
++                          side_effect=lambda **opts:httpx.MockTransport(self.exchange))
++        self.addCleanup(transport.stop)
++        transport.start()
++
++    def register(self, title="One"):
++        key = "SYNTHETIC-"+title
++        row = dict(base_revision=self.cards.external_api()["revision"], api_profile="main",
++                   connection=draft(None, title=title, diagnostic_limit_chars=1000, api_key=key, test_message=TEXT),
++                   selections=[selection(w, True) for w in (SECOND, CLOUDRU_WIRE_ID, "text/embedding-v1")])
++        status, saved = self.case.http(self.server, "POST", ROUTE, row, self.write)
++        self.assertEqual(status, 200)
++        return saved["saved_profile_id"]
++
++    def exchange(self, req):
++        self.assertEqual((req.method, str(req.url)), ("POST","https://foundation-models.api.cloud.ru/v1/chat/completions"))
++        data = json.loads(req.content)
++        self.observed.append((data, req.headers["authorization"], req.content))
++        if self.mode == "timeout":
++            raise httpx.ReadTimeout("synthetic")
++        if self.mode == "denied":
++            return httpx.Response(401)
++        return reply(data["model"] if self.mode == "answer" else CLOUDRU_WIRE_ID)
++
++    def send(self, mid, preview, auth=None):
++        return self.case.http(self.server, "POST", "/ultra/model-cards/"+mid+"/check",
++                              {"preview":preview}, self.write if auth is None else auth)
++
++    def test_exact_context_identity_ledger_replay_and_zero_working_history(self):
++        service = self.server.web_alarm_ultra_chat
++        before = service.chats(self.personal.workspace_id)["chats"]
++        for title in ("One", "Two"):
++            pid = self.register(title)
++            for wire in (SECOND, CLOUDRU_WIRE_ID):
++                mid = cloudru_model_id(pid,wire)
++                p = confirmation(self.cards, mid)
++                count = len(self.observed)
++                self.assertEqual(self.send(mid,p,auth={})[0],403)
++                status, result = self.send(mid,p)
++                self.assertEqual((status,result.get("outcome"),result.get("text")), (200,"CONFIRMED","OFFLINE answer"),result)
++                self.assertEqual(self.send(mid,p)[1],result)
++                self.assertEqual(len(self.observed),count+1)
++                data, auth, raw = self.observed[-1]
++                self.assertTrue(auth == "Bearer SYNTHETIC-"+title)
++                self.assertEqual(data["model"],wire)
++                self.assertEqual(data["messages"],[{"role":"user","content":p["message"]}])
++                self.assertEqual(set(data)-{"model","messages","stream","stream_options","max_tokens","temperature"},set())
++                from web_alarm.turn_service import identities
++                attempt = identities(self.wid, DIAGNOSTICS, p["request_id"])["attempt_id"]
++                _, envelope = BudgetLedger(self.root,self.wid).reservation(attempt)
++                self.assertEqual(envelope["wire_utf8"].encode(),raw)
++                self.assertEqual(self.cards.card(mid)["api"]["reason"],"CONFIRMED")
++                print("MOCK TRANSPORT ONLY",title,json.dumps(data,ensure_ascii=False),"exact_wire=True")
++        self.assertEqual(service.chats(self.personal.workspace_id)["chats"],before)
++        self.assertEqual(self.case.http(self.server,"GET",self.base+"/messages",headers=self.read)[1]["messages"],[])
++        reserved="/ultra/chat/workspaces/"+self.personal.workspace_id+"/chats/"+DIAGNOSTICS
++        self.assertEqual(self.case.http(self.server,"GET",reserved+"/messages",headers=self.read)[0],404)
++
++    def test_stale_foreign_and_nontext_denied_without_io(self):
++        a,b = self.register(),self.register("Two")
++        mid = cloudru_model_id(a,SECOND)
++        p = confirmation(self.cards,mid)
++        for override in (dict(profile_id=b),dict(message="Other"),dict(settings_version="other"),
++                         dict(model_id=cloudru_model_id(b,SECOND)),dict(api_profile="other"),dict(provider_id="gigachat"),
++                         dict(provider_model_id=CLOUDRU_WIRE_ID),dict(tools=[]),dict(revision=True)):
++            self.assertIn(self.send(mid,{**p,**override})[0],(400,409))
++        other = cloudru_model_id(a,"text/embedding-v1")
++        self.assertGreaterEqual(self.send(other,confirmation(self.cards,other))[0],400)
++        self.cards.save_external_api(dict(base_revision=p["revision"],api_profile="main",
++            connection=draft(a,title="One",diagnostic_limit_chars=1000,test_message="Other"),selections=[]))
++        self.assertEqual(self.send(mid,p)[0],409)
++        self.assertEqual(self.observed,[])
++
++    def test_unknown_wrong_wire_and_denial_do_not_repeat_or_erase_prior_success(self):
++        pid = self.register()
++        mid = cloudru_model_id(pid,SECOND)
++        self.assertEqual(self.send(mid,confirmation(self.cards,mid))[1]["outcome"],"CONFIRMED")
++        for i, self.mode in enumerate(("wrong","denied","timeout"),2):
++            r = self.send(mid,confirmation(self.cards,mid))[1]
++            self.assertIn(r.get("outcome"),("FAILED","UNKNOWN"),r)
++            self.assertEqual(len(self.observed),i)
++            card = self.cards.card(mid)
++            self.assertNotEqual(card["api"]["reason"],"CONFIRMED")
++            self.assertEqual(card["last_diagnostic_reply"],"OFFLINE answer")
++            self.assertIsNotNone(card["api"]["last_success_at"])
++            print("MOCK TRANSPORT ONLY",self.mode,r["outcome"],r["text"])
++
++    def test_catalog_beyond_old_row_cap_and_last_model_is_selectable_without_preflight(self):
++        pid = self.register()
++        wires = ["Cloud/Chat-%04d" % i for i in range(2051)]
++        actions = []
++        def catalog(request):
++            actions.append((request.method, str(request.url)))
++            return httpx.Response(200, json={"data":[{"id":w} for w in wires]})
++        revision = self.cards.external_api()["revision"]
++        with patch("web_alarm.cloudru_transport.httpx.AsyncHTTPTransport",
++                   side_effect=lambda **opts:httpx.MockTransport(catalog)):
++            status, state = self.case.http(self.server, "POST", ROUTE,
++                dict(base_revision=revision, api_profile="main", catalog_draft=draft(pid)), self.write)
++        self.assertEqual(actions,[("GET","https://foundation-models.api.cloud.ru/v1/models")])
++        self.assertEqual(status,200)
++        self.assertEqual(state["models"],wires)
++        self.assertIs(state["generation_confirmed"],False)
++        self.assertEqual(self.cards.external_api()["revision"],revision)
++        self.assertEqual(self.observed,[])
++        last = wires[-1]
++        mid = cloudru_model_id(pid,last)
++        self.assertIsNone(self.cards.external_pin(mid))
++        status, _ = self.case.http(self.server,"POST", ROUTE, dict(base_revision=revision,api_profile="main",
++            connection=draft(pid,title="One",diagnostic_limit_chars=1000,test_message=TEXT),
++            selections=[selection(last,True,True,overview=True)]), self.write)
++        self.assertEqual(status,200)
++        self.assertEqual(self.observed,[])
++        self.assertEqual(self.send(mid,confirmation(self.cards,mid))[1]["outcome"],"CONFIRMED")
++        self.assertEqual([r[0]["model"] for r in self.observed],[last])
++        print("MOCK TRANSPORT ONLY 2051 rows, one GET, zero implicit generation, explicit last ID",last)
++
++    def test_registered_secondary_ordinary_chat_and_recovery(self):
++        pid = self.register()
++        mid = cloudru_model_id(pid, SECOND)
++        self.assertEqual(self.case.http(self.server,"POST",self.base+"/model",{"model_ref":mid},self.write)[0],200)
++        body = {**self.case.body(), "model_ref":mid}
++        for _ in range(2):
++            status, row = self.case.http(self.server,"POST",self.base+"/turns",body,self.write)
++            self.assertEqual((status,row.get("state")),(200,"SUCCEEDED"),row)
++        self.assertEqual(len(self.observed),1)
++        self.assertEqual(self.observed[0][0]["model"],SECOND)
++        self.assertEqual(self.cards.card(mid)["api"]["last_success_source"],"chat")
++
++class NativeDiagnostics(unittest.TestCase):
++    def setUp(self):
++        import tempfile
++        from web_alarm.server import WebAlarmApi
++        from web_alarm.ordinary_provider import OrdinaryApplicationChatService, OrdinaryProviderFactory
++        import gigachat_transport as oauth
++        import gigachat_runtime as rt
++        from model_registry import get_model_spec
++        tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.api = WebAlarmApi(Path(tmp.name)/"web")
++        self.rec, self.root, self.wid = prepare_personal_chat(self.api)
++        self.cards = self.api.model_cards
++        self.service = OrdinaryApplicationChatService(self.api.registry, OrdinaryProviderFactory(), api=self.api)
++        self.service._registered_standard = lambda:True
++        self.checker = self.cards.checker
++        self.mid = "gigachat_2"
++        self.wire = get_model_spec(self.mid).provider_model_id
++        self.catalog = [self.wire, get_model_spec("gigachat_2_pro").provider_model_id]
++        self.posts = []
++        self.failure = False
++        def mock(req):
++            import time
++            if str(req.url) == oauth.OAUTH_URL:
++                return httpx.Response(200,json={"access_token":"SYNTHETIC-TOKEN","expires_at":int((time.time()+1700)*1000)})
++            if str(req.url) == rt.MODELS_URL:
++                return httpx.Response(403 if self.failure else 200,json={"data":[{"id":s} for s in self.catalog]})
++            self.assertEqual(str(req.url),oauth.CHAT_URL)
++            self.posts.append(req.content)
++            from web_alarm.standard_live import OBSERVED_MODEL
++            return httpx.Response(200,json={"model":OBSERVED_MODEL,"choices":[{"message":{"role":"assistant",
++                "content":"Synthetic answer"},"finish_reason":"stop"}],
++                "usage":{"prompt_tokens":7,"completion_tokens":5,"total_tokens":12}})
++        for p in (patch.dict(os.environ,{"GIGACHAT_CREDENTIALS":"SYNTHETIC","GIGACHAT_SCOPE":"GIGACHAT_API_PERS"}),
++                  patch("gigachat_runtime.httpx.AsyncHTTPTransport",side_effect=lambda **opts:httpx.MockTransport(mock))):
++            p.start()
++            self.addCleanup(p.stop)
++        self.addCleanup(self.close)
++        self.connection = dict(profile_id="gigachat-default",provider_id="gigachat",protocol="gigachat-oauth",
++            timeout_seconds=30,base_url=self.cards.external_api()["constructor"]["providers"]["gigachat"]["base_url"])
++        self.api.dispatch("POST",ROUTE,dict(base_revision=0,api_profile="main",connection=dict(self.connection,
++            title="Server",test_message=TEXT,diagnostic_limit_chars=1000),selections=[]))
++
++    def close(self):
++        s=self.service._factory._session
++        if s:
++            s.close()
++            self.service._factory._session=None
++
++    def send(self,p):
++        return self.api.dispatch("POST","/ultra/model-cards/"+self.mid+"/check",{"preview":p})[1]
++
++    def grant(self):
++        self.service.start_live({"confirmation":"GIGACHAT 6"})
++        return self.service._connection_state()[3]
++
++    def test_native_catalog_never_grants_then_restore_preserves_salt_and_exact_context(self):
++        def read():
++            return self.api.dispatch("POST",ROUTE,dict(base_revision=1,api_profile="main",catalog_draft=self.connection))[1]
++        self.assertEqual(set(read()["models"]),set(self.catalog))
++        self.assertFalse(self.checker.authorized)
++        self.assertEqual(self.posts,[])
++        before = self.grant()
++        self.assertTrue(read()["session_catalog"])
++        self.assertEqual(self.posts,[])
++        self.close()
++        self.assertEqual(self.service._connection_state()[0],"RESTORE_REQUIRED")
++        p = confirmation(self.cards,self.mid)
++        with patch("web_alarm.standard_live.save_standard_consent",side_effect=AssertionError("regrant")):
++            answer=self.send(p)
++            self.assertEqual(answer["outcome"],"CONFIRMED",answer)
++            self.assertEqual(self.service._connection_state()[3],before)
++            self.assertEqual(self.service._connection_state()[0],"ACTIVE")
++            self.assertEqual(self.send(confirmation(self.cards,self.mid))["outcome"],"CONFIRMED")
++            self.close()
++            self.assertEqual(self.grant(),before)
++        self.assertEqual(len(self.posts),2)
++        for payload in self.posts:
++            data=json.loads(payload)
++            self.assertEqual(data["messages"],[{"role":"user","content":p["message"]}])
++            self.assertNotIn("tools",data)
++            self.assertEqual(data["model"],self.wire)
++        print("MOCK TRANSPORT ONLY native ACTIVE/RESTORE_REQUIRED stable_salt=True",self.posts[0].decode())
++
++    def test_blocked_revoked_disabled_or_missing_target_no_generation(self):
++        from web_alarm.server import ApiError
++        with self.assertRaises(ApiError):
++            self.send(confirmation(self.cards,self.mid))
++        self.grant()
++        rev = self.cards.external_api()["revision"]
++        self.cards.set_enabled(self.mid,dict(base_revision=rev,enabled=False))
++        with self.assertRaises(ApiError):
++            self.send(confirmation(self.cards,self.mid))
++        self.cards.set_enabled(self.mid,dict(base_revision=rev+1,enabled=True))
++        self.close()
++        with patch.dict(os.environ,{"GIGACHAT_CREDENTIALS":"SYNTHETIC-CHANGED"}):
++            self.assertEqual(self.service._connection_state()[0],"BLOCKED")
++            with self.assertRaises(ApiError):
++                self.send(confirmation(self.cards,self.mid))
++        self.failure=True
++        with self.assertRaises(ApiError):
++            self.send(confirmation(self.cards,self.mid))
++        self.failure=False
++        self.catalog.remove(self.wire)
++        with self.assertRaises(ApiError):
++            self.send(confirmation(self.cards,self.mid))
++        self.service.stop_live({})
++        self.assertEqual(self.service._connection_state()[0],"INACTIVE")
++        with self.assertRaises(ApiError):
++            self.send(confirmation(self.cards,self.mid))
++        self.assertFalse(self.posts)
+--- a/test_web_alarm_api_profiles.py
++++ b/test_web_alarm_api_profiles.py
+@@ -43,6 +43,46 @@
+             info["api_key"] = KEY
+         info.update(changes)
+         return self.post(api_profile=owner, connection=info, selections=rows or [])
++
++    def test_eight_masks_legacy_writer_ratings_and_restart(self):
++        for i in range(8):
++            flags = [bool(i & bit) for bit in (1, 2, 4)]
++            args = dict(zip(("overview", "chat", "blueprints"), flags))
++            row = selection(WIRE, **args, description="Сильные стороны", ratings=["planner", "context"])
++            state = self.save(None if not i else pid,[row],test_message="Привет! 🌎")
++            pid = state["saved_profile_id"]
++            mid = self.cards._cloud_model_id(pid,WIRE)
++            self.restart()
++            observed = self.state()["constructor"]["models"][mid]
++            self.assertEqual({k:observed[k] for k in args},args)
++            self.assertEqual(observed["ratings"],["planner","context"])
++            self.assertEqual(self.state()["constructor"]["profiles"][pid]["test_message"],"Привет! 🌎")
++            self.assertTrue(self.cards.is_enabled(mid))
++            self.assertNotEqual(dict((r["role"], r["state"]) for r in self.cards.card(mid)["roles"])["planner"],"assigned")
++        before = self.cards.external_pin(mid)
++        self.save(pid,[selection(WIRE,overview=False,ratings=["executor"])])
++        self.save(pid,[selection(WIRE,True)])
++        other = self.post(new_api_profile="Проект")["saved_api_profile"]
++        second = self.save(None,[selection(WIRE,ratings=["verifier"])],owner=other)["saved_profile_id"]
++        self.restart()
++        entries = self.state()["constructor"]["models"]
++        self.assertEqual(entries[self.cards._cloud_model_id(second,WIRE)]["ratings"],["verifier"])
++        self.assertFalse(entries[mid]["overview"])
++        self.assertEqual(entries[mid]["ratings"],["executor"])
++        self.assertEqual(entries[mid]["description"],"Сильные стороны")
++        self.assertEqual(before,self.cards.external_pin(mid))
++
++    def test_malformed_preferences_and_secret_in_message_are_atomic(self):
++        pid = self.save(rows=[selection(WIRE)])["saved_profile_id"]
++        before = self.cards.settings_path.read_bytes()
++        for message in ("", "   ", "a"*501, KEY, "Привет\x00"):
++            with self.assertRaises(ApiError):
++                self.save(pid, test_message=message)
++        for args in ({"overview":1},{"ratings":["unknown"]},{"ratings":["chat","chat"]}):
++            with self.assertRaises(ApiError):
++                self.save(pid,[selection(WIRE,**args)])
++        self.assertEqual(before,self.cards.settings_path.read_bytes())
++        self.save(pid, test_message="Ю"*500)
+ 
+     def test_four_destinations_independent_and_no_implicit_removal(self):
+         flags = [(False, False), (True, False), (False, True), (True, True)]
+--- a/test_web_alarm_evm_ui.js
++++ b/test_web_alarm_evm_ui.js
+@@ -119,12 +119,12 @@
+   const pip = {document: {body: {style: {}, append(child) {this.child = child;}}, createElement: tag => document.createElement(tag)},
+     addEventListener(name, fn) {this.onclose = fn;}, close() {this.closed = true; this.onclose?.();}};
+   h.pip = pip;
+-  h.context = vm.createContext({document, console, AbortController,
++  h.context = vm.createContext({document, console, AbortController, crypto:require('node:crypto'),
+     location: {search: options.search || '', hash: options.hash || '', pathname: '/'},
+     ...(options.topmost ? {documentPictureInPicture: {requestWindow: async () => pip}} : {}),
+     setTimeout: (fn, ms) => {const t = setTimeout(fn, ms); t.unref(); return t;}, clearTimeout,
+     setInterval: () => 0, Date, localStorage: {getItem: () => null, setItem: () => {}, removeItem: () => {}},
+-    window: {confirm: message => {h.confirms.push(message); return options.confirm !== false;}, matchMedia: () => ({matches: false}), scrollTo: () => {}, addEventListener: () => {},
++    window: {confirm: message => {h.confirms.push(message); return options.confirm !== false;}, matchMedia: () => ({matches: false}), scrollTo: () => {}, addEventListener: (k,f) => {if(k==='storage')h.storage=f},
+       open: (url, name, features) => {h.popups.push({url, name, features}); return options.popupBlocked ? null : {focus() {this.focused = true;}};},
+       close: () => {h.windowClosed = true;}},
+     navigator: {locks: {request: async (k, o, fn) => fn({name: k})}, clipboard: {writeText: async () => {}}},
+@@ -140,7 +140,7 @@
+   h.run = code => vm.runInContext(code, h.context);
+   h.evmCalls = () => h.calls.filter(c => c.url.startsWith('/ultra/'));
+   h.posts = url => h.calls.filter(c => c.method === 'POST' && (!url || c.url === url)).map(c => JSON.parse(c.body));
+-  h.list = id => h.el(id).children;
++  h.list = id => id==='evmApiList'?h.findAll(h.el(id),n=>n.getAttribute('data-section')==='api'):h.el(id).children;
+   h.cards = () => h.list('evmApiList');
+   h.find = (root, pred) => {if (pred(root)) return root; for (const c of root.children || []) {const f = h.find(c, pred); if (f) return f;} return null;};
+   h.findAll = (root, pred, out = []) => {if (pred(root)) out.push(root); for (const c of root.children || []) h.findAll(c, pred, out); return out;};
+@@ -174,7 +174,7 @@
+       const list = h.el('evm' + name + 'List');
+       h.el('evm' + name + 'Col').getBoundingClientRect = () => rect(left, 100, 280, 800);
+       list.getBoundingClientRect = () => rect(left + 14, 150, 252, Math.max(12, list.children.length * 48 - 8));
+-      list.children.forEach((card, i) => {const r = rect(left + 14, 150 + i * 48, 252, 40); card.getBoundingClientRect = () => r; h.head(card).getBoundingClientRect = () => r;});
++      h.list(list.id).forEach((card, i) => {const r = rect(left + 14, 150 + i * 48, 252, 40); card.getBoundingClientRect = () => r; h.head(card).getBoundingClientRect = () => r;});
+     }
+   };
+   h.press = (card, x, y, extra = {}) => {const e = ev({button: 0, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', target: h.opener(card), ...extra}); h.head(card).onpointerdown(e); return e;};
+@@ -249,7 +249,7 @@
+   await h.openEvm(list, cards([mcard('alpha', 'Alpha', {params_billion: 390, api: api('green', 'CONFIRMED')}), mcard('beta', 'Beta'), mcard('gamma', 'Gamma')],
+     {view: {state: 'SAVED', revision: 7, hidden: 0, sections: {favorites: [], api: ['api:prov:gamma', 'api:prov:alpha', 'api:prov:beta'], mcp: [], local: []}}}));
+   assert.equal(h.el('evmView').hidden, false);
+-  assert.deepEqual([...source.matchAll(/<h3 id="evm(Fav|Api|Mcp|Local)Title">([^<]+)<\/h3>/g)].map(m => m[2]), ['★ Избранное', 'API', 'MCP / Агенты', 'Локальные LLM']);
++  assert.deepEqual([...source.matchAll(/<h3 id="evm(Fav|Api|Mcp|Local)Title">(.+?)<\/h3>/g)].map(m => m[2].replace(/<[^>]+>/g,"")), ['★ Избранное', 'Профиль API', 'MCP / Агенты', 'Локальные LLM']);
+   assert.deepEqual(h.ids('evmApiList'), ['api:prov:gamma', 'api:prov:alpha', 'api:prov:beta']);
+   const alpha = h.cards()[1];
+   assert.equal(alpha.tag, 'article');
+@@ -265,7 +265,7 @@
+   assert.equal(h.dot(alpha).getAttribute('data-api'), 'green:CONFIRMED');
+   assert.doesNotMatch(h.cards()[0].textContent, /млрд/, 'an unknown parameter count is not shown in the compact card');
+   for (const card of h.cards()) {
+-    assert.deepEqual(h.findAll(card, e => e.tag === 'button').map(b => b.className), ['copen', 'cquick', 'cquick', 'star'], 'the compact card: open, pin, external and star');
++    assert.deepEqual(h.findAll(card, e => e.tag === 'button').map(b => b.className), ['copen', 'cquick', 'cquick', 'model-play', 'star'], 'the compact card: open, pin, external and star');
+     assert.deepEqual([h.quickBtn(card).getAttribute('aria-haspopup'), h.quickBtn(card).getAttribute('aria-expanded')], ['dialog', 'false']);
+     assert.match(h.quickBtn(card).getAttribute('aria-label'), /^Закрепить в отдельном окне: /);
+     assert.equal(h.roles(card).length, 0);
+@@ -282,7 +282,7 @@
+   assert.equal(h.el('evmSummary').textContent, '✓ 1 · △ 0 · ! 0 · ◷ 0 · × 2 · ○ 0 · ? 0');
+   assert.equal(h.el('evmState').textContent, 'Моделей в реестре: 3');
+   assert.equal(h.el('showWorkspaces').hidden, true, 'operator-only mobile toggles stay hidden in EVM');
+-  assert.deepEqual(h.evmCalls().filter(c => c.method === 'GET' && !c.url.includes('selection')).map(c => c.url).sort(), ['/ultra/connections', '/ultra/model-cards',editorUrl]);
++  assert.deepEqual(h.evmCalls().filter(c => c.method === 'GET' && !c.url.includes('selection')).map(c => c.url).sort(), ['/ultra/connections', '/ultra/model-cards',editorUrl,editorUrl], 'EVM refreshes the directory after the unavailable startup read');
+   assert.equal(source.includes('id="evmChatModel"'), false, 'the large chat-model block left EVM');
+   assert.match(source, /Нажмите на карточку — она раскроется\. Ctrl \+ наведение — просмотр/);
+ });
+@@ -373,6 +373,7 @@
+   let alphaEnabled = false, cloudEnabled = true;
+   const setup = () => {
+     const h = harness();
++    h.run("apiSession.owner='main';apiSession.directory={models:{cloud:{profile_id:'c',chat:true}},profiles:{c:{api_profile:'main'}}}");
+     h.routes.set('/ultra/connections', () => catalog([
+       conn('alpha', 'Alpha', {status: alphaEnabled ? 'REGISTERED' : 'DISABLED', selectable: alphaEnabled}),
+       conn('cloud', 'Cloud.ru', {connection_id: 'api:cloudru:cloud', provider: 'cloudru',
+@@ -651,7 +652,12 @@
+     h.button(h.inline(h.cards()[0]), 'Проверить чат').onclick(); await settle();
+     assert.match(h.el('evmCheckNote').textContent, /может тарифицироваться/);
+     h.el('evmCheckSend').onclick(); await settle();
+-    assert.deepEqual(h.calls.filter(c => c.method === 'POST').map(c => [c.url, c.body]), [['/ultra/model-cards/alpha/check', '{}']]);
++    const posts=h.calls.filter(c=>c.method==='POST');
++    assert.deepEqual(posts.map(c=>c.url),['/ultra/model-cards/alpha/check']);
++    const {preview}=JSON.parse(posts[0].body);
++    assert.match(preview.request_id,/^[0-9a-f]{32}$/);
++    assert.deepEqual(preview,{api_profile:'main',profile_id:'prov-default',revision:4,model_id:'alpha',provider_id:'prov',
++      provider_model_id:'P-alpha',settings_version:'v1',message:'Тест.',request_id:preview.request_id});
+     assert.equal(h.confirms.length, 1);
+     assert.match(h.el('evmCheckOutput').textContent, expected);
+     assert.equal(h.el('evmCheckOutput').className, cls);
+@@ -978,6 +984,7 @@
+ 
+ test('E27 favourites by star: a reference, its own order, its source as it is now', async () => {
+   const h = harness(); await settle();
++  h.run("apiSession.owner='main'");
+   let status = api('red', 'NEVER_CONFIRMED'), favs = [], revision = 7;
+   h.routes.set('/ultra/connections', () => catalog([conn('a', 'A'), conn('b', 'B')]));
+   h.routes.set('/ultra/model-cards', () => cards([mcard('a', 'A'), mcard('b', 'B', {api: status})],
+@@ -1884,7 +1891,7 @@
+   for(const tab of ['conn','model','more']){
+     const h=await cloudEditor({blank:true});
+     assert.equal(h.run('apiSession.owner'),'');assert.equal(h.el('externalApiName').disabled,true);
+-    assert.equal(h.el('apiCount').textContent,'Выберите профиль');
++    assert.equal(h.el('apiCount').textContent,'Выберите свой профиль API');
+     assert.equal(h.el('apiConnections').children.length,0);assert.equal(h.el('externalApiKey').disabled,true);
+     h.run("selectTab('"+tab+"')");h.el('apiOwner').value='main';await h.el('apiOwner').onchange();
+     assert.equal(h.el('externalApiName').value,'Основной профиль');
+@@ -1965,3 +1972,145 @@
+   }
+   assert.equal(h.writes().length,0);
+ });
++
++test('Full provider catalog keeps the last selectable ID and never auto-registers or sends',async()=>{
++  const h=await cloudEditor(),models=Array.from({length:2051},(_,i)=>'Cloud/Chat-'+i);
++  h.onEditorPost=()=>({outcome:'CATALOG_READ',generation_confirmed:false,models});
++  await h.el('apiCheck').onclick();
++  assert.ok(h.el('apiRows').children.length>=models.length);
++  assert.equal(h.run('changedRows().length'),0);
++  typeApi(h,'apiSearch','Cloud/Chat-2050');
++  assert.equal(h.el('apiRows').children.length,1);
++  const flag=h.el('apiRows').children[0].children[2].children[0];flag.checked=true;flag.onchange();
++  assert.equal(h.run('changedRows().length'),1);
++  assert.equal(h.run('changedRows()[0].provider_model_id'),models.at(-1));
++  assert.equal(h.writes().length,1);assert.ok(h.writes()[0].catalog_draft);
++});
++
++test('H77-SYNC remote profile survives saving A exactly once in second editor',async()=>{
++  const first=await cloudEditor(),second=await cloudEditor(),values=new Map();
++  for(const h of [first,second])h.context.localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
++  typeApi(second,'externalApiName','Сохранить в A');
++  second.onEditorPost=()=>({...second.apiEditor,revision:5,saved_profile_id:'cloud-A'});
++  await first.run("chooseApiProfile('personal')");
++  const pending=second.run("syncApiSession({kind:'api_profile',session:'unit',...currentSelection()})");
++  second.el('apiDecisionSave').onclick();await pending;await settle();
++  assert.equal(second.writes().length,1);assert.equal(second.writes()[0].api_profile,'main');
++  assert.equal(second.writes()[0].connection.title,'Сохранить в A');
++  assert.equal(second.el('apiOwner').value,'personal');
++  await first.run('syncApiSession()');
++  assert.equal(first.run('currentSelection().owner'),'personal');
++  assert.equal(first.el('apiOwner').value,'personal');
++});
++test('H77-KEY rejected value stays rejected across same-provider template and leave-save',async()=>{
++  const h=await cloudEditor();
++  h.apiEditor.constructor.templates.other={values:{provider_id:'cloudru',protocol:'openai-chat',timeout_seconds:47}};
++  await h.run("openConstructor('remote')");
++  typeApi(h,'externalApiKey','SYNTHETIC-DENIED');
++  h.onEditorPost=()=>({outcome:'CATALOG_DENIED',models:[],generation_confirmed:false});
++  await h.el('apiCheck').onclick();assert.equal(h.run('editor.rejected'),true);
++  h.el('externalApiTemplate').value='other';h.el('externalApiTemplate').onchange();
++  assert.equal(h.el('externalApiTimeout').value,'47');
++  typeApi(h,'externalApiName','Новое имя');typeApi(h,'evmSetDiagLimit','901');
++  await h.el('externalApiSave').onclick();
++  h.el('apiOwner').value='personal';const pending=h.el('apiOwner').onchange();
++  h.el('apiDecisionSave').onclick();await pending;
++  assert.equal(h.writes().filter(b=>b.connection).length,0);
++  assert.equal(h.run('apiSession.owner'),'main');
++  assert.equal(h.el('externalApiSave').disabled,true);
++  typeApi(h,'externalApiKey','SYNTHETIC-NEW');assert.equal(h.el('externalApiSave').disabled,false);
++});
++
++test('Tree selection, preference isolation, empty branches and independent assignment vs rating', async()=>{
++  const h=harness({blank:true});await settle();
++  const c=mcard('a','Identical',{roles:[{role:'chat',state:'assigned'},{role:'r_plan',state:'not_assigned'}]});
++  await h.openEvm([conn('a','Identical'),conn('b','Identical')],cards([c,mcard('b','Identical',{profile_id:'prov-second'})]));
++  assert.equal(h.cards().length,0);assert.match(h.el('evmApiList').textContent,/Выберите свой профиль/);
++  const values=new Map();
++  h.context.localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
++  const dir=h.apiEditor.constructor;
++  dir.profiles['prov-second'].title=dir.profiles['prov-default'].title;
++  dir.models.b.overview=false;
++  await h.run("chooseApiProfile('main')");
++  const branches=()=>h.el('evmApiList').children;
++  assert.equal(branches().length,2);assert.equal(h.cards().length,1);
++  assert.ok(branches().every(b=>b.children[1].hidden));
++  for(const row of branches())row.children[0].children[0].onclick();
++  h.run('renderEvm()');assert.ok(branches().every(b=>!b.children[1].hidden));
++  assert.equal(branches()[1].children[0].children[1].textContent,'⚙ Настройки');
++  await h.run("chooseApiProfile('personal')");
++  assert.equal(h.cards().length,0);assert.equal(branches().length,0);
++  await h.run("chooseApiProfile('main')");
++  assert.ok(branches().every(b=>!b.children[1].hidden));
++  h.run("chatTurn.ordinary=true;chat.chat={};chatTurn.model='b'");
++  assert.equal(h.run("roleSource(cardData('a')).get('chat')"),'not_assigned');
++  const box=await h.full(h.cards()[0],'inline');
++  const rating=h.find(box,x=>x.getAttribute('data-role')==='r_plan').children[1];
++  h.onEditorPost=b=>{
++    Object.assign(dir.models.a,b.selections[0]);h.apiEditor.revision++;
++    return h.apiEditor
++  };
++  rating.checked=true;await rating.onchange();
++  const f=h.inline(h.cards()[0]),r=h.find(f,x=>x.getAttribute('data-role')==='r_plan');
++  assert.equal(r.children[1].checked,true);assert.equal(r.getAttribute('data-state'),'not_assigned');
++  const chat=h.find(f,x=>x.getAttribute('aria-label')==='В чат · Identical');
++  chat.checked=false;await chat.onchange();
++  assert.equal(h.run("apiModelVisible(cardData('a'),'chat')"),false);
++  assert.equal(h.run("apiModelVisible(cardData('a'),'blueprints')"),true);
++  assert.equal(h.writes().length,2);assert.deepEqual(h.writes()[0].selections[0].ratings,['r_plan']);
++  assert.ok(h.writes().every(x=>!('api_key' in x.connection)&&x.connection.profile_id==='prov-default'));
++});
++test('Constructor ignores backdrop, real undo, explicit range and test-message validation',async()=>{
++  const h=await cloudEditor();
++  h.el('evmSettingsWindow').onclick?.({target:h.el('evmSettingsWindow')});assert.equal(h.el('evmSettingsWindow').hidden,false);
++  typeApi(h,'externalApiTimeout','31');assert.equal(h.run('editor.dirty'),true);
++  typeApi(h,'externalApiTimeout','30');assert.equal(h.run('editor.dirty'),false);
++  typeApi(h,'externalApiTimeout','4');await h.el('externalApiSave').onclick();
++  assert.match(h.el('evmSetError').textContent,/5 до 120/);typeApi(h,'externalApiTimeout','30');
++  for(const value of ['   ','x'.repeat(501)]){
++    typeApi(h,'apiTestMessage',value);await h.el('externalApiSave').onclick();
++    assert.match(h.el('evmSetError').textContent,/500/);assert.equal(h.el('apiTestMessage').value,value)
++  }
++  h.el('resetTestMessage').onclick();assert.equal(h.run('editor.dirty'),false);assert.equal(h.writes().length,0);
++});
++test('H77 remote dirty discard, stay, failed CAS, repeated switch and fallback storage',async()=>{
++  for(const decision of ['apiDiscard','apiStay','apiDecisionSave']){
++    const h=await cloudEditor();typeApi(h,'externalApiName','Draft A');
++    const sent=[];const b={owner:'personal',connection:'',revision:4,stamp:'second'};
++    h.context.localStorage={getItem:()=>JSON.stringify(b),setItem:(k,v)=>sent.push(k)};
++    h.onEditorPost=()=>({httpError:true,status:409,data:{error:{code:'settings_revision_conflict'}}});
++    h.storage({key:h.run('profileKey()')});await settle();
++    h.el(decision).onclick();await settle();
++    assert.equal(h.run('apiSession.owner'),decision==='apiDiscard'?'personal':'main');
++    if(decision!=='apiDiscard')assert.equal(h.el('externalApiName').value,'Draft A');
++    assert.equal(sent.length,0);
++    await h.run("syncApiSession({kind:'api_profile',session:'unit',stamp:'older',owner:'main'})");
++    assert.equal(h.run('editor.decision'),null)
++  }
++  const h=await cloudEditor();typeApi(h,'externalApiName','A');
++  let done;h.onEditorPost=()=>new Promise(r=>{done=r});
++  const pending=h.run("syncApiSession({kind:'api_profile',session:'unit',owner:'personal',connection:''})");
++  h.el('apiDecisionSave').onclick();await settle();
++  await h.run("syncApiSession({kind:'api_profile',session:'unit',owner:'main',connection:'cloud-A'})");
++  done({...h.apiEditor,revision:5,saved_profile_id:'cloud-A'});await pending;
++  assert.equal(h.run('apiSession.owner'),'main');assert.equal(h.writes().length,1);
++});
++test('RESTORE_REQUIRED Play uses exact preview. Late settings change and repeated clicks cannot send',async()=>{
++  const h=harness();await settle();
++  h.routes.set('/ui/ultra-chat/capability',()=>({turn_test:{mode:'ORDINARY',provider_state:'RESTORE_REQUIRED',real_available:false}}));
++  await h.openEvm([conn('a','A')],cards([mcard('a','A',{provider_id:'gigachat'})],{live_check:{authorized:true}}));
++  const msg='  Привет 🌱\nмир  ';
++  h.run("apiSession.directory.profiles['prov-default'].test_message="+JSON.stringify(msg));
++  const open=()=>h.find(h.cards()[0],el=>el.className==='model-play').onclick();
++  open();assert.equal(h.el('evmCheckSend').disabled,false);assert.equal(h.el('evmCheckConnect').hidden,true);
++  assert.equal(h.el('checkMessage').textContent,msg);assert.equal(h.posts().length,0);
++  h.run('apiSession.revision++');await h.el('evmCheckSend').onclick();
++  assert.equal(h.posts().length,0);
++  h.el('evmCheckClose').onclick();open();
++  const url='/ultra/model-cards/a/check';
++  h.routes.set(url,()=>({outcome:'UNKNOWN',text:'deadline'}));
++  await Promise.all([h.el('evmCheckSend').onclick(),h.el('evmCheckSend').onclick()]);
++  await h.el('evmCheckSend').onclick();
++  assert.equal(h.posts(url).length,1);assert.equal(h.posts(url)[0].preview.message,msg);
++  assert.equal(h.posts('/ultra/chat/live/start').length,0);
++});
+--- a/web_alarm/api_profiles.py
++++ b/web_alarm/api_profiles.py
+@@ -9,7 +9,7 @@
+ import re
+ from uuid import uuid4
+ 
+-from .model_cards import (CheckRefusedError, LIMITS, ModelCardRequestError, ModelCardsStoreError,
++from .model_cards import (CheckRefusedError, LIMITS, ROLES, TEST_MESSAGE, ModelCardRequestError, ModelCardsStoreError,
+                           SettingsConflictError, _clean_description, _clean_params, _clean_title,
+                           _int_in, default_profile_id)
+ 
+@@ -53,13 +53,33 @@
+     return owner
+ 
+ 
++MESSAGE_LIMIT = 500
++
++
++def check_message(value):
++    if (type(value) is not str or not value.strip() or len(value) > MESSAGE_LIMIT or
++            any(not char.isprintable() and char != "\n" for char in value)):
++        raise ModelCardRequestError("Expected a visible test message of 1–500 characters")
++    return value
++
++
++def ratings(value):
++    if (type(value) is not list or not all(type(v) is str for v in value)
++            or len(set(value)) != len(value) or set(value) - {role.role for role in ROLES}):
++        raise ModelCardRequestError("Invalid personal role ratings")
++    return list(value)
++
++
+ def destinations(model):
+     # The old selector exposed all its registered models, subject to normal
+     # availability. Neither preference changes enablement or execution.
+     values = model.get("destinations", {field: True for field in DESTINATIONS})
+     if type(values) is not dict or set(values) != set(DESTINATIONS) or not all(type(v) is bool for v in values.values()):
+         raise ModelCardsStoreError("Invalid model visibility")
+-    return dict(values)
++    # Keep the H77 pair readable by older installations, even after rollback.
++    if type(model.get("overview", True)) is not bool:
++        raise ModelCardsStoreError("Invalid overview preference")
++    return {**values, "overview":model.get("overview", True)}
+ 
+ 
+ def present(cards, response, session):
+@@ -68,15 +88,21 @@
+     if revision != response["revision"]:
+         raise SettingsConflictError("Settings changed; reload and repeat")
+     directory = response["constructor"]
+-    directory.update(api_profiles=groups(raw), limits={k:list(v) for k,v in LIMITS.items()})
++    directory.update(default_test_message=TEST_MESSAGE, message_limit=MESSAGE_LIMIT, api_profiles=groups(raw), limits={k:list(v) for k,v in LIMITS.items()})
++    checker = cards.checker
++    directory["cloudru_diagnostics"] = hasattr(checker, "cloud_available") and checker.cloud_available()
+     for pid, item in directory["profiles"].items():
+         stored = raw.get("profiles", {}).get(pid, {})
+         owner = stored.get("api_profile", DEFAULT)
+         require_access(raw, owner)
+         item["api_profile"] = owner
++        item["test_message"] = check_message(stored.get("test_message", TEST_MESSAGE))
+     for mid, entry in directory["models"].items():
+         model = models.get(mid, {})
+-        entry.update(destinations(model))
++        if entry["provider_id"] == "cloudru":
++            from model_registry import cloudru_text_candidate
++            entry["text_candidate"] = cloudru_text_candidate(entry["provider_model_id"])
++        entry.update(destinations(model), ratings=ratings(model.get("ratings", [])))
+         for name in ("description", "params_billion"):
+             if name in model:
+                 entry[name] = model[name]
+@@ -103,7 +129,7 @@
+ 
+ def connection_edit(cards, values):
+     fields = TEMPLATE_KEYS | {"profile_id", "title"}
+-    if type(values) is not dict or not fields <= values.keys() <= fields | {"api_key"}:
++    if type(values) is not dict or not fields <= values.keys() <= fields | {"api_key", "test_message"}:
+         raise ModelCardRequestError("Invalid connection fields")
+     definition(cards, values)
+     return {k:v for k,v in values.items() if k != "base_url"}
+@@ -117,7 +143,7 @@
+         raise ModelCardRequestError("Expected model selections")
+     seen, texts = set(), []
+     fields = {"provider_model_id", *DESTINATIONS}
+-    extras = {"display_name":_clean_title, "description":_clean_description, "params_billion":_clean_params}
++    extras = {"overview":cards._model_switch, "ratings":ratings, "display_name":_clean_title, "description":_clean_description, "params_billion":_clean_params}
+     for row in rows:
+         if type(row) is not dict or not fields <= row.keys() <= fields | extras.keys():
+             raise ModelCardRequestError("Invalid model selection fields")
+@@ -144,6 +170,34 @@
+     return texts
+ 
+ 
++def verified_preview(cards, mid, preview):
++    """No client-selected endpoint, prompt, context or credential."""
++    from model_registry import cloudru_text_candidate
++    revision, profiles, models, raw = cards._external_snapshot()
++    if type(preview.get("revision")) is not int or preview.get("revision") != revision:
++        raise SettingsConflictError("Stale diagnostic preview")
++    card = cards.card(mid)
++    pid = card["profile_id"]
++    provider = card["provider_id"]
++    if (provider not in ("cloudru", "gigachat") or card["is_local"] or not card["enabled"]
++            or (provider == "gigachat" and not card["registry_enabled"])
++            or (provider == "cloudru" and not cloudru_text_candidate(card["provider_model_id"]))):
++        raise CheckRefusedError("Model is disabled or incompatible")
++    row = profiles.get(pid, {})
++    require_access(raw, preview.get("api_profile"), row)
++    message = check_message(row.get("test_message", TEST_MESSAGE))
++    cards._protect_text(profiles, [message])
++    nonce = preview.get("request_id")
++    if type(nonce) is not str or not re.fullmatch(r"[a-f0-9]{32}", nonce):
++        raise ModelCardRequestError("Invalid diagnostic request identity")
++    expected = dict(revision=revision, api_profile=row.get("api_profile", DEFAULT), profile_id=pid,
++                    model_id=mid, provider_id=provider, provider_model_id=card["provider_model_id"],
++                    settings_version=card["settings_version"], message=message, request_id=nonce)
++    if preview != expected or cards._external_snapshot()[0] != revision:
++        raise SettingsConflictError("Preview changed")
++    return card, message, _int_in("diagnostic_limit_chars", row.get("diagnostic_limit_chars", 1000))
++
++
+ def catalog(cards, body, access):
+     """Explicit, credential-safe GET /models. No model check, admission or save."""
+     from .cloudru_transport import CloudRuTransport, InvalidStream
+@@ -175,6 +229,19 @@
+     if not proto["catalog"]:
+         if "api_key" in info:
+             raise ModelCardRequestError("Server credentials only")
++        if info["provider_id"] == "gigachat" and hasattr(cards.checker, "server_catalog"):
++            try:
++                native = cards.checker.server_catalog()
++            except Exception:
++                return result("CATALOG_UNAVAILABLE")
++            if native is not None:
++                if cards._external_snapshot()[0] != revision:
++                    raise SettingsConflictError("Catalog changed")
++                available, cached = native
++                from model_registry import list_model_specs
++                known = [s.provider_model_id for s in list_model_specs() if s.provider == "gigachat"
++                         and not s.is_local and s.provider_model_id in available]
++                return {**result("CATALOG_READ" if known else "CATALOG_EMPTY", known), "session_catalog":cached}
+         return result("CATALOG_UNSUPPORTED")
+     if proto["auth"] != "dpapi" or info["provider_id"] != "cloudru" or access is None:
+         raise CheckRefusedError("Catalog access unavailable")
+--- a/web_alarm/cloudru_transport.py
++++ b/web_alarm/cloudru_transport.py
+@@ -19,7 +19,6 @@
+ MODE = "CLOUDRU_OFFLINE"
+ REAL_MODE = "CLOUDRU_REAL"
+ STANDARD_CATALOG_BYTES = 1024 * 1024
+-STANDARD_CATALOG_ROWS = 2048
+ 
+ 
+ @dataclass(frozen=True)
+@@ -53,24 +52,34 @@
+     return {**prepared.payload, "stream": True, "stream_options": {"include_usage": True}}
+ 
+ 
+-def prepare(context, text, context_ref, limits):
++def bound_model(profile_id, wire):
++    from model_registry import cloudru_model_id, cloudru_text_candidate
++    mid = cloudru_model_id(profile_id, wire)
++    if not cloudru_text_candidate(wire):
++        raise chat.PreparationError("incompatible_model")
++    if mid == MODEL_ID:
++        return MODEL
++    return chat.ModelSpec(mid, wire, "cloudru", wire)
++
++
++def prepare(context, text, context_ref, limits, *, model=MODEL):
+     # Reuse the common bounded role/text validator. Its built-in model is
+     # used for validation only. The stored reference binds the actual Cloud.ru wire.
+     validated = chat.prepare_request(model_id="gigachat_2", context=context, user_text=text,
+                                      context_ref=context_ref, limits=limits)
+-    prepared = replace(validated, model=MODEL)
++    prepared = replace(validated, model=model)
+     stream_payload = payload(prepared)
+     if len(canonical_json_text(stream_payload).encode("utf-8")) > limits.max_request_bytes:
+         raise chat.PreparationError("limit_exceeded")
+     binding = {"payload": stream_payload, "context_ref": context_ref,
+-               "model": vars(MODEL), "limits": vars(limits)}
++               "model": vars(model), "limits": vars(limits)}
+     return replace(prepared, request_ref="sha256:" + hashlib.sha256(
+         canonical_json_text(binding).encode("utf-8")).hexdigest())
+ 
+ 
+-def verify(prepared):
++def verify(prepared, *, model=MODEL):
+     return prepared == prepare([vars(m) for m in prepared.messages[:-1]], prepared.messages[-1].content,
+-                               prepared.context_ref, prepared.limits)
++                               prepared.context_ref, prepared.limits, model=model)
+ 
+ 
+ class InvalidStream(ValueError):
+@@ -128,7 +137,8 @@
+             await close()
+ 
+ 
+-async def stream_response(reply, limit, cancelled, key):
++async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL):
++    allowed = RESPONSE_IDS if expected == WIRE_MODEL else (expected,)
+     buffer = bytearray()
+     fields = []
+     answer = []
+@@ -158,7 +168,7 @@
+             if "error" in event:
+                 raise InvalidStream("provider error event")
+             if "model" in event:
+-                if event["model"] not in RESPONSE_IDS or model_seen not in (None, event["model"]):
++                if event["model"] not in allowed or model_seen not in (None, event["model"]):
+                     raise InvalidStream("provider model mismatch")
+                 model_seen = event["model"]
+             choices = event.get("choices")
+@@ -196,7 +206,7 @@
+     content = "".join(answer)
+     if key in content:
+         raise InvalidStream("credential echo")
+-    return {"model": WIRE_MODEL, "choices": [{"message": {"role": "assistant", "content": content},
++    return {"model": expected, "choices": [{"message": {"role": "assistant", "content": content},
+                                              "finish_reason": "stop"}], "usage": usage}
+ 
+ 
+@@ -269,8 +279,8 @@
+                 async for part in chunks(reply, maximum, lambda: False):
+                     body.extend(part)
+             rows = decode(body).get("data")
+-            maximum_rows = STANDARD_CATALOG_ROWS if self.fixture is None else 256
+-            if type(rows) is not list or len(rows) > maximum_rows:
++            # Bound resource use by the byte ceiling above, not the number of models.
++            if type(rows) is not list:
+                 raise InvalidStream("invalid catalog")
+             import re
+             return tuple(row["id"] for row in rows if type(row) is dict and type(row.get("id")) is str
+@@ -303,6 +313,7 @@
+                 if reply.media_type != "text/event-stream":
+                     return chat.ProviderResponse(200, None, "cloudru_invalid_stream")
+                 try:
+-                    return await stream_response(reply, prepared.limits.max_response_bytes, guard.cancelled, key)
++                    return await stream_response(reply, prepared.limits.max_response_bytes, guard.cancelled, key,
++                                                 expected=prepared.model.provider_model_id)
+                 except InvalidStream as exc:
+                     return chat.ProviderResponse(200, None, exc.diagnostic)
+--- a/web_alarm/model_cards.py
++++ b/web_alarm/model_cards.py
+@@ -45,7 +45,6 @@
+ # EVM board: a column section -> the catalog column it shows and the connection kind its ids carry.
+ BOARD_COLUMNS = {"api": ("api", "api"), "mcp": ("mcp_agents", "mcp"), "local": ("local_llm", "local")}
+ VIEW_SECTIONS = ("favorites", *BOARD_COLUMNS)
+-MAX_VIEW_IDS = 500
+ # Pinned EVM windows (CLAUDE-WUA-EVM-PINNED-MULTIWINDOW-001): one per entry, window position in CSS pixels of the page.
+ MAX_WINDOWS = 24
+ MAX_LAYOUT_COORD = 100_000
+@@ -586,9 +585,8 @@
+         return profiles, models
+ 
+     def _cloud_model_id(self, profile_id, wire):
+-        if profile_id == default_profile_id("cloudru") and wire == self.EXTERNAL_WIRE_ID:
+-            return self.EXTERNAL_MODEL_ID
+-        return "cloudru_" + hashlib.sha256((profile_id + "\n" + wire).encode("ascii")).hexdigest()
++        from model_registry import cloudru_model_id
++        return cloudru_model_id(profile_id, wire)
+ 
+     def _cloud_display_name(self, model):
+         if "display_name" in model:
+@@ -812,7 +810,7 @@
+         from .external_api_secrets import SecretError, protect_secret, write_credential
+         allowed = {"provider_id", "protocol", "profile_id", "model_id", "provider_model_id",
+                    "title", "timeout_seconds", "diagnostic_limit_chars", "api_key", "display_name",
+-                   "description", "params_billion", "enabled", "profile_enabled"}
++                   "description", "params_billion", "enabled", "profile_enabled", "test_message"}
+         if type(edit) is not dict or set(edit) - allowed or "profile_id" not in edit:
+             raise ModelCardRequestError("Invalid constructor fields")
+         provider = BUILTIN_PROVIDERS.get(edit.get("provider_id")) if type(edit.get("provider_id")) is str else None
+@@ -840,6 +838,8 @@
+                     title=_clean_title(edit.get("title", prof.get("title", self._default_profile(provider.provider_id)["title"]))))
+         for field in LIMITS:
+             prof[field] = _int_in(field, edit.get(field, prof.get(field, PROFILE_DEFAULTS[field])))
++        if "test_message" in edit:
++            prof["test_message"] = api_profiles.check_message(edit["test_message"])
+         mid = edit.get("model_id")
+         wire = self._wire_id(edit["provider_model_id"]) if "provider_model_id" in edit else None
+         if mid is not None and (type(mid) is not str or not _ID.fullmatch(mid)):
+@@ -1240,7 +1240,7 @@
+         valid = not isinstance(revision, bool) and isinstance(revision, int) and revision >= 0 and isinstance(sections, dict)
+         for section in VIEW_SECTIONS if valid else ():
+             ids = sections.get(section, [])
+-            if (not isinstance(ids, list) or len(ids) > MAX_VIEW_IDS or len(set(map(str, ids))) != len(ids)
++            if (not isinstance(ids, list) or len(set(map(str, ids))) != len(ids)
+                     or not all(isinstance(x, str) and _CONNECTION_ID.fullmatch(x) for x in ids)):
+                 valid = False
+                 break
+@@ -1277,7 +1277,7 @@
+         section, order = body.get("section"), body.get("order")
+         if section not in VIEW_SECTIONS:
+             raise ModelCardRequestError("section must be one of: " + ", ".join(VIEW_SECTIONS))
+-        if (not isinstance(order, list) or len(order) > MAX_VIEW_IDS
++        if (not isinstance(order, list)
+                 or not all(isinstance(x, str) and _CONNECTION_ID.fullmatch(x) for x in order)):
+             raise ModelCardRequestError("order must be a list of connection ids <kind>:<provider>:<id>")
+         if len(set(order)) != len(order):
+@@ -1377,7 +1377,7 @@
+         entry = settings["models"].get(spec.model_id, {})
+         params = entry.get("params_billion")
+         status = self.api_status(record, settings_version=version, thresholds=settings["indication"]["thresholds"],
+-                                 checks_state=ctx["checks"]["state"], registry_enabled=bool(spec.enabled),
++                                 checks_state=ctx["checks"]["state"], registry_enabled=bool(spec.enabled or spec.provider == "cloudru"),
+                                  adapter_state=_adapter_state(provider) if provider else "MISSING")
+         enabled = (settings["state"] != "CORRUPT" and spec.model_id not in settings["invalid_enabled"]
+                    and bool(entry.get("enabled", True)))
+@@ -1407,7 +1407,7 @@
+             indicator, reason = "UNKNOWN", "STATE_CORRUPT"
+         elif not enabled:
+             indicator, reason = "GRAY", "MODEL_DISABLED"
+-        elif spec.provider == "cloudru":
++        elif spec.provider == "cloudru" and reason == "NEVER_CONFIRMED":
+             indicator, reason = "UNKNOWN", "EXTERNAL_NOT_VERIFIED"
+         elif catalog_only:
+             indicator, reason = "UNKNOWN", "LOCAL_CATALOG_ONLY"
+@@ -1432,6 +1432,9 @@
+             "description": entry.get("description", ""), "profile_id": profile["profile_id"],
+             "settings_version": version, "roles": role_states(spec.model_id, ctx["tk"], ctx["chat"]),
+             "api": status, "last_output": last_output,
++            "last_diagnostic_reply": (safe_text(record.get("last_diagnostic_reply", ""), profile["diagnostic_limit_chars"])
++                                      if isinstance(record, dict) else ""),
++            "last_reply_at": record.get("last_reply_at") if isinstance(record, dict) else None,
+         }
+ 
+     def catalog(self) -> dict[str, Any]:
+@@ -1696,11 +1699,12 @@
+         self._record(connection_id, update)
+ 
+     def record_chat_success(self, model_id: str, settings_version: str, *, turn_id: str | None = None,
+-                            diagnostic: bool = False) -> bool:
++                            diagnostic: bool = False, reply: str | None = None) -> bool:
+         """Extension point for an ordinary Ultra Chat answer: it refreshes the confirmation only when the
+         server knows the exact model and the settings version the answer was produced with."""
+         card = self.card(model_id)
+-        if settings_version != card["settings_version"] or not card["registry_enabled"]:
++        if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
++                                                                  else card["registry_enabled"]):
+             return False
+         at = self.now().isoformat()
+         source = "diagnostic" if diagnostic else "chat"
+@@ -1709,6 +1713,10 @@
+                 return False
+             record.update(settings_version=settings_version, last_success_at=at,
+                           last_success_source=source, last_success_turn_id=turn_id, last_event="success")
++            if diagnostic and reply:
++                record["last_diagnostic_reply"] = safe_text(reply, 8192)
++                record["last_reply_at"] = at
++                record["last_output"] = {"kind": "reply", "at": at, "text": record["last_diagnostic_reply"]}
+             record["last_diagnostic_at" if diagnostic else "last_generation_at"] = at
+             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
+                                  {"at": at, "outcome": "CONFIRMED", "source": source,
+@@ -1720,7 +1728,8 @@
+                             diagnostic: bool = False) -> bool:
+         """A failed or uncertain REAL Turn invalidates a prior confirmation once."""
+         card = self.card(model_id)
+-        if settings_version != card["settings_version"] or not card["registry_enabled"]:
++        if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
++                                                                  else card["registry_enabled"]):
+             return False
+         at = self.now().isoformat()
+         safe_code = safe_text(code, 60)
+@@ -1740,7 +1749,8 @@
+     def record_chat_unknown(self, model_id: str, settings_version: str, *, turn_id: str,
+                             diagnostic: bool = False) -> bool:
+         card = self.card(model_id)
+-        if settings_version != card["settings_version"] or not card["registry_enabled"]:
++        if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
++                                                                  else card["registry_enabled"]):
+             return False
+         at = self.now().isoformat()
+         def update(record: dict[str, Any]) -> bool:
+--- a/web_alarm/ordinary_chat_bridge.py
++++ b/web_alarm/ordinary_chat_bridge.py
+@@ -71,6 +71,7 @@
+                          response=response)
+         self._context_loader = context_loader
+         self._evm_profile = None
++        self._preview_guard = None
+         if http_fixture is not None:
+             self._transport = GigaChatTransport(http_fixture)
+ 
+@@ -94,6 +95,8 @@
+         return adapter
+ 
+     def admission_snapshot(self, prepared):
++        if self._preview_guard is not None:
++            self._preview_guard()
+         if type(self._transport) is RealGigaChatTransport:
+             session = self._transport.session
+             wire = policy.serialize_request_body(prepared.payload)
+@@ -118,13 +121,18 @@
+             return dict(endpoint=cloudru.BASE_URL + "/chat/completions", wire_bytes=len(wire),
+                         wire_sha256=hashlib.sha256(wire).hexdigest(), policy=raw,
+                         policy_sha256=policy.validate_policy(raw).revision_sha256,
+-                        provider_mode=self._transport.mode, profile_revision=self._transport.pin[0])
++                        provider_mode=self._transport.mode, profile_revision=self._transport.pin[0],
++                        profile_id=self._cloud_profile, **({'evm_profile':self._evm_profile} if self._evm_profile else {}))
+         endpoint = self._transport.endpoint if type(self._transport) is GigaChatTransport else None
+         return admission_snapshot(prepared, endpoint=endpoint)
+ 
+     @classmethod
+-    def for_cloudru(cls, fixture, key_for_pin, pin, *, context_ref, context_loader, workspace=None):
++    def for_cloudru(cls, fixture, key_for_pin, pin, *, context_ref, context_loader, workspace=None,
++                    profile_id="cloudru-default", wire_model=cloudru.WIRE_MODEL, evm_profile=None):
+         adapter = cls(context_ref=context_ref, response=None, context_loader=context_loader)
++        adapter._cloud_profile = profile_id
++        adapter._cloud_model = cloudru.bound_model(profile_id, wire_model)
++        adapter._evm_profile = evm_profile
+         adapter._limits = replace(adapter._limits, timeout_seconds=pin[2])
+         if fixture is None:
+             adapter._limits = replace(adapter._limits, max_response_bytes=524288)
+@@ -137,7 +145,8 @@
+ 
+     def valid_model(self, prepared):
+         if type(self._transport) is cloudru.CloudRuTransport:
+-            return cloudru.verify(prepared)
++            return (self._cloud_model == cloudru.bound_model(self._cloud_profile, prepared.model.provider_model_id)
++                    and cloudru.verify(prepared, model=self._cloud_model))
+         return chat._model(prepared.model.model_id) == prepared.model
+ 
+     def freeze(self, body):
+@@ -149,7 +158,9 @@
+             key = self._transport.key()
+             if key in body["text"] or any(key in item["content"] for item in self._context):
+                 raise chat.PreparationError("cloudru_sensitive_context")
+-            prepared = cloudru.prepare(self._context, body["text"], self._context_ref, self._limits)
++            if body["model_ref"] != self._cloud_model.model_id:
++                raise chat.PreparationError("cloudru_model_mismatch")
++            prepared = cloudru.prepare(self._context, body["text"], self._context_ref, self._limits, model=self._cloud_model)
+             return {"model": vars(prepared.model), "limits": vars(prepared.limits),
+                     "context": [vars(message) for message in prepared.messages[:-1]],
+                     "request_ref": prepared.request_ref}
+--- a/web_alarm/ordinary_provider.py
++++ b/web_alarm/ordinary_provider.py
+@@ -14,6 +14,10 @@
+ from ordinary_gigachat_transport import OfflineHTTPFixture
+ from ordinary_chat_service import PreSendDenied
+ from .ultra_chat import OrdinaryCoreChatService, UltraChatError, UltraChatService, _core
++
++
++# Reserved technical stream. Ordinary user-created chats accept UUIDs only.
++DIAGNOSTICS = "chat_evm_diagnostics_v1"
+ 
+ 
+ class RegisteredProviderWorkspace:
+@@ -298,17 +302,26 @@
+         self._owner_lock = threading.Lock()
+         self._registered_standard = lambda: False
+ 
+-    def _cloudru_ready(self):
++    def _cloudru_ready(self, model_id=CLOUDRU_MODEL_ID, *, probe=False):
+         from .model_cards import ModelCardsError
+         fixture = self._factory._cloudru_fixture
+         if self._api is None or (fixture is None and not self._cloudru_standard()):
+             return None
+         try:
+             with self._cloudru_catalog_lock:
+-                pin = self._api.model_cards.external_pin()
+-                key = self._api.model_cards.external_fixture_key(pin)
++                from model_registry import cloudru_text_candidate
++                cards = self._api.model_cards
++                pin = cards.external_pin(model_id)
++                if pin is None:
++                    return None
++                _, _, models, _ = cards._external_snapshot()
++                wire = models.get(model_id, {}).get("provider_model_id")
++                if not wire or not cloudru_text_candidate(wire):
++                    return None
++                key = cards.external_fixture_key(pin, model_id)
+                 if fixture is not None:
+-                    return pin if pin == self._cloudru_catalog_pin and key == fixture.key else None
++                    allowed = probe or (model_id == CLOUDRU_MODEL_ID and pin == self._cloudru_catalog_pin)
++                    return pin if allowed and key == fixture.key else None
+                 return pin if key and not key.startswith("OFFLINE-CLOUDRU-") else None
+         except ModelCardsError:
+             return None
+@@ -488,14 +501,27 @@
+                 decode_tokens_per_second=None)
+                 for s in registry.list_model_specs() if s.is_local
+                 and self._api.model_cards.is_enabled(s.model_id))
+-        cloudru = self._cloudru_ready() is not None
++        cloudru = False
++        ready_profiles = {}
+         if local_context is not None:
+             for spec in local_context["snapshot"][0].list_model_specs():
+-                if spec.provider != "cloudru" or not self._api.model_cards.is_enabled(spec.model_id):
++                if spec.provider != "cloudru":
+                     continue
+-                models.append(dict(model_id=spec.model_id, display_name=spec.display_name,
++                from model_registry import cloudru_text_candidate
++                settings = local_context["settings"]
++                row = settings["models"].get(spec.model_id, {})
++                pid = row.get("profile_id")
++                p = settings["profiles"].get(pid, {})
++                if not p.get("enabled") or not row.get("enabled") or not cloudru_text_candidate(spec.provider_model_id):
++                    continue
++                cache_key = spec.model_id if fixture else pid
++                if cache_key not in ready_profiles:
++                    ready_profiles[cache_key] = self._cloudru_ready(spec.model_id) is not None
++                ready = ready_profiles[cache_key]
++                cloudru = cloudru or ready
++                models.append(dict(model_id=spec.model_id, display_name=spec.display_name, connection_title=p.get("title"),
+                     provider_model_id=spec.provider_model_id, provider_id="cloudru", is_local=False,
+-                    availability="AVAILABLE" if cloudru and spec.model_id == CLOUDRU_MODEL_ID else "NOT_APPROVED"))
++                    availability="AVAILABLE" if ready else "NOT_APPROVED"))
+         real_available = active and not session.synthetic
+         if real_available:
+             contract.update(real_factory='ACTIVE', release_holds=[], account_availability='VERIFIED')
+@@ -668,7 +694,8 @@
+                                  'Configure the existing GIGACHAT_CREDENTIALS and PERS profile, then restart STANDARD') from None
+         with self._personal_lock:
+             try:
+-                session = self._open_standard_session(explicit=True)
++                restore = self._connection_state()[0] == "RESTORE_REQUIRED"
++                session = self._open_standard_session(explicit=not restore)
+             except PreSendDenied as exc:
+                 raise UltraChatError(409, str(exc), 'GigaChat: ' + str(exc)) from None
+             except Exception:
+@@ -751,9 +778,10 @@
+     def chat_model(self, wa_workspace_id, chat_id, update=...):
+         self._ensure_standard_transport()
+         allowed = {m.model_id for m in list_model_specs() if m.enabled and m.provider == 'gigachat' and not m.is_local}
+-        cloudru_ready = self._cloudru_ready() is not None
+-        if cloudru_ready:
+-            allowed.add(CLOUDRU_MODEL_ID)
++        def cloud_ready(mid):
++            return type(mid) is str and mid.startswith("cloudru_") and self._cloudru_ready(mid) is not None
++        if type(update) is dict and cloud_ready(update.get("model_ref")):
++            allowed.add(update["model_ref"])
+         local_ids=set()
+         if self._colibri_transport is not None:
+             if self._colibri_standard:
+@@ -765,7 +793,7 @@
+                 local_ids={s.model_id for s in reg.list_model_specs() if s.is_local and s.enabled}
+         if update is not ... and (type(update) is not dict or set(update) != {'model_ref'}
+                 or type(update['model_ref']) is not str or update['model_ref'] not in allowed|local_ids
+-                or self._api is not None and update['model_ref'] != CLOUDRU_MODEL_ID
++                or self._api is not None
+                 and not self._api.model_cards.is_enabled(update['model_ref'])):
+             raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
+         core = _core()
+@@ -775,7 +803,8 @@
+             selected = metadata.get("ordinary_chat_model", self._default_model()) if update is ... else update["model_ref"]
+             import re
+             saved_local = type(selected) is str and re.fullmatch(r"tgt_[a-f0-9]{64}", selected)
+-            saved_cloud = selected == CLOUDRU_MODEL_ID
++            saved_cloud = type(selected) is str and (selected == CLOUDRU_MODEL_ID or re.fullmatch(r"cloudru_[0-9a-f]{64}", selected))
++            cloudru_ready = cloud_ready(selected) if saved_cloud else False
+             if selected not in allowed and not saved_local and not saved_cloud:
+                 raise UltraChatError(409, "ordinary_model_invalid", "Saved model requires review")
+             return {"model_ref": selected, "persisted": "ordinary_chat_model" in metadata or update is not ...,
+@@ -822,7 +851,7 @@
+             if body.get('agent_mode') != 'READ' or set(body) != {'idempotency_key','model_ref','text','agent_mode'}:
+                 raise UltraChatError(400, 'invalid_turn_request', 'Invalid agent mode')
+             return self._submit_agent(wa_workspace_id, chat_id, body)
+-        if type(body) is dict and body.get("model_ref") == CLOUDRU_MODEL_ID:
++        if type(body) is dict and type(body.get("model_ref")) is str and body["model_ref"].startswith("cloudru_"):
+             return self._submit_cloudru(wa_workspace_id, chat_id, body)
+         root, wid = self._writable_workspace(_core(), wa_workspace_id)
+         with self._owner_lock:
+@@ -900,7 +929,10 @@
+         root, _ = self._writable_workspace(_core(), wa_workspace_id)
+         self._factory.fixture_for(self.registry, root)
+         result = replay if replay is not None else super().submit_turn(wa_workspace_id, chat_id, body)
+-        if (self._api is not None and result.get('execution_mode') == 'REAL'
++        return self._publish_card_result(body, result, diagnostic)
++
++    def _publish_card_result(self, body, result, diagnostic):
++        if (self._api is not None and result.get('execution_mode') in ('REAL','CLOUDRU_REAL')
+                 and type(result.get('evm_profile')) is dict):
+             try:
+                 if result.get('state') == 'SUCCEEDED':
+@@ -942,22 +974,25 @@
+             else:
+                 refs = previous["references"]
+                 if (previous.get("ordinary_admission", {}).get("provider_mode") not in (MODE, REAL_MODE)
+-                        or refs["model_ref"] != CLOUDRU_MODEL_ID
++                        or refs["model_ref"] != body["model_ref"]
+                         or previous["request_sha256"] != _digest({**body, **refs})):
+                     raise UltraChatError(409, "idempotency_conflict", "Retry key belongs to another request")
+                 return self._application_view(reader._view(root, previous))
+-        pin = self._cloudru_ready()
++        pin = self._cloudru_ready(body["model_ref"])
+         if pin is None:
++            if body["model_ref"] != CLOUDRU_MODEL_ID:
++                raise UltraChatError(400, "ordinary_model_not_allowed", "Select an admitted model")
+             raise UltraChatError(403, "cloudru_hold", "Cloud.ru profile or credential is unavailable")
+-        key = self._api.model_cards.external_fixture_key(pin)
++        key = self._api.model_cards.external_fixture_key(pin, body["model_ref"])
+         if key is None:
+             raise UltraChatError(409, "cloudru_turn_changed", "Cloud.ru profile changed")
+         if key in body["text"]:
+             raise UltraChatError(400, "invalid_turn_request", "The message contains a credential")
+         selected = self.chat_model(wa_workspace_id, chat_id)
+-        if selected["model_ref"] != CLOUDRU_MODEL_ID or not selected["enabled"]:
++        if selected["model_ref"] != body["model_ref"] or not selected["enabled"]:
+             raise UltraChatError(409, "ordinary_model_selection_changed", "Select the available Cloud.ru model")
+-        return self._application_view(super().submit_turn(wa_workspace_id, chat_id, body))
++        result = super().submit_turn(wa_workspace_id, chat_id, body)
++        return self._publish_card_result(body, result, False)
+ 
+     def _submit_agent(self, wa_workspace_id, chat_id, body):
+         root, wid = self._writable_workspace(_core(), wa_workspace_id)
+@@ -1057,13 +1092,33 @@
+         StandardColibriScope(self.registry,self._api,root,wid,binding)
+         return binding,grant,transport
+ 
++    def _cloud_adapter(self, root, wid, mid, pin, context_ref, context_loader):
++        from .ordinary_chat_bridge import OrdinaryCoreAdapter
++        cards = self._api.model_cards
++        card = cards.card(mid)
++        profile = cards.execution_snapshot(mid)
++        fixture = self._factory._cloudru_fixture
++
++        def current_key(expected):
++            if fixture is None and not self._cloudru_standard():
++                return None
++            return cards.external_fixture_key(expected, mid)
++
++        if (card["provider_id"] != "cloudru" or not card["enabled"] or pin is None
++                or current_key(pin) is None or card["settings_version"] != profile["settings_version"]):
++            raise UltraChatError(409, "cloudru_turn_changed", "Model or connection changed")
++        adapter = OrdinaryCoreAdapter.for_cloudru(fixture, current_key, pin, context_ref=context_ref,
++            context_loader=context_loader, profile_id=card["profile_id"], wire_model=card["provider_model_id"],
++            evm_profile=profile, workspace=(self.registry, Path(root), wid) if fixture is None else None)
++        adapter.presentation_name = card["display_name"]
++        return adapter
++
+     def _submission_turns(self,root,context,context_ref,response,body,previous):
+         from .colibri_turn import ColibriTurnAdapter, STANDARD_CONFIG_REF, model_ref
+         from .turn_service import OFFLINE_REF, TurnService
+-        if body["model_ref"] == CLOUDRU_MODEL_ID:
+-            from .ordinary_chat_bridge import OrdinaryCoreAdapter
++        if body["model_ref"].startswith("cloudru_"):
+             from .turn_service import read_chat_snapshot
+-            pin = self._cloudru_ready()
++            pin = self._cloudru_ready(body["model_ref"])
+             if previous is not None or pin is None:
+                 raise UltraChatError(409, "cloudru_turn_changed", "Cloud.ru Turn or configuration changed")
+             chat_id = context_ref.removeprefix("stage5:")
+@@ -1072,15 +1127,11 @@
+ 
+             def context_loader():
+                 with read_chat_snapshot(root, wid, chat_id) as metadata:
+-                    if metadata.get("ordinary_chat_model") != CLOUDRU_MODEL_ID:
++                    if metadata.get("ordinary_chat_model") != body["model_ref"]:
+                         raise UltraChatError(409, "ordinary_model_selection_changed", "Saved model changed")
+                     return self._chat_context(root, chat_id)
+ 
+-            adapter = OrdinaryCoreAdapter.for_cloudru(self._factory._cloudru_fixture,
+-                self._api.model_cards.external_fixture_key, pin, context_ref=context_ref,
+-                context_loader=context_loader, workspace=(self.registry, Path(root), wid)
+-                if self._cloudru_standard() else None)
+-            adapter.presentation_name = self._api.model_cards.card(body["model_ref"])["display_name"]
++            adapter = self._cloud_adapter(root, wid, body["model_ref"], pin, context_ref, context_loader)
+             return TurnService(test_roots=[root], offline_adapter=adapter), OFFLINE_REF
+         local=(previous['schema_version']==3 if previous is not None else model_ref(body['model_ref']))
+         if not self._colibri_standard or not local:
+@@ -1183,6 +1234,7 @@
+ 
+     def chats(self, wa_workspace_id):
+         listing = super().chats(wa_workspace_id)
++        listing["chats"] = [c for c in listing["chats"] if c.get("chat_id") != DIAGNOSTICS]
+         core = _core()
+         root = self._registration(wa_workspace_id).workspace_root
+         for item in listing['chats']:
+@@ -1283,11 +1335,120 @@
+             return 'GigaChat: ' + reason
+         return "Провайдер не подключён. Подключите GigaChat в EVM." if state == 'INACTIVE' else ""
+ 
+-    def check(self, request):
+-        from uuid import uuid4
+-        from .model_cards import CheckRefusedError, CheckResult
++    def cloud_available(self):
++        return self.service._factory._cloudru_fixture is not None or self.service._cloudru_standard()
++
++    def server_catalog(self):
++        """One explicit, non-generating provider operation. Never issue consent."""
++        from dataclasses import replace
++        from gigachat_runtime import ProviderSession
++        from .standard_live import standard_credentials, standard_approval
++        service = self.service
++        if service._factory._fixture is not None or not service._registered_standard():
++            return None
++        with service._personal_lock:
++            state, _, current, _ = service._connection_state()
++            if state == 'BLOCKED' or (current is not None and current.synthetic):
++                raise PreSendDenied("provider_blocked")
++            if state == 'ACTIVE':
++                # The single discovery on this lease has already been consumed.
++                # Validate the current authority/token and use that discovery.
++                from gigachat_transport import get_access_token
++                current.check()
++                asyncio.run(get_access_token(authority=current))
++                current.check()
++                return current._available, True
++            standard_credentials()
++            _, root, wid = service._consent_workspace()
++            if root is None:
++                from .standard_live import prepare_personal_chat
++                _, root, wid = prepare_personal_chat(service._api, technical=True)
++            if service._factory._session is not None:
++                service._factory._session.close()
++                service._factory._session = None
++            control = replace(standard_approval(), user_turn_mode=False, contracts=(), max_oauth=1,
++                              max_inference=0, max_liability_tokens=1, user_go="Explicit provider catalog only")
++            session = ProviderSession(root, wid, control)
++            try:
++                return asyncio.run(session.discover_models()), False
++            finally:
++                session.close()
++
++    def confirm(self, cards, mid, preview):
++        """One verified selection, one technical Ordinary Turn. No working chat loader."""
++        from .model_cards import CheckRefusedError, safe_text, SettingsConflictError
++        from .ordinary_chat_bridge import OrdinaryCoreAdapter
++        from .turn_service import TurnService, OFFLINE_REF
++        from .standard_live import prepare_personal_chat
++        from .api_profiles import verified_preview
++        service = self.service
++        if service._api is None or service._api.model_cards is not cards:
++            raise CheckRefusedError("Model directory unavailable")
++        card, message, limit = verified_preview(cards, mid, preview)
++        cloud = card["provider_id"] == "cloudru"
++        session = None
++        ref = "evm-check:" + preview["request_id"]
++
++        def current():
++            if cards._external_snapshot()[0] != preview["revision"]:
++                raise PreSendDenied("settings_changed")
++            if session is not None and service._factory._session is not session:
++                raise PreSendDenied("session_changed")
++
++        try:
++            if cloud:
++                pin = service._cloudru_ready(mid, probe=True)
++                if pin is None:
++                    raise CheckRefusedError("Cloud.ru profile unavailable")
++                with service._personal_lock:
++                    _, root, wid = service._consent_workspace()
++                    if root is None:
++                        _, root, wid = prepare_personal_chat(service._api, technical=True)
++                adapter = service._cloud_adapter(root, wid, mid, pin, ref, lambda: ())
++            else:
++                session, record = self._authorized_session(mid, card["provider_model_id"])
++                root, wid = session.root, session.workspace_id
++                profile = cards.execution_snapshot(mid)
++                adapter = OrdinaryCoreAdapter.for_provider(session, context_ref=ref, model_id=mid,
++                    context_loader=lambda: (), evm_profile=profile)
++            if adapter._evm_profile["settings_version"] != preview["settings_version"]:
++                raise SettingsConflictError("Diagnostic binding changed")
++            current()
++            adapter._preview_guard = current
++            turns = TurnService(test_roots=[root], offline_adapter=adapter, provider_session=session)
++            _core().create_chat_record(root, "Диагностика EVM", chat_id=DIAGNOSTICS, expected_workspace_id=wid)
++        except (PreSendDenied, UltraChatError):
++            raise CheckRefusedError("Provider permission, identity or connection changed") from None
++        try:
++            result = turns.submit(root, wid, DIAGNOSTICS, dict(idempotency_key=preview["request_id"],
++                model_ref=mid, context_ref=ref, config_ref=OFFLINE_REF, text=message))
++        except (UltraChatError, PreSendDenied) as exc:
++            if isinstance(exc, UltraChatError) and exc.code in ("invalid_offline_request", "idempotency_conflict"):
++                raise CheckRefusedError("Diagnostic request refused") from None
++            return {"outcome":"UNKNOWN", "text":"Результат не подтверждён."}
++        except Exception:
++            return {"outcome":"UNKNOWN", "text":"Результат не подтверждён."}
++        ok = result["state"] == "SUCCEEDED" and bool(result.get("answer"))
++        uncertain = result["state"] not in ("SUCCEEDED", "FAILED")
++        text = safe_text(result["answer"] if ok else result.get("diagnostic_code") or result["state"], limit)
++        if result.get("execution_mode") != ("CLOUDRU_REAL" if cloud else "REAL"):
++            return {"outcome":"SIMULATED", "state":result["state"], "text":text}
++        if cards._external_snapshot()[0] != preview["revision"] or cards.card(mid)["settings_version"] != card["settings_version"]:
++            return {"outcome":"UNKNOWN", "text":"Параметры изменились во время проверки."}
++        args = (mid, card["settings_version"])
++        kwargs = dict(turn_id=result["turn_id"], diagnostic=True)
++        if ok:
++            cards.record_chat_success(*args, **kwargs, reply=text)
++        elif uncertain:
++            cards.record_chat_unknown(*args, **kwargs)
++        else:
++            cards.record_chat_failure(*args, **kwargs, code=text)
++        return {"outcome":"CONFIRMED" if ok else "UNKNOWN" if uncertain else "FAILED", "text":text}
++
++    def _authorized_session(self, mid, wire):
++        from .model_cards import CheckRefusedError
+         from .standard_live import personal_chat_registration
+-        if not self.authorized or request.provider_id != 'gigachat':
++        if not self.authorized:
+             raise CheckRefusedError('A verified provider permission is required')
+         try:
+             with self.service._personal_lock:
+@@ -1295,8 +1456,8 @@
+         except PreSendDenied as exc:
+             raise CheckRefusedError('GigaChat: ' + str(exc)) from None
+         if (session.synthetic
+-                or request.model_id not in {c.model_id for c in session.approval.contracts}
+-                or request.provider_model_id not in session._available):
++                or mid not in {c.model_id for c in session.approval.contracts}
++                or wire not in session._available):
+             raise CheckRefusedError('A verified active provider session is required')
+         try:
+             self.service._factory.require_real()
+@@ -1305,6 +1466,14 @@
+         record = personal_chat_registration(self.service.registry)
+         if record is None or Path(record.workspace_root).resolve() != session.root:
+             raise CheckRefusedError('Personal chat Workspace is not the approved provider Workspace')
++        return session, record
++
++    def check(self, request):
++        from uuid import uuid4
++        from .model_cards import CheckRefusedError, CheckResult
++        if request.provider_id != "gigachat":
++            raise CheckRefusedError("Expected GigaChat")
++        session, record = self._authorized_session(request.model_id, request.provider_model_id)
+         chat_id = 'chat_' + uuid4().hex
+         self.service.create_chat(record.workspace_id,
+             {'chat_id': chat_id, 'title': 'Проверка EVM — ' + request.model_id})
+--- a/web_alarm/server.py
++++ b/web_alarm/server.py
+@@ -19,7 +19,7 @@
+ import threading
+ from pathlib import Path
+ from typing import Any, Mapping, Sequence
+-from urllib.parse import parse_qs, urlsplit
++from urllib.parse import parse_qs, urlsplit, unquote
+ 
+ from .closeout import CloseoutError, CloseoutService
+ from .context_pack import EntryContextPackBuilder
+@@ -486,7 +486,19 @@
+                 if parts[3] == "settings":
+                     return 200, {"card": self.model_cards.save_settings(parts[2], data)}
+                 if data:
+-                    raise ApiError(400, "invalid_model_card_request", "the check accepts only an empty object")
++                    if set(data) != {"preview"} or type(data["preview"]) is not dict:
++                        raise ApiError(400, "invalid_model_card_request", "Expected one confirmed preview")
++                    checker = self.model_cards.checker
++                    if not hasattr(checker, "confirm"):
++                        raise CheckRefusedError("Provider unavailable")
++                    return 200, checker.confirm(self.model_cards, parts[2], data["preview"])
++                if hasattr(self.model_cards.checker, "confirm") and parts[2] != self.model_cards.EXTERNAL_MODEL_ID:
++                    # Preserve the read-only response for legacy empty probes.
++                    # Never convert an empty request into a paid generation.
++                    checker = self.model_cards.checker
++                    return 200, {"outcome":"LIVE_CHECK_NOT_AUTHORIZED", "network_calls":0,
++                                 "message":checker.reason or "Preview required",
++                                 "card":self.model_cards.card(parts[2])}
+                 if parts[2] == self.model_cards.EXTERNAL_MODEL_ID:
+                     if cloudru_check is not None:
+                         return 200, cloudru_check()
+@@ -1349,6 +1361,9 @@
+         body, body_problem = self._ultra_chat_body() if self.command not in {'GET', 'HEAD'} else (b'', None)
+         self._require_local_ui_origin('ultra_chat_forbidden', 'Neuropolis Chat')
+         service = self.server.web_alarm_ultra_chat
++        from .ordinary_provider import DIAGNOSTICS
++        if DIAGNOSTICS in unquote(path).split("/"):
++            raise ApiError(404, "chat_not_found", "Not a user conversation")
+         query = urlsplit(self.path).query
+         if self.command == 'POST' and service.is_write_path(path):
+             self._ultra_chat_write(path, query, body, body_problem)
+--- a/web_alarm/standard_live.py
++++ b/web_alarm/standard_live.py
+@@ -156,7 +156,7 @@
+         return None
+ 
+ 
+-def prepare_personal_chat(api, *, initial_chat_id=None, storage_root=None):
++def prepare_personal_chat(api, *, initial_chat_id=None, storage_root=None, technical=False):
+     """Create the private local chat store only after an explicit owner action.
+ 
+     A browser personal-create POST or optional operator LIVE consent can create
+@@ -188,7 +188,9 @@
+         identity = core.ensure_workspace_storage(root)
+         wid = identity["workspace_id"]
+         BudgetLedger(root, wid).initialize()
+-        if initial_chat_id is None:
++        if technical:
++            pass  # The diagnostic creates only its reserved technical record.
++        elif initial_chat_id is None:
+             core.create_chat_record(root, title="Первый диалог", expected_workspace_id=wid)
+         else:
+             core.create_chat_record(root, title="Новый чат", chat_id=initial_chat_id,
+--- a/web_alarm/turn_service.py
++++ b/web_alarm/turn_service.py
+@@ -441,10 +441,13 @@
+                 or not re.fullmatch('sha256:[0-9a-f]{64}', snapshot['request_ref'])
+                 or turn.get('binding_sha256') != self._binding(turn)):
+             raise ValueError('Damaged offline request binding')
+-        from .cloudru_transport import BASE_URL, MODEL, MODEL_ID, MODE, REAL_MODE
++        from .cloudru_transport import BASE_URL, MODEL, MODEL_ID, MODE, REAL_MODE, bound_model
+         admission = turn.get("ordinary_admission", {})
+-        if refs["model_ref"] == MODEL_ID or admission.get("provider_mode") in (MODE, REAL_MODE):
+-            if (refs["model_ref"] != MODEL_ID or snapshot["model"] != vars(MODEL)
++        if refs["model_ref"].startswith("cloudru_") or admission.get("provider_mode") in (MODE, REAL_MODE):
++            # Old v2 admissions predate profile_id and only support the original model.
++            expected = (bound_model(admission["profile_id"], snapshot["model"].get("provider_model_id"))
++                        if "profile_id" in admission else MODEL)
++            if (refs["model_ref"] != expected.model_id or snapshot["model"] != vars(expected)
+                     or admission.get("endpoint") != BASE_URL + "/chat/completions"
+                     or admission.get("provider_mode") not in (MODE, REAL_MODE)
+                     or type(admission.get("profile_revision")) is not int):
+@@ -681,7 +684,7 @@
+             if provider_mode in ('CLOUDRU_OFFLINE', 'CLOUDRU_REAL'):
+                 view['provider'] = 'cloudru'
+             evm_profile = turn.get('ordinary_admission', {}).get('evm_profile')
+-            if provider_mode == 'REAL' and type(evm_profile) is dict:
++            if provider_mode in ('REAL','CLOUDRU_REAL') and type(evm_profile) is dict:
+                 view['evm_profile'] = evm_profile
+             if terminal and 'diagnostic_code' in terminal[1]:
+                 view['diagnostic_code'] = terminal[1]['diagnostic_code']
+--- a/web_alarm/ui.py
++++ b/web_alarm/ui.py
+@@ -488,7 +488,7 @@
+ #apiSearch{padding-left:42px}
+ #apiCatalogRead{width:184px}
+ .api-table,.api-facts,#apiSecurity{border:1px solid var(--stroke);border-radius:10px;overflow:hidden;background:var(--np-row)}
+-.api-gridrow{display:grid;grid-template-columns:26% 22% 11% 19% 22%;align-items:center;min-height:47px;border-top:1px solid var(--stroke);padding:0 14px}
++.api-gridrow{display:grid;grid-template-columns:minmax(0,1.3fr) 17% 9% 16% 12% 22%;align-items:center;min-height:47px;border-top:1px solid var(--stroke);padding:0 14px}
+ .api-gridrow>span{display:flex;align-items:center;gap:9px;padding:4px;overflow-wrap:anywhere;font-size:13px}
+ .api-gridrow>span:nth-child(3),.api-gridrow>span:nth-child(4){justify-content:center}
+ .api-table>.api-gridrow{background:var(--np-field);border:none;min-height:43px;padding:0 14px;margin:0;font-weight:700}
+@@ -553,6 +553,68 @@
+  .api-tabs button{flex:auto}
+  #apiSecurity{flex-wrap:wrap;justify-content:start}
+ }
++/* API overview, scoped to the existing board and its shared card copies. */
++#evmApiCol{background:var(--np-canvas);border:1px solid #38566d;gap:12px;padding:14px;container-type:inline-size}
++#evmApiCol .section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #39556e;padding-bottom:12px}
++#evmApiTitle{font-size:18px}
++#treeOwner,#externalApiOpen,.branch-head{background:var(--np-field);border:1px solid #486880;border-radius:8px;color:var(--np-text)}
++#treeOwner{width:min(175px,55%);min-height:40px;padding:6px 12px}
++#externalApiOpen{font-size:14px;font-weight:600;min-height:40px;color:var(--np-focus);border-color:#5386ac}
++#externalApiOpen:hover,.branch-head button:hover{background:var(--np-hover)}
++#evmApiList{gap:12px}
++.api-branch,.branch-toggle,.branch-items,.branch-name{min-width:0}
++.branch-head{display:flex;align-items:center;flex-wrap:wrap;padding:2px;gap:2px}
++.branch-head button,.model-play{border:0;background:transparent;color:var(--np-focus);min-height:40px;padding:4px 10px}
++.branch-head .branch-toggle{display:grid;flex:1 1 124px;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:3px 6px;text-align:left;color:var(--np-text);overflow-wrap:anywhere}
++.branch-name{font-weight:700;font-size:15px}
++.branch-name small,.branch-toggle .csub{font-size:12px;font-weight:400;color:var(--np-muted)}
++.branch-toggle:before{content:"";grid-row:span 2;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
++.branch-toggle[aria-expanded=true]:before{transform:rotate(45deg)}
++.branch-head .branch-settings{font-size:13px;font-weight:500;min-width:0}
++.branch-items{margin:0 0 0 15px;padding:8px 0 0 14px;border-left:1px solid #537c9e}
++.branch-items>.ccard{position:relative;background:var(--np-surface);border-radius:8px}
++.branch-items>.ccard:before{content:"";position:absolute;left:-15px;top:24px;width:14px;border-bottom:1px solid #537c9e}
++.branch-items .ccard.expanded{box-shadow:none;border-color:#587993}
++.tree-empty{color:var(--np-muted);padding:12px 4px;margin:0;text-align:center}
++.chead.with-play{grid-template-columns:auto minmax(0,1fr) repeat(4,auto);gap:0}
++.chead.with-play .cquick,.model-play,.chead.with-play .star{padding:0;min-width:28px;width:28px;height:36px}
++.model-play{color:var(--np-focus);font-size:15px;line-height:1}
++.model-play:disabled{opacity:.5;cursor:default}
++.model-play:enabled:hover{background:var(--np-hover)}
++.with-play .cname:after{content:"⌄";color:var(--np-muted);font-size:13px;margin-left:8px}
++.with-play .copen[aria-expanded=true] .cname:after{content:"⌃"}
++.assigned-summary{color:var(--np-success);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++.api-quick,.api-quick label,.api-message .api-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
++.api-quick{gap:8px 16px;padding:8px 0 12px;border-bottom:1px solid #3c5971}
++.api-quick label,.role input.api-personal{cursor:pointer}
++.mcard input.api-personal{flex:0 0 17px;width:17px;height:17px;min-height:17px;accent-color:#86cfff;padding:0;margin:0}
++.mcard:has(.api-quick) .roles{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:12px 8px}
++.mcard:has(.api-quick) .role{font-size:13px;gap:5px}
++.rating-hint{font-weight:400;color:var(--np-muted);font-size:12px;line-height:1.55}
++.api-message{display:grid;gap:6px;margin:16px 0}
++.api-message .api-row{justify-content:space-between}
++#apiTestMessage{min-height:88px;resize:vertical}
++#evmCheckWindow .evm-window{width:min(620px,100%);background:var(--np-surface);padding:20px;gap:12px}
++#checkScope,#checkMessage,#checkPrevious{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
++#checkPrevious:empty{display:none}
++#checkMessage{padding:14px;border:1px solid #4d718d;border-radius:8px;background:var(--np-canvas);color:var(--np-text);font-family:inherit}
++#evmCheckWindow .window-actions{gap:8px;flex-wrap:wrap}
++#evmCheckSend{color:var(--np-on-primary);background:var(--np-primary);min-height:44px}
++#apiRows .model-play{flex-shrink:0}
++.api-gridrow>span:nth-child(5){justify-content:center}
++@media(min-width:1200px){.evm-board{grid-template-columns:minmax(178px,.78fr) minmax(420px,1.96fr) minmax(164px,.74fr) minmax(220px,1fr)}}
++@container(max-width:365px){.branch-items{margin-left:4px;padding-left:9px}.branch-items>.ccard:before{width:9px;left:-10px}.with-play .cquick{display:none}.chead.with-play{grid-template-columns:auto minmax(0,1fr) auto auto}}
++@media(max-width:680px){.api-gridrow>span:nth-child(5){justify-content:flex-start}.api-message .api-row{justify-content:flex-start}}
++#evmApiTitle abbr{text-decoration:none}
++#evmFavCol{container-type:inline-size}
++@container(max-width:265px){
++  .chead.with-play{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto}
++  .chead.with-play .copen{grid-column:2/-1}
++  .chead.with-play .model-play{grid-column:2;justify-self:end}
++}
++@container(min-width:535px){.cexp .mcard:has(.api-quick) .roles{grid-template-columns:repeat(4,minmax(0,1fr))}}
++#evmApiCol .model-play:disabled{opacity:.42}
++#apiTabs[hidden],#externalApiPanel[hidden],.branch-items[hidden]{display:none}
+ </style>
+ </head>
+ <body>
+@@ -854,7 +916,9 @@
+ </div></div>
+ <div class="evm-columns evm-board">
+ <section class="evm-col" aria-labelledby="evmFavTitle" id="evmFavCol"><div class="section-head"><h3 id="evmFavTitle">★ Избранное</h3><span id="evmFavState" class="tag">0</span></div><div id="evmFavList" class="evm-list" aria-label="Избранное"></div><p id="evmFavEmpty" class="muted">Перетащите модель сюда или отметьте её звёздочкой ☆. Здесь хранится ссылка: модель остаётся в своей колонке.</p></section>
+-<section class="evm-col" aria-labelledby="evmApiTitle" id="evmApiCol"><div class="section-head"><h3 id="evmApiTitle">API</h3><span id="evmApiState" class="tag">—</span></div><div id="evmApiList" class="evm-list" aria-label="Модели API"></div><button type="button" class="evm-add" id="externalApiOpen">+ Добавить API</button>
++<section class="evm-col" aria-labelledby="evmApiTitle" id="evmApiCol"><div class="section-head"><h3 id="evmApiTitle">Профиль <abbr title="Интерфейс программирования приложений">API</abbr></h3><span id="evmApiState" hidden></span><select id="treeOwner" aria-label="Профиль API"></select></div>
++<button type="button" class="evm-add" id="externalApiOpen">＋ Добавить провайдера</button>
++<div id="evmApiList" class="evm-list" aria-label="Подключения и модели API"></div>
+ </section>
+ <section class="evm-col" aria-labelledby="evmMcpTitle" id="evmMcpCol"><div class="section-head"><h3 id="evmMcpTitle">MCP / Агенты</h3><span id="evmMcpState" class="tag">—</span></div><div id="evmMcpList" class="evm-list" aria-label="Подключения MCP и агентов"></div><p id="evmMcpEmpty" class="muted">Подключений пока нет: источник MCP и агентов не подключён. Здесь ничего не запускается.</p><p class="evm-add" aria-disabled="true">+ Добавить — следующий этап</p></section>
+ <section class="evm-col" aria-labelledby="evmLocalTitle" id="evmLocalCol"><div class="section-head"><h3 id="evmLocalTitle">Локальные LLM</h3><span id="evmLocalState" class="tag">—</span></div><div id="evmClientBinding" class="panel" hidden><p class="side-title">Клиент Нейрополис</p><p id="evmClientState" role="status" class="muted">Не подключён</p><label for="evmClientProfile">Защищённый профиль Client</label><div class="path-row"><input id="evmClientProfile" type="text" maxlength="2048" autocomplete="off" placeholder="Абсолютный путь"><button id="evmClientBrowse" type="button">Обзор…</button></div><label for="evmClientId">Bridge ID (32 символа)</label><input id="evmClientId" type="text" maxlength="32" autocomplete="off" spellcheck="false"><div class="row"><button id="evmClientConnect" type="button" disabled>Подключить</button><button id="evmClientRefresh" type="button" disabled>Обновить каталог</button><button id="evmClientDisconnect" type="button" disabled>Отключить</button><button id="evmClientDelete" type="button" disabled>Удалить подключение</button></div><p id="evmClientError" role="status" class="muted"></p><p class="muted">Каталог обновляется отдельно; отправка идёт через доверенный Client.</p></div><p id="evmLocalCatalogStatus" class="muted" role="status" hidden></p><div id="evmLocalList" class="evm-list" aria-label="Локальные модели"></div><p id="evmLocalEmpty" class="muted">Локальных моделей пока нет: их источник не подключён. Здесь ничего не запускается.</p></section>
+@@ -870,7 +934,7 @@
+ <div class="api-head">
+ <div class="api-row api-heading"><div><h3 id="evmSetTitle" tabindex="-1">Настройки провайдера и моделей</h3><div id="apiCount" class="api-note">Выберите профиль</div></div>
+ <select id="apiOwner" aria-label="Профиль API"><option value="">Профиль API: Не выбран</option></select></div>
+-<div class="api-tabs" role="tablist" aria-label="Разделы настроек"><button type="button" role="tab" id="evmTabConn" aria-selected="true" aria-controls="evmPaneConn">Подключение</button><button type="button" role="tab" id="evmTabModel" aria-selected="false" aria-controls="evmPaneModel" tabindex="-1">Модели</button><button type="button" role="tab" id="evmTabMore" aria-selected="false" aria-controls="evmPaneMore" tabindex="-1">Дополнительно</button></div>
++<div id="apiTabs" class="api-tabs" role="tablist" aria-label="Разделы настроек"><button type="button" role="tab" id="evmTabConn" aria-selected="true" aria-controls="evmPaneConn">Подключение</button><button type="button" role="tab" id="evmTabModel" aria-selected="false" aria-controls="evmPaneModel" tabindex="-1">Модели</button><button type="button" role="tab" id="evmTabMore" aria-selected="false" aria-controls="evmPaneMore" tabindex="-1">Дополнительно</button></div>
+ </div>
+ <div id="externalApiPanel" hidden>
+ <div id="evmPaneConn" role="tabpanel" aria-labelledby="evmTabConn">
+@@ -900,7 +964,7 @@
+ <h4>Выбор моделей</h4><div class="api-sub" id="apiModelConnection"></div>
+ <div class="api-search"><div><span id="apiFindIcon" aria-hidden="true"></span><input type="search" id="apiSearch" placeholder="Найти модель" aria-label="Найти модель по названию или ID" disabled></div><button type="button" id="apiCatalogRead" disabled>Обновить каталог</button></div>
+ <div class="api-table" role="table" aria-label="Модели подключения">
+-<div class="api-gridrow" role="row"><span role="columnheader">Модель</span><span role="columnheader">В Нейрополисе</span><span role="columnheader">В чат</span><span role="columnheader">В блюпринты</span><span role="columnheader">Генерация</span></div>
++<div class="api-gridrow" role="row"><span role="columnheader">Модель</span><span role="columnheader">В Нейрополисе</span><span role="columnheader">В чат</span><span role="columnheader">В блюпринты</span><span role="columnheader">В обзор</span><span role="columnheader">Генерация</span></div>
+ <div id="apiRows" role="rowgroup"></div></div>
+ <div class="api-row api-info"><button type="button" class="api-link" id="apiAddModel" disabled>＋ Ввести ID вручную</button><span id="apiAdded" class="api-note"></span></div>
+ <div class="api-search" id="apiManual" hidden><input id="externalApiModel" aria-label="ID модели у провайдера" maxlength="128" placeholder="ID модели у провайдера" autocomplete="off" spellcheck="false"><button type="button" id="apiManualApply">Добавить по ID</button></div>
+@@ -916,6 +980,9 @@
+ <div class="api-grid api-limits">
+ <div><label for="externalApiTimeout">Тайм-аут запроса, с</label><input id="externalApiTimeout" type="number" min="5" max="120" step="1" disabled><div class="api-note">От 5 до 120 секунд</div></div>
+ <div><label for="evmSetDiagLimit">Лимит диагностики, символов</label><input id="evmSetDiagLimit" type="number" min="200" max="4000" step="1" disabled><div class="api-note">От 200 до 4 000 символов</div></div></div>
++<div class="api-message"><label for="apiTestMessage">Проверочное сообщение</label>
++<textarea id="apiTestMessage" rows="3" spellcheck="false" disabled></textarea>
++<div class="api-row"><span class="api-note" id="apiMessageSize"></span><button type="button" id="resetTestMessage">Вернуть исходный текст</button></div></div>
+ <strong>Сведения о подключении</strong><dl id="evmSetConnFacts" class="api-facts"></dl>
+ <button type="button" id="apiSecurity" disabled><span id="apiShield" aria-hidden="true"></span><strong>Безопасность профиля</strong><span>Вход без PIN-кода</span>›</button>
+ <p id="apiSecurityInfo" class="api-note" hidden>Защита профиля пока недоступна. В будущем можно будет ограничить доступ к интерфейсу без остановки выполняющихся запросов. Сейчас PIN-код не задан.</p>
+@@ -932,7 +999,8 @@
+ <div id="evmCheckWindow" class="evm-backdrop" hidden><div class="evm-window small" role="dialog" aria-modal="true" aria-labelledby="evmCheckTitle">
+ <span class="eyebrow">Диагностика подключения</span>
+ <h3 id="evmCheckTitle" tabindex="-1"><span id="evmCheckName">Проверка API</span><span id="evmCheckDot"></span></h3>
+-<p id="evmCheckLast" class="muted">—</p>
++<p id="checkScope"></p><p id="checkSize" class="muted"></p><pre id="checkMessage"></pre>
++<p id="checkPrevious" class="muted"></p><p id="evmCheckLast" class="muted">—</p>
+ <div><p class="output-label">ОТВЕТ МОДЕЛИ</p><div id="evmCheckOutput" class="output info" role="status" aria-live="polite">—</div></div>
+ <div class="window-actions"><button type="button" id="evmCheckClose">Закрыть</button><button type="button" id="evmCheckConnect">Подключить GigaChat в EVM</button><button type="button" id="evmCheckSend" class="primary">Отправить тестовое сообщение</button></div>
+ <p id="evmCheckNote" class="muted">—</p>
+@@ -1432,6 +1500,7 @@
+ if(EXTERNAL_MODEL&&document.body?.getAttribute?.('data-stage5-offline')!=='true')document.body.classList.add('evm-external');
+ const evmChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('web-alarm-evm-v1'):null;
+ if(evmChannel)evmChannel.onmessage=e=>{
++  if(e?.data?.kind==='check_state')delete evm.outputs[e.data.id];
+   if(e?.data?.kind==='api_profile'||e?.data?.kind==='model_state')syncApiSession(e.data);
+   if(evm.view==='evm'||EXTERNAL_MODEL)loadEvm();if(chat.started)loadChatAccess()
+ };
+@@ -1508,13 +1577,98 @@
+   return d
+ }
+ const ROLE_MARK={assigned:['✓','yes','назначена'],assigned_off:['✓','off','назначена, но роль выключена'],assigned_pending:['✓','off','назначена, но роль пока не работает'],not_assigned:['×','no','не назначена'],not_in_runtime:['–','na','такой роли в runtime пока нет'],unknown:['?','unknown','источник назначений недоступен']};
+-function roleItem(def,state){
++function branchOf(id){
++  const c=entryOf(id);
++  return apiSession.directory?.models[c?.base.model_id]?.profile_id||c?.card?.profile_id||'';
++}
++function renderProviders(ids){
++  const dir=apiSession.directory,list=$('evmApiList'),owner=apiSession.owner;
++  options('treeOwner',[['','Не выбран'],...Object.entries(dir?.api_profiles||{}).map(([id,p])=>[id,p.title]),['+','＋ Создать профиль…']],owner);
++  $('treeOwner').disabled=!dir||externalApiBusy;
++  $('externalApiOpen').disabled=!owner||apiSession.waiting;
++  if(!owner||apiSession.waiting){
++    list.replaceChildren(element('p',apiSession.waiting?'Загрузка…':'Выберите свой профиль API','tree-empty'));return
++  }
++  const groups=new Map(Object.entries(dir?.profiles||{}).filter(([,p])=>p.api_profile===owner).map(([pid])=>[pid,[]]));
++  const outside=[];
++  for(const id of ids)(groups.get(branchOf(id))||outside).push(id);
++  const branches=[];
++  for(const [pid,models] of groups){
++    const p=dir.profiles[pid],name=dir.providers[p.provider_id]?.display_name||p.provider_id;
++    const branch=element('section',null,'api-branch'),head=element('div',null,'branch-head');
++    branch.setAttribute('data-profile',pid);
++    const toggle=element('button',null,'branch-toggle'),settings=element('button','⚙ Настройки','branch-settings');
++    toggle.type=settings.type='button';
++    const title=element('span',name,'branch-name');title.append(element('small','  '+models.length));
++    const state=!p.enabled?'Отключено':p.provider_id==='gigachat'?providerStatus(evm.live||{}):
++      p.credential_state==='VALID'?'Ключ сохранён':'Проверьте ключ';
++    toggle.append(title,element('span',[p.title!==name?p.title:'',state].filter(Boolean).join(' · '),'csub'));
++    settings.setAttribute('aria-label','Настройки · '+p.title);
++    settings.onclick=()=>openConstructor(null,'conn',false,pid);
++    head.append(toggle,settings);
++    const nested=element('div',null,'branch-items evm-list'),key='webAlarm.evm.branch.'+owner+'.'+pid;
++    let expanded=false;
++    try{expanded=localStorage.getItem(key)==='1'}catch(_){}
++    function show(){
++      toggle.setAttribute('aria-expanded',String(expanded));nested.hidden=!expanded;
++    }
++    toggle.onclick=()=>{expanded=!expanded;show();try{localStorage.setItem(key,expanded?'1':'0')}catch(_){}};
++    show();
++    nested.append(...models.map(id=>compactCard(id,'api')).filter(Boolean));
++    if(!models.length)nested.append(element('p','Выберите модели для обзора в настройках.','tree-empty'));
++    branch.append(head,nested);branches.push(branch);
++  }
++  list.replaceChildren(...branches,...outside.map(id=>compactCard(id,'api')).filter(Boolean));
++}
++function roleSource(c){
++  const states=new Map(c.roles.map(r=>[r.role,r.state]));
++  if(states.has('chat')&&chatTurn.ordinary&&chat.chat){
++    states.set('chat',chatTurn.model?(chatTurn.model===c.model_id?'assigned':'not_assigned'):'unknown')
++  }
++  return states
++}
++function personalSwitch(c,field,label,role=''){
++  const item=apiSession.directory.models[c.model_id],el=element('input',null,'api-personal');
++  el.type='checkbox';el.checked=role?item.ratings?.includes(role)===true:item[field]===true;
++  el.setAttribute('aria-label',label+' · '+c.display_name);el.title=label;
++  el.onchange=async()=>{
++    const checked=el.checked;el.disabled=true;
++    const patch=role?{ratings:checked?[...(item.ratings||[]),role]:(item.ratings||[]).filter(r=>r!==role)}:{[field]:checked};
++    if(!await savePreference(c,item,patch))el.checked=!checked;
++    el.disabled=false
++  };
++  return el
++}
++async function savePreference(c,item,patch){
++  const dir=apiSession.directory,p=dir?.profiles[item.profile_id];
++  if(evm.saving||externalApiBusy||!p||dir.models[c.model_id]!==item||p.api_profile!==apiSession.owner)return false;
++  evm.saving=true;
++  const {provider_id,protocol,title,timeout_seconds,diagnostic_limit_chars}=p;
++  try{
++    const state=await chatPost(constructorRoute,{base_revision:apiSession.revision,api_profile:p.api_profile,
++      connection:{profile_id:item.profile_id,provider_id,protocol,title,timeout_seconds,diagnostic_limit_chars,base_url:dir.providers[provider_id].base_url},
++      selections:[{provider_model_id:item.provider_model_id,chat:item.chat,blueprints:item.blueprints,overview:item.overview!==false,...patch}]});
++    if(!validDirectory(state))throw Error();
++    acceptDirectory(state);notifyApiWrite(state.revision);await loadEvm();return true
++  }catch(error){notice('evmError',apiFailure(error,'write'));return false}
++  finally{evm.saving=false}
++}
++function quickVisibility(c){
++  const box=element('div',null,'api-quick');
++  for(const [k,text] of [['chat','В чат'],['blueprints','В блюпринты']]){
++    const label=element('label');label.append(personalSwitch(c,k,text),element('span',text));box.append(label)
++  }
++  return box
++}
++function roleItem(def,state,c){
+   const [mark,cls,label]=ROLE_MARK[state]||ROLE_MARK.unknown;
+   const item=element('span',null,'role');item.setAttribute('data-role',def.role);item.setAttribute('data-state',ROLE_MARK[state]?state:'unknown');
+   const m=element('span',mark,'mark '+cls);m.setAttribute('aria-hidden','true');
+   const name=element('span',def.label,'name');name.setAttribute('tabindex','0');
+   name.setAttribute('data-hint',def.hint+' Сейчас: '+label+'.');name.setAttribute('aria-label',def.label+' — '+label+'. '+def.hint);
+-  item.append(m,name);return item
++  item.append(m);
++  if(c)item.append(personalSwitch(c,'ratings','Хорошо справляется · '+def.label,def.role));
++  item.append(name);return item
+ }
+ function paramsText(v){return (typeof v==='number'?String(v).replace('.',','):'—')+' млрд'}
+ function fmtTime(iso){const d=new Date(iso);return isNaN(d.getTime())?String(iso):d.toLocaleString('ru-RU')}
+@@ -1553,6 +1707,7 @@
+   const catalogOnly=c.local_target?.bridge_mode==='READ_ONLY';
+   const providerState=c.provider_id==='gigachat'?(evm.liveBusy?(evm.liveAction==='start'?'Подключение выполняется':'Отключение выполняется'):
+     evm.liveFailure?(evm.liveFailure==='disconnect'?'Ошибка отключения':'Ошибка подключения'):evm.live?.real_available?'GigaChat подключён':evm.live?.mode==='ORDINARY'?providerStatus(evm.live):'Состояние неизвестно'):
++    c.provider_id==='cloudru'?(apiSession.directory?.profiles[c.profile_id]?.title||'Cloud.ru'):
+     c.provider_id==='colibri'?(c.local_target?.status==='READY'?'Менеджер Нейрополис · READY (OFFLINE)':
+       'Менеджер Нейрополис · '+(c.local_target?.status||'недоступен')):'Подключение этого провайдера не подтверждено';
+   const stateLine=element('p',catalogOnly?
+@@ -1560,8 +1715,10 @@
+       'Связь с каталогом недоступна. Генерация пока недоступна.')+' Статус модели — '+c.local_target.status+'.':
+     'Модель: '+(permitted?'включена':'отключена')+' · Провайдер: '+providerState+' · Работоспособность: '+apiText(c.api),'mcard-note');
+   const sub=element('div',null,'mcard-sub');sub.append(element('strong','Назначенные роли'),element('span','Наведите на название для описания','mcard-note'));
+-  const states=new Map(c.roles.map(r=>[r.role,r.state]));
+-  const roles=element('div',null,'roles');roles.append(...data.role_definitions.map(def=>roleItem(def,states.get(def.role))));
++  const states=roleSource(c);
++  const personal=!c.is_local&&apiSession.directory?.models[c.model_id];
++  if(personal)sub.append(element('span','✓ Назначена   × Не назначена   – Недоступна   ? Нет данных   ☑ Моя оценка «Хорошо справляется»','rating-hint'));
++  const roles=element('div',null,'roles');roles.append(...data.role_definitions.map(def=>roleItem(def,states.get(def.role),personal?c:null)));
+   // The description is edited in «Настройки → Модель»; the command and a click on the box lead there directly.
+   const edit=fk(editButton('✎ Изменить описание',c,'link'),inst,'edit');edit.onclick=()=>openWindow('settings',c.model_id,'model',inst+':edit');
+   const label=element('div',null,'mcard-sub');label.append(element('span','Сильные стороны модели','mcard-label'),edit);
+@@ -1582,13 +1739,16 @@
+     actions.append(external);
+   }else{
+     if(c.provider_id==='cloudru'){
+-      check.textContent='Проверить каталог';check.onclick=()=>openConstructor(c.model_id,'conn',true);
++      check.textContent='▶ Проверить модель';check.disabled=!!playReason(c);check.title=playReason(c);
++      if(check.disabled)stateLine.append(element('span',' · '+check.title));
+       toggle.onclick=()=>toggleApiModel(c,!enabled);
+       if(c.profile_enabled===false){toggle.disabled=true;toggle.title='Включите профиль в настройках подключения.'}
+     }
+     actions.append(settings,check,toggle,external);
+   }
+-  card.append(head,stateLine,sub,roles,label,strengths,actions);
++  card.append(head,stateLine);
++  if(personal)card.append(quickVisibility(c));
++  card.append(sub,roles,label,strengths,actions);
+   if(evm.drafts[c.model_id])card.append(element('p','Есть несохранённые изменения настроек.','mcard-note'));
+   return card
+ }
+@@ -1610,22 +1770,23 @@
+ function summaryText(cards){
+   if(!cards)return 'нет данных';
+   const n=Object.fromEntries(Object.keys(API_MARK).map(k=>[k,0]));
+-  for(const c of cards.cards)n[apiIndicator(c.api)||'UNKNOWN']++;
++  for(const c of cards.cards)if(apiModelVisible(c,'overview'))n[apiIndicator(c.api)||'UNKNOWN']++;
+   return Object.entries(API_MARK).map(([k,[,mark]])=>mark+' '+n[k]).join(' · ')
+ }
+ // One source per entry for every column: the catalog entry plus its card data, if the server has it.
+ function entryOf(id){
+   const cols=evm.data?.columns||{};
+   const base=[...(cols.api?.connections||[]),...(cols.mcp_agents?.connections||[]),...(cols.local_llm?.connections||[])].find(c=>c?.connection_id===id);
++  if(base&&id.startsWith('api:')&&!apiModelVisible(base,'overview'))return null;
+   return base?{base,card:evm.cards?.cards.find(c=>c.connection_id===id)||null,kind:String(id).split(':')[0]}:null
+ }
+ function favorites(){return evm.cards?.view?.sections?.favorites||[]}
+-function sectionIds(section){
++function sectionIds(section,all=false){
+   if(section==='favorites')return favorites().filter(id=>entryOf(id));
+   const column={api:'api',mcp:'mcp_agents',local:'local_llm'}[section];
+   const natural=(evm.data?.columns?.[column]?.connections||[]).map(c=>c.connection_id);
+   const saved=(evm.cards?.view?.sections?.[section]||[]).filter(id=>natural.includes(id));  // the server order, checked against the catalog
+-  return saved.concat(natural.filter(id=>!saved.includes(id)))
++  return saved.concat(natural.filter(id=>!saved.includes(id))).filter(id=>all||section!=='api'||entryOf(id))
+ }
+ function nameOf(id){
+   const e=entryOf(id);
+@@ -1651,6 +1812,14 @@
+   if(typeof e.card?.params_billion==='number')title.append(element('span',paramsText(e.card.params_billion),'params'));
+   const provider=e.card?(evm.cards.providers.find(p=>p.provider_id===e.card.provider_id)?.display_name||e.card.provider_id):(e.base.provider||'');
+   const body=element('div',null,'cbody');body.append(title,element('span',[KIND_LABEL[e.kind]||e.kind,provider].filter(Boolean).join(' · '),'csub'));
++  if(e.kind==='api'&&e.card){
++    const roles=roleSource(e.card);
++    const assigned=evm.cards.role_definitions.filter(r=>roles.get(r.role)==='assigned').map(r=>r.label);
++    if(assigned.length){
++      const icons=element('span','✓ '+assigned.join(' · '),'csub assigned-summary');
++      icons.title='Назначенные роли · '+assigned.join(', ');body.append(icons)
++    }
++  }
+   const quick=fk(element('button','⧉','cquick'),inst,'quick');quick.type='button';quick.setAttribute('aria-haspopup','dialog');
+   quick.setAttribute('aria-expanded',String(!!pinned(id)));quick.setAttribute('aria-label',(pinned(id)?'Показать окно модели: ':'Закрепить в отдельном окне: ')+name);
+   quick.setAttribute('title','Отдельное окно (то же — Ctrl + клик); Ctrl + наведение — быстрый просмотр');
+@@ -1662,7 +1831,12 @@
+   star.onclick=ev=>{ev?.stopPropagation?.();toggleFavorite(id)};  // the star never opens the card
+   for(const b of [quick,external,star])b.onpointerdown=ev=>{  // a press on them never starts a drag, and never ends as a click of the card
+     ev?.stopPropagation?.();evm.suppressUntil=Infinity};  // (released elsewhere on the row, the browser clicks the row)
+-  open.append(body);head.append(grip,open,quick,external,star);
++  open.append(body);head.append(grip,open,quick,external);
++  if(e.kind==='api'&&e.card){
++    mark(head,'with-play',true);
++    head.append(playButton(e.card,playReason(e.card)))
++  }
++  head.append(star);
+   const part=element('div',null,'cexp');part.id='evmx'+(++evm.uid);part.setAttribute('role','region');part.setAttribute('aria-label','Карточка: '+name);
+   open.setAttribute('aria-controls',part.id);
+   el.append(head,part);
+@@ -1811,7 +1985,7 @@
+     (evm.liveFailure==='disconnect'?'Ошибка отключения':'Ошибка подключения')+' · проверьте состояние перед повтором':live.real_available?
+     'GigaChat подключён · реальные отправки разрешены':providerStatus(live));
+   renderIndication();
+-  $('evmLiveStart').disabled=!ready||live.real_available||evm.liveBusy;
++  $('evmLiveStart').disabled=!ready||live.real_available||live.provider_state==='RESTORE_REQUIRED'||evm.liveBusy;
+   $('evmLiveStop').disabled=!ready||!(live.real_available||['RESTORE_REQUIRED','BLOCKED'].includes(live.provider_state))||evm.liveBusy;
+   $('evmApiState').replaceChildren(evmTag(cols.api.state));
+   $('evmMcpState').replaceChildren(evmTag(cols.mcp_agents.state));
+@@ -1839,15 +2013,16 @@
+   evm.ccards={};evm.cheads={};evm.copen={};evm.cquick={};evm.cexp={};evm.fk={};
+   for(const [section,list,empty] of SECTIONS){
+     const ids=sectionIds(section);
+-    $(list).replaceChildren(...ids.map(id=>compactCard(id,section)).filter(Boolean));
++    if(section==='api')renderProviders(ids);
++    else $(list).replaceChildren(...ids.map(id=>compactCard(id,section)).filter(Boolean));
+     if(empty)$(empty).hidden=ids.length>0;
+   }
+-  for(const key of [...evm.expanded])if(!evm.ccards[key])evm.expanded.delete(key);
++  for(const key of [...evm.expanded])if(!apiSession.waiting&&!evm.ccards[key])evm.expanded.delete(key);
+   if(evm.drag)mark(evm.ccards[evm.drag.section+'|'+evm.drag.id],'dragging',true);
+   text('evmFavState',String(sectionIds('favorites').length));
+-  const count=cols.api.connections.length+(cols.local_llm?.connections?.length||0);
++  const count=sectionIds('api').length+(cols.local_llm?.connections?.length||0);
+   text('evmState',count?'Моделей в реестре: '+count:'Реестр пуст');
+-  if(evm.peek.id){if(entryOf(evm.peek.id)&&evm.ccards[evm.peek.section+'|'+evm.peek.id])fillPeek();else closePeek()}
++  if(!apiSession.waiting&&evm.peek.id){if(entryOf(evm.peek.id)&&evm.ccards[evm.peek.section+'|'+evm.peek.id])fillPeek();else closePeek()}
+   for(const id of evm.pinOrder)fillPin(id);  // the same windows, same places: only their content is new
+   if(EXTERNAL_MODEL)renderExternalCard();
+   restoreFocus(focusKey)
+@@ -2171,7 +2346,7 @@
+ function placeAllPins(){for(const p of Object.values(evm.pins))placePin(p)}
+ // Keyboard Alt+arrows remains available for ordering; visible cards use drag and drop.
+ function moveCard(section,id,delta){
+-  const ids=sectionIds(section),i=ids.indexOf(id),j=i+delta;
++  const ids=sectionIds(section).filter(v=>section!=='api'||branchOf(v)===branchOf(id)),i=ids.indexOf(id),j=i+delta;
+   if(i<0||j<0||j>=ids.length)return;
+   [ids[i],ids[j]]=[ids[j],ids[i]];
+   saveOrder(section,ids)
+@@ -2227,7 +2402,7 @@
+   for(const section of d.section==='favorites'?['favorites']:[d.section,'favorites']){
+     const c=rectOf($(COLUMNS[section]));
+     if(!c||x<c.left||x>c.right||y<c.top||y>c.bottom)continue;
+-    const ids=sectionIds(section).filter(i=>i!==d.id);
++    const ids=sectionIds(section).filter(i=>i!==d.id&&(section!=='api'||branchOf(i)===branchOf(d.id)));
+     let index=ids.length;
+     for(let i=0;i<ids.length;i++){const r=rectOf(evm.ccards[section+'|'+ids[i]]);if(r&&y<r.top+r.height/2){index=i;break}}
+     return {section,index,ids}
+@@ -2289,9 +2464,14 @@
+   if(evm.peek.id)positionPeek()
+ }
+ function dropAt(d){
+-  const before=sectionIds(d.target),order=before.filter(i=>i!==d.id),adding=d.target==='favorites'&&d.section!=='favorites';
++  const before=sectionIds(d.target).filter(i=>d.target!=='api'||branchOf(i)===branchOf(d.id)),order=before.filter(i=>i!==d.id),adding=d.target==='favorites'&&d.section!=='favorites';
+   order.splice(Math.min(d.index,order.length),0,d.id);
+   if(order.join(' ')===before.join(' ')){if(adding)evmSay('Уже в избранном: '+nameOf(d.id));return}  // the same place: nothing to save
++  if(d.target==='favorites'){
++    let next=0;
++    const merged=favorites().map(id=>entryOf(id)?order[next++]:id).concat(order.slice(next));
++    order.splice(0,order.length,...merged)
++  }
+   saveOrder(d.target,order,adding?(before.includes(d.id)?'Уже было в избранном — место изменено: ':'Добавлено в избранное: ')+nameOf(d.id):null)
+ }
+ // EVM messages are toasts over the bottom of the window (.evm-toasts), outside the flow: showing one never moves the
+@@ -2305,6 +2485,11 @@
+ async function saveOrder(section,order,done){
+   if(!evm.cards?.view||evm.viewSaving)return;
+   evm.viewSaving=true;notice('evmError','');notice('evmNotice','');
++  if(section==='api'){
++    let i=0;
++    const moved=new Set(order);
++    order=sectionIds(section,true).map(id=>moved.has(id)?order[i++]:id)
++  }
+   const before=evm.cards.view;
+   evm.cards.view={...before,sections:{...before.sections,[section]:order}};renderEvm();  // shown at once; the server decides
+   try{
+@@ -2323,11 +2508,12 @@
+   const client=await api('/ui/colibri').catch(()=>null);
+   if(epoch!==evm.epoch)return;
+   clientBinding=client?.available===true?client:null;
+-  const [catalog,cards,capability]=await Promise.allSettled([api('/ultra/connections'),api('/ultra/model-cards'),api('/ui/ultra-chat/capability')]);
++  const [catalog,cards,capability,profiles]=await Promise.allSettled([api('/ultra/connections'),api('/ultra/model-cards'),api('/ui/ultra-chat/capability'),stage5Offline?null:readDirectory()]);
+   if(epoch!==evm.epoch)return;
+   try{
+     if(catalog.status==='rejected')throw catalog.reason;
+     if(!validEvm(catalog.value))throw new Error('Некорректный ответ сервера о подключениях');
++    if(validDirectory(profiles.value))acceptDirectory(profiles.value);
+     evm.data=catalog.value;
+     evm.live=capability.status==='fulfilled'?capability.value?.turn_test||null:null;
+     if(cards.status==='fulfilled'&&validCards(cards.value)){evm.cards=cards.value;evm.cardsError=null}
+@@ -2337,7 +2523,8 @@
+     if(evm.cardsError)notice('evmError','Карточки моделей недоступны: '+evm.cardsError);
+     if(!EXTERNAL_MODEL)restorePins();
+     if(damaged.length)notice('evmError','Повреждены '+damaged.join(' и ')+'. Файл сохранён для разбора; следующее сохранение начнёт запись заново, статусы до новой проверки — ×.');
+-    if(evm.window)fillWindow()
++    if(evm.window)fillWindow();
++    if(evm.window?.kind==='settings'&&apiSession.owner&&!editor.dirty)renderApiRows()
+   }catch(e){
+     notice('evmError','Не удалось получить подключения: '+e.message);text('evmState','Список не обновлён')
+   }finally{$('evmRefresh').disabled=false}
+@@ -2411,29 +2598,65 @@
+   text('evmSetDescCount',d.description.length+' / '+(evm.cards?.limits?.description??500));
+   text('evmSetParamsSource',String(d.params).trim()===''?'Неизвестно — не указано':'Указано пользователем');
+ }
++function previewOf(c){
++  const dir=apiSession.directory,item=dir?.models[c.model_id],p=dir?.profiles[item?.profile_id];
++  if(apiSession.waiting||!p||!apiSession.owner||p.api_profile!==apiSession.owner||
++     item.profile_id!==c.profile_id||item.provider_model_id!==c.provider_model_id)return null;
++  return {api_profile:apiSession.owner,revision:apiSession.revision,profile_id:item.profile_id,model_id:c.model_id,
++    provider_id:c.provider_id,provider_model_id:c.provider_model_id,settings_version:c.settings_version,
++    message:p.test_message??dir.default_test_message??evm.cards.test_message}
++}
++function playReason(c){
++  if(!c)return 'Сначала сохраните модель';
++  const dir=apiSession.directory,item=dir?.models[c.model_id];
++  if(!previewOf(c))return 'Обновите профиль';
++  if(item?.text_candidate===false)return 'Модель не поддерживает текстовый ответ';
++  if(!c.enabled)return 'Модель или подключение отключено';
++  if(c.provider_id==='cloudru'){
++    if(dir.profiles[item.profile_id].credential_state!=='VALID')return 'Требуется ключ API';
++    return dir.cloudru_diagnostics?'':'Требуется подключение STANDARD'
++  }
++  if(evm.liveBusy)return 'Проверяем подключение';
++  if(c.api.availability==='UNAVAILABLE'||c.api.availability==='NOT_APPROVED')return 'Модель недоступна на этом аккаунте';
++  if(evm.live?.provider_state==='BLOCKED')return providerStatus(evm.live);
++  if(evm.live?.provider_state!=='RESTORE_REQUIRED'&&!evm.live?.real_available)return 'Провайдер не подключён';
++  return evm.cards.live_check?.authorized===true?'':evm.cards.live_check?.reason||'Нет допуска к проверке'
++}
++function playButton(c,why){
++  const button=element('button','▶','model-play');button.type='button';
++  button.disabled=!!why;button.title=why||'Проверить модель';
++  button.setAttribute('aria-label',button.title+' · '+(c?.display_name||''));
++  button.onpointerdown=e=>e?.stopPropagation?.();
++  button.onclick=e=>{e?.stopPropagation?.();if(!button.disabled)probeModel({id:c.model_id})};
++  return button
++}
+ function fillCheck(){
+-  const c=cardData(evm.window.id),live=evm.cards.live_check;
+-  const disconnected=evm.live?.mode==='ORDINARY'&&!evm.live.real_available;
+-  const canCheck=c.enabled!==false&&evm.live?.real_available===true&&live.authorized===true&&!evm.liveBusy;
++  const w=evm.window,c=cardData(w.id),dir=apiSession.directory,live=evm.cards.live_check;
++  if(!w.preview)w.preview=previewOf(c);
++  const x=w.preview,why=playReason(c),stale=!x||JSON.stringify(x)!==JSON.stringify(previewOf(c));
++  const disconnected=evm.live?.mode==='ORDINARY'&&!evm.live.real_available&&evm.live.provider_state!=='RESTORE_REQUIRED';
++  const canCheck=!stale&&!why&&!w.sent;
+   text('evmCheckName','Проверка API — '+c.display_name);$('evmCheckDot').replaceChildren(apiDot(c.api));
+   text('evmCheckLast','Последний успешный ответ: '+(c.api.last_success_at?fmtTime(c.api.last_success_at)+(c.api.last_success_source==='chat'?' (обычный запрос)':''):'отсутствует')+' · '+apiText(c.api));
++  text('checkPrevious',c.last_diagnostic_reply?'Последняя успешная проба · '+fmtTime(c.last_reply_at)+'\n'+c.last_diagnostic_reply:'');
++  const p=dir?.profiles[x?.profile_id];
++  text('checkScope',stale?'Настройки изменились. Откройте проверку заново.':
++    [dir.api_profiles[x.api_profile]?.title,dir.providers[x.provider_id]?.display_name||x.provider_id,p.title].join('  /  ')+'\nID  '+x.provider_model_id);
++  text('checkMessage',stale?'':x.message);
++  text('checkSize',stale?'':'Одно сообщение · '+Array.from(x.message).length+' симв. · Без истории, инструкций и инструментов');
+   const out=evm.outputs[c.model_id]||(c.last_output?{kind:c.last_output.kind==='reply'?'reply':c.last_output.kind==='unknown'?'info':'error',text:c.last_output.text+'\n('+fmtTime(c.last_output.at)+')'}:
+-    {kind:'info',text:c.enabled===false?'Модель отключена в EVM. Включите её перед проверкой.':disconnected?
+-      'Провайдер не подключён. Подключите GigaChat в EVM, затем отдельно подтвердите тестовый запрос.':
+-      !canCheck?'Проверка сейчас недоступна: '+(live.reason||'нет подтверждённого допуска к модели.'):
+-      'Нажмите «Отправить тестовое сообщение», чтобы проверить подключение и увидеть ответ модели.'});
++    {kind:'info',text:c.enabled===false?'Модель отключена в EVM. Включите её перед проверкой.':why||
++      (evm.live?.provider_state==='RESTORE_REQUIRED'&&c.provider_id==='gigachat'?'Разрешение сохранено. Сессия восстановится при отправке.':
++      'Ответ появится здесь после отправки.')});
+   text('evmCheckOutput',out.text);$('evmCheckOutput').className='output '+out.kind;
+-  text('evmCheckNote','Тестовое сообщение: «'+evm.cards.test_message+'». '+(canCheck?
+-    'Настоящий запрос может тарифицироваться; перед отправкой потребуется отдельное подтверждение.':
+-    c.enabled===false?'Модель отключена; запрос не отправляется.':disconnected?
+-    'Провайдер не подключён; запрос не отправляется.':'Отправка сейчас недоступна; запрос не отправляется.'));
++  text('evmCheckNote',stale?'Отправка отменена. Обновите предпросмотр.':why||'Один запрос может тарифицироваться. Автоматического повтора нет.');
+   $('evmCheckConnect').hidden=!disconnected||c.provider_id!=='gigachat';
+   $('evmCheckConnect').disabled=evm.liveBusy||evm.checking;
+   $('evmCheckSend').disabled=evm.checking||!canCheck
+ }
+ function checkOutput(r){
+   if(r?.outcome==='LIVE_CHECK_NOT_AUTHORIZED')return {kind:'info',text:'Сообщение не отправлялось. '+r.message+' Статус API не изменён.'};
+-  if(r?.outcome==='SIMULATED')return {kind:'info',text:'ИМИТАЦИЯ — настоящий запрос не отправлялся, статус API не изменён.\n'+(r.text||'')};
++  if(r?.outcome==='SIMULATED')return {kind:'info',text:(r.state==='SUCCEEDED'?'Успешная проба · ':r.state?'Ошибка пробы · ':'')+'ИМИТАЦИЯ — настоящий запрос не отправлялся, статус API не изменён.\n'+(r.text||'')};
+   if(r?.outcome==='CONFIRMED')return {kind:'reply',text:String(r.text||'')};
+   if(r?.outcome==='FAILED')return {kind:'error',text:String(r.text||'Проверка завершилась отказом')};
+   if(r?.outcome==='UNKNOWN')return {kind:'info',text:'Исход проверки неизвестен. Автоматической повторной отправки нет. '+String(r.text||'')};
+@@ -2441,20 +2664,27 @@
+ }
+ async function sendCheck(){
+   const c=evm.window?.kind==='check'?cardData(evm.window.id):null;if(!c||evm.checking)return;
+-  if(c.enabled===false||evm.live?.real_available!==true||evm.cards.live_check?.authorized!==true){
++  const w=evm.window;
++  if(w.sent)return;
++  if(playReason(c)||!w.preview||JSON.stringify(w.preview)!==JSON.stringify(previewOf(c))){
+     evm.outputs[c.model_id]={kind:'info',text:c.enabled===false?'Модель отключена в EVM. Запрос не отправлялся.':
+       'Провайдер не подключён или допуск к проверке отсутствует. Запрос не отправлялся.'};fillCheck();return
+   }
+-  if(!window.confirm('Отправить одно тестовое сообщение модели '+c.display_name+' через GigaChat? Запрос может тарифицироваться. Автоматического повтора нет.'))return;
+-  const id=c.model_id;evm.checking=true;evm.outputs[id]={kind:'info',text:'Проверяем…'};fillCheck();
++  if(!window.confirm('Отправить одно тестовое сообщение модели '+c.display_name+' через '+c.provider_id+'? Запрос может тарифицироваться. Автоматического повтора нет.'))return;
++  const id=c.model_id;w.sent=true;evm.checking=true;evm.outputs[id]={kind:'info',text:'Проверяем…'};fillCheck();
+   try{
+     if(!chatEdit.token)await loadChatWriteAccess();
+-    evm.outputs[id]=checkOutput(await api('/ultra/model-cards/'+encodeURIComponent(id)+'/check',
+-      {method:'POST',headers:{[CHAT_WRITE_HEADER]:chatEdit.token},body:{},timeoutMs:130000}))
+-  }
+-  catch(e){evm.outputs[id]={kind:'info',text:e.httpStatus&&e.httpStatus<500?
++    if(evm.window!==w||JSON.stringify(w.preview)!==JSON.stringify(previewOf(c))||playReason(c))throw {httpStatus:409,code:'preview_changed'};
++    const preview={...w.preview,request_id:crypto.randomUUID().replaceAll('-','')};
++    const output=checkOutput(await api('/ultra/model-cards/'+encodeURIComponent(id)+'/check',
++      {method:'POST',headers:{[CHAT_WRITE_HEADER]:chatEdit.token},body:{preview},timeoutMs:130000}));
++    if(evm.window===w)evm.outputs[id]=output;else delete evm.outputs[id]
++  }
++  catch(e){if(evm.window!==w)delete evm.outputs[id];else evm.outputs[id]={kind:'info',text:e.httpStatus&&e.httpStatus<500?
+     'Проверка не выполнена: '+(e.code||e.message):'Исход проверки неизвестен. Автоматического повтора нет. '+(e.code||e.message)}}
+   evm.checking=false;
++  evmChannel?.postMessage({kind:'check_state',id});
++  if(!evmChannel)try{localStorage.setItem(profileKey()+'.check',String(Date.now()))}catch(_){}
+   await loadEvm()  // the indicator always comes from the server, never from this answer
+ }
+ $('viewEvm').onclick=()=>showView('evm');
+@@ -2515,6 +2745,10 @@
+ function currentSelection(){
+   try{return JSON.parse(localStorage.getItem(profileKey())||'null')}catch(_){return null}
+ }
++function readDirectory(){
++  if(!apiSession.loading)apiSession.loading=api(constructorRoute).finally(()=>{apiSession.loading=null});
++  return apiSession.loading
++}
+ function validDirectory(state){
+   const dir=Object.hasOwn(state||{},'constructor')&&state.constructor;
+   return !!(Number.isInteger(state?.revision)&&state.generation_allowed===false&&dir?.providers&&dir.profiles&&
+@@ -2525,27 +2759,34 @@
+   if(apiSession.session!==state.profile_session){
+     apiSession.owner='';apiSession.connection='';apiSession.session=state.profile_session;
+   }
+-  apiSession.directory=state.constructor;
++  else if(state.revision<apiSession.revision)return;
++  apiSession.directory=state.constructor;apiSession.revision=state.revision;
+ }
+ function apiModelVisible(model,place){
+   if(model.is_local||model.kind==='local'||!model.model_id||stage5Offline)return true;
+   const dir=apiSession.directory,item=dir?.models[model.model_id];
+-  if(!item)return true; // Local, MCP and providers outside the API directory.
++  // A legacy OFFLINE capability can supply only pre-filtered model references.
++  if(!dir&&place==='chat'&&chatTurn.executionMode==='OFFLINE_APPLICATION'&&!model.provider_model_id)return true;
++  if(!item)return !['gigachat','cloudru'].includes(model.provider_id||model.provider);
+   const link=dir.profiles[item.profile_id];
+-  return !apiSession.waiting&&link?.api_profile===(apiSession.owner||'main')&&item[place]===true;
++  return !apiSession.waiting&&!!apiSession.owner&&link?.api_profile===apiSession.owner&&(place==='overview'?item.overview!==false:item[place]===true);
+ }
+ function refreshApiChoices(){
++  if(evm.data&&!apiSession.waiting)renderEvm();
++  if(evm.window?.kind==='check'&&!apiSession.waiting){
++    if(!apiSession.owner||evm.window.preview?.api_profile!==apiSession.owner)closeWindow();else fillWindow()
++  }
+   if(picker.open){if(modelChat())renderModelOptions(false);else closePicker(false)}
+   window.UltraBlueprint?.refreshModels?.();
+ }
+ function publishApiSelection(){
+-  const next={owner:apiSession.owner,connection:apiSession.connection,revision:editor.revision};
++  const next={owner:apiSession.owner,connection:apiSession.connection,revision:editor.revision,stamp:Date.now()+'-'+Math.random()};
+   try{localStorage.setItem(profileKey(),JSON.stringify(next))}catch(_){}
+   evmChannel?.postMessage({kind:'api_profile',session:apiSession.session,...next});
+   refreshApiChoices();
+ }
+ function invalidateCatalog(){
+-  editor.request++;editor.checking=false;editor.catalog=null;editor.rejected=false;
++  editor.request++;editor.checking=false;editor.catalog=null;
+   for(const [id,row] of editor.rows)if(!row.id&&!row.manual&&!row.add)editor.rows.delete(id);
+ }
+ function concealKey(){
+@@ -2554,15 +2795,15 @@
+   $('apiEye').setAttribute('aria-label','Показать введённый ключ')
+ }
+ function wipeEditor(){
+-  externalApiEpoch++;invalidateCatalog();editor.rows.clear();
++  externalApiEpoch++;invalidateCatalog();editor.rows.clear();editor.rejected=false;editor.isRejected=null;
+   Object.assign(editor,{profile:'',model:'',provider:'',protocol:'',dirty:false,active:'',conflict:false});
+-  for(const id of ['externalApiName','externalApiUrl','externalApiTimeout','evmSetDiagLimit','externalApiKey','apiSearch',
++  for(const id of ['externalApiName','externalApiUrl','externalApiTimeout','evmSetDiagLimit','apiTestMessage','externalApiKey','apiSearch',
+     'externalApiModel','apiModelLabel','evmSetParams','evmSetDescription'])$(id).value='';
+   for(const id of ['apiConnections','apiRows','apiAdded','apiMoreConnection','apiModelConnection','apiKeyState','apiAccess',
+     'evmSetConnFacts','evmSetModel','apiNativeAuth','apiProtocol','externalApiTemplate'])$(id).replaceChildren();
+   $('apiManage').open=false;$('apiSecurityInfo').hidden=$('apiModelFields').hidden=$('apiManual').hidden=true;
+   $('externalApiKey').placeholder='';concealKey();apiStatus('');
+-  text('apiCount','Выберите профиль');text('apiConnectionsTitle','Мои подключения');
++  text('apiCount','Выберите свой профиль API');text('apiConnectionsTitle','Мои подключения');
+   $('apiSecretLabel').hidden=false;$('apiNativeAuth').hidden=true;
+   $('apiAddModel').hidden=false;$('apiFixed').hidden=true;
+   constructorControls();
+@@ -2582,13 +2823,14 @@
+ function constructorControls(){
+   const on=!!(apiSession.owner&&externalApiState&&!apiSession.waiting),p=currentProtocol();
+   const lock=externalApiBusy||!on;
++  $('apiTabs').hidden=$('externalApiPanel').hidden=$('externalApiSave').hidden=!on;
+   const saved=apiDirectory()?.profiles?.[editor.profile],key=$('externalApiKey');
+   const secret=p?.auth==='dpapi',credential=!!key.value||saved?.credential_state==='VALID';
+   const address=$('externalApiUrl').value.trim(),valid=!!p&&address===currentDefinition()?.base_url;
+   const changed=editor.dirty,stale=editor.conflict;
+   $('apiOwner').disabled=externalApiBusy||!externalApiState;
+   for(const id of ['externalApiName','externalApiTemplate','apiSearch','apiAddConnection','apiSecurity',
+-     'externalApiTimeout','evmSetDiagLimit','apiManualApply','externalApiModel',
++     'externalApiTimeout','evmSetDiagLimit','apiTestMessage','resetTestMessage','apiManualApply','externalApiModel',
+      'apiModelLabel','evmSetParams','evmSetDescription','templateUpdate','templateDelete','externalApiToggle','externalApiDelete'])$(id).disabled=lock;
+   $('externalApiUrl').disabled=lock;$('externalApiUrl').readOnly=!!saved;
+   $('apiProtocol').disabled=lock||!!saved||Object.keys(currentDefinition()?.protocols||{}).length<2;
+@@ -2607,12 +2849,16 @@
+   if(!on)return;
+   const native=p?.auth==='server';
+   $('apiSecretLabel').hidden=!!native;$('apiNativeAuth').hidden=!native;
+-  if(native)text('apiNativeAuth','Авторизация GigaChat на сервере. Ключ в браузер не передаётся.');
++  if(native){
++    const present=evm.cards?.providers?.find(v=>v.provider_id===editor.provider)?.credential?.present;
++    text('apiNativeAuth','Ключ API · '+(present===true?'задан на сервере':present===false?'не задан на сервере':'серверная авторизация')+'. Ключ в браузер не передаётся.')
++  }
++  text('apiMessageSize',Array.from($('apiTestMessage').value).length+' / 500 символов · Только одно сообщение');
+   const state=(id,value,ok)=>$(id).replaceChildren(...(ok?[apiGlyph('check')]:[]),element('span',value));
+   state('apiKeyState',!secret?'':key.value?'Ключ изменён':credential?'Ключ сохранён':saved?'Ключ требует проверки':'Ключ не задан',secret&&credential&&!key.value);
+   const loaded=editor.catalog?.verified;
+   state('apiAccess',editor.checking?'Идёт проверка…':loaded?(editor.catalog.rows.length?'Каталог загружен':'Каталог пуст'):
+-    p&&!p.catalog?'Провайдер не предоставляет каталог':saved?.enabled===false?'Подключение отключено':'Доступ не проверен',loaded);
++    p&&!p.catalog&&editor.provider!=='gigachat'?'Провайдер не предоставляет каталог':saved?.enabled===false?'Подключение отключено':'Доступ не проверен',loaded);
+   const name=$('externalApiName').value.trim();
+   for(const id of ['apiModelConnection','apiMoreConnection'])text(id,'Подключение:  '+(name||'Новое подключение'));
+   const cred=evm.cards?.providers?.find(v=>v.provider_id===editor.provider)?.credential;
+@@ -2622,11 +2868,11 @@
+ }
+ function savedRow(id,m){
+   const card=cardData(id);
+-  return {id,wire:m.provider_model_id,name:m.display_name,add:true,chat:m.chat,blueprints:m.blueprints,
++  return {id,wire:m.provider_model_id,name:m.display_name,add:true,overview:m.overview!==false,chat:m.chat,blueprints:m.blueprints,
+           params:String(m.params_billion??card?.params_billion??''),description:m.description??card?.description??''}
+ }
+ function newRow(wire){
+-  return {id:'',wire,name:wire,add:false,chat:false,blueprints:false,params:'',description:''}
++  return {id:'',wire,name:wire,add:false,overview:false,chat:false,blueprints:false,params:'',description:''}
+ }
+ function renderConnections(){
+   const dir=apiDirectory(),links=connectionRows();
+@@ -2666,7 +2912,7 @@
+   const d=currentDefinition();
+   editor.protocol=protocol||d?.default_protocol||'';
+   options('apiProtocol',Object.keys(d?.protocols||{}).map(k=>[k,protocolName(k)]),editor.protocol);
+-  if(changed){$('externalApiKey').value='';concealKey();editor.rows.clear();editor.active='';$('apiModelFields').hidden=true}
++  if(changed){editor.rejected=false;editor.isRejected=null;$('externalApiKey').value='';concealKey();editor.rows.clear();editor.active='';$('apiModelFields').hidden=true}
+ }
+ function selectTemplate(){
+   const id=$('externalApiTemplate').value,d=apiDirectory(),t=d.templates?.[id]?.values;
+@@ -2692,6 +2938,8 @@
+   $('externalApiName').value=profile?.title||'';
+   $('externalApiTimeout').value=String(profile?.timeout_seconds??30);
+   $('evmSetDiagLimit').value=String(profile?.diagnostic_limit_chars??1000);
++  $('apiTestMessage').value=profile?.test_message??defaultTestMessage();
++  editor.baseline=formFields();
+   $('externalApiKey').placeholder=profile?.credential_state==='VALID'?'• • • • • • • • • • • •':'';
+   for(const [id,m] of Object.entries(d.models))if(m.profile_id===pid)editor.rows.set(m.provider_model_id,savedRow(id,m));
+   mergeCatalog(keep?.rows||[]);
+@@ -2724,17 +2972,17 @@
+   const cell=(label='')=>{const el=element('span');el.setAttribute('role','cell');if(label)el.setAttribute('data-label',label);return el};
+   const list=matched.map(r=>{
+     const row=element('div','','api-gridrow');row.setAttribute('role','row');
+-    const name=cell(),status=cell('В Нейрополисе'),inChat=cell('В чат'),inBlueprints=cell('В блюпринты'),test=cell('Генерация');
++    const name=cell(),status=cell('В Нейрополисе'),inChat=cell('В чат'),inBlueprints=cell('В блюпринты'),overview=cell('В обзор'),test=cell('Генерация');
+     function flag(field,label){
+       const el=element('input');el.type='checkbox';el.checked=r[field];el.disabled=field==='add'&&!!r.id;
+       el.setAttribute('aria-label',label+' · '+(r.name||r.wire));
+       el.onchange=()=>{
+         if(el.disabled||externalApiBusy||editor.rows.get(r.wire)!==r)return;
+         r[field]=el.checked;
+-        if(field==='add'&&!r.add){r.chat=r.blueprints=false}
++        if(field==='add'&&!r.add){r.overview=r.chat=r.blueprints=false}
+         if(field!=='add'&&r[field])r.add=true;
+         r.changed=true;markApiEdit();
+-        $('apiRows').children[matched.indexOf(r)]?.children[field==='add'?0:field==='chat'?2:3]?.children[0]?.focus()
++        $('apiRows').children[matched.indexOf(r)]?.children[field==='add'?0:field==='chat'?2:field==='blueprints'?3:4]?.children[0]?.focus()
+       };return el
+     }
+     const label=element('button',r.name||r.wire,'api-title');label.type='button';label.title=r.wire;
+@@ -2744,13 +2992,11 @@
+     inChat.append(flag('chat','В чат'));inBlueprints.append(flag('blueprints','В блюпринты'));
+     const c=r.id?cardData(r.id):null;
+     const confirmed=!editor.dirty&&!$('externalApiKey').value&&c?.api?.last_success_source==='diagnostic'&&c.api.reason==='CONFIRMED';
+-    if(confirmed)test.append(element('strong','✓  Проверена','api-ok'));
+-    else{
+-      const probe=element('button','','api-icon');probe.type='button';probe.append(apiGlyph('play'));
+-      probe.title='Проверить одну модель';probe.setAttribute('aria-label','Проверить чат · '+r.wire);
+-      probe.onclick=()=>probeModel(r);test.append(element('span','Не проверена'),probe)
+-    }
+-    row.append(name,status,inChat,inBlueprints,test);return row
++    const why=!r.id||editor.dirty?'Сначала сохраните изменения':playReason(c);
++    const success=confirmed?'✓ Проверена':c?.api?.reason==='CONFIRMED'?'✓ Есть ответ':'Не проверена';
++    test.append(element('span',why&&success!=='Не проверена'?success+' · '+why:why||success,confirmed?'api-ok':''),playButton(c,why));
++    overview.append(flag('overview','В обзор'));
++    row.append(name,status,inChat,inBlueprints,overview,test);return row
+   });
+   $('apiRows').replaceChildren(...(list.length?list:[element('div',q?'Совпадений нет':currentProtocol()?.manual_model?
+     'Проверьте подключение или введите ID вручную.':'В подключении пока нет моделей.','api-note')]));
+@@ -2767,10 +3013,19 @@
+   $('externalApiModel').value=$('apiSearch').value='';$('apiManual').hidden=true;
+   renderApiRows();expandApiRow(wire)
+ }
++function defaultTestMessage(){return apiDirectory()?.default_test_message??evm.cards?.test_message??''}
++function formFields(){
++  return JSON.stringify([editor.provider,editor.protocol,...['externalApiName','externalApiUrl','externalApiTimeout','evmSetDiagLimit','apiTestMessage'].map(k=>$(k).value)])
++}
+ function markApiEdit(reset=false){
+   if(!externalApiState||externalApiBusy||!apiSession.owner)return;
+   if(reset){invalidateCatalog();renderApiRows()}
+-  editor.dirty=true;apiStatus('');constructorControls();
++  for(const row of editor.rows.values()){
++    const prior=row.id?savedRow(row.id,apiDirectory().models[row.id]):null;
++    row.changed=prior?['name','description','params','overview','chat','blueprints'].some(k=>row[k]!==prior[k]):row.add
++  }
++  editor.dirty=!!$('externalApiKey').value||formFields()!==editor.baseline||[...editor.rows.values()].some(r=>r.changed);
++  apiStatus(editor.rejected?'Провайдер отклонил ключ. Измените его или очистите поле.':'',editor.rejected);constructorControls();
+   if(!reset&&!$('evmPaneModel').hidden)renderApiRows();
+ }
+ function checkedLimits(){
+@@ -2791,6 +3046,7 @@
+   for(const r of editor.rows.values()){
+     if(!r.add||!r.changed)continue;
+     const item={provider_model_id:r.wire,chat:r.chat,blueprints:r.blueprints};
++    if(!r.id||r.overview!==(apiDirectory().models[r.id].overview!==false))item.overview=r.overview;
+     if(r.metadata){
+       const n=r.params.trim()?Number(r.params.trim().replace(',','.')):null;
+       if(n!==null&&(!Number.isFinite(n)||n<=0||n>100000))throw Error('params');
+@@ -2871,7 +3127,14 @@
+   if(stage5Offline)return;
+   if(event?.kind==='api_profile'&&apiSession.session&&event.session!==apiSession.session)return;
+   const active=evm.window?.kind==='settings';
+-  if(externalApiBusy){editor.deferredSync=event;return}
++  if(externalApiBusy||editor.decision||editor.following){
++    if(event?.kind==='api_profile'||!editor.deferredSync)editor.deferredSync=event;
++    return
++  }
++  if(event?.kind==='api_profile'&&event.stamp){
++    const latest=currentSelection();
++    if(latest?.stamp&&latest.stamp!==event.stamp)return;
++  }
+   if(active&&editor.dirty&&event?.kind!=='api_profile'){
+     editor.conflict=true;invalidateCatalog();constructorControls();apiStatus('Настройки изменены в другом окне. Обновите форму перед сохранением.',true);return
+   }
+@@ -2883,13 +3146,20 @@
+       }
+       return
+     }
+-    const switched=await changeContext(()=>chooseApiProfile(next.owner,next.connection,false));
+-    if(!switched)publishApiSelection();
++    editor.following=true;
++    try{
++      const switched=await changeContext(()=>{
++        const target=editor.deferredSync?.kind==='api_profile'?editor.deferredSync:next;
++        editor.deferredSync=null;
++        return chooseApiProfile(target.owner,target.connection,false)
++      });
++      if(!switched)editor.deferredSync=null; // stay local without reverting a peer
++    }finally{editor.following=false;flushSync()}
+     return
+   }
+   const seq=++apiSession.sequence;
+   try{
+-    const state=await api(constructorRoute);
++    const state=await readDirectory();
+     if(seq!==apiSession.sequence||!validDirectory(state))return;
+     acceptDirectory(state);
+     const saved=event?.kind==='api_profile'?event:currentSelection();
+@@ -2900,16 +3170,25 @@
+     else{apiSession.owner='';apiSession.connection='';refreshApiChoices()}
+   }catch(_){/* other providers remain usable if this directory is unavailable */}
+ }
++function notifyApiWrite(revision){
++  refreshApiChoices();
++  // A data write is not a profile selection. Peers keep their current intent.
++  evmChannel?.postMessage({kind:'model_state',revision});
++  if(!evmChannel)try{localStorage.setItem(profileKey()+'.revision',String(revision))}catch(_){}
++}
+ function apiChanged(){
+-  acceptDirectory(externalApiState);publishApiSelection();
++  acceptDirectory(externalApiState);notifyApiWrite(editor.revision);
+   loadEvm().catch(()=>{});if(chat.started)loadChatAccess().catch(()=>{})
+ }
+ function unlockApi(){
+-  externalApiBusy=false;constructorControls();
++  externalApiBusy=false;constructorControls();flushSync()
++}
++function flushSync(){
++  if(editor.following||externalApiBusy||editor.decision)return;
+   const deferred=editor.deferredSync;editor.deferredSync=null;if(deferred)syncApiSession(deferred)
+ }
+-async function changeOwner(){
+-  const id=$('apiOwner').value;$('apiOwner').value=apiSession.owner;
++async function changeOwner(source='apiOwner'){
++  const id=$(source).value;$(source).value=apiSession.owner;
+   if(id===apiSession.owner)return;
+   let title='';
+   if(id==='+'){title=window.prompt('Название нового профиля API')?.trim();if(!title)return}
+@@ -2917,16 +3196,16 @@
+     if(id!=='+')return chooseApiProfile(id);
+     externalApiBusy=true;constructorControls();
+     try{
+-      const data=await chatPost(constructorRoute,{base_revision:editor.revision,new_api_profile:title});
++      const data=await chatPost(constructorRoute,{base_revision:apiSession.revision,new_api_profile:title});
+       if(!data.saved_api_profile)throw Error();
+       await chooseApiProfile(data.saved_api_profile)
+     }catch(error){apiStatus('Не удалось создать профиль. Проверьте имя и обновите список.',true)}
+     finally{unlockApi()}
+   })
+ }
+-async function openConstructor(id=null,tab='conn',check=false){
++async function openConstructor(id=null,tab='conn',check=false,pid=null){
+   if(externalApiBusy||stage5Offline)return;
+-  if(editor.dirty)return changeContext(()=>{editor.dirty=false;return openConstructor(id,tab,check)});
++  if(editor.dirty)return changeContext(()=>{editor.dirty=false;return openConstructor(id,tab,check,pid)});
+   clearApiEditor();const epoch=externalApiEpoch,seq=++apiSession.sequence;
+   evm.window={kind:'settings',id};evm.setError='';fillWindow();
+   $('evmBuiltInSettings').hidden=false;$('externalApiPanel').hidden=false;
+@@ -2939,13 +3218,14 @@
+     stage='render';acceptDirectory(state);
+     const dir=state.constructor,selection=currentSelection(),model=dir.models[id];
+     if(!Object.values(dir.providers).every(p=>p.protocols&&p.protocols[p.default_protocol]))throw Error();
+-    const selected=selection?.owner||apiSession.owner;
++    const selected=selection?.owner??apiSession.owner;
+     const owner=Object.hasOwn(dir.api_profiles,selected)?selected:'';
+     const target=model&&dir.profiles[model.profile_id]?.api_profile===owner?model:null;
+-    const connection=target?.profile_id||selection?.connection||apiSession.connection;
++    const connection=pid??(target?.profile_id||selection?.connection||apiSession.connection);
+     if(owner)await chooseApiProfile(owner,connection,false,target?id:'');
+     else showSession(state,'','',null,false);
+     if(evm.window?.kind!=='settings')return;
++    if(owner&&pid==='')selectConnection('');
+     if(!target||tab!=='model')$('evmSetTitle').focus();
+     if(check&&target&&editor.profile===target.profile_id)await checkConstructor()
+   }catch(error){if(epoch===externalApiEpoch){
+@@ -2964,10 +3244,18 @@
+     if($('externalApiSave').disabled){apiStatus('Проверьте название, адрес, доступность ключа и версию настроек.',true);return false}
+     try{
+       const connection={...apiConnection(),profile_id:editor.profile||null,title:$('externalApiName').value.trim()};
++      const message=$('apiTestMessage').value;
++      if(!message.trim()||Array.from(message).length>500||/[\x00-\x09\x0b-\x1f\x7f]/.test(message))throw Error('message');
++      if(message!==(p?.test_message??defaultTestMessage()))connection.test_message=message;
+       if(secret.value)connection.api_key=secret.value;
+       data={api_profile:apiSession.owner,connection,selections:changedRows()}
+     }catch(error){
+-      apiStatus(error.message==='params'?'Количество параметров — положительное число до 100 000.':'Проверьте диапазоны на вкладке «Дополнительно».',true);return false
++      const [id,label]=({params:['evmSetParams','Количество параметров — положительное число до 100 000.'],
++        message:['apiTestMessage','Проверочное сообщение должно содержать от 1 до 500 печатных символов.'],
++        timeout_seconds:['externalApiTimeout','Тайм-аут — целое число от 5 до 120 секунд.'],
++        diagnostic_limit_chars:['evmSetDiagLimit','Лимит диагностики — целое число от 200 до 4 000 символов.']})[error.message]||['externalApiName','Проверьте поля подключения.'];
++      selectTab(id==='evmSetParams'?'model':id==='externalApiName'?'conn':'more');
++      apiStatus(label,true);$(id).focus();return false
+     }
+   }
+   const keep=action==='save'?editor.catalog:null,model=editor.model;
+@@ -2985,7 +3273,7 @@
+     if(error.code==='settings_revision_conflict'||error.httpStatus===409&&error.code!=='model_cards_state_error'){
+       editor.conflict=true;invalidateCatalog()
+     }
+-    if(data.connection?.api_key)invalidateCatalog();
++    if(data.connection?.api_key){invalidateCatalog();secret.value=data.connection.api_key;concealKey()}
+     apiStatus(apiFailure(error,'write'),true);return false
+   }finally{unlockApi()}
+ }
+@@ -3013,7 +3301,7 @@
+   if(!externalApiState||$('apiCheck').disabled)return;
+   const p=currentProtocol();
+   const manual=p.manual_model?' Введите ID модели вручную.':' Используйте зарегистрированные модели.';
+-  if(!p.catalog){apiStatus('Провайдер не предоставляет каталог.'+manual);return}
++  if(!p.catalog&&editor.provider!=='gigachat'){apiStatus('Провайдер не предоставляет каталог.'+manual);return}
+   const draft={provider_id:editor.provider,profile_id:editor.profile||null,base_url:$('externalApiUrl').value.trim(),
+     protocol:editor.protocol,timeout_seconds:Number($('externalApiTimeout').value)};
+   if(!Number.isInteger(draft.timeout_seconds)||draft.timeout_seconds<5||draft.timeout_seconds>120){
+@@ -3031,23 +3319,23 @@
+       CATALOG_UNSUPPORTED:'Провайдер не предоставляет каталог.'+manual,
+       CATALOG_UNAVAILABLE:'Не удалось получить каталог. Проверьте подключение и повторите попытку.'+manual};
+     if(Object.hasOwn(messages,result.outcome)){
+-      if(secret&&result.outcome==='CATALOG_DENIED')editor.rejected=true;
++      if(secret&&result.outcome==='CATALOG_DENIED'){
++        editor.rejected=true;editor.isRejected=value=>value===secret
++      }
+       apiStatus(messages[result.outcome],true);return
+     }
+     if(!['CATALOG_READ','CATALOG_EMPTY'].includes(result.outcome)||!Array.isArray(result.models)||result.generation_confirmed!==false)throw Error();
+     const wires=[...new Set(result.models)];
+     for(const [id,r] of editor.rows)if(!r.id&&!r.manual&&!r.add)editor.rows.delete(id);
+-    mergeCatalog(wires);editor.rejected=false;editor.catalog={verified:true,rows:wires};
+-    renderApiRows();apiStatus(!wires.length?'Каталог пуст.'+manual:editor.dirty?
++    mergeCatalog(wires);editor.rejected=false;editor.isRejected=null;editor.catalog={verified:true,rows:wires};
++    renderApiRows();if(wires.length)selectTab('model');
++    apiStatus(result.session_catalog?'Авторизация действительна. Каталог текущей сессии.':!wires.length?'Каталог пуст.'+manual:editor.dirty?
+       'Каталог доступен. Изменения не сохранены.':'Каталог загружен. Генерация не проверялась.',false,!!wires.length&&!editor.dirty)
+   }catch(error){if(current())apiStatus(apiFailure(error,'check'),true)}
+   finally{if(seq===editor.request){editor.checking=false;constructorControls()}}
+ }
+ async function probeModel(r){
+   if(!r.id||editor.dirty){apiStatus('Сначала сохраните модель и изменения подключения.');return}
+-  if(currentProtocol()?.auth!=='server'){
+-    apiStatus('Для этого адаптера отдельная проба генерации пока недоступна. Каталог не подтверждает ответ модели.');return
+-  }
+   if(!cardData(r.id)){apiStatus('Обновите список моделей перед проверкой.',true);return}
+   openWindow('check',r.id)
+ }
+@@ -3061,8 +3349,10 @@
+     evmChannel?.postMessage({kind:'model_state'});await loadEvm();if(chat.started)await loadChatAccess();
+   }catch(error){notice('evmError',apiFailure(error,'write'))}finally{evm.saving=false}
+ }
+-$('externalApiOpen').onclick=$('apiDirectory').onclick=()=>openConstructor();
+-$('apiOwner').onchange=changeOwner;
++$('externalApiOpen').onclick=()=>openConstructor(null,'conn',false,'');
++$('apiDirectory').onclick=()=>openConstructor();
++$('apiOwner').onchange=()=>changeOwner();
++$('treeOwner').onchange=()=>changeOwner('treeOwner');
+ $('apiDecisionSave').onclick=()=>editor.decision?.('save');
+ $('apiDiscard').onclick=()=>editor.decision?.('discard');
+ $('apiStay').onclick=()=>editor.decision?.('stay');
+@@ -3075,7 +3365,7 @@
+   }
+   markApiEdit(true)
+ };
+-$('externalApiKey').oninput=()=>{concealKey();markApiEdit(true)};
++$('externalApiKey').oninput=()=>{editor.rejected=!!editor.isRejected?.($('externalApiKey').value);concealKey();markApiEdit(true)};
+ $('apiKeyEdit').onclick=()=>{$('externalApiKey').focus();$('externalApiKey').select?.()};
+ $('apiEye').onclick=()=>{
+   if(!$('externalApiKey').value||$('apiEye').disabled)return;
+@@ -3083,7 +3373,9 @@
+   $('externalApiKey').type='text';$('externalApiKey').style.webkitTextSecurity='none';$('apiEye').setAttribute('aria-pressed','true');
+   $('apiEye').setAttribute('aria-label','Скрыть введённый ключ')
+ };
+-for(const id of ['externalApiName','externalApiTimeout','evmSetDiagLimit'])$(id).oninput=()=>markApiEdit();
++for(const id of ['externalApiName','evmSetDiagLimit','apiTestMessage'])$(id).oninput=()=>markApiEdit();
++$('externalApiTimeout').oninput=()=>markApiEdit(true);
++$('resetTestMessage').onclick=()=>{$('apiTestMessage').value=defaultTestMessage();markApiEdit()};
+ for(const id of ['apiModelLabel','evmSetParams','evmSetDescription'])$(id).oninput=rowFieldChanged;
+ $('apiSearch').oninput=renderApiRows;
+ $('apiAddConnection').onclick=()=>changeContext(()=>selectConnection(''));
+@@ -3098,6 +3390,8 @@
+ $('externalApiToggle').onclick=()=>saveConstructor('toggle');$('externalApiCancel').onclick=()=>closeWindow();
+ $('evmSetReset').onclick=()=>{if(externalApiBusy)return;editor.dirty=false;return openConstructor(editor.model||null,evm.tab)};
+ if(!evmChannel)window.addEventListener?.('storage',e=>{
++  if(!evmChannel&&apiSession.session&&e.key===profileKey()+'.check'){evm.outputs={};if(evm.view==='evm')loadEvm()}
++  if(!evmChannel&&apiSession.session&&e.key===profileKey()+'.revision'){syncApiSession({kind:'model_state'});if(evm.view==='evm')loadEvm()}
+   if(!evmChannel&&apiSession.session&&e.key===profileKey())syncApiSession({kind:'api_profile',session:apiSession.session,...currentSelection()})
+ });
+ 
+@@ -3130,7 +3424,7 @@
+ $('evmClientDisconnect').onclick=()=>clientAction('disconnect');
+ $('evmClientDelete').onclick=()=>clientAction('delete');
+ $('evmClientBrowse').onclick=browseClientProfile;
+-for(const id of ['evmSettingsWindow','evmCheckWindow'])$(id).onclick=e=>{if(e?.target===$(id))closeWindow()};
++$('evmCheckWindow').onclick=e=>{if(e?.target===$('evmCheckWindow'))closeWindow()};
+ function escapeKey(e){
+   if(e?.key!=='Escape')return;
+   if(picker.open){closePicker(true);return}
+@@ -4129,7 +4423,7 @@
+   const suffix=model.availability==='UNAVAILABLE'?' · недоступна':
+     model.availability==='NOT_APPROVED'?' · ожидает проверки':
+     model.availability==='UNVERIFIED'?' · доступ не проверен':'';
+-  button.textContent=chatModelLabel(model)+suffix;
++  button.textContent=chatModelLabel(model)+(model.connection_title?' · '+model.connection_title:'')+suffix;
+   if(model.api)button.append(apiDot(model.api));
+   button.disabled=chatTurn.ordinary&&(model.is_local||model.provider_id==='cloudru'||chatTurn.executionMode==='REAL')&&model.availability!=='AVAILABLE';
+   button.setAttribute('aria-disabled',String(button.disabled));

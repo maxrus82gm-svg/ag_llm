@@ -441,10 +441,13 @@ class TurnService(AgentTurnSupport):
                 or not re.fullmatch('sha256:[0-9a-f]{64}', snapshot['request_ref'])
                 or turn.get('binding_sha256') != self._binding(turn)):
             raise ValueError('Damaged offline request binding')
-        from .cloudru_transport import BASE_URL, MODEL, MODEL_ID, MODE, REAL_MODE
+        from .cloudru_transport import BASE_URL, MODEL, MODEL_ID, MODE, REAL_MODE, bound_model
         admission = turn.get("ordinary_admission", {})
-        if refs["model_ref"] == MODEL_ID or admission.get("provider_mode") in (MODE, REAL_MODE):
-            if (refs["model_ref"] != MODEL_ID or snapshot["model"] != vars(MODEL)
+        if refs["model_ref"].startswith("cloudru_") or admission.get("provider_mode") in (MODE, REAL_MODE):
+            # Old v2 admissions predate profile_id and only support the original model.
+            expected = (bound_model(admission["profile_id"], snapshot["model"].get("provider_model_id"))
+                        if "profile_id" in admission else MODEL)
+            if (refs["model_ref"] != expected.model_id or snapshot["model"] != vars(expected)
                     or admission.get("endpoint") != BASE_URL + "/chat/completions"
                     or admission.get("provider_mode") not in (MODE, REAL_MODE)
                     or type(admission.get("profile_revision")) is not int):
@@ -681,7 +684,7 @@ class TurnService(AgentTurnSupport):
             if provider_mode in ('CLOUDRU_OFFLINE', 'CLOUDRU_REAL'):
                 view['provider'] = 'cloudru'
             evm_profile = turn.get('ordinary_admission', {}).get('evm_profile')
-            if provider_mode == 'REAL' and type(evm_profile) is dict:
+            if provider_mode in ('REAL','CLOUDRU_REAL') and type(evm_profile) is dict:
                 view['evm_profile'] = evm_profile
             if terminal and 'diagnostic_code' in terminal[1]:
                 view['diagnostic_code'] = terminal[1]['diagnostic_code']

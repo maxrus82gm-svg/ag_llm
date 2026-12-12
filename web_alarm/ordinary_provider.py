@@ -16,6 +16,10 @@ from ordinary_chat_service import PreSendDenied
 from .ultra_chat import OrdinaryCoreChatService, UltraChatError, UltraChatService, _core
 
 
+# Reserved technical stream. Ordinary user-created chats accept UUIDs only.
+DIAGNOSTICS = "chat_evm_diagnostics_v1"
+
+
 class RegisteredProviderWorkspace:
     """One registered, audited Workspace bound to a shared live provider session.
 
@@ -298,17 +302,26 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         self._owner_lock = threading.Lock()
         self._registered_standard = lambda: False
 
-    def _cloudru_ready(self):
+    def _cloudru_ready(self, model_id=CLOUDRU_MODEL_ID, *, probe=False):
         from .model_cards import ModelCardsError
         fixture = self._factory._cloudru_fixture
         if self._api is None or (fixture is None and not self._cloudru_standard()):
             return None
         try:
             with self._cloudru_catalog_lock:
-                pin = self._api.model_cards.external_pin()
-                key = self._api.model_cards.external_fixture_key(pin)
+                from model_registry import cloudru_text_candidate
+                cards = self._api.model_cards
+                pin = cards.external_pin(model_id)
+                if pin is None:
+                    return None
+                _, _, models, _ = cards._external_snapshot()
+                wire = models.get(model_id, {}).get("provider_model_id")
+                if not wire or not cloudru_text_candidate(wire):
+                    return None
+                key = cards.external_fixture_key(pin, model_id)
                 if fixture is not None:
-                    return pin if pin == self._cloudru_catalog_pin and key == fixture.key else None
+                    allowed = probe or (model_id == CLOUDRU_MODEL_ID and pin == self._cloudru_catalog_pin)
+                    return pin if allowed and key == fixture.key else None
                 return pin if key and not key.startswith("OFFLINE-CLOUDRU-") else None
         except ModelCardsError:
             return None
@@ -488,14 +501,27 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 decode_tokens_per_second=None)
                 for s in registry.list_model_specs() if s.is_local
                 and self._api.model_cards.is_enabled(s.model_id))
-        cloudru = self._cloudru_ready() is not None
+        cloudru = False
+        ready_profiles = {}
         if local_context is not None:
             for spec in local_context["snapshot"][0].list_model_specs():
-                if spec.provider != "cloudru" or not self._api.model_cards.is_enabled(spec.model_id):
+                if spec.provider != "cloudru":
                     continue
-                models.append(dict(model_id=spec.model_id, display_name=spec.display_name,
+                from model_registry import cloudru_text_candidate
+                settings = local_context["settings"]
+                row = settings["models"].get(spec.model_id, {})
+                pid = row.get("profile_id")
+                p = settings["profiles"].get(pid, {})
+                if not p.get("enabled") or not row.get("enabled") or not cloudru_text_candidate(spec.provider_model_id):
+                    continue
+                cache_key = spec.model_id if fixture else pid
+                if cache_key not in ready_profiles:
+                    ready_profiles[cache_key] = self._cloudru_ready(spec.model_id) is not None
+                ready = ready_profiles[cache_key]
+                cloudru = cloudru or ready
+                models.append(dict(model_id=spec.model_id, display_name=spec.display_name, connection_title=p.get("title"),
                     provider_model_id=spec.provider_model_id, provider_id="cloudru", is_local=False,
-                    availability="AVAILABLE" if cloudru and spec.model_id == CLOUDRU_MODEL_ID else "NOT_APPROVED"))
+                    availability="AVAILABLE" if ready else "NOT_APPROVED"))
         real_available = active and not session.synthetic
         if real_available:
             contract.update(real_factory='ACTIVE', release_holds=[], account_availability='VERIFIED')
@@ -668,7 +694,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                                  'Configure the existing GIGACHAT_CREDENTIALS and PERS profile, then restart STANDARD') from None
         with self._personal_lock:
             try:
-                session = self._open_standard_session(explicit=True)
+                restore = self._connection_state()[0] == "RESTORE_REQUIRED"
+                session = self._open_standard_session(explicit=not restore)
             except PreSendDenied as exc:
                 raise UltraChatError(409, str(exc), 'GigaChat: ' + str(exc)) from None
             except Exception:
@@ -751,9 +778,10 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
     def chat_model(self, wa_workspace_id, chat_id, update=...):
         self._ensure_standard_transport()
         allowed = {m.model_id for m in list_model_specs() if m.enabled and m.provider == 'gigachat' and not m.is_local}
-        cloudru_ready = self._cloudru_ready() is not None
-        if cloudru_ready:
-            allowed.add(CLOUDRU_MODEL_ID)
+        def cloud_ready(mid):
+            return type(mid) is str and mid.startswith("cloudru_") and self._cloudru_ready(mid) is not None
+        if type(update) is dict and cloud_ready(update.get("model_ref")):
+            allowed.add(update["model_ref"])
         local_ids=set()
         if self._colibri_transport is not None:
             if self._colibri_standard:
@@ -765,7 +793,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 local_ids={s.model_id for s in reg.list_model_specs() if s.is_local and s.enabled}
         if update is not ... and (type(update) is not dict or set(update) != {'model_ref'}
                 or type(update['model_ref']) is not str or update['model_ref'] not in allowed|local_ids
-                or self._api is not None and update['model_ref'] != CLOUDRU_MODEL_ID
+                or self._api is not None
                 and not self._api.model_cards.is_enabled(update['model_ref'])):
             raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
         core = _core()
@@ -775,7 +803,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             selected = metadata.get("ordinary_chat_model", self._default_model()) if update is ... else update["model_ref"]
             import re
             saved_local = type(selected) is str and re.fullmatch(r"tgt_[a-f0-9]{64}", selected)
-            saved_cloud = selected == CLOUDRU_MODEL_ID
+            saved_cloud = type(selected) is str and (selected == CLOUDRU_MODEL_ID or re.fullmatch(r"cloudru_[0-9a-f]{64}", selected))
+            cloudru_ready = cloud_ready(selected) if saved_cloud else False
             if selected not in allowed and not saved_local and not saved_cloud:
                 raise UltraChatError(409, "ordinary_model_invalid", "Saved model requires review")
             return {"model_ref": selected, "persisted": "ordinary_chat_model" in metadata or update is not ...,
@@ -822,7 +851,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             if body.get('agent_mode') != 'READ' or set(body) != {'idempotency_key','model_ref','text','agent_mode'}:
                 raise UltraChatError(400, 'invalid_turn_request', 'Invalid agent mode')
             return self._submit_agent(wa_workspace_id, chat_id, body)
-        if type(body) is dict and body.get("model_ref") == CLOUDRU_MODEL_ID:
+        if type(body) is dict and type(body.get("model_ref")) is str and body["model_ref"].startswith("cloudru_"):
             return self._submit_cloudru(wa_workspace_id, chat_id, body)
         root, wid = self._writable_workspace(_core(), wa_workspace_id)
         with self._owner_lock:
@@ -900,7 +929,10 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         root, _ = self._writable_workspace(_core(), wa_workspace_id)
         self._factory.fixture_for(self.registry, root)
         result = replay if replay is not None else super().submit_turn(wa_workspace_id, chat_id, body)
-        if (self._api is not None and result.get('execution_mode') == 'REAL'
+        return self._publish_card_result(body, result, diagnostic)
+
+    def _publish_card_result(self, body, result, diagnostic):
+        if (self._api is not None and result.get('execution_mode') in ('REAL','CLOUDRU_REAL')
                 and type(result.get('evm_profile')) is dict):
             try:
                 if result.get('state') == 'SUCCEEDED':
@@ -942,22 +974,25 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             else:
                 refs = previous["references"]
                 if (previous.get("ordinary_admission", {}).get("provider_mode") not in (MODE, REAL_MODE)
-                        or refs["model_ref"] != CLOUDRU_MODEL_ID
+                        or refs["model_ref"] != body["model_ref"]
                         or previous["request_sha256"] != _digest({**body, **refs})):
                     raise UltraChatError(409, "idempotency_conflict", "Retry key belongs to another request")
                 return self._application_view(reader._view(root, previous))
-        pin = self._cloudru_ready()
+        pin = self._cloudru_ready(body["model_ref"])
         if pin is None:
+            if body["model_ref"] != CLOUDRU_MODEL_ID:
+                raise UltraChatError(400, "ordinary_model_not_allowed", "Select an admitted model")
             raise UltraChatError(403, "cloudru_hold", "Cloud.ru profile or credential is unavailable")
-        key = self._api.model_cards.external_fixture_key(pin)
+        key = self._api.model_cards.external_fixture_key(pin, body["model_ref"])
         if key is None:
             raise UltraChatError(409, "cloudru_turn_changed", "Cloud.ru profile changed")
         if key in body["text"]:
             raise UltraChatError(400, "invalid_turn_request", "The message contains a credential")
         selected = self.chat_model(wa_workspace_id, chat_id)
-        if selected["model_ref"] != CLOUDRU_MODEL_ID or not selected["enabled"]:
+        if selected["model_ref"] != body["model_ref"] or not selected["enabled"]:
             raise UltraChatError(409, "ordinary_model_selection_changed", "Select the available Cloud.ru model")
-        return self._application_view(super().submit_turn(wa_workspace_id, chat_id, body))
+        result = super().submit_turn(wa_workspace_id, chat_id, body)
+        return self._publish_card_result(body, result, False)
 
     def _submit_agent(self, wa_workspace_id, chat_id, body):
         root, wid = self._writable_workspace(_core(), wa_workspace_id)
@@ -1057,13 +1092,33 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         StandardColibriScope(self.registry,self._api,root,wid,binding)
         return binding,grant,transport
 
+    def _cloud_adapter(self, root, wid, mid, pin, context_ref, context_loader):
+        from .ordinary_chat_bridge import OrdinaryCoreAdapter
+        cards = self._api.model_cards
+        card = cards.card(mid)
+        profile = cards.execution_snapshot(mid)
+        fixture = self._factory._cloudru_fixture
+
+        def current_key(expected):
+            if fixture is None and not self._cloudru_standard():
+                return None
+            return cards.external_fixture_key(expected, mid)
+
+        if (card["provider_id"] != "cloudru" or not card["enabled"] or pin is None
+                or current_key(pin) is None or card["settings_version"] != profile["settings_version"]):
+            raise UltraChatError(409, "cloudru_turn_changed", "Model or connection changed")
+        adapter = OrdinaryCoreAdapter.for_cloudru(fixture, current_key, pin, context_ref=context_ref,
+            context_loader=context_loader, profile_id=card["profile_id"], wire_model=card["provider_model_id"],
+            evm_profile=profile, workspace=(self.registry, Path(root), wid) if fixture is None else None)
+        adapter.presentation_name = card["display_name"]
+        return adapter
+
     def _submission_turns(self,root,context,context_ref,response,body,previous):
         from .colibri_turn import ColibriTurnAdapter, STANDARD_CONFIG_REF, model_ref
         from .turn_service import OFFLINE_REF, TurnService
-        if body["model_ref"] == CLOUDRU_MODEL_ID:
-            from .ordinary_chat_bridge import OrdinaryCoreAdapter
+        if body["model_ref"].startswith("cloudru_"):
             from .turn_service import read_chat_snapshot
-            pin = self._cloudru_ready()
+            pin = self._cloudru_ready(body["model_ref"])
             if previous is not None or pin is None:
                 raise UltraChatError(409, "cloudru_turn_changed", "Cloud.ru Turn or configuration changed")
             chat_id = context_ref.removeprefix("stage5:")
@@ -1072,15 +1127,11 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
 
             def context_loader():
                 with read_chat_snapshot(root, wid, chat_id) as metadata:
-                    if metadata.get("ordinary_chat_model") != CLOUDRU_MODEL_ID:
+                    if metadata.get("ordinary_chat_model") != body["model_ref"]:
                         raise UltraChatError(409, "ordinary_model_selection_changed", "Saved model changed")
                     return self._chat_context(root, chat_id)
 
-            adapter = OrdinaryCoreAdapter.for_cloudru(self._factory._cloudru_fixture,
-                self._api.model_cards.external_fixture_key, pin, context_ref=context_ref,
-                context_loader=context_loader, workspace=(self.registry, Path(root), wid)
-                if self._cloudru_standard() else None)
-            adapter.presentation_name = self._api.model_cards.card(body["model_ref"])["display_name"]
+            adapter = self._cloud_adapter(root, wid, body["model_ref"], pin, context_ref, context_loader)
             return TurnService(test_roots=[root], offline_adapter=adapter), OFFLINE_REF
         local=(previous['schema_version']==3 if previous is not None else model_ref(body['model_ref']))
         if not self._colibri_standard or not local:
@@ -1183,6 +1234,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
 
     def chats(self, wa_workspace_id):
         listing = super().chats(wa_workspace_id)
+        listing["chats"] = [c for c in listing["chats"] if c.get("chat_id") != DIAGNOSTICS]
         core = _core()
         root = self._registration(wa_workspace_id).workspace_root
         for item in listing['chats']:
@@ -1283,11 +1335,120 @@ class _OrdinaryTurnChecker:
             return 'GigaChat: ' + reason
         return "Провайдер не подключён. Подключите GigaChat в EVM." if state == 'INACTIVE' else ""
 
-    def check(self, request):
-        from uuid import uuid4
-        from .model_cards import CheckRefusedError, CheckResult
+    def cloud_available(self):
+        return self.service._factory._cloudru_fixture is not None or self.service._cloudru_standard()
+
+    def server_catalog(self):
+        """One explicit, non-generating provider operation. Never issue consent."""
+        from dataclasses import replace
+        from gigachat_runtime import ProviderSession
+        from .standard_live import standard_credentials, standard_approval
+        service = self.service
+        if service._factory._fixture is not None or not service._registered_standard():
+            return None
+        with service._personal_lock:
+            state, _, current, _ = service._connection_state()
+            if state == 'BLOCKED' or (current is not None and current.synthetic):
+                raise PreSendDenied("provider_blocked")
+            if state == 'ACTIVE':
+                # The single discovery on this lease has already been consumed.
+                # Validate the current authority/token and use that discovery.
+                from gigachat_transport import get_access_token
+                current.check()
+                asyncio.run(get_access_token(authority=current))
+                current.check()
+                return current._available, True
+            standard_credentials()
+            _, root, wid = service._consent_workspace()
+            if root is None:
+                from .standard_live import prepare_personal_chat
+                _, root, wid = prepare_personal_chat(service._api, technical=True)
+            if service._factory._session is not None:
+                service._factory._session.close()
+                service._factory._session = None
+            control = replace(standard_approval(), user_turn_mode=False, contracts=(), max_oauth=1,
+                              max_inference=0, max_liability_tokens=1, user_go="Explicit provider catalog only")
+            session = ProviderSession(root, wid, control)
+            try:
+                return asyncio.run(session.discover_models()), False
+            finally:
+                session.close()
+
+    def confirm(self, cards, mid, preview):
+        """One verified selection, one technical Ordinary Turn. No working chat loader."""
+        from .model_cards import CheckRefusedError, safe_text, SettingsConflictError
+        from .ordinary_chat_bridge import OrdinaryCoreAdapter
+        from .turn_service import TurnService, OFFLINE_REF
+        from .standard_live import prepare_personal_chat
+        from .api_profiles import verified_preview
+        service = self.service
+        if service._api is None or service._api.model_cards is not cards:
+            raise CheckRefusedError("Model directory unavailable")
+        card, message, limit = verified_preview(cards, mid, preview)
+        cloud = card["provider_id"] == "cloudru"
+        session = None
+        ref = "evm-check:" + preview["request_id"]
+
+        def current():
+            if cards._external_snapshot()[0] != preview["revision"]:
+                raise PreSendDenied("settings_changed")
+            if session is not None and service._factory._session is not session:
+                raise PreSendDenied("session_changed")
+
+        try:
+            if cloud:
+                pin = service._cloudru_ready(mid, probe=True)
+                if pin is None:
+                    raise CheckRefusedError("Cloud.ru profile unavailable")
+                with service._personal_lock:
+                    _, root, wid = service._consent_workspace()
+                    if root is None:
+                        _, root, wid = prepare_personal_chat(service._api, technical=True)
+                adapter = service._cloud_adapter(root, wid, mid, pin, ref, lambda: ())
+            else:
+                session, record = self._authorized_session(mid, card["provider_model_id"])
+                root, wid = session.root, session.workspace_id
+                profile = cards.execution_snapshot(mid)
+                adapter = OrdinaryCoreAdapter.for_provider(session, context_ref=ref, model_id=mid,
+                    context_loader=lambda: (), evm_profile=profile)
+            if adapter._evm_profile["settings_version"] != preview["settings_version"]:
+                raise SettingsConflictError("Diagnostic binding changed")
+            current()
+            adapter._preview_guard = current
+            turns = TurnService(test_roots=[root], offline_adapter=adapter, provider_session=session)
+            _core().create_chat_record(root, "Диагностика EVM", chat_id=DIAGNOSTICS, expected_workspace_id=wid)
+        except (PreSendDenied, UltraChatError):
+            raise CheckRefusedError("Provider permission, identity or connection changed") from None
+        try:
+            result = turns.submit(root, wid, DIAGNOSTICS, dict(idempotency_key=preview["request_id"],
+                model_ref=mid, context_ref=ref, config_ref=OFFLINE_REF, text=message))
+        except (UltraChatError, PreSendDenied) as exc:
+            if isinstance(exc, UltraChatError) and exc.code in ("invalid_offline_request", "idempotency_conflict"):
+                raise CheckRefusedError("Diagnostic request refused") from None
+            return {"outcome":"UNKNOWN", "text":"Результат не подтверждён."}
+        except Exception:
+            return {"outcome":"UNKNOWN", "text":"Результат не подтверждён."}
+        ok = result["state"] == "SUCCEEDED" and bool(result.get("answer"))
+        uncertain = result["state"] not in ("SUCCEEDED", "FAILED")
+        text = safe_text(result["answer"] if ok else result.get("diagnostic_code") or result["state"], limit)
+        if result.get("execution_mode") != ("CLOUDRU_REAL" if cloud else "REAL"):
+            return {"outcome":"SIMULATED", "state":result["state"], "text":text}
+        if cards._external_snapshot()[0] != preview["revision"] or cards.card(mid)["settings_version"] != card["settings_version"]:
+            return {"outcome":"UNKNOWN", "text":"Параметры изменились во время проверки."}
+        args = (mid, card["settings_version"])
+        kwargs = dict(turn_id=result["turn_id"], diagnostic=True)
+        if ok:
+            cards.record_chat_success(*args, **kwargs, reply=text)
+        elif uncertain:
+            cards.record_chat_unknown(*args, **kwargs)
+        else:
+            cards.record_chat_failure(*args, **kwargs, code=text)
+        return {"outcome":"CONFIRMED" if ok else "UNKNOWN" if uncertain else "FAILED", "text":text}
+
+    def _authorized_session(self, mid, wire):
+        from .model_cards import CheckRefusedError
         from .standard_live import personal_chat_registration
-        if not self.authorized or request.provider_id != 'gigachat':
+        if not self.authorized:
             raise CheckRefusedError('A verified provider permission is required')
         try:
             with self.service._personal_lock:
@@ -1295,8 +1456,8 @@ class _OrdinaryTurnChecker:
         except PreSendDenied as exc:
             raise CheckRefusedError('GigaChat: ' + str(exc)) from None
         if (session.synthetic
-                or request.model_id not in {c.model_id for c in session.approval.contracts}
-                or request.provider_model_id not in session._available):
+                or mid not in {c.model_id for c in session.approval.contracts}
+                or wire not in session._available):
             raise CheckRefusedError('A verified active provider session is required')
         try:
             self.service._factory.require_real()
@@ -1305,6 +1466,14 @@ class _OrdinaryTurnChecker:
         record = personal_chat_registration(self.service.registry)
         if record is None or Path(record.workspace_root).resolve() != session.root:
             raise CheckRefusedError('Personal chat Workspace is not the approved provider Workspace')
+        return session, record
+
+    def check(self, request):
+        from uuid import uuid4
+        from .model_cards import CheckRefusedError, CheckResult
+        if request.provider_id != "gigachat":
+            raise CheckRefusedError("Expected GigaChat")
+        session, record = self._authorized_session(request.model_id, request.provider_model_id)
         chat_id = 'chat_' + uuid4().hex
         self.service.create_chat(record.workspace_id,
             {'chat_id': chat_id, 'title': 'Проверка EVM — ' + request.model_id})

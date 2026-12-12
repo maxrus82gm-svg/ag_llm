@@ -1,0 +1,17 @@
+test_exact_context_identity_ledger_replay_and_zero_working_history (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_exact_context_identity_ledger_replay_and_zero_working_history) ... ok
+test_registered_secondary_ordinary_chat_and_recovery (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_registered_secondary_ordinary_chat_and_recovery) ... ok
+test_stale_foreign_and_nontext_denied_without_io (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_stale_foreign_and_nontext_denied_without_io) ... ok
+test_unknown_wrong_wire_and_denial_do_not_repeat_or_erase_prior_success (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_unknown_wrong_wire_and_denial_do_not_repeat_or_erase_prior_success) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 31.865s
+
+OK
+MOCK TRANSPORT ONLY One {"model": "GigaChat/GigaChat-4-37B-A3", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+MOCK TRANSPORT ONLY One {"model": "GigaChat/GigaChat-4-708B-A41", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+MOCK TRANSPORT ONLY Two {"model": "GigaChat/GigaChat-4-37B-A3", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+MOCK TRANSPORT ONLY Two {"model": "GigaChat/GigaChat-4-708B-A41", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+MOCK TRANSPORT ONLY wrong FAILED cloudru_model_mismatch
+MOCK TRANSPORT ONLY denied FAILED provider_http_401
+MOCK TRANSPORT ONLY timeout UNKNOWN transport_failed_after_start
+OFFLINE_NETWORK_DENIALS=0

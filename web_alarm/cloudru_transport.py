@@ -19,7 +19,6 @@ RESPONSE_IDS = (WIRE_MODEL, "GigaChat-4-708B-A41B:4.0.17.11")
 MODE = "CLOUDRU_OFFLINE"
 REAL_MODE = "CLOUDRU_REAL"
 STANDARD_CATALOG_BYTES = 1024 * 1024
-STANDARD_CATALOG_ROWS = 2048
 
 
 @dataclass(frozen=True)
@@ -53,24 +52,34 @@ def payload(prepared):
     return {**prepared.payload, "stream": True, "stream_options": {"include_usage": True}}
 
 
-def prepare(context, text, context_ref, limits):
+def bound_model(profile_id, wire):
+    from model_registry import cloudru_model_id, cloudru_text_candidate
+    mid = cloudru_model_id(profile_id, wire)
+    if not cloudru_text_candidate(wire):
+        raise chat.PreparationError("incompatible_model")
+    if mid == MODEL_ID:
+        return MODEL
+    return chat.ModelSpec(mid, wire, "cloudru", wire)
+
+
+def prepare(context, text, context_ref, limits, *, model=MODEL):
     # Reuse the common bounded role/text validator. Its built-in model is
     # used for validation only. The stored reference binds the actual Cloud.ru wire.
     validated = chat.prepare_request(model_id="gigachat_2", context=context, user_text=text,
                                      context_ref=context_ref, limits=limits)
-    prepared = replace(validated, model=MODEL)
+    prepared = replace(validated, model=model)
     stream_payload = payload(prepared)
     if len(canonical_json_text(stream_payload).encode("utf-8")) > limits.max_request_bytes:
         raise chat.PreparationError("limit_exceeded")
     binding = {"payload": stream_payload, "context_ref": context_ref,
-               "model": vars(MODEL), "limits": vars(limits)}
+               "model": vars(model), "limits": vars(limits)}
     return replace(prepared, request_ref="sha256:" + hashlib.sha256(
         canonical_json_text(binding).encode("utf-8")).hexdigest())
 
 
-def verify(prepared):
+def verify(prepared, *, model=MODEL):
     return prepared == prepare([vars(m) for m in prepared.messages[:-1]], prepared.messages[-1].content,
-                               prepared.context_ref, prepared.limits)
+                               prepared.context_ref, prepared.limits, model=model)
 
 
 class InvalidStream(ValueError):
@@ -128,7 +137,8 @@ async def chunks(reply, limit, cancelled):
             await close()
 
 
-async def stream_response(reply, limit, cancelled, key):
+async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL):
+    allowed = RESPONSE_IDS if expected == WIRE_MODEL else (expected,)
     buffer = bytearray()
     fields = []
     answer = []
@@ -158,7 +168,7 @@ async def stream_response(reply, limit, cancelled, key):
             if "error" in event:
                 raise InvalidStream("provider error event")
             if "model" in event:
-                if event["model"] not in RESPONSE_IDS or model_seen not in (None, event["model"]):
+                if event["model"] not in allowed or model_seen not in (None, event["model"]):
                     raise InvalidStream("provider model mismatch")
                 model_seen = event["model"]
             choices = event.get("choices")
@@ -196,7 +206,7 @@ async def stream_response(reply, limit, cancelled, key):
     content = "".join(answer)
     if key in content:
         raise InvalidStream("credential echo")
-    return {"model": WIRE_MODEL, "choices": [{"message": {"role": "assistant", "content": content},
+    return {"model": expected, "choices": [{"message": {"role": "assistant", "content": content},
                                              "finish_reason": "stop"}], "usage": usage}
 
 
@@ -269,8 +279,8 @@ class CloudRuTransport:
                 async for part in chunks(reply, maximum, lambda: False):
                     body.extend(part)
             rows = decode(body).get("data")
-            maximum_rows = STANDARD_CATALOG_ROWS if self.fixture is None else 256
-            if type(rows) is not list or len(rows) > maximum_rows:
+            # Bound resource use by the byte ceiling above, not the number of models.
+            if type(rows) is not list:
                 raise InvalidStream("invalid catalog")
             import re
             return tuple(row["id"] for row in rows if type(row) is dict and type(row.get("id")) is str
@@ -303,6 +313,7 @@ class CloudRuTransport:
                 if reply.media_type != "text/event-stream":
                     return chat.ProviderResponse(200, None, "cloudru_invalid_stream")
                 try:
-                    return await stream_response(reply, prepared.limits.max_response_bytes, guard.cancelled, key)
+                    return await stream_response(reply, prepared.limits.max_response_bytes, guard.cancelled, key,
+                                                 expected=prepared.model.provider_model_id)
                 except InvalidStream as exc:
                     return chat.ProviderResponse(200, None, exc.diagnostic)

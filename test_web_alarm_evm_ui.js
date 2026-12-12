@@ -119,12 +119,12 @@ function harness(options = {}) {
   const pip = {document: {body: {style: {}, append(child) {this.child = child;}}, createElement: tag => document.createElement(tag)},
     addEventListener(name, fn) {this.onclose = fn;}, close() {this.closed = true; this.onclose?.();}};
   h.pip = pip;
-  h.context = vm.createContext({document, console, AbortController,
+  h.context = vm.createContext({document, console, AbortController, crypto:require('node:crypto'),
     location: {search: options.search || '', hash: options.hash || '', pathname: '/'},
     ...(options.topmost ? {documentPictureInPicture: {requestWindow: async () => pip}} : {}),
     setTimeout: (fn, ms) => {const t = setTimeout(fn, ms); t.unref(); return t;}, clearTimeout,
     setInterval: () => 0, Date, localStorage: {getItem: () => null, setItem: () => {}, removeItem: () => {}},
-    window: {confirm: message => {h.confirms.push(message); return options.confirm !== false;}, matchMedia: () => ({matches: false}), scrollTo: () => {}, addEventListener: () => {},
+    window: {confirm: message => {h.confirms.push(message); return options.confirm !== false;}, matchMedia: () => ({matches: false}), scrollTo: () => {}, addEventListener: (k,f) => {if(k==='storage')h.storage=f},
       open: (url, name, features) => {h.popups.push({url, name, features}); return options.popupBlocked ? null : {focus() {this.focused = true;}};},
       close: () => {h.windowClosed = true;}},
     navigator: {locks: {request: async (k, o, fn) => fn({name: k})}, clipboard: {writeText: async () => {}}},
@@ -140,7 +140,7 @@ function harness(options = {}) {
   h.run = code => vm.runInContext(code, h.context);
   h.evmCalls = () => h.calls.filter(c => c.url.startsWith('/ultra/'));
   h.posts = url => h.calls.filter(c => c.method === 'POST' && (!url || c.url === url)).map(c => JSON.parse(c.body));
-  h.list = id => h.el(id).children;
+  h.list = id => id==='evmApiList'?h.findAll(h.el(id),n=>n.getAttribute('data-section')==='api'):h.el(id).children;
   h.cards = () => h.list('evmApiList');
   h.find = (root, pred) => {if (pred(root)) return root; for (const c of root.children || []) {const f = h.find(c, pred); if (f) return f;} return null;};
   h.findAll = (root, pred, out = []) => {if (pred(root)) out.push(root); for (const c of root.children || []) h.findAll(c, pred, out); return out;};
@@ -174,7 +174,7 @@ function harness(options = {}) {
       const list = h.el('evm' + name + 'List');
       h.el('evm' + name + 'Col').getBoundingClientRect = () => rect(left, 100, 280, 800);
       list.getBoundingClientRect = () => rect(left + 14, 150, 252, Math.max(12, list.children.length * 48 - 8));
-      list.children.forEach((card, i) => {const r = rect(left + 14, 150 + i * 48, 252, 40); card.getBoundingClientRect = () => r; h.head(card).getBoundingClientRect = () => r;});
+      h.list(list.id).forEach((card, i) => {const r = rect(left + 14, 150 + i * 48, 252, 40); card.getBoundingClientRect = () => r; h.head(card).getBoundingClientRect = () => r;});
     }
   };
   h.press = (card, x, y, extra = {}) => {const e = ev({button: 0, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', target: h.opener(card), ...extra}); h.head(card).onpointerdown(e); return e;};
@@ -249,7 +249,7 @@ test('E2 the board: four columns, compact cards in server order, honest empty co
   await h.openEvm(list, cards([mcard('alpha', 'Alpha', {params_billion: 390, api: api('green', 'CONFIRMED')}), mcard('beta', 'Beta'), mcard('gamma', 'Gamma')],
     {view: {state: 'SAVED', revision: 7, hidden: 0, sections: {favorites: [], api: ['api:prov:gamma', 'api:prov:alpha', 'api:prov:beta'], mcp: [], local: []}}}));
   assert.equal(h.el('evmView').hidden, false);
-  assert.deepEqual([...source.matchAll(/<h3 id="evm(Fav|Api|Mcp|Local)Title">([^<]+)<\/h3>/g)].map(m => m[2]), ['★ Избранное', 'API', 'MCP / Агенты', 'Локальные LLM']);
+  assert.deepEqual([...source.matchAll(/<h3 id="evm(Fav|Api|Mcp|Local)Title">(.+?)<\/h3>/g)].map(m => m[2].replace(/<[^>]+>/g,"")), ['★ Избранное', 'Профиль API', 'MCP / Агенты', 'Локальные LLM']);
   assert.deepEqual(h.ids('evmApiList'), ['api:prov:gamma', 'api:prov:alpha', 'api:prov:beta']);
   const alpha = h.cards()[1];
   assert.equal(alpha.tag, 'article');
@@ -265,7 +265,7 @@ test('E2 the board: four columns, compact cards in server order, honest empty co
   assert.equal(h.dot(alpha).getAttribute('data-api'), 'green:CONFIRMED');
   assert.doesNotMatch(h.cards()[0].textContent, /млрд/, 'an unknown parameter count is not shown in the compact card');
   for (const card of h.cards()) {
-    assert.deepEqual(h.findAll(card, e => e.tag === 'button').map(b => b.className), ['copen', 'cquick', 'cquick', 'star'], 'the compact card: open, pin, external and star');
+    assert.deepEqual(h.findAll(card, e => e.tag === 'button').map(b => b.className), ['copen', 'cquick', 'cquick', 'model-play', 'star'], 'the compact card: open, pin, external and star');
     assert.deepEqual([h.quickBtn(card).getAttribute('aria-haspopup'), h.quickBtn(card).getAttribute('aria-expanded')], ['dialog', 'false']);
     assert.match(h.quickBtn(card).getAttribute('aria-label'), /^Закрепить в отдельном окне: /);
     assert.equal(h.roles(card).length, 0);
@@ -282,7 +282,7 @@ test('E2 the board: four columns, compact cards in server order, honest empty co
   assert.equal(h.el('evmSummary').textContent, '✓ 1 · △ 0 · ! 0 · ◷ 0 · × 2 · ○ 0 · ? 0');
   assert.equal(h.el('evmState').textContent, 'Моделей в реестре: 3');
   assert.equal(h.el('showWorkspaces').hidden, true, 'operator-only mobile toggles stay hidden in EVM');
-  assert.deepEqual(h.evmCalls().filter(c => c.method === 'GET' && !c.url.includes('selection')).map(c => c.url).sort(), ['/ultra/connections', '/ultra/model-cards',editorUrl]);
+  assert.deepEqual(h.evmCalls().filter(c => c.method === 'GET' && !c.url.includes('selection')).map(c => c.url).sort(), ['/ultra/connections', '/ultra/model-cards',editorUrl,editorUrl], 'EVM refreshes the directory after the unavailable startup read');
   assert.equal(source.includes('id="evmChatModel"'), false, 'the large chat-model block left EVM');
   assert.match(source, /Нажмите на карточку — она раскроется\. Ctrl \+ наведение — просмотр/);
 });
@@ -373,6 +373,7 @@ test('E2 picker excludes disabled choices after refresh and F5 while preserving 
   let alphaEnabled = false, cloudEnabled = true;
   const setup = () => {
     const h = harness();
+    h.run("apiSession.owner='main';apiSession.directory={models:{cloud:{profile_id:'c',chat:true}},profiles:{c:{api_profile:'main'}}}");
     h.routes.set('/ultra/connections', () => catalog([
       conn('alpha', 'Alpha', {status: alphaEnabled ? 'REGISTERED' : 'DISABLED', selectable: alphaEnabled}),
       conn('cloud', 'Cloud.ru', {connection_id: 'api:cloudru:cloud', provider: 'cloudru',
@@ -651,7 +652,12 @@ test('E16 the check: disconnected state is read-only; connected check needs cons
     h.button(h.inline(h.cards()[0]), 'Проверить чат').onclick(); await settle();
     assert.match(h.el('evmCheckNote').textContent, /может тарифицироваться/);
     h.el('evmCheckSend').onclick(); await settle();
-    assert.deepEqual(h.calls.filter(c => c.method === 'POST').map(c => [c.url, c.body]), [['/ultra/model-cards/alpha/check', '{}']]);
+    const posts=h.calls.filter(c=>c.method==='POST');
+    assert.deepEqual(posts.map(c=>c.url),['/ultra/model-cards/alpha/check']);
+    const {preview}=JSON.parse(posts[0].body);
+    assert.match(preview.request_id,/^[0-9a-f]{32}$/);
+    assert.deepEqual(preview,{api_profile:'main',profile_id:'prov-default',revision:4,model_id:'alpha',provider_id:'prov',
+      provider_model_id:'P-alpha',settings_version:'v1',message:'Тест.',request_id:preview.request_id});
     assert.equal(h.confirms.length, 1);
     assert.match(h.el('evmCheckOutput').textContent, expected);
     assert.equal(h.el('evmCheckOutput').className, cls);
@@ -978,6 +984,7 @@ test('E26 favourites by mouse: a reference is added at the place shown, never tw
 
 test('E27 favourites by star: a reference, its own order, its source as it is now', async () => {
   const h = harness(); await settle();
+  h.run("apiSession.owner='main'");
   let status = api('red', 'NEVER_CONFIRMED'), favs = [], revision = 7;
   h.routes.set('/ultra/connections', () => catalog([conn('a', 'A'), conn('b', 'B')]));
   h.routes.set('/ultra/model-cards', () => cards([mcard('a', 'A'), mcard('b', 'B', {api: status})],
@@ -1884,7 +1891,7 @@ test('Profiles start empty and deny editing; every tab preserves its place and c
   for(const tab of ['conn','model','more']){
     const h=await cloudEditor({blank:true});
     assert.equal(h.run('apiSession.owner'),'');assert.equal(h.el('externalApiName').disabled,true);
-    assert.equal(h.el('apiCount').textContent,'Выберите профиль');
+    assert.equal(h.el('apiCount').textContent,'Выберите свой профиль API');
     assert.equal(h.el('apiConnections').children.length,0);assert.equal(h.el('externalApiKey').disabled,true);
     h.run("selectTab('"+tab+"')");h.el('apiOwner').value='main';await h.el('apiOwner').onchange();
     assert.equal(h.el('externalApiName').value,'Основной профиль');
@@ -1964,4 +1971,146 @@ test('Only a confirmed single diagnostic may label generation checked',async()=>
     assert.equal(/✓\s+Проверена/.test(h.el('apiRows').textContent),ok);
   }
   assert.equal(h.writes().length,0);
+});
+
+test('Full provider catalog keeps the last selectable ID and never auto-registers or sends',async()=>{
+  const h=await cloudEditor(),models=Array.from({length:2051},(_,i)=>'Cloud/Chat-'+i);
+  h.onEditorPost=()=>({outcome:'CATALOG_READ',generation_confirmed:false,models});
+  await h.el('apiCheck').onclick();
+  assert.ok(h.el('apiRows').children.length>=models.length);
+  assert.equal(h.run('changedRows().length'),0);
+  typeApi(h,'apiSearch','Cloud/Chat-2050');
+  assert.equal(h.el('apiRows').children.length,1);
+  const flag=h.el('apiRows').children[0].children[2].children[0];flag.checked=true;flag.onchange();
+  assert.equal(h.run('changedRows().length'),1);
+  assert.equal(h.run('changedRows()[0].provider_model_id'),models.at(-1));
+  assert.equal(h.writes().length,1);assert.ok(h.writes()[0].catalog_draft);
+});
+
+test('H77-SYNC remote profile survives saving A exactly once in second editor',async()=>{
+  const first=await cloudEditor(),second=await cloudEditor(),values=new Map();
+  for(const h of [first,second])h.context.localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+  typeApi(second,'externalApiName','Сохранить в A');
+  second.onEditorPost=()=>({...second.apiEditor,revision:5,saved_profile_id:'cloud-A'});
+  await first.run("chooseApiProfile('personal')");
+  const pending=second.run("syncApiSession({kind:'api_profile',session:'unit',...currentSelection()})");
+  second.el('apiDecisionSave').onclick();await pending;await settle();
+  assert.equal(second.writes().length,1);assert.equal(second.writes()[0].api_profile,'main');
+  assert.equal(second.writes()[0].connection.title,'Сохранить в A');
+  assert.equal(second.el('apiOwner').value,'personal');
+  await first.run('syncApiSession()');
+  assert.equal(first.run('currentSelection().owner'),'personal');
+  assert.equal(first.el('apiOwner').value,'personal');
+});
+test('H77-KEY rejected value stays rejected across same-provider template and leave-save',async()=>{
+  const h=await cloudEditor();
+  h.apiEditor.constructor.templates.other={values:{provider_id:'cloudru',protocol:'openai-chat',timeout_seconds:47}};
+  await h.run("openConstructor('remote')");
+  typeApi(h,'externalApiKey','SYNTHETIC-DENIED');
+  h.onEditorPost=()=>({outcome:'CATALOG_DENIED',models:[],generation_confirmed:false});
+  await h.el('apiCheck').onclick();assert.equal(h.run('editor.rejected'),true);
+  h.el('externalApiTemplate').value='other';h.el('externalApiTemplate').onchange();
+  assert.equal(h.el('externalApiTimeout').value,'47');
+  typeApi(h,'externalApiName','Новое имя');typeApi(h,'evmSetDiagLimit','901');
+  await h.el('externalApiSave').onclick();
+  h.el('apiOwner').value='personal';const pending=h.el('apiOwner').onchange();
+  h.el('apiDecisionSave').onclick();await pending;
+  assert.equal(h.writes().filter(b=>b.connection).length,0);
+  assert.equal(h.run('apiSession.owner'),'main');
+  assert.equal(h.el('externalApiSave').disabled,true);
+  typeApi(h,'externalApiKey','SYNTHETIC-NEW');assert.equal(h.el('externalApiSave').disabled,false);
+});
+
+test('Tree selection, preference isolation, empty branches and independent assignment vs rating', async()=>{
+  const h=harness({blank:true});await settle();
+  const c=mcard('a','Identical',{roles:[{role:'chat',state:'assigned'},{role:'r_plan',state:'not_assigned'}]});
+  await h.openEvm([conn('a','Identical'),conn('b','Identical')],cards([c,mcard('b','Identical',{profile_id:'prov-second'})]));
+  assert.equal(h.cards().length,0);assert.match(h.el('evmApiList').textContent,/Выберите свой профиль/);
+  const values=new Map();
+  h.context.localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+  const dir=h.apiEditor.constructor;
+  dir.profiles['prov-second'].title=dir.profiles['prov-default'].title;
+  dir.models.b.overview=false;
+  await h.run("chooseApiProfile('main')");
+  const branches=()=>h.el('evmApiList').children;
+  assert.equal(branches().length,2);assert.equal(h.cards().length,1);
+  assert.ok(branches().every(b=>b.children[1].hidden));
+  for(const row of branches())row.children[0].children[0].onclick();
+  h.run('renderEvm()');assert.ok(branches().every(b=>!b.children[1].hidden));
+  assert.equal(branches()[1].children[0].children[1].textContent,'⚙ Настройки');
+  await h.run("chooseApiProfile('personal')");
+  assert.equal(h.cards().length,0);assert.equal(branches().length,0);
+  await h.run("chooseApiProfile('main')");
+  assert.ok(branches().every(b=>!b.children[1].hidden));
+  h.run("chatTurn.ordinary=true;chat.chat={};chatTurn.model='b'");
+  assert.equal(h.run("roleSource(cardData('a')).get('chat')"),'not_assigned');
+  const box=await h.full(h.cards()[0],'inline');
+  const rating=h.find(box,x=>x.getAttribute('data-role')==='r_plan').children[1];
+  h.onEditorPost=b=>{
+    Object.assign(dir.models.a,b.selections[0]);h.apiEditor.revision++;
+    return h.apiEditor
+  };
+  rating.checked=true;await rating.onchange();
+  const f=h.inline(h.cards()[0]),r=h.find(f,x=>x.getAttribute('data-role')==='r_plan');
+  assert.equal(r.children[1].checked,true);assert.equal(r.getAttribute('data-state'),'not_assigned');
+  const chat=h.find(f,x=>x.getAttribute('aria-label')==='В чат · Identical');
+  chat.checked=false;await chat.onchange();
+  assert.equal(h.run("apiModelVisible(cardData('a'),'chat')"),false);
+  assert.equal(h.run("apiModelVisible(cardData('a'),'blueprints')"),true);
+  assert.equal(h.writes().length,2);assert.deepEqual(h.writes()[0].selections[0].ratings,['r_plan']);
+  assert.ok(h.writes().every(x=>!('api_key' in x.connection)&&x.connection.profile_id==='prov-default'));
+});
+test('Constructor ignores backdrop, real undo, explicit range and test-message validation',async()=>{
+  const h=await cloudEditor();
+  h.el('evmSettingsWindow').onclick?.({target:h.el('evmSettingsWindow')});assert.equal(h.el('evmSettingsWindow').hidden,false);
+  typeApi(h,'externalApiTimeout','31');assert.equal(h.run('editor.dirty'),true);
+  typeApi(h,'externalApiTimeout','30');assert.equal(h.run('editor.dirty'),false);
+  typeApi(h,'externalApiTimeout','4');await h.el('externalApiSave').onclick();
+  assert.match(h.el('evmSetError').textContent,/5 до 120/);typeApi(h,'externalApiTimeout','30');
+  for(const value of ['   ','x'.repeat(501)]){
+    typeApi(h,'apiTestMessage',value);await h.el('externalApiSave').onclick();
+    assert.match(h.el('evmSetError').textContent,/500/);assert.equal(h.el('apiTestMessage').value,value)
+  }
+  h.el('resetTestMessage').onclick();assert.equal(h.run('editor.dirty'),false);assert.equal(h.writes().length,0);
+});
+test('H77 remote dirty discard, stay, failed CAS, repeated switch and fallback storage',async()=>{
+  for(const decision of ['apiDiscard','apiStay','apiDecisionSave']){
+    const h=await cloudEditor();typeApi(h,'externalApiName','Draft A');
+    const sent=[];const b={owner:'personal',connection:'',revision:4,stamp:'second'};
+    h.context.localStorage={getItem:()=>JSON.stringify(b),setItem:(k,v)=>sent.push(k)};
+    h.onEditorPost=()=>({httpError:true,status:409,data:{error:{code:'settings_revision_conflict'}}});
+    h.storage({key:h.run('profileKey()')});await settle();
+    h.el(decision).onclick();await settle();
+    assert.equal(h.run('apiSession.owner'),decision==='apiDiscard'?'personal':'main');
+    if(decision!=='apiDiscard')assert.equal(h.el('externalApiName').value,'Draft A');
+    assert.equal(sent.length,0);
+    await h.run("syncApiSession({kind:'api_profile',session:'unit',stamp:'older',owner:'main'})");
+    assert.equal(h.run('editor.decision'),null)
+  }
+  const h=await cloudEditor();typeApi(h,'externalApiName','A');
+  let done;h.onEditorPost=()=>new Promise(r=>{done=r});
+  const pending=h.run("syncApiSession({kind:'api_profile',session:'unit',owner:'personal',connection:''})");
+  h.el('apiDecisionSave').onclick();await settle();
+  await h.run("syncApiSession({kind:'api_profile',session:'unit',owner:'main',connection:'cloud-A'})");
+  done({...h.apiEditor,revision:5,saved_profile_id:'cloud-A'});await pending;
+  assert.equal(h.run('apiSession.owner'),'main');assert.equal(h.writes().length,1);
+});
+test('RESTORE_REQUIRED Play uses exact preview. Late settings change and repeated clicks cannot send',async()=>{
+  const h=harness();await settle();
+  h.routes.set('/ui/ultra-chat/capability',()=>({turn_test:{mode:'ORDINARY',provider_state:'RESTORE_REQUIRED',real_available:false}}));
+  await h.openEvm([conn('a','A')],cards([mcard('a','A',{provider_id:'gigachat'})],{live_check:{authorized:true}}));
+  const msg='  Привет 🌱\nмир  ';
+  h.run("apiSession.directory.profiles['prov-default'].test_message="+JSON.stringify(msg));
+  const open=()=>h.find(h.cards()[0],el=>el.className==='model-play').onclick();
+  open();assert.equal(h.el('evmCheckSend').disabled,false);assert.equal(h.el('evmCheckConnect').hidden,true);
+  assert.equal(h.el('checkMessage').textContent,msg);assert.equal(h.posts().length,0);
+  h.run('apiSession.revision++');await h.el('evmCheckSend').onclick();
+  assert.equal(h.posts().length,0);
+  h.el('evmCheckClose').onclick();open();
+  const url='/ultra/model-cards/a/check';
+  h.routes.set(url,()=>({outcome:'UNKNOWN',text:'deadline'}));
+  await Promise.all([h.el('evmCheckSend').onclick(),h.el('evmCheckSend').onclick()]);
+  await h.el('evmCheckSend').onclick();
+  assert.equal(h.posts(url).length,1);assert.equal(h.posts(url)[0].preview.message,msg);
+  assert.equal(h.posts('/ultra/chat/live/start').length,0);
 });

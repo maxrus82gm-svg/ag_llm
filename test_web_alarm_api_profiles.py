@@ -44,6 +44,46 @@ class ProfileTests(unittest.TestCase):
         info.update(changes)
         return self.post(api_profile=owner, connection=info, selections=rows or [])
 
+    def test_eight_masks_legacy_writer_ratings_and_restart(self):
+        for i in range(8):
+            flags = [bool(i & bit) for bit in (1, 2, 4)]
+            args = dict(zip(("overview", "chat", "blueprints"), flags))
+            row = selection(WIRE, **args, description="Сильные стороны", ratings=["planner", "context"])
+            state = self.save(None if not i else pid,[row],test_message="Привет! 🌎")
+            pid = state["saved_profile_id"]
+            mid = self.cards._cloud_model_id(pid,WIRE)
+            self.restart()
+            observed = self.state()["constructor"]["models"][mid]
+            self.assertEqual({k:observed[k] for k in args},args)
+            self.assertEqual(observed["ratings"],["planner","context"])
+            self.assertEqual(self.state()["constructor"]["profiles"][pid]["test_message"],"Привет! 🌎")
+            self.assertTrue(self.cards.is_enabled(mid))
+            self.assertNotEqual(dict((r["role"], r["state"]) for r in self.cards.card(mid)["roles"])["planner"],"assigned")
+        before = self.cards.external_pin(mid)
+        self.save(pid,[selection(WIRE,overview=False,ratings=["executor"])])
+        self.save(pid,[selection(WIRE,True)])
+        other = self.post(new_api_profile="Проект")["saved_api_profile"]
+        second = self.save(None,[selection(WIRE,ratings=["verifier"])],owner=other)["saved_profile_id"]
+        self.restart()
+        entries = self.state()["constructor"]["models"]
+        self.assertEqual(entries[self.cards._cloud_model_id(second,WIRE)]["ratings"],["verifier"])
+        self.assertFalse(entries[mid]["overview"])
+        self.assertEqual(entries[mid]["ratings"],["executor"])
+        self.assertEqual(entries[mid]["description"],"Сильные стороны")
+        self.assertEqual(before,self.cards.external_pin(mid))
+
+    def test_malformed_preferences_and_secret_in_message_are_atomic(self):
+        pid = self.save(rows=[selection(WIRE)])["saved_profile_id"]
+        before = self.cards.settings_path.read_bytes()
+        for message in ("", "   ", "a"*501, KEY, "Привет\x00"):
+            with self.assertRaises(ApiError):
+                self.save(pid, test_message=message)
+        for args in ({"overview":1},{"ratings":["unknown"]},{"ratings":["chat","chat"]}):
+            with self.assertRaises(ApiError):
+                self.save(pid,[selection(WIRE,**args)])
+        self.assertEqual(before,self.cards.settings_path.read_bytes())
+        self.save(pid, test_message="Ю"*500)
+
     def test_four_destinations_independent_and_no_implicit_removal(self):
         flags = [(False, False), (True, False), (False, True), (True, True)]
         rows = [selection("sample/" + str(i), *v) for i, v in enumerate(flags)]

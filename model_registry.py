@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import re
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Mapping
@@ -7,6 +9,22 @@ from typing import Mapping
 CLOUDRU_MODEL_ID = "cloudru_gigachat4_708b"
 CLOUDRU_WIRE_ID = "GigaChat/GigaChat-4-708B-A41"
 CLOUDRU_BASE_URL = "https://foundation-models.api.cloud.ru/v1"
+
+
+def cloudru_model_id(profile_id, wire):
+    """One stable identity for discovery, registration, dispatch and recovery."""
+    if (type(profile_id) is not str or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,79}", profile_id)
+            or type(wire) is not str or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}", wire)):
+        raise ValueError("Invalid Cloud.ru binding")
+    if profile_id == "cloudru-default" and wire == CLOUDRU_WIRE_ID:
+        return CLOUDRU_MODEL_ID
+    return "cloudru_" + hashlib.sha256((profile_id + "\n" + wire).encode("ascii")).hexdigest()
+
+
+def cloudru_text_candidate(wire):
+    # Unknown text deployments are eligible for an explicit attempt, never
+    # inferred to be working from their name or from a catalog response.
+    return not re.search(r"(?:^|[/_.:-])(?:embeddings?|embed|rerank(?:er)?|whisper|tts|stable-diffusion|flux)(?:$|[/_.:-])", wire, re.I)
 
 
 @dataclass(frozen=True)

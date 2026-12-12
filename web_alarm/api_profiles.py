@@ -9,7 +9,7 @@ import asyncio
 import re
 from uuid import uuid4
 
-from .model_cards import (CheckRefusedError, LIMITS, ModelCardRequestError, ModelCardsStoreError,
+from .model_cards import (CheckRefusedError, LIMITS, ROLES, TEST_MESSAGE, ModelCardRequestError, ModelCardsStoreError,
                           SettingsConflictError, _clean_description, _clean_params, _clean_title,
                           _int_in, default_profile_id)
 
@@ -53,13 +53,33 @@ def add_group(raw, title):
     return owner
 
 
+MESSAGE_LIMIT = 500
+
+
+def check_message(value):
+    if (type(value) is not str or not value.strip() or len(value) > MESSAGE_LIMIT or
+            any(not char.isprintable() and char != "\n" for char in value)):
+        raise ModelCardRequestError("Expected a visible test message of 1–500 characters")
+    return value
+
+
+def ratings(value):
+    if (type(value) is not list or not all(type(v) is str for v in value)
+            or len(set(value)) != len(value) or set(value) - {role.role for role in ROLES}):
+        raise ModelCardRequestError("Invalid personal role ratings")
+    return list(value)
+
+
 def destinations(model):
     # The old selector exposed all its registered models, subject to normal
     # availability. Neither preference changes enablement or execution.
     values = model.get("destinations", {field: True for field in DESTINATIONS})
     if type(values) is not dict or set(values) != set(DESTINATIONS) or not all(type(v) is bool for v in values.values()):
         raise ModelCardsStoreError("Invalid model visibility")
-    return dict(values)
+    # Keep the H77 pair readable by older installations, even after rollback.
+    if type(model.get("overview", True)) is not bool:
+        raise ModelCardsStoreError("Invalid overview preference")
+    return {**values, "overview":model.get("overview", True)}
 
 
 def present(cards, response, session):
@@ -68,15 +88,21 @@ def present(cards, response, session):
     if revision != response["revision"]:
         raise SettingsConflictError("Settings changed; reload and repeat")
     directory = response["constructor"]
-    directory.update(api_profiles=groups(raw), limits={k:list(v) for k,v in LIMITS.items()})
+    directory.update(default_test_message=TEST_MESSAGE, message_limit=MESSAGE_LIMIT, api_profiles=groups(raw), limits={k:list(v) for k,v in LIMITS.items()})
+    checker = cards.checker
+    directory["cloudru_diagnostics"] = hasattr(checker, "cloud_available") and checker.cloud_available()
     for pid, item in directory["profiles"].items():
         stored = raw.get("profiles", {}).get(pid, {})
         owner = stored.get("api_profile", DEFAULT)
         require_access(raw, owner)
         item["api_profile"] = owner
+        item["test_message"] = check_message(stored.get("test_message", TEST_MESSAGE))
     for mid, entry in directory["models"].items():
         model = models.get(mid, {})
-        entry.update(destinations(model))
+        if entry["provider_id"] == "cloudru":
+            from model_registry import cloudru_text_candidate
+            entry["text_candidate"] = cloudru_text_candidate(entry["provider_model_id"])
+        entry.update(destinations(model), ratings=ratings(model.get("ratings", [])))
         for name in ("description", "params_billion"):
             if name in model:
                 entry[name] = model[name]
@@ -103,7 +129,7 @@ def template(cards, values):
 
 def connection_edit(cards, values):
     fields = TEMPLATE_KEYS | {"profile_id", "title"}
-    if type(values) is not dict or not fields <= values.keys() <= fields | {"api_key"}:
+    if type(values) is not dict or not fields <= values.keys() <= fields | {"api_key", "test_message"}:
         raise ModelCardRequestError("Invalid connection fields")
     definition(cards, values)
     return {k:v for k,v in values.items() if k != "base_url"}
@@ -117,7 +143,7 @@ def apply_selections(cards, models, rows, pid, provider, protocol):
         raise ModelCardRequestError("Expected model selections")
     seen, texts = set(), []
     fields = {"provider_model_id", *DESTINATIONS}
-    extras = {"display_name":_clean_title, "description":_clean_description, "params_billion":_clean_params}
+    extras = {"overview":cards._model_switch, "ratings":ratings, "display_name":_clean_title, "description":_clean_description, "params_billion":_clean_params}
     for row in rows:
         if type(row) is not dict or not fields <= row.keys() <= fields | extras.keys():
             raise ModelCardRequestError("Invalid model selection fields")
@@ -142,6 +168,34 @@ def apply_selections(cards, models, rows, pid, provider, protocol):
         models[mid] = model
         texts.extend(v for v in model.values() if isinstance(v, str))
     return texts
+
+
+def verified_preview(cards, mid, preview):
+    """No client-selected endpoint, prompt, context or credential."""
+    from model_registry import cloudru_text_candidate
+    revision, profiles, models, raw = cards._external_snapshot()
+    if type(preview.get("revision")) is not int or preview.get("revision") != revision:
+        raise SettingsConflictError("Stale diagnostic preview")
+    card = cards.card(mid)
+    pid = card["profile_id"]
+    provider = card["provider_id"]
+    if (provider not in ("cloudru", "gigachat") or card["is_local"] or not card["enabled"]
+            or (provider == "gigachat" and not card["registry_enabled"])
+            or (provider == "cloudru" and not cloudru_text_candidate(card["provider_model_id"]))):
+        raise CheckRefusedError("Model is disabled or incompatible")
+    row = profiles.get(pid, {})
+    require_access(raw, preview.get("api_profile"), row)
+    message = check_message(row.get("test_message", TEST_MESSAGE))
+    cards._protect_text(profiles, [message])
+    nonce = preview.get("request_id")
+    if type(nonce) is not str or not re.fullmatch(r"[a-f0-9]{32}", nonce):
+        raise ModelCardRequestError("Invalid diagnostic request identity")
+    expected = dict(revision=revision, api_profile=row.get("api_profile", DEFAULT), profile_id=pid,
+                    model_id=mid, provider_id=provider, provider_model_id=card["provider_model_id"],
+                    settings_version=card["settings_version"], message=message, request_id=nonce)
+    if preview != expected or cards._external_snapshot()[0] != revision:
+        raise SettingsConflictError("Preview changed")
+    return card, message, _int_in("diagnostic_limit_chars", row.get("diagnostic_limit_chars", 1000))
 
 
 def catalog(cards, body, access):
@@ -175,6 +229,19 @@ def catalog(cards, body, access):
     if not proto["catalog"]:
         if "api_key" in info:
             raise ModelCardRequestError("Server credentials only")
+        if info["provider_id"] == "gigachat" and hasattr(cards.checker, "server_catalog"):
+            try:
+                native = cards.checker.server_catalog()
+            except Exception:
+                return result("CATALOG_UNAVAILABLE")
+            if native is not None:
+                if cards._external_snapshot()[0] != revision:
+                    raise SettingsConflictError("Catalog changed")
+                available, cached = native
+                from model_registry import list_model_specs
+                known = [s.provider_model_id for s in list_model_specs() if s.provider == "gigachat"
+                         and not s.is_local and s.provider_model_id in available]
+                return {**result("CATALOG_READ" if known else "CATALOG_EMPTY", known), "session_catalog":cached}
         return result("CATALOG_UNSUPPORTED")
     if proto["auth"] != "dpapi" or info["provider_id"] != "cloudru" or access is None:
         raise CheckRefusedError("Catalog access unavailable")

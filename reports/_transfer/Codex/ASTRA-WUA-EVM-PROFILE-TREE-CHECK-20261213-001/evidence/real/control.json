@@ -1,0 +1,27 @@
+{
+  "driver_sha256": "69d88f38de56002547e2c4bf2ec3c06e3e344ee4a0dfa6887010e23f7a75df9c",
+  "server_exercise_sha256": "bfde1ae6962e87d36b664c90d79f8a77645393aae0f583e9494e1d37cbb8279c",
+  "edge": "ephemeral Edge, no stored browser state, loopback only",
+  "stage": "STANDARD registered, explicit UI confirmation, inspector delegates to original httpx transport once after exact match",
+  "secret": "only sealed material of the selected connection to a temporary protected directory, no key in evidence",
+  "other_generations": 0,
+  "setup_runs": [
+    "DRY loopback only, browser initialization failed, no POST",
+    "DRY loopback only, browser initialization failed, no POST",
+    "DRY loopback only, browser initialization failed, no POST",
+    "DRY browser success, synthetic reply"
+  ],
+  "temporary_directory_removed": true,
+  "production_dependencies": {
+    "model_registry.py": "e2ed77e0385d6f3ee50e74138920f37d3506150af9cbcc0dc40166610daf1c36",
+    "web_alarm/api_profiles.py": "88225d0683517bbf9cb64c188f3db3531234c6fd92a28aa76be66a802d3e6886",
+    "web_alarm/cloudru_transport.py": "81c154882a73e1e30779df805bf2f8699d41d0d27ce8607056f028f93129922b",
+    "web_alarm/model_cards.py": "78c86a910e2c0242b2d89814b1ff5db1c12279914c1e16e92435c358d28a16aa",
+    "web_alarm/ordinary_chat_bridge.py": "757904516ab5f51f2620fda0518f72d254442c739f43061b2f6e013e04d09aaf",
+    "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+    "web_alarm/server.py": "ba4a839b3fa00936a31325b7c257c2d258aa0d40465cb8cea4f0e714e81c743c",
+    "web_alarm/standard_live.py": "af44f9c589198b8209d15127fe12403b4f76f610913199a2d38315f493061095",
+    "web_alarm/turn_service.py": "1233ba7b2812d5c2e6c684d340cf20e42241fc4720cc920d1f6e46d8c0d26808",
+    "web_alarm/ui.py": "9df5be7c00a7daf34a4969d4fb4c637d6b30df899a49ad179fe922b32e32a2d7"
+  }
+}
