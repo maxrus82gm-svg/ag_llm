@@ -66,6 +66,24 @@ function cards(list, extra = {}) {
     view: {state: 'SAVED', revision: 7, hidden: 0, sections: {favorites: [], api: list.map(c => c.connection_id), mcp: [], local: []}},
     cards: list, ...extra};
 }
+const editorUrl='/ultra/model-cards/external-api';
+function editorState(data,cloud=false){
+  const cloudUrl='https://cloud.example.invalid/v1',wire='SERVER-MODEL';
+  const fields=['title','base_url','provider_model_id','timeout_seconds'];
+  const providers=Object.fromEntries(data.providers.map(p=>[p.provider_id,{display_name:p.display_name,
+    base_url:p.api_url,auth_label:p.auth,default_protocol:'native',protocols:{native:{auth:'server',fields,catalog:false}}}]));
+  providers.cloudru={display_name:'Cloud.ru',base_url:cloudUrl,auth_label:'DPAPI',default_protocol:'openai-chat',
+    protocols:{'openai-chat':{auth:'dpapi',fields:[...fields,'api_key'],catalog:true,manual_model:true}}};
+  const profiles=Object.fromEntries(data.profiles.map(p=>[p.profile_id,{...p,protocol:'native',enabled:true}]));
+  const models=Object.fromEntries(data.cards.map(c=>[c.model_id,{...c}]));
+  if(cloud){
+    profiles['cloud-A']={provider_id:'cloudru',protocol:'openai-chat',title:'Cloud demo',timeout_seconds:30,
+      diagnostic_limit_chars:1000,credential_state:'VALID',enabled:true};
+    models.remote={provider_id:'cloudru',profile_id:'cloud-A',provider_model_id:wire,display_name:'Remote'};
+  }
+  return {revision:data.settings.revision,generation_allowed:false,constructor:{model_id:'remote',fields:{},providers,profiles,models,
+    templates:{cloudru:{builtin:true,values:{title:'Cloud demo',base_url:cloudUrl,provider_model_id:wire,timeout_seconds:30}}}}};
+}
 const ev = (extra = {}) => ({preventDefault() {this.prevented = true;}, stopPropagation() {this.stopped = true;}, ...extra});
 const rect = (left, top, width, height) => ({left, top, width, height, right: left + width, bottom: top + height});
 // A fixed board for pointer tests: four columns 280 px wide side by side; compact cards 40 px high, 8 px apart.
@@ -191,6 +209,9 @@ function harness(options = {}) {
   h.openEvm = async (list, data = cards(list.map(c => mcard(c.model_id, c.display_name))), mcp = [], local = []) => {
     h.routes.set('/ultra/connections', () => catalog(list, undefined, mcp, local));
     h.routes.set('/ultra/model-cards', () => data);
+    h.apiEditor=data?.providers?editorState(data):null;
+    if(!h.routes.has(editorUrl))h.routes.set(editorUrl,opts=>opts.method==='POST'?
+      (h.onEditorPost?h.onEditorPost(JSON.parse(opts.body),opts):{...h.apiEditor,revision:h.apiEditor.revision+1}):h.apiEditor);
     h.el('viewEvm').onclick(); await settle();
   };
   vm.runInContext(script, h.context);
@@ -512,21 +533,22 @@ test('E13 settings from the card in place: server facts, never the key value, th
   const h = harness(); await settle();
   await h.openEvm([conn('alpha', 'Alpha')], cards([mcard('alpha', 'Alpha', {params_billion: 12, description: 'Было'})]));
   let posted = null;
-  h.routes.set('/ultra/model-cards/alpha/settings', opts => {posted = JSON.parse(opts.body); return {card: mcard('alpha', 'Alpha')};});
+  h.onEditorPost=body=>{posted=body;return {...h.apiEditor,revision:5,saved_model_id:'alpha',saved_profile_id:'prov-default'}};
   await h.click(h.cards()[0]);
   h.button(h.inline(h.cards()[0]), 'Настройки').onclick(); await settle();
   assert.equal(h.el('evmSettingsWindow').hidden, false);
   assert.equal(h.document.activeElement, h.el('evmSetTitle'));
   assert.equal(h.el('evmSetProvider').disabled, true);
-  assert.match(h.el('evmSetConnFacts').textContent, /Задан \(переменная среды PROV_KEY\)\. Значение в браузер не передаётся/);
+  assert.match(h.el('evmSetConnFacts').textContent, /Объявлена переменная среды PROV_KEY\. Значение в браузер не передаётся/);
   h.el('evmTabModel').onclick();
   h.el('evmSetDescription').value = 'Новое описание'; h.el('evmSetDescription').oninput();
   h.el('evmSetParams').value = '70,5'; h.el('evmSetParams').oninput();
   h.el('evmTabMore').onclick();
   h.el('evmSetDiagLimit').value = '450'; h.el('evmSetDiagLimit').oninput();
   h.el('externalApiSave').onclick(); await settle();
-  assert.deepEqual(posted, {base_revision: 4, description: 'Новое описание', params_billion: 70.5, profile_id: 'prov-default',
-    profile: {timeout_seconds: 30, diagnostic_limit_chars: 450}});
+  assert.deepEqual(posted,{base_revision:4,edit:{provider_id:'prov',protocol:'native',profile_id:'prov-default',
+    model_id:'alpha',provider_model_id:'P-alpha',title:'Основной профиль',timeout_seconds:30,
+    description:'Новое описание',params_billion:70.5,diagnostic_limit_chars:450}});
   assert.match(h.el('evmNotice').textContent, /Настройки сохранены: Alpha/);
   assert.ok(!JSON.stringify(h.calls).includes('PROV_KEY='), 'no key value travels');
 });
@@ -535,8 +557,8 @@ test('E14 settings from a pinned window: a bad count is refused locally, a revis
   const h = harness(); await settle();
   await h.openEvm([conn('alpha', 'Alpha')], cards([mcard('alpha', 'Alpha', {params_billion: 12})]));
   const posts = [];
-  h.routes.set('/ultra/model-cards/alpha/settings', opts => {posts.push(JSON.parse(opts.body));
-    return {httpError: true, status: 409, data: {error: {code: 'settings_revision_conflict', message: 'settings changed'}}};});
+  h.onEditorPost = body => {posts.push(body);
+    return {httpError: true, status: 409, data: {error: {code: 'settings_revision_conflict', message: 'settings changed'}}};};
   await h.quick(h.cards()[0]);
   h.button(h.pinCard(h.pin('alpha')), 'Настройки').onclick(); await settle();
   h.el('evmSetParams').value = '-3'; h.el('evmSetParams').oninput();
@@ -545,10 +567,10 @@ test('E14 settings from a pinned window: a bad count is refused locally, a revis
   assert.match(h.el('evmSetError').textContent, /положительное число/);
   h.el('evmSetParams').value = ''; h.el('evmSetParams').oninput();
   h.el('externalApiSave').onclick(); await settle();
-  assert.equal(posts[0].params_billion, null);
+  assert.equal(posts[0].edit.params_billion, null);
   assert.match(h.el('evmSetError').textContent, /изменены в другом окне/);
   assert.equal(h.el('evmSetDraft').hidden, false, 'the draft survives a conflict');
-  h.el('evmSetReset').onclick();
+  await h.el('evmSetReset').onclick();
   assert.equal(h.el('evmSetParams').value, '12');
 });
 
@@ -676,16 +698,17 @@ test('E19 the chat composer: the model picker, a disabled voice place and a disa
   assert.equal(h.calls.filter(c => c.method !== 'GET').length, 0);
 });
 
-test('E20 damaged stores are reported, and a damaged settings file can still be saved over on purpose', async () => {
+test('E20 damaged protected settings are reported and editor cannot replace a store of unknown ownership', async () => {
   const h = harness(); await settle();
   await h.openEvm([conn('alpha', 'Alpha')], cards([mcard('alpha', 'Alpha')], {settings: {state: 'CORRUPT', revision: null, ignored: 0}, checks: {state: 'CORRUPT'}}));
   assert.match(h.el('evmError').textContent, /Повреждены настройки карточек и сведения о проверках API/);
   let posted = null;
-  h.routes.set('/ultra/model-cards/alpha/settings', opts => {posted = JSON.parse(opts.body); return {card: mcard('alpha', 'Alpha')};});
+  h.onEditorPost=body=>{posted=body;return {...h.apiEditor,revision:5,saved_model_id:'alpha',saved_profile_id:'prov-default'}};
   await h.click(h.cards()[0]);
   h.button(h.inline(h.cards()[0]), 'Настройки').onclick(); await settle();
   h.el('externalApiSave').onclick(); await settle();
-  assert.equal(posted.base_revision, null);
+  assert.equal(posted,null);assert.equal(h.posts(editorUrl).length,0);
+  assert.equal(h.el('externalApiSave').disabled,true);
 });
 
 test('E21 plain hover shows nothing; Ctrl + hover shows the preview, switches without a blink, closes on Ctrl release; a press inside pins it', async () => {
@@ -977,7 +1000,7 @@ test('E28 «Изменить описание» opens Настройки → М�
   const h = harness(); await settle();
   await h.openEvm([conn('alpha', 'Alpha')], cards([mcard('alpha', 'Alpha', {description: 'Было'})]));
   let posted = null;
-  h.routes.set('/ultra/model-cards/alpha/settings', opts => {posted = JSON.parse(opts.body); return {card: mcard('alpha', 'Alpha')};});
+  h.onEditorPost=body=>{posted=body;return {...h.apiEditor,revision:5,saved_model_id:'alpha',saved_profile_id:'prov-default'}};
   await h.click(h.cards()[0]);
   h.button(h.inline(h.cards()[0]), 'Изменить описание').onclick(); await settle();
   assert.equal(h.el('evmSettingsWindow').hidden, false);
@@ -986,7 +1009,7 @@ test('E28 «Изменить описание» opens Настройки → М�
   assert.equal(h.el('evmSetDescription').attrs.maxlength, '500');
   h.el('evmSetDescription').value = 'Новое'; h.el('evmSetDescription').oninput();
   h.el('externalApiSave').onclick(); await settle();
-  assert.equal(posted.description, 'Новое'); assert.equal(posted.base_revision, 4);
+  assert.equal(posted.edit.description, 'Новое'); assert.equal(posted.base_revision, 4);
   h.el('evmSetClose').onclick(); await settle();
   assert.equal(h.document.activeElement, h.button(h.inline(h.cards()[0]), 'Изменить описание'));
   h.el('evmTabConn').onclick();
@@ -1710,155 +1733,119 @@ test('Client disconnect and delete cancel without any write', async () => {
   assert.equal(h.el('evmClientProfile').value,'/synthetic/protected');
 });
 
-test('External API button: server template, masked secret, protected save, no implicit send', async () => {
-  const h=harness(); await settle();
-  const url='/ultra/model-cards/external-api';
-  let stored=null, revision=0;
-  h.routes.set(url, opts=>{
-    if(opts.method==='POST'){
-      const body=JSON.parse(opts.body);
-      assert.equal(body.base_revision,revision);
-      assert.equal(body.api_key,'SYNTHETIC-ONLY');
-      assert.equal(body.title,'Cloud demo');
-      assert.equal(body.timeout_seconds,45);
-      assert.equal(opts.headers['X-WebAlarm-Ultra-Chat-Write-Token'],'synthetic-local-write-token-00000000000000000000');
-      stored={title:body.title,timeout_seconds:body.timeout_seconds,credential_present:true};revision++;
-    }
-    return {revision,provider:'Cloud.ru',base_url:'https://example.invalid/v1',provider_model_id:'SERVER-MODEL',
-      constructor:{model_id:'remote',fields:{},templates:{cloudru:{builtin:true,values:{title:'Cloud demo',base_url:'https://example.invalid/v1',provider_model_id:'SERVER-MODEL',timeout_seconds:30}}}},
-      generation_allowed:false,connection:stored};
-  });
-  await h.openEvm([conn('alpha','Alpha')]);
+
+test('External API button uses the same tabs, masked secret, saved credential, no implicit generation',async()=>{
+  const h=harness();await settle();await h.openEvm([conn('alpha','Alpha')]);
   assert.equal(h.el('externalApiPanel').hidden,true);
   assert.equal(h.el('externalApiKey').getAttribute('autocomplete'),'off');
   await h.el('externalApiOpen').onclick();
-  assert.equal(h.el('externalApiPanel').hidden,false);
-  assert.equal(h.el('evmSettingsWindow').hidden,false);
-  assert.equal(h.el('evmBuiltInSettings').hidden,true);
-  for(const id of ['externalApiName','externalApiUrl','externalApiModel','externalApiKey','externalApiTimeout']){
-    assert.equal(h.el(id).value,'');
-  }
+  for(const id of ['evmSettingsWindow','evmBuiltInSettings','externalApiPanel','evmPaneConn'])assert.equal(h.el(id).hidden,false,id);
   assert.equal(h.el('externalApiSave').disabled,true);
   h.el('externalApiTemplate').value='cloudru';h.el('externalApiTemplate').onchange();
   assert.equal(h.el('externalApiModel').value,'SERVER-MODEL');
-  h.el('externalApiName').value='Cloud demo';
-  h.el('externalApiTimeout').value='45';
-  h.el('externalApiKey').value='SYNTHETIC-ONLY';
+  h.el('externalApiTimeout').value='45';h.el('externalApiKey').value='SYNTHETIC-ONLY';
+  h.onEditorPost=(body,opts)=>{
+    assert.equal(opts.headers['X-WebAlarm-Ultra-Chat-Write-Token'],'synthetic-local-write-token-00000000000000000000');
+    assert.equal(body.base_revision,4);assert.equal(body.edit.api_key,'SYNTHETIC-ONLY');
+    assert.equal(body.edit.title,'Cloud demo');assert.equal(body.edit.timeout_seconds,45);
+    h.apiEditor=editorState(cards([mcard('alpha','Alpha')]),true);h.apiEditor.revision=5;
+    return {...h.apiEditor,saved_profile_id:'cloud-A',saved_model_id:'remote'};
+  };
   await h.el('externalApiSave').onclick();
-  assert.equal(revision,1);
-  assert.equal(h.el('externalApiKey').value,'');
-  assert.equal(h.posts(url).length,1);
+  assert.equal(h.el('externalApiKey').value,'');assert.equal(h.posts(editorUrl).length,1);
   assert.equal(h.calls.filter(c=>c.url.includes('chat/completions')).length,0);
-  h.el('externalApiCancel').onclick();
-  assert.equal(h.el('externalApiPanel').hidden,true);
-  assert.equal(h.el('evmSettingsWindow').hidden,true);
-  await h.el('externalApiOpen').onclick();
-  assert.equal(h.el('externalApiName').value,'');
-  assert.equal(h.el('externalApiSave').disabled,true);
-  await h.run("openExternalApi('edit')");
-  assert.equal(h.el('externalApiName').value,'Cloud demo');
-  assert.equal(h.el('externalApiKey').value,'');
+  h.el('externalApiCancel').onclick();assert.equal(h.el('evmSettingsWindow').hidden,true);
+  await h.el('externalApiOpen').onclick();assert.equal(h.el('externalApiName').value,'');
+  await h.run("openConstructor('remote')");assert.equal(h.el('externalApiName').value,'Cloud demo');
+  assert.equal(h.el('externalApiKey').value,'');assert.equal(h.el('apiSecretLabel').hidden,false);
 });
 
-test('External API clears a failed write and suppresses duplicate submits', async () => {
-  const h=harness(); await settle();
-  const url='/ultra/model-cards/external-api';
-  let complete;
-  let writes=0;
-  h.routes.set(url, opts=>{
-    if(opts.method==='POST'){
-      writes++;
-      return new Promise(resolve=>{complete=resolve});
-    }
-    return {revision:0,base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',
-      constructor:{model_id:'remote',fields:{},templates:{cloudru:{builtin:true,values:{title:'Cloud demo',base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',timeout_seconds:30}}}},
-      generation_allowed:false,connection:null};
-  });
-  await h.openEvm([conn('alpha','Alpha')]);
-  await h.el('externalApiOpen').onclick();
-  h.el('externalApiTemplate').value='cloudru';h.el('externalApiTemplate').onchange();
-  const key=h.el('externalApiKey');
-  const save=h.el('externalApiSave');
-  key.value='OFFLINE-ONLY';
-  const request=save.onclick();
-  await settle();
-  assert.equal(save.disabled,true);
-  assert.equal(key.value,'');
-  await save.onclick();
-  assert.equal(writes,1);
-  complete({httpError:true,status:409,data:{error:{code:'settings_conflict',message:'stale'}}});
-  await request;
-  assert.match(h.el('externalApiStatus').textContent,/Не удалось сохранить/);
-  assert.equal(save.disabled,true);
-  key.value='OFFLINE-CANCEL';
-  h.el('externalApiCancel').onclick();
-  assert.equal(key.value,'');
-  assert.equal(h.el('externalApiPanel').hidden,true);
-  await h.el('externalApiOpen').onclick();
-  h.el('externalApiTemplate').value='cloudru';h.el('externalApiTemplate').onchange();
-  assert.equal(save.disabled,false);
+test('External API clears a failed write and suppresses duplicate submits',async()=>{
+  const h=harness();await settle();await h.openEvm([conn('alpha','Alpha')]);
+  let complete;h.onEditorPost=()=>new Promise(resolve=>{complete=resolve});
+  await h.el('externalApiOpen').onclick();h.el('externalApiTemplate').value='cloudru';h.el('externalApiTemplate').onchange();
+  const key=h.el('externalApiKey'),save=h.el('externalApiSave');key.value='OFFLINE-ONLY';
+  const request=save.onclick();await settle();assert.equal(save.disabled,true);assert.equal(key.value,'');
+  await save.onclick();assert.equal(h.posts(editorUrl).length,1);
+  complete({httpError:true,status:409,data:{error:{code:'settings_revision_conflict',message:'stale'}}});await request;
+  assert.match(h.el('externalApiStatus').textContent,/изменены в другом окне/);assert.equal(save.disabled,true);
+  key.value='OFFLINE-CANCEL';h.el('externalApiCancel').onclick();assert.equal(key.value,'');
+  await h.el('externalApiOpen').onclick();h.el('externalApiTemplate').value='cloudru';h.el('externalApiTemplate').onchange();
+  assert.equal(save.disabled,true);key.value='FRESH-SYNTHETIC';key.oninput();assert.equal(save.disabled,false);
 });
 
-test('External API delete requires confirmation and sends no secret', async () => {
-  const url='/ultra/model-cards/external-api';
+test('External API delete requires confirmation, scopes to one profile and sends no secret',async()=>{
   for(const confirm of [false,true]){
-    const h=harness({confirm}); await settle();
-    const template={revision:2,base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',
-      constructor:{model_id:'remote',fields:{},templates:{cloudru:{builtin:true,values:{title:'Cloud demo',base_url:'https://example.invalid/v1',provider_model_id:'OFFLINE-MODEL',timeout_seconds:30}}}},
-      generation_allowed:false,connection:{title:'Offline configuration',timeout_seconds:30,credential_present:true}};
-    h.routes.set(url, opts=>opts.method==='POST'?{...template,revision:3,connection:null}:template);
-    await h.openEvm([conn('alpha','Alpha')]);
-    await h.run("openExternalApi('edit')");
-    h.el('externalApiKey').value='OFFLINE-ONLY';
-    await h.el('externalApiDelete').onclick();
-    assert.equal(h.confirms.length,1);
-    assert.deepEqual(h.posts(url),confirm?[{base_revision:2,delete:true}]:[]);
-    if(confirm){
-      assert.equal(h.el('externalApiKey').value,'');
-      assert.equal(h.el('externalApiDelete').hidden,true);
-    }
+    const h=harness({confirm});await settle();await h.openEvm([conn('alpha','Alpha')]);
+    h.apiEditor=editorState(cards([]),true);h.onEditorPost=()=>({...editorState(cards([])),revision:5});
+    await h.run("openConstructor('remote')");h.el('externalApiKey').value='OFFLINE-ONLY';
+    await h.el('externalApiDelete').onclick();assert.equal(h.confirms.length,1);
+    assert.deepEqual(h.posts(editorUrl),confirm?[{base_revision:4,delete_profile:'cloud-A'}]:[]);
+    if(confirm){assert.equal(h.el('externalApiKey').value,'');assert.equal(h.el('externalApiDelete').hidden,true)}
   }
 });
 
-test('Manual API values, protected key and native profiles share the editor',async()=>{
-  const h=harness();await settle();
-  const url='/ultra/model-cards/external-api';
-  const state={revision:0,generation_allowed:false,base_url:'https://example.invalid/v1',provider_model_id:'wire',connection:null,
-    constructor:{fields:{},templates:{},model_id:'remote'}};
-  h.routes.set(url,opts=>opts.method==='POST'?{...state,revision:1,connection:{title:'Manual',timeout_seconds:30,enabled:true,credential_present:true}}:state);
-  await h.openEvm([conn('alpha','Alpha')],cards([mcard('alpha','Alpha')]));
-  await h.el('apiDirectory').onclick();
-  for(const [id,value] of Object.entries({Name:'Manual',Url:state.base_url,Model:'wire',Timeout:'30',Key:'private'})){
-    const input=h.el('externalApi'+id);input.value=value;input.oninput();
-  }
-  assert.equal(h.el('externalApiSave').disabled,false);
-  await h.el('templateCopy').onclick();assert.equal(h.posts(url).length,0);
+test('Manual model, native OAuth and two-protocol provider use the same schema-driven form',async()=>{
+  const h=harness();await settle();await h.openEvm([conn('alpha','Alpha')]);h.apiEditor=editorState(cards([mcard('alpha','Alpha')]),true);
+  const defs=h.apiEditor.constructor.providers;
+  defs.future={...defs.prov,display_name:'Future',default_protocol:'native',
+    protocols:{native:defs.prov.protocols.native,alternative:{...defs.prov.protocols.native}}};
+  await h.el('apiDirectory').onclick();h.el('evmSetProfile').value='cloud-A';h.el('evmSetProfile').onchange();
+  h.el('externalApiModel').value='fixture/manual';h.el('externalApiModel').oninput();h.el('apiModelLabel').value='Моя модель';
+  h.el('externalApiKey').value='private';await h.el('templateCopy').onclick();assert.equal(h.posts(editorUrl).length,0);
+  h.el('externalApiKey').value='';await h.el('externalApiSave').onclick();
+  const edit=h.posts(editorUrl)[0].edit;assert.equal(edit.profile_id,'cloud-A');assert.equal(edit.provider_model_id,'fixture/manual');
+  assert.equal(edit.display_name,'Моя модель');assert.equal(Object.hasOwn(edit,'api_key'),false);
+  await h.el('apiDirectory').onclick();h.el('externalApiKey').value='private';h.el('evmSetProvider').value='future';
+  h.el('evmSetProvider').onchange();assert.equal(h.el('externalApiKey').value,'');assert.equal(h.el('apiSecretLabel').hidden,true);
+  assert.deepEqual(h.el('apiProtocol').children.map(v=>v.value),['native','alternative']);
+  h.el('apiProtocol').value='alternative';h.el('apiProtocol').onchange();assert.equal(h.el('apiProtocol').value,'alternative');
+  await h.run("openWindow('settings','alpha','conn')");assert.equal(h.el('externalApiPanel').hidden,false);
+  h.el('externalApiTimeout').value='48';h.el('externalApiTimeout').oninput();assert.equal(h.run('evm.drafts.alpha.profile.timeout_seconds'),'48');
+});
+
+test('Adding an existing wire again does not clear stored model metadata',async()=>{
+  const h=harness();await settle();await h.openEvm([]);h.apiEditor=editorState(cards([]),true);
+  await h.run("openConstructor('remote')");h.el('apiAddModel').onclick();
+  h.el('externalApiModel').value='SERVER-MODEL';h.el('externalApiModel').oninput();
   await h.el('externalApiSave').onclick();
-  assert.equal(h.posts(url)[0].provider_model_id,'wire');
-  assert.equal(h.el('externalApiKey').value,'');
-  assert.equal(h.el('apiCheck').disabled,false);
-  h.el('externalApiCancel').onclick();
-  h.run("openWindow('settings','alpha','conn')");
-  assert.equal(h.el('externalApiPanel').hidden,false);
-  assert.equal(h.el('apiSecretLabel').hidden,true);
-  h.el('externalApiTimeout').value='48';h.el('externalApiTimeout').oninput();
-  assert.equal(h.run("evm.drafts.alpha.profile.timeout_seconds"),'48');
+  const edit=h.posts(editorUrl)[0].edit;
+  assert.equal(edit.profile_id,'cloud-A');assert.equal(edit.provider_model_id,'SERVER-MODEL');
+  for(const key of ['description','params_billion','display_name'])assert.equal(Object.hasOwn(edit,key),false,key);
 });
 
 test('Native template stages timeout without posting a key or changing a saved profile',async()=>{
-  const h=harness();await settle();
-  const url='/ultra/model-cards/external-api';
-  const native={auth:'server',base_url:'https://api.example',provider_model_id:'P-alpha'};
-  h.routes.set(url,()=>({revision:4,generation_allowed:false,base_url:'https://example.invalid/v1',
-    provider_model_id:'wire',connection:{enabled:true},constructor:{targets:{alpha:native},templates:{
-      saved:{values:{...native,title:'Native copy',timeout_seconds:47}}}}}));
-  await h.openEvm([conn('alpha','Alpha')],cards([mcard('alpha','Alpha')]));
-  await h.el('apiDirectory').onclick();
-  h.el('externalApiTemplate').value='saved';h.el('externalApiTemplate').onchange();
-  assert.equal(h.el('apiSecretLabel').hidden,true);
-  assert.equal(h.el('externalApiSave').disabled,false);
-  h.el('externalApiSave').onclick();
-  assert.equal(h.run('evm.window.id'),'alpha');
-  assert.equal(h.run('evm.drafts.alpha.profile.timeout_seconds'),'47');
-  assert.equal(h.posts(url).length,0);
+  const h=harness();await settle();await h.openEvm([conn('alpha','Alpha')]);
+  h.apiEditor.constructor.templates.saved={values:{title:'Native copy',timeout_seconds:47,
+    base_url:'https://api.example',provider_model_id:'P-alpha'}};
+  await h.el('apiDirectory').onclick();h.el('externalApiTemplate').value='saved';h.el('externalApiTemplate').onchange();
+  assert.equal(h.el('evmSetProvider').value,'prov');assert.equal(h.el('apiSecretLabel').hidden,true);
+  assert.equal(h.el('externalApiSave').disabled,false);assert.equal(h.el('externalApiTimeout').value,'47');
+  assert.equal(h.posts(editorUrl).length,0);
+});
+
+test('Catalog read populates manual choices without authorizing a send or replacing an alias',async()=>{
+  const h=harness();await settle();await h.openEvm([]);h.apiEditor=editorState(cards([]),true);
+  h.onEditorPost=()=>({outcome:'CATALOG_READ',generation_confirmed:false,models:['fixture/a','fixture/b']});
+  await h.run("openConstructor('remote')");await h.el('apiCatalogRead').onclick();
+  assert.deepEqual(h.posts(editorUrl),[{base_revision:4,catalog_profile:'cloud-A'}]);
+  assert.deepEqual(h.el('apiCatalogModels').children.map(o=>o.value),['fixture/a','fixture/b']);
+  assert.equal(h.el('apiModelLabel').value,'Remote');assert.match(h.el('externalApiStatus').textContent,/Генерация не проверялась/);
+  h.el('apiAddModel').onclick();assert.equal(h.el('evmSetProfile').value,'cloud-A');assert.equal(h.el('externalApiModel').readOnly,false);
+  assert.deepEqual(h.el('apiCatalogModels').children.map(o=>o.value),['fixture/a','fixture/b']);assert.equal(h.el('apiModelLabel').value,'');
+  assert.equal(h.posts(editorUrl).length,1);
+  assert.equal(h.calls.filter(c=>c.url.includes('completions')||c.url.includes('/turns')).length,0);
+});
+
+test('Read failures separate HTTP, stale schema and rendering; writes stay closed',async()=>{
+  for(const [reply,expected] of [
+    [{httpError:true,status:503,data:{error:{code:'model_cards_store_error',message:'test'}}},/хранилище/],
+    [{httpError:true,status:409,data:{error:{code:'model_cards_state_error',message:'test'}}},/хранилище/],
+    [{revision:5,generation_allowed:false,constructor:{fields:{}}},/формата/],
+    [{revision:5,generation_allowed:false,constructor:{providers:{cloudru:{}},profiles:{},models:{}}},/отобразить/]]){
+    const h=harness();await settle();await h.openEvm([]);h.routes.set(editorUrl,()=>reply);
+    await h.el('externalApiOpen').onclick();assert.match(h.el('externalApiStatus').textContent,expected);
+    assert.equal(h.el('externalApiSave').disabled,true);assert.equal(h.el('externalApiKey').disabled,true);
+    assert.equal(h.posts(editorUrl).length,0);
+  }
 });

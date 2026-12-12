@@ -6,6 +6,7 @@ legacy gigachat_transport module; inference uses the existing Turn/S2/S3a ledger
 """
 from dataclasses import dataclass, field
 import asyncio
+import contextlib
 import hashlib
 import json
 from pathlib import Path
@@ -199,6 +200,9 @@ class ProviderSession:
             raise PreSendDenied('verified_tls_required')
         self.trust_identity = hashlib.sha256(b''.join(sorted(self._tls.get_ca_certs(binary_form=True)))).hexdigest()
         self._mutex = threading.Lock()
+        # Session revocation and each bounded protected storage operation share this fence.
+        self._turn_lock = threading.RLock()
+        self._turn_depth = 0
         self._closed = False
         self._close_error = False
         self._check_user_permission = None
@@ -285,10 +289,24 @@ class ProviderSession:
     def _save(self, writer):
         core._replace_verified(writer.anchor, self._parts, core._json_bytes(self._record()))
 
-    def check(self):
+    def _check_active(self):
         if (self._closed or time.time() >= self.approval.expires_at
                 or self._tls.verify_mode != ssl.CERT_REQUIRED or not self._tls.check_hostname):
             raise PreSendDenied('provider_session_inactive')
+
+    @contextlib.contextmanager
+    def turn_access(self):
+        """Fence one admitted storage operation against close; durable checks stay with its writer."""
+        with self._turn_lock:
+            self._check_active()
+            self._turn_depth += 1
+            try:
+                yield
+            finally:
+                self._turn_depth -= 1
+
+    def check(self):
+        self._check_active()
         with core._existing_workspace_writer(self.root, self.workspace_id) as writer:
             if core._read_existing_raw(writer, self._parts) != self._record():
                 raise PreSendDenied('provider_session_changed')
@@ -409,8 +427,9 @@ class ProviderSession:
                 raise PreSendDenied('provider_session_close_unverified')
             if self._closed:
                 return
-            with _LOCK:
-                if (self.account_id, self.synthetic) in _ACTIVE:
+            # Never wait for the owner Workspace writer with the session fence held.
+            with self._turn_lock, _LOCK:
+                if self._turn_depth or (self.account_id, self.synthetic) in _ACTIVE:
                     raise PreSendDenied('provider_account_busy')
                 self._closed = True  # Fence an inference between validate_wire and acquiring _LOCK.
             try:

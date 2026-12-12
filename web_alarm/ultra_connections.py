@@ -145,16 +145,16 @@ class UltraConnections:
         if refresh and catalog is None and self._managed_colibri is not None:
             self._managed_colibri.reconcile()
         with self._catalog_lock:
-            external = self.model_cards.external_specs() if self.model_cards is not None else ()
+            external, labels = self.model_cards.external_registry_parts() if self.model_cards is not None else ((), {})
             if catalog is not None:
                 targets = deepcopy(tuple(catalog["targets"]))
-                return registry.ModelRegistryView(targets, external=external), targets, "AVAILABLE"
+                return registry.ModelRegistryView(targets, external=external, labels=labels), targets, "AVAILABLE"
             if not self.has_colibri:
                 if self._managed_colibri is not None:
                     targets, state, _reason = self._local_catalog
                     targets = deepcopy(targets)
-                    return registry.ModelRegistryView(targets, external=external), targets, state
-                return (registry.ModelRegistryView(external=external) if external else registry), (), "NOT_CONNECTED"
+                    return registry.ModelRegistryView(targets, external=external, labels=labels), targets, state
+                return (registry.ModelRegistryView(external=external, labels=labels) if external or labels else registry), (), "NOT_CONNECTED"
             if refresh and self._managed_colibri is None:
                 try:
                     catalog = self._colibri_transport.catalog()
@@ -171,7 +171,7 @@ class UltraConnections:
                     self._local_catalog = (targets, "UNAVAILABLE", exc.code)
             targets, state, _ = self._local_catalog
             targets = deepcopy(targets)
-            return registry.ModelRegistryView(targets, external=external), targets, state
+            return registry.ModelRegistryView(targets, external=external, labels=labels), targets, state
 
     def local_target(self, model_id, *, refresh=True):
         _reg,targets,_state=self.registry_snapshot(refresh=refresh)

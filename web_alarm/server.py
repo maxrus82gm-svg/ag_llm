@@ -442,7 +442,12 @@ class WebAlarmApi:
                 if method == "GET":
                     return 200, self.model_cards.external_api()
                 if method == "POST":
-                    return 200, self.model_cards.save_external_api(_require_object(body))
+                    fields = _require_object(body)
+                    if set(fields) == {"base_revision", "catalog_profile"}:
+                        if cloudru_check is None or type(fields["catalog_profile"]) is not str or type(fields["base_revision"]) is not int:
+                            raise ApiError(403, "catalog_unavailable", "Catalog access is unavailable")
+                        return 200, cloudru_check(profile_id=fields["catalog_profile"], revision=fields["base_revision"])
+                    return 200, self.model_cards.save_external_api(fields)
                 raise ApiError(405, "method_not_allowed", "external-api supports GET and POST")
             if parts == ["ultra", "model-cards", "view"]:  # manual order of the EVM columns and favourites
                 if method != "POST":
@@ -1582,8 +1587,9 @@ class _JsonHandler(BaseHTTPRequestHandler):
             body = (self._read_body(external_api=external_api) if self.command == "POST"
                     else self._read_body() if self.command in {"PUT", "PATCH"} and not external_api
                     else None)
-            if self.command == "POST" and parts == ["ultra", "model-cards",
-                                                      self.api.model_cards.EXTERNAL_MODEL_ID, "check"]:
+            catalog_request = (external_api and type(body) is dict and set(body) == {"base_revision", "catalog_profile"})
+            if self.command == "POST" and (catalog_request or parts == ["ultra", "model-cards",
+                                                      self.api.model_cards.EXTERNAL_MODEL_ID, "check"]):
                 status, payload = self.api.dispatch(self.command, self.path, body,
                     cloudru_check=self.server.web_alarm_cloudru_catalog_check)
             else:

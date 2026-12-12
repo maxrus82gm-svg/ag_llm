@@ -291,14 +291,18 @@ class TurnService(AgentTurnSupport):
         authority = ((self._provider_session.root, self._provider_session.workspace_id)
                      if self._provider_workspace is not None else None)
 
+        turn_access = self._provider_session.turn_access if self._provider_session else contextlib.nullcontext
+
         @contextlib.contextmanager
         def checked_writer():
             with core._existing_workspace_writer(root, workspace_id, authority_workspace=authority) as writer:
-                self._require_test(root)
-                yield writer
+                with turn_access():
+                    self._require_test(root)
+                    yield writer
 
         try:
-            session = (core._raw_publication_writer(root, workspace_id, chat_id, checked_writer=checked_writer)
+            session = (core._raw_publication_writer(root, workspace_id, chat_id, checked_writer=checked_writer,
+                                                    read_access=turn_access)
                        if publish else checked_writer())
             with session as writer:
                 core._require_chat_for_write(writer, chat_id)
@@ -487,7 +491,8 @@ class TurnService(AgentTurnSupport):
             cloudru = mode in ('CLOUDRU_OFFLINE', 'CLOUDRU_REAL')
             return {'kind': 'ordinary_chat_provider' if real else 'offline_chat_fixture', 'run_id': turn['run_id'], 'turn_id': turn['turn_id'],
                     'model_id': turn['references']['model_ref'],
-                    'model_display_name': 'GigaChat 4 Ultra' if cloudru else turn['references']['model_ref'] if real else 'TEST · S4A offline',
+                    'model_display_name': turn.get('model_display_name',
+                        'GigaChat 4 Ultra' if cloudru else turn['references']['model_ref'] if real else 'TEST · S4A offline'),
                     **({'provider': 'cloudru'} if cloudru else {}),
                     'request_ref': turn['prepared']['request_ref'], 'binding_sha256': turn['binding_sha256']}
         return {'kind': 'test_imitation', 'run_id': turn['run_id'], 'turn_id': turn['turn_id'],
@@ -871,6 +876,9 @@ class TurnService(AgentTurnSupport):
                     if self._ordinary():
                         prepared = self._offline_adapter.restore(snapshot, turn['references'], body['text'])
                         turn['ordinary_admission'] = self._offline_adapter.admission_snapshot(prepared)
+                        label = getattr(self._offline_adapter, 'presentation_name', None)
+                        if label is not None:
+                            turn['model_display_name'] = label
                     turn['binding_sha256'] = self._binding(turn)
                 elif agent:
                     turn.update(schema_version=4, prepared=snapshot, references={k: body[k] for k in REFERENCES})

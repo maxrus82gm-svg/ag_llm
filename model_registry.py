@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Mapping
 
@@ -105,8 +105,11 @@ class ModelRegistryView:
     Dynamic targets are supplied by the authenticated server connection, never
     enrolled globally and never persisted as a competing registry.
     """
-    def __init__(self, targets=(), *, external=()):
+    def __init__(self, targets=(), *, external=(), labels=None):
         models = dict(MODEL_REGISTRY)
+        for mid, label in (labels or {}).items():
+            if mid in models and not models[mid].is_local:
+                models[mid] = replace(models[mid], display_name=label)
         for spec in external:
             if (type(spec) is not ModelSpec or spec.model_id in models
                     or spec.provider != "cloudru" or spec.enabled or spec.is_local):

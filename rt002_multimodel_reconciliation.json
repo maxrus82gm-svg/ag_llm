@@ -8,7 +8,7 @@
       "get_access_token": "ca63e40816fdfcefb536115be8950a2fe41655c3ca66b9f27daafda572e11c33"
     },
     "gigachat_runtime.py": {
-      "ProviderSession": "5ec5a633174e267da473e242fbc18c98395f7697f2a3991618ca4359d92ea9b9",
+      "ProviderSession": "9df7a08787470b9c5396be42d21d8ef4824cce82efb8afd08c22a152c52f225b",
       "RealGigaChatTransport": "5c23005542e57148b0ddbf01fa573018b95fc3a559f4c42ae0234cb7de0c6086",
       "ModelContract": "b1332b332c55b2e4da3e12055f892b3b73c3dd532c2c15f34fa302ea189e385c",
       "LiveApproval": "dd920ed7ab346b8fbb9836ef4e8dd876eacafdee9e1ad3dcf6cad1dda641fffa",
@@ -32,13 +32,15 @@
       "ModelCards.catalog": "1282bcb38c86c1639e388bd07c7287baf4d877033060fe72db3f8c4b51777d74",
       "ModelCards.__init__": "57d0eb76c14c0b91ad94ebb8135d61271c906f37adc47d69133ff2275abefa31",
       "ModelCards._api_targets": "58d59a11b1a6395f80fb953487bce5092b18e9bf551ce635e33412b94962c9af",
-      "ModelCards.external_api": "167f86f3970b8606ce2271f75a228f5058525ef1246301da662c1c646a107d38"
+      "ModelCards.external_api": "afa7d75dc7a5fd2a777c2ea4ceef4a4a288fc2056a628f8bc9ba19c5c9e5c1c8",
+      "Provider": "ae5e1cd5a062d26150a658073f5239ee09445ef4af14b397bebc18e94450ff78",
+      "BUILTIN_PROVIDERS": "92796c71d010ff8dca0cdb6fbcec94a54dddec8f6e9134e001c8b8ba38c0a1d3"
     },
     "standard_live.py": {
       "_consent_binding": "3ffb11c04322dcf8cadbfc891b7d618724735257faeba87b72d0a81141b5e8ed"
     },
     "cloudru_transport.py": {
-      "CloudRuTransport": "6ba9d2e5a6aa52cd916e32d748e9344af6ddad5f677ff1d4bd6febbd245560ea",
+      "CloudRuTransport": "9e76db2372a3eeb46a2d4fc8eeab4e77a51406519fb43ddfb83391fab784922c",
       "WireRequest": "34276c9c21f6b16c4422669745e19cad1d2b9c12739e011ce6527d36123904f1"
     },
     "model_registry.py": {
@@ -54,22 +56,22 @@
     "gigachat_runtime.py": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "ordinary_chat_bridge.py": "2bc675b5e50f65a661a2cba0d9e7be6a9dad078a351ae80174c423cb2a39282e",
     "launcher.py": "f4b717469e0909100a901f8e7f136b979c9e8ce070d7a271051c95dcdce97d8c",
-    "model_cards.py": "992da227f53bdcf396f648217ca2286ad1d422dcd641afd85d7c9cf56cc11aec",
-    "cloudru_transport.py": "a4c74bfa07426964917f370c1dfad847e09e46997dc7f71844cae0a97f7702df",
+    "model_cards.py": "37ea54bec37307b1a490b5028da3a1379695032da0f669a35f7c8e3b36be3329",
+    "cloudru_transport.py": "b1c63ce6d913ae4981a12b46bbbd80ad91bcb62571a385856770da95e8c470f4",
     "model_registry.py": "6a201ed595782768380325dd8b3babde3a433f56ce61ce70a7da6acd099b06d8",
     "turn_service.py": "f3c78e917e7ec1ea817d3017858faf1ba2398e6fcc508a35dfc52fe549f8497d"
   },
   "policy_gates": {
-    "web_alarm.ordinary_provider": "1d073733b0ee0f73d0d7afcd3af23a64c6bdef1053950bdb85491e903430071e",
+    "web_alarm.ordinary_provider": "20452c1e70e266e74586fa8b651a475c2280d79bcc6fa4a6aa46ac473e4fa3b7",
     "web_alarm.ordinary_chat_bridge": "70fcc9e451281763edfbbb91f3b630d277c458cd21e35631305c7c0b2b82f3e3",
-    "web_alarm.turn_service": "d689fab663cdc070c680f88aec888d95060e513abfa3eddd212afb7cf32654d5",
+    "web_alarm.turn_service": "30dcf74b81b7903ad090ca6ffb2c429b9cfa50f2ec6f97c6d175764301ad75c1",
     "web_alarm.ultra_chat": "2697e9ac36010cb3a075606620f046f1673bba43d6081d7cf06cd25d217b73e2",
     "gigachat_admission": "c902f1faf5e810117284d92d0861fdfd44f131d19cb5fcc72599f085650428ce",
-    "gigachat_runtime": "784755ddcca1811c90202b6f8eb1568ab3b0922209426753ce8880a319abd357",
+    "gigachat_runtime": "6064049d11684bf59018b43534002dea667877a6a80a9fa0db438080ca2757db",
     "web_alarm.live_bootstrap": "2afc0692a542b4d5f6619120009b93d7cfc92395bcbf5f7dcb866d6784155fbd",
     "web_alarm.standard_live": "7b51890a1c81b1261b08f43133313f191059f22591c0f8afc5d3695fb73d8b7c",
     "web_alarm.chat_sidebar": "3682365fffeadc749242ec503350476f40ccb6dc6f726b73585ed1ee30306380",
-    "web_alarm.cloudru_transport": "7a5f5e4c76b90968cfec170f0c2fb59d7ddd75b4a17dc85a4cb3cedd6e866042"
+    "web_alarm.cloudru_transport": "e17d0dd64bfa9d610819d77a25d80d4502b989eab73155a52cdfd696af52612a"
   },
   "review_note": "#666 source review: launcher main only authorises interactive standard --live; EVM run_check refuses Colibri LIVE and catalog reads snapshots; pinned original S1 reference census remains, extra dynamic EVM caller now exact. S2 current budget policy/ledger import gates explicitly pinned; unknown import root and opaque imports still DENY. Pure TEST model catalog separated from history read adapter. No production activation. Persistent STANDARD consent: reviewed existing account lease, runtime renewal and read-only Ordinary reconciliation; exact S1/S2 pins updated without adding network sinks or budget import roots. | 08.12.2026 CODEX-WUA-RT002-S1-STATIC-20261208-001: #729 launcher help name, #746 guarded Cloud.ru adapter, #754 API metadata. Exact Cloud.ru host, endpoint reference census and one GET/models or POST/chat/completions stream site; eight historical LLM sites unchanged. S2 policy pins not repinned by this S1 change."
 }

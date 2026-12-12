@@ -2111,7 +2111,9 @@ def _read_workspace_metadata_for_write(anchor: _StorageAnchor) -> dict[str, Any]
 
 
 class _WorkspaceWriter:
-    def __init__(self, root: Path, anchor: _StorageAnchor, metadata: dict[str, Any]) -> None:
+    def __init__(self, root: Path, anchor: _StorageAnchor, metadata: dict[str, Any],
+                 *, raw_read_access=contextlib.nullcontext) -> None:
+        self.raw_read_access = raw_read_access
         self.root = root
         self.anchor = anchor
         self.metadata = metadata
@@ -2318,15 +2320,17 @@ def _raw_scan_key(writer, parts, info):
             writer.workspace_id, parts[-2])
 
 
-def _prefetch_raw_positions(root: str | Path, expected_id: str | None, chat_id: str) -> _RawScan | None:
+def _prefetch_raw_positions(root: str | Path, expected_id: str | None, chat_id: str,
+                            read_access=contextlib.nullcontext) -> _RawScan | None:
     """Read cold payloads without occupying the Workspace lock. No decisions or writes here."""
     try:
-        path = _validate_workspace_root(root)
-        anchor = _write_anchor(path)
-        metadata = _read_workspace_metadata_for_write(anchor)
-        _check_expected_workspace(metadata, expected_id)
-        reader = _WorkspaceWriter(path, anchor, metadata)
-        parts, _ = _require_chat_for_write(reader, chat_id)
+        with read_access():
+            path = _validate_workspace_root(root)
+            anchor = _write_anchor(path)
+            metadata = _read_workspace_metadata_for_write(anchor)
+            _check_expected_workspace(metadata, expected_id)
+            reader = _WorkspaceWriter(path, anchor, metadata, raw_read_access=read_access)
+            parts, _ = _require_chat_for_write(reader, chat_id)
         return _scan_raw_positions(reader, parts, prefetch=True)
     except (OSError, StorageWriteError, ChatNotFoundError):
         # A writer may be changing the tree. The locked pass always checks it from scratch.
@@ -2334,7 +2338,7 @@ def _prefetch_raw_positions(root: str | Path, expected_id: str | None, chat_id: 
 
 
 @contextlib.contextmanager
-def _raw_publication_writer(root, expected_id, chat_id, *, checked_writer=None):
+def _raw_publication_writer(root, expected_id, chat_id, *, checked_writer=None, read_access=contextlib.nullcontext):
     """Prepare before owning the outer lock. Pin hints for nested commits, even across cache eviction.
 
     Only this context's own, still empty session can be retried. Never repeat the caller's body.
@@ -2356,7 +2360,7 @@ def _raw_publication_writer(root, expected_id, chat_id, *, checked_writer=None):
             # Admit each read against current authority, then release both locks before cold I/O.
             with checked_writer():
                 pass
-        prepared = _prefetch_raw_positions(root, expected_id, chat_id)
+        prepared = _prefetch_raw_positions(root, expected_id, chat_id, read_access)
         with writer_session() as writer:
             if not attempt:
                 chat_parts, _ = _require_chat_for_write(writer, chat_id)
@@ -2383,9 +2387,10 @@ def _scan_raw_positions(writer: _WorkspaceWriter, chat_parts: tuple[str, ...], *
     """Only the locked pass validates every stamp, checks uniqueness and returns a usable maximum."""
     parts = chat_parts + ("messages",)
     anchor = writer.anchor
-    _verify_write_directory(anchor, parts)
-    directory = anchor.path(parts)
-    info = directory.stat()
+    with writer.raw_read_access():
+        _verify_write_directory(anchor, parts)
+        directory = anchor.path(parts)
+        info = directory.stat()
     key = _raw_scan_key(writer, parts, info)
     active = getattr(_writer_locks_held, "raw", None)
     prepared = active[1] if active is not None and not prefetch else None
@@ -2397,49 +2402,58 @@ def _scan_raw_positions(writer: _WorkspaceWriter, chat_parts: tuple[str, ...], *
     checked = {}
     seen: set[int] = set()
     try:
-        with os.scandir(directory) as entries:
-            for entry in entries:
-                name = entry.name
-                if not name.endswith(".json") or not _MESSAGE_ID_RE.fullmatch(name[:-5]):
-                    continue
-                prior = cache.get(name)
-                st = entry.stat(follow_symlinks=False)
-                if _is_link_or_reparse(st):
-                    raise StorageReadError("unsafe_storage_link")
-                if not stat.S_ISREG(st.st_mode):
-                    raise StorageReadError("damaged")
-                # A cheap directory hint avoids a second Windows handle per unchanged file.
-                # It may only defer work to the locked pass, which ALWAYS checks ChangeTime.
-                hint = (st.st_size, st.st_mtime_ns)
-                if prefetch and prior is not None and prior[0][0] == hint:
-                    checked[name] = prior
-                    continue
-                identity = _raw_file_stamp(entry.path, st)
-                stamp = (hint, identity) if identity is not None else None
-                if stamp is not None and prior is not None and prior[0] == stamp:
-                    seq = prior[1]
-                else:
-                    record = _read_json_bounded(anchor, parts + (name,), _MAX_WRITER_JSON_BYTES)
-                    problem = _message_problem(record, name[:-5], chat_parts[-1], writer.workspace_id)
-                    if problem:
-                        raise StorageReadError(problem)
-                    seq = record.get("raw_seq", 0)
-                if seq and not prefetch:
-                    if seq in seen:
-                        raise StorageWriteError("duplicate_raw_seq", "В истории чата повторяется номер RAW MESSAGE.")
-                    seen.add(seq)
-                if stamp is not None:
-                    checked[name] = (stamp, seq)
+        with writer.raw_read_access():
+            stream = os.scandir(directory)
+        with stream:
+            while True:
+                # Cover enumeration, validation and one bounded RAW read with the same grant.
+                # Between files close can revoke it, without taking the chat writer for cold I/O.
+                with writer.raw_read_access():
+                    entry = next(stream, None)
+                    if entry is None:
+                        break
+                    name = entry.name
+                    if not name.endswith(".json") or not _MESSAGE_ID_RE.fullmatch(name[:-5]):
+                        continue
+                    prior = cache.get(name)
+                    st = entry.stat(follow_symlinks=False)
+                    if _is_link_or_reparse(st):
+                        raise StorageReadError("unsafe_storage_link")
+                    if not stat.S_ISREG(st.st_mode):
+                        raise StorageReadError("damaged")
+                    # A cheap directory hint avoids a second Windows handle per unchanged file.
+                    # It may only defer work to the locked pass, which ALWAYS checks ChangeTime.
+                    hint = (st.st_size, st.st_mtime_ns)
+                    if prefetch and prior is not None and prior[0][0] == hint:
+                        checked[name] = prior
+                        continue
+                    identity = _raw_file_stamp(entry.path, st)
+                    stamp = (hint, identity) if identity is not None else None
+                    if stamp is not None and prior is not None and prior[0] == stamp:
+                        seq = prior[1]
+                    else:
+                        record = _read_json_bounded(anchor, parts + (name,), _MAX_WRITER_JSON_BYTES)
+                        problem = _message_problem(record, name[:-5], chat_parts[-1], writer.workspace_id)
+                        if problem:
+                            raise StorageReadError(problem)
+                        seq = record.get("raw_seq", 0)
+                    if seq and not prefetch:
+                        if seq in seen:
+                            raise StorageWriteError("duplicate_raw_seq", "В истории чата повторяется номер RAW MESSAGE.")
+                        seen.add(seq)
+                    if stamp is not None:
+                        checked[name] = (stamp, seq)
     except StorageReadError as exc:
         raise _write_refusal(exc) from None
     except OSError as exc:
         raise StorageWriteError("storage_unavailable", "Не удалось проверить порядок RAW MESSAGE.") from exc
-    _verify_write_directory(anchor, parts)
-    with _raw_scan_lock:
-        _raw_scans.pop(key, None)
-        if len(_raw_scans) >= 16:  # bound retained chat snapshots, never the number of messages accepted
-            _raw_scans.pop(next(iter(_raw_scans)))
-        _raw_scans[key] = checked
+    with writer.raw_read_access():
+        _verify_write_directory(anchor, parts)
+        with _raw_scan_lock:
+            _raw_scans.pop(key, None)
+            if len(_raw_scans) >= 16:  # bound retained chat snapshots, never the number of messages accepted
+                _raw_scans.pop(next(iter(_raw_scans)))
+            _raw_scans[key] = checked
     return _RawScan(key, info.st_mtime_ns, checked, max(seen, default=0))
 
 

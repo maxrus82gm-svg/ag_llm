@@ -319,7 +319,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 and self._registered_standard()
                 and (session is None or not session.synthetic))
 
-    def check_cloudru(self):
+    def check_cloudru(self, *, profile_id=None, revision=None):
         import httpx
         from .cloudru_transport import CloudRuTransport, InvalidStream
         from .model_cards import CheckRefusedError, ModelCardsError
@@ -327,6 +327,19 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         if self._api is None or (fixture is None and not self._cloudru_standard()):
             raise CheckRefusedError("Cloud.ru network access requires separate authorization")
         cards = self._api.model_cards
+        if profile_id is not None:
+            # A directory read has no authority to open chat admission or write settings.
+            pin = cards.catalog_pin(profile_id, revision)
+            transport = CloudRuTransport(fixture, lambda expected: cards.external_fixture_key(
+                expected, profile_id=profile_id), pin)
+            try:
+                rows = asyncio.run(transport.catalog_models(min(pin[2], 10)))
+                if cards.catalog_pin(profile_id) != pin:
+                    raise CheckRefusedError("Catalog profile changed")
+            except (InvalidStream, httpx.HTTPError, RuntimeError, OSError, PreSendDenied):
+                raise CheckRefusedError("Cloud.ru catalog unavailable") from None
+            return {"outcome": "CATALOG_READ", "models": list(dict.fromkeys(rows)),
+                    "generation_confirmed": False, "synthetic": fixture is not None}
         with self._cloudru_catalog_lock:
             self._cloudru_check_epoch += 1
             epoch = self._cloudru_check_epoch
@@ -456,7 +469,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                             else 'NOT_APPROVED') if active else state if state != 'INACTIVE' else 'UNVERIFIED'
             if card is not None:
                 availability = card['api'].get('availability', availability)
-            models.append(dict(model_id=m.model_id, display_name=m.display_name,
+            models.append(dict(model_id=m.model_id, display_name=card["display_name"] if card else m.display_name,
                                provider_model_id=m.provider_model_id, provider_id=m.provider, availability=availability,
                                api=card['api'] if card is not None else None))
         if local_context is not None:
@@ -477,11 +490,12 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 and self._api.model_cards.is_enabled(s.model_id))
         cloudru = self._cloudru_ready() is not None
         if local_context is not None:
-            spec = local_context["snapshot"][0].MODEL_REGISTRY.get(CLOUDRU_MODEL_ID)
-            if spec is not None and self._api.model_cards.is_enabled(spec.model_id):
+            for spec in local_context["snapshot"][0].list_model_specs():
+                if spec.provider != "cloudru" or not self._api.model_cards.is_enabled(spec.model_id):
+                    continue
                 models.append(dict(model_id=spec.model_id, display_name=spec.display_name,
                     provider_model_id=spec.provider_model_id, provider_id="cloudru", is_local=False,
-                    availability="AVAILABLE" if cloudru else "NOT_APPROVED"))
+                    availability="AVAILABLE" if cloudru and spec.model_id == CLOUDRU_MODEL_ID else "NOT_APPROVED"))
         real_available = active and not session.synthetic
         if real_available:
             contract.update(real_factory='ACTIVE', release_holds=[], account_availability='VERIFIED')
@@ -1066,10 +1080,14 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 self._api.model_cards.external_fixture_key, pin, context_ref=context_ref,
                 context_loader=context_loader, workspace=(self.registry, Path(root), wid)
                 if self._cloudru_standard() else None)
+            adapter.presentation_name = self._api.model_cards.card(body["model_ref"])["display_name"]
             return TurnService(test_roots=[root], offline_adapter=adapter), OFFLINE_REF
         local=(previous['schema_version']==3 if previous is not None else model_ref(body['model_ref']))
         if not self._colibri_standard or not local:
-            return super()._submission_turns(root,context,context_ref,response,body,previous)
+            turns, config = super()._submission_turns(root,context,context_ref,response,body,previous)
+            if previous is None and not local and self._api is not None and turns._ordinary():
+                turns._offline_adapter.presentation_name = self._api.model_cards.card(body["model_ref"])["display_name"]
+            return turns, config
         if previous is not None:
             if previous['references']['config_ref']!=STANDARD_CONFIG_REF:
                 raise UltraChatError(409,'idempotency_conflict','Retry mode changed')

@@ -232,6 +232,73 @@ class CloudRuApplicationTests(s5.Fixture):
         card = self.api.model_cards.card(self.model)
         self.assertFalse(card["enabled"])
 
+    def test_extra_cloud_binding_never_inherits_primary_turn_authority(self):
+        server, _, write, base, _, _ = self.app()
+        state = self.api.model_cards.external_api()
+        pid = state["constructor"]["models"][self.model]["profile_id"]
+        edit = {"provider_id": "cloudru", "profile_id": pid, "protocol": "openai-chat",
+                "provider_model_id": "fixture/extra", "display_name": "Вторая"}
+        saved = self.api.model_cards.save_external_api({"base_revision": state["revision"], "edit": edit})
+        extra = saved["saved_model_id"]
+        self.select(server, write, base)
+        cap, _, _ = self.tokens(server)
+        available = {m["model_id"]: m["availability"] for m in cap["models"]}
+        self.assertEqual((available[self.model], available[extra]), ("AVAILABLE", "NOT_APPROVED"))
+        for route, payload in (("/model", {}), ("/turns", self.body())):
+            status, refusal = self.http(server, "POST", base + route, {**payload, "model_ref": extra}, write)
+            self.assertEqual((status, refusal["error"]["code"]), (400, "ordinary_model_not_allowed"))
+        self.assertEqual([method for method, _, _ in self.calls], ["GET"])
+
+    def test_constructor_catalog_is_read_only_scoped_and_filtered(self):
+        from model_registry import CLOUDRU_WIRE_ID
+        server, _, write, base, _, _ = self.app()
+        url = "/ultra/model-cards/external-api"
+        read = self.api.model_cards.external_api()
+        pid = read["constructor"]["models"][self.model]["profile_id"]
+        body = {"base_revision": read["revision"], "catalog_profile": pid}
+        self.catalog_ids = [CLOUDRU_WIRE_ID, "fixture/another", "fixture/another", self.key, "bad?token"]
+        self.assertEqual(self.http(server, "POST", url, body, {})[0], 403)
+        status, refused = self.http(server, "POST", url, {**body,"catalog_profile": "missing"}, write)
+        self.assertEqual((status, refused["error"]["code"]), (409,"check_refused"))
+        self.assertFalse(self.calls)
+        status, catalog = self.http(server, "POST", url, body, write)
+        self.assertEqual(status, 200, catalog)
+        self.assertEqual(catalog["models"], [CLOUDRU_WIRE_ID,"fixture/another"])
+        self.assertIs(catalog["generation_confirmed"], False)
+        self.assertEqual(self.http(server, "POST", base+"/turns", self.body(), write)[0], 403)
+        self.assertEqual([(m, u.split("/")[-1]) for m,u,_ in self.calls], [("GET","models")])
+        self.assertEqual(read, self.api.model_cards.external_api())
+
+    def test_constructor_label_snapshots_old_raw_wire_replay_and_new_turn(self):
+        from model_registry import CLOUDRU_WIRE_ID
+        server, read, write, base, ws, _ = self.app()
+        self.select(server, write, base)
+        url = "/ultra/model-cards/external-api"
+        data = self.api.model_cards.external_api()
+        pid = data["constructor"]["models"][self.model]["profile_id"]
+        def rename(label):
+            body = {"edit": {"provider_id":"cloudru", "protocol":"openai-chat", "profile_id":pid,
+                             "model_id":self.model, "display_name":label},
+                    "base_revision":self.api.model_cards.external_api()["revision"]}
+            self.assertEqual(self.http(server,"POST",url,body,write)[0],200)
+        rename("Первое имя")
+        first = self.body()
+        status, turn = self.http(server,"POST",base+"/turns",first,write)
+        self.assertEqual((status,turn.get("state")),(200,"SUCCEEDED"),turn)
+        raw_root = Path(self.api.registry.get(ws).workspace_root)
+        raw_files = {f:f.read_bytes() for f in raw_root.rglob("*.json") if "Первое имя".encode() in f.read_bytes()}
+        self.assertTrue(raw_files)
+        rename("Второе имя")
+        self.assertTrue(all(f.read_bytes()==b for f,b in raw_files.items()))
+        caps, _, _ = self.tokens(server)
+        self.assertEqual(next(m["display_name"] for m in caps["models"] if m["model_id"]==self.model),"Второе имя")
+        self.assertEqual(self.http(server,"POST",base+"/turns",first,write)[1]["turn_id"],turn["turn_id"])
+        self.assertEqual(self.http(server,"POST",base+"/turns",self.body(),write)[1]["state"],"SUCCEEDED")
+        page = self.http(server,"GET",base+"/messages",headers=read)[1]
+        self.assertEqual([m["model"] for m in page["messages"] if m["role"]=="assistant"],["Первое имя","Второе имя"])
+        self.assertEqual([json.loads(b)["model"] for m,_,b in self.calls if m=="POST"],[CLOUDRU_WIRE_ID]*2)
+        self.assertEqual(page["usage_summary"]["known"]["total_tokens"],24)
+
     def test_cloudru_stream_standard_turn_reopen_and_ledger(self):
         server, read, write, base, ws, chat_id = self.app()
         self.assertEqual(self.check_model(server, {})[0], 403)
@@ -973,6 +1040,84 @@ class PublicationAuthorityTests(unittest.TestCase):
         self.assertEqual(self.fixture.calls, [])
         self.assertEqual(BudgetLedger(self.root, self.wid).recover().attempts, ())
         self.assertFalse(stopped_scans, 'second preliminary RAW scan reached after scope revocation')
+
+
+    def test_authorized_cold_io_and_publication_hold_session_guard(self):
+        from contextlib import contextmanager
+
+        seed = Path(core.append_raw_message(self.root, self.cid, 'user', 'fixture')['path'])
+        session = self.fixture.session
+        access, read, scandir = session.turn_access, core._read_file_bounded, os.scandir
+        depth = 0
+        cold = {'directory': 0, 'payload': 0}
+
+        @contextmanager
+        def observe_access():
+            nonlocal depth
+            with access() as admitted:
+                depth += 1
+                try:
+                    yield admitted
+                finally:
+                    depth -= 1
+
+        def observe_directory(path):
+            if isinstance(path, (str, os.PathLike)) and Path(path) == seed.parent and not core._held_writer_locks():
+                self.assertGreater(depth, 0)
+                cold['directory'] += 1
+            return scandir(path)
+
+        def peer_writer():
+            authority = (self.fixture.workspace, self.fixture.wid)
+            with core._existing_workspace_writer(self.root, self.wid, authority_workspace=authority) as writer:
+                return writer.workspace_id
+
+        def observe_read(anchor, parts, limit):
+            if anchor.path(parts) == seed and not core._held_writer_locks():
+                self.assertGreater(depth, 0)
+                if not cold['payload']:
+                    self.assertEqual(pool.submit(peer_writer).result(timeout=10), self.wid)
+                cold['payload'] += 1
+            return read(anchor, parts, limit)
+
+        with ThreadPoolExecutor(1) as pool, patch.object(session, 'turn_access', observe_access), \
+                patch.object(os, 'scandir', observe_directory), patch.object(core, '_read_file_bounded', observe_read):
+            with self.turns._publication_session(self.root, self.wid, self.cid, self.tid, accepting=True):
+                self.assertTrue(core._held_writer_locks())
+                self.assertGreater(depth, 0)
+        self.assertEqual(depth, 0)
+        self.assertGreater(cold['directory'], 0)
+        self.assertGreater(cold['payload'], 0)
+        self.assertEqual(self.fixture.calls, [])
+
+    def test_turn_access_close_waits_for_active_guard_and_releases_on_error(self):
+        session = self.fixture.session
+        gate = session._turn_lock
+        contended = threading.Event()
+
+        class ObservedGate:
+            def __enter__(self):
+                if not gate.acquire(blocking=False):
+                    contended.set()
+                    gate.acquire()
+                return self
+
+            def __exit__(self, *exc):
+                gate.release()
+
+        with ThreadPoolExecutor(1) as pool, patch.object(session, '_turn_lock', ObservedGate()):
+            with self.assertRaisesRegex(RuntimeError, 'fixture unwind'):
+                with session.turn_access(), session.turn_access():
+                    close = pool.submit(session.close)
+                    self.assertTrue(contended.wait(10), 'close did not encounter the active session guard')
+                    self.assertFalse(close.done())
+                    raise RuntimeError('fixture unwind')
+            close.result(timeout=10)
+        with self.assertRaises(chat.PreSendDenied) as refused:
+            with session.turn_access():
+                self.fail('closed session admitted a Turn')
+        self.assertEqual(refused.exception.code, 'provider_session_inactive')
+        self.assert_no_activity()
 
 
 class PublicationTurnRaceTests(unittest.TestCase):

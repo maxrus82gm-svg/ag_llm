@@ -256,7 +256,7 @@ class CloudRuTransport:
                 yield FakeReply(response.status_code, response.headers.get("content-type", "").split(";")[0].strip().lower(),
                                 response.aiter_bytes())
 
-    async def catalog(self, timeout):
+    async def catalog_models(self, timeout):
         key = self.key()
         async with asyncio.timeout(timeout):
             async with self.exchange("GET", "/models", key=key, accept="application/json") as reply:
@@ -272,7 +272,13 @@ class CloudRuTransport:
             maximum_rows = STANDARD_CATALOG_ROWS if self.fixture is None else 256
             if type(rows) is not list or len(rows) > maximum_rows:
                 raise InvalidStream("invalid catalog")
-            return sum(type(row) is dict and row.get("id") == WIRE_MODEL for row in rows) == 1
+            import re
+            return tuple(row["id"] for row in rows if type(row) is dict and type(row.get("id")) is str
+                         and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}", row["id"])
+                         and key not in row["id"])
+
+    async def catalog(self, timeout):
+        return (await self.catalog_models(timeout)).count(WIRE_MODEL) == 1
 
     async def completion(self, prepared, wire, guard):
         if self.fixture is None:

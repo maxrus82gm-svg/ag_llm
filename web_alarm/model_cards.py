@@ -33,6 +33,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping, Protocol
 
+from model_registry import CLOUDRU_BASE_URL
 from .models import new_id
 from .store_lock import DEFAULT_LOCK_TIMEOUT_SECONDS, InterProcessLock, StoreLockTimeout
 from .ultra_connections import UltraConnections, connection_id_for
@@ -99,6 +100,21 @@ class ModelCardsStoreError(ModelCardsError):
 
 
 @dataclass(frozen=True)
+class ApiProtocol:
+    protocol_id: str
+    auth: str
+    fields: tuple[str, ...]
+    catalog: bool
+    manual_model: bool
+
+    def public(self):
+        return {"auth": self.auth, "fields": list(self.fields), "catalog": self.catalog,
+                "manual_model": self.manual_model, "required_on_create": ["title", "timeout_seconds"]
+                + (["api_key"] if self.auth == "dpapi" else []), "fixed_fields": ["base_url"],
+                "defaults": dict(PROFILE_DEFAULTS)}
+
+
+@dataclass(frozen=True)
 class Provider:
     provider_id: str
     display_name: str
@@ -111,6 +127,7 @@ class Provider:
     oauth_url: str | None = None
     api_url: str | None = None
     source: str = "builtin"
+    protocols: tuple[ApiProtocol, ...] = ()  # first is the default
 
 
 # The endpoints and environment names are those of gigachat_transport (a test keeps them equal); the
@@ -127,7 +144,13 @@ BUILTIN_PROVIDERS = {
         default_scope="GIGACHAT_API_PERS",
         oauth_url="https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
         api_url="https://api.giga.chat/v1/chat/completions",
+        protocols=(ApiProtocol("gigachat-oauth", "server", ("title", "base_url", "provider_model_id",
+                              "timeout_seconds"), False, False),),
     ),
+    "cloudru": Provider("cloudru", "Cloud.ru", "Россия", "web_alarm.cloudru_transport",
+        "Ключ API под Windows DPAPI", api_url=CLOUDRU_BASE_URL,
+        protocols=(ApiProtocol("openai-chat", "dpapi", ("title", "base_url", "provider_model_id",
+                               "timeout_seconds", "api_key"), True, True),)),
 }
 SCOPE_LABELS = {
     "GIGACHAT_API_PERS": "Физическое лицо · PERS",
@@ -505,19 +528,89 @@ class ModelCards:
             raise ModelCardsStoreError("External API configuration requires review")
         return {**entry, "enabled": entry.get("enabled", True)}
 
-    def external_specs(self):
-        from model_registry import ModelSpec
-        loaded = self._load(self.settings_path, SETTINGS_SCHEMA)
-        if loaded["state"] != "SAVED":
-            return ()
+    @staticmethod
+    def _wire_id(value):
+        if type(value) is not str or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}", value):
+            raise ModelCardRequestError("Invalid provider model identifier")
+        return value
+
+    def _constructor_data(self, raw):
+        """Project old singletons in memory. Persist the projection only under a successful write CAS."""
+        profiles = raw.get("profiles", {})
+        models = raw.get("models", {})
+        if type(profiles) is not dict or type(models) is not dict:
+            raise ModelCardsStoreError("Invalid profile or model directory")
+        profiles, models = dict(profiles), dict(models)
+        default = default_profile_id("cloudru")
+        legacy = self._external_entry(raw)
+        if legacy:
+            if default in profiles or self.EXTERNAL_MODEL_ID in models:
+                raise ModelCardsStoreError("Conflicting Cloud.ru profile identities")
+            profiles[default] = {**legacy, "provider": "cloudru", "protocol": "openai-chat",
+                                 "credential_revision": raw["revision"]}
+            models[self.EXTERNAL_MODEL_ID] = {"provider_model_id": self.EXTERNAL_WIRE_ID, "profile_id": default}
+        credentials = set()
+        pairs = set()
+        for pid, prof in profiles.items():
+            if type(prof) is not dict or prof.get("provider") != "cloudru":
+                continue
+            if (not _ID.fullmatch(pid) or prof.get("protocol") != "openai-chat"
+                    or type(prof.get("credential_revision")) is not int or prof["credential_revision"] < 0):
+                raise ModelCardsStoreError("Invalid Cloud.ru profile")
+            entry = {key: prof.get(key) for key in ("title", "credential_id", "timeout_seconds", "enabled")}
+            try:
+                self._external_entry({"external_api": entry})
+            except ModelCardRequestError:
+                raise ModelCardsStoreError("Invalid Cloud.ru profile metadata") from None
+            if entry["credential_id"] in credentials:
+                raise ModelCardsStoreError("Conflicting credential ownership")
+            credentials.add(entry["credential_id"])
+        for mid, model in models.items():
+            if type(model) is not dict or "provider_model_id" not in model:
+                continue
+            pid = model.get("profile_id")
+            if type(pid) is not str or type(profiles.get(pid)) is not dict:
+                raise ModelCardsStoreError("Invalid Cloud.ru model profile")
+            try:
+                wire = self._wire_id(model["provider_model_id"])
+                if "display_name" in model:
+                    _clean_title(model["display_name"])
+            except ModelCardRequestError:
+                raise ModelCardsStoreError("Invalid stored Cloud.ru model") from None
+            if (not _ID.fullmatch(mid) or profiles[pid].get("provider") != "cloudru"
+                    or type(model.get("enabled", True)) is not bool
+                    or type(model.get("binding_revision", 0)) is not int or model.get("binding_revision", 0) < 0
+                    or mid != self._cloud_model_id(pid, wire) or (pid, wire) in pairs):
+                raise ModelCardsStoreError("Invalid Cloud.ru model binding")
+            pairs.add((pid, wire))
+        return profiles, models
+
+    def _cloud_model_id(self, profile_id, wire):
+        if profile_id == default_profile_id("cloudru") and wire == self.EXTERNAL_WIRE_ID:
+            return self.EXTERNAL_MODEL_ID
+        return "cloudru_" + hashlib.sha256((profile_id + "\n" + wire).encode("ascii")).hexdigest()
+
+    def _cloud_display_name(self, model):
+        if "display_name" in model:
+            return _clean_title(model["display_name"])
+        wire = model["provider_model_id"]
+        return "GigaChat 4" if wire == self.EXTERNAL_WIRE_ID else wire
+
+    def external_registry_parts(self):
+        from model_registry import ModelSpec, MODEL_REGISTRY
         try:
-            entry = self._external_entry(loaded["data"])
-        except (ModelCardsStoreError, ModelCardRequestError):
-            return ()
-        if entry is None:
-            return ()
-        return (ModelSpec(self.EXTERNAL_MODEL_ID, "GigaChat 4 Ultra", "cloudru",
-                          self.EXTERNAL_WIRE_ID, enabled=False),)
+            _, _, models, _ = self._external_snapshot()
+            external = tuple(ModelSpec(mid, self._cloud_display_name(m),
+                                 "cloudru", m["provider_model_id"], enabled=False)
+                             for mid, m in models.items() if isinstance(m, dict) and "provider_model_id" in m)
+            labels = {mid: _clean_title(m["display_name"]) for mid, m in models.items()
+                      if mid in MODEL_REGISTRY and isinstance(m, dict) and "display_name" in m}
+            return external, labels
+        except (ModelCardsError, TypeError, ValueError):
+            return (), {}
+
+    def external_specs(self):
+        return self.external_registry_parts()[0]
 
     def _external_snapshot(self):
         from .external_api_secrets import SecretError, verify_profile_paths
@@ -532,27 +625,41 @@ class ModelCards:
         revision = raw.get("revision", 0)
         if type(revision) is not int or revision < 0:
             raise ModelCardsStoreError("EVM settings require review")
-        return revision, self._external_entry(raw), raw
+        profiles, models = self._constructor_data(raw)
+        return revision, profiles, models, raw
 
-    def _external_profile(self):
-        return self._external_snapshot()[:2]
-
-    def external_pin(self):
+    def external_pin(self, model_id=None):
         """Ephemeral internal reference; not serialized to the browser or Turn."""
-        revision, entry = self._external_profile()
-        if entry is None or not entry["enabled"]:
+        _, profiles, models, _ = self._external_snapshot()
+        model = models.get(model_id or self.EXTERNAL_MODEL_ID, {})
+        entry = profiles.get(model.get("profile_id"))
+        if ("provider_model_id" not in model or not model.get("enabled", True)
+                or not entry or not entry["enabled"]):
             return None
-        return revision, entry["credential_id"], entry["timeout_seconds"]
+        return max(entry["credential_revision"], model.get("binding_revision", 0)), entry["credential_id"], entry["timeout_seconds"]
 
-    def external_fixture_key(self, expected):
+    def catalog_pin(self, profile_id, revision=None):
+        current, profiles, _, _ = self._external_snapshot()
+        if revision is not None and (type(revision) is not int or revision != current):
+            raise SettingsConflictError("Settings changed; reload and repeat")
+        if type(profile_id) is not str or not _ID.fullmatch(profile_id):
+            raise ModelCardRequestError("Invalid catalog profile")
+        profile = profiles.get(profile_id)
+        if not profile or profile.get("provider") != "cloudru" or not profile["enabled"]:
+            raise CheckRefusedError("Catalog profile unavailable")
+        return profile["credential_revision"], profile["credential_id"], profile["timeout_seconds"]
+
+    def external_fixture_key(self, expected, model_id=None, *, profile_id=None):
         from .external_api_secrets import SecretError, read_credential
-        if expected is None or self.external_pin() != expected:
+        def current():
+            return self.catalog_pin(profile_id) if profile_id is not None else self.external_pin(model_id)
+        if expected is None or current() != expected:
             return None
         try:
             key = read_credential(self.settings_path.parent, expected[1])
         except SecretError:
             return None
-        return key if self.external_pin() == expected else None
+        return key if current() == expected else None
 
     # Field IDs are wire keys, independent of captions and display order. A template
     # copies values only. It never grants transport authority or owns credentials.
@@ -574,10 +681,15 @@ class ModelCards:
                     "provider_model_id": spec.provider_model_id, "auth": "server"}
         return targets
 
-    def _template_values(self, values, *, credential=False):
+    def _template_values(self, values, *, credential=False, stored=False):
         if type(values) is not dict or values.keys() != self.API_FIELDS.keys() - {"api_key"}:
             raise ModelCardRequestError("Invalid API template fields")
-        if not any((not credential or t["auth"] == "dpapi") and
+        manual = False
+        if not credential and values["base_url"] == self.EXTERNAL_URL:
+            wire = self._wire_id(values["provider_model_id"])
+            # Retained value templates never acquire an execution capability, even after profile deletion.
+            manual = stored or any(spec.provider_model_id == wire for spec in self.external_specs())
+        if not manual and not any((not credential or t["auth"] == "dpapi") and
                    all(values[k] == t[k] for k in ("base_url", "provider_model_id"))
                    for t in self._api_targets().values()):
             raise ModelCardRequestError("Unsupported API destination or model")
@@ -592,7 +704,7 @@ class ModelCards:
         saved = raw.get("api_templates", {})
         if type(saved) is not dict or any(not re.fullmatch(r"[0-9a-f]{32}", k) for k in saved):
             raise ModelCardsStoreError("Invalid API template directory")
-        return {k: {"values": self._template_values(v)} for k, v in saved.items()}
+        return {k: {"values": self._template_values(v, stored=True)} for k, v in saved.items()}
 
     def _edit_template(self, raw, change, revision):
         import uuid
@@ -606,15 +718,8 @@ class ModelCards:
             if "id" in change and (type(tid) is not str or tid not in templates):
                 raise ModelCardRequestError("Unknown or protected template")
             values = self._template_values(change["values"])
-            entry = self._external_entry(raw)
-            if entry:
-                from .external_api_secrets import read_credential, SecretError
-                try:
-                    secret = read_credential(self.settings_path.parent, entry["credential_id"])
-                except SecretError:
-                    raise ModelCardsStoreError("Protected API key requires review") from None
-                if secret in values["title"]:
-                    raise ModelCardRequestError("Invalid template title")
+            profiles, _ = self._constructor_data(raw)
+            self._protect_text(profiles, [v for v in values.values() if isinstance(v, str)])
             templates[tid] = values
         else:
             raise ModelCardRequestError("Unknown or protected template")
@@ -624,12 +729,13 @@ class ModelCards:
 
     def external_api(self):
         from .external_api_secrets import credential_state
-        revision, entry, raw = self._external_snapshot()
+        revision, profiles, models, raw = self._external_snapshot()
+        entry = profiles.get(default_profile_id("cloudru"))
         templates = {"cloudru": {"builtin": True, "values": {
             "title": "Neuropolis Cloud.ru", "base_url": self.EXTERNAL_URL,
             "provider_model_id": self.EXTERNAL_WIRE_ID, "timeout_seconds": 30}}, **self._templates(raw)}
         credential = None if entry is None else credential_state(self.settings_path.parent, entry["credential_id"])
-        return {"constructor": {"fields": self.API_FIELDS, "templates": templates,
+        return {"constructor": {**self._public_directory(profiles, models), "fields": self.API_FIELDS, "templates": templates,
                                 "model_id": self.EXTERNAL_MODEL_ID, "targets": self._api_targets()},
                 "revision": revision, "provider": "Cloud.ru", "base_url": self.EXTERNAL_URL,
                 "provider_model_id": self.EXTERNAL_WIRE_ID, "generation_allowed": False,
@@ -639,91 +745,233 @@ class ModelCards:
                     "credential_present": credential == "VALID",
                     "state": "CONFIGURED_NOT_VERIFIED" if credential == "VALID" else "CREDENTIAL_REQUIRES_REVIEW"}}
 
+    def _public_directory(self, profiles, models):
+        from model_registry import list_model_specs
+        from .external_api_secrets import credential_state
+        profiles = dict(profiles)
+        definitions, public_profiles, entries = {}, {}, {}
+        for provider in BUILTIN_PROVIDERS.values():
+            if not provider.protocols:
+                continue
+            definitions[provider.provider_id] = {"display_name": provider.display_name, "base_url": provider.api_url,
+                "default_protocol": provider.protocols[0].protocol_id, "auth_label": provider.auth,
+                "protocols": {v.protocol_id: v.public() for v in provider.protocols}}
+            if provider.protocols[0].auth == "server":
+                pid = default_profile_id(provider.provider_id)
+                profiles.setdefault(pid, {"provider": provider.provider_id,
+                    "title": self._default_profile(provider.provider_id)["title"]})
+        for pid, prof in profiles.items():
+            provider = definitions.get(prof.get("provider")) if isinstance(prof, dict) else None
+            if provider is None:
+                continue
+            if type(prof.get("title")) is not str or not prof["title"].strip():
+                raise ModelCardsStoreError("Invalid connection profile title")
+            state = (credential_state(self.settings_path.parent, prof["credential_id"])
+                     if "credential_id" in prof else "SERVER_MANAGED")
+            public_profiles[pid] = {"provider_id": prof["provider"], "protocol": prof.get("protocol", provider["default_protocol"]),
+                "title": prof["title"], "enabled": prof.get("enabled", True), "credential_state": state,
+                **{k: prof.get(k, default) for k, default in PROFILE_DEFAULTS.items()}}
+        for spec in list_model_specs():
+            if spec.provider in definitions and not spec.is_local:
+                model = models.get(spec.model_id, {})
+                if not isinstance(model, dict):
+                    raise ModelCardsStoreError("Invalid native model entry")
+                entries[spec.model_id] = {"provider_id": spec.provider, "provider_model_id": spec.provider_model_id,
+                    "profile_id": model.get("profile_id") or default_profile_id(spec.provider),
+                    "display_name": model.get("display_name", spec.display_name)}
+        for mid, model in models.items():
+            if isinstance(model, dict) and "provider_model_id" in model:
+                entries[mid] = {"provider_id": "cloudru", "profile_id": model["profile_id"],
+                    "provider_model_id": model["provider_model_id"],
+                    "display_name": self._cloud_display_name(model)}
+        return {"providers": definitions, "profiles": public_profiles, "models": entries}
+
+    def _protect_text(self, profiles, texts, *, new_key=None, replacing=None):
+        from .external_api_secrets import read_credential, SecretError
+        def check(key):
+            if any(key in value for value in texts):
+                raise ModelCardRequestError("Public fields cannot contain credentials")
+        if new_key is not None:
+            if type(new_key) is not str or not new_key:
+                raise ModelCardRequestError("Invalid API key")
+            check(new_key)
+        for pid, profile in profiles.items():
+            if isinstance(profile, dict) and "credential_id" in profile:
+                try:
+                    check(read_credential(self.settings_path.parent, profile["credential_id"]))
+                except SecretError:
+                    if pid != replacing or new_key is None:
+                        raise ModelCardsStoreError("Protected API key requires replacement") from None
+
+    def _apply_api_edit(self, profiles, models, edit, revision, raw):
+        from uuid import uuid4
+        from model_registry import MODEL_REGISTRY
+        from .external_api_secrets import SecretError, protect_secret, write_credential
+        allowed = {"provider_id", "protocol", "profile_id", "model_id", "provider_model_id",
+                   "title", "timeout_seconds", "diagnostic_limit_chars", "api_key", "display_name",
+                   "description", "params_billion", "enabled", "profile_enabled"}
+        if type(edit) is not dict or set(edit) - allowed or "profile_id" not in edit:
+            raise ModelCardRequestError("Invalid constructor fields")
+        provider = BUILTIN_PROVIDERS.get(edit.get("provider_id")) if type(edit.get("provider_id")) is str else None
+        protocol = next((v for v in provider.protocols if v.protocol_id == edit.get("protocol")), None) if provider else None
+        if not protocol or ("api_key" in edit and protocol.auth != "dpapi"):
+            raise ModelCardRequestError("Unsupported protocol or credential")
+        pid = edit["profile_id"]
+        default = default_profile_id(provider.provider_id)
+        if pid is not None and (type(pid) is not str or not _ID.fullmatch(pid)):
+            raise ModelCardRequestError("Invalid profile identifier")
+        create = pid is None
+        if create:
+            pid = default if protocol.auth == "dpapi" and default not in profiles else "profile_" + uuid4().hex
+        prev = profiles.get(pid)
+        if prev is None and not create and not (pid == default and protocol.auth == "server"):
+            raise ModelCardRequestError("Unknown connection profile")
+        if prev is not None and (prev.get("provider") != provider.provider_id
+                                 or prev.get("protocol", protocol.protocol_id) != protocol.protocol_id):
+            raise ModelCardRequestError("Profile belongs to another provider or protocol")
+        prof = dict(prev or {})
+        prof.update(provider=provider.provider_id, protocol=protocol.protocol_id,
+                    title=_clean_title(edit.get("title", prof.get("title", self._default_profile(provider.provider_id)["title"]))))
+        for field in LIMITS:
+            prof[field] = _int_in(field, edit.get(field, prof.get(field, PROFILE_DEFAULTS[field])))
+        mid = edit.get("model_id")
+        wire = self._wire_id(edit["provider_model_id"]) if "provider_model_id" in edit else None
+        if mid is not None and (type(mid) is not str or not _ID.fullmatch(mid)):
+            raise ModelCardRequestError("Invalid model identifier")
+        if protocol.auth == "server":
+            if mid is None and wire:
+                mid = next((m.model_id for m in MODEL_REGISTRY.values() if m.provider == provider.provider_id
+                            and m.provider_model_id == wire), None)
+            spec = MODEL_REGISTRY.get(mid)
+            if (mid is not None or wire is not None) and (not spec or spec.provider != provider.provider_id
+                    or spec.is_local or wire not in (None, spec.provider_model_id)):
+                raise ModelCardRequestError("Unknown native model")
+            model = dict(models.get(mid, {}))
+        else:
+            if mid is not None:
+                existing = models.get(mid, {})
+                if existing.get("profile_id") != pid or not existing.get("provider_model_id") or wire not in (None, existing["provider_model_id"]):
+                    raise ModelCardRequestError("Immutable model binding does not match")
+                wire = existing["provider_model_id"]
+            mid = self._cloud_model_id(pid, wire) if wire is not None else None
+            model = dict(models.get(mid, {}))
+            if wire:
+                model["provider_model_id"] = wire
+            if "enabled" not in prof:
+                prof["enabled"] = True
+        if "profile_enabled" in edit:
+            if protocol.auth != "dpapi" or type(edit["profile_enabled"]) is not bool:
+                raise ModelCardRequestError("Invalid connection switch")
+            prof["enabled"] = edit["profile_enabled"]
+        for field, validator in (("display_name", _clean_title), ("description", _clean_description),
+                                 ("params_billion", _clean_params), ("enabled", self._model_switch)):
+            if field in edit:
+                if mid is None:
+                    raise ModelCardRequestError("Select a model first")
+                model[field] = validator(edit[field])
+        if mid is not None:
+            if protocol.auth == "dpapi" and model.get("enabled", True) != models.get(mid, {}).get("enabled", True):
+                model["binding_revision"] = revision + 1
+            model["profile_id"] = pid
+            models[mid] = model
+        key = edit.get("api_key")
+        texts = [v for k, v in edit.items() if k != "api_key" and isinstance(v, str)]
+        if key is not None:
+            # Check previously saved, browser-visible values too, before sealing a new key.
+            texts.extend(v for record in [*profiles.values(), *models.values(), *raw.get("api_templates", {}).values()]
+                         if isinstance(record, dict) for k,v in record.items()
+                         if k not in ("credential_id",) and isinstance(v,str))
+        self._protect_text(profiles, texts, new_key=key, replacing=pid)
+        new_file = None
+        old_id = prof.get("credential_id")
+        if protocol.auth == "dpapi":
+            if "api_key" in edit:
+                try:
+                    identity = uuid4().hex
+                    new_file = write_credential(self.settings_path.parent, identity, protect_secret(key))
+                except (SecretError, OSError):
+                    raise ModelCardsStoreError("Protected API key storage failed") from None
+                prof["credential_id"] = identity
+            elif not old_id:
+                raise ModelCardRequestError("A new connection requires its API key")
+        if protocol.auth == "dpapi" and (not prev or new_file or
+                any(prof.get(k) != prev.get(k) for k in ("enabled", "timeout_seconds"))):
+            prof["credential_revision"] = revision + 1
+        profiles[pid] = prof
+        return pid, mid, new_file, old_id if new_file else None
+
+    @staticmethod
+    def _model_switch(value):
+        if type(value) is not bool:
+            raise ModelCardRequestError("Expected boolean model switch")
+        return value
+
     def save_external_api(self, body):
-        from .external_api_secrets import (SecretError, protect_secret, write_credential,
-                                           read_credential, remove_credential, verify_profile_paths)
-        import uuid
+        from .external_api_secrets import remove_credential, verify_profile_paths, SecretError
         if type(body) is not dict or type(body.get("base_revision")) is not int:
             raise ModelCardRequestError("Expected base_revision")
-        delete = body.keys() == {"base_revision", "delete"} and body["delete"] is True
-        toggle = body.keys() == {"base_revision", "enabled"} and type(body["enabled"]) is bool
-        edit = {"base_revision", "title", "timeout_seconds"}
-        template = body.keys() == {"base_revision", "template"}
-        if "base_url" in body or "provider_model_id" in body:
-            self._template_values({k:v for k,v in body.items() if k not in ("base_revision","api_key")}, credential=True)
-            body = {k:v for k,v in body.items() if k not in ("base_url","provider_model_id")}
-        if not (template or delete or toggle or set(body) in (edit, edit | {"api_key"})):
-            raise ModelCardRequestError("Invalid external API fields")
         try:
             verify_profile_paths(self.settings_path, self.lock_path)
         except SecretError:
             raise ModelCardsStoreError("External API storage requires review") from None
         lock = self._locked()
         try:
-            try:
-                verify_profile_paths(self.settings_path, self.lock_path)
-            except SecretError:
-                raise ModelCardsStoreError("External API storage requires review") from None
-            current = self._settings()
-            if current["state"] == "CORRUPT" or current["invalid_enabled"]:
-                raise ModelCardsStoreError("EVM settings require review")
-            if current["revision"] != body["base_revision"]:
+            revision, profiles, models, raw = self._external_snapshot()
+            previous = profiles.get(default_profile_id("cloudru"))
+            if revision != body["base_revision"]:
                 raise SettingsConflictError("Settings changed; reload and repeat")
-            raw = self._load(self.settings_path, SETTINGS_SCHEMA)["data"]
-            if template:
-                return self._edit_template(raw, body["template"], current["revision"])
+            if self._settings()["invalid_enabled"]:
+                raise ModelCardsStoreError("EVM enabled state requires review")
             self._templates(raw)
-            previous = self._external_entry(raw)
-            new_path = None
-            if delete:
-                if previous is None:
+            fields = {k:v for k,v in body.items() if k != "base_revision"}
+            if fields.keys() == {"template"}:
+                return self._edit_template(raw, fields["template"], revision)
+            pid = default_profile_id("cloudru")
+            mid = new_file = old_id = None
+            legacy_client = not ({"edit", "delete_profile"} & fields.keys())
+            if fields.keys() == {"delete_profile"} or (fields.keys() == {"delete"} and fields["delete"] is True):
+                pid = fields.get("delete_profile", pid)
+                if type(pid) is not str or not _ID.fullmatch(pid):
+                    raise ModelCardRequestError("Invalid profile identifier")
+                if pid not in profiles:
                     return self.external_api()
-                raw = {k: v for k, v in raw.items() if k != "external_api"}
-            elif toggle:
-                if previous is None:
-                    raise ModelCardRequestError("No external API connection")
-                raw = {**raw, "external_api": {**previous, "enabled": body["enabled"]}}
+                if profiles[pid].get("provider") != "cloudru":
+                    raise ModelCardRequestError("Only a protected external connection can be removed")
+                old_id = profiles.pop(pid)["credential_id"]
+                models = {k:v for k,v in models.items() if not isinstance(v,dict) or v.get("profile_id") != pid}
             else:
-                title = _clean_title(body["title"])
-                timeout = body["timeout_seconds"]
-                if type(timeout) is not int or not 5 <= timeout <= 120:
-                    raise ModelCardRequestError("Timeout must be 5 to 120 seconds")
-                if "api_key" not in body:
-                    if previous is None:
-                        raise ModelCardRequestError("API key required for a new connection")
-                    identity = previous["credential_id"]
-                    try:
-                        if read_credential(self.settings_path.parent, identity) in title:
-                            raise ModelCardRequestError("Invalid API key or title")
-                    except SecretError:
-                        raise ModelCardsStoreError("Protected API key requires replacement") from None
+                if fields.keys() == {"edit"}:
+                    edit = fields["edit"]
+                elif fields.keys() == {"enabled"} and previous is not None:
+                    edit = {"provider_id":"cloudru", "protocol":"openai-chat", "profile_id":pid,
+                            "profile_enabled":fields["enabled"]}
                 else:
-                    key = body["api_key"]
-                    if type(key) is not str or (key and (key in title or any(key in t["title"] for t in raw.get("api_templates", {}).values()))):
-                        raise ModelCardRequestError("Invalid API key or title")
-                    try:
-                        sealed = protect_secret(key)
-                        identity = uuid.uuid4().hex
-                        new_path = write_credential(self.settings_path.parent, identity, sealed)
-                    except (SecretError, OSError):
-                        raise ModelCardsStoreError("Protected API key storage failed") from None
-                raw = {**raw, "external_api": {"title": title, "credential_id": identity,
-                                               "timeout_seconds": timeout,
-                                               "enabled": previous["enabled"] if previous else True}}
+                    if "base_url" in fields or "provider_model_id" in fields:
+                        self._template_values({k:v for k,v in fields.items() if k != "api_key"}, credential=True)
+                        fields = {k:v for k,v in fields.items() if k not in ("base_url","provider_model_id")}
+                    if set(fields) not in ({"title","timeout_seconds"}, {"title","timeout_seconds","api_key"}):
+                        raise ModelCardRequestError("Invalid external API fields")
+                    edit = {**fields,"provider_id":"cloudru","protocol":"openai-chat",
+                            "profile_id":pid if previous else None,"provider_model_id":self.EXTERNAL_WIRE_ID}
+                pid, mid, new_file, old_id = self._apply_api_edit(profiles, models, edit, revision, raw)
+            updated = {**raw, "profiles":profiles, "models":models, "schema":SETTINGS_SCHEMA,
+                       "version":SCHEMA_VERSION, "revision":revision+1}
+            updated.pop("external_api", None)
+            # Old clients keep their documented on-disk singleton until an explicit constructor save.
+            if legacy_client and default_profile_id("cloudru") not in raw.get("profiles", {}) and pid == default_profile_id("cloudru"):
+                if pid in profiles:
+                    updated["external_api"] = {k:profiles[pid][k] for k in ("title","credential_id","timeout_seconds","enabled")}
+                    updated["profiles"] = {k:v for k,v in profiles.items() if k != pid}
+                    updated["models"] = {k:v for k,v in models.items() if k != self.EXTERNAL_MODEL_ID}
             try:
-                self._write(self.settings_path, {**raw, "schema": SETTINGS_SCHEMA,
-                    "version": SCHEMA_VERSION, "revision": current["revision"] + 1})
+                self._write(self.settings_path, updated)
             except ModelCardsStoreError:
-                if new_path is not None:
-                    try:
-                        new_path.unlink(missing_ok=True)
-                    except OSError:
-                        pass
+                if new_file is not None:
+                    remove_credential(self.settings_path.parent, new_file.stem.removeprefix("external-api-"))
                 raise
-            cleanup = True
-            if previous is not None and (delete or new_path is not None):
-                cleanup = remove_credential(self.settings_path.parent, previous["credential_id"])
-            return {**self.external_api(), "old_credential_cleanup": cleanup}
+            cleanup = not old_id or remove_credential(self.settings_path.parent, old_id)
+            return {**self.external_api(), **({} if legacy_client else {"saved_profile_id":pid, "saved_model_id":mid}),
+                    "old_credential_cleanup":cleanup}
         finally:
             lock.release()
 
@@ -740,6 +988,11 @@ class ModelCards:
     def _settings(self) -> dict[str, Any]:
         loaded = self._load(self.settings_path, SETTINGS_SCHEMA)
         data = loaded["data"]
+        try:
+            profiles, models = self._constructor_data(data)
+            data = {**data, "profiles": profiles, "models": models}
+        except (ModelCardsError, TypeError, ValueError):
+            data, loaded = {}, {"state": "CORRUPT", "reason": "invalid_profile_binding"}
         revision = data.get("revision", 0) if loaded["state"] == "SAVED" else (0 if loaded["state"] == "EMPTY" else None)
         if loaded["state"] == "SAVED" and (isinstance(revision, bool) or not isinstance(revision, int) or revision < 0):
             loaded, data, revision = {"state": "CORRUPT", "reason": "unreadable"}, {}, None
@@ -760,7 +1013,8 @@ class ModelCards:
         if loaded["state"] == "CORRUPT":
             result["reason"] = loaded.get("reason", "unreadable")
         for provider in builtins.values():
-            result["profiles"][default_profile_id(provider.provider_id)] = self._default_profile(provider.provider_id)
+            if provider.provider_id != "cloudru":
+                result["profiles"][default_profile_id(provider.provider_id)] = self._default_profile(provider.provider_id)
         for key, entry in (data.get("providers") or {}).items() if isinstance(data.get("providers"), dict) else ():
             try:
                 if key in builtins or not _ID.fullmatch(key) or not isinstance(entry, dict):
@@ -782,6 +1036,7 @@ class ModelCards:
                     "profile_id": key, "provider_id": entry["provider"], "title": _clean_title(entry.get("title")),
                     "builtin": key in result["profiles"] and result["profiles"][key]["builtin"],
                     "credential_revision": revision_value,
+                    **({"enabled": entry["enabled"]} if entry["provider"] == "cloudru" else {}),
                     **{name: _int_in(name, entry.get(name, PROFILE_DEFAULTS[name])) for name in LIMITS}}
             except (ValueError, ModelCardRequestError):
                 result["ignored"] += 1
@@ -797,6 +1052,7 @@ class ModelCards:
                     result["invalid_enabled"].add(key)
                     raise ValueError
                 result["models"][key] = {"enabled": enabled,
+                                         **({"display_name": _clean_title(entry["display_name"])} if "display_name" in entry else {}),
                                          "description": _clean_description(entry.get("description", "")),
                                          "params_billion": _clean_params(entry.get("params_billion")),
                                          "profile_id": profile_id, "updated_at": entry.get("updated_at")}
@@ -1082,8 +1338,8 @@ class ModelCards:
                                  adapter_state=_adapter_state(provider) if provider else "MISSING")
         enabled = (settings["state"] != "CORRUPT" and spec.model_id not in settings["invalid_enabled"]
                    and bool(entry.get("enabled", True)))
-        if spec.model_id == self.EXTERNAL_MODEL_ID:
-            enabled = enabled and self.is_enabled(spec.model_id)
+        if spec.provider == "cloudru":
+            enabled = enabled and profile.get("enabled") is True
         availability = None
         if runtime is not None:
             state, reason, session, _ = runtime
@@ -1108,7 +1364,7 @@ class ModelCards:
             indicator, reason = "UNKNOWN", "STATE_CORRUPT"
         elif not enabled:
             indicator, reason = "GRAY", "MODEL_DISABLED"
-        elif spec.model_id == self.EXTERNAL_MODEL_ID:
+        elif spec.provider == "cloudru":
             indicator, reason = "UNKNOWN", "EXTERNAL_NOT_VERIFIED"
         elif catalog_only:
             indicator, reason = "UNKNOWN", "LOCAL_CATALOG_ONLY"
@@ -1123,10 +1379,12 @@ class ModelCards:
                 "manager_name","slot_id","execution_mode","capabilities","limits")},
                 "bridge_mode": self.connections.colibri_mode, "catalog_state": ctx["snapshot"][2]}}
                 if target is not None else {}),
-            "connection_id": connection_id, "model_id": spec.model_id, "display_name": spec.display_name,
+            "connection_id": connection_id, "model_id": spec.model_id, "display_name": entry.get("display_name", spec.display_name),
             "provider_id": spec.provider, "provider_model_id": spec.provider_model_id,
             "registry_enabled": bool(spec.enabled),
             "enabled": enabled, "is_local": bool(spec.is_local),
+            **({"profile_enabled": profile.get("enabled") is True,
+                "model_enabled": entry.get("enabled", True)} if spec.provider == "cloudru" else {}),
             "params_billion": params, "params_source": "user" if params is not None else "unknown",
             "description": entry.get("description", ""), "profile_id": profile["profile_id"],
             "settings_version": version, "roles": role_states(spec.model_id, ctx["tk"], ctx["chat"]),
@@ -1187,13 +1445,12 @@ class ModelCards:
     def is_enabled(self, model_id: str) -> bool:
         """One durable EVM switch; corrupt settings fail closed for new sends."""
         settings = self._settings()
-        if model_id == self.EXTERNAL_MODEL_ID:
-            try:
-                _, external = self._external_profile()
-            except ModelCardsError:
-                return False
-            return (settings["state"] != "CORRUPT" and external is not None
-                    and external["enabled"])
+        if isinstance(model_id, str) and model_id.startswith("cloudru_"):
+            model = settings["models"].get(model_id, {})
+            profile = settings["profiles"].get(model.get("profile_id"), {})
+            return (settings["state"] != "CORRUPT" and model_id not in settings["invalid_enabled"]
+                    and model.get("enabled") is True and profile.get("provider_id") == "cloudru"
+                    and profile.get("enabled") is True)
         return (settings["state"] != "CORRUPT" and model_id not in settings["invalid_enabled"]
                 and settings["models"].get(model_id, {}).get("enabled", True) is True)
 
@@ -1203,7 +1460,7 @@ class ModelCards:
             raise ModelCardRequestError("expected base_revision and boolean enabled")
         snapshot=self.connections.registry_snapshot()
         spec = self._spec(snapshot[0],model_id)
-        if spec.model_id == self.EXTERNAL_MODEL_ID:
+        if spec.provider == "cloudru":
             raise CheckRefusedError("External API generation is not available")
         lock = self._locked()
         try:
@@ -1266,7 +1523,7 @@ class ModelCards:
         if set(body) - allowed:
             raise ModelCardRequestError("unknown fields: " + ", ".join(sorted(set(body) - allowed)))
         spec = self._spec(self.connections.registry_snapshot()[0], model_id)
-        if spec.model_id == self.EXTERNAL_MODEL_ID:
+        if spec.provider == "cloudru":
             raise ModelCardRequestError("Use the external API configuration route")
         if spec.is_local:
             raise ModelCardRequestError("Local execution profile is owned by Colibri")
@@ -1298,7 +1555,7 @@ class ModelCards:
             providers = dict(raw.get("providers") or {}) if isinstance(raw.get("providers"), dict) else {}
             models[spec.model_id] = {**dict(models.get(spec.model_id) or {}), "description": description, "params_billion": params, "profile_id": profile_id,
                                      "updated_at": self.now().isoformat()}
-            profiles[profile_id] = {"provider": profile["provider_id"], "title": profile["title"],
+            profiles[profile_id] = {**profiles.get(profile_id, {}), "provider": profile["provider_id"], "title": profile["title"],
                                     "credential_revision": profile["credential_revision"],
                                     **{name: profile[name] for name in LIMITS}}
             self._write(self.settings_path, {**raw, "schema": SETTINGS_SCHEMA, "version": SCHEMA_VERSION,
