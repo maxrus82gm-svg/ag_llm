@@ -1,0 +1,29 @@
+test('WEB52 older page finishes while local echo awaits acceptance',async()=>{
+  for(const timing of ['before','after']){
+    let resolvePage,release,request;
+    const title='web52-echo';
+    const user=msg(91,'user',title,'request');
+    const h=harness({routes:ordinaryRoutes(true,{
+      [MESSAGES_A]:()=>page([msg(80,'user','prior','request')],{page:{has_more:true,next_before:'msg_cursor'}}),
+      [MESSAGES_A+'&before=msg_cursor']:()=>new Promise(resolve=>{resolvePage=resolve}),
+      [S5_TURN]:opts=>new Promise(resolve=>{request=JSON.parse(opts.body);release=resolve})
+    })}); await settle();
+    const field=h.el('chatInput'),hist=h.el('chatHistory'),older=h.el('chatOlder');
+    const clickOlder=()=>{assert.equal(older.hidden,false);assert.ok(!older.disabled);return older.onclick()};
+    let olderFlight;
+    if(timing==='before')olderFlight=clickOlder();
+    field.value=title;field.oninput();
+    const flight=field.onkeydown({key:'Enter',preventDefault(){}});await settle();
+    assert.ok(release);assert.match(hist.textContent,/web52-echo/);assert.match(hist.textContent,/Отправляется/);
+    if(timing==='after')olderFlight=clickOlder();
+    await settle();resolvePage(page([msg(1,'user','older','request')]));await olderFlight;await settle();
+    assert.match(hist.textContent,/older/);
+    const during={timing,echo:hist.textContent.includes(title),status:hist.textContent.includes('Отправляется'),draft:field.value===title,readOnly:field.readOnly,posts:h.calls.filter(c=>c.method==='POST'&&c.url===S5_TURN).length};
+    h.routes.set(MESSAGES_A,()=>page([user,msg(92,'assistant','Complete','completed')]));
+    release({...offlineTurn(request,'SUCCEEDED'),mode:'ORDINARY',user_message_id:user.message_id,answer:'Complete'});await flight;
+    console.log(JSON.stringify({...during,finalCopies:hist.textContent.split(title).length-1}));
+    if(!during.echo||!during.status)missing++;
+  }
+  assert.equal(missing,0,'lost local echo or pending status');
+});
+let missing=0;
