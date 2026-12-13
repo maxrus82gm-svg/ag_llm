@@ -137,7 +137,7 @@ async def chunks(reply, limit, cancelled):
             await close()
 
 
-async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL):
+async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL, progress=None):
     allowed = RESPONSE_IDS if expected == WIRE_MODEL else (expected,)
     buffer = bytearray()
     fields = []
@@ -145,6 +145,17 @@ async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL):
     usage = None
     finished = done = False
     model_seen = None
+    forwarded = matched = 0
+    # Prefix table for the credential only. Linear even with overlapping
+    # prefixes and one-character events. No rescanning the accumulated reply.
+    if not key:
+        raise InvalidStream("credential echo")
+    prefix = [0] * len(key)
+    for i in range(1, len(key)):
+        j = prefix[i - 1]
+        while j and key[j] != key[i]:
+            j = prefix[j - 1]
+        prefix[i] = j + (key[j] == key[i])
     async for part in chunks(reply, limit, cancelled):
         buffer.extend(part)
         while (line_end := buffer.find(b"\n")) >= 0:
@@ -196,11 +207,31 @@ async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL):
             if delta.get("content") is not None:
                 if type(delta["content"]) is not str:
                     raise InvalidStream("invalid response text")
+                try:
+                    delta["content"].encode("utf-8")
+                except UnicodeError:
+                    raise InvalidStream("invalid response text") from None
                 answer.append(delta["content"])
             if choice.get("finish_reason") is not None:
                 if choice["finish_reason"] != "stop":
                     raise InvalidStream("incomplete or unsupported finish")
                 finished = True
+            if progress is not None and model_seen and forwarded < len(answer):
+                # Never expose a suffix that a later SSE delta could complete
+                # into the credential. Only the validated final may release it.
+                delta_text = "".join(answer[forwarded:])
+                forwarded = len(answer)
+                previous = matched
+                for char in delta_text:
+                    while matched and key[matched] != char:
+                        matched = prefix[matched - 1]
+                    if key[matched] == char:
+                        matched += 1
+                        if matched == len(key):
+                            raise InvalidStream("credential echo")
+                safe = previous + len(delta_text) - matched
+                if safe:
+                    progress((key[:previous] + delta_text)[:safe])
     if not done or buffer or fields or not finished or not model_seen:
         raise TruncatedStream("terminal event not confirmed")
     content = "".join(answer)
@@ -313,7 +344,9 @@ class CloudRuTransport:
                 if reply.media_type != "text/event-stream":
                     return chat.ProviderResponse(200, None, "cloudru_invalid_stream")
                 try:
+                    publish = getattr(guard, "publish_content", None)
                     return await stream_response(reply, prepared.limits.max_response_bytes, guard.cancelled, key,
-                                                 expected=prepared.model.provider_model_id)
+                                                 expected=prepared.model.provider_model_id,
+                                                 progress=(lambda text: publish(self, text)) if publish else None)
                 except InvalidStream as exc:
                     return chat.ProviderResponse(200, None, exc.diagnostic)

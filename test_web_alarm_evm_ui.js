@@ -2053,7 +2053,7 @@ test('Tree selection, preference isolation, empty branches and independent assig
   rating.checked=true;await rating.onchange();
   const f=h.inline(h.cards()[0]),r=h.find(f,x=>x.getAttribute('data-role')==='r_plan');
   assert.equal(r.children[1].checked,true);assert.equal(r.getAttribute('data-state'),'not_assigned');
-  const chat=h.find(f,x=>x.getAttribute('aria-label')==='В чат · Identical');
+  const chat=h.find(f,x=>x.getAttribute('aria-label')==='Показывать в списке чата · Identical');
   chat.checked=false;await chat.onchange();
   assert.equal(h.run("apiModelVisible(cardData('a'),'chat')"),false);
   assert.equal(h.run("apiModelVisible(cardData('a'),'blueprints')"),true);

@@ -40,12 +40,12 @@
       "_consent_binding": "3ffb11c04322dcf8cadbfc891b7d618724735257faeba87b72d0a81141b5e8ed"
     },
     "cloudru_transport.py": {
-      "CloudRuTransport": "caf3b5e334fe0d1dddc351a890798ea36e644b1a1992acdf7fcf1829c5958096",
+      "CloudRuTransport": "fb3bc75ecf4ad282928f499beffd595cb8abb56826ec1e25368f6a831d6f0708",
       "WireRequest": "34276c9c21f6b16c4422669745e19cad1d2b9c12739e011ce6527d36123904f1",
       "prepare": "0415f570a05cbb3daeb3acb51bc116bae8c5439f01044be22bb1e206beb4bf06",
       "verify": "9a51a42474b9d73d63c75dfdaec9cfab28eb5bbb4cd12c01a2836b6b63384383",
       "bound_model": "2bc79c0bd5df3794731c6df84128eed14efba4ac29ba1247427ff56583425568",
-      "stream_response": "7da4c85af623a82bf269d3cecc33fce8e85ec0ad36a3a9269869df659dac1c33"
+      "stream_response": "3950d0bb3fdf55fa5d905bc45403d211b9c7bb147bac21c599dff7e072d0c79d"
     },
     "model_registry.py": {
       "CLOUDRU_BASE_URL": "2736e1a972cafca3fde66083fd24c2e001bf76ebac953f8b3d4f5f5bc65287af",
@@ -63,21 +63,21 @@
     "ordinary_chat_bridge.py": "4e30475ac814a78755288467e67786b6fba65aa3a680c13defae922e4ab3e5cb",
     "launcher.py": "f4b717469e0909100a901f8e7f136b979c9e8ce070d7a271051c95dcdce97d8c",
     "model_cards.py": "37ea54bec37307b1a490b5028da3a1379695032da0f669a35f7c8e3b36be3329",
-    "cloudru_transport.py": "ab6c164fcb1271018086d096ebe79c78f65eb704097297ed9bd11ca87a508c7b",
+    "cloudru_transport.py": "dde45d19c88a8687e192fce383e9b56e21c5dccd40f222f02708a4c855d2e27f",
     "model_registry.py": "6a201ed595782768380325dd8b3babde3a433f56ce61ce70a7da6acd099b06d8",
     "turn_service.py": "3c313d23ed9187e6121a00e1070611830ec37eee3e49095ece1abb96af0c9368"
   },
   "policy_gates": {
     "web_alarm.ordinary_provider": "61f510ad1b135aa3d3363eebb148fa6d828d5df91f09bdbceebe696e7ca9a836",
     "web_alarm.ordinary_chat_bridge": "37aed989d2960a7c7311dfac52495f8ebefbb0afe7c3b3a6c5999d2ca7467ea2",
-    "web_alarm.turn_service": "fe4fc5151df2552280ac5f344a8465f13760c60c3fa76abaf8a354b846c5ab82",
+    "web_alarm.turn_service": "ef35e719dc9760f5249e37ccaff3f761c22da349316bbbc741508b310ce6f132",
     "web_alarm.ultra_chat": "2697e9ac36010cb3a075606620f046f1673bba43d6081d7cf06cd25d217b73e2",
     "gigachat_admission": "c902f1faf5e810117284d92d0861fdfd44f131d19cb5fcc72599f085650428ce",
     "gigachat_runtime": "6064049d11684bf59018b43534002dea667877a6a80a9fa0db438080ca2757db",
     "web_alarm.live_bootstrap": "2afc0692a542b4d5f6619120009b93d7cfc92395bcbf5f7dcb866d6784155fbd",
     "web_alarm.standard_live": "794b386c826f98926046adf736befaf7d974ee67c73c8aa2e71f5f6965e26378",
     "web_alarm.chat_sidebar": "3682365fffeadc749242ec503350476f40ccb6dc6f726b73585ed1ee30306380",
-    "web_alarm.cloudru_transport": "329c0c9d10be904d4a46e874870db5fe100d2d89f52769278c7c5987f0f2147c"
+    "web_alarm.cloudru_transport": "5d84f372a47d39635bd4daf036dbf867267fa84a22abd2c2a91e28172d86b79f"
   },
   "review_note": "#666 source review: launcher main only authorises interactive standard --live; EVM run_check refuses Colibri LIVE and catalog reads snapshots; pinned original S1 reference census remains, extra dynamic EVM caller now exact. S2 current budget policy/ledger import gates explicitly pinned; unknown import root and opaque imports still DENY. Pure TEST model catalog separated from history read adapter. No production activation. Persistent STANDARD consent: reviewed existing account lease, runtime renewal and read-only Ordinary reconciliation; exact S1/S2 pins updated without adding network sinks or budget import roots. | 08.12.2026 CODEX-WUA-RT002-S1-STATIC-20261208-001: #729 launcher help name, #746 guarded Cloud.ru adapter, #754 API metadata. Exact Cloud.ru host, endpoint reference census and one GET/models or POST/chat/completions stream site; eight historical LLM sites unchanged. S2 policy pins not repinned by this S1 change. | ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001 per owner amendment. Preserve exact Cloud.ru endpoint, SSE, accounting and no-retry checks. Bind wire to saved profile at acceptance, dispatch and recovery. Pin canonical identity, preparation and stream parser as well. Independent review pending."
 }

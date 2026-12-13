@@ -2028,3 +2028,126 @@ test('Agent rejection shows explicit denial and does not grant permissions',asyn
   assert.match(h.el('chatTurnStatus').textContent,/нет разрешения на READ/);
   assert.equal(h.run('turnPending()'),null);
 });
+
+test('Ordinary paints a single provisional bubble before POST, reconciles by RAW id and keeps a newer draft',async()=>{
+  for(const local of [false,true]){
+    let release,request;
+    const h=harness({routes:ordinaryRoutes(true,{[S5_TURN]:opts=>new Promise(resolve=>{
+      request=JSON.parse(opts.body);release=resolve;
+    })})});await settle();
+    if(local)h.run("chatTurn.colibri=true;chatTurn.model='tgt_example';chatTurn.models=[{model_id:'tgt_example',display_name:'Local',is_local:true,availability:'AVAILABLE'}];renderTurnComposer()");
+    const field=h.el('chatInput'),hist=h.el('chatHistory');
+    field.value='unique <probe>';field.oninput();
+    const enter=()=>field.onkeydown({key:'Enter',preventDefault(){}});
+    const flight=enter();enter();
+    assert.match(hist.textContent,/unique <probe>/);
+    assert.match(hist.textContent,/Отправляется/);
+    await settle();assert.ok(release);
+    assert.equal(h.calls.filter(c=>c.method==='POST'&&c.url===S5_TURN).length,1);
+    const user=msg(91,'user','unique <probe>','request');
+    const active={...offlineTurn(request,'ATTEMPTING'),mode:'ORDINARY',user_message_id:user.message_id,
+      execution_mode:local?'COLIBRI_STANDARD':'CLOUDRU_REAL',partial_answer:'Начало 🌱',reasoning:'private'};
+    h.run('showTurn('+JSON.stringify(active)+',true)');
+    assert.equal(h.el('chatColibriPartial').textContent,'Начало 🌱');
+    if(!local)assert.equal(h.el('chatColibriReasoning').textContent,'');
+    assert.equal(field.readOnly,false);
+    field.value='next draft';field.oninput();
+    h.routes.set(MESSAGES_A,()=>page([user,msg(92,'assistant','Complete','completed')]));
+    release({...active,state:'SUCCEEDED',answer:'Complete',partial_answer:null});await flight;
+    assert.equal(hist.textContent.split('unique <probe>').length,2);
+    assert.doesNotMatch(hist.textContent,/Отправляется/);
+    assert.equal(field.value,'next draft');
+    assert.equal(h.el('chatColibriPartial').hidden,true);
+    assert.equal(h.el('chatColibriProgress').hidden,!local);
+    assert.equal(h.el('chatColibriReasoning').textContent,local?'private':'');
+  }
+});
+test('Ordinary preflight refusal restores original text, no ghost success or pending bubble',async()=>{
+  const h=harness({routes:ordinaryRoutes(true,{[S5_TURN]:()=>({httpError:true,status:400,data:{error:{code:'invalid_turn_request'}}})})});
+  await settle();
+  h.el('chatInput').value='fix me';h.el('chatInput').oninput();
+  const flight=h.el('chatSend').onclick();
+  assert.match(h.el('chatHistory').textContent,/Отправляется/);
+  await flight;
+  assert.equal(h.el('chatInput').value,'fix me');assert.equal(h.el('chatInput').readOnly,false);
+  assert.equal(h.run('turnPending()'),null);
+  assert.doesNotMatch(h.el('chatHistory').textContent,/fix me|Отправляется/);
+});
+test('Cloud partial belongs only to its active Turn and never survives timeout or cancellation',async()=>{
+  const h=harness({routes:ordinaryRoutes()});await settle();
+  const show=fields=>h.run('renderColibriProgress('+JSON.stringify({execution_mode:'CLOUDRU_REAL',state:'ATTEMPTING',partial_answer:'часть',reasoning:'private',...fields})+')');
+  const box=h.el('chatScroll');box.scrollHeight=2000;box.clientHeight=450;box.scrollTop=510;
+  show({});assert.equal(h.el('chatColibriPartial').textContent,'часть');assert.equal(box.scrollTop,510);
+  assert.equal(h.el('chatColibriReasoning').textContent,'');
+  for(const bad of [{state:'UNKNOWN'},{state:'SUCCEEDED'},{state:'FAILED'},{cancel_requested:true},{execution_mode:'REAL'}]){
+    show(bad);assert.equal(h.el('chatColibriProgress').hidden,true);
+  }
+});
+test('Hidden Cloud choice remains selected, distinguishes profile, removal, access and list membership',async()=>{
+  const h=harness({routes:ordinaryRoutes()});await settle();
+  h.run("chatTurn.models=[{provider_id:'cloudru',model_id:'cloudru_1',display_name:'Chosen 4',availability:'AVAILABLE'}];chatTurn.executionMode='REAL';chatTurn.model='cloudru_1';apiSession.owner='personal';apiSession.directory={models:{cloudru_1:{chat:false,blueprints:true,overview:true,profile_id:'p',enabled:true}},profiles:{p:{api_profile:'personal',enabled:true,provider_id:'cloudru'}},providers:{cloudru:{display_name:'Cloud.ru'}}};renderTurnComposer()");
+  const note=()=>h.el('chatComposerNote').textContent;
+  assert.match(note(),/Chosen 4.*скрыт.*Cloud\.ru/);
+  assert.equal(h.el('chatSend').disabled,false);
+  h.run("renderModelOptions(false)");assert.doesNotMatch(h.el('chatModelMenu').textContent,/Chosen/);
+  assert.ok(h.run("apiModelVisible(chatTurn.models[0],'blueprints')&&apiModelVisible(chatTurn.models[0],'overview')"));
+  for(const code of ["chatTurn.available=false","chatTurn.accessUnconfirmed=true","apiSession.directory.profiles.p.enabled=false"]){
+    h.run(code+";renderTurnComposer()");assert.doesNotMatch(note(),/по-прежнему/);
+    h.run("chatTurn.available=true;chatTurn.accessUnconfirmed=false;apiSession.directory.profiles.p.enabled=true");
+  }
+  h.run("apiSession.owner='other';renderTurnComposer()");assert.doesNotMatch(note(),/по-прежнему/);
+  h.run("apiSession.owner='personal';chatTurn.models[0].availability='NOT_APPROVED';renderTurnComposer()");
+  assert.equal(h.el('chatSend').disabled,true);assert.doesNotMatch(note(),/по-прежнему/);
+  h.run("chatTurn.models=[];renderTurnComposer()");assert.equal(h.el('chatSend').disabled,true);
+  assert.equal(h.run('chatTurn.model'),'cloudru_1');
+  assert.equal(h.calls.filter(c=>c.method==='POST').length,0);
+});
+
+test('Ordinary windows share an accepted key through F5, preserve two equal messages and ignore stale completion',async()=>{
+  const storage=new Map(),orig=harness({routes:ordinaryRoutes(),storage});await settle();
+  const scope=orig.run('turnScope()'),req={idempotency_key:'e'.repeat(32),model_ref:'gigachat_2_pro'};
+  const a=msg(15,'user','repeat','interrupted'),b=msg(16,'user','repeat','interrupted');
+  const current={...offlineTurn(req,'ATTEMPTING'),mode:'ORDINARY',execution_mode:'CLOUDRU_REAL',
+    user_message_id:b.message_id,assistant_message_id:'resp',partial_answer:'only running'};
+  const pending={key:req.idempotency_key,text:'repeat',model:req.model_ref};
+  storage.set(scope,JSON.stringify(pending));storage.set(scope+'.draft','repeat');
+  const routes=ordinaryRoutes(true,{[S5_TURN+'/by-key/'+pending.key]:()=>current,[MESSAGES_A]:()=>page([a,b])});
+  orig.routes.set(S5_TURN+'/by-key/'+pending.key,()=>current);
+  orig.routes.set(MESSAGES_A,()=>page([a,b]));
+  orig.run("syncChatPending({key:turnScope(),newValue:localStorage.getItem(turnScope())})");
+  await settle();
+  assert.equal(orig.el('chatColibriPartial').textContent,'only running');
+  assert.equal(orig.items().length,2);
+  orig.el('chatInput').value='after';orig.el('chatInput').oninput();
+  const other=harness({routes,storage});await settle();
+  assert.equal(other.el('chatInput').value,'after');
+  assert.equal(other.items().length,2);
+  assert.match(other.items()[0].textContent,/Прервано/);
+  assert.match(other.items()[1].textContent,/Выполняется/);
+  assert.doesNotMatch(other.items()[1].textContent,/Прервано/);
+  assert.equal(other.el('chatFirstVisible').textContent,'Первый текст на экране —');
+  assert.equal(other.el('chatSend').disabled,true);
+  const old={...current,state:'SUCCEEDED',idempotency_key:'d'.repeat(32),answer:'stale answer'};
+  other.run('showTurn('+JSON.stringify(old)+')');
+  assert.equal(other.run('turnPending().key'),pending.key);
+  assert.doesNotMatch(other.el('chatHistory').textContent,/stale answer/);
+  const unknown={...current,state:'UNKNOWN',partial_answer:null};
+  other.run('showTurn('+JSON.stringify(unknown)+')');
+  await other.el('chatSend').onclick();
+  other.el('chatTurnNew').onclick();
+  assert.equal(other.el('chatInput').value,'after');
+  orig.run("syncChatPending({key:turnScope(),newValue:null})");
+  await settle();
+  assert.equal(orig.el('chatColibriProgress').hidden,true);
+  for(const h of [orig,other])assert.equal(h.calls.filter(c=>c.method==='POST'&&c.url===S5_TURN).length,0);
+});
+test('Ordinary model denial removes only matching preview, access and provider changes never assert permission',async()=>{
+  for(const code of ['cloudru_hold','ordinary_model_not_allowed','ultra_chat_write_token_invalid']){
+    const h=harness({routes:ordinaryRoutes(true,{[S5_TURN]:()=>({httpError:true,status:403,data:{error:{code}}})})});await settle();
+    const f=h.el('chatInput');f.value='please keep';f.oninput();
+    await h.el('chatSend').onclick();
+    assert.equal(f.value,'please keep');assert.equal(f.readOnly,false);
+    assert.equal(h.run('turnPending()'),null);
+    assert.doesNotMatch(h.el('chatHistory').textContent,/please keep/);
+  }
+});

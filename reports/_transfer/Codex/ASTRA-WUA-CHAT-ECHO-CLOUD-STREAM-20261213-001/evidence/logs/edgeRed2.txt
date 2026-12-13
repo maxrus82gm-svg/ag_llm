@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001\run_edge.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001\browser.py", line 124, in <module>
+    c.select(server,write,base)
+  File "<scratch>\base\test_web_alarm_ordinary_application.py", line 96, in select
+    self.assertEqual(self.check_model(server, write)[1]["outcome"], "CATALOG_VERIFIED")
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'outcome'
