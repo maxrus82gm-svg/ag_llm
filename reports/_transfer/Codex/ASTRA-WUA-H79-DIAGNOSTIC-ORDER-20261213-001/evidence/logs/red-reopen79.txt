@@ -1,0 +1,15 @@
+{"second":"denied","shown":[["Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.","output error","RED_CROSS"],["Success A","output reply","GREEN"],["Success A","output reply","GREEN"]],"correct":false}
+{"second":"timeout","shown":[["Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.","output info","UNKNOWN"],["Success A","output reply","GREEN"],["Success A","output reply","GREEN"]],"correct":false}
+{"second":"answer","shown":[["Success B","output reply","GREEN"],["Success A","output reply","GREEN"],["Success A","output reply","GREEN"]],"correct":false}
+AssertionError [ERR_ASSERTION]: reopened window lost the newer diagnostic
+
+3 !== 0
+
+    at <scratch>\reopen79.cjs:31:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

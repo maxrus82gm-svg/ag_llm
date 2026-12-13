@@ -1,0 +1,497 @@
+--- a/test_web_alarm_api_model_diagnostics.py
++++ b/test_web_alarm_api_model_diagnostics.py
+@@ -253,182 +253,6 @@
+             self.assertEqual(fresh["last_reply_at"], first["last_reply_at"])
+             self.assertEqual(self.cards.checks_path.read_bytes(), before)
+ 
+-    def test_completed_diagnostic_publishes_late_without_replacing_newer_result(self):
+-        from concurrent.futures import ThreadPoolExecutor
+-        from datetime import datetime, timezone
+-        from threading import Event
+-        import run_store
+-        from web_alarm.server import WebAlarmApi
+-        from web_alarm.turn_service import TurnService, identities
+-
+-        service = self.server.web_alarm_ultra_chat
+-        chats = service.chats(self.personal.workspace_id)["chats"]
+-        ledger = BudgetLedger(self.root, self.wid)
+-        submit = TurnService.submit
+-
+-        def read():
+-            status, catalog = self.case.http(self.server, "GET", "/ultra/model-cards", headers=self.read)
+-            self.assertEqual(status, 200)
+-            card = next(c for c in catalog["cards"] if c["model_id"] == mid)
+-            raw = json.loads(self.cards.checks_path.read_bytes())["checks"][card["connection_id"]]
+-            self.assertEqual(raw["last_output"], card["last_output"])
+-            return card, raw
+-
+-        def gate(instance, root, wid, chat_id, body):
+-            turn = submit(instance, root, wid, chat_id, body)
+-            if chat_id == DIAGNOSTICS and body["idempotency_key"] == a["request_id"]:
+-                completed.set()
+-                if not release.wait(40):
+-                    raise AssertionError("B did not finish while A was paused after submit")
+-            return turn
+-
+-        cases = (("denied", "FAILED", "error", "RED_CROSS"),
+-                 ("timeout", "UNKNOWN", "unknown", "UNKNOWN"),
+-                 ("answer", "CONFIRMED", "reply", "GREEN"))
+-        for index, (mode, outcome, kind, indicator) in enumerate(cases, 1):
+-            with self.subTest(second=mode):
+-                mid = cloudru_model_id(self.register("Trial"+str(index)), SECOND)
+-                a, b = confirmation(self.cards, mid), confirmation(self.cards, mid)
+-                completed, release = Event(), Event()
+-                self.mode, self.reply_text = "answer", "Success A"
+-                with patch.object(TurnService, "submit", gate), ThreadPoolExecutor(1) as pool:
+-                    older = pool.submit(self.case.http, self.server, "POST", "/ultra/model-cards/"+mid+"/check",
+-                                        {"preview": a}, self.write, timeout=60)
+-                    try:
+-                        self.assertTrue(completed.wait(30))
+-                        self.mode, self.reply_text = mode, "Success B"
+-                        status, result = self.send(mid, b)
+-                        self.assertEqual((status, result["outcome"]), (200, outcome))
+-                        interim, _ = read()
+-                        self.assertEqual((interim["last_output"]["kind"], interim["api"]["indicator"]), (kind, indicator))
+-                    finally:
+-                        release.set()
+-                    status, result = older.result(30)
+-                    self.assertEqual((status, result["outcome"]), (200, "CONFIRMED"))
+-                final, raw = read()
+-                self.assertEqual(final["last_output"], interim["last_output"])
+-                self.assertEqual(final["api"]["indicator"], indicator)
+-                turns = [identities(self.wid, DIAGNOSTICS, p["request_id"])["turn_id"] for p in (a, b)]
+-                stamps = [datetime.fromtimestamp(run_store.load_stream_records(self.root, t, "SERVER")[-1]["timestamp"],
+-                                                  timezone.utc).isoformat() for t in turns]
+-                self.assertEqual([x["turn_id"] for x in raw["history"]], turns)
+-                self.assertEqual([x["at"] for x in raw["history"]], stamps)
+-                self.assertEqual([x["outcome"] for x in raw["history"]], ["CONFIRMED", outcome])
+-                self.assertEqual(raw["last_diagnostic_at"], stamps[1])
+-                self.assertEqual(final["last_output"]["at"], stamps[1])
+-                expected = ("Success B", stamps[1]) if kind == "reply" else ("Success A", stamps[0])
+-                self.assertEqual((final["last_diagnostic_reply"], final["last_reply_at"]), expected)
+-                self.assertEqual(final["api"]["last_success_at"], expected[1])
+-                self.assertEqual(len(set(raw["seen_chat_turn_ids"])), 2)
+-                fresh = WebAlarmApi(self.case.root/"registry").model_cards.card(mid)
+-                for key in ("last_output", "last_reply_at", "last_diagnostic_reply"):
+-                    self.assertEqual(fresh[key], final[key])
+-                self.assertEqual(fresh["api"]["indicator"], indicator)
+-                snapshot = self.cards.checks_path.read_bytes()
+-                budget = ledger.recover()
+-                for old in (a, b):
+-                    self.assertEqual(self.send(mid, old)[0], 200)
+-                self.assertEqual(self.cards.checks_path.read_bytes(), snapshot)
+-                self.assertEqual(ledger.recover(), budget)
+-                self.assertEqual((len(budget.attempts), len(self.observed)), (index*2, index*2))
+-        self.assertEqual(service.chats(self.personal.workspace_id)["chats"], chats)
+-
+-    def test_parallel_diagnostics_follow_completion_not_request_order(self):
+-        from concurrent.futures import ThreadPoolExecutor
+-        from threading import Event
+-        from web_alarm.turn_service import identities
+-        mid = cloudru_model_id(self.register(), SECOND)
+-        a, b = confirmation(self.cards, mid), confirmation(self.cards, mid)
+-        entered, release = Event(), Event()
+-
+-        def transport(req):
+-            data = json.loads(req.content)
+-            self.assertEqual(data["model"], SECOND)
+-            self.observed.append(data)
+-            if len(self.observed) == 1:
+-                entered.set()
+-                if not release.wait(40):
+-                    raise AssertionError("second check blocked")
+-                return reply(SECOND, "Completed last")
+-            return reply(SECOND, "Completed first")
+-
+-        with patch("web_alarm.cloudru_transport.httpx.AsyncHTTPTransport",
+-                   side_effect=lambda **opts: httpx.MockTransport(transport)), ThreadPoolExecutor(1) as pool:
+-            earlier = pool.submit(self.case.http, self.server, "POST", "/ultra/model-cards/"+mid+"/check",
+-                                  {"preview": a}, self.write, timeout=60)
+-            try:
+-                self.assertTrue(entered.wait(30))
+-                self.assertEqual(self.send(mid, b)[1]["text"], "Completed first")
+-                self.assertEqual(self.cards.card(mid)["last_output"]["text"], "Completed first")
+-            finally:
+-                release.set()
+-            self.assertEqual(earlier.result(30)[1]["text"], "Completed last")
+-        final = self.cards.card(mid)
+-        self.assertEqual(final["last_output"]["text"], "Completed last")
+-        rec = self.cards._checks()["checks"][final["connection_id"]]
+-        self.assertEqual([x["turn_id"] for x in rec["history"]],
+-                         [identities(self.wid, DIAGNOSTICS, p["request_id"])["turn_id"] for p in (b, a)])
+-        self.assertEqual(len(self.observed), 2)
+-        self.assertEqual(len(BudgetLedger(self.root, self.wid).recover().attempts), 2)
+-
+-    def test_completion_position_survives_equal_and_decreasing_server_clocks(self):
+-        import time
+-        from datetime import datetime, timezone
+-        from web_alarm.turn_service import identities
+-
+-        mid = cloudru_model_id(self.register(), SECOND)
+-        checks = [confirmation(self.cards, mid) for _ in range(3)]
+-        now = time.time()
+-        # Defer the two writes in memory. All three Turns run through the
+-        # actual router, mock transport and ledger before publication.
+-        updates = []
+-        with patch.object(self.cards, "_record", side_effect=lambda *args: updates.append(args)), \
+-                patch("web_alarm.turn_service.time", wraps=time) as clock:
+-            for probe, self.mode, seconds in zip(checks, ("answer", "denied", "timeout"), (now, now, now - 1)):
+-                clock.time.return_value = seconds
+-                self.assertEqual(self.send(mid, probe)[0], 200)
+-        self.assertEqual(len(updates), 3)
+-        for args in reversed(updates):
+-            self.assertTrue(self.cards._record(*args))
+-        card = self.cards.card(mid)
+-        record = self.cards._checks()["checks"][card["connection_id"]]
+-        self.assertEqual([x["turn_id"] for x in record["history"]],
+-                         [identities(self.wid, DIAGNOSTICS, p["request_id"])["turn_id"] for p in checks])
+-        self.assertEqual(record["last_success_at"], record["last_failure_at"])
+-        self.assertEqual(record["last_diagnostic_at"], datetime.fromtimestamp(now - 1, timezone.utc).isoformat())
+-        self.assertEqual((card["last_output"]["kind"], card["api"]["indicator"]), ("unknown", "UNKNOWN"))
+-        self.assertEqual(card["last_diagnostic_reply"], "OFFLINE answer")
+-        self.assertEqual(len(self.observed), 3)
+-
+-    def test_completion_cannot_cross_profile_or_settings_change_before_write(self):
+-        from web_alarm.turn_service import identities
+-
+-        pid, other = self.register(), self.register("Two")
+-        mid, second = cloudru_model_id(pid, SECOND), cloudru_model_id(other, SECOND)
+-        a = confirmation(self.cards, mid)
+-        updates = []
+-        with patch.object(self.cards, "_record", side_effect=lambda *args: updates.append(args)):
+-            self.assertEqual(self.send(mid, a)[1]["outcome"], "CONFIRMED")
+-        self.assertEqual(len(updates), 1)
+-        turn = identities(self.wid, DIAGNOSTICS, a["request_id"])["turn_id"]
+-        self.assertFalse(self.cards.record_chat_success(second, self.cards.card(second)["settings_version"],
+-                                                        turn_id=turn, diagnostic=True, reply="Other profile"))
+-        self.assertFalse(self.cards.record_chat_unknown(mid, a["settings_version"], turn_id=turn, diagnostic=True))
+-        self.assertFalse(self.cards._checks()["checks"])
+-        self.assertEqual(self.send(second, confirmation(self.cards, second))[1]["outcome"], "CONFIRMED")
+-        self.cards.save_external_api(dict(base_revision=a["revision"], api_profile="main",
+-            connection=dict(draft(pid, title="One", diagnostic_limit_chars=1000, test_message=TEXT),
+-                            timeout_seconds=45), selections=[]))
+-        self.assertNotEqual(a["settings_version"], self.cards.card(mid)["settings_version"])
+-        self.mode = "denied"
+-        self.assertEqual(self.send(mid, confirmation(self.cards, mid))[1]["outcome"], "FAILED")
+-        snapshot = self.cards.checks_path.read_bytes()
+-        self.assertFalse(self.cards._record(*updates[0]))
+-        self.assertEqual(self.cards.checks_path.read_bytes(), snapshot)
+-        self.assertEqual(self.cards.card(mid)["api"]["indicator"], "RED_CROSS")
+-        self.assertEqual(self.cards.card(second)["api"]["indicator"], "GREEN")
+-        self.assertEqual(len(self.observed), 3)
+-
+     def test_registered_secondary_ordinary_chat_and_recovery(self):
+         pid = self.register()
+         mid = cloudru_model_id(pid, SECOND)
+@@ -515,11 +339,6 @@
+             self.assertEqual(self.service._connection_state()[3],before)
+             self.assertEqual(self.service._connection_state()[0],"ACTIVE")
+             self.assertEqual(self.send(confirmation(self.cards,self.mid))["outcome"],"CONFIRMED")
+-            active = self.cards.card(self.mid)
+-            self.assertEqual(active["api"]["indicator"], "GREEN")
+-            history = self.cards._checks()["checks"][active["connection_id"]]["history"]
+-            self.assertEqual([row["outcome"] for row in history], ["CONFIRMED", "CONFIRMED"])
+-            self.assertEqual(active["last_output"]["at"], history[-1]["at"])
+             self.close()
+             self.assertEqual(self.grant(),before)
+         self.assertEqual(len(self.posts),2)
+--- a/web_alarm/model_cards.py
++++ b/web_alarm/model_cards.py
+@@ -342,15 +342,6 @@
+ 
+ def _utc_now() -> datetime:
+     return datetime.now(timezone.utc)
+-
+-
+-def _compare_completion(at: datetime, order: Any, prior: datetime, previous: Any) -> int:
+-    """Compare committed attempts within one ledger, otherwise use UTC (including legacy data)."""
+-    if (isinstance(order, list) and isinstance(previous, list) and len(order) == len(previous) == 2
+-            and isinstance(order[0], str) and order[0] == previous[0]
+-            and type(order[1]) is type(previous[1]) is int and min(order[1], previous[1]) >= 0):
+-        return (order[1] > previous[1]) - (order[1] < previous[1])
+-    return (at > prior) - (at < prior)
+ 
+ 
+ def _parse_time(value: Any) -> datetime | None:
+@@ -1196,19 +1187,14 @@
+         unknown_at = _parse_time(record.get("last_unknown_at"))
+         if record.get("last_unknown_at") is not None and unknown_at is None:
+             return verdict("UNKNOWN", "TIMESTAMP_INVALID")
+-
+-        def newer(kind, at, other, previous):
+-            if previous is None:
+-                return True
+-            cmp = _compare_completion(at, record.get(f"last_{kind}_order"),
+-                                      previous, record.get(f"last_{other}_order"))
+-            return cmp > 0 or (cmp == 0 and record.get("last_event") == kind)
+-
+-        if (unknown_at is not None and newer("unknown", unknown_at, "success", success_at)
+-                and newer("unknown", unknown_at, "failure", failure_at)):
++        if unknown_at is not None and (success_at is None or unknown_at > success_at or
++                (unknown_at == success_at and record.get("last_event") == "unknown")) and (
++                failure_at is None or unknown_at > failure_at or
++                (unknown_at == failure_at and record.get("last_event") == "unknown")):
+             return verdict("UNKNOWN", "LAST_OUTCOME_UNKNOWN")
+         if (failure_at is not None and record.get("failure_settings_version") == settings_version
+-                and newer("failure", failure_at, "success", success_at)):
++                and (success_at is None or failure_at > success_at or
++                     (failure_at == success_at and record.get("last_event") == "failure"))):
+             return verdict("RED_CROSS", "LAST_CHECK_FAILED")
+         if success_at is None:
+             return verdict("UNKNOWN", "SETTINGS_CHANGED" if failure_at else "NEVER_CONFIRMED")
+@@ -1710,14 +1696,11 @@
+         at = self.now().isoformat()
+ 
+         def update(record: dict[str, Any]) -> None:
+-            record.pop("last_success_order", None)
+             record.update(settings_version=settings_version, last_success_at=at,
+                           last_success_source=source, last_event="success")
+             if source == "diagnostic":
+-                record.pop("last_diagnostic_order", None)
+                 record["last_diagnostic_at"] = at
+                 if reply is not None:
+-                    record.pop("last_reply_order", None)
+                     self._diagnostic_reply(record, at, reply)
+             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
+                                  {"at": at, "outcome": "CONFIRMED", "source": source,
+@@ -1731,8 +1714,6 @@
+         failure = {"code": safe_text(code, 60), "message": safe_text(message, MAX_ERROR_TEXT)}
+ 
+         def update(record: dict[str, Any]) -> None:
+-            record.pop("last_diagnostic_order", None)
+-            record.pop("last_failure_order", None)
+             record.update(last_diagnostic_at=at, last_failure_at=at, last_failure=failure,
+                           failure_settings_version=settings_version, last_event="failure")
+             record["last_output"] = {"kind": "error", "at": at,
+@@ -1749,8 +1730,6 @@
+         safe_code = safe_text(code, 60)
+ 
+         def update(record: dict[str, Any]) -> None:
+-            record.pop("last_diagnostic_order", None)
+-            record.pop("last_unknown_order", None)
+             record.update(last_diagnostic_at=at, last_unknown_at=at, last_event="unknown")
+             record["last_output"] = {"kind": "unknown", "at": at,
+                                      "text": safe_text("Исход проверки неизвестен: " + safe_code, limit)}
+@@ -1760,173 +1739,70 @@
+ 
+         self._record(connection_id, update)
+ 
+-    def _diagnostic_completion(self, turn_id: str, card: dict[str, Any],
+-                               outcome: str) -> tuple[datetime, list[Any] | None] | None:
+-        """Read the committed Turn before taking the card lock. Never date a Turn by callback time."""
+-        import run_store
+-
+-        # The Ordinary checker only passes the Turn ID. Its verified personal Workspace
+-        # is shared by the Cloud and native diagnostic paths. Run ID == Turn ID.
+-        service = getattr(self.checker, "service", None)
+-        if service is None:
+-            return None
+-        _, root, wid = service._consent_workspace()
+-        if root is None:
+-            return None
+-        summary = run_store.load_run_summary(root, turn_id)
+-        if not summary:
+-            return None
+-        turn = summary["turn"]
+-        admission = turn["ordinary_admission"]
+-        profile = admission["evm_profile"]
+-        state, expected = {"CONFIRMED": ("SUCCEEDED", "turn_result"),
+-                           "FAILED": ("FAILED", "turn_failed"),
+-                           "UNKNOWN": ("UNKNOWN", "turn_uncertain")}[outcome]
+-        if (turn["state"] != state
+-                or turn["workspace_id"] != wid or turn["turn_id"] != turn_id or turn["run_id"] != turn_id
+-                or turn["references"]["model_ref"] != card["model_id"]
+-                or turn["references"]["context_ref"] != "evm-check:" + turn["idempotency_key"]
+-                or profile["profile_id"] != card["profile_id"]
+-                or profile["settings_version"] != card["settings_version"]):
+-            return None
+-
+-        # An in-flight duplicate may report UNKNOWN without a terminal record.
+-        # It must not consume the dedup slot of the still running Turn.
+-        events = run_store.load_stream_records(root, turn_id, "SERVER")
+-        if (not events or events[-1]["event"] != expected
+-                or events[-1]["payload"]["attempt_id"] != turn["attempt_id"]):
+-            return None
+-        at = datetime.fromtimestamp(events[-1]["timestamp"], timezone.utc)
+-
+-        # The workspace writer commits a terminal attempt and its SERVER event in
+-        # the same critical section. Its append position is stable even if the
+-        # clock repeats or goes backwards. Never use reservation order or the
+-        # revision observed on a later read. No budget decision or mutation here.
+-        ledger = run_store.load_workspace_run_index(root)["budget_ledger"]
+-        if ledger["workspace_id"] != wid:
+-            return None
+-        entries = ledger["events"]
+-        encoded = json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+-        if hashlib.sha256(encoded.encode()).hexdigest() != ledger["events_sha256"]:
+-            return None
+-        positions = [i for i, item in enumerate(entries)
+-                     if item["op"] == "terminal" and item["provider_attempt_id"] == turn["attempt_id"]]
+-        if not positions and events[-1]["payload"].get("execution") == "not_started":
+-            return at, None
+-        if len(positions) != 1:
+-            return None
+-        stream = hashlib.sha256(ledger["ledger_id"].encode()).hexdigest()
+-        return at, [stream, positions[0]]
+-
+-    def _record_chat(self, model_id: str, settings_version: str, turn_id: str | None,
+-                     diagnostic: bool, outcome: str, *, reply: str | None = None, code: str = "") -> bool:
+-        ctx = self._context()
+-        spec = self._spec(ctx["registry"], model_id)
+-        card = self._card(ctx, spec)
++    def record_chat_success(self, model_id: str, settings_version: str, *, turn_id: str | None = None,
++                            diagnostic: bool = False, reply: str | None = None) -> bool:
++        """Extension point for an ordinary Ultra Chat answer: it refreshes the confirmation only when the
++        server knows the exact model and the settings version the answer was produced with."""
++        card = self.card(model_id)
+         if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
+                                                                   else card["registry_enabled"]):
+             return False
+-        order = None
+-        committed = diagnostic and isinstance(turn_id, str) and turn_id.startswith("turn_")
+-        if committed:
+-            try:
+-                completion = self._diagnostic_completion(turn_id, card, outcome)
+-            except (OSError, ValueError, TypeError, KeyError, OverflowError):
+-                return False
+-            if completion is None:
+-                return False
+-            when, order = completion
+-        else:
+-            # Ordinary chat and the legacy checker retain their existing clock.
+-            when = self.now()
+-        at = when.isoformat()
++        at = self.now().isoformat()
+         source = "diagnostic" if diagnostic else "chat"
+-        kind = {"CONFIRMED": "success", "FAILED": "failure", "UNKNOWN": "unknown"}[outcome]
+-        entry = {"at": at, "outcome": outcome, "source": source,
+-                 "settings_version": settings_version, "turn_id": turn_id}
+-        if order:
+-            entry["order"] = order
+-        text = safe_text(reply, 8192) if diagnostic and reply is not None else None
+-        if kind == "failure":
+-            entry["code"] = safe_text(code, 60)
+-
+         def update(record: dict[str, Any]) -> bool:
+-            if committed:
+-                # The settings file and the checks file share this lock. Do not
+-                # publish across a rebind while reading the completion evidence.
+-                current = self._settings()
+-                if current["state"] == "CORRUPT":
+-                    return False
+-                if current["revision"] != ctx["settings"]["revision"]:
+-                    fresh = self._card({**ctx, "settings": current}, spec)
+-                    if fresh["settings_version"] != settings_version or not fresh["enabled"]:
+-                        return False
+             if turn_id is not None and not self._mark_chat_turn(record, turn_id):
+                 return False
+-
+-            def advances(field: str) -> bool:
+-                previous = _parse_time(record.get(field + "_at"))
+-                return previous is None or _compare_completion(
+-                    when, order, previous, record.get(field + "_order")) >= 0
+-
+-            def mark(field: str) -> None:
+-                record[field + "_at"] = at
+-                if order:
+-                    record[field + "_order"] = order
+-                else:
+-                    record.pop(field + "_order", None)
+-
+-            # These maxima are independent. A late success can still be the last
+-            # good reply, without replacing a newer failure or unknown outcome.
+-            last = record.get("last_event")
+-            if last not in ("success", "failure", "unknown") or advances("last_" + last):
+-                record["last_event"] = kind
+-            if advances("last_" + kind):
+-                mark("last_" + kind)
+-                record["last_" + kind + "_turn_id"] = turn_id
+-                if kind == "success":
+-                    record.update(settings_version=settings_version, last_success_source=source)
+-                elif kind == "failure":
+-                    record.update(last_failure={"code": entry["code"], "message": "Turn did not succeed"},
+-                                  failure_settings_version=settings_version)
+-            if diagnostic:
+-                if advances("last_diagnostic"):
+-                    mark("last_diagnostic")
+-                    record["last_output"] = ({"kind": "reply", "at": at, "text": text or ""}
+-                                             if kind == "success" else self._diagnostic_problem(
+-                                                 "error" if kind == "failure" else "unknown", at, code))
+-                if kind == "success" and text is not None and advances("last_reply"):
+-                    mark("last_reply")
+-                    record["last_diagnostic_reply"] = text
+-            elif kind == "success":
+-                record["last_generation_at"] = at
+-
+-            history = record.get("history")
+-            history = history[-50:] if type(history) is list else []
+-            pos = len(history)
+-            while pos and isinstance(history[pos - 1], dict):
+-                before = history[pos - 1]
+-                prior = _parse_time(before.get("at"))
+-                if prior is None or _compare_completion(when, order, prior, before.get("order")) >= 0:
+-                    break
+-                pos -= 1
+-            history.insert(pos, entry)
+-            record["history"] = history[-50:]
++            record.update(settings_version=settings_version, last_success_at=at,
++                          last_success_source=source, last_success_turn_id=turn_id, last_event="success")
++            if diagnostic and reply is not None:
++                self._diagnostic_reply(record, at, reply)
++            record["last_diagnostic_at" if diagnostic else "last_generation_at"] = at
++            record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
++                                 {"at": at, "outcome": "CONFIRMED", "source": source,
++                                  "settings_version": settings_version, "turn_id": turn_id}]
+             return True
+-
+         return self._record(card["connection_id"], update)
+-
+-    def record_chat_success(self, model_id: str, settings_version: str, *, turn_id: str | None = None,
+-                            diagnostic: bool = False, reply: str | None = None) -> bool:
+-        return self._record_chat(model_id, settings_version, turn_id, diagnostic, "CONFIRMED", reply=reply)
+ 
+     def record_chat_failure(self, model_id: str, settings_version: str, *, code: str, turn_id: str,
+                             diagnostic: bool = False) -> bool:
+-        return self._record_chat(model_id, settings_version, turn_id, diagnostic, "FAILED", code=code)
++        """A failed or uncertain REAL Turn invalidates a prior confirmation once."""
++        card = self.card(model_id)
++        if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
++                                                                  else card["registry_enabled"]):
++            return False
++        at = self.now().isoformat()
++        safe_code = safe_text(code, 60)
++        def update(record: dict[str, Any]) -> bool:
++            if not self._mark_chat_turn(record, turn_id):
++                return False
++            record.update(last_failure_at=at, last_failure={"code": safe_code, "message": "Turn did not succeed"},
++                          failure_settings_version=settings_version, last_failure_turn_id=turn_id, last_event="failure")
++            if diagnostic:
++                record.update(last_diagnostic_at=at, last_output=self._diagnostic_problem("error", at, safe_code))
++            record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
++                                 {"at": at, "outcome": "FAILED", "source": "diagnostic" if diagnostic else "chat", "code": safe_code,
++                                  "settings_version": settings_version, "turn_id": turn_id}]
++            return True
++        return self._record(card["connection_id"], update)
+ 
+     def record_chat_unknown(self, model_id: str, settings_version: str, *, turn_id: str,
+                             diagnostic: bool = False) -> bool:
+-        return self._record_chat(model_id, settings_version, turn_id, diagnostic, "UNKNOWN")
++        card = self.card(model_id)
++        if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
++                                                                  else card["registry_enabled"]):
++            return False
++        at = self.now().isoformat()
++        def update(record: dict[str, Any]) -> bool:
++            if not self._mark_chat_turn(record, turn_id):
++                return False
++            record.update(last_unknown_at=at, last_unknown_turn_id=turn_id, last_event="unknown")
++            if diagnostic:
++                record.update(last_diagnostic_at=at, last_output=self._diagnostic_problem("unknown", at))
++            record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
++                                 {"at": at, "outcome": "UNKNOWN", "source": "diagnostic" if diagnostic else "chat",
++                                  "settings_version": settings_version, "turn_id": turn_id}]
++            return True
++        return self._record(card["connection_id"], update)
+ 
+     def run_check(self, model_id: Any) -> dict[str, Any]:
+         """One fixed short test message through the configured checker; nothing is sent while the live

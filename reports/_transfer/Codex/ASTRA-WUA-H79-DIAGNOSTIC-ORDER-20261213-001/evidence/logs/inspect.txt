@@ -1,0 +1,21 @@
+answer SUCCEEDED ['schema_version', 'workspace_id', 'chat_id', 'task_block_id', 'task_display_id', 'run_id', 'run_display_id', 'run_status', 'final_audit', 'api_requests', 'tool_calls', 'usage', 'provider_accounting', 'turn'] ['schema_version', 'workspace_id', 'chat_id', 'turn_id', 'run_id', 'task_block_id', 'user_message_id', 'assistant_message_id', 'attempt_id', 'idempotency_key', 'request_sha256', 'references', 'state', 'cancel_requested', 'prepared', 'ordinary_admission', 'model_display_name', 'binding_sha256']
+summary True True True
+admission ['endpoint', 'wire_bytes', 'wire_sha256', 'policy', 'policy_sha256', 'provider_mode', 'profile_revision', 'profile_id', 'evm_profile'] ['model', 'limits', 'context', 'request_ref']
+ordinary_admission ['profile_id', 'settings_version', 'timeout_seconds'] True
+events [('turn_started', 1797173512.4573517, True), ('turn_result', 1797173513.50072, True)]
+ledger [(0, 'reserve'), (1, 'mark_sent'), (2, 'terminal')]
+API {'kind': 'reply', 'at': '2026-12-13T14:51:54.238850+00:00', 'text': 'OFFLINE answer'} True
+denied FAILED ['schema_version', 'workspace_id', 'chat_id', 'task_block_id', 'task_display_id', 'run_id', 'run_display_id', 'run_status', 'final_audit', 'api_requests', 'tool_calls', 'usage', 'provider_accounting', 'turn'] ['schema_version', 'workspace_id', 'chat_id', 'turn_id', 'run_id', 'task_block_id', 'user_message_id', 'assistant_message_id', 'attempt_id', 'idempotency_key', 'request_sha256', 'references', 'state', 'cancel_requested', 'prepared', 'ordinary_admission', 'model_display_name', 'binding_sha256']
+summary True True True
+admission ['endpoint', 'wire_bytes', 'wire_sha256', 'policy', 'policy_sha256', 'provider_mode', 'profile_revision', 'profile_id', 'evm_profile'] ['model', 'limits', 'context', 'request_ref']
+ordinary_admission ['profile_id', 'settings_version', 'timeout_seconds'] True
+events [('turn_started', 1797173515.3690763, True), ('turn_failed', 1797173516.322013, True)]
+ledger [(3, 'reserve'), (4, 'mark_sent'), (5, 'terminal')]
+API {'kind': 'error', 'at': '2026-12-13T14:51:56.997588+00:00', 'text': 'Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.'} True
+timeout UNKNOWN ['schema_version', 'workspace_id', 'chat_id', 'task_block_id', 'task_display_id', 'run_id', 'run_display_id', 'run_status', 'final_audit', 'api_requests', 'tool_calls', 'usage', 'provider_accounting', 'turn'] ['schema_version', 'workspace_id', 'chat_id', 'turn_id', 'run_id', 'task_block_id', 'user_message_id', 'assistant_message_id', 'attempt_id', 'idempotency_key', 'request_sha256', 'references', 'state', 'cancel_requested', 'prepared', 'ordinary_admission', 'model_display_name', 'binding_sha256']
+summary True True True
+admission ['endpoint', 'wire_bytes', 'wire_sha256', 'policy', 'policy_sha256', 'provider_mode', 'profile_revision', 'profile_id', 'evm_profile'] ['model', 'limits', 'context', 'request_ref']
+ordinary_admission ['profile_id', 'settings_version', 'timeout_seconds'] True
+events [('turn_started', 1797173518.2349014, True), ('turn_uncertain', 1797173519.252022, True)]
+ledger [(6, 'reserve'), (7, 'mark_sent'), (8, 'terminal')]
+API {'kind': 'unknown', 'at': '2026-12-13T14:51:59.862186+00:00', 'text': 'Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.'} True

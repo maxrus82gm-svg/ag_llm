@@ -1,0 +1,26 @@
+from test_web_alarm_api_model_diagnostics import ModelDiagnostics, SECOND, confirmation, cloudru_model_id, BudgetLedger
+from web_alarm.ordinary_provider import DIAGNOSTICS
+from web_alarm.turn_service import identities
+import run_store as runs
+case=ModelDiagnostics("test_exact_context_identity_ledger_replay_and_zero_working_history")
+case.setUp()
+try:
+ mid=cloudru_model_id(case.register('Alpha'),SECOND)
+ for case.mode in ("answer","denied","timeout"):
+    p=confirmation(case.cards,mid)
+    status,result=case.send(mid,p)
+    assert status==200
+    tid=identities(case.wid,DIAGNOSTICS,p['request_id'])['turn_id']
+    sm=runs.load_run_summary(case.root,tid,DIAGNOSTICS)
+    t=sm['turn']
+    print(case.mode,t['state'],list(sm),list(t))
+    print("summary",sm['workspace_id']==case.wid,sm['chat_id']==DIAGNOSTICS,t['references']['model_ref']==mid)
+    print("admission",list(t['ordinary_admission']),list(t['prepared']))
+    for k in ('prepared','ordinary_admission'):
+      if 'evm_profile' in t[k]:print(k, list(t[k]['evm_profile']),t[k]['evm_profile']['settings_version']==p['settings_version'])
+    print("events",[(v['event'],v['timestamp'],v['payload']['attempt_id']==t['attempt_id']) for v in runs.load_stream_records(case.root,tid,'SERVER')])
+    index=runs.load_workspace_run_index(case.root)
+    print("ledger",[(i,x['op']) for i,x in enumerate(index['budget_ledger']['events']) if x['provider_attempt_id']==t['attempt_id']])
+    print("API",case.cards.card(mid)['last_output'],case.cards.checker.service._consent_workspace()[1:]==(case.root,case.wid))
+finally:
+ case.doCleanups()

@@ -60,221 +60,31 @@ python -B tools/task_slot_rotate.py finish --card "Документация/000_
 # БЛОК 1.1 — ПОСЛЕДНЯЯ СДАННАЯ ЗАДАЧА
 
 ###### ▼ НАЧАЛО КОПИИ СДАННОЙ ЗАДАЧИ — заполняет только скрипт · TASK-SLOT:BLOCK-1.1:BEGIN
-**SUBMITTED / REVIEW PENDING** · TASK ID `ASTRA-WUA-H78-CHECK-RESULT-20261213-001` · перенесено 2026-12-13 · SHA-256 копии `2907dc96492705e6061b45c9c4b4a889add6217c020d76b66ed824ef9f3a33b2` · CHAT-ONLY AMENDMENT: нет · снимок `reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/handoff_task.md` · отчёт `reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/report.md` · HISTORY ID `H-CODEX-000079` · запись `reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/task_record.json`
+**SUBMITTED / REVIEW PENDING** · TASK ID `ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001` · перенесено 2026-12-13 · SHA-256 копии `0d74f97eedd92148f0573f943e610dff113c88ea5cdb0c0683aa39591408d323` · CHAT-ONLY AMENDMENT: нет · снимок `reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/handoff_task.md` · отчёт `reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/report.md` · HISTORY ID `H-CODEX-000080` · запись `reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/task_record.json`
 
-**TASK ID:** `ASTRA-WUA-H78-CHECK-RESULT-20261213-001`
+**TASK ID:** `ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001`
+Порядок записи результатов диагностики EVM · 13.12.2026 · v1.0
+Предложение WEB_51 по H-CODEX-000079 · назначает Сильвер
+Astra / Codex 007 · M:/GitHub/ag_llm · Документация/000_Задачи Codex.md
+FOLLOWUP-WUA-H79-DIAGNOSTIC-ORDER-001 · REVISE
+Код №793 9e4cab7029fd0832018bff4b2548b09a503caf3c
+TASK_PREP_READ: GPT №794, HEAD ниже. №08/000/07/18, №05/34/37/40/45, №36–36.5. GitHub и HOME — БЛОК 1 WAITING, 1.1 H-CODEX-000079.
+PLAN_READ: HOME 13.12.2026 19:41:14 +05, e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954. WUA-COLIBRI-BRIDGE-001/MVP1 обе стороны IN_PROGRESS.
+BLOCK-READ: HEAD dc7855aeff0ce6ba21c9f49be32be75ef1668245 / blob SHA Блокировка.md e1e605030e52d30ea808e48356fa2f074d6a2d6f / LEGACY-LIVE-01 и LEGACY-CAPACITY-01 REMOVE PENDING, LEGACY-H62-DIALOG-01 REVIEW / REMOVE PENDING, LEGACY-WAPI-01 REVIEW OPEN.
 
-**Название:** Исправление отказа Colibri READ_ONLY и отображения последнего результата диагностики EVM.
+Перед стартом перечитать №000 «Сигналы владельцу» и Блокировка.md, №34.1 через tools/shared_integration_plan.py read. №08/18 — вход и сдача, №05/34/40 — открытые задачи. PRIMARY №37 этап 4 E1, SECONDARY этапы 6–7. №45 §5 — интерфейс, №36–36.5 — проверки, №22 §4.0 — сбои среды.
 
-Версия 1.0 / DRAFT / UNASSIGNED
-Дата 13.12.2026.
-Исполнитель Astra / Codex 007.
-Владелец назначения Сильвер.
-Репозиторий maxrus82gm-svg/ag_llm.
-Рабочая область M:/GitHub/ag_llm/
-Карточка Документация/000_Задачи Codex.md.
+Прочитать reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/review_web51.md и evidence/web51/{control79.py,ordering79.py,projection79.py,reopen79.cjs}.txt в этом отчёте.
 
-Основание:
-H-CODEX-000078.
-ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001.
-Независимая приёмка WEB_51 — REVISE.
+Для одной модели, профиля и версии настроек задержать A после завершения TurnService.submit до record_chat_*. Завершить B с другим request_id, прочитать B и отпустить A. Сейчас A вытесняет B. Учитывать порядок завершения проверок. Время записи карточки ненадёжно.
 
-Исходная версия main №791:
-2ca87e2626d3903c8a63dbebb63316bec7aa2a06
+После отказа B (401) или тайм-аута UNKNOWN успех A виден только как предыдущий. После успеха B последний успех тоже B. Сверить результат, время и индикатор в api_checks.json, GET, двух окнах, после F5 и перезапуска. Сохранить историю, разделение профилей и версий. Повтор обоих ID оставляет ровно две отправки MockTransport и две попытки BudgetLedger на пару.
 
-Приёмка GPT №792:
-d3dc8477de1053efe2ad3be99c90306ae9900e78
-review_web51.md и evidence/web51 в папке отчёта H78.
-Оба воспроизводителя описаны ниже.
+Переиспользовать web_alarm/ordinary_provider.py и web_alarm/model_cards.py (_record, record_chat_*, _mark_chat_turn). Изменения только там, в test_web_alarm_api_model_diagnostics.py, при необходимости test_web_alarm_evm_ui.js и пакете сдачи. Сохранить обычный чат и выбор моделей. Не менять TurnService, контрольные AST, CI, Client/Manager. Без запрета параллельных проверок.
 
-TASK_PREP_READ:
-№08/000/07, №05/34/37/40/45, №36–36.5.
-Карточка GitHub и HOME — WAITING.
-БЛОК 1.1 — H-CODEX-000078.
+Только OFFLINE, loopback, временные данные. Без REAL, рабочих ключей, рабочей Студии и Git/GitHub. Постоянный тест с управляемой задержкой. До правки RED, после GREEN 5×3, контроль без задержки 3/3. Проверить H77/H78, READ_ONLY 409 без транспорта, профили, конструктор, диагностику, EVM JS, Ordinary, H46 и launcher, S1 STATIC/S2/D7/D8. Windows с pywin32. Указать FAIL/SKIP.
 
-PLAN_READ:
-HOME 13.12.2026 02:05 +05.
-e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954
-WUA-COLIBRI-BRIDGE-001/MVP1 IN_PROGRESS.
-
-BLOCK-READ: HEAD d3dc8477de1053efe2ad3be99c90306ae9900e78 / blob SHA Блокировка.md e1e605030e52d30ea808e48356fa2f074d6a2d6f / LEGACY-LIVE-01 REMOVE PENDING, LEGACY-CAPACITY-01 REMOVE PENDING, LEGACY-H62-DIALOG-01 REVIEW / REMOVE PENDING, LEGACY-WAPI-01 REVIEW OPEN.
-
-Перед началом заново прочитать актуальные №08,
-№000 «Сигналы владельцу» и Блокировка.md.
-Сверить физический №34.1 штатным helper.
-
-PRIMARY PROFILE — №37, этап 4, E1.
-SECONDARY — совместимость этапов 6–7 и локального EVM.
-
-МАТРИЦА ЧТЕНИЯ
-№18 — изоляция, сохранение истории и сдача.
-№34/37/40 — текущая точка и пересечение направлений.
-№45 §5 — интерфейс и диагностика.
-№36/36.1–36.5 — инварианты, реестр и проверки.
-№22 §4.0 — диагностика окружения при сбоях.
-Материалы H78 — постановка, отчёт, изменения и тесты.
-Установить фактическую локальную базу без операций Git.
-
-1. FOLLOWUP-WUA-H78-READONLY-001
-
-Windows CI 49025002388.
-Job 150795357825.
-
-test_web_alarm_colibri_bridge_transport.py:450
-ReadOnlyCatalogTests.
-test_catalog_projection_is_read_only_and_keeps_stale_targets
-
-Пустой POST /ultra/model-cards/{ref}/check
-для локальной READ_ONLY цели возвращает
-HTTP 200 LIVE_CHECK_NOT_AUTHORIZED вместо
-HTTP 409 check_refused.
-
-WEB_51 воспроизвёл:
-прежняя версия — 409, три раза из трёх.
-№791 — 200, три раза из трёх.
-Вызовов модели не было.
-
-Проверить ранний возврат в web_alarm/server.py
-и существующие проверки ModelCards.run_check.
-
-Восстановить корректный 409 без обращения
-к транспорту и без побочных изменений.
-
-Не менять ожидаемый 409 ради прохождения теста.
-
-Сохранить:
-- штатное поведение облачных моделей;
-- совместимость проверки каталога Cloud.ru;
-- обязательный предпросмотр генерации;
-- отсутствие генерации по пустому запросу;
-- доступность каталога локальных моделей;
-- действующие проверки авторизации.
-
-2. FOLLOWUP-WUA-H78-OUTPUT-001
-
-Проверить существующие механизмы:
-record_chat_success
-record_chat_failure
-record_chat_unknown
-fillCheck
-evm.outputs
-last_output
-last_diagnostic_reply
-
-Воспроизводитель на изолированном транспорте:
-
-1. Успешная диагностика с ответом модели.
-2. Следующая диагностика возвращает HTTP 401.
-3. Следующая завершается тайм-аутом после отправки.
-4. Следующая успешно возвращает новый ответ.
-
-После каждого события заново прочитать карточку,
-открыть ▶ во втором окне и после обновления страницы.
-
-Сейчас после событий 2 и 3 индикатор меняется
-правильно, но last_output сохраняет прежний reply,
-который повторно показывается в поле текущего ответа.
-
-Исправить.
-
-Последний успешный ответ и его время сохранять
-в предназначенном для этого отдельном поле.
-
-Текущий результат должен соответствовать
-последнему фактическому исходу диагностики.
-
-Для FAILED показать безопасное объяснение ошибки.
-Для UNKNOWN показать неопределённый исход.
-Для CONFIRMED показать актуальный ответ.
-
-Дополнительно проверить:
-- первый отказ без предыдущего успеха;
-- согласованность двух окон и состояние после F5;
-- сохранность сведений о предыдущем успехе;
-- поздний ответ;
-- обычное сообщение чата;
-- повтор одного request_id;
-- отсутствие повторной отправки и двойного учёта;
-- отсутствие утечки секретов.
-
-3. WRITE SCOPE
-
-web_alarm/server.py
-web_alarm/model_cards.py
-web_alarm/ui.py
-web_alarm/ordinary_provider.py при необходимости
-
-test_web_alarm_api_model_diagnostics.py
-test_web_alarm_evm_ui.js
-test_web_alarm_colibri_bridge_transport.py
-
-Переиспользовать существующие механизмы.
-Не создавать параллельную систему диагностики.
-
-Сохранить идентификацию моделей, профилей,
-учёт, разрешения, пользовательскую историю,
-все возможности подключения Cloud.ru
-и оба исправления H77.
-
-Не изменять Client/Manager.
-Не ослаблять проверки и контрольные AST ради PASS.
-Не изменять CI и архитектурные контракты
-без отдельного согласования.
-
-4. ОБЯЗАТЕЛЬНЫЕ ПРОВЕРКИ
-
-Только OFFLINE на изолированных временных данных.
-
-Реальные и платные запросы запрещены
-в рамках данной корректирующей задачи.
-Ранее предоставленное разрешение H78 исчерпано.
-
-Не использовать рабочие ключи.
-Не вмешиваться в работающую Студию.
-
-Сначала воспроизвести оба RED.
-После исправления подтвердить GREEN.
-Пять последовательных повторов обоих сценариев.
-
-Выполнить:
-- H46 и Managed Client;
-- launcher;
-- test_web_alarm_api_profiles;
-- test_web_alarm_api_constructor;
-- test_web_alarm_api_model_diagnostics;
-- External API;
-- EVM JS и обе регрессии H77;
-- применимые S1 STATIC, S2, D7, D8;
-- Ordinary и затронутые H33/H74;
-- проверку UI на изолированном стенде.
-
-На Windows использовать pywin32 и штатные
-зависимости проекта.
-
-Исходные FAIL, ERROR, SKIP и NOT RUN сохранить.
-Не подменять причины неисправности.
-
-5. СДАЧА
-
-reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/report.md
-
-Подготовить manifest, версии исходников,
-санитизированные логи, команды, exit codes,
-RED/GREEN, скриншоты, перечень изменений,
-остаточные риски, OPEN и NEXT.
-
-DOC IMPACT:
-№05/06/34/36.4/36.5/37/40/45.
-
-Подготовить reports/_transfer/Codex/<TASK-ID>/.
-Выполнить штатные finish и readback согласно №18.
-БЛОК 1 освободить штатным способом.
-
-Git/GitHub и merge самостоятельно не выполнять.
-
-RESULT READY / REVIEW PENDING.
-Независимая проверка и Windows CI точной
-опубликованной версии — WEB_51.
+Сдать reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/report.md, manifest и безопасные логи RED/GREEN. DOC IMPACT №05/06/34/36.4/36.5/37/40/45 для WEB. Пакет reports/_transfer/Codex/<ID>/, finish и readback по №18. При выполнении критериев RESULT READY / REVIEW PENDING. Далее независимая проверка WEB_51 и Windows CI точного SHA.
 ###### ▲ КОНЕЦ КОПИИ СДАННОЙ ЗАДАЧИ — заполняет только скрипт · TASK-SLOT:BLOCK-1.1:END
 
 # БЛОК 2 — ПЯТЬ ПОСЛЕДНИХ ЗАДАЧ (КОМПАКТНО)

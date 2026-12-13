@@ -1,0 +1,27 @@
+{
+  "early_failures": [
+    "red-ordering79",
+    "red2-ordering79"
+  ],
+  "limit": "WEB_51 originals unchanged, 6s before first return",
+  "first_visual": "edge2: diagnostic checks passed, synthetic launcher metadata missing UI_VERSION",
+  "final_visual": "edge3: verified version guard and synthetic UI",
+  "audit": "First packaging self-check found local function name shadowed by a log variable in the audit script. Renamed it and verified all assertions again.",
+  "ids": {
+    "previous": "H-CODEX-000079",
+    "task": "ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001"
+  },
+  "not_run": [
+    "REAL",
+    "Git/GitHub",
+    "hosted CI",
+    "physical Studio",
+    "full STANDARD UX"
+  ],
+  "outside_of_scope": [
+    "full standard wiring",
+    "full auth/bootstrap",
+    "stress on large ledgers",
+    "retrospective repair of old records"
+  ]
+}

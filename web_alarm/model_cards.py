@@ -344,6 +344,15 @@ def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _compare_completion(at: datetime, order: Any, prior: datetime, previous: Any) -> int:
+    """Compare committed attempts within one ledger, otherwise use UTC (including legacy data)."""
+    if (isinstance(order, list) and isinstance(previous, list) and len(order) == len(previous) == 2
+            and isinstance(order[0], str) and order[0] == previous[0]
+            and type(order[1]) is type(previous[1]) is int and min(order[1], previous[1]) >= 0):
+        return (order[1] > previous[1]) - (order[1] < previous[1])
+    return (at > prior) - (at < prior)
+
+
 def _parse_time(value: Any) -> datetime | None:
     if not isinstance(value, str) or len(value) > 64:
         return None
@@ -1187,14 +1196,19 @@ class ModelCards:
         unknown_at = _parse_time(record.get("last_unknown_at"))
         if record.get("last_unknown_at") is not None and unknown_at is None:
             return verdict("UNKNOWN", "TIMESTAMP_INVALID")
-        if unknown_at is not None and (success_at is None or unknown_at > success_at or
-                (unknown_at == success_at and record.get("last_event") == "unknown")) and (
-                failure_at is None or unknown_at > failure_at or
-                (unknown_at == failure_at and record.get("last_event") == "unknown")):
+
+        def newer(kind, at, other, previous):
+            if previous is None:
+                return True
+            cmp = _compare_completion(at, record.get(f"last_{kind}_order"),
+                                      previous, record.get(f"last_{other}_order"))
+            return cmp > 0 or (cmp == 0 and record.get("last_event") == kind)
+
+        if (unknown_at is not None and newer("unknown", unknown_at, "success", success_at)
+                and newer("unknown", unknown_at, "failure", failure_at)):
             return verdict("UNKNOWN", "LAST_OUTCOME_UNKNOWN")
         if (failure_at is not None and record.get("failure_settings_version") == settings_version
-                and (success_at is None or failure_at > success_at or
-                     (failure_at == success_at and record.get("last_event") == "failure"))):
+                and newer("failure", failure_at, "success", success_at)):
             return verdict("RED_CROSS", "LAST_CHECK_FAILED")
         if success_at is None:
             return verdict("UNKNOWN", "SETTINGS_CHANGED" if failure_at else "NEVER_CONFIRMED")
@@ -1696,11 +1710,14 @@ class ModelCards:
         at = self.now().isoformat()
 
         def update(record: dict[str, Any]) -> None:
+            record.pop("last_success_order", None)
             record.update(settings_version=settings_version, last_success_at=at,
                           last_success_source=source, last_event="success")
             if source == "diagnostic":
+                record.pop("last_diagnostic_order", None)
                 record["last_diagnostic_at"] = at
                 if reply is not None:
+                    record.pop("last_reply_order", None)
                     self._diagnostic_reply(record, at, reply)
             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
                                  {"at": at, "outcome": "CONFIRMED", "source": source,
@@ -1714,6 +1731,8 @@ class ModelCards:
         failure = {"code": safe_text(code, 60), "message": safe_text(message, MAX_ERROR_TEXT)}
 
         def update(record: dict[str, Any]) -> None:
+            record.pop("last_diagnostic_order", None)
+            record.pop("last_failure_order", None)
             record.update(last_diagnostic_at=at, last_failure_at=at, last_failure=failure,
                           failure_settings_version=settings_version, last_event="failure")
             record["last_output"] = {"kind": "error", "at": at,
@@ -1730,6 +1749,8 @@ class ModelCards:
         safe_code = safe_text(code, 60)
 
         def update(record: dict[str, Any]) -> None:
+            record.pop("last_diagnostic_order", None)
+            record.pop("last_unknown_order", None)
             record.update(last_diagnostic_at=at, last_unknown_at=at, last_event="unknown")
             record["last_output"] = {"kind": "unknown", "at": at,
                                      "text": safe_text("Исход проверки неизвестен: " + safe_code, limit)}
@@ -1739,70 +1760,173 @@ class ModelCards:
 
         self._record(connection_id, update)
 
-    def record_chat_success(self, model_id: str, settings_version: str, *, turn_id: str | None = None,
-                            diagnostic: bool = False, reply: str | None = None) -> bool:
-        """Extension point for an ordinary Ultra Chat answer: it refreshes the confirmation only when the
-        server knows the exact model and the settings version the answer was produced with."""
-        card = self.card(model_id)
+    def _diagnostic_completion(self, turn_id: str, card: dict[str, Any],
+                               outcome: str) -> tuple[datetime, list[Any] | None] | None:
+        """Read the committed Turn before taking the card lock. Never date a Turn by callback time."""
+        import run_store
+
+        # The Ordinary checker only passes the Turn ID. Its verified personal Workspace
+        # is shared by the Cloud and native diagnostic paths. Run ID == Turn ID.
+        service = getattr(self.checker, "service", None)
+        if service is None:
+            return None
+        _, root, wid = service._consent_workspace()
+        if root is None:
+            return None
+        summary = run_store.load_run_summary(root, turn_id)
+        if not summary:
+            return None
+        turn = summary["turn"]
+        admission = turn["ordinary_admission"]
+        profile = admission["evm_profile"]
+        state, expected = {"CONFIRMED": ("SUCCEEDED", "turn_result"),
+                           "FAILED": ("FAILED", "turn_failed"),
+                           "UNKNOWN": ("UNKNOWN", "turn_uncertain")}[outcome]
+        if (turn["state"] != state
+                or turn["workspace_id"] != wid or turn["turn_id"] != turn_id or turn["run_id"] != turn_id
+                or turn["references"]["model_ref"] != card["model_id"]
+                or turn["references"]["context_ref"] != "evm-check:" + turn["idempotency_key"]
+                or profile["profile_id"] != card["profile_id"]
+                or profile["settings_version"] != card["settings_version"]):
+            return None
+
+        # An in-flight duplicate may report UNKNOWN without a terminal record.
+        # It must not consume the dedup slot of the still running Turn.
+        events = run_store.load_stream_records(root, turn_id, "SERVER")
+        if (not events or events[-1]["event"] != expected
+                or events[-1]["payload"]["attempt_id"] != turn["attempt_id"]):
+            return None
+        at = datetime.fromtimestamp(events[-1]["timestamp"], timezone.utc)
+
+        # The workspace writer commits a terminal attempt and its SERVER event in
+        # the same critical section. Its append position is stable even if the
+        # clock repeats or goes backwards. Never use reservation order or the
+        # revision observed on a later read. No budget decision or mutation here.
+        ledger = run_store.load_workspace_run_index(root)["budget_ledger"]
+        if ledger["workspace_id"] != wid:
+            return None
+        entries = ledger["events"]
+        encoded = json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        if hashlib.sha256(encoded.encode()).hexdigest() != ledger["events_sha256"]:
+            return None
+        positions = [i for i, item in enumerate(entries)
+                     if item["op"] == "terminal" and item["provider_attempt_id"] == turn["attempt_id"]]
+        if not positions and events[-1]["payload"].get("execution") == "not_started":
+            return at, None
+        if len(positions) != 1:
+            return None
+        stream = hashlib.sha256(ledger["ledger_id"].encode()).hexdigest()
+        return at, [stream, positions[0]]
+
+    def _record_chat(self, model_id: str, settings_version: str, turn_id: str | None,
+                     diagnostic: bool, outcome: str, *, reply: str | None = None, code: str = "") -> bool:
+        ctx = self._context()
+        spec = self._spec(ctx["registry"], model_id)
+        card = self._card(ctx, spec)
         if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
                                                                   else card["registry_enabled"]):
             return False
-        at = self.now().isoformat()
+        order = None
+        committed = diagnostic and isinstance(turn_id, str) and turn_id.startswith("turn_")
+        if committed:
+            try:
+                completion = self._diagnostic_completion(turn_id, card, outcome)
+            except (OSError, ValueError, TypeError, KeyError, OverflowError):
+                return False
+            if completion is None:
+                return False
+            when, order = completion
+        else:
+            # Ordinary chat and the legacy checker retain their existing clock.
+            when = self.now()
+        at = when.isoformat()
         source = "diagnostic" if diagnostic else "chat"
+        kind = {"CONFIRMED": "success", "FAILED": "failure", "UNKNOWN": "unknown"}[outcome]
+        entry = {"at": at, "outcome": outcome, "source": source,
+                 "settings_version": settings_version, "turn_id": turn_id}
+        if order:
+            entry["order"] = order
+        text = safe_text(reply, 8192) if diagnostic and reply is not None else None
+        if kind == "failure":
+            entry["code"] = safe_text(code, 60)
+
         def update(record: dict[str, Any]) -> bool:
+            if committed:
+                # The settings file and the checks file share this lock. Do not
+                # publish across a rebind while reading the completion evidence.
+                current = self._settings()
+                if current["state"] == "CORRUPT":
+                    return False
+                if current["revision"] != ctx["settings"]["revision"]:
+                    fresh = self._card({**ctx, "settings": current}, spec)
+                    if fresh["settings_version"] != settings_version or not fresh["enabled"]:
+                        return False
             if turn_id is not None and not self._mark_chat_turn(record, turn_id):
                 return False
-            record.update(settings_version=settings_version, last_success_at=at,
-                          last_success_source=source, last_success_turn_id=turn_id, last_event="success")
-            if diagnostic and reply is not None:
-                self._diagnostic_reply(record, at, reply)
-            record["last_diagnostic_at" if diagnostic else "last_generation_at"] = at
-            record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
-                                 {"at": at, "outcome": "CONFIRMED", "source": source,
-                                  "settings_version": settings_version, "turn_id": turn_id}]
+
+            def advances(field: str) -> bool:
+                previous = _parse_time(record.get(field + "_at"))
+                return previous is None or _compare_completion(
+                    when, order, previous, record.get(field + "_order")) >= 0
+
+            def mark(field: str) -> None:
+                record[field + "_at"] = at
+                if order:
+                    record[field + "_order"] = order
+                else:
+                    record.pop(field + "_order", None)
+
+            # These maxima are independent. A late success can still be the last
+            # good reply, without replacing a newer failure or unknown outcome.
+            last = record.get("last_event")
+            if last not in ("success", "failure", "unknown") or advances("last_" + last):
+                record["last_event"] = kind
+            if advances("last_" + kind):
+                mark("last_" + kind)
+                record["last_" + kind + "_turn_id"] = turn_id
+                if kind == "success":
+                    record.update(settings_version=settings_version, last_success_source=source)
+                elif kind == "failure":
+                    record.update(last_failure={"code": entry["code"], "message": "Turn did not succeed"},
+                                  failure_settings_version=settings_version)
+            if diagnostic:
+                if advances("last_diagnostic"):
+                    mark("last_diagnostic")
+                    record["last_output"] = ({"kind": "reply", "at": at, "text": text or ""}
+                                             if kind == "success" else self._diagnostic_problem(
+                                                 "error" if kind == "failure" else "unknown", at, code))
+                if kind == "success" and text is not None and advances("last_reply"):
+                    mark("last_reply")
+                    record["last_diagnostic_reply"] = text
+            elif kind == "success":
+                record["last_generation_at"] = at
+
+            history = record.get("history")
+            history = history[-50:] if type(history) is list else []
+            pos = len(history)
+            while pos and isinstance(history[pos - 1], dict):
+                before = history[pos - 1]
+                prior = _parse_time(before.get("at"))
+                if prior is None or _compare_completion(when, order, prior, before.get("order")) >= 0:
+                    break
+                pos -= 1
+            history.insert(pos, entry)
+            record["history"] = history[-50:]
             return True
+
         return self._record(card["connection_id"], update)
+
+    def record_chat_success(self, model_id: str, settings_version: str, *, turn_id: str | None = None,
+                            diagnostic: bool = False, reply: str | None = None) -> bool:
+        return self._record_chat(model_id, settings_version, turn_id, diagnostic, "CONFIRMED", reply=reply)
 
     def record_chat_failure(self, model_id: str, settings_version: str, *, code: str, turn_id: str,
                             diagnostic: bool = False) -> bool:
-        """A failed or uncertain REAL Turn invalidates a prior confirmation once."""
-        card = self.card(model_id)
-        if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
-                                                                  else card["registry_enabled"]):
-            return False
-        at = self.now().isoformat()
-        safe_code = safe_text(code, 60)
-        def update(record: dict[str, Any]) -> bool:
-            if not self._mark_chat_turn(record, turn_id):
-                return False
-            record.update(last_failure_at=at, last_failure={"code": safe_code, "message": "Turn did not succeed"},
-                          failure_settings_version=settings_version, last_failure_turn_id=turn_id, last_event="failure")
-            if diagnostic:
-                record.update(last_diagnostic_at=at, last_output=self._diagnostic_problem("error", at, safe_code))
-            record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
-                                 {"at": at, "outcome": "FAILED", "source": "diagnostic" if diagnostic else "chat", "code": safe_code,
-                                  "settings_version": settings_version, "turn_id": turn_id}]
-            return True
-        return self._record(card["connection_id"], update)
+        return self._record_chat(model_id, settings_version, turn_id, diagnostic, "FAILED", code=code)
 
     def record_chat_unknown(self, model_id: str, settings_version: str, *, turn_id: str,
                             diagnostic: bool = False) -> bool:
-        card = self.card(model_id)
-        if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
-                                                                  else card["registry_enabled"]):
-            return False
-        at = self.now().isoformat()
-        def update(record: dict[str, Any]) -> bool:
-            if not self._mark_chat_turn(record, turn_id):
-                return False
-            record.update(last_unknown_at=at, last_unknown_turn_id=turn_id, last_event="unknown")
-            if diagnostic:
-                record.update(last_diagnostic_at=at, last_output=self._diagnostic_problem("unknown", at))
-            record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
-                                 {"at": at, "outcome": "UNKNOWN", "source": "diagnostic" if diagnostic else "chat",
-                                  "settings_version": settings_version, "turn_id": turn_id}]
-            return True
-        return self._record(card["connection_id"], update)
+        return self._record_chat(model_id, settings_version, turn_id, diagnostic, "UNKNOWN")
 
     def run_check(self, model_id: Any) -> dict[str, Any]:
         """One fixed short test message through the configured checker; nothing is sent while the live

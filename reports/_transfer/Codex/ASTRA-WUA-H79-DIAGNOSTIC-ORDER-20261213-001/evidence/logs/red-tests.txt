@@ -1,0 +1,51 @@
+test_completed_diagnostic_publishes_late_without_replacing_newer_result (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_completed_diagnostic_publishes_late_without_replacing_newer_result) ... 
+  test_completed_diagnostic_publishes_late_without_replacing_newer_result (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_completed_diagnostic_publishes_late_without_replacing_newer_result) (second='denied') ... FAIL
+  test_completed_diagnostic_publishes_late_without_replacing_newer_result (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_completed_diagnostic_publishes_late_without_replacing_newer_result) (second='timeout') ... FAIL
+  test_completed_diagnostic_publishes_late_without_replacing_newer_result (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_completed_diagnostic_publishes_late_without_replacing_newer_result) (second='answer') ... FAIL
+test_parallel_diagnostics_follow_completion_not_request_order (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_parallel_diagnostics_follow_completion_not_request_order) ... ok
+
+======================================================================
+FAIL: test_completed_diagnostic_publishes_late_without_replacing_newer_result (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_completed_diagnostic_publishes_late_without_replacing_newer_result) (second='denied')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\dev\test_web_alarm_api_model_diagnostics.py", line 309, in test_completed_diagnostic_publishes_late_without_replacing_newer_result
+    self.assertEqual(final["last_output"], interim["last_output"])
+AssertionError: {'kind': 'reply', 'at': '2026-12-13T14:56:18.035424[24 chars]s A'} != {'kind': 'error', 'at': '2026-12-13T14:56:17.882929[90 chars]ия.'}
+- {'at': '2026-12-13T14:56:18.035424+00:00', 'kind': 'reply', 'text': 'Success A'}
++ {'at': '2026-12-13T14:56:17.882929+00:00',
++  'kind': 'error',
++  'text': 'Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права '
++          'подключения.'}
+
+======================================================================
+FAIL: test_completed_diagnostic_publishes_late_without_replacing_newer_result (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_completed_diagnostic_publishes_late_without_replacing_newer_result) (second='timeout')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\dev\test_web_alarm_api_model_diagnostics.py", line 309, in test_completed_diagnostic_publishes_late_without_replacing_newer_result
+    self.assertEqual(final["last_output"], interim["last_output"])
+AssertionError: {'kind': 'reply', 'at': '2026-12-13T14:56:23.340837[24 chars]s A'} != {'kind': 'unknown', 'at': '2026-12-13T14:56:23.1719[94 chars]ет.'}
+- {'at': '2026-12-13T14:56:23.340837+00:00', 'kind': 'reply', 'text': 'Success A'}
++ {'at': '2026-12-13T14:56:23.171942+00:00',
++  'kind': 'unknown',
++  'text': 'Исход проверки неизвестен. Ответ не подтверждён. Автоматического '
++          'повтора нет.'}
+
+======================================================================
+FAIL: test_completed_diagnostic_publishes_late_without_replacing_newer_result (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_completed_diagnostic_publishes_late_without_replacing_newer_result) (second='answer')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\dev\test_web_alarm_api_model_diagnostics.py", line 309, in test_completed_diagnostic_publishes_late_without_replacing_newer_result
+    self.assertEqual(final["last_output"], interim["last_output"])
+AssertionError: {'kind': 'reply', 'at': '2026-12-13T14:56:28.892082+00:00', 'text': 'Success A'} != {'kind': 'reply', 'at': '2026-12-13T14:56:28.719406+00:00', 'text': 'Success B'}
+- {'at': '2026-12-13T14:56:28.892082+00:00', 'kind': 'reply', 'text': 'Success A'}
+?                             ^ ^ ^^                                           ^
+
++ {'at': '2026-12-13T14:56:28.719406+00:00', 'kind': 'reply', 'text': 'Success B'}
+?                             ^^ ^ ^                                           ^
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 24.902s
+
+FAILED (failures=3)
+OFFLINE_NETWORK_DENIALS=0

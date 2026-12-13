@@ -1,0 +1,13 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "node": "v22.20.0",
+  "dependencies": {
+    "httpx": "0.28.1",
+    "pywin32": "312",
+    "jsonschema": "4.26.0",
+    "mcp": "2.2.0"
+  },
+  "imports": "win32api win32con win32security httpx MCPServer jsonschema",
+  "pip_check": "No broken requirements found."
+}

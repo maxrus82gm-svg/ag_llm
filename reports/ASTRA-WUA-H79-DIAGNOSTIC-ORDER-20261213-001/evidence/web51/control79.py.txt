@@ -1,0 +1,42 @@
+"""Separate OFFLINE checks. Unmodified handler and mock transport. POSIX test vault only."""
+import json
+from test_web_alarm_api_model_diagnostics import (ModelDiagnostics, SECOND, confirmation,
+    cloudru_model_id, BudgetLedger, ROUTE)
+for second in ("denied","timeout","answer"):
+    c=ModelDiagnostics("test_exact_context_identity_ledger_replay_and_zero_working_history")
+    c.setUp()
+    try:
+        pid=c.register("Alpha")
+        mid=cloudru_model_id(pid,SECOND)
+        ledger=BudgetLedger(c.root,c.wid)
+        directory=c.cards.external_api()
+        for i in range(5):
+            status,response=c.case.http(c.server,"POST",ROUTE,dict(catalog_profile=pid,base_revision=directory["revision"]),{})
+            assert status==403 and c.cards.external_api()==directory and not c.observed
+        print("No Origin HTTP 403, no change or transport: 5/5")
+        a,b=confirmation(c.cards,mid),confirmation(c.cards,mid)
+        def read():
+            status,catalog=c.case.http(c.server,"GET","/ultra/model-cards",headers=c.read)
+            assert status==200
+            card=next(v for v in catalog["cards"] if v["model_id"]==mid)
+            return [card["last_output"]["kind"],card["last_output"]["text"],card["api"]["reason"],card["last_diagnostic_reply"]]
+        c.reply_text="Success A"
+        status_a,out_a=c.send(mid,a)
+        assert (status_a,out_a["outcome"])==(200,"CONFIRMED") and read()[1]=="Success A"
+        c.mode=second
+        c.reply_text="Success B"
+        status_b,out_b=c.send(mid,b)
+        assert status_b==200
+        last=read()
+        assert last[0]=={"denied":"error","timeout":"unknown","answer":"reply"}[second]
+        assert last[3]==("Success B" if second=="answer" else "Success A")
+        snapshot=ledger.recover()
+        raw=c.cards.checks_path.read_bytes()
+        for post in (a,b):
+            assert c.send(mid,post)[0]==200
+        assert read()==last and c.cards.checks_path.read_bytes()==raw and ledger.recover()==snapshot
+        assert len(c.observed)==len(snapshot.attempts)==2
+        print(json.dumps(dict(second=second,after_replay=last,posts=2,attempts=2,latest_preserved=True),ensure_ascii=False))
+    finally:
+        c.doCleanups()
+

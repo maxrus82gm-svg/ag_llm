@@ -1,0 +1,138 @@
+{
+  "task_id": "ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001",
+  "history_id": "H-CODEX-000080",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED",
+  "result": "OK",
+  "command": "python -B -X utf8 tools/task_slot_rotate.py finish --card \"Документация/000_Задачи Codex.md\" --task-id ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001 --no-chat-amendment --headless --expected-card-sha256 fd3ff02f94448271495bae6e877c662e22d85ddede7b8c62ff315c2b56603b4d --apply",
+  "exit": 0,
+  "steps": [
+    {
+      "command": "check",
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "result": "DRY RUN OK"
+    },
+    {
+      "command": "apply",
+      "result": "ROTATED"
+    },
+    {
+      "command": "readback",
+      "result": "OK"
+    }
+  ],
+  "before": "fd3ff02f94448271495bae6e877c662e22d85ddede7b8c62ff315c2b56603b4d",
+  "after": "51e22092fc4f784af12482160c162cd01fe8d748133c46073b5cfd80065dcd6f",
+  "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+  },
+  "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001",
+    "copy_sha256": "0d74f97eedd92148f0573f943e610dff113c88ea5cdb0c0683aa39591408d323",
+    "history_id": "H-CODEX-000080",
+    "history_record": "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/task_record.json",
+    "problems": []
+  },
+  "outside_slots_verified": true,
+  "assignment_copy_lf_sha256": "0d74f97eedd92148f0573f943e610dff113c88ea5cdb0c0683aa39591408d323",
+  "copied_exact": true,
+  "assignment_lines": 23,
+  "chat_amendment_count": 0,
+  "previous_history_id": "H-CODEX-000079",
+  "previous_history_preserved": true,
+  "task_record_sha256": "9ebb76c79a2fdb6e496873fa02a207245e8e22363c126ed9b868c81eefa53da6",
+  "sources": {
+    "assignment": {
+      "path": "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/handoff_task.md",
+      "sha256": "01055af2c54cf1b2b37d0ccbac10d6d9d4c33aedf68f8583c104e6130b75dd18"
+    },
+    "report": {
+      "path": "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/report.md",
+      "sha256": "a4929d90a2d2cd564409df6ab3b14b9257960ea9dd8acd5f49c4909c6bf77de4"
+    }
+  },
+  "history_read": {
+    "record": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000080"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000080; part record; lines 1-20/20",
+      "matched": true
+    },
+    "assignment": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000080",
+        "--part",
+        "assignment",
+        "--start-line",
+        "1",
+        "--lines",
+        "5"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000080; part assignment; lines 1-5/41",
+      "matched": true
+    },
+    "report": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000080",
+        "--part",
+        "report",
+        "--start-line",
+        "1",
+        "--lines",
+        "5"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000080; part report; lines 1-5/85",
+      "matched": true
+    }
+  },
+  "history_read_verified": true,
+  "history_record_projection_equal": true,
+  "transfer": {
+    "path": "reports/_transfer/Codex/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001",
+    "sha256_manifest": "083a6a25b8a0cdc370bc4dffee4b9063446547ec591edbcd7fac314d1e31e495",
+    "count": 109,
+    "verified": true
+  },
+  "source_sha256": "576a44fab25ebb8158d254aa91726346337cf18d96a6b19aa898f0882901f11f",
+  "sources_verified": 459,
+  "block_read": "e1e605030e52d30ea808e48356fa2f074d6a2d6f",
+  "git_head": "NOT RUN, owner reports #794 baseline",
+  "ci": "NOT RUN"
+}

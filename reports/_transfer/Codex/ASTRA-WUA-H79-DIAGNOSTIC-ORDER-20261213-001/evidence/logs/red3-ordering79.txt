@@ -1,0 +1,16 @@
+{"second": "denied", "completed_turns": [["A", "SUCCEEDED"], ["B", "FAILED"]], "outcomes": ["CONFIRMED", "FAILED"], "while_A_paused": ["error", "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.", "LAST_CHECK_FAILED", ""], "after_release": ["reply", "Success A", "CONFIRMED", "Success A"], "after_replay": ["reply", "Success A", "CONFIRMED", "Success A"], "posts": 2, "attempts": 2, "latest_preserved": false}
+{"second": "timeout", "completed_turns": [["A", "SUCCEEDED"], ["B", "UNKNOWN"]], "outcomes": ["CONFIRMED", "UNKNOWN"], "while_A_paused": ["unknown", "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.", "LAST_OUTCOME_UNKNOWN", ""], "after_release": ["reply", "Success A", "CONFIRMED", "Success A"], "after_replay": ["reply", "Success A", "CONFIRMED", "Success A"], "posts": 2, "attempts": 2, "latest_preserved": false}
+{"second": "answer", "completed_turns": [["A", "SUCCEEDED"], ["B", "SUCCEEDED"]], "outcomes": ["CONFIRMED", "CONFIRMED"], "while_A_paused": ["reply", "Success B", "CONFIRMED", "Success B"], "after_release": ["reply", "Success A", "CONFIRMED", "Success A"], "after_replay": ["reply", "Success A", "CONFIRMED", "Success A"], "posts": 2, "attempts": 2, "latest_preserved": false}
+Traceback (most recent call last):
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "../ordering79.py", line 71, in <module>
+    assert all(tests), "earlier committed turn masked the later diagnostic result on the server"
+           ^^^^^^^^^^
+AssertionError: earlier committed turn masked the later diagnostic result on the server

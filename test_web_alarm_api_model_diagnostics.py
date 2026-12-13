@@ -253,6 +253,182 @@ class ModelDiagnostics(unittest.TestCase):
             self.assertEqual(fresh["last_reply_at"], first["last_reply_at"])
             self.assertEqual(self.cards.checks_path.read_bytes(), before)
 
+    def test_completed_diagnostic_publishes_late_without_replacing_newer_result(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from datetime import datetime, timezone
+        from threading import Event
+        import run_store
+        from web_alarm.server import WebAlarmApi
+        from web_alarm.turn_service import TurnService, identities
+
+        service = self.server.web_alarm_ultra_chat
+        chats = service.chats(self.personal.workspace_id)["chats"]
+        ledger = BudgetLedger(self.root, self.wid)
+        submit = TurnService.submit
+
+        def read():
+            status, catalog = self.case.http(self.server, "GET", "/ultra/model-cards", headers=self.read)
+            self.assertEqual(status, 200)
+            card = next(c for c in catalog["cards"] if c["model_id"] == mid)
+            raw = json.loads(self.cards.checks_path.read_bytes())["checks"][card["connection_id"]]
+            self.assertEqual(raw["last_output"], card["last_output"])
+            return card, raw
+
+        def gate(instance, root, wid, chat_id, body):
+            turn = submit(instance, root, wid, chat_id, body)
+            if chat_id == DIAGNOSTICS and body["idempotency_key"] == a["request_id"]:
+                completed.set()
+                if not release.wait(40):
+                    raise AssertionError("B did not finish while A was paused after submit")
+            return turn
+
+        cases = (("denied", "FAILED", "error", "RED_CROSS"),
+                 ("timeout", "UNKNOWN", "unknown", "UNKNOWN"),
+                 ("answer", "CONFIRMED", "reply", "GREEN"))
+        for index, (mode, outcome, kind, indicator) in enumerate(cases, 1):
+            with self.subTest(second=mode):
+                mid = cloudru_model_id(self.register("Trial"+str(index)), SECOND)
+                a, b = confirmation(self.cards, mid), confirmation(self.cards, mid)
+                completed, release = Event(), Event()
+                self.mode, self.reply_text = "answer", "Success A"
+                with patch.object(TurnService, "submit", gate), ThreadPoolExecutor(1) as pool:
+                    older = pool.submit(self.case.http, self.server, "POST", "/ultra/model-cards/"+mid+"/check",
+                                        {"preview": a}, self.write, timeout=60)
+                    try:
+                        self.assertTrue(completed.wait(30))
+                        self.mode, self.reply_text = mode, "Success B"
+                        status, result = self.send(mid, b)
+                        self.assertEqual((status, result["outcome"]), (200, outcome))
+                        interim, _ = read()
+                        self.assertEqual((interim["last_output"]["kind"], interim["api"]["indicator"]), (kind, indicator))
+                    finally:
+                        release.set()
+                    status, result = older.result(30)
+                    self.assertEqual((status, result["outcome"]), (200, "CONFIRMED"))
+                final, raw = read()
+                self.assertEqual(final["last_output"], interim["last_output"])
+                self.assertEqual(final["api"]["indicator"], indicator)
+                turns = [identities(self.wid, DIAGNOSTICS, p["request_id"])["turn_id"] for p in (a, b)]
+                stamps = [datetime.fromtimestamp(run_store.load_stream_records(self.root, t, "SERVER")[-1]["timestamp"],
+                                                  timezone.utc).isoformat() for t in turns]
+                self.assertEqual([x["turn_id"] for x in raw["history"]], turns)
+                self.assertEqual([x["at"] for x in raw["history"]], stamps)
+                self.assertEqual([x["outcome"] for x in raw["history"]], ["CONFIRMED", outcome])
+                self.assertEqual(raw["last_diagnostic_at"], stamps[1])
+                self.assertEqual(final["last_output"]["at"], stamps[1])
+                expected = ("Success B", stamps[1]) if kind == "reply" else ("Success A", stamps[0])
+                self.assertEqual((final["last_diagnostic_reply"], final["last_reply_at"]), expected)
+                self.assertEqual(final["api"]["last_success_at"], expected[1])
+                self.assertEqual(len(set(raw["seen_chat_turn_ids"])), 2)
+                fresh = WebAlarmApi(self.case.root/"registry").model_cards.card(mid)
+                for key in ("last_output", "last_reply_at", "last_diagnostic_reply"):
+                    self.assertEqual(fresh[key], final[key])
+                self.assertEqual(fresh["api"]["indicator"], indicator)
+                snapshot = self.cards.checks_path.read_bytes()
+                budget = ledger.recover()
+                for old in (a, b):
+                    self.assertEqual(self.send(mid, old)[0], 200)
+                self.assertEqual(self.cards.checks_path.read_bytes(), snapshot)
+                self.assertEqual(ledger.recover(), budget)
+                self.assertEqual((len(budget.attempts), len(self.observed)), (index*2, index*2))
+        self.assertEqual(service.chats(self.personal.workspace_id)["chats"], chats)
+
+    def test_parallel_diagnostics_follow_completion_not_request_order(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        from web_alarm.turn_service import identities
+        mid = cloudru_model_id(self.register(), SECOND)
+        a, b = confirmation(self.cards, mid), confirmation(self.cards, mid)
+        entered, release = Event(), Event()
+
+        def transport(req):
+            data = json.loads(req.content)
+            self.assertEqual(data["model"], SECOND)
+            self.observed.append(data)
+            if len(self.observed) == 1:
+                entered.set()
+                if not release.wait(40):
+                    raise AssertionError("second check blocked")
+                return reply(SECOND, "Completed last")
+            return reply(SECOND, "Completed first")
+
+        with patch("web_alarm.cloudru_transport.httpx.AsyncHTTPTransport",
+                   side_effect=lambda **opts: httpx.MockTransport(transport)), ThreadPoolExecutor(1) as pool:
+            earlier = pool.submit(self.case.http, self.server, "POST", "/ultra/model-cards/"+mid+"/check",
+                                  {"preview": a}, self.write, timeout=60)
+            try:
+                self.assertTrue(entered.wait(30))
+                self.assertEqual(self.send(mid, b)[1]["text"], "Completed first")
+                self.assertEqual(self.cards.card(mid)["last_output"]["text"], "Completed first")
+            finally:
+                release.set()
+            self.assertEqual(earlier.result(30)[1]["text"], "Completed last")
+        final = self.cards.card(mid)
+        self.assertEqual(final["last_output"]["text"], "Completed last")
+        rec = self.cards._checks()["checks"][final["connection_id"]]
+        self.assertEqual([x["turn_id"] for x in rec["history"]],
+                         [identities(self.wid, DIAGNOSTICS, p["request_id"])["turn_id"] for p in (b, a)])
+        self.assertEqual(len(self.observed), 2)
+        self.assertEqual(len(BudgetLedger(self.root, self.wid).recover().attempts), 2)
+
+    def test_completion_position_survives_equal_and_decreasing_server_clocks(self):
+        import time
+        from datetime import datetime, timezone
+        from web_alarm.turn_service import identities
+
+        mid = cloudru_model_id(self.register(), SECOND)
+        checks = [confirmation(self.cards, mid) for _ in range(3)]
+        now = time.time()
+        # Defer the two writes in memory. All three Turns run through the
+        # actual router, mock transport and ledger before publication.
+        updates = []
+        with patch.object(self.cards, "_record", side_effect=lambda *args: updates.append(args)), \
+                patch("web_alarm.turn_service.time", wraps=time) as clock:
+            for probe, self.mode, seconds in zip(checks, ("answer", "denied", "timeout"), (now, now, now - 1)):
+                clock.time.return_value = seconds
+                self.assertEqual(self.send(mid, probe)[0], 200)
+        self.assertEqual(len(updates), 3)
+        for args in reversed(updates):
+            self.assertTrue(self.cards._record(*args))
+        card = self.cards.card(mid)
+        record = self.cards._checks()["checks"][card["connection_id"]]
+        self.assertEqual([x["turn_id"] for x in record["history"]],
+                         [identities(self.wid, DIAGNOSTICS, p["request_id"])["turn_id"] for p in checks])
+        self.assertEqual(record["last_success_at"], record["last_failure_at"])
+        self.assertEqual(record["last_diagnostic_at"], datetime.fromtimestamp(now - 1, timezone.utc).isoformat())
+        self.assertEqual((card["last_output"]["kind"], card["api"]["indicator"]), ("unknown", "UNKNOWN"))
+        self.assertEqual(card["last_diagnostic_reply"], "OFFLINE answer")
+        self.assertEqual(len(self.observed), 3)
+
+    def test_completion_cannot_cross_profile_or_settings_change_before_write(self):
+        from web_alarm.turn_service import identities
+
+        pid, other = self.register(), self.register("Two")
+        mid, second = cloudru_model_id(pid, SECOND), cloudru_model_id(other, SECOND)
+        a = confirmation(self.cards, mid)
+        updates = []
+        with patch.object(self.cards, "_record", side_effect=lambda *args: updates.append(args)):
+            self.assertEqual(self.send(mid, a)[1]["outcome"], "CONFIRMED")
+        self.assertEqual(len(updates), 1)
+        turn = identities(self.wid, DIAGNOSTICS, a["request_id"])["turn_id"]
+        self.assertFalse(self.cards.record_chat_success(second, self.cards.card(second)["settings_version"],
+                                                        turn_id=turn, diagnostic=True, reply="Other profile"))
+        self.assertFalse(self.cards.record_chat_unknown(mid, a["settings_version"], turn_id=turn, diagnostic=True))
+        self.assertFalse(self.cards._checks()["checks"])
+        self.assertEqual(self.send(second, confirmation(self.cards, second))[1]["outcome"], "CONFIRMED")
+        self.cards.save_external_api(dict(base_revision=a["revision"], api_profile="main",
+            connection=dict(draft(pid, title="One", diagnostic_limit_chars=1000, test_message=TEXT),
+                            timeout_seconds=45), selections=[]))
+        self.assertNotEqual(a["settings_version"], self.cards.card(mid)["settings_version"])
+        self.mode = "denied"
+        self.assertEqual(self.send(mid, confirmation(self.cards, mid))[1]["outcome"], "FAILED")
+        snapshot = self.cards.checks_path.read_bytes()
+        self.assertFalse(self.cards._record(*updates[0]))
+        self.assertEqual(self.cards.checks_path.read_bytes(), snapshot)
+        self.assertEqual(self.cards.card(mid)["api"]["indicator"], "RED_CROSS")
+        self.assertEqual(self.cards.card(second)["api"]["indicator"], "GREEN")
+        self.assertEqual(len(self.observed), 3)
+
     def test_registered_secondary_ordinary_chat_and_recovery(self):
         pid = self.register()
         mid = cloudru_model_id(pid, SECOND)
@@ -339,6 +515,11 @@ class NativeDiagnostics(unittest.TestCase):
             self.assertEqual(self.service._connection_state()[3],before)
             self.assertEqual(self.service._connection_state()[0],"ACTIVE")
             self.assertEqual(self.send(confirmation(self.cards,self.mid))["outcome"],"CONFIRMED")
+            active = self.cards.card(self.mid)
+            self.assertEqual(active["api"]["indicator"], "GREEN")
+            history = self.cards._checks()["checks"][active["connection_id"]]["history"]
+            self.assertEqual([row["outcome"] for row in history], ["CONFIRMED", "CONFIRMED"])
+            self.assertEqual(active["last_output"]["at"], history[-1]["at"])
             self.close()
             self.assertEqual(self.grant(),before)
         self.assertEqual(len(self.posts),2)

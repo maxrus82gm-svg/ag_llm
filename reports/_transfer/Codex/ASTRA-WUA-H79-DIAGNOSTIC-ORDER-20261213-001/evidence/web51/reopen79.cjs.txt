@@ -1,0 +1,32 @@
+// Read only the shipped DOM adapter in the source checkout. No network.
+const fs = require('node:fs'), assert = require('node:assert/strict');
+const source = fs.readFileSync('test_web_alarm_evm_ui.js','utf8');
+const end = source.indexOf("test('E1 Ultra Chat");
+assert.ok(end>0);
+const {harness,mcard,conn,cards,settle} = new Function('require','__dirname',
+ source.slice(0,end)+'\nreturn {harness,mcard,conn,cards,settle}')(require,process.cwd());
+(async()=>{
+  const rows=fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/).filter(l=>l.startsWith('{"second"')).map(JSON.parse);
+  assert.equal(rows.length,3);
+  let failed=0;
+  for(const row of rows){
+    const shown=[];
+    for(const s of row.snapshots){
+      const h=harness();
+      await settle();
+      const c=mcard('alpha','Alpha',s);
+      await h.openEvm([conn('alpha','Alpha')],cards([c]));
+      h.run("openWindow('check','alpha')");
+      const out=h.el('evmCheckOutput');
+      const t=out.textContent.split('\n')[0];
+      assert.equal(t,s.last_output.text);
+      assert.equal(h.posts('/ultra/model-cards/alpha/check').length,0);
+      shown.push([t,out.className,s.api.indicator]);
+    }
+    assert.equal(shown.length,3);
+    const correct=shown[0][0]===shown[1][0] && shown[0][0]===shown[2][0];
+    console.log(JSON.stringify({second:row.second,shown,correct}));
+    if(!correct)failed++;
+  }
+  assert.equal(failed,0,"reopened window lost the newer diagnostic");
+})().catch(e=>{console.error(e);process.exitCode=1});

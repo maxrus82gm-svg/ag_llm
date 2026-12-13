@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "../ordering79.py", line 70, in <module>
+    tests=[scenario(kind) for kind in (sys.argv[1:] or ["denied","timeout","answer"])]
+           ^^^^^^^^^^^^^^
+  File "../ordering79.py", line 42, in scenario
+    assert returned.wait(6), "missing first commit"
+           ^^^^^^^^^^^^^^^^
+AssertionError: missing first commit
