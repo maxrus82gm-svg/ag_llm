@@ -1,0 +1,91 @@
+"""Independent WEB_51 probes. Run in isolated disposable checkout using OFFLINE runner, fake credentials."""
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event, settrace, gettrace
+import json
+from test_web_alarm_api_model_diagnostics import ModelDiagnostics, SECOND, confirmation, cloudru_model_id, BudgetLedger
+from web_alarm.turn_service import TurnService, identities
+from web_alarm.ordinary_provider import DIAGNOSTICS
+from web_alarm.server import WebAlarmApi
+from datetime import datetime, timezone
+from itertools import permutations
+import run_store
+
+def trial(modes, order):
+    case = ModelDiagnostics("test_exact_context_identity_ledger_replay_and_zero_working_history")
+    case.setUp()
+    try:
+        mid=cloudru_model_id(case.register("Three"),SECOND)
+        ledger=BudgetLedger(case.root,case.wid)
+        before=case.server.web_alarm_ultra_chat.chats(case.personal.workspace_id)["chats"]
+        keys=[confirmation(case.cards,mid) for _ in modes]
+        turns=[identities(case.wid,DIAGNOSTICS,k["request_id"])["turn_id"] for k in keys]
+        paused=[Event(),Event()]
+        release=[Event(),Event()]
+        completed=[]
+        def watch(frame,event,value):
+            if frame.f_code is not TurnService.submit.__code__: return None
+            if event=="return" and frame.f_locals["chat_id"]==DIAGNOSTICS and isinstance(value,dict):
+                idx=turns.index(value["turn_id"])
+                completed.append(idx)
+                if idx<2:
+                    paused[idx].set()
+                    if not release[idx].wait(35): raise AssertionError("timeout at completion barrier")
+            return watch
+        def submit(i):
+            stat,v=case.case.http(case.server,"POST","/ultra/model-cards/"+mid+"/check",{"preview":keys[i]},case.write,timeout=55)
+            assert stat==200 and v["outcome"]=={"answer":"CONFIRMED","denied":"FAILED","timeout":"UNKNOWN"}[modes[i]], (stat,v.get("outcome"))
+        def get():
+            http,cat=case.case.http(case.server,"GET","/ultra/model-cards",headers=case.read)
+            assert http==200
+            return next(c for c in cat["cards"] if c["model_id"]==mid)
+        workers=[]
+        initial=gettrace()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            try:
+                settrace(watch)
+                for i in range(3):
+                    case.mode=modes[i]
+                    case.reply_text="OK-"+str(i)
+                    if i<2:
+                        workers.append(pool.submit(submit,i))
+                        assert paused[i].wait(15)
+                    else: submit(i)
+                assert completed==[0,1,2], completed
+                snap=get()
+                assert snap["api"]["indicator"]=={"answer":"GREEN","denied":"RED_CROSS","timeout":"UNKNOWN"}[modes[2]]
+                assert snap["last_output"]["kind"]=={"answer":"reply","denied":"error","timeout":"unknown"}[modes[2]]
+                for i in order:
+                    release[i].set()
+                    workers[i].result(15)
+                    current=get()
+                    assert snap["last_output"]==current["last_output"] and current["api"]["indicator"]==snap["api"]["indicator"]
+            finally:
+                for e in release: e.set()
+                settrace(initial)
+        def stamp(t):
+            return datetime.fromtimestamp(run_store.load_stream_records(case.root,t,"SERVER")[-1]["timestamp"],timezone.utc).isoformat()
+        stamp3=stamp(turns[2])
+        assert current["last_output"]["at"]==stamp3
+        successes=[i for i,m in enumerate(modes) if m=="answer"]
+        previous=("OK-"+str(successes[-1]),stamp(turns[successes[-1]])) if successes else ("",None)
+        assert (current["last_diagnostic_reply"],current["last_reply_at"])==previous
+        check=case.cards._checks()["checks"][current["connection_id"]]
+        assert [e["turn_id"] for e in check["history"]]==turns
+        assert [e["at"] for e in check["history"]]==list(map(stamp,turns))
+        assert len(set(check["seen_chat_turn_ids"]))==3
+        data=case.cards.checks_path.read_bytes()
+        budget=ledger.recover()
+        for i in (2,0,1): submit(i)
+        assert data==case.cards.checks_path.read_bytes() and ledger.recover()==budget
+        assert len(case.observed)==len(budget.attempts)==3
+        assert case.server.web_alarm_ultra_chat.chats(case.personal.workspace_id)["chats"]==before
+        cold=WebAlarmApi(case.case.root/"registry").model_cards.card(mid)
+        for k in ("last_output","last_diagnostic_reply","last_reply_at"):
+            assert current[k]==cold[k]
+        assert current["api"]["indicator"]==cold["api"]["indicator"]
+        print(json.dumps(dict(completion=modes,write=[2,*order],output=current["last_output"]["kind"],previous=previous[0],
+            indicator=current["api"]["indicator"],posts=3,attempts=3,replay_unchanged=True,chronology=True,fresh_read=True)),flush=True)
+    finally: case.doCleanups()
+
+trials=list(permutations(["answer","denied","timeout"]))+[("answer","answer","denied"),("answer","answer","answer"),("denied","timeout","denied")]
+for idx,modes in enumerate(trials): trial(modes,(0,1) if idx%2 else (1,0))

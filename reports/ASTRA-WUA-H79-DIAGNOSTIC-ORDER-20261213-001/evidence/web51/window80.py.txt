@@ -1,0 +1,49 @@
+"""OFFLINE only. Check diagnostic retention at the documented 50-entry history boundary.
+The first write is held until 51 other model diagnostics have committed. Use synthetic credentials.
+"""
+import json, time
+from unittest.mock import patch
+from test_web_alarm_api_model_diagnostics import ModelDiagnostics,SECOND,cloudru_model_id,confirmation,BudgetLedger
+from web_alarm.turn_service import identities
+from web_alarm.ordinary_provider import DIAGNOSTICS
+from web_alarm.server import WebAlarmApi
+case=ModelDiagnostics("test_exact_context_identity_ledger_replay_and_zero_working_history")
+case.setUp()
+try:
+    mid=cloudru_model_id(case.register("Window"),SECOND)
+    ledger=BudgetLedger(case.root,case.wid)
+    probes=[confirmation(case.cards,mid) for _ in range(52)]
+    turns=[identities(case.wid,DIAGNOSTICS,p["request_id"])["turn_id"] for p in probes]
+    def send(i):
+        case.mode="denied" if i==51 else "answer"
+        case.reply_text="Diagnostic "+str(i)
+        status,data=case.case.http(case.server,"POST","/ultra/model-cards/"+mid+"/check",{"preview":probes[i]},case.write,timeout=45)
+        assert status==200 and data["outcome"]==("FAILED" if i==51 else "CONFIRMED"),(i,status,data.get("outcome"))
+    pending=[]
+    with patch.object(case.cards,"_record",side_effect=lambda *args:pending.append(args)):
+        send(0)
+    assert len(pending)==1
+    for i in range(1,52):
+        send(i)
+        if i in (1,24,49,50,51):print("committed",i,flush=True)
+    def record():
+        card=case.cards.card(mid)
+        assert card["last_output"]["kind"]=="error" and card["api"]["indicator"]=="RED_CROSS"
+        assert card["last_diagnostic_reply"]=="Diagnostic 50"
+        return case.cards._checks()["checks"][card["connection_id"]]
+    before=record()
+    assert case.cards._record(*pending[0])
+    after=record()
+    assert before["history"]==after["history"] and [e["turn_id"] for e in after["history"]]==turns[2:]
+    assert set(after["seen_chat_turn_ids"])==set(turns) and len(after["seen_chat_turn_ids"])==52
+    raw=case.cards.checks_path.read_bytes()
+    snapshot=ledger.recover()
+    for i in (0,1,50,51):send(i)
+    assert snapshot==ledger.recover() and len(snapshot.attempts)==len(case.observed)==52
+    assert case.cards.checks_path.read_bytes()==raw
+    fresh=WebAlarmApi(case.case.root/"registry").model_cards.card(mid)
+    assert fresh["last_output"]==before["last_output"]==after["last_output"] and fresh["api"]["indicator"]=="RED_CROSS"
+    assert fresh["last_diagnostic_reply"]=="Diagnostic 50"
+    print(json.dumps(dict(attempts=52,posts=52,seen_unique=52,retained=50,older_arrived_last=True,replay_count=4,
+          no_rewrite_or_extra_send=True,last_success=50,latest=51,indicator="RED_CROSS",fresh_read=True)),flush=True)
+finally:case.doCleanups()

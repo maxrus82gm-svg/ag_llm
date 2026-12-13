@@ -3,10 +3,10 @@
   "id": "ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001",
   "history_id": "H-CODEX-000080",
   "agent": "codex",
-  "title": "ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001",
+  "title": "Порядок завершения параллельных проверок модели в EVM",
   "date": "2026-12-13",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PASS / WEB_51 №795 · порядок диагностики EVM OFFLINE, Windows CI 3/3 и Edge. Ручная приёмка STANDARD открыта.",
   "sources": {
     "assignment": {
       "path": "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/report.md",
       "sha256": "a4929d90a2d2cd564409df6ab3b14b9257960ea9dd8acd5f49c4909c6bf77de4"
+    },
+    "review": {
+      "path": "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/review_web51.md",
+      "sha256": "962edec2898241a8f3c87ac51f0c20f38e7810eea5e437196bd2a4b469cdca67"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001",
+      "history_id": "H-CODEX-000080",
+      "agent": "codex",
+      "title": "ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001",
+      "date": "2026-12-13",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/handoff_task.md",
+          "sha256": "01055af2c54cf1b2b37d0ccbac10d6d9d4c33aedf68f8583c104e6130b75dd18"
+        },
+        "report": {
+          "path": "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/report.md",
+          "sha256": "a4929d90a2d2cd564409df6ab3b14b9257960ea9dd8acd5f49c4909c6bf77de4"
+        }
+      }
+    }
+  ]
 }

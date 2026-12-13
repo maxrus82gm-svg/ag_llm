@@ -1,0 +1,229 @@
+{
+  "source": "e56167eb1341a88b80f4506d610b1469bfe21e82",
+  "history": "H-CODEX-000080",
+  "task": "ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001",
+  "branch": "GPT",
+  "submitted_canonical_files": 70,
+  "transfer_files": 109,
+  "matching_blobs": 64,
+  "preserved_logs": 44,
+  "transfer_original_manifest": "083a6a25b8a0cdc370bc4dffee4b9063446547ec591edbcd7fac314d1e31e495",
+  "home_normalized_sources": 459,
+  "home_log_identical_bytes": 44,
+  "previous_issues": [
+    [
+      "H-CODEX-000005",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000005",
+      "assignment",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000003",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000004",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CHATGPT-000001",
+      "assignment",
+      "CRLF only"
+    ],
+    [
+      "H-CHATGPT-000001",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CHATGPT-000026",
+      "assignment",
+      "different"
+    ],
+    [
+      "H-CHATGPT-000026",
+      "report",
+      "different"
+    ],
+    [
+      "H-CLAUDE-000002",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000024",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000001",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000001",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000002",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000052",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000034",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000033",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000037",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000028",
+      "review",
+      "missing sha256"
+    ],
+    [
+      "H-CODEX-000010",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000032",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000008",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000009",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000046",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000006",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000045",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000044",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000007",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000068",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000056",
+      "report",
+      "CRLF only"
+    ]
+  ],
+  "source_references_before_review": 304,
+  "record_count": 122,
+  "git_blobs": {
+    "rt002_multimodel_reconciliation.json": "01d788cdd47a77cb8d5e81c68787488ee0ee5a54",
+    "test_rt002_s1_routes.py": "aa15cb003ea445db084533d55db6aed58faaf390",
+    "test_web_alarm_api_constructor.py": "5730680735dd933f49afef89c975cd43ad39e795",
+    "test_web_alarm_api_model_diagnostics.py": "07c2122f7d5c05cdfe3a39e41166220076d93db8",
+    "test_web_alarm_api_profiles.py": "5ef1301dcf482324e3fe4de52f70c85905bf8ad7",
+    "test_web_alarm_evm_ui.js": "e95798de73dd2feca9d550cd196ce8829aa2a341",
+    "web_alarm/model_cards.py": "841450967895b1045c0176c7036f7aec9aca2a4c",
+    "web_alarm/ordinary_provider.py": "f6168d976c5bacc7b4a8fe6ccb1b909134b550c0",
+    "web_alarm/turn_service.py": "40e5e2df12067d23386df655040cbb7c3144f13b",
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py": "9a2c5fdb47bb2f4182325a6b59714306d6563748"
+  },
+  "module_counts": {
+    "test_web_alarm_api_profiles ok": 14,
+    "test_web_alarm_api_constructor ok": 10,
+    "test_web_alarm_api_model_diagnostics ok": 14,
+    "test_web_alarm_model_cards ok": 39,
+    "test_web_alarm_evm_unified ok": 4,
+    "test_web_alarm_blueprints ok": 16
+  },
+  "node_summary": [
+    "ℹ tests 245",
+    "ℹ suites 0",
+    "ℹ pass 245",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 5461.018974"
+  ],
+  "author_evidence_audit": {
+    "result": "PASS",
+    "sources": 459,
+    "source_sha256": "576a44fab25ebb8158d254aa91726346337cf18d96a6b19aa898f0882901f11f",
+    "runs": 44,
+    "python_executions": 392,
+    "node": 245,
+    "web51_repeats": 5,
+    "web51_pairs": 15,
+    "controls": 3,
+    "other_pairs": 6,
+    "cold_reads": 3,
+    "edge_reads": 15,
+    "screens": 10
+  },
+  "source_replay": {
+    "baseline": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+    "candidate": "576a44fab25ebb8158d254aa91726346337cf18d96a6b19aa898f0882901f11f",
+    "restored": 459,
+    "rollback": 2,
+    "excluded": [],
+    "forward": 2,
+    "result": "PASS"
+  },
+  "evidence_sha256": {
+    "ci.json": "a1eec1cd9e4dba7cc5ef8e381ee1b0e83313dc85d6d810a2eedbe650c6460549",
+    "control79.py.txt": "fa1d2609e0e0ebd2856053a3bac16a4deea87c5a250e40dca3d12dd44a9ad81e",
+    "observations.json": "a7148a1a74b336eb96eee095f8390f528ae1bac2aea22f1a10b4dd00e260d8b6",
+    "ordering79.py.txt": "f29361f837e6d3268075e780f025219184dffedd4f83b0f378bff76d90a994df",
+    "projection79.py.txt": "770be656cd8d1261e67628883f68221586436c981a60f00506c4a3efbcce0c09",
+    "reopen79.cjs.txt": "a31d3b2a4c06c4b209f6a42f40921942e85126d1496cf20a306631b05e56f637",
+    "submitted-record.json": "9ebb76c79a2fdb6e496873fa02a207245e8e22363c126ed9b868c81eefa53da6",
+    "transfer-manifest.json": "083a6a25b8a0cdc370bc4dffee4b9063446547ec591edbcd7fac314d1e31e495",
+    "triple80.py.txt": "bf4f4cae8206a026e5e50fbaad080921926fb1de8d34477d6642d9311251d223",
+    "window80.py.txt": "c66d33c9ac5d0356a7b6607fbf3e7165a690e8ab78885c86c2ae212870df4388",
+    "windows.json": "0709180674f9b1cef448c92fab40bdcc205d3ec878bbe20fa69f90ed87fda028"
+  }
+}

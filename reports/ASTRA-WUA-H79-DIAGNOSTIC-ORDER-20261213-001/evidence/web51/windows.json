@@ -1,0 +1,67 @@
+{
+  "source": "576a44fab25ebb8158d254aa91726346337cf18d96a6b19aa898f0882901f11f",
+  "sources_checked": 459,
+  "author_logs_sha256_matched": 44,
+  "edge": "159.0.4402.55",
+  "node": "22.23.4",
+  "python": "3.12.10",
+  "httpx": "0.28.1",
+  "pywin32": "312",
+  "profiles": [
+    "Ran 38 tests in 117.304s",
+    "OK",
+    "OFFLINE_NETWORK_DENIALS=0"
+  ],
+  "checks": 6,
+  "attempts": 6,
+  "working_history_equal": true,
+  "reads": 15,
+  "windows": 2,
+  "reloads": 3,
+  "modes": [
+    "B",
+    "late-A",
+    "peer",
+    "reopen",
+    "F5"
+  ],
+  "verified": [
+    {
+      "name": "denied",
+      "indicator": "RED_CROSS",
+      "current": "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.\n(13.12.2026, 20:38:07)",
+      "previous": "Последняя успешная проба · 13.12.2026, 20:38:04\nОтвет А1 · OFFLINE",
+      "style": "output error"
+    },
+    {
+      "name": "timeout",
+      "indicator": "UNKNOWN",
+      "current": "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.\n(13.12.2026, 20:38:14)",
+      "previous": "Последняя успешная проба · 13.12.2026, 20:38:12\nОтвет А2 · OFFLINE",
+      "style": "output info"
+    },
+    {
+      "name": "answer",
+      "indicator": "GREEN",
+      "current": "Ответ Б3 · OFFLINE\n(13.12.2026, 20:38:22)",
+      "previous": "Последняя успешная проба · 13.12.2026, 20:38:22\nОтвет Б3 · OFFLINE",
+      "style": "output reply"
+    }
+  ],
+  "logs": {
+    "edge3.txt": "ad573d1057516ec69ee3ec3e07d4bdcc5b67369a53963cd350a426d5a71ed20c",
+    "profiles-constructor-diagnostics.txt": "f0bd281cb66aaf30ed4f1dbb4e492d7f85cc766589adc74fc5c08633aeef7e90"
+  },
+  "screens": {
+    "answer-B.png": "26e5c5a23434f81b430341c27a41364a30f343d62fd3921a622fe021656d5e8f",
+    "answer-F5.png": "e48b6dd2a3feba13c79f5c3dcc3b6046ed7ce3db63eedc3fc29b92624787b09e",
+    "answer-late-A.png": "bf824df2700a4a104d4aa54c6128d6c4c98efeea301ec6773d260049f2f11078",
+    "denied-B.png": "b561daa8d76af167f73f25dbd03f25d31cd2a0f6732a45a0e4199c14ca7da959",
+    "denied-F5.png": "fe641a873e72576c9dfcc1990778ff204a63dd9733e15cd2bb8f9e2287a7a8b7",
+    "denied-late-A.png": "f5cb2b3efe79089aabdfb22c41165504b373069268650a3bfa6cffabe333fa61",
+    "preview.png": "a2e66ff0dbc6e7a1ae3e115b5e523cec454233f1aeeb041e264ec36fb4f28ccf",
+    "timeout-B.png": "4c8f6e1b3057753a913ecfa7bb808266703210cda8e829073c94ffd52cf3cee2",
+    "timeout-F5.png": "bf0be5ff303e04bf87915840aaf9c3f509b12124ebfc02671ccacf72d6927594",
+    "timeout-late-A.png": "2ca9ee268d8c2639fbc02c4ea0123e2d4fbfd0a0aa4c4d1c6a0aeefb0a185a93"
+  }
+}
