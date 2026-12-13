@@ -1,0 +1,49 @@
+"""Synthetic checks. Run Python 3.12 from a worktree containing the reviewed transport."""
+import asyncio, hashlib, json, random
+from pathlib import Path
+from types import SimpleNamespace
+src=Path('web_alarm/cloudru_transport.py').read_text(encoding='utf-8')
+WIRE_MODEL='test'
+RESPONSE_IDS={'test'}
+exec(src[src.index('class InvalidStream'):src.index('class CloudRuTransport:')])
+def ev(s,model=WIRE_MODEL,stop=False):
+    x={'choices':[{'index':0,'delta':{'content':s,'reasoning':'PRIVATE','reasoning_content':'PRIVATE'},'finish_reason':'stop' if stop else None}]}
+    if model:x['model']=model
+    return ('data: '+json.dumps(x,ensure_ascii=False)+'\r\n\r\n').encode()
+done=b'data: [DONE]\r\n\r\n'
+async def probe(data,key,seen,step=3,cancel=False,limit=80000):
+    async def gen():
+        for i in range(0,len(data),step):yield data[i:i+step]
+    return await stream_response(SimpleNamespace(chunks=gen()),limit,lambda:cancel,key,progress=seen.append)
+async def main():
+    rnd=random.Random(81)
+    count=reject=0
+    for key in ['aaaa','ababaca','aabaaba','ab','aba','z','🌱aba','ЖЖЖ']:
+        for i in range(48):
+            s=''.join(rnd.choices('abЖ🌱 ',k=17))
+            if i%3==0:s+=key
+            else:s+=key[:i%len(key)]
+            data=b''.join(ev(c,None if j<3 else WIRE_MODEL) for j,c in enumerate(s))+ev('',stop=True)+done
+            seen=[]
+            try:r=await probe(data,key,seen,1+i%11)
+            except InvalidStream as e:
+                assert str(e)=='credential echo' and key in s
+                reject+=1
+            else:
+                assert key not in s and r['choices'][0]['message']['content']==s
+                tail=max(j for j in range(len(key)) if s.endswith(key[:j]))
+                assert ''.join(seen)==s[:len(s)-tail]
+            assert key not in ''.join(seen) and s.startswith(''.join(seen)) and 'PRIVATE' not in ''.join(seen)
+            count+=1
+    for raw,typ,opt in [(ev('hello',None)+ev('no','other',True)+done,InvalidStream,{}),
+                        (ev('x',stop=True),TruncatedStream,{}),
+                        (ev('x',stop=True)+done,asyncio.CancelledError,{'cancel':True}),
+                        (ev('x',stop=True)+done,InvalidStream,{'limit':12}),
+                        (ev('x')+b'data: {bad}\n\n',InvalidStream,{})]:
+        seen=[]
+        try:await probe(raw,'ababa',seen,**opt)
+        except typ:pass
+        else:raise AssertionError
+        if b'other' in raw or opt:assert not seen
+    print('PASS regular',count-reject,'synthetic echo rejected',reject,'error controls',5)
+asyncio.run(main())

@@ -1,0 +1,208 @@
+{
+  "task": "ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001",
+  "history": "H-CODEX-000081",
+  "source": "3b077eaafe151da8609316d4041b7c274676b20c",
+  "ci_sha": "52f05327bc8bf2c67b0ace13205b5ec913a4538f",
+  "dates": "13–14.12.2026 +05",
+  "platform": "Windows, Python 3.12.10, httpx 0.28.1, Node v22.23.4, Edge headless, fresh synthetic profiles, loopback only",
+  "source_pin": "90d6e7481319b7f2dd2ab17e132629fc03135dfe540287075118065c280334ff",
+  "files": 459,
+  "clock": "ms relative to per-case origin. Subtract action for UI times.",
+  "logs": {
+    "ctrl79web1": {
+      "sha256": "f0d4350fa65e2086a6c983c4e3a0f09e20d54c1bcaad8a20c148d712f4b3ba72",
+      "no_origin_403": 15,
+      "latest_preserved": 3
+    },
+    "ctrl79web2": {
+      "sha256": "f0d4350fa65e2086a6c983c4e3a0f09e20d54c1bcaad8a20c148d712f4b3ba72",
+      "no_origin_403": 15,
+      "latest_preserved": 3
+    },
+    "ctrl79web3": {
+      "sha256": "f0d4350fa65e2086a6c983c4e3a0f09e20d54c1bcaad8a20c148d712f4b3ba72",
+      "no_origin_403": 15,
+      "latest_preserved": 3
+    },
+    "ctrl79web4": {
+      "sha256": "f0d4350fa65e2086a6c983c4e3a0f09e20d54c1bcaad8a20c148d712f4b3ba72",
+      "no_origin_403": 15,
+      "latest_preserved": 3
+    },
+    "ctrl79web5": {
+      "sha256": "f0d4350fa65e2086a6c983c4e3a0f09e20d54c1bcaad8a20c148d712f4b3ba72",
+      "no_origin_403": 15,
+      "latest_preserved": 3
+    },
+    "edgeRecoveryWEB52": {
+      "sha256": "d6a1c3ff28d3a9a79e4b7ab017cf992c319747378a264f58610424abcfe8d375",
+      "cases": [],
+      "checks": [
+        "PASS live status overrides inferred interruption only on current user RAW",
+        "PASS peer partial, one user, new draft on F5",
+        "WINDOW A {\"user\":1,\"answer\":1,\"draft\":true,\"clear\":true}",
+        "WINDOW B {\"user\":1,\"answer\":1,\"draft\":true,\"clear\":true}",
+        "PASS double Enter, two windows, F5 during gap, one final",
+        "PASS 1 POST / 1 attempt / 2 new RAW"
+      ]
+    },
+    "edgeVisibilityWEB52": {
+      "sha256": "c9d4d7544126162486eef1c22a97ecd381b1231ff540cb2d8b3f1ca7b9a26c0e",
+      "cases": [],
+      "checks": [
+        "OTHER {\"hiddenAbsent\":true,\"draft\":true,\"other\":true}",
+        "PASS restored visibility without automatic switch",
+        "PASS 2 windows no messages",
+        "PASS synthetic / no provider calls"
+      ]
+    },
+    "edgeWEB52": {
+      "sha256": "a5b60a5117f1eac02159081cfdbd36e1ea78c07ef4afe20319352c6c32968e58",
+      "cases": [
+        {
+          "name": "small-cold",
+          "ms": {
+            "action": 0.2,
+            "self_frame": 4.4,
+            "self": 5.1,
+            "http": 5.8,
+            "accepted": 2843.4,
+            "received": 2843.4,
+            "first_frame": 2851.7,
+            "full_frame": 2851.7,
+            "first": 2852.2,
+            "full": 2852.3,
+            "history_response": 2901.2,
+            "post_receipt": 2932.2,
+            "settled": 2952.7
+          }
+        },
+        {
+          "name": "small-warm",
+          "ms": {
+            "action": 0.1,
+            "http": 2.1,
+            "self_frame": 3.4,
+            "self": 3.9,
+            "accepted": 5065.4,
+            "received": 5531.9,
+            "first_frame": 5533.8,
+            "first": 5535.3,
+            "post_receipt": 8917.7,
+            "full_frame": 8933.8,
+            "full": 8934.5,
+            "history_response": 9470,
+            "settled": 9500.9
+          }
+        },
+        {
+          "name": "large-cold",
+          "ms": {
+            "action": 0.2,
+            "self_frame": 6.3,
+            "self": 7.9,
+            "http": 8.1,
+            "accepted": 1151.9,
+            "received": 2213,
+            "first_frame": 2216.4,
+            "full_frame": 2216.5,
+            "first": 2217.4,
+            "full": 2217.5,
+            "post_receipt": 2222.9,
+            "history_response": 2474.2,
+            "settled": 2482.1
+          }
+        },
+        {
+          "name": "large-warm",
+          "ms": {
+            "action": 0,
+            "http": 2.5,
+            "self_frame": 4.1,
+            "self": 5.3,
+            "accepted": 1810.1,
+            "received": 2060.8,
+            "first_frame": 2069.8,
+            "first": 2070.8,
+            "full_frame": 3602.7,
+            "full": 3603.4,
+            "post_receipt": 4317.8,
+            "history_response": 4629.1,
+            "settled": 4668.5
+          }
+        }
+      ],
+      "checks": [
+        "BARRIER {\"user\":true,\"waiting\":true,\"accepted\":false}",
+        "GAP small-warm {\"user\":true,\"first\":true,\"full\":false,\"reasoning\":false}",
+        "GAP large-warm {\"user\":true,\"first\":true,\"full\":false,\"reasoning\":false}",
+        "PASS BROWSER 4",
+        "PASS 4 POST / 4 attempts / 8 new RAW / peer 2/2 / network mock only"
+      ]
+    }
+  },
+  "exits": {
+    "edgeWEB52": 0,
+    "edgeRecoveryWEB52": 0,
+    "edgeVisibilityWEB52": 0,
+    "ctrl79web1": 0,
+    "ctrl79web2": 0,
+    "ctrl79web3": 0,
+    "ctrl79web4": 0,
+    "ctrl79web5": 0
+  },
+  "pagination": {
+    "log_sha256": "dcf888d72494efba2721b46e62993164802f1ab044fc3131ed2ea217d243deaf",
+    "shots": {
+      "after-older.png": "834c1ab6b4e6ac74cec6e9d5ae14a956d5447086fd802eabf3d8177ef531a381",
+      "before-older.png": "661c8999ecb1443e40b5e1104f8870f6c46e0bb8505cd337bcd4c6a7d7b4e2e6"
+    },
+    "events": {
+      "H81_ENTER": {
+        "rows": 51,
+        "user": true,
+        "status": true,
+        "readOnly": true,
+        "older": true,
+        "accepted": false,
+        "posts": 1
+      },
+      "H81_OLDER": {
+        "rows": 100,
+        "user": false,
+        "status": false,
+        "readOnly": true,
+        "older": true,
+        "accepted": false,
+        "posts": 1
+      }
+    },
+    "ms": {
+      "action": 0.2,
+      "self_frame": 4.8,
+      "self": 6,
+      "http": 7.2,
+      "accepted": 6493.5,
+      "post_receipt": 7267.9,
+      "received": 7267.9,
+      "first_frame": 7278,
+      "full_frame": 7278.2,
+      "first": 7280,
+      "full": 7280.3,
+      "history_response": 7508.8,
+      "settled": 7544.5
+    },
+    "exit": 0,
+    "assertion": "FAIL: echo and status missing while pending in large-cold",
+    "final": {
+      "user": 1,
+      "assistant": 1,
+      "posts": 1
+    },
+    "suite": {
+      "posts": 4,
+      "attempts": 4,
+      "raw": 8
+    }
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "sha": "52f05327bc8bf2c67b0ace13205b5ec913a4538f",
+  "event": "push",
+  "branch": "GPT",
+  "runs": [
+    {
+      "id": 49149464835,
+      "workflow": "WUA STANDARD LIVE bounded OFFLINE Windows",
+      "status": "success",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49149464835",
+      "jobs": [
+        {
+          "id": 151192771456,
+          "name": "guarded-offline",
+          "result": "success",
+          "sha_in_log": true,
+          "summary": [
+            "Successfully set up CPython (3.12.10)",
+            "Ran 158 tests in 94.269s",
+            "OK",
+            "# tests 174",
+            "# pass 174",
+            "# fail 0",
+            "# skipped 0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 49149465693,
+      "workflow": "Web Alarm smoke",
+      "status": "success",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49149465693",
+      "jobs": [
+        {
+          "id": 151192775683,
+          "name": "WA-017 dying closeout race / 80 rounds / Windows",
+          "result": "success",
+          "sha_in_log": true,
+          "summary": [
+            "Successfully set up CPython (3.12.10)",
+            "Ran 20 tests in 72.974s",
+            "OK"
+          ]
+        },
+        {
+          "id": 151192776092,
+          "name": "WA4-A direct-close race / 80 rounds / Windows",
+          "result": "success",
+          "sha_in_log": true,
+          "summary": [
+            "Successfully set up CPython (3.12.10)",
+            "Ran 20 tests in 97.075s",
+            "OK"
+          ]
+        },
+        {
+          "id": 151192776194,
+          "name": "WA4-R DIAG / 80 race rounds / Windows",
+          "result": "success",
+          "sha_in_log": true,
+          "summary": [
+            "Successfully set up CPython (3.12.10)",
+            "Ran 20 tests in 111.472s",
+            "OK"
+          ]
+        },
+        {
+          "id": 151192776281,
+          "name": "WA4-E smoke / Python 3.12 / Windows",
+          "result": "success",
+          "sha_in_log": true,
+          "summary": [
+            "Successfully set up CPython (3.12.10)",
+            "Ran 5 tests in 6.152s",
+            "OK"
+          ]
+        },
+        {
+          "id": 151192776880,
+          "name": "WA4-A focused + full / Python 3.12 / Windows",
+          "result": "skipped",
+          "sha_in_log": null
+        }
+      ]
+    },
+    {
+      "id": 49149464837,
+      "workflow": "WUA 666 S1 static + S2 full + D8 offline",
+      "status": "success",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49149464837",
+      "jobs": [
+        {
+          "id": 151192771719,
+          "name": "windows-offline",
+          "result": "success",
+          "sha_in_log": true,
+          "summary": [
+            "Successfully set up CPython (3.12.10)",
+            "Ran 18 tests in 20.725s",
+            "OK",
+            "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0",
+            "    \"run\": 73,",
+            "    \"failures\": 0,",
+            "    \"errors\": 0,",
+            "    \"skipped\": 0,",
+            "  \"manifest_size\": 73,",
+            "Ran 1 test in 1.280s",
+            "OK",
+            "Ran 7 tests in 80.664s",
+            "OK",
+            "Ran 72 tests in 99.317s",
+            "OK",
+            "Ran 13 tests in 14.214s",
+            "OK",
+            "Ran 61 tests in 22.975s",
+            "OK",
+            "Ran 87 tests in 48.634s",
+            "OK",
+            "# tests 251",
+            "# pass 251",
+            "# fail 0",
+            "# skipped 0"
+          ]
+        }
+      ]
+    }
+  ]
+}
