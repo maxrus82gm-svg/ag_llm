@@ -6,7 +6,7 @@
   "title": "Исправление отказа Colibri READ_ONLY и отображения последнего результата диагностики EVM.",
   "date": "2026-12-13",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "REVISE / WEB_51 №793 · CI 3/3. H78 OFFLINE исправлено. Поздняя запись A вытесняет B в 15/15. STANDARD UX открыт.",
   "sources": {
     "assignment": {
       "path": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/report.md",
       "sha256": "ac142dccd65d220acabca818be236055b544c33d9a2c720dbdb405c2279520ed"
+    },
+    "review": {
+      "path": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/review_web51.md",
+      "sha256": "fd6f20ab2dd00f3c8be730b3ba451dc31e46f8d4f02dbdc8eb0fc0de1e5a7192"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+      "history_id": "H-CODEX-000079",
+      "agent": "codex",
+      "title": "Исправление отказа Colibri READ_ONLY и отображения последнего результата диагностики EVM.",
+      "date": "2026-12-13",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/handoff_task.md",
+          "sha256": "5e3fb60b83a4a97ca3ed527f52073d19c5e1561c029c5b58062de69648511a5f"
+        },
+        "report": {
+          "path": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/report.md",
+          "sha256": "ac142dccd65d220acabca818be236055b544c33d9a2c720dbdb405c2279520ed"
+        }
+      }
+    }
+  ]
 }

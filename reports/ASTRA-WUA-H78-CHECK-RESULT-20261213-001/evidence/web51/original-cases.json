@@ -1,0 +1,967 @@
+[
+  {
+    "series": 1,
+    "readonly": {
+      "checks": [
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        }
+      ],
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "diagnostic": [
+      {
+        "mode": "answer",
+        "outcome": "CONFIRMED",
+        "indicator": "GREEN",
+        "reason": "CONFIRMED",
+        "last_output": {
+          "kind": "reply",
+          "at": "2026-12-13T06:52:49.830769+00:00",
+          "text": "OFFLINE answer"
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:52:49.830769+00:00",
+        "posts": 1,
+        "pass_check": true
+      },
+      {
+        "mode": "denied",
+        "outcome": "FAILED",
+        "indicator": "RED_CROSS",
+        "reason": "LAST_CHECK_FAILED",
+        "last_output": {
+          "kind": "error",
+          "at": "2026-12-13T06:52:50.682081+00:00",
+          "text": "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения."
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:52:49.830769+00:00",
+        "posts": 2,
+        "pass_check": true
+      },
+      {
+        "mode": "timeout",
+        "outcome": "UNKNOWN",
+        "indicator": "UNKNOWN",
+        "reason": "LAST_OUTCOME_UNKNOWN",
+        "last_output": {
+          "kind": "unknown",
+          "at": "2026-12-13T06:52:51.838476+00:00",
+          "text": "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет."
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:52:49.830769+00:00",
+        "posts": 3,
+        "pass_check": true
+      },
+      {
+        "mode": "answer",
+        "outcome": "CONFIRMED",
+        "indicator": "GREEN",
+        "reason": "CONFIRMED",
+        "last_output": {
+          "kind": "reply",
+          "at": "2026-12-13T06:52:52.912015+00:00",
+          "text": "OFFLINE answer"
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:52:52.912015+00:00",
+        "posts": 4,
+        "pass_check": true
+      }
+    ],
+    "ui": [
+      "PASS save externalApiTimeout 4 writes 0",
+      "PASS save externalApiTimeout 5 writes 1",
+      "PASS save externalApiTimeout 120 writes 1",
+      "PASS save externalApiTimeout 121 writes 0",
+      "PASS save evmSetDiagLimit 199 writes 0",
+      "PASS save evmSetDiagLimit 200 writes 1",
+      "PASS save evmSetDiagLimit 4000 writes 1",
+      "PASS save evmSetDiagLimit 4001 writes 0",
+      "PASS backdrop, preserve second edit, revert both and close",
+      "PASS refused key retype",
+      "PASS refused key clear",
+      "PASS refused key recheck",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(13.12.2026, 07:52:49)\"",
+      "PASS fresh window FAILED previous shown true current output error \"Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.\\n(13.12.2026, 07:52:50)\"",
+      "PASS fresh window UNKNOWN previous shown true current output info \"Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.\\n(13.12.2026, 07:52:51)\"",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(13.12.2026, 07:52:52)\""
+    ],
+    "h77": [
+      {
+        "decision": "clean",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "stay",
+        "actual": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": true,
+        "pass": true
+      },
+      {
+        "decision": "discard",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "save",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 1,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "title",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "key",
+        "enabled": true,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "template",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      }
+    ],
+    "working_history_equal": true
+  },
+  {
+    "series": 2,
+    "readonly": {
+      "checks": [
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        }
+      ],
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "diagnostic": [
+      {
+        "mode": "answer",
+        "outcome": "CONFIRMED",
+        "indicator": "GREEN",
+        "reason": "CONFIRMED",
+        "last_output": {
+          "kind": "reply",
+          "at": "2026-12-13T06:53:05.323793+00:00",
+          "text": "OFFLINE answer"
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:05.323793+00:00",
+        "posts": 1,
+        "pass_check": true
+      },
+      {
+        "mode": "denied",
+        "outcome": "FAILED",
+        "indicator": "RED_CROSS",
+        "reason": "LAST_CHECK_FAILED",
+        "last_output": {
+          "kind": "error",
+          "at": "2026-12-13T06:53:05.733538+00:00",
+          "text": "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения."
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:05.323793+00:00",
+        "posts": 2,
+        "pass_check": true
+      },
+      {
+        "mode": "timeout",
+        "outcome": "UNKNOWN",
+        "indicator": "UNKNOWN",
+        "reason": "LAST_OUTCOME_UNKNOWN",
+        "last_output": {
+          "kind": "unknown",
+          "at": "2026-12-13T06:53:06.317006+00:00",
+          "text": "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет."
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:05.323793+00:00",
+        "posts": 3,
+        "pass_check": true
+      },
+      {
+        "mode": "answer",
+        "outcome": "CONFIRMED",
+        "indicator": "GREEN",
+        "reason": "CONFIRMED",
+        "last_output": {
+          "kind": "reply",
+          "at": "2026-12-13T06:53:07.231870+00:00",
+          "text": "OFFLINE answer"
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:07.231870+00:00",
+        "posts": 4,
+        "pass_check": true
+      }
+    ],
+    "ui": [
+      "PASS save externalApiTimeout 4 writes 0",
+      "PASS save externalApiTimeout 5 writes 1",
+      "PASS save externalApiTimeout 120 writes 1",
+      "PASS save externalApiTimeout 121 writes 0",
+      "PASS save evmSetDiagLimit 199 writes 0",
+      "PASS save evmSetDiagLimit 200 writes 1",
+      "PASS save evmSetDiagLimit 4000 writes 1",
+      "PASS save evmSetDiagLimit 4001 writes 0",
+      "PASS backdrop, preserve second edit, revert both and close",
+      "PASS refused key retype",
+      "PASS refused key clear",
+      "PASS refused key recheck",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(13.12.2026, 07:53:05)\"",
+      "PASS fresh window FAILED previous shown true current output error \"Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.\\n(13.12.2026, 07:53:05)\"",
+      "PASS fresh window UNKNOWN previous shown true current output info \"Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.\\n(13.12.2026, 07:53:06)\"",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(13.12.2026, 07:53:07)\""
+    ],
+    "h77": [
+      {
+        "decision": "clean",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "stay",
+        "actual": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": true,
+        "pass": true
+      },
+      {
+        "decision": "discard",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "save",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 1,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "title",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "key",
+        "enabled": true,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "template",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      }
+    ],
+    "working_history_equal": true
+  },
+  {
+    "series": 3,
+    "readonly": {
+      "checks": [
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        }
+      ],
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "diagnostic": [
+      {
+        "mode": "answer",
+        "outcome": "CONFIRMED",
+        "indicator": "GREEN",
+        "reason": "CONFIRMED",
+        "last_output": {
+          "kind": "reply",
+          "at": "2026-12-13T06:53:15.222409+00:00",
+          "text": "OFFLINE answer"
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:15.222409+00:00",
+        "posts": 1,
+        "pass_check": true
+      },
+      {
+        "mode": "denied",
+        "outcome": "FAILED",
+        "indicator": "RED_CROSS",
+        "reason": "LAST_CHECK_FAILED",
+        "last_output": {
+          "kind": "error",
+          "at": "2026-12-13T06:53:16.188324+00:00",
+          "text": "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения."
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:15.222409+00:00",
+        "posts": 2,
+        "pass_check": true
+      },
+      {
+        "mode": "timeout",
+        "outcome": "UNKNOWN",
+        "indicator": "UNKNOWN",
+        "reason": "LAST_OUTCOME_UNKNOWN",
+        "last_output": {
+          "kind": "unknown",
+          "at": "2026-12-13T06:53:17.533164+00:00",
+          "text": "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет."
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:15.222409+00:00",
+        "posts": 3,
+        "pass_check": true
+      },
+      {
+        "mode": "answer",
+        "outcome": "CONFIRMED",
+        "indicator": "GREEN",
+        "reason": "CONFIRMED",
+        "last_output": {
+          "kind": "reply",
+          "at": "2026-12-13T06:53:19.187249+00:00",
+          "text": "OFFLINE answer"
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:19.187249+00:00",
+        "posts": 4,
+        "pass_check": true
+      }
+    ],
+    "ui": [
+      "PASS save externalApiTimeout 4 writes 0",
+      "PASS save externalApiTimeout 5 writes 1",
+      "PASS save externalApiTimeout 120 writes 1",
+      "PASS save externalApiTimeout 121 writes 0",
+      "PASS save evmSetDiagLimit 199 writes 0",
+      "PASS save evmSetDiagLimit 200 writes 1",
+      "PASS save evmSetDiagLimit 4000 writes 1",
+      "PASS save evmSetDiagLimit 4001 writes 0",
+      "PASS backdrop, preserve second edit, revert both and close",
+      "PASS refused key retype",
+      "PASS refused key clear",
+      "PASS refused key recheck",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(13.12.2026, 07:53:15)\"",
+      "PASS fresh window FAILED previous shown true current output error \"Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.\\n(13.12.2026, 07:53:16)\"",
+      "PASS fresh window UNKNOWN previous shown true current output info \"Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.\\n(13.12.2026, 07:53:17)\"",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(13.12.2026, 07:53:19)\""
+    ],
+    "h77": [
+      {
+        "decision": "clean",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "stay",
+        "actual": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": true,
+        "pass": true
+      },
+      {
+        "decision": "discard",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "save",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 1,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "title",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "key",
+        "enabled": true,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "template",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      }
+    ],
+    "working_history_equal": true
+  },
+  {
+    "series": 4,
+    "readonly": {
+      "checks": [
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        }
+      ],
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "diagnostic": [
+      {
+        "mode": "answer",
+        "outcome": "CONFIRMED",
+        "indicator": "GREEN",
+        "reason": "CONFIRMED",
+        "last_output": {
+          "kind": "reply",
+          "at": "2026-12-13T06:53:27.626370+00:00",
+          "text": "OFFLINE answer"
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:27.626370+00:00",
+        "posts": 1,
+        "pass_check": true
+      },
+      {
+        "mode": "denied",
+        "outcome": "FAILED",
+        "indicator": "RED_CROSS",
+        "reason": "LAST_CHECK_FAILED",
+        "last_output": {
+          "kind": "error",
+          "at": "2026-12-13T06:53:29.050124+00:00",
+          "text": "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения."
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:27.626370+00:00",
+        "posts": 2,
+        "pass_check": true
+      },
+      {
+        "mode": "timeout",
+        "outcome": "UNKNOWN",
+        "indicator": "UNKNOWN",
+        "reason": "LAST_OUTCOME_UNKNOWN",
+        "last_output": {
+          "kind": "unknown",
+          "at": "2026-12-13T06:53:30.168846+00:00",
+          "text": "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет."
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:27.626370+00:00",
+        "posts": 3,
+        "pass_check": true
+      },
+      {
+        "mode": "answer",
+        "outcome": "CONFIRMED",
+        "indicator": "GREEN",
+        "reason": "CONFIRMED",
+        "last_output": {
+          "kind": "reply",
+          "at": "2026-12-13T06:53:31.260705+00:00",
+          "text": "OFFLINE answer"
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:31.260705+00:00",
+        "posts": 4,
+        "pass_check": true
+      }
+    ],
+    "ui": [
+      "PASS save externalApiTimeout 4 writes 0",
+      "PASS save externalApiTimeout 5 writes 1",
+      "PASS save externalApiTimeout 120 writes 1",
+      "PASS save externalApiTimeout 121 writes 0",
+      "PASS save evmSetDiagLimit 199 writes 0",
+      "PASS save evmSetDiagLimit 200 writes 1",
+      "PASS save evmSetDiagLimit 4000 writes 1",
+      "PASS save evmSetDiagLimit 4001 writes 0",
+      "PASS backdrop, preserve second edit, revert both and close",
+      "PASS refused key retype",
+      "PASS refused key clear",
+      "PASS refused key recheck",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(13.12.2026, 07:53:27)\"",
+      "PASS fresh window FAILED previous shown true current output error \"Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.\\n(13.12.2026, 07:53:29)\"",
+      "PASS fresh window UNKNOWN previous shown true current output info \"Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.\\n(13.12.2026, 07:53:30)\"",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(13.12.2026, 07:53:31)\""
+    ],
+    "h77": [
+      {
+        "decision": "clean",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "stay",
+        "actual": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": true,
+        "pass": true
+      },
+      {
+        "decision": "discard",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "save",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 1,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "title",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "key",
+        "enabled": true,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "template",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      }
+    ],
+    "working_history_equal": true
+  },
+  {
+    "series": 5,
+    "readonly": {
+      "checks": [
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        },
+        {
+          "http": 409,
+          "outcome": "check_refused",
+          "transport_unchanged": true,
+          "network_calls": null
+        }
+      ],
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "diagnostic": [
+      {
+        "mode": "answer",
+        "outcome": "CONFIRMED",
+        "indicator": "GREEN",
+        "reason": "CONFIRMED",
+        "last_output": {
+          "kind": "reply",
+          "at": "2026-12-13T06:53:40.721074+00:00",
+          "text": "OFFLINE answer"
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:40.721074+00:00",
+        "posts": 1,
+        "pass_check": true
+      },
+      {
+        "mode": "denied",
+        "outcome": "FAILED",
+        "indicator": "RED_CROSS",
+        "reason": "LAST_CHECK_FAILED",
+        "last_output": {
+          "kind": "error",
+          "at": "2026-12-13T06:53:41.785680+00:00",
+          "text": "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения."
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:40.721074+00:00",
+        "posts": 2,
+        "pass_check": true
+      },
+      {
+        "mode": "timeout",
+        "outcome": "UNKNOWN",
+        "indicator": "UNKNOWN",
+        "reason": "LAST_OUTCOME_UNKNOWN",
+        "last_output": {
+          "kind": "unknown",
+          "at": "2026-12-13T06:53:42.969391+00:00",
+          "text": "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет."
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:40.721074+00:00",
+        "posts": 3,
+        "pass_check": true
+      },
+      {
+        "mode": "answer",
+        "outcome": "CONFIRMED",
+        "indicator": "GREEN",
+        "reason": "CONFIRMED",
+        "last_output": {
+          "kind": "reply",
+          "at": "2026-12-13T06:53:43.922750+00:00",
+          "text": "OFFLINE answer"
+        },
+        "previous": "OFFLINE answer",
+        "prior_at": "2026-12-13T06:53:43.922750+00:00",
+        "posts": 4,
+        "pass_check": true
+      }
+    ],
+    "ui": [
+      "PASS save externalApiTimeout 4 writes 0",
+      "PASS save externalApiTimeout 5 writes 1",
+      "PASS save externalApiTimeout 120 writes 1",
+      "PASS save externalApiTimeout 121 writes 0",
+      "PASS save evmSetDiagLimit 199 writes 0",
+      "PASS save evmSetDiagLimit 200 writes 1",
+      "PASS save evmSetDiagLimit 4000 writes 1",
+      "PASS save evmSetDiagLimit 4001 writes 0",
+      "PASS backdrop, preserve second edit, revert both and close",
+      "PASS refused key retype",
+      "PASS refused key clear",
+      "PASS refused key recheck",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(13.12.2026, 07:53:40)\"",
+      "PASS fresh window FAILED previous shown true current output error \"Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.\\n(13.12.2026, 07:53:41)\"",
+      "PASS fresh window UNKNOWN previous shown true current output info \"Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.\\n(13.12.2026, 07:53:42)\"",
+      "PASS fresh window CONFIRMED previous shown true current output reply \"OFFLINE answer\\n(13.12.2026, 07:53:43)\""
+    ],
+    "h77": [
+      {
+        "decision": "clean",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "stay",
+        "actual": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "main",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": true,
+        "pass": true
+      },
+      {
+        "decision": "discard",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 0,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "decision": "save",
+        "actual": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "expected": [
+          "personal",
+          "personal",
+          "personal"
+        ],
+        "writes": 1,
+        "dirtyB": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "title",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "key",
+        "enabled": true,
+        "deniedValueResubmitted": false,
+        "pass": true
+      },
+      {
+        "afterDenial": "template",
+        "enabled": false,
+        "deniedValueResubmitted": false,
+        "pass": true
+      }
+    ],
+    "working_history_equal": true
+  }
+]

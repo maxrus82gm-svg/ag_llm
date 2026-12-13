@@ -1,7 +1,0 @@
-// Reuse WEB_50 fixture and 7 assertions. Stay in the dirty editor must not undo a peer's selection.
-const fs=require('node:fs');
-const src=fs.readFileSync('reports/ASTRA-WUA-API-PROFILES-UX-20261212-001/evidence/web50/two.cjs.txt','utf8');
-const old="Array(3).fill(decision==='stay'?'main':'personal')";
-if(!src.includes(old))throw Error('unexpected baseline');
-const updated=src.replace(old,"decision==='stay'?['personal','main','personal']:Array(3).fill('personal')");
-new Function('require','process','BroadcastChannel',updated)(require,process,BroadcastChannel);

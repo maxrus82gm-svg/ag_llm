@@ -1,0 +1,71 @@
+"""OFFLINE. Pause one HTTP worker only after its original TurnService.submit has returned.
+Run with the project's offline_runner (or the isolated POSIX test vault)."""
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event, settrace, gettrace
+import json, sys
+from test_web_alarm_api_model_diagnostics import ModelDiagnostics, SECOND, confirmation, cloudru_model_id, BudgetLedger
+from web_alarm.turn_service import TurnService
+from web_alarm.ordinary_provider import DIAGNOSTICS
+
+def scenario(second):
+    case=ModelDiagnostics("test_exact_context_identity_ledger_replay_and_zero_working_history")
+    case.setUp()
+    try:
+        mid=cloudru_model_id(case.register("Alpha"),SECOND)
+        ledger=BudgetLedger(case.root,case.wid)
+        a=confirmation(case.cards,mid)
+        b=confirmation(case.cards,mid)
+        case.reply_text="Success A"
+        returned,release=Event(),Event()
+        order=[]
+        def watch(frame,event,value):
+            if frame.f_code is not TurnService.submit.__code__:
+                return None
+            if event=="return" and frame.f_locals["chat_id"]==DIAGNOSTICS and isinstance(value,dict):
+                first=frame.f_locals["body"]["idempotency_key"]==a["request_id"]
+                order.append(("A" if first else "B", value["state"]))
+                if first and not returned.is_set():
+                    returned.set()
+                    if not release.wait(8):
+                        raise RuntimeError("did not complete second request")
+            return watch
+        def get():
+            http,cat=case.case.http(case.server,"GET","/ultra/model-cards",headers=case.read)
+            assert http==200
+            card=next(c for c in cat["cards"] if c["model_id"]==mid)
+            return [card["last_output"]["kind"],card["last_output"]["text"],card["api"]["reason"],card["last_diagnostic_reply"]]
+        original=gettrace()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            try:
+                settrace(watch)
+                older=pool.submit(case.send,mid,a)
+                assert returned.wait(6), "missing first commit"
+                case.mode=second
+                case.reply_text="Success B"
+                status_b,reply_b=case.send(mid,b)
+                interim=get()
+            finally:
+                release.set()
+                settrace(original)
+            status_a,reply_a=older.result(10)
+        final=get()
+        count=len(case.observed)
+        budget=ledger.recover()
+        raw=case.cards.checks_path.read_bytes()
+        assert status_a==status_b==200 and count==2 and len(budget.attempts)==2
+        for orig in (a,b):
+            assert case.send(mid,orig)[0]==200
+        again=get()
+        assert raw==case.cards.checks_path.read_bytes() and budget==ledger.recover() and count==len(case.observed)
+        assert len(order)==2 and order[0]==("A","SUCCEEDED") and order[1][0]=="B"
+        assert interim[0]=={"denied":"error","timeout":"unknown","answer":"reply"}[second]
+        same=interim[:3]==final[:3]==again[:3]
+        print(json.dumps(dict(second=second,completed_turns=order,outcomes=[reply_a["outcome"],reply_b["outcome"]],
+                  while_A_paused=interim,after_release=final,after_replay=again,posts=count,attempts=len(budget.attempts),
+                  latest_preserved=same),ensure_ascii=False),flush=True)
+        return same
+    finally:
+        case.doCleanups()
+
+tests=[scenario(kind) for kind in (sys.argv[1:] or ["denied","timeout","answer"])]
+assert all(tests), "earlier committed turn masked the later diagnostic result on the server"

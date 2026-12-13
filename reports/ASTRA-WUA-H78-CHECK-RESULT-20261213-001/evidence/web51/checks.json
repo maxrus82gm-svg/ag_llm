@@ -1,0 +1,256 @@
+{
+  "task_id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+  "history_id": "H-CODEX-000079",
+  "source": "9e4cab7029fd0832018bff4b2548b09a503caf3c",
+  "reviewer": "WEB_51",
+  "date": "2026-12-13",
+  "independent": "REVISE",
+  "real_posts": 0,
+  "assignment": {
+    "path": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/handoff_task.md",
+    "sha256": "5e3fb60b83a4a97ca3ed527f52073d19c5e1561c029c5b58062de69648511a5f"
+  },
+  "author_report": {
+    "path": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/report.md",
+    "sha256": "ac142dccd65d220acabca818be236055b544c33d9a2c720dbdb405c2279520ed"
+  },
+  "source_manifest_sha256": "81659412ad771dfeee390d8b4184a80513b2fff0d6d9f77ec4def3dc9bafb2c6",
+  "tool_audit": {
+    "result": "PASS",
+    "sources": 459,
+    "source_sha256": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+    "runs": 70,
+    "python_executions": 459,
+    "node": 245,
+    "web51_repeats": 5,
+    "edge_reads": 20,
+    "screens": 8
+  },
+  "tool_replay": {
+    "baseline": "c41f91699217b09b9585a07bb0f4aea328c15eedfb60c91c920cf3b445684cbb",
+    "candidate": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+    "restored": 459,
+    "rollback": 6,
+    "excluded": [],
+    "forward": 6,
+    "result": "PASS"
+  },
+  "submitted_canonical_files": 71,
+  "transfer_files": 136,
+  "matching_blobs": 65,
+  "preserved_logs": 70,
+  "transfer_original_manifest": "9850c1e137dad91861b5ef6a2fb9d2db1902de4441155391be6eff64c3001f1f",
+  "home_normalized_sources": 459,
+  "home_log_identical_bytes": 70,
+  "previous_issues": [
+    [
+      "H-CODEX-000005",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000005",
+      "assignment",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000003",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000004",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CHATGPT-000001",
+      "assignment",
+      "CRLF only"
+    ],
+    [
+      "H-CHATGPT-000001",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CHATGPT-000026",
+      "assignment",
+      "different"
+    ],
+    [
+      "H-CHATGPT-000026",
+      "report",
+      "different"
+    ],
+    [
+      "H-CLAUDE-000002",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000024",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000001",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000001",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000002",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000052",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000034",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000033",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000037",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000028",
+      "review",
+      "missing sha256"
+    ],
+    [
+      "H-CODEX-000010",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000032",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000008",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000009",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000046",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000006",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000045",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000044",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000007",
+      "legacy",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000068",
+      "report",
+      "CRLF only"
+    ],
+    [
+      "H-CODEX-000056",
+      "report",
+      "CRLF only"
+    ]
+  ],
+  "source_references_before_review": 301,
+  "record_count": 121,
+  "git_blobs": {
+    "rt002_multimodel_reconciliation.json": "01d788cdd47a77cb8d5e81c68787488ee0ee5a54",
+    "test_web_alarm_api_constructor.py": "5730680735dd933f49afef89c975cd43ad39e795",
+    "test_web_alarm_api_model_diagnostics.py": "256a82a29130c1ee797aae864363f24ed981b310",
+    "test_web_alarm_api_profiles.py": "5ef1301dcf482324e3fe4de52f70c85905bf8ad7",
+    "test_web_alarm_colibri_bridge_transport.py": "0ee4799126d38837b96539c63d503ee7c4df7daf",
+    "test_web_alarm_evm_ui.js": "e95798de73dd2feca9d550cd196ce8829aa2a341",
+    "test_web_alarm_ordinary_application.py": "67b233d072fb87d5347bd9cf8861d6e794c7ae4f",
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py": "9a2c5fdb47bb2f4182325a6b59714306d6563748",
+    "web_alarm/model_cards.py": "aa71c8d86519f0565ec96bd5082e279484e982c6",
+    "web_alarm/ordinary_provider.py": "f6168d976c5bacc7b4a8fe6ccb1b909134b550c0",
+    "web_alarm/server.py": "76d3d00c5288417ae1661cae2bfd7f0c043577b8",
+    "web_alarm/turn_service.py": "40e5e2df12067d23386df655040cbb7c3144f13b",
+    "web_alarm/ui.py": "168f0c6bf2626eed45c3c320b5dbe8c5bd274570"
+  },
+  "module_counts": {
+    "api-trio": {
+      "test_web_alarm_api_profiles ok": 14,
+      "test_web_alarm_api_constructor ok": 10,
+      "test_web_alarm_api_model_diagnostics ok": 10
+    },
+    "api": {
+      "test_web_alarm_api_model_diagnostics ok": 10,
+      "test_web_alarm_api_profiles ok": 14,
+      "test_web_alarm_api_constructor ok": 10,
+      "test_web_alarm_model_cards ok": 39,
+      "test_web_alarm_evm_unified ok": 4,
+      "test_web_alarm_external_api skipped": 13,
+      "test_web_alarm_external_api ok": 5,
+      "test_web_alarm_blueprints ok": 16
+    },
+    "colibri-all": {
+      "test_web_alarm_colibri_bridge_transport ok": 33,
+      "test_web_alarm_colibri_bridge_transport skipped": 2
+    }
+  },
+  "web50": [
+    "PASS one catalog, no persistence and no generation",
+    "PASS one save without second provider request",
+    "PASS two editors: stale write does not change title or append model",
+    "PASS wrong owner cannot change connection",
+    "PASS duplicate wire rejected atomically",
+    "PASS mixed edit + add preserves previous assignment",
+    "PASS no repeated calls or generation, synthetic value absent in readback"
+  ],
+  "evidence_sha256": {
+    "ci.json": "ec9fc50f6cce78bbb2dfaad31fa2c6eaa05ab7f4986918aff03da129ce08de8c",
+    "control79.py.txt": "fa1d2609e0e0ebd2856053a3bac16a4deea87c5a250e40dca3d12dd44a9ad81e",
+    "loop.py.txt": "3e3c34a6eab7ca98b8148108a9242c21b02c780747541850e7d61a11714b2e7d",
+    "observations.json": "4c068942c2e78a5e28352d4927e456bf36e4d8a8264e94b92a97ac57ae994a9c",
+    "ordering79.py.txt": "f29361f837e6d3268075e780f025219184dffedd4f83b0f378bff76d90a994df",
+    "original-cases.json": "c364bee1f7f2cd597e56c563e68734b0dd3556d90e5ad5683806b8af50d10474",
+    "projection79.py.txt": "770be656cd8d1261e67628883f68221586436c981a60f00506c4a3efbcce0c09",
+    "readonly.py.txt": "64fd3805cb670c3dc59ca7f954ff932c6a66e58967bd21db6017a6deaf19549b",
+    "reopen79.cjs.txt": "a31d3b2a4c06c4b209f6a42f40921942e85126d1496cf20a306631b05e56f637",
+    "repeat-13dec.json": "6fc56c7bfbea156e426cad5273e073642d10e9a0eac9525ead4fbd189de986ca",
+    "repeat.cjs.txt": "2a5823a90a4dc8e9d1ee373944e8344f30d1f05c6dbdf2d7de82a3817aff6b32",
+    "submitted-record.json": "cf5a9ee78f433cff983eef427d1a607fde941696b584f36579c50a579c84c8f1",
+    "transfer-manifest.json": "9850c1e137dad91861b5ef6a2fb9d2db1902de4441155391be6eff64c3001f1f",
+    "two.cjs.txt": "16701103897fcb877af5bc3e4972913c99e77139dc096f14af5f488f93f29b6c",
+    "ui.cjs.txt": "d5f7b65b3600a93aad89a813758d919e0cb67aef6fd07e0a5d46a72f23bc16be"
+  }
+}

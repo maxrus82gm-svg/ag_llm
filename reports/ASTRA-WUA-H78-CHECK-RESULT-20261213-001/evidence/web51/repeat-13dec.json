@@ -1,0 +1,411 @@
+{
+  "exits": {
+    "control79": 0,
+    "projection79": 1,
+    "reopen79": 1
+  },
+  "data": {
+    "control79": [
+      {
+        "second": "denied",
+        "after_replay": [
+          "error",
+          "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.",
+          "LAST_CHECK_FAILED",
+          "Success A"
+        ],
+        "posts": 2,
+        "attempts": 2,
+        "latest_preserved": true
+      },
+      {
+        "second": "timeout",
+        "after_replay": [
+          "unknown",
+          "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.",
+          "LAST_OUTCOME_UNKNOWN",
+          "Success A"
+        ],
+        "posts": 2,
+        "attempts": 2,
+        "latest_preserved": true
+      },
+      {
+        "second": "answer",
+        "after_replay": [
+          "reply",
+          "Success B",
+          "CONFIRMED",
+          "Success B"
+        ],
+        "posts": 2,
+        "attempts": 2,
+        "latest_preserved": true
+      }
+    ],
+    "projection79": [
+      {
+        "second": "denied",
+        "completed_turns": [
+          [
+            "A",
+            "SUCCEEDED"
+          ],
+          [
+            "B",
+            "FAILED"
+          ]
+        ],
+        "outcomes": [
+          "CONFIRMED",
+          "FAILED"
+        ],
+        "while_A_paused": [
+          "error",
+          "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.",
+          "LAST_CHECK_FAILED",
+          ""
+        ],
+        "after_release": [
+          "reply",
+          "Success A",
+          "CONFIRMED",
+          "Success A"
+        ],
+        "after_replay": [
+          "reply",
+          "Success A",
+          "CONFIRMED",
+          "Success A"
+        ],
+        "posts": 2,
+        "attempts": 2,
+        "snapshots": [
+          {
+            "last_output": {
+              "kind": "error",
+              "at": "2026-12-13T14:33:02.776052+00:00",
+              "text": "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения."
+            },
+            "last_diagnostic_reply": "",
+            "last_reply_at": null,
+            "api": {
+              "indicator": "RED_CROSS",
+              "color": "red",
+              "last_success_source": null,
+              "last_success_at": null,
+              "reason": "LAST_CHECK_FAILED"
+            },
+            "history": [
+              "FAILED"
+            ]
+          },
+          {
+            "last_output": {
+              "kind": "reply",
+              "at": "2026-12-13T14:33:02.886929+00:00",
+              "text": "Success A"
+            },
+            "last_diagnostic_reply": "Success A",
+            "last_reply_at": "2026-12-13T14:33:02.886929+00:00",
+            "api": {
+              "indicator": "GREEN",
+              "color": "green",
+              "last_success_source": "diagnostic",
+              "last_success_at": "2026-12-13T14:33:02.886929+00:00",
+              "reason": "CONFIRMED"
+            },
+            "history": [
+              "FAILED",
+              "CONFIRMED"
+            ]
+          },
+          {
+            "last_output": {
+              "kind": "reply",
+              "at": "2026-12-13T14:33:02.886929+00:00",
+              "text": "Success A"
+            },
+            "last_diagnostic_reply": "Success A",
+            "last_reply_at": "2026-12-13T14:33:02.886929+00:00",
+            "api": {
+              "indicator": "GREEN",
+              "color": "green",
+              "last_success_source": "diagnostic",
+              "last_success_at": "2026-12-13T14:33:02.886929+00:00",
+              "reason": "CONFIRMED"
+            },
+            "history": [
+              "FAILED",
+              "CONFIRMED"
+            ]
+          }
+        ],
+        "latest_preserved": false
+      },
+      {
+        "second": "timeout",
+        "completed_turns": [
+          [
+            "A",
+            "SUCCEEDED"
+          ],
+          [
+            "B",
+            "UNKNOWN"
+          ]
+        ],
+        "outcomes": [
+          "CONFIRMED",
+          "UNKNOWN"
+        ],
+        "while_A_paused": [
+          "unknown",
+          "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.",
+          "LAST_OUTCOME_UNKNOWN",
+          ""
+        ],
+        "after_release": [
+          "reply",
+          "Success A",
+          "CONFIRMED",
+          "Success A"
+        ],
+        "after_replay": [
+          "reply",
+          "Success A",
+          "CONFIRMED",
+          "Success A"
+        ],
+        "posts": 2,
+        "attempts": 2,
+        "snapshots": [
+          {
+            "last_output": {
+              "kind": "unknown",
+              "at": "2026-12-13T14:33:06.519936+00:00",
+              "text": "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет."
+            },
+            "last_diagnostic_reply": "",
+            "last_reply_at": null,
+            "api": {
+              "indicator": "UNKNOWN",
+              "color": "unknown",
+              "last_success_source": null,
+              "last_success_at": null,
+              "reason": "LAST_OUTCOME_UNKNOWN"
+            },
+            "history": [
+              "UNKNOWN"
+            ]
+          },
+          {
+            "last_output": {
+              "kind": "reply",
+              "at": "2026-12-13T14:33:06.629786+00:00",
+              "text": "Success A"
+            },
+            "last_diagnostic_reply": "Success A",
+            "last_reply_at": "2026-12-13T14:33:06.629786+00:00",
+            "api": {
+              "indicator": "GREEN",
+              "color": "green",
+              "last_success_source": "diagnostic",
+              "last_success_at": "2026-12-13T14:33:06.629786+00:00",
+              "reason": "CONFIRMED"
+            },
+            "history": [
+              "UNKNOWN",
+              "CONFIRMED"
+            ]
+          },
+          {
+            "last_output": {
+              "kind": "reply",
+              "at": "2026-12-13T14:33:06.629786+00:00",
+              "text": "Success A"
+            },
+            "last_diagnostic_reply": "Success A",
+            "last_reply_at": "2026-12-13T14:33:06.629786+00:00",
+            "api": {
+              "indicator": "GREEN",
+              "color": "green",
+              "last_success_source": "diagnostic",
+              "last_success_at": "2026-12-13T14:33:06.629786+00:00",
+              "reason": "CONFIRMED"
+            },
+            "history": [
+              "UNKNOWN",
+              "CONFIRMED"
+            ]
+          }
+        ],
+        "latest_preserved": false
+      },
+      {
+        "second": "answer",
+        "completed_turns": [
+          [
+            "A",
+            "SUCCEEDED"
+          ],
+          [
+            "B",
+            "SUCCEEDED"
+          ]
+        ],
+        "outcomes": [
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "while_A_paused": [
+          "reply",
+          "Success B",
+          "CONFIRMED",
+          "Success B"
+        ],
+        "after_release": [
+          "reply",
+          "Success A",
+          "CONFIRMED",
+          "Success A"
+        ],
+        "after_replay": [
+          "reply",
+          "Success A",
+          "CONFIRMED",
+          "Success A"
+        ],
+        "posts": 2,
+        "attempts": 2,
+        "snapshots": [
+          {
+            "last_output": {
+              "kind": "reply",
+              "at": "2026-12-13T14:33:10.098378+00:00",
+              "text": "Success B"
+            },
+            "last_diagnostic_reply": "Success B",
+            "last_reply_at": "2026-12-13T14:33:10.098378+00:00",
+            "api": {
+              "indicator": "GREEN",
+              "color": "green",
+              "last_success_source": "diagnostic",
+              "last_success_at": "2026-12-13T14:33:10.098378+00:00",
+              "reason": "CONFIRMED"
+            },
+            "history": [
+              "CONFIRMED"
+            ]
+          },
+          {
+            "last_output": {
+              "kind": "reply",
+              "at": "2026-12-13T14:33:10.212766+00:00",
+              "text": "Success A"
+            },
+            "last_diagnostic_reply": "Success A",
+            "last_reply_at": "2026-12-13T14:33:10.212766+00:00",
+            "api": {
+              "indicator": "GREEN",
+              "color": "green",
+              "last_success_source": "diagnostic",
+              "last_success_at": "2026-12-13T14:33:10.212766+00:00",
+              "reason": "CONFIRMED"
+            },
+            "history": [
+              "CONFIRMED",
+              "CONFIRMED"
+            ]
+          },
+          {
+            "last_output": {
+              "kind": "reply",
+              "at": "2026-12-13T14:33:10.212766+00:00",
+              "text": "Success A"
+            },
+            "last_diagnostic_reply": "Success A",
+            "last_reply_at": "2026-12-13T14:33:10.212766+00:00",
+            "api": {
+              "indicator": "GREEN",
+              "color": "green",
+              "last_success_source": "diagnostic",
+              "last_success_at": "2026-12-13T14:33:10.212766+00:00",
+              "reason": "CONFIRMED"
+            },
+            "history": [
+              "CONFIRMED",
+              "CONFIRMED"
+            ]
+          }
+        ],
+        "latest_preserved": false
+      }
+    ],
+    "reopen79": [
+      {
+        "second": "denied",
+        "shown": [
+          [
+            "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.",
+            "output error",
+            "RED_CROSS"
+          ],
+          [
+            "Success A",
+            "output reply",
+            "GREEN"
+          ],
+          [
+            "Success A",
+            "output reply",
+            "GREEN"
+          ]
+        ],
+        "correct": false
+      },
+      {
+        "second": "timeout",
+        "shown": [
+          [
+            "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.",
+            "output info",
+            "UNKNOWN"
+          ],
+          [
+            "Success A",
+            "output reply",
+            "GREEN"
+          ],
+          [
+            "Success A",
+            "output reply",
+            "GREEN"
+          ]
+        ],
+        "correct": false
+      },
+      {
+        "second": "answer",
+        "shown": [
+          [
+            "Success B",
+            "output reply",
+            "GREEN"
+          ],
+          [
+            "Success A",
+            "output reply",
+            "GREEN"
+          ],
+          [
+            "Success A",
+            "output reply",
+            "GREEN"
+          ]
+        ],
+        "correct": false
+      }
+    ]
+  }
+}
