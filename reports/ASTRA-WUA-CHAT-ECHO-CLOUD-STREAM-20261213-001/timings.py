@@ -98,6 +98,6 @@ if __name__=='__main__':
     assert __debug__
     pkg=Path(__file__).resolve().parent
     ev=pkg/'evidence'
-    matrix,doc=build(ev/'logs/edgeRed7.txt',ev/'logs/edgeFinal.txt')
+    matrix,doc=build(ev/'logs/edgeRed7.txt',ev/'logs/edgeQuiet.txt')
     assert json.loads((ev/'matrix.json').read_bytes())==matrix and (pkg/'timings.md').read_text('utf8')==doc
     print('PASS 4 paired requests / 8 correlation IDs / 4 gap observations')

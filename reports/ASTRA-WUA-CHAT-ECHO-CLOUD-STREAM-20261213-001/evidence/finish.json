@@ -1,0 +1,137 @@
+{
+  "command": "finish",
+  "card": "Документация/000_Задачи Codex.md",
+  "steps": [
+    {
+      "command": "check",
+      "card_sha256": "0cd43376f520883769f187741bedca240967e978f56277c7b396cd1074fb3a7a",
+      "eol": "CRLF",
+      "marker_lines": {
+        "b1b": 54,
+        "b1e": 490,
+        "b11b": 496,
+        "b11e": 522
+      },
+      "block1": {
+        "state": "TASK",
+        "task_id": "ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001",
+        "problems": [],
+        "title": "",
+        "lines": 435
+      },
+      "block1_1": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001",
+        "copy_sha256": "0d74f97eedd92148f0573f943e610dff113c88ea5cdb0c0683aa39591408d323",
+        "history_id": "H-CODEX-000080",
+        "history_record": "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/task_record.json",
+        "problems": []
+      },
+      "problems": [],
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "mode": "dry-run",
+      "task_id": "ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "old_card_sha256": "0cd43376f520883769f187741bedca240967e978f56277c7b396cd1074fb3a7a",
+      "previous_slot": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001",
+        "copy_sha256": "0d74f97eedd92148f0573f943e610dff113c88ea5cdb0c0683aa39591408d323",
+        "publication": "NOT VERIFIED",
+        "archived": "IN_SNAPSHOT",
+        "action": "REUSED",
+        "locator": "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/handoff_task.md",
+        "archive_sha256": "01055af2c54cf1b2b37d0ccbac10d6d9d4c33aedf68f8583c104e6130b75dd18"
+      },
+      "history_id": "H-CODEX-000081",
+      "new_card_sha256": "b9b86782a0b23f9576d6aa08bf1708cfec6bba5cf27063d6b47629ff7d903243",
+      "copy_sha256_lf": "3bad6e25125bb178097da80fc38757dbecddffb2e05341e202477535b3a47aba",
+      "copy_lines": 435,
+      "copied_exact": true,
+      "outside_slots_unchanged": true,
+      "block1_after": "WAITING",
+      "eol": "CRLF",
+      "snapshot": "reports/ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001/handoff_task.md",
+      "snapshot_state": "NEW",
+      "chat_amendments": 1,
+      "result": "DRY RUN OK",
+      "planned_action": "ROTATED"
+    },
+    {
+      "command": "apply",
+      "mode": "apply",
+      "task_id": "ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "old_card_sha256": "0cd43376f520883769f187741bedca240967e978f56277c7b396cd1074fb3a7a",
+      "previous_slot": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001",
+        "copy_sha256": "0d74f97eedd92148f0573f943e610dff113c88ea5cdb0c0683aa39591408d323",
+        "publication": "NOT VERIFIED",
+        "archived": "IN_SNAPSHOT",
+        "action": "REUSED",
+        "locator": "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/handoff_task.md",
+        "archive_sha256": "01055af2c54cf1b2b37d0ccbac10d6d9d4c33aedf68f8583c104e6130b75dd18"
+      },
+      "history_id": "H-CODEX-000081",
+      "new_card_sha256": "b9b86782a0b23f9576d6aa08bf1708cfec6bba5cf27063d6b47629ff7d903243",
+      "copy_sha256_lf": "3bad6e25125bb178097da80fc38757dbecddffb2e05341e202477535b3a47aba",
+      "copy_lines": 435,
+      "copied_exact": true,
+      "outside_slots_unchanged": true,
+      "block1_after": "WAITING",
+      "eol": "CRLF",
+      "snapshot": "reports/ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001/handoff_task.md",
+      "snapshot_state": "NEW",
+      "chat_amendments": 1,
+      "history": {
+        "id": "ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001",
+        "history_id": "H-CODEX-000081",
+        "record": "reports/ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001/task_record.json",
+        "status": "SUBMITTED / REVIEW PENDING",
+        "review": "NOT VERIFIED"
+      },
+      "snapshot_sha256": "3a8fa9e676de67332da0e0f6212c036b55b1d6420bb13da104e6f6aa11c82c6c",
+      "result": "ROTATED",
+      "card_unchanged": false
+    },
+    {
+      "command": "readback",
+      "card_sha256": "b9b86782a0b23f9576d6aa08bf1708cfec6bba5cf27063d6b47629ff7d903243",
+      "eol": "CRLF",
+      "marker_lines": {
+        "b1b": 54,
+        "b1e": 56,
+        "b11b": 62,
+        "b11e": 500
+      },
+      "block1": {
+        "state": "WAITING",
+        "problems": [],
+        "lines": 1
+      },
+      "block1_1": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001",
+        "copy_sha256": "3bad6e25125bb178097da80fc38757dbecddffb2e05341e202477535b3a47aba",
+        "history_id": "H-CODEX-000081",
+        "history_record": "reports/ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001/task_record.json",
+        "problems": []
+      },
+      "problems": [],
+      "result": "OK"
+    }
+  ],
+  "result": "ROTATED",
+  "task_id": "ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001",
+  "history": {
+    "id": "ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001",
+    "history_id": "H-CODEX-000081",
+    "record": "reports/ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+  }
+}

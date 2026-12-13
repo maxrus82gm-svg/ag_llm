@@ -1,0 +1,22 @@
+seeded 222 legacy user rows + 1 verified pair
+failed at cloud model confirms 0 undefined DOM 18
+
+NODE_FAILURE 1 [27980:10884:1213/230448.694:ERROR:chrome\browser\task_manager\providers\fallback_task_provider.cc:1
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001\run_edge.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001\browser.py", line 259, in <module>
+    assert job.returncode==0
+           ^^^^^^^^^^^^^^^^^
+AssertionError

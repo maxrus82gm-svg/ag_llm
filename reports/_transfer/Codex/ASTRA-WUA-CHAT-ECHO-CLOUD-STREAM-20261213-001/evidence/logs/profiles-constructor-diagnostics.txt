@@ -1,0 +1,53 @@
+test_errors_are_distinct_and_never_echo_draft (test_web_alarm_api_profiles.CatalogTests.test_errors_are_distinct_and_never_echo_draft) ... ok
+test_native_server_credentials_do_not_enter_draft_transport (test_web_alarm_api_profiles.CatalogTests.test_native_server_credentials_do_not_enter_draft_transport) ... ok
+test_revision_change_inside_get_discards_late_catalog (test_web_alarm_api_profiles.CatalogTests.test_revision_change_inside_get_discards_late_catalog) ... ok
+test_unsaved_key_dedup_empty_saved_and_no_generation (test_web_alarm_api_profiles.CatalogTests.test_unsaved_key_dedup_empty_saved_and_no_generation) ... ok
+test_wrong_destination_owner_token_and_stale_cas_refused (test_web_alarm_api_profiles.CatalogTests.test_wrong_destination_owner_token_and_stale_cas_refused) ... ok
+test_eight_masks_legacy_writer_ratings_and_restart (test_web_alarm_api_profiles.ProfileTests.test_eight_masks_legacy_writer_ratings_and_restart) ... ok
+test_four_destinations_independent_and_no_implicit_removal (test_web_alarm_api_profiles.ProfileTests.test_four_destinations_independent_and_no_implicit_removal) ... ok
+test_invalid_batch_rolls_back_even_after_valid_first_row (test_web_alarm_api_profiles.ProfileTests.test_invalid_batch_rolls_back_even_after_valid_first_row) ... ok
+test_legacy_read_is_pure_and_visibility_does_not_change_authority (test_web_alarm_api_profiles.ProfileTests.test_legacy_read_is_pure_and_visibility_does_not_change_authority) ... ok
+test_malformed_preferences_and_secret_in_message_are_atomic (test_web_alarm_api_profiles.ProfileTests.test_malformed_preferences_and_secret_in_message_are_atomic) ... ok
+test_rotation_storage_error_retains_old_key_and_metadata (test_web_alarm_api_profiles.ProfileTests.test_rotation_storage_error_retains_old_key_and_metadata) ... ok
+test_same_wire_separate_owners_and_connections (test_web_alarm_api_profiles.ProfileTests.test_same_wire_separate_owners_and_connections) ... ok
+test_scoped_delete_toggle_and_server_access (test_web_alarm_api_profiles.ProfileTests.test_scoped_delete_toggle_and_server_access) ... ok
+test_template_excludes_user_name_key_and_model (test_web_alarm_api_profiles.ProfileTests.test_template_excludes_user_name_key_and_model) ... ok
+test_all_native_models_share_oauth_profiles_preserve_ids_and_names (test_web_alarm_api_constructor.ConstructorTests.test_all_native_models_share_oauth_profiles_preserve_ids_and_names) ... ok
+test_cloud_name_is_a_default_not_a_wire_id_or_a_forced_alias (test_web_alarm_api_constructor.ConstructorTests.test_cloud_name_is_a_default_not_a_wire_id_or_a_forced_alias) ... ok
+test_concurrent_cas_retains_winner_and_one_key (test_web_alarm_api_constructor.ConstructorTests.test_concurrent_cas_retains_winner_and_one_key) ... ok
+test_definitions_and_protocols (test_web_alarm_api_constructor.ConstructorTests.test_definitions_and_protocols) ... ok
+test_independent_profiles_one_key_many_models_and_no_disclosure (test_web_alarm_api_constructor.ConstructorTests.test_independent_profiles_one_key_many_models_and_no_disclosure) ... ok
+test_legacy_read_migrate_replay_stale_write_and_secret (test_web_alarm_api_constructor.ConstructorTests.test_legacy_read_migrate_replay_stale_write_and_secret) ... ok
+test_native_alias_restart_and_server_owned_oauth (test_web_alarm_api_constructor.ConstructorTests.test_native_alias_restart_and_server_owned_oauth) ... ok
+test_other_profile_changes_and_model_toggle_fence_old_pin (test_web_alarm_api_constructor.ConstructorTests.test_other_profile_changes_and_model_toggle_fence_old_pin) ... ok
+test_refused_edits_are_atomic (test_web_alarm_api_constructor.ConstructorTests.test_refused_edits_are_atomic) ... ok
+test_templates_for_saved_manual_wires_outlive_profile_without_grant (test_web_alarm_api_constructor.ConstructorTests.test_templates_for_saved_manual_wires_outlive_profile_without_grant) ... ok
+test_catalog_beyond_old_row_cap_and_last_model_is_selectable_without_preflight (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_catalog_beyond_old_row_cap_and_last_model_is_selectable_without_preflight) ... ok
+test_completed_diagnostic_publishes_late_without_replacing_newer_result (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_completed_diagnostic_publishes_late_without_replacing_newer_result) ... ok
+test_completion_cannot_cross_profile_or_settings_change_before_write (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_completion_cannot_cross_profile_or_settings_change_before_write) ... ok
+test_completion_position_survives_equal_and_decreasing_server_clocks (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_completion_position_survives_equal_and_decreasing_server_clocks) ... ok
+test_diagnostic_result_is_current_across_reopen_chat_and_replay (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_diagnostic_result_is_current_across_reopen_chat_and_replay) ... ok
+test_empty_secondary_probe_needs_preview_and_has_no_side_effects (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_empty_secondary_probe_needs_preview_and_has_no_side_effects) ... ok
+test_exact_context_identity_ledger_replay_and_zero_working_history (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_exact_context_identity_ledger_replay_and_zero_working_history) ... ok
+test_h78_stale_reply_projection_without_rewriting_history (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_h78_stale_reply_projection_without_rewriting_history) ... ok
+test_parallel_diagnostics_follow_completion_not_request_order (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_parallel_diagnostics_follow_completion_not_request_order) ... ok
+test_registered_secondary_ordinary_chat_and_recovery (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_registered_secondary_ordinary_chat_and_recovery) ... ok
+test_stale_foreign_and_nontext_denied_without_io (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_stale_foreign_and_nontext_denied_without_io) ... ok
+test_unknown_wrong_wire_and_denial_do_not_repeat_or_erase_prior_success (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_unknown_wrong_wire_and_denial_do_not_repeat_or_erase_prior_success) ... ok
+test_blocked_revoked_disabled_or_missing_target_no_generation (test_web_alarm_api_model_diagnostics.NativeDiagnostics.test_blocked_revoked_disabled_or_missing_target_no_generation) ... ok
+test_native_catalog_never_grants_then_restore_preserves_salt_and_exact_context (test_web_alarm_api_model_diagnostics.NativeDiagnostics.test_native_catalog_never_grants_then_restore_preserves_salt_and_exact_context) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 150.928s
+
+OK
+MOCK TRANSPORT ONLY 2051 rows, one GET, zero implicit generation, explicit last ID Cloud/Chat-2050
+MOCK TRANSPORT ONLY One {"model": "GigaChat/GigaChat-4-37B-A3", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+MOCK TRANSPORT ONLY One {"model": "GigaChat/GigaChat-4-708B-A41", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+MOCK TRANSPORT ONLY Two {"model": "GigaChat/GigaChat-4-37B-A3", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+MOCK TRANSPORT ONLY Two {"model": "GigaChat/GigaChat-4-708B-A41", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+MOCK TRANSPORT ONLY wrong FAILED cloudru_model_mismatch
+MOCK TRANSPORT ONLY denied FAILED provider_http_401
+MOCK TRANSPORT ONLY timeout UNKNOWN transport_failed_after_start
+MOCK TRANSPORT ONLY native ACTIVE/RESTORE_REQUIRED stable_salt=True {"model":"GigaChat-2","stream":false,"max_tokens":128,"messages":[{"role":"user","content":"  Контроль 🌿\nТолько это сообщение.  "}]}
+OFFLINE_NETWORK_DENIALS=0

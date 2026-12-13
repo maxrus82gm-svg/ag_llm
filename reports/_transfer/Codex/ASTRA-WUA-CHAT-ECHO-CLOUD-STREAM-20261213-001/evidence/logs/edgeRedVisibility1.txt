@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001\run_edge.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001\visibility.py", line 46, in <module>
+    pid=save(api_profile=owner,connection=draft(title="Cloud demo",api_key="SYNTHETIC-only-visibility"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>\reports\ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001\visibility.py", line 43, in save
+    assert status==200,status
+           ^^^^^^^^^^^
+AssertionError: 400

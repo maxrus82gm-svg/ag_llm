@@ -1,0 +1,39 @@
+{
+  "label": "redUI",
+  "layout": "dev",
+  "kind": "js",
+  "args": [
+    "test_web_alarm_ultra_chat_ui.js"
+  ],
+  "cmd": [
+    "C:\\Program Files\\nodejs\\node.EXE",
+    "--test",
+    "test_web_alarm_ultra_chat_ui.js"
+  ],
+  "exit": 1,
+  "seconds": 1.61,
+  "raw_sha256": "a909143dddf9c5dc895e520bcd1839da21d362d9046561c555f9d0ed1325965f",
+  "files": {
+    "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+    "web_alarm/turn_service.py": "1233ba7b2812d5c2e6c684d340cf20e42241fc4720cc920d1f6e46d8c0d26808",
+    "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+    "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+    "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+    "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "f3c4a27f9e0640d258d2b888ed3295f6a9c949ee81ef35bb6fa251f23256f455",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+    "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+    "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+    "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378"
+  },
+  "summary": [
+    "# tests 94",
+    "# pass 90",
+    "# fail 4",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0"
+  ]
+}
