@@ -488,7 +488,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 #apiSearch{padding-left:42px}
 #apiCatalogRead{width:184px}
 .api-table,.api-facts,#apiSecurity{border:1px solid var(--stroke);border-radius:10px;overflow:hidden;background:var(--np-row)}
-.api-gridrow{display:grid;grid-template-columns:minmax(0,1.3fr) 17% 9% 16% 12% 22%;align-items:center;min-height:47px;border-top:1px solid var(--stroke);padding:0 14px}
+.api-gridrow{display:grid;grid-template-columns:minmax(0,1.3fr) 15% 15% 14% 11% 22%;align-items:center;min-height:47px;border-top:1px solid var(--stroke);padding:0 14px}
 .api-gridrow>span{display:flex;align-items:center;gap:9px;padding:4px;overflow-wrap:anywhere;font-size:13px}
 .api-gridrow>span:nth-child(3),.api-gridrow>span:nth-child(4){justify-content:center}
 .api-table>.api-gridrow{background:var(--np-field);border:none;min-height:43px;padding:0 14px;margin:0;font-weight:700}
@@ -689,7 +689,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div id="chatNotice" class="notice" role="status" hidden></div>
 <button type="button" id="chatOlder" hidden>Показать ранее</button>
 <div id="chatScroll" class="chat-scroll" tabindex="0" aria-label="Сообщения и поток генерации"><ol id="chatHistory" class="chat-history" aria-label="История диалога"></ol>
-<div id="chatColibriProgress" class="msg" hidden><details id="chatColibriDetails" open><summary>Рассуждения локальной модели</summary><div id="chatColibriReasoning" class="msg-text"></div></details><p id="chatColibriPartialLabel" hidden>Незавершённый ответ (не сохранён как итоговый)</p><div id="chatColibriPartial" class="msg-text" hidden></div></div></div>
+<div id="chatColibriProgress" class="msg" hidden><details id="chatColibriDetails" open><summary>Рассуждения локальной модели</summary><div id="chatColibriReasoning" class="msg-text"></div></details><p id="chatColibriPartialLabel" hidden>Незавершённый ответ (не сохранён как итоговый)</p><div id="chatColibriPartial" class="msg-text" hidden></div><div id="chatFirstVisible" class="msg-metrics" hidden></div></div></div>
 <p id="chatUsage" class="muted" role="status" aria-live="polite" hidden></p>
 <details id="chatPreferences" hidden><summary>Настройки этого чата</summary>
 <label>Порог предложения сжатия, токенов <input id="chatContextTokens" type="number" min="1" step="1"></label>
@@ -964,7 +964,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <h4>Выбор моделей</h4><div class="api-sub" id="apiModelConnection"></div>
 <div class="api-search"><div><span id="apiFindIcon" aria-hidden="true"></span><input type="search" id="apiSearch" placeholder="Найти модель" aria-label="Найти модель по названию или ID" disabled></div><button type="button" id="apiCatalogRead" disabled>Обновить каталог</button></div>
 <div class="api-table" role="table" aria-label="Модели подключения">
-<div class="api-gridrow" role="row"><span role="columnheader">Модель</span><span role="columnheader">В Нейрополисе</span><span role="columnheader">В чат</span><span role="columnheader">В блюпринты</span><span role="columnheader">В обзор</span><span role="columnheader">Генерация</span></div>
+<div class="api-gridrow" role="row"><span role="columnheader">Модель</span><span role="columnheader">В Нейрополисе</span><span role="columnheader">Показывать в списке чата</span><span role="columnheader">В блюпринты</span><span role="columnheader">В обзор</span><span role="columnheader">Генерация</span></div>
 <div id="apiRows" role="rowgroup"></div></div>
 <div class="api-row api-info"><button type="button" class="api-link" id="apiAddModel" disabled>＋ Ввести ID вручную</button><span id="apiAdded" class="api-note"></span></div>
 <div class="api-search" id="apiManual" hidden><input id="externalApiModel" aria-label="ID модели у провайдера" maxlength="128" placeholder="ID модели у провайдера" autocomplete="off" spellcheck="false"><button type="button" id="apiManualApply">Добавить по ID</button></div>
@@ -1655,7 +1655,7 @@ async function savePreference(c,item,patch){
 }
 function quickVisibility(c){
   const box=element('div',null,'api-quick');
-  for(const [k,text] of [['chat','В чат'],['blueprints','В блюпринты']]){
+  for(const [k,text] of [['chat','Показывать в списке чата'],['blueprints','В блюпринты']]){
     const label=element('label');label.append(personalSwitch(c,k,text),element('span',text));box.append(label)
   }
   return box
@@ -2781,6 +2781,7 @@ function refreshApiChoices(){
     if(!apiSession.owner||evm.window.preview?.api_profile!==apiSession.owner)closeWindow();else fillWindow()
   }
   if(picker.open){if(modelChat())renderModelOptions(false);else closePicker(false)}
+  if(chat.started&&chatTurn.ordinary)renderTurnComposer();
   window.UltraBlueprint?.refreshModels?.();
 }
 function publishApiSelection(){
@@ -2976,7 +2977,7 @@ function renderApiRows(){
   const cell=(label='')=>{const el=element('span');el.setAttribute('role','cell');if(label)el.setAttribute('data-label',label);return el};
   const list=matched.map(r=>{
     const row=element('div','','api-gridrow');row.setAttribute('role','row');
-    const name=cell(),status=cell('В Нейрополисе'),inChat=cell('В чат'),inBlueprints=cell('В блюпринты'),overview=cell('В обзор'),test=cell('Генерация');
+    const name=cell(),status=cell('В Нейрополисе'),inChat=cell('Показывать в списке чата'),inBlueprints=cell('В блюпринты'),overview=cell('В обзор'),test=cell('Генерация');
     function flag(field,label){
       const el=element('input');el.type='checkbox';el.checked=r[field];el.disabled=field==='add'&&!!r.id;
       el.setAttribute('aria-label',label+' · '+(r.name||r.wire));
@@ -2993,7 +2994,7 @@ function renderApiRows(){
     label.onclick=()=>expandApiRow(r.wire);
     name.append(flag('add','Добавить'),label);
     status.textContent=r.id?'Добавлена':r.add?'К добавлению':'В каталоге';
-    inChat.append(flag('chat','В чат'));inBlueprints.append(flag('blueprints','В блюпринты'));
+    inChat.append(flag('chat','Показывать в списке чата'));inBlueprints.append(flag('blueprints','В блюпринты'));
     const c=r.id?cardData(r.id):null;
     const confirmed=!editor.dirty&&!$('externalApiKey').value&&c?.api?.last_success_source==='diagnostic'&&c.api.reason==='CONFIRMED';
     const why=!r.id||editor.dirty?'Сначала сохраните изменения':playReason(c);
@@ -3393,7 +3394,8 @@ $('apiCheck').onclick=$('apiCatalogRead').onclick=checkConstructor;
 $('externalApiSave').onclick=()=>saveConstructor();$('externalApiDelete').onclick=()=>saveConstructor('delete');
 $('externalApiToggle').onclick=()=>saveConstructor('toggle');$('externalApiCancel').onclick=()=>closeWindow();
 $('evmSetReset').onclick=()=>{if(externalApiBusy)return;editor.dirty=false;return openConstructor(editor.model||null,evm.tab)};
-if(!evmChannel)window.addEventListener?.('storage',e=>{
+window.addEventListener?.('storage',e=>{
+  syncChatPending(e);
   if(!evmChannel&&apiSession.session&&e.key===profileKey()+'.check'){evm.outputs={};if(evm.view==='evm')loadEvm()}
   if(!evmChannel&&apiSession.session&&e.key===profileKey()+'.revision'){syncApiSession({kind:'model_state'});if(evm.view==='evm')loadEvm()}
   if(!evmChannel&&apiSession.session&&e.key===profileKey())syncApiSession({kind:'api_profile',session:apiSession.session,...currentSelection()})
@@ -3487,11 +3489,72 @@ function readChatDraft(){
 }
 function turnPending(){try{return JSON.parse(localStorage.getItem(turnScope())||'null')}catch(_){return null}}
 const TURN_PENDING=['ACCEPTING','READY','ATTEMPTING'];
+// One projection of the existing pending key, never inserted into chat.messages.
+function chatEcho(pending,initial=false){
+  if(!chatTurn.ordinary||pending?.agent)return;
+  const list=$('chatHistory'),box=$('chatScroll'),follow=initial||chatAtBottom(box);
+  const old=chat.echo;
+  const needed=typeof pending?.text==='string'&&!chat.messages.some(m=>m.message_id===pending.userId);
+  if($('chatNotice').textContent===EMPTY_CHAT)$('chatNotice').hidden=needed;
+  if(old?.parentNode===list){
+    if(needed&&old.echoKey===pending.key&&old.rawId===pending.userId&&old.accepted===pending.accepted)return;
+    list.replaceChildren(...Array.from(list.children).filter(node=>node!==old));
+  }
+  chat.echo=null;
+  if(!needed)return;
+  const node=chatMessage({message_id:pending.userId||'pending-'+pending.key,role:'user',text:pending.text,outcome:'request'});
+  node.echoKey=pending.key;node.rawId=pending.userId;node.accepted=pending.accepted;
+  const status=element('span',pending.accepted?'Принято':'Отправляется…','tag');
+  status.setAttribute('role','status');node.children[0].append(status);
+  chat.echo=node;list.append(node);
+  if(follow)box.scrollTop=box.scrollHeight||0;
+}
+// Only the sending page knows the monotonic start. Clock samples never enter storage.
+const screenTimes=new Map();
+function firstTextLabel(sample){
+  return 'Первый текст на экране '+(sample?.seconds==null?'—':sample.seconds.toFixed(2)+' с')
+}
+function measureChatText(node,label,sample){
+  label.textContent=firstTextLabel(sample);
+  if(!sample||sample.seconds!=null||!node.textContent.trim()||!window.requestAnimationFrame)return;
+  const visible=()=>{
+    if(!node.isConnected||document.visibilityState!=='visible')return false;
+    const rect=node.getBoundingClientRect(),box=$('chatScroll').getBoundingClientRect();
+    return rect.width>0&&rect.height>0&&rect.bottom>Math.max(0,box.top)&&rect.top<Math.min(window.innerHeight,box.bottom);
+  };
+  window.requestAnimationFrame(()=>{
+    if(!visible())return;
+    setTimeout(()=>{
+      if(!visible()||label.sample!==sample)return;
+      sample.seconds??=(performance.now()-sample.start)/1000;
+      label.textContent=firstTextLabel(sample);
+    },0);
+  });
+}
+function bindChatClock(result,scope){
+  if(scope!==turnScope()||!chat.clock||chat.clock.key!==result.idempotency_key||!result.assistant_message_id)return;
+  const id=result.assistant_message_id;
+  if(!screenTimes.has(id)){
+    if(screenTimes.size>=128)screenTimes.delete(screenTimes.keys().next().value);
+    screenTimes.set(id,chat.clock);
+  }
+}
+function showSavedChatAnswer(result){
+  if(result.state!=='SUCCEEDED'||!result.assistant_message_id||!result.answer||
+      chat.messages.some(m=>m.message_id===result.assistant_message_id))return;
+  const box=$('chatScroll'),follow=chatAtBottom(box);
+  const node=chatMessage({message_id:result.assistant_message_id,role:'assistant',outcome:'completed',
+    text:result.answer,metrics:{}});
+  $('chatHistory').append(node);
+  if(follow)box.scrollTop=box.scrollHeight||0;
+}
 function acceptChatDraft(result,scope){
   if(result?.mode!=='ORDINARY'||result.state==='ACCEPTING')return;
   const pending=JSON.parse(localStorage.getItem(scope)||'null');
-  if(!pending||pending.accepted||pending.key!==result.idempotency_key)return;
-  localStorage.setItem(scope,JSON.stringify({...pending,accepted:true}));
+  if(!pending||pending.key!==result.idempotency_key)return;
+  bindChatClock(result,scope);
+  if(pending.accepted)return;
+  localStorage.setItem(scope,JSON.stringify({...pending,accepted:true,userId:result.user_message_id}));
   const draftKey=scope+'.draft';
   if(localStorage.getItem(draftKey)===pending.text)localStorage.removeItem(draftKey);
   if(scope===turnScope()&&$('chatInput').value===pending.text)$('chatInput').value='';
@@ -3646,6 +3709,21 @@ function renderTurnComposer(){
         // Workspace. Server-side scope and per-Workspace Turn/ledger checks
         // remain authoritative; never treat the personal root as a UI allowlist.
       }
+      if(selected&&!selected.is_local&&selected.availability==='AVAILABLE'){
+        const dir=apiSession.directory,item=dir?.models?.[selected.model_id];
+        const link=dir?.profiles?.[item?.profile_id],provider=dir?.providers?.[link?.provider_id];
+        if(!chatTurn.available||chatTurn.accessUnconfirmed){
+          text('chatComposerNote','Доступ к модели не подтверждён. Проверьте подключение в EVM.');
+        }else if(apiSession.waiting||item&&(!link||!apiSession.owner||link.api_profile!==apiSession.owner)){
+          text('chatComposerNote','Выбор сохранён в чате. Проверьте текущий профиль API.');
+        }else if(item?.chat===false){
+          const same=!$('chatSend').disabled&&link.provider_id===selected.provider_id&&link.enabled===true&&item.enabled!==false&&
+            (!link.credential_state||['VALID','SERVER_MANAGED'].includes(link.credential_state));
+          text('chatComposerNote',same&&provider?.display_name?
+            selected.display_name+' скрыта из списка. Сообщения по-прежнему уходят через '+provider.display_name+'.':
+            'Модель скрыта из списка. Проверьте доступ и подключение в EVM.');
+        }
+      }
     }
   }
   else if(chatTurn.available){text('chatComposerNote','TEST · локальный имитатор. Выбранная модель не вызывается. Enter — отправить, Shift+Enter — новая строка.');$('chatInput').placeholder='Сообщение TEST-имитатору';text('chatModel','TEST · локальный имитатор');text('chatModelPick','TEST · без LLM');text('chatSidebarNote','TEST: ответы создаёт локальный имитатор. История хранится общим ядром Ultra.')}
@@ -3669,16 +3747,25 @@ function renderColibriProgress(result){
   const panel=$('chatColibriProgress');if(!panel)return;
   const box=$('chatScroll'),follow=chatAtBottom(box);
   const reasoning=isColibriTurn(result)&&typeof result.reasoning==='string'?result.reasoning:'';
-  const answer=isColibriTurn(result)&&result.state!=='SUCCEEDED'&&typeof result.partial_answer==='string'?result.partial_answer:'';
+  const cloud=['CLOUDRU_REAL','CLOUDRU_OFFLINE'].includes(result?.execution_mode);
+  const active=cloud?result.state==='ATTEMPTING'&&!result.cancel_requested:isColibriTurn(result)&&result.state!=='SUCCEEDED';
+  const answer=active&&typeof result.partial_answer==='string'?result.partial_answer:'';
   panel.hidden=!reasoning&&!answer;
   $('chatColibriDetails').hidden=!reasoning;
-  text('chatColibriReasoning',reasoning);text('chatColibriPartial',answer);
+  text('chatColibriReasoning',reasoning);
+  const body=$('chatColibriPartial'),label=$('chatFirstVisible');
+  if(body.textContent!==answer)text('chatColibriPartial',answer);
+  label.hidden=!answer||!chatTurn.ordinary;
+  label.sample=screenTimes.get(result?.assistant_message_id);
+  if(!label.hidden)measureChatText(body,label,label.sample);
   $('chatColibriPartial').hidden=!answer;$('chatColibriPartialLabel').hidden=!answer;
   if(follow&&!panel.hidden)box.scrollTop=box.scrollHeight||0;
 }
 function pollColibriProgress(base,scope,key){
   clearColibriProgressTimer();
   const ticket=colibriProgressTicket,epoch=chat.epoch;
+  const cloud=chatTurn.ordinary&&turnPending()?.model?.startsWith('cloudru_');
+  let misses=0,waiting=0;
   const current=()=>ticket===colibriProgressTicket&&epoch===chat.epoch&&scope===turnScope()&&turnPending()?.key===key;
   const next=async()=>{
     if(!current())return;
@@ -3688,22 +3775,32 @@ function pollColibriProgress(base,scope,key){
       if((chatTurn.ordinary||isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&result.idempotency_key===key){
         showTurn(result,true);
         if(!TURN_PENDING.includes(result.state)){await loadChatHistory(false);return}
+        if(result.state!=='ATTEMPTING'&&!chatTurn.sending.has(scope)&&++waiting>=8)return;
       }
-    }catch(_){/* A read failure is not an instruction to repeat inference. */}
-    if(current())colibriProgressTimer=setTimeout(next,750);
+      misses=0;
+    }catch(_){
+      // A missing key after reload is not authority to submit a second request.
+      if(++misses>=8&&!chatTurn.sending.has(scope))return;
+    }
+    if(current())colibriProgressTimer=setTimeout(next,cloud&&!misses?160:750);
   };
-  colibriProgressTimer=setTimeout(next,400);
+  colibriProgressTimer=setTimeout(next,cloud?160:400);
 }
 function showTurn(result,polling=false){
   if(!result||result.mode!==(chatTurn.ordinary?'ORDINARY':modelChat()?'TEST_OFFLINE':'TEST')||typeof result.turn_id!=='string'||!['ACCEPTING','READY','ATTEMPTING','SUCCEEDED','FAILED','CANCELLED','UNKNOWN'].includes(result.state))throw Error('Некорректный Turn');
+  const pending=turnPending();
+  if(chatTurn.ordinary&&pending&&pending.key!==result.idempotency_key)return;
   chatTurn.revision++;
   chatTurn.state=result.state;
   chatTurn.cancellationPending=!!result.cancel_requested&&result.state==='ATTEMPTING';
   acceptChatDraft(result,turnScope());
+  chat.liveUser=chatTurn.ordinary&&result.state==='ATTEMPTING'&&!result.cancel_requested?result.user_message_id:null;
+  if(chatTurn.ordinary&&pending)chatEcho(turnPending());
   renderColibriProgress(result);
+  if(chatTurn.ordinary&&pending&&!pending.agent)showSavedChatAnswer(result);
   renderAgentTools(result);
   if(!TURN_PENDING.includes(result.state))clearColibriProgressTimer();
-  else if(!polling&&result.state==='ATTEMPTING'&&(chatTurn.ordinary||isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&turnPending()?.key)
+  else if(!polling&&(result.state==='ATTEMPTING'||chatTurn.ordinary&&TURN_PENDING.includes(result.state))&&(chatTurn.ordinary||isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&turnPending()?.key)
     pollColibriProgress(turnBase(),turnScope(),turnPending().key);
   const labels={ACCEPTING:'Приём не завершён. Для продолжения нужен исходный текст.',READY:'Принято. Ожидает явного продолжения.',ATTEMPTING:'Выполняется: TEST-имитатор обрабатывает запрос…',SUCCEEDED:'TEST: ответ сохранён.',FAILED:'TEST: выполнение завершилось ошибкой.',CANCELLED:'Отменено до выполнения.',UNKNOWN:'Исход неизвестен. Повтор ключа проверит сохранённые факты; повторного исполнения нет.'};
   if(result.execution_mode==='COLIBRI_OFFLINE')Object.assign(labels,{ATTEMPTING:'Локальная модель обрабатывает запрос…',SUCCEEDED:'Ответ локальной модели сохранён (OFFLINE).',FAILED:'Запрос к локальной модели завершился ошибкой.'});
@@ -3746,6 +3843,7 @@ async function checkTurn(manual=false){
     const found=pending?{turn:await chatGet(turnBase()+'/by-key/'+encodeURIComponent(pending.key))}:await chatGet(turnBase()+'/latest');
     if(!current())return;
     if(revision!==chatTurn.revision){checked();return}
+    if(chatTurn.ordinary&&turnPending()?.key!==pending?.key)return;
     if(!found.turn){if(manual)text('chatTurnCheckResult','В этом чате ещё нет отправленных запросов.');return}
     const result=found.turn;
     if(modelChat()&&!pending&&!['SUCCEEDED','FAILED','CANCELLED'].includes(result.state)){
@@ -3758,9 +3856,24 @@ async function checkTurn(manual=false){
   }
   catch(e){if(current()){
     if(revision!==chatTurn.revision){checked();return}
+    if(chatTurn.ordinary&&pending&&pending.key===turnPending()?.key&&e.code==='turn_not_found'){
+      chatEcho(pending);
+      pollColibriProgress(turnBase(),turnScope(),pending.key);
+    }
     text('chatTurnCheckResult',e.httpStatus===404?'Запрос ещё не найден. Исходный ключ сохранён; проверьте состояние перед повтором.':'Не удалось проверить состояние запроса. Автоматического повтора отправки нет.')
   }}
   finally{if(current()){chatTurn.checking=0;renderTurnComposer()}}
+}
+function syncChatPending(event){
+  if(!chatTurn.ordinary||!turnScope()||event.key!==turnScope()||event.newValue!==localStorage.getItem(event.key))return;
+  if(event.newValue){
+    const pending=turnPending();
+    if(pending?.accepted&&$('chatInput').value===pending.text)$('chatInput').value='';
+    checkTurn();
+  }else if(!turnPending()){
+    chat.liveUser=null;clearColibriProgressTimer();renderColibriProgress(null);chatEcho(null);
+    text('chatTurnStatus','');renderTurnComposer();loadChatHistory(false);
+  }
 }
 async function startGigaChat(){
   if(!chatTurn.ordinary||chatTurn.liveBusy||chat.workspace!==chatTurn.personalWorkspaceId)return;
@@ -3818,16 +3931,23 @@ async function sendTurn(){
   const epoch=chat.epoch,scope=turnScope(),base=turnBase(),value=$('chatInput').value,ordinary=chatTurn.ordinary;
   if(chatTurn.models.find(m=>m.model_id===chatTurn.model)?.is_local&&
      chatTurn.models.find(m=>m.model_id===chatTurn.model)?.availability!=='AVAILABLE'&&!turnPending())return;
+  const start=globalThis.performance?.now();
   const agentRequest=turnPending()?.agent===true||(!turnPending()&&agentReadSelected());
   const localRequest=chatTurn.colibri&&String(turnPending()?.model||chatTurn.model||'').startsWith('tgt_');
   if(localRequest)renderColibriProgress(null);
   chatTurn.sending.add(scope);
   chatTurn.busy=true;renderTurnComposer();text('chatTurnStatus',localRequest?'Принимаем запрос к локальной модели…':ordinary?'Принимаем запрос…':'Принимаем TEST-запрос…');
+  let pending;
   try{
-    let pending=JSON.parse(localStorage.getItem(scope)||'null');
+    pending=JSON.parse(localStorage.getItem(scope)||'null');
     if(!pending){
       pending=modelChat()?{key:crypto.randomUUID(),text:value,model:chatTurn.model,...(agentRequest?{agent:true}:{})}:{key:crypto.randomUUID()};
       localStorage.setItem(scope,JSON.stringify(pending));
+      if(ordinary&&!agentRequest){
+        clearColibriProgressTimer();renderColibriProgress(null);
+        chat.clock=Number.isFinite(start)?{start,key:pending.key}:null;
+        chatEcho(pending,true);
+      }
       if(modelChat()){chatTurn.state=null;$('chatTurnNew').hidden=true;renderTurnComposer()}
     }
     else{
@@ -3854,8 +3974,16 @@ async function sendTurn(){
     // discard a saved key for ambiguous post-dispatch errors.
     const preflight=localRequest&&Object.hasOwn(LOCAL_CHAT_REASON,e.code);
     const agentDenied=['agent_permission_required','agent_capability_unavailable'].includes(e.code);
-    if(invalid||preflight||providerHold||agentDenied)localStorage.removeItem(scope);
-    if(epoch===chat.epoch)text('chatTurnStatus',agentDenied?'Агент: нет разрешения на READ или подтверждённой поддержки Tool Calling. Запрос не выполнен.':preflight?LOCAL_CHAT_REASON[e.code]:providerHold?providerReason(e.details?.reason||e.message||e.code):invalid?(ordinary?'Исправьте текст или выбор модели.':'TEST · исправьте текст или выбор модели.'):
+    const denied=ordinary&&(e.chatWriteUnavailable||['cloudru_hold','cloudru_turn_changed','ordinary_model_not_allowed','ultra_chat_write_token_invalid'].includes(e.code));
+    const saved=pending&&JSON.parse(localStorage.getItem(scope)||'null');
+    if((invalid||preflight||providerHold||agentDenied||denied)&&saved&&saved.key===pending.key&&!saved.accepted){
+      localStorage.removeItem(scope);
+      if(ordinary&&scope===turnScope()){
+        clearColibriProgressTimer();chatEcho(null);
+        if(!$('chatInput').value)$('chatInput').value=pending.text;
+      }
+    }
+    if(epoch===chat.epoch)text('chatTurnStatus',denied?'Отправка отклонена. Проверьте подключение и доступ к модели.':agentDenied?'Агент: нет разрешения на READ или подтверждённой поддержки Tool Calling. Запрос не выполнен.':preflight?LOCAL_CHAT_REASON[e.code]:providerHold?providerReason(e.details?.reason||e.message||e.code):invalid?(ordinary?'Исправьте текст или выбор модели.':'TEST · исправьте текст или выбор модели.'):
       e.code==='idempotency_conflict'?'Конфликт ключа: верните исходный текст. Перезаписи нет.':'Ответ не подтверждён. Ключ сохранён. Проверьте состояние запроса перед повтором.')
   }
   finally{
@@ -3876,7 +4004,10 @@ function chatReason(code){return CHAT_REASON[code]||'Недоступно ('+Str
 function chatTime(value){return typeof value==='string'?value.replace('T',' ').slice(0,19):''}
 function chatCount(map){return Object.values(map||{}).reduce((sum,n)=>sum+(Number(n)||0),0)}
 async function loadChatAccess(){
-  const access=await api('/ui/ultra-chat/capability'),c=access?.ultra_chat;
+  const access=await api('/ui/ultra-chat/capability').catch(error=>{
+    chatTurn.accessUnconfirmed=true;renderTurnComposer();throw error
+  }),c=access?.ultra_chat;
+  chatTurn.accessUnconfirmed=c?.available!==true;
   chatTurn.ordinary=access?.turn_test?.mode==='ORDINARY';
   chatTurn.compact=access?.turn_test?.compact_sidebar===true;
   chatTurn.colibri=access?.turn_test?.colibri_offline===true;
@@ -4289,6 +4420,7 @@ function chatNotices(list){
 function clearChatHistory(title){
   chat.historyRevision++;
   chat.openingHistory=true;
+  chat.clock=null;chat.echo=null;chat.liveUser=null;
   chatTurn.busy=chatTurn.sending.has(turnScope());
   clearColibriProgressTimer();renderColibriProgress(null);
   chatTurn.checkRevision++;chatTurn.checking=0;chatTurn.checkCount=0;text('chatTurnCheckResult','');
@@ -4302,7 +4434,11 @@ function clearChatHistory(title){
   text('chatTitle',title);chatNotices([]);$('chatHistory').replaceChildren();$('chatOlder').hidden=true;text('chatTurnStatus','');renderChatUsage(null);
   chatPreferencesRevision++;chatPreferencesLoadedFor=null;$('chatPreferences').hidden=true;preferencesBusy(true);text('chatPreferencesStatus','');renderTurnComposer()
 }
+const EMPTY_CHAT='В этом диалоге нет сообщений.';
 function chatMessage(m){
+  // A reopened history can only infer interruption from the durable log.
+  // The live owner can confirm this exact user RAW is still running.
+  if(m.role==='user'&&m.outcome==='interrupted'&&m.message_id===chat.liveUser)m={...m,outcome:'running'};
   const li=element('li',null,'msg'),failed=m.outcome==='failed',meta=element('div',null,'msg-meta');
   li.setAttribute('data-role',m.role);li.setAttribute('data-outcome',m.outcome);li.setAttribute('data-message',m.message_id);
   meta.append(element('strong',m.role==='user'?'Вы':m.role==='assistant'?(failed?'Ошибка выполнения':'Ultra'):m.role==='system'?'Система':'Инструмент'));
@@ -4335,6 +4471,11 @@ function chatMessage(m){
     if(m.metrics.provenance)parts.unshift(m.metrics.provenance);
     else if(m.metrics.synthetic)parts.unshift('TEST');
     if(parts.length)li.append(element('div',parts.join(' · '),'msg-metrics'));
+    if(chatTurn.ordinary&&(screenTimes.has(m.message_id)||m.metrics.provenance==='REAL')){
+      const label=element('div',null,'msg-metrics');
+      label.sample=screenTimes.get(m.message_id);li.append(label);
+      measureChatText(li.children[1],label,label.sample);
+    }
   }
   return li
 }
@@ -4357,11 +4498,13 @@ function renderChatHistory(data,older=false){
   if(data.history_state==='unavailable')notes.push(['error','История недоступна: '+chatReason(data.reason)+'.']);
   else if(data.history_state==='too_large')notes.push(['error',chatReason('history_too_large')+'. История не показана и не обрезана.']);
   else if(data.history_state==='partial')notes.push(['warning','Показана не вся история: не показано записей — '+chatCount(data.excluded)+' (повреждены, принадлежат другому диалогу или недоступны).']);
-  else if(data.history_state==='empty')notes.push(['info','В этом диалоге нет сообщений.']);
+  else if(data.history_state==='empty')notes.push(['info',EMPTY_CHAT]);
   if(data.outcome_source==='run_index_unavailable')notes.push(['info','Журнал запусков недоступен: исход старых ответов определён только по их тексту.']);
   chatNotices(notes);
   const box=$('chatScroll'),top=box.scrollTop||0,before=box.scrollHeight||0,follow=chat.openingHistory||chatAtBottom(box);
   $('chatHistory').replaceChildren(...chat.messages.map(chatMessage));
+  const pending=turnPending();
+  if(chatTurn.ordinary&&pending?.userId)chatEcho(pending);
   $('chatOlder').hidden=!chat.page?.has_more;
   box.scrollTop=older?top+(box.scrollHeight||0)-before:follow?box.scrollHeight||0:top;
   chat.openingHistory=false;
@@ -4865,7 +5008,7 @@ $('chatTurnCheck').onclick=()=>checkTurn(true);
 $('chatTurnCancel').onclick=cancelTurn;
 $('chatTurnNew').onclick=()=>{if(chatTurn.state==='UNKNOWN'&&(!modelChat()||!chatTurn.busy)){
   if(modelChat()){chatTurn.dismissed.set(turnScope(),turnPending()?.key);chatTurn.state=null;$('chatTurnNew').hidden=true}
-  localStorage.removeItem(turnScope());$('chatInput').value='';text('chatTurnStatus','Новый запрос. Прежний исход остаётся неизвестным.');renderTurnComposer()
+  localStorage.removeItem(turnScope());if(!chatTurn.ordinary)$('chatInput').value='';text('chatTurnStatus','Новый запрос. Прежний исход остаётся неизвестным.');renderTurnComposer()
 }};
 $('chatModelPick').onclick=()=>openPicker();
 $('chatPreferencesSave').onclick=()=>saveChatPreferences();

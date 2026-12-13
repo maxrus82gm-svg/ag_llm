@@ -142,6 +142,18 @@ class _TurnAdmission:
         self.args = (root, workspace_id, chat_id, turn_id, start, prepared)
         self.used = False
         self.dispatched = False
+        self._active_key = None
+
+    def publish_content(self, transport, text):
+        """Ephemeral preview only. Never acquire a Workspace lock from here."""
+        self._transport(transport)
+        if not (self.used and self.dispatched):
+            raise ValueError('progress_before_dispatch')
+        if self._active_key is None:
+            self._active_key = (str(Path(self.args[0]).resolve()), self.args[3])
+        with self.owner._active_lock:
+            if self._active_key in self.owner._active:
+                self.owner._cloud_progress.setdefault(self._active_key, []).append(text)
 
     def __call__(self, wire):
         import ordinary_chat_service as chat
@@ -258,6 +270,7 @@ class TurnService(AgentTurnSupport):
         self._offline_adapter = offline_adapter
         self._active = set()
         self._active_lock = threading.Lock()
+        self._cloud_progress = {}
 
     def capability(self):
         return {'available': bool(self.test_roots), 'mode': 'TEST' if self.test_roots else 'DISABLED',
@@ -683,6 +696,12 @@ class TurnService(AgentTurnSupport):
                 view['execution_mode'] = provider_mode
             if provider_mode in ('CLOUDRU_OFFLINE', 'CLOUDRU_REAL'):
                 view['provider'] = 'cloudru'
+                if state == 'ATTEMPTING' and not turn['cancel_requested'] and terminal is None:
+                    key = (str(Path(root).resolve()), turn['turn_id'])
+                    with self._active_lock:
+                        parts = self._cloud_progress.get(key)
+                        if parts:
+                            view['partial_answer'] = ''.join(parts)
             evm_profile = turn.get('ordinary_admission', {}).get('evm_profile')
             if provider_mode in ('REAL','CLOUDRU_REAL') and type(evm_profile) is dict:
                 view['evm_profile'] = evm_profile
@@ -992,7 +1011,9 @@ class TurnService(AgentTurnSupport):
                 turn['state']='SUCCEEDED'; self._save(root,turn)
                 return self._view(root,turn)
         finally:
-            with self._active_lock: self._active.discard(active_key)
+            with self._active_lock:
+                self._active.discard(active_key)
+                self._cloud_progress.pop(active_key, None)
 
     def _ordinary_envelope(self, root, turn, prepared, wire):
         import ordinary_chat_service as chat

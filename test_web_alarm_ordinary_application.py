@@ -299,6 +299,161 @@ class CloudRuApplicationTests(s5.Fixture):
         self.assertEqual([json.loads(b)["model"] for m,_,b in self.calls if m=="POST"],[CLOUDRU_WIRE_ID]*2)
         self.assertEqual(page["usage_summary"]["known"]["total_tokens"],24)
 
+    def test_cloudru_progress_during_gap_single_turn_replay_and_raw(self):
+        from web_alarm.cloudru_transport import CloudRuFixture, FakeReply, WIRE_MODEL
+        server, read, write, base, ws, cid = self.app()
+        self.select(server, write, base)
+        gap, resume = threading.Event(), threading.Event()
+        posts = []
+        first, last = "Начало 🌱", " конца"
+        body = self.body()
+
+        async def chunks():
+            for content, stop in ((first, None), (last, "stop")):
+                delta = dict(content=content, reasoning_content="private", reasoning="hidden")
+                obj = dict(model=WIRE_MODEL, choices=[dict(index=0, delta=delta, finish_reason=stop)])
+                data = ("data: " + json.dumps(obj, ensure_ascii=False) + "\r\n\r\n").encode()
+                if not stop:
+                    split = data.index("🌱".encode()) + 1
+                    yield data[:split]
+                    yield data[split:]
+                    gap.set()
+                    if not await asyncio.to_thread(resume.wait, 6):
+                        raise TimeoutError
+                else:
+                    yield data
+            yield (b'data: {"choices":[],"usage":{"prompt_tokens":5,"completion_tokens":7,'
+                   b'"total_tokens":12}}\n\ndata: [DONE]\n\n')
+
+        async def exchange(request):
+            posts.append(request.method)
+            return FakeReply(200, "text/event-stream", chunks())
+
+        self.factory._cloudru_fixture = CloudRuFixture(self.key, exchange)
+        url = base + "/turns/by-key/" + body["idempotency_key"]
+        with ThreadPoolExecutor(1) as pool:
+            flight = pool.submit(self.http, server, "POST", base + "/turns", body, write)
+            try:
+                self.assertTrue(gap.wait(6))
+                self.assertEqual(self.http(server, "GET", url)[0], 403)
+                for _ in range(2):
+                    status, partial = self.http(server, "GET", url, headers=read)
+                    self.assertEqual((status, partial.get("state")), (200, "ATTEMPTING"))
+                    self.assertEqual(partial.get("partial_answer"), first)
+                    self.assertIsNone(partial["answer"])
+                    self.assertIsNone(partial["usage"])
+                    self.assertNotRegex(str(partial), "hidden|private|reasoning")
+                self.assertFalse(flight.done())
+                root = Path(self.api.registry.get(ws).workspace_root)
+                raw = core.read_chat_history_bounded(root, cid)["messages"]
+                self.assertEqual([msg["text"] for msg in raw], [body["text"]])
+            finally:
+                resume.set()
+            status, end = flight.result()
+        self.assertEqual((status, end["state"], end["answer"]), (200, "SUCCEEDED", first + last))
+        self.assertEqual(end["turn_id"], partial["turn_id"])
+        self.assertNotIn("partial_answer", end)
+        self.assertNotIn("partial_answer", self.http(server, "GET", url, headers=read)[1])
+        self.assertEqual(self.http(server, "POST", base + "/turns", body, write)[1]["turn_id"], end["turn_id"])
+        page = self.http(server, "GET", base + "/messages", headers=read)[1]
+        self.assertEqual([msg["text"] for msg in page["messages"]], [body["text"], first + last])
+        self.assertEqual(page["usage_summary"]["known"]["total_tokens"], 12)
+        self.assertEqual(posts, ["POST"])
+
+    def test_cloudru_progress_private_split_echo_and_unverified_identity(self):
+        from web_alarm.cloudru_transport import FakeReply, InvalidStream, TruncatedStream, WIRE_MODEL, stream_response
+
+        def chunk(text, model=WIRE_MODEL, stop=None):
+            data = dict(choices=[dict(index=0, delta=dict(content=text, reasoning="private"), finish_reason=stop)])
+            if model:
+                data["model"] = model
+            return ("data: " + json.dumps(data) + "\n\n").encode()
+
+        async def read(parts, seen):
+            async def chunks():
+                for part in parts:
+                    yield part
+            reply = FakeReply(200, "text/event-stream", chunks())
+            return await stream_response(reply, 65536, lambda: False, self.key, progress=seen.append)
+
+        cases = [
+            ([chunk("unverified", None), chunk("bad", "foreign")], InvalidStream, ""),
+            ([chunk("abc", stop="length")], InvalidStream, ""),
+            ([chunk("\ud800")], InvalidStream, ""),
+            ([chunk("ok"), b"data: {bad}\n\n"], InvalidStream, "ok"),
+            ([chunk("ok"), chunk("bad", "foreign")], InvalidStream, "ok"),
+            ([chunk("ok")], TruncatedStream, "ok"),
+        ]
+        for split in range(1, len(self.key)):
+            cases.append(([chunk("safe " + self.key[:split]), chunk(self.key[split:])], InvalidStream, "safe "))
+        cases.append(([chunk("safe ")] + [chunk(c) for c in self.key], InvalidStream, "safe "))
+        for index, (parts, error, visible) in enumerate(cases):
+            with self.subTest(case=index):
+                seen = []
+                with self.assertRaises(error):
+                    asyncio.run(read(parts, seen))
+                self.assertEqual("".join(seen), visible)
+        seen = []
+        final = asyncio.run(read([chunk("🙂", None), chunk("okOFF"), chunk("!", stop="stop"),
+                                  b"data: [DONE]\n\n"], seen))
+        self.assertEqual(seen, ["🙂ok", "OFF!"])
+        self.assertEqual(final["choices"][0]["message"]["content"], "🙂okOFF!")
+
+    def test_cloudru_failed_and_uncertain_progress_cannot_become_a_reply(self):
+        from web_alarm.cloudru_transport import CloudRuFixture, FakeReply, WIRE_MODEL
+        original = self.factory._cloudru_fixture
+        for failure, expected in ((401, "FAILED"), (429, "FAILED"), ("timeout", "UNKNOWN"),
+                                  ("cut", "UNKNOWN"), ("invalid", "FAILED"), ("cancel", "UNKNOWN")):
+            with self.subTest(failure=failure):
+                self.factory._cloudru_fixture = original
+                server, read, write, base, ws, cid = self.app()
+                self.select(server, write, base)
+                request = self.body()
+                by_key = base + "/turns/by-key/" + request["idempotency_key"]
+                posts, paused, release = [], threading.Event(), threading.Event()
+
+                async def chunks():
+                    obj = dict(model=WIRE_MODEL, choices=[dict(index=0, delta=dict(content="unfinished"))])
+                    yield ("data: " + json.dumps(obj) + "\n\n").encode()
+                    if failure == "timeout":
+                        raise TimeoutError
+                    if failure == "cancel":
+                        paused.set()
+                        await asyncio.to_thread(release.wait, 6)
+                    if failure in ("invalid", "cancel"):
+                        yield b"data: {bad}\n\n"
+
+                async def exchange(req):
+                    posts.append(req.method)
+                    return FakeReply(failure if type(failure) is int else 200, "text/event-stream", chunks())
+
+                self.factory._cloudru_fixture = CloudRuFixture(self.key, exchange)
+                with ThreadPoolExecutor(1) as pool:
+                    flight = pool.submit(self.http, server, "POST", base + "/turns", request, write)
+                    if failure == "cancel":
+                        try:
+                            self.assertTrue(paused.wait(6))
+                            active = self.http(server, "GET", by_key, headers=read)[1]
+                            self.assertEqual(active["partial_answer"], "unfinished")
+                            path = base + "/turns/" + active["turn_id"] + "/cancel"
+                            status, cancelled = self.http(server, "POST", path, {}, write)
+                            self.assertEqual((status, cancelled["state"]), (200, "UNKNOWN"))
+                            self.assertNotIn("partial_answer", cancelled)
+                        finally:
+                            release.set()
+                    status, result = flight.result()
+                self.assertEqual((status, result.get("state")), (200, expected))
+                if type(failure) is int:
+                    self.assertEqual(result["diagnostic_code"], "provider_http_" + str(failure))
+                for view in (result, self.http(server, "GET", by_key, headers=read)[1],
+                             self.http(server, "POST", base + "/turns", request, write)[1]):
+                    self.assertEqual(view["state"], expected)
+                    self.assertIsNone(view["answer"])
+                    self.assertNotIn("partial_answer", view)
+                self.assertEqual(posts, ["POST"])
+                root = Path(self.api.registry.get(ws).workspace_root)
+                self.assertEqual([r["role"] for r in core.read_chat_history_bounded(root, cid)["messages"]], ["user"])
+
     def test_cloudru_stream_standard_turn_reopen_and_ledger(self):
         server, read, write, base, ws, chat_id = self.app()
         self.assertEqual(self.check_model(server, {})[0], 403)
