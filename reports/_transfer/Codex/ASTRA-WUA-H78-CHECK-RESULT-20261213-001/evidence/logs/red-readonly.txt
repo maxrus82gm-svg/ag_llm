@@ -1,0 +1,19 @@
+{"checks": [{"http": 200, "outcome": "LIVE_CHECK_NOT_AUTHORIZED", "transport_unchanged": true, "network_calls": 0}, {"http": 200, "outcome": "LIVE_CHECK_NOT_AUTHORIZED", "transport_unchanged": true, "network_calls": 0}, {"http": 200, "outcome": "LIVE_CHECK_NOT_AUTHORIZED", "transport_unchanged": true, "network_calls": 0}], "failures": 3, "errors": 0, "skips": 0}
+Traceback (most recent call last):
+  File "<scratch>\base\test_web_alarm_colibri_bridge_transport.py", line 450, in test_catalog_projection_is_read_only_and_keeps_stale_targets
+    self.assertEqual(request("POST", f"/ultra/model-cards/{ref}/check", {}, headers)[0], 409)
+AssertionError: 200 != 409
+
+Traceback (most recent call last):
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "../readonly.py", line 27, in <module>
+    assert result.wasSuccessful() and not result.skipped
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

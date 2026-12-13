@@ -2630,6 +2630,7 @@ function playButton(c,why){
   button.onclick=e=>{e?.stopPropagation?.();if(!button.disabled)probeModel({id:c.model_id})};
   return button
 }
+function checkBasis(c){return JSON.stringify([c.settings_version,c.last_output])}
 function fillCheck(){
   const w=evm.window,c=cardData(w.id),dir=apiSession.directory,live=evm.cards.live_check;
   if(!w.preview)w.preview=previewOf(c);
@@ -2644,6 +2645,9 @@ function fillCheck(){
     [dir.api_profiles[x.api_profile]?.title,dir.providers[x.provider_id]?.display_name||x.provider_id,p.title].join('  /  ')+'\nID  '+x.provider_model_id);
   text('checkMessage',stale?'':x.message);
   text('checkSize',stale?'':'Одно сообщение · '+Array.from(x.message).length+' симв. · Без истории, инструкций и инструментов');
+  // A delayed POST or a lost peer notification must not conceal a newer persisted result.
+  const local=evm.outputs[c.model_id];
+  if(local?.basis&&(local.basis!==checkBasis(c)||(local.kind==='reply'&&c.last_output)))delete evm.outputs[c.model_id];
   const out=evm.outputs[c.model_id]||(c.last_output?{kind:c.last_output.kind==='reply'?'reply':c.last_output.kind==='unknown'?'info':'error',text:c.last_output.text+'\n('+fmtTime(c.last_output.at)+')'}:
     {kind:'info',text:c.enabled===false?'Модель отключена в EVM. Включите её перед проверкой.':why||
       (evm.live?.provider_state==='RESTORE_REQUIRED'&&c.provider_id==='gigachat'?'Разрешение сохранено. Сессия восстановится при отправке.':
@@ -2667,20 +2671,20 @@ async function sendCheck(){
   const w=evm.window;
   if(w.sent)return;
   if(playReason(c)||!w.preview||JSON.stringify(w.preview)!==JSON.stringify(previewOf(c))){
-    evm.outputs[c.model_id]={kind:'info',text:c.enabled===false?'Модель отключена в EVM. Запрос не отправлялся.':
+    evm.outputs[c.model_id]={basis:checkBasis(c),kind:'info',text:c.enabled===false?'Модель отключена в EVM. Запрос не отправлялся.':
       'Провайдер не подключён или допуск к проверке отсутствует. Запрос не отправлялся.'};fillCheck();return
   }
   if(!window.confirm('Отправить одно тестовое сообщение модели '+c.display_name+' через '+c.provider_id+'? Запрос может тарифицироваться. Автоматического повтора нет.'))return;
-  const id=c.model_id;w.sent=true;evm.checking=true;evm.outputs[id]={kind:'info',text:'Проверяем…'};fillCheck();
+  const id=c.model_id,basis=checkBasis(c);w.sent=true;evm.checking=true;evm.outputs[id]={kind:'info',text:'Проверяем…'};fillCheck();
   try{
     if(!chatEdit.token)await loadChatWriteAccess();
     if(evm.window!==w||JSON.stringify(w.preview)!==JSON.stringify(previewOf(c))||playReason(c))throw {httpStatus:409,code:'preview_changed'};
     const preview={...w.preview,request_id:crypto.randomUUID().replaceAll('-','')};
     const output=checkOutput(await api('/ultra/model-cards/'+encodeURIComponent(id)+'/check',
       {method:'POST',headers:{[CHAT_WRITE_HEADER]:chatEdit.token},body:{preview},timeoutMs:130000}));
-    if(evm.window===w)evm.outputs[id]=output;else delete evm.outputs[id]
+    if(evm.window===w)evm.outputs[id]={...output,basis};else delete evm.outputs[id]
   }
-  catch(e){if(evm.window!==w)delete evm.outputs[id];else evm.outputs[id]={kind:'info',text:e.httpStatus&&e.httpStatus<500?
+  catch(e){if(evm.window!==w)delete evm.outputs[id];else evm.outputs[id]={basis,kind:'info',text:e.httpStatus&&e.httpStatus<500?
     'Проверка не выполнена: '+(e.code||e.message):'Исход проверки неизвестен. Автоматического повтора нет. '+(e.code||e.message)}}
   evm.checking=false;
   evmChannel?.postMessage({kind:'check_state',id});

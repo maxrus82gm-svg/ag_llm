@@ -1,0 +1,137 @@
+{
+  "command": "finish",
+  "card": "Документация/000_Задачи Codex.md",
+  "steps": [
+    {
+      "command": "check",
+      "card_sha256": "e105b19b9d93b564e0ecd3052c909267a366e23d649538b63a9f0cd893bd21de",
+      "eol": "CRLF",
+      "marker_lines": {
+        "b1b": 54,
+        "b1e": 268,
+        "b11b": 274,
+        "b11e": 1082
+      },
+      "block1": {
+        "state": "TASK",
+        "task_id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+        "problems": [],
+        "title": "Исправление отказа Colibri READ_ONLY и отображения последнего результата диагностики EVM.",
+        "lines": 213
+      },
+      "block1_1": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+        "copy_sha256": "da654767d4b45f88c2f02787cebd43a8551e878855459fe2f9df47ac4f016d32",
+        "history_id": "H-CODEX-000078",
+        "history_record": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/task_record.json",
+        "problems": []
+      },
+      "problems": [],
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "mode": "dry-run",
+      "task_id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "old_card_sha256": "e105b19b9d93b564e0ecd3052c909267a366e23d649538b63a9f0cd893bd21de",
+      "previous_slot": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+        "copy_sha256": "da654767d4b45f88c2f02787cebd43a8551e878855459fe2f9df47ac4f016d32",
+        "publication": "NOT VERIFIED",
+        "archived": "IN_SNAPSHOT",
+        "action": "REUSED",
+        "locator": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/handoff_task.md",
+        "archive_sha256": "781183c2611f8253c700e3051e4a1a9b7d07ba36527f1b59a42ea9fbcf695cd0"
+      },
+      "history_id": "H-CODEX-000079",
+      "new_card_sha256": "2008bd5ccc94ba2ec6ab158fb8a5b6efcfe093911b08ecb9e14bd4fcf5892457",
+      "copy_sha256_lf": "2907dc96492705e6061b45c9c4b4a889add6217c020d76b66ed824ef9f3a33b2",
+      "copy_lines": 213,
+      "copied_exact": true,
+      "outside_slots_unchanged": true,
+      "block1_after": "WAITING",
+      "eol": "CRLF",
+      "snapshot": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/handoff_task.md",
+      "snapshot_state": "NEW",
+      "chat_amendments": 0,
+      "result": "DRY RUN OK",
+      "planned_action": "ROTATED"
+    },
+    {
+      "command": "apply",
+      "mode": "apply",
+      "task_id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "old_card_sha256": "e105b19b9d93b564e0ecd3052c909267a366e23d649538b63a9f0cd893bd21de",
+      "previous_slot": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+        "copy_sha256": "da654767d4b45f88c2f02787cebd43a8551e878855459fe2f9df47ac4f016d32",
+        "publication": "NOT VERIFIED",
+        "archived": "IN_SNAPSHOT",
+        "action": "REUSED",
+        "locator": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/handoff_task.md",
+        "archive_sha256": "781183c2611f8253c700e3051e4a1a9b7d07ba36527f1b59a42ea9fbcf695cd0"
+      },
+      "history_id": "H-CODEX-000079",
+      "new_card_sha256": "2008bd5ccc94ba2ec6ab158fb8a5b6efcfe093911b08ecb9e14bd4fcf5892457",
+      "copy_sha256_lf": "2907dc96492705e6061b45c9c4b4a889add6217c020d76b66ed824ef9f3a33b2",
+      "copy_lines": 213,
+      "copied_exact": true,
+      "outside_slots_unchanged": true,
+      "block1_after": "WAITING",
+      "eol": "CRLF",
+      "snapshot": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/handoff_task.md",
+      "snapshot_state": "NEW",
+      "chat_amendments": 0,
+      "history": {
+        "id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+        "history_id": "H-CODEX-000079",
+        "record": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/task_record.json",
+        "status": "SUBMITTED / REVIEW PENDING",
+        "review": "NOT VERIFIED"
+      },
+      "snapshot_sha256": "5e3fb60b83a4a97ca3ed527f52073d19c5e1561c029c5b58062de69648511a5f",
+      "result": "ROTATED",
+      "card_unchanged": false
+    },
+    {
+      "command": "readback",
+      "card_sha256": "2008bd5ccc94ba2ec6ab158fb8a5b6efcfe093911b08ecb9e14bd4fcf5892457",
+      "eol": "CRLF",
+      "marker_lines": {
+        "b1b": 54,
+        "b1e": 56,
+        "b11b": 62,
+        "b11e": 278
+      },
+      "block1": {
+        "state": "WAITING",
+        "problems": [],
+        "lines": 1
+      },
+      "block1_1": {
+        "state": "FILLED",
+        "task_id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+        "copy_sha256": "2907dc96492705e6061b45c9c4b4a889add6217c020d76b66ed824ef9f3a33b2",
+        "history_id": "H-CODEX-000079",
+        "history_record": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/task_record.json",
+        "problems": []
+      },
+      "problems": [],
+      "result": "OK"
+    }
+  ],
+  "result": "ROTATED",
+  "task_id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+  "history": {
+    "id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+    "history_id": "H-CODEX-000079",
+    "record": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+  }
+}

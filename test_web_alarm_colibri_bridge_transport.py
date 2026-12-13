@@ -447,7 +447,16 @@ class ReadOnlyCatalogTests(unittest.TestCase):
         self.assertEqual(request("POST", base + "/model", {"model_ref": ref}, headers)[0], 400)
         self.assertEqual(request("POST", base + "/turns", {"model_ref": ref, "text": "synthetic",
                          "idempotency_key": uuid4().hex}, headers)[0], 403)
-        self.assertEqual(request("POST", f"/ultra/model-cards/{ref}/check", {}, headers)[0], 409)
+        def evidence():
+            mc = api.model_cards
+            return [path.read_bytes() if path.exists() else None
+                    for path in (mc.settings_path, mc.checks_path, mc.view_path)]
+
+        before = evidence()
+        status, refused = request("POST", f"/ultra/model-cards/{ref}/check", {}, headers)
+        self.assertEqual(status, 409)
+        self.assertEqual(refused["error"]["code"], "check_refused")
+        self.assertEqual(evidence(), before)
         self.assertEqual(self.calls, trace)
         self.offline = True
         column = request("GET", "/ultra/connections")[1]["columns"]["local_llm"]

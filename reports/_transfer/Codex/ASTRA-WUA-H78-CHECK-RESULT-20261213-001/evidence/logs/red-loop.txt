@@ -1,0 +1,18 @@
+{"mode": "answer", "outcome": "CONFIRMED", "indicator": "GREEN", "reason": "CONFIRMED", "last_output": {"kind": "reply", "at": "2026-12-13T06:15:28.249342+00:00", "text": "OFFLINE answer"}, "previous": "OFFLINE answer", "prior_at": "2026-12-13T06:15:28.249342+00:00", "posts": 1, "pass_check": true}
+{"mode": "denied", "outcome": "FAILED", "indicator": "RED_CROSS", "reason": "LAST_CHECK_FAILED", "last_output": {"kind": "reply", "at": "2026-12-13T06:15:28.249342+00:00", "text": "OFFLINE answer"}, "previous": "OFFLINE answer", "prior_at": "2026-12-13T06:15:28.249342+00:00", "posts": 2, "pass_check": false}
+{"mode": "timeout", "outcome": "UNKNOWN", "indicator": "UNKNOWN", "reason": "LAST_OUTCOME_UNKNOWN", "last_output": {"kind": "reply", "at": "2026-12-13T06:15:28.249342+00:00", "text": "OFFLINE answer"}, "previous": "OFFLINE answer", "prior_at": "2026-12-13T06:15:28.249342+00:00", "posts": 3, "pass_check": false}
+{"mode": "answer", "outcome": "CONFIRMED", "indicator": "GREEN", "reason": "CONFIRMED", "last_output": {"kind": "reply", "at": "2026-12-13T06:15:35.578639+00:00", "text": "OFFLINE answer"}, "previous": "OFFLINE answer", "prior_at": "2026-12-13T06:15:35.578639+00:00", "posts": 4, "pass_check": true}
+working_history_equal=true
+Traceback (most recent call last):
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "../loop.py", line 39, in <module>
+    assert all(i["pass_check"] for i in out),"new diagnostic outcome not reflected by last_output"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: new diagnostic outcome not reflected by last_output

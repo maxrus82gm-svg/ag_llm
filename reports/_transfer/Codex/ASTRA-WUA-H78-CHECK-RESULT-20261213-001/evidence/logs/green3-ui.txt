@@ -1,0 +1,16 @@
+PASS save externalApiTimeout 4 writes 0
+PASS save externalApiTimeout 5 writes 1
+PASS save externalApiTimeout 120 writes 1
+PASS save externalApiTimeout 121 writes 0
+PASS save evmSetDiagLimit 199 writes 0
+PASS save evmSetDiagLimit 200 writes 1
+PASS save evmSetDiagLimit 4000 writes 1
+PASS save evmSetDiagLimit 4001 writes 0
+PASS backdrop, preserve second edit, revert both and close
+PASS refused key retype
+PASS refused key clear
+PASS refused key recheck
+PASS fresh window CONFIRMED previous shown true current output reply "OFFLINE answer\n(13.12.2026, 11:29:53)"
+PASS fresh window FAILED previous shown true current output error "Провайдер отказал в доступе (HTTP 401). Проверьте ключ и права подключения.\n(13.12.2026, 11:29:59)"
+PASS fresh window UNKNOWN previous shown true current output info "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет.\n(13.12.2026, 11:30:04)"
+PASS fresh window CONFIRMED previous shown true current output reply "OFFLINE answer\n(13.12.2026, 11:30:09)"

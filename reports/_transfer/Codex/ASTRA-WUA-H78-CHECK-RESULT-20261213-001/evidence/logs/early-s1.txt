@@ -1,0 +1,76 @@
+test_ask_gigachat_is_reached_only_from_mcp_tools (test_rt002_s1_routes.StaticRouteInventoryTests.test_ask_gigachat_is_reached_only_from_mcp_tools) ... ok
+test_canonical_url_constants_are_defined_once_and_never_rebound (test_rt002_s1_routes.StaticRouteInventoryTests.test_canonical_url_constants_are_defined_once_and_never_rebound) ... ok
+test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed) ... 
+  test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed) (baseline='model_cards.py') ... FAIL
+test_direct_mode_stage_context_returns_without_lifecycle (test_rt002_s1_routes.StaticRouteInventoryTests.test_direct_mode_stage_context_returns_without_lifecycle) ... ok
+test_direct_run_planner_has_no_production_caller (test_rt002_s1_routes.StaticRouteInventoryTests.test_direct_run_planner_has_no_production_caller) ... ok
+test_every_endpoint_constant_read_is_an_inventoried_send_url (test_rt002_s1_routes.StaticRouteInventoryTests.test_every_endpoint_constant_read_is_an_inventoried_send_url)
+Second, receiver-independent net: an LLM/OAuth endpoint read anywhere else is unexplained. ... FAIL
+test_httpx_is_imported_only_by_known_modules (test_rt002_s1_routes.StaticRouteInventoryTests.test_httpx_is_imported_only_by_known_modules) ... ok
+test_negative_control_aliases_send_stream_and_wrappers_are_detected (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_aliases_send_stream_and_wrappers_are_detected) ... ok
+test_negative_control_baseline_synthetic_route (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_baseline_synthetic_route) ... ok
+test_negative_control_endpoint_read_through_unknown_receiver_is_unexplained (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_endpoint_read_through_unknown_receiver_is_unexplained) ... ok
+test_negative_control_inventory_comparison_fails_on_any_drift (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_inventory_comparison_fails_on_any_drift) ... ok
+test_negative_control_module_level_httpx_other_stacks_and_unknown_urls (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_module_level_httpx_other_stacks_and_unknown_urls) ... ok
+test_negative_control_real_source_mutations_are_detected (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_real_source_mutations_are_detected) ... ok
+test_negative_control_second_post_in_same_function_changes_multiplicity (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_second_post_in_same_function_changes_multiplicity) ... ok
+test_negative_control_unlisted_httpx_importer (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_unlisted_httpx_importer) ... ok
+test_non_production_send_sites_are_known_and_isolated (test_rt002_s1_routes.StaticRouteInventoryTests.test_non_production_send_sites_are_known_and_isolated) ... ok
+test_production_send_sites_match_inventory_with_multiplicity (test_rt002_s1_routes.StaticRouteInventoryTests.test_production_send_sites_match_inventory_with_multiplicity) ... FAIL
+test_provider_attempt_events_are_not_mandatory_durable_events (test_rt002_s1_routes.StaticRouteInventoryTests.test_provider_attempt_events_are_not_mandatory_durable_events) ... ok
+
+======================================================================
+FAIL: test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed) (baseline='model_cards.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\gates\test_rt002_s1_routes.py", line 1699, in test_cloudru_and_reconciliation_mutations_fail_closed
+    self.assertEqual(observed["reconciliation_issues"], [])
+AssertionError: Lists differ: [('model_cards.py', 'changed reconciliation AST', 'ModelCards.run_check')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+('model_cards.py', 'changed reconciliation AST', 'ModelCards.run_check')
+
+- [('model_cards.py', 'changed reconciliation AST', 'ModelCards.run_check')]
++ []
+
+======================================================================
+FAIL: test_every_endpoint_constant_read_is_an_inventoried_send_url (test_rt002_s1_routes.StaticRouteInventoryTests.test_every_endpoint_constant_read_is_an_inventoried_send_url)
+Second, receiver-independent net: an LLM/OAuth endpoint read anywhere else is unexplained.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\gates\test_rt002_s1_routes.py", line 1578, in test_every_endpoint_constant_read_is_an_inventoried_send_url
+    self.assertEqual(unexplained, [])
+AssertionError: Lists differ: [('model_cards.py', 144, 18, 'endpoint hos[543 chars]ss')] != []
+
+First list contains 9 additional elements.
+First extra element 0:
+('model_cards.py', 144, 18, 'endpoint host literal')
+
++ []
+- [('model_cards.py', 144, 18, 'endpoint host literal'),
+-  ('model_cards.py', 145, 16, 'endpoint host literal'),
+-  ('model_cards.py', 678, 54, 'unreviewed metadata endpoint access'),
+-  ('model_cards.py', 756, 100, 'unreviewed metadata endpoint access'),
+-  ('model_cards.py', 1144, 59, 'unreviewed metadata endpoint access'),
+-  ('model_cards.py', 1145, 23, 'unreviewed metadata endpoint access'),
+-  ('model_cards.py', 1451, 29, 'unreviewed metadata endpoint access'),
+-  ('model_cards.py', 1451, 60, 'unreviewed metadata endpoint access'),
+-  ('model_cards.py', 1830, 31, 'unreviewed metadata endpoint access')]
+
+======================================================================
+FAIL: test_production_send_sites_match_inventory_with_multiplicity (test_rt002_s1_routes.StaticRouteInventoryTests.test_production_send_sites_match_inventory_with_multiplicity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\gates\test_rt002_s1_routes.py", line 1536, in test_production_send_sites_match_inventory_with_multiplicity
+    sites = _module_sites(production)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\gates\test_rt002_s1_routes.py", line 1512, in _module_sites
+    raise AssertionError(analysis["reconciliation_issues"])
+AssertionError: [('model_cards.py', 'changed reconciliation AST', 'ModelCards.run_check')]
+
+----------------------------------------------------------------------
+Ran 18 tests in 16.034s
+
+FAILED (failures=3)
+S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=False violations=0

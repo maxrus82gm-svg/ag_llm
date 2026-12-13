@@ -2114,3 +2114,45 @@ test('RESTORE_REQUIRED Play uses exact preview. Late settings change and repeate
   assert.equal(h.posts(url).length,1);assert.equal(h.posts(url)[0].preview.message,msg);
   assert.equal(h.posts('/ultra/chat/live/start').length,0);
 });
+
+test('H79 a late POST and a cached result never mask a later card outcome in either window', async () => {
+  const c = mcard('alpha', 'Alpha');
+  const data = cards([c], {live_check: {authorized: true, reason: null}});
+  async function open() {
+    const h = harness(); await settle();
+    h.routes.set('/ui/ultra-chat/capability', () => ({turn_test: {mode: 'ORDINARY', execution_mode: 'REAL', real_available: true}}));
+    await h.openEvm([conn('alpha', 'Alpha')], data);
+    h.run("openWindow('check','alpha')");
+    return h;
+  }
+  const a = await open(), b = await open();
+  let release;
+  a.routes.set('/ultra/model-cards/alpha/check', () => new Promise(resolve => { release = resolve; }));
+  const pending = a.el('evmCheckSend').onclick(); await settle();
+  assert.equal(a.posts('/ultra/model-cards/alpha/check').length, 1);
+  c.last_diagnostic_reply = 'Answer A';
+  c.last_reply_at = '2026-01-01T10:00:00Z';
+  c.last_output = {kind: 'error', at: '2026-01-01T10:01:00Z', text: 'HTTP 401'};
+  release({outcome: 'CONFIRMED', text: 'Answer A'}); await pending; await settle();
+  for (const [kind, cls, text, at] of [['error', 'error', 'HTTP 401', '10:01'],
+                                      ['unknown', 'info', 'Исход неизвестен', '10:02'],
+                                      ['reply', 'reply', 'Answer B', '10:03']]) {
+    c.last_output = {kind, at: '2026-01-01T'+at+':00Z', text};
+    if (kind === 'reply') { c.last_diagnostic_reply = text; c.last_reply_at = c.last_output.at; }
+    for (const h of [a, b, await open()]) {
+      await h.run('loadEvm()'); await settle();
+      const out = h.el('evmCheckOutput');
+      assert.equal(out.className, 'output '+cls);
+      assert.ok(out.textContent.includes(text));
+      assert.ok(!out.textContent.includes('Answer A'));
+      assert.ok(h.el('checkPrevious').textContent.includes(c.last_diagnostic_reply));
+    }
+  }
+  assert.equal(a.posts('/ultra/model-cards/alpha/check').length, 1);
+  assert.equal(b.posts('/ultra/model-cards/alpha/check').length, 0);
+  // A replay can return A while the server's newest result is already B.
+  b.routes.set('/ultra/model-cards/alpha/check', () => ({outcome: 'CONFIRMED', text: 'Answer A'}));
+  await b.el('evmCheckSend').onclick(); await settle();
+  assert.equal(b.posts('/ultra/model-cards/alpha/check').length, 1);
+  assert.match(b.el('evmCheckOutput').textContent, /Answer B/);
+});

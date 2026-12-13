@@ -1,0 +1,138 @@
+{
+  "task_id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+  "history_id": "H-CODEX-000079",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED",
+  "result": "OK",
+  "command": "python -B -X utf8 tools/task_slot_rotate.py finish --card \"Документация/000_Задачи Codex.md\" --task-id ASTRA-WUA-H78-CHECK-RESULT-20261213-001 --no-chat-amendment --headless --expected-card-sha256 e105b19b9d93b564e0ecd3052c909267a366e23d649538b63a9f0cd893bd21de --apply",
+  "exit": 0,
+  "steps": [
+    {
+      "command": "check",
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "result": "DRY RUN OK"
+    },
+    {
+      "command": "apply",
+      "result": "ROTATED"
+    },
+    {
+      "command": "readback",
+      "result": "OK"
+    }
+  ],
+  "before": "e105b19b9d93b564e0ecd3052c909267a366e23d649538b63a9f0cd893bd21de",
+  "after": "2008bd5ccc94ba2ec6ab158fb8a5b6efcfe093911b08ecb9e14bd4fcf5892457",
+  "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+  },
+  "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+    "copy_sha256": "2907dc96492705e6061b45c9c4b4a889add6217c020d76b66ed824ef9f3a33b2",
+    "history_id": "H-CODEX-000079",
+    "history_record": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/task_record.json",
+    "problems": []
+  },
+  "outside_slots_verified": true,
+  "assignment_copy_lf_sha256": "2907dc96492705e6061b45c9c4b4a889add6217c020d76b66ed824ef9f3a33b2",
+  "copied_exact": true,
+  "assignment_lines": 213,
+  "chat_amendment_count": 0,
+  "previous_history_id": "H-CODEX-000078",
+  "previous_history_preserved": "486ee6f52f140b0282e8422207e0183a402fca3e4ab36625c4f2a6d6c5c191d1",
+  "task_record_sha256": "cf5a9ee78f433cff983eef427d1a607fde941696b584f36579c50a579c84c8f1",
+  "sources": {
+    "assignment": {
+      "path": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/handoff_task.md",
+      "sha256": "5e3fb60b83a4a97ca3ed527f52073d19c5e1561c029c5b58062de69648511a5f"
+    },
+    "report": {
+      "path": "reports/ASTRA-WUA-H78-CHECK-RESULT-20261213-001/report.md",
+      "sha256": "ac142dccd65d220acabca818be236055b544c33d9a2c720dbdb405c2279520ed"
+    }
+  },
+  "history_read": {
+    "record": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000079"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000079; part record; lines 1-20/20",
+      "matched": true
+    },
+    "assignment": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000079",
+        "--part",
+        "assignment",
+        "--start-line",
+        "1",
+        "--lines",
+        "5"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000079; part assignment; lines 1-5/231",
+      "matched": true
+    },
+    "report": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000079",
+        "--part",
+        "report",
+        "--start-line",
+        "1",
+        "--lines",
+        "5"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000079; part report; lines 1-5/72",
+      "matched": true
+    }
+  },
+  "history_read_verified": true,
+  "history_record_projection_equal": true,
+  "transfer": {
+    "path": "reports/_transfer/Codex/ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+    "verified_before_finish": 136,
+    "matched": true,
+    "manifest_sha256": "9850c1e137dad91861b5ef6a2fb9d2db1902de4441155391be6eff64c3001f1f"
+  },
+  "source_sha256": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+  "sources_verified": 459,
+  "block_read": "e1e605030e52d30ea808e48356fa2f074d6a2d6f",
+  "git_head": "NOT RUN / GIT_DATA_REQUIRED",
+  "ci": "REVIEW PENDING"
+}

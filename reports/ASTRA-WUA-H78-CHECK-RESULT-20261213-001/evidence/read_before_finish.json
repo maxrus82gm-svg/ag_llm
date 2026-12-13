@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-13T11:44:08.031920+05:00",
+  "plan_sha256": "e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954",
+  "helper_exit": 0,
+  "plan_status": "WUA-COLIBRI-BRIDGE-001/MVP1 IN_PROGRESS",
+  "block_blob_lf": "e1e605030e52d30ea808e48356fa2f074d6a2d6f",
+  "signals": "d7563ba530700a3866a9e01fef1624697ae119c27c47c61f58387b349e9c4967",
+  "docs_changes": [],
+  "edge": "159.0.4402.55",
+  "previous_history_id": "H-CODEX-000078",
+  "previous_record_sha256": "486ee6f52f140b0282e8422207e0183a402fca3e4ab36625c4f2a6d6c5c191d1",
+  "card": {
+    "command": "check",
+    "card": "Документация/000_Задачи Codex.md",
+    "card_sha256": "e105b19b9d93b564e0ecd3052c909267a366e23d649538b63a9f0cd893bd21de",
+    "eol": "CRLF",
+    "marker_lines": {
+      "b1b": 54,
+      "b1e": 268,
+      "b11b": 274,
+      "b11e": 1082
+    },
+    "block1": {
+      "state": "TASK",
+      "task_id": "ASTRA-WUA-H78-CHECK-RESULT-20261213-001",
+      "problems": [],
+      "title": "Исправление отказа Colibri READ_ONLY и отображения последнего результата диагностики EVM.",
+      "lines": 213
+    },
+    "block1_1": {
+      "state": "FILLED",
+      "task_id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+      "copy_sha256": "da654767d4b45f88c2f02787cebd43a8551e878855459fe2f9df47ac4f016d32",
+      "history_id": "H-CODEX-000078",
+      "history_record": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/task_record.json",
+      "problems": []
+    },
+    "problems": [],
+    "result": "OK"
+  }
+}

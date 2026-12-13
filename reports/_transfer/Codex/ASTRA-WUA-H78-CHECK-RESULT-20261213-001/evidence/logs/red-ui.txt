@@ -1,0 +1,28 @@
+PASS save externalApiTimeout 4 writes 0
+PASS save externalApiTimeout 5 writes 1
+PASS save externalApiTimeout 120 writes 1
+PASS save externalApiTimeout 121 writes 0
+PASS save evmSetDiagLimit 199 writes 0
+PASS save evmSetDiagLimit 200 writes 1
+PASS save evmSetDiagLimit 4000 writes 1
+PASS save evmSetDiagLimit 4001 writes 0
+PASS backdrop, preserve second edit, revert both and close
+PASS refused key retype
+PASS refused key clear
+PASS refused key recheck
+PASS fresh window CONFIRMED previous shown true current output reply "OFFLINE answer\n(13.12.2026, 11:15:28)"
+FAIL fresh window FAILED previous shown true current output reply "OFFLINE answer\n(13.12.2026, 11:15:28)"
+FAIL fresh window UNKNOWN previous shown true current output reply "OFFLINE answer\n(13.12.2026, 11:15:28)"
+PASS fresh window CONFIRMED previous shown true current output reply "OFFLINE answer\n(13.12.2026, 11:15:35)"
+AssertionError [ERR_ASSERTION]: fresh window shows previous success as current after error or unknown
+
+2 !== 0
+
+    at <scratch>\ui.cjs:64:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

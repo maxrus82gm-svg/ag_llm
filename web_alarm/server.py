@@ -493,12 +493,13 @@ class WebAlarmApi:
                         raise CheckRefusedError("Provider unavailable")
                     return 200, checker.confirm(self.model_cards, parts[2], data["preview"])
                 if hasattr(self.model_cards.checker, "confirm") and parts[2] != self.model_cards.EXTERNAL_MODEL_ID:
-                    # Preserve the read-only response for legacy empty probes.
-                    # Never convert an empty request into a paid generation.
-                    checker = self.model_cards.checker
-                    return 200, {"outcome":"LIVE_CHECK_NOT_AUTHORIZED", "network_calls":0,
-                                 "message":checker.reason or "Preview required",
-                                 "card":self.model_cards.card(parts[2])}
+                    # Only external preview-based probes have a legacy empty response.
+                    # Local targets must pass through run_check's existing refusal below.
+                    card = self.model_cards.card(parts[2])
+                    if not card["is_local"]:
+                        checker = self.model_cards.checker
+                        return 200, {"outcome": "LIVE_CHECK_NOT_AUTHORIZED", "network_calls": 0,
+                                     "message": checker.reason or "Preview required", "card": card}
                 if parts[2] == self.model_cards.EXTERNAL_MODEL_ID:
                     if cloudru_check is not None:
                         return 200, cloudru_check()

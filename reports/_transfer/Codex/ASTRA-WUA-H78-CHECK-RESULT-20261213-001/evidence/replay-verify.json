@@ -1,0 +1,18 @@
+{
+  "command": [
+    "<venv-python>",
+    "-B",
+    "-X",
+    "utf8",
+    "reports\\ASTRA-WUA-H78-CHECK-RESULT-20261213-001\\replay.py",
+    "reports\\_local\\check79f_verify"
+  ],
+  "exit": 0,
+  "baseline": "c41f91699217b09b9585a07bb0f4aea328c15eedfb60c91c920cf3b445684cbb",
+  "candidate": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+  "restored": 459,
+  "rollback": 6,
+  "excluded": [],
+  "forward": 6,
+  "result": "PASS"
+}

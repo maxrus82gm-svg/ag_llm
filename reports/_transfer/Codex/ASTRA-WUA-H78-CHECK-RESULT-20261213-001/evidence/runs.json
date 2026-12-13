@@ -1,0 +1,2997 @@
+{
+  "groups": {
+    "early-gates": {
+      "source_sha256": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "before_and_after": 459,
+      "results": {
+        "s1": 1,
+        "s2": 1,
+        "d8": 0,
+        "safety": 1,
+        "negative": 1,
+        "ui": 0
+      },
+      "extras": {
+        "test_cloudru_oracle_controls.py": "3b411222d051859c3e1d5598c70c557a226726e0807f27c5e15cbe391f7c5399"
+      }
+    },
+    "early-ordinary": {
+      "source_sha256": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "before_and_after": 459,
+      "results": {
+        "ordinary-http": 0
+      },
+      "extras": {}
+    },
+    "early-providers": {
+      "source_sha256": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "before_and_after": 459,
+      "results": {
+        "profiles-constructor-diagnostics": 0,
+        "external": 1,
+        "auth": 0
+      },
+      "extras": {}
+    },
+    "app": {
+      "source_sha256": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "before_and_after": 459,
+      "results": {
+        "web50": 0,
+        "managed-launcher": 0,
+        "standard-wiring": 0,
+        "api-extra": 0
+      },
+      "extras": {
+        "test_web50_probe.py": "387008fd19aec4f42f68ff6c5ff662fa4ac3e7478b58003a58237c4e71be38ef"
+      }
+    },
+    "boundary": {
+      "source_sha256": "47d9bd5d2e359f2f5babc52a1f57b2ff3fc1ceb0db3d42f827412f518e52867c",
+      "before_and_after": 459,
+      "results": {
+        "after-reply": 0,
+        "h33-http": 0,
+        "web50-controls": 0
+      },
+      "extras": {}
+    },
+    "d7": {
+      "source_sha256": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "before_and_after": 459,
+      "results": {
+        "d7-recovery": 0
+      },
+      "extras": {}
+    },
+    "gates": {
+      "source_sha256": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "before_and_after": 459,
+      "results": {
+        "s1": 0,
+        "s2": 0,
+        "d8": 0,
+        "safety": 0,
+        "negative": 0,
+        "ui": 0
+      },
+      "extras": {
+        "test_cloudru_oracle_controls.py": "3b411222d051859c3e1d5598c70c557a226726e0807f27c5e15cbe391f7c5399"
+      }
+    },
+    "ordinary": {
+      "source_sha256": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "before_and_after": 459,
+      "results": {
+        "ordinary-http": 1
+      },
+      "extras": {}
+    },
+    "providers": {
+      "source_sha256": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "before_and_after": 459,
+      "results": {
+        "profiles-constructor-diagnostics": 0,
+        "external": 0,
+        "auth": 0
+      },
+      "extras": {}
+    },
+    "visual": {
+      "source_sha256": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "before_and_after": 459,
+      "results": {
+        "edge": 1
+      },
+      "extras": {}
+    },
+    "retry-ordinary": {
+      "source_sha256": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "before_and_after": 459,
+      "results": {
+        "ordinary-http": 0
+      },
+      "extras": {}
+    }
+  },
+  "python_runs": {
+    "after-reply": 1,
+    "api-extra": 8,
+    "auth": 57,
+    "d7-recovery": 13,
+    "d8": 1,
+    "external": 87,
+    "h33-http": 1,
+    "managed-launcher": 61,
+    "negative": 10,
+    "profiles-constructor-diagnostics": 34,
+    "s1": 18,
+    "s2": 73,
+    "safety": 7,
+    "standard-wiring": 14,
+    "web50-controls": 4,
+    "web50": 1,
+    "retry-ordinary-http": 69
+  },
+  "js_runs": 245,
+  "entries": {
+    "early-auth": {
+      "label": "auth",
+      "layout": "providers",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_standard_live",
+        "test_web_alarm_live_bootstrap",
+        "test_web_alarm_gigachat_multimodel",
+        "test_web_alarm_gigachat_live_control"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_standard_live",
+        "test_web_alarm_live_bootstrap",
+        "test_web_alarm_gigachat_multimodel",
+        "test_web_alarm_gigachat_live_control"
+      ],
+      "exit": 0,
+      "seconds": 318.08,
+      "raw_sha256": "88e28db92b87c30cd34be725f327d5e1508d715fc549f5a081c6f0064cf14a3a",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "auth",
+        "providers",
+        "tests",
+        "test_web_alarm_standard_live",
+        "test_web_alarm_live_bootstrap",
+        "test_web_alarm_gigachat_multimodel",
+        "test_web_alarm_gigachat_live_control"
+      ],
+      "stage": "superseded",
+      "group": "early-providers",
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": 57,
+      "log": "evidence/logs/early-auth.txt",
+      "sha256": "a1c1fbd3627b097651d1b66feb1a04d76d4e650ed652499640c6f587d452c699"
+    },
+    "early-d8": {
+      "label": "d8",
+      "layout": "gates",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+      ],
+      "exit": 0,
+      "seconds": 2.8,
+      "raw_sha256": "dfe96f8bba30a826df74c3a360b34f2e15fb510df55df7e64bd1e2e76493b0c4",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "d8",
+        "gates",
+        "tests",
+        "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+      ],
+      "stage": "superseded",
+      "group": "early-gates",
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": 1,
+      "log": "evidence/logs/early-d8.txt",
+      "sha256": "190f5071f076a4701b223dda404b42d58056cd1fbca61a173d68ac49f3d38343"
+    },
+    "early-external": {
+      "label": "external",
+      "layout": "providers",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_external_api",
+        "test_web_alarm_model_cards",
+        "test_web_alarm_ultra_connections",
+        "test_independent_external_api.IndependentExternalApiTests"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_external_api",
+        "test_web_alarm_model_cards",
+        "test_web_alarm_ultra_connections",
+        "test_independent_external_api.IndependentExternalApiTests"
+      ],
+      "exit": 1,
+      "seconds": 94.14,
+      "raw_sha256": "1a3c96bec2e0134936309b30d75cddeba8af9b22ccd3b74301a5596d9d3bf17f",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "external",
+        "providers",
+        "tests",
+        "test_web_alarm_external_api",
+        "test_web_alarm_model_cards",
+        "test_web_alarm_ultra_connections",
+        "test_independent_external_api.IndependentExternalApiTests"
+      ],
+      "stage": "superseded",
+      "group": "early-providers",
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": 87,
+      "log": "evidence/logs/early-external.txt",
+      "sha256": "3d69dd29ae058ff71ad7595fa2839105c1a3219ab719413ce14561a57f899bc9"
+    },
+    "early-green1-loop": {
+      "label": "green1-loop",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "exit": 0,
+      "seconds": 15.03,
+      "raw_sha256": "217ad9fa778af4dd332b8207ff09f95c18368574149ba5131962410c717c2ec6",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green1-loop",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green1-loop.txt",
+      "sha256": "baceda0923a827307e2c27b3af1783ff48fc51e5e3863bf9ca9808ede69ca603"
+    },
+    "early-green1-readonly": {
+      "label": "green1-readonly",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "exit": 0,
+      "seconds": 4.95,
+      "raw_sha256": "0700e621095026b546c24d76a98324e33f0ccaadcf09d64b500bd9444c9d9def",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green1-readonly",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green1-readonly.txt",
+      "sha256": "4737c27be6a4c34532bbc1b5d95ea998058d6510ac1fdf8239612cf2c582b899"
+    },
+    "early-green1-ui": {
+      "label": "green1-ui",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green1-loop.txt']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green1-loop.txt']))"
+      ],
+      "exit": 0,
+      "seconds": 0.22,
+      "raw_sha256": "57077ba29861caca36ee6876bcdbbced86f1ba533f2f25af2ceeb4eb1f0397ce",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green1-ui",
+        "dev",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green1-loop.txt']))"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green1-ui.txt",
+      "sha256": "57077ba29861caca36ee6876bcdbbced86f1ba533f2f25af2ceeb4eb1f0397ce"
+    },
+    "early-green2-loop": {
+      "label": "green2-loop",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "exit": 0,
+      "seconds": 16.7,
+      "raw_sha256": "e3ec2aab5140443135b791f7b2421257d6375e3b7886c0b0ad8f9f7a08a9993d",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green2-loop",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green2-loop.txt",
+      "sha256": "3c3ac648c23399abb71f932910113fdf5cf33a71ed1254659bbf817a76150448"
+    },
+    "early-green2-readonly": {
+      "label": "green2-readonly",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "exit": 0,
+      "seconds": 4.95,
+      "raw_sha256": "0700e621095026b546c24d76a98324e33f0ccaadcf09d64b500bd9444c9d9def",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green2-readonly",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green2-readonly.txt",
+      "sha256": "4737c27be6a4c34532bbc1b5d95ea998058d6510ac1fdf8239612cf2c582b899"
+    },
+    "early-green2-ui": {
+      "label": "green2-ui",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green2-loop.txt']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green2-loop.txt']))"
+      ],
+      "exit": 0,
+      "seconds": 0.28,
+      "raw_sha256": "d64517413c86da35c59af156ebad067a578a87b45ebf9b0a8fa65def7051ba19",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green2-ui",
+        "dev",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green2-loop.txt']))"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green2-ui.txt",
+      "sha256": "d64517413c86da35c59af156ebad067a578a87b45ebf9b0a8fa65def7051ba19"
+    },
+    "early-green3-loop": {
+      "label": "green3-loop",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "exit": 0,
+      "seconds": 20.17,
+      "raw_sha256": "b952afb0d52a277cb29920e3fd4b79c277e19f35c73dc5eda5d9bc2ecb9d2d80",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green3-loop",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green3-loop.txt",
+      "sha256": "aaeca8a19e0056cb032a829d12d527fae5cc2c0a3dd86fc4599a967244077dbe"
+    },
+    "early-green3-readonly": {
+      "label": "green3-readonly",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "exit": 0,
+      "seconds": 7.3,
+      "raw_sha256": "0700e621095026b546c24d76a98324e33f0ccaadcf09d64b500bd9444c9d9def",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green3-readonly",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green3-readonly.txt",
+      "sha256": "4737c27be6a4c34532bbc1b5d95ea998058d6510ac1fdf8239612cf2c582b899"
+    },
+    "early-green3-ui": {
+      "label": "green3-ui",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green3-loop.txt']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green3-loop.txt']))"
+      ],
+      "exit": 0,
+      "seconds": 0.31,
+      "raw_sha256": "7df7f51979fd07c61d0e82135ade5485cb84717b470846c50b2c95d6f8069b71",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green3-ui",
+        "dev",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green3-loop.txt']))"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green3-ui.txt",
+      "sha256": "7df7f51979fd07c61d0e82135ade5485cb84717b470846c50b2c95d6f8069b71"
+    },
+    "early-green4-loop": {
+      "label": "green4-loop",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "exit": 0,
+      "seconds": 18.23,
+      "raw_sha256": "fc6319c6ed06dd02dc45e7d468d1b128284616314d1afe1354c0ae98463af4b5",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green4-loop",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green4-loop.txt",
+      "sha256": "2f12465e80a176a408a2ed95e2d65d725e638eb0c23f27ca1838298fb2353a40"
+    },
+    "early-green4-readonly": {
+      "label": "green4-readonly",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "exit": 0,
+      "seconds": 6.59,
+      "raw_sha256": "0700e621095026b546c24d76a98324e33f0ccaadcf09d64b500bd9444c9d9def",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green4-readonly",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green4-readonly.txt",
+      "sha256": "4737c27be6a4c34532bbc1b5d95ea998058d6510ac1fdf8239612cf2c582b899"
+    },
+    "early-green4-ui": {
+      "label": "green4-ui",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green4-loop.txt']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green4-loop.txt']))"
+      ],
+      "exit": 0,
+      "seconds": 0.34,
+      "raw_sha256": "4b41cbdb26106d480be53efe5858cb6481135c9258ecf97105f00f03adbb1db0",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green4-ui",
+        "dev",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green4-loop.txt']))"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green4-ui.txt",
+      "sha256": "4b41cbdb26106d480be53efe5858cb6481135c9258ecf97105f00f03adbb1db0"
+    },
+    "early-green5-loop": {
+      "label": "green5-loop",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "exit": 0,
+      "seconds": 25.3,
+      "raw_sha256": "8f7a65673376e4dc43af837cf671d1436bd9a84a484a344ebe47f44b0243645d",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green5-loop",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green5-loop.txt",
+      "sha256": "42aae8ec2d519e53766dd97b08a9ec537744ab6ee36a548b0d543d42753b0979"
+    },
+    "early-green5-readonly": {
+      "label": "green5-readonly",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "exit": 0,
+      "seconds": 6.47,
+      "raw_sha256": "0700e621095026b546c24d76a98324e33f0ccaadcf09d64b500bd9444c9d9def",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green5-readonly",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green5-readonly.txt",
+      "sha256": "4737c27be6a4c34532bbc1b5d95ea998058d6510ac1fdf8239612cf2c582b899"
+    },
+    "early-green5-ui": {
+      "label": "green5-ui",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green5-loop.txt']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green5-loop.txt']))"
+      ],
+      "exit": 0,
+      "seconds": 0.31,
+      "raw_sha256": "3972f78741cb04c0f83293aae201749d194fe14d5ba3da5ffbf8d690fe0992b8",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "green5-ui",
+        "dev",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green5-loop.txt']))"
+      ],
+      "stage": "superseded",
+      "group": null,
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": null,
+      "log": "evidence/logs/early-green5-ui.txt",
+      "sha256": "3972f78741cb04c0f83293aae201749d194fe14d5ba3da5ffbf8d690fe0992b8"
+    },
+    "early-negative": {
+      "label": "negative",
+      "layout": "gates",
+      "kind": "tests",
+      "args": [
+        "test_negative_controls.NegativeControls",
+        "test_cloudru_oracle_controls.CloudRuOracleControls"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_negative_controls.NegativeControls",
+        "test_cloudru_oracle_controls.CloudRuOracleControls"
+      ],
+      "exit": 1,
+      "seconds": 39.78,
+      "raw_sha256": "77edea442b7f3580dfc3e7059153efaef1338962f05abca98de8b8137f5ba159",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "negative",
+        "gates",
+        "tests",
+        "test_negative_controls.NegativeControls",
+        "test_cloudru_oracle_controls.CloudRuOracleControls"
+      ],
+      "stage": "superseded",
+      "group": "early-gates",
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": 10,
+      "log": "evidence/logs/early-negative.txt",
+      "sha256": "05cc60b59b3f654b6b55b9b71049c94cae6b159d456c57460d33c2118526324a"
+    },
+    "early-ordinary-http": {
+      "label": "ordinary-http",
+      "layout": "ordinary",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "exit": 0,
+      "seconds": 268.72,
+      "raw_sha256": "b3c82f2a7ff49ad9c740f9b47abfdab22ea2bbb8e1fd5ddf1fe76fd23215ccde",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "ordinary-http",
+        "ordinary",
+        "tests",
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "stage": "superseded",
+      "group": "early-ordinary",
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": 69,
+      "log": "evidence/logs/early-ordinary-http.txt",
+      "sha256": "2aa575b178f944bc26164f1eb1e8a63fbb72b469cd922edd05bb512ed459f789"
+    },
+    "early-profiles-constructor-diagnostics": {
+      "label": "profiles-constructor-diagnostics",
+      "layout": "providers",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_api_profiles",
+        "test_web_alarm_api_constructor",
+        "test_web_alarm_api_model_diagnostics"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_api_profiles",
+        "test_web_alarm_api_constructor",
+        "test_web_alarm_api_model_diagnostics"
+      ],
+      "exit": 0,
+      "seconds": 117.56,
+      "raw_sha256": "6b81a87fbe56c6b2aadfd3c1b3a317d9181e814383cc9d3f68aad5dd6f8d51f5",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "profiles-constructor-diagnostics",
+        "providers",
+        "tests",
+        "test_web_alarm_api_profiles",
+        "test_web_alarm_api_constructor",
+        "test_web_alarm_api_model_diagnostics"
+      ],
+      "stage": "superseded",
+      "group": "early-providers",
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": 34,
+      "log": "evidence/logs/early-profiles-constructor-diagnostics.txt",
+      "sha256": "8de6be9dc88bf20573ead8f3cc7db64b19432ffae9aeff285c03cfc2c1a71021"
+    },
+    "red-js": {
+      "label": "red-js",
+      "layout": "dev",
+      "kind": "js",
+      "args": [
+        "--test-name-pattern=H79",
+        "test_web_alarm_evm_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "--test-name-pattern=H79",
+        "test_web_alarm_evm_ui.js"
+      ],
+      "exit": 1,
+      "seconds": 0.2,
+      "raw_sha256": "e4bffb04ba898ac6cddef14c0fbcf5e9f3b1f59d0696e36c5a0972c1db4361a7",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "red-js",
+        "dev",
+        "js",
+        "--test-name-pattern=H79",
+        "test_web_alarm_evm_ui.js"
+      ],
+      "stage": "H78+focused_v1_tests",
+      "group": null,
+      "source": "evidence/iterations.json",
+      "tests": null,
+      "log": "evidence/logs/red-js.txt",
+      "sha256": "a3b996fa75dcf2e09d2579b0557b23c20d25405ecbb73c6a49e81f111c28c38d"
+    },
+    "red-loop": {
+      "label": "red-loop",
+      "layout": "base",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "exit": 1,
+      "seconds": 12.55,
+      "raw_sha256": "cecd236d78440a292446762486c88c4aede432aa1ed53e07c629d02b1d0c7814",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "red-loop",
+        "base",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "stage": "H78",
+      "group": null,
+      "source": "c41f91699217b09b9585a07bb0f4aea328c15eedfb60c91c920cf3b445684cbb",
+      "tests": null,
+      "log": "evidence/logs/red-loop.txt",
+      "sha256": "9ae962bf84bd8d6e3cc7c152ea44f330f651653fdc0b6d31c447c3e55128e0ce"
+    },
+    "red-new": {
+      "label": "red-new",
+      "layout": "dev",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_diagnostic_result_is_current_across_reopen_chat_and_replay",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_h78_stale_reply_projection_without_rewriting_history",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_empty_secondary_probe_needs_preview_and_has_no_side_effects",
+        "test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_diagnostic_result_is_current_across_reopen_chat_and_replay",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_h78_stale_reply_projection_without_rewriting_history",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_empty_secondary_probe_needs_preview_and_has_no_side_effects",
+        "test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets"
+      ],
+      "exit": 1,
+      "seconds": 9.61,
+      "raw_sha256": "9ebcc12384a052da46b0723c618561c5a64d5ecc2ed9a0031568e091a9a3dc76",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "red-new",
+        "dev",
+        "tests",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_diagnostic_result_is_current_across_reopen_chat_and_replay",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_h78_stale_reply_projection_without_rewriting_history",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_empty_secondary_probe_needs_preview_and_has_no_side_effects",
+        "test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets"
+      ],
+      "stage": "H78+focused_v1_tests",
+      "group": null,
+      "source": "evidence/iterations.json",
+      "tests": 4,
+      "log": "evidence/logs/red-new.txt",
+      "sha256": "880cd844bad93e784d2ddc985ad9c70111ccd987d4d241c3ca01af96237cdf58"
+    },
+    "red-readonly": {
+      "label": "red-readonly",
+      "layout": "base",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "exit": 1,
+      "seconds": 5.55,
+      "raw_sha256": "5cf49d1ee3f526ea2b428c451b76180e73e0d0dbcec59264b7f6446252102d49",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "red-readonly",
+        "base",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "stage": "H78",
+      "group": null,
+      "source": "c41f91699217b09b9585a07bb0f4aea328c15eedfb60c91c920cf3b445684cbb",
+      "tests": null,
+      "log": "evidence/logs/red-readonly.txt",
+      "sha256": "cf97cb1b271768ebbba20605da3f0b0a4308d57cb204409147a9fbd93e150a1b"
+    },
+    "red-ui": {
+      "label": "red-ui",
+      "layout": "base",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/red-loop.txt']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/red-loop.txt']))"
+      ],
+      "exit": 1,
+      "seconds": 0.44,
+      "raw_sha256": "7ce8e9f40a9501f32bd59f75b6d6a3573030bb83e14c9a7e9048dd086c65c253",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "red-ui",
+        "base",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/red-loop.txt']))"
+      ],
+      "stage": "H78",
+      "group": null,
+      "source": "c41f91699217b09b9585a07bb0f4aea328c15eedfb60c91c920cf3b445684cbb",
+      "tests": null,
+      "log": "evidence/logs/red-ui.txt",
+      "sha256": "7930c1539e0727547854ae342c841d3dd0ce5c54bcde985f9a353a26cb0255be"
+    },
+    "early-s1": {
+      "label": "s1",
+      "layout": "gates",
+      "kind": "direct",
+      "args": [
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "exit": 1,
+      "seconds": 16.44,
+      "raw_sha256": "aca82200b700c083831f4e7ed61835ce23db7aa95c5a83d10fa3a4b7f28e1373",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "s1",
+        "gates",
+        "direct",
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "stage": "superseded",
+      "group": "early-gates",
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": 18,
+      "log": "evidence/logs/early-s1.txt",
+      "sha256": "818ce06d17f68e2060a93551a1171d2ce18d133b8cb49d1c12d864d37ba57444"
+    },
+    "early-s2": {
+      "label": "s2",
+      "layout": "gates",
+      "kind": "direct",
+      "args": [
+        "test_rt002_s2_budget_policy.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "test_rt002_s2_budget_policy.py"
+      ],
+      "exit": 1,
+      "seconds": 13.2,
+      "raw_sha256": "609791463bbe6bf493e08cc6fc9b3b45c7769ff3306875e951c827b3ba1f0c4a",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "s2",
+        "gates",
+        "direct",
+        "test_rt002_s2_budget_policy.py"
+      ],
+      "stage": "superseded",
+      "group": "early-gates",
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": 73,
+      "log": "evidence/logs/early-s2.txt",
+      "sha256": "726e79a132a379c84e7a3549fd5da4c63970fd6dac5ee8ffa898ace137187750"
+    },
+    "early-safety": {
+      "label": "safety",
+      "layout": "gates",
+      "kind": "tests",
+      "args": [
+        "test_wua_666_gates"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_wua_666_gates"
+      ],
+      "exit": 1,
+      "seconds": 56.45,
+      "raw_sha256": "9c0208cc41b7a83e2bd10bc72a904a63f30c77726c6c231368d60ab2be2f1f3f",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "safety",
+        "gates",
+        "tests",
+        "test_wua_666_gates"
+      ],
+      "stage": "superseded",
+      "group": "early-gates",
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": 7,
+      "log": "evidence/logs/early-safety.txt",
+      "sha256": "add35360463ac164b04afef6b7aa043da3430d524ab6217b8849e220b488b7b6"
+    },
+    "try1-js": {
+      "label": "try1-js",
+      "layout": "dev",
+      "kind": "js",
+      "args": [
+        "--test-name-pattern=H79",
+        "test_web_alarm_evm_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "--test-name-pattern=H79",
+        "test_web_alarm_evm_ui.js"
+      ],
+      "exit": 0,
+      "seconds": 0.19,
+      "raw_sha256": "8e9fb3e42b61d06cfcc1c4353cedb8eb7a2aae846f180ea8c1477eeaa5a0086d",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "try1-js",
+        "dev",
+        "js",
+        "--test-name-pattern=H79",
+        "test_web_alarm_evm_ui.js"
+      ],
+      "stage": "focused_v1",
+      "group": null,
+      "source": "evidence/iterations.json",
+      "tests": null,
+      "log": "evidence/logs/try1-js.txt",
+      "sha256": "8e9fb3e42b61d06cfcc1c4353cedb8eb7a2aae846f180ea8c1477eeaa5a0086d"
+    },
+    "try1-new": {
+      "label": "try1-new",
+      "layout": "dev",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_diagnostic_result_is_current_across_reopen_chat_and_replay",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_h78_stale_reply_projection_without_rewriting_history",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_empty_secondary_probe_needs_preview_and_has_no_side_effects",
+        "test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_diagnostic_result_is_current_across_reopen_chat_and_replay",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_h78_stale_reply_projection_without_rewriting_history",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_empty_secondary_probe_needs_preview_and_has_no_side_effects",
+        "test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets"
+      ],
+      "exit": 0,
+      "seconds": 24.31,
+      "raw_sha256": "a8e4a50a3b0e175d0f225cbf3fe261b2fa20401f85d3cd194d01bbf7263118f1",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "try1-new",
+        "dev",
+        "tests",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_diagnostic_result_is_current_across_reopen_chat_and_replay",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_h78_stale_reply_projection_without_rewriting_history",
+        "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_empty_secondary_probe_needs_preview_and_has_no_side_effects",
+        "test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets"
+      ],
+      "stage": "focused_v1",
+      "group": null,
+      "source": "evidence/iterations.json",
+      "tests": 4,
+      "log": "evidence/logs/try1-new.txt",
+      "sha256": "f4c398ea81fc0c9593951803beb68928bad46a10989123fb3090ca17eeaded8d"
+    },
+    "early-ui": {
+      "label": "ui",
+      "layout": "gates",
+      "kind": "js",
+      "args": [
+        "test_web_alarm_ultra_chat_ui.js",
+        "test_web_alarm_evm_ui.js",
+        "test_web_alarm_operator_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "test_web_alarm_ultra_chat_ui.js",
+        "test_web_alarm_evm_ui.js",
+        "test_web_alarm_operator_ui.js"
+      ],
+      "exit": 0,
+      "seconds": 2.42,
+      "raw_sha256": "ec496697c593546637a4ef0e21925b24fd3594df30af0085087503cf3289806d",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79",
+        "ui",
+        "gates",
+        "js",
+        "test_web_alarm_ultra_chat_ui.js",
+        "test_web_alarm_evm_ui.js",
+        "test_web_alarm_operator_ui.js"
+      ],
+      "stage": "superseded",
+      "group": "early-gates",
+      "source": "ba8fa1cf6dbe4b0a44c05ff6c29260f9770cacac0d75cbfa34d48b23f9ec0e74",
+      "tests": 245,
+      "log": "evidence/logs/early-ui.txt",
+      "sha256": "ec496697c593546637a4ef0e21925b24fd3594df30af0085087503cf3289806d"
+    },
+    "after-reply": {
+      "label": "after-reply",
+      "layout": "boundary",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_gigachat_transport.HTTPTransportTests.test_binding_change_after_http_reply_preserves_sent_on_reopen"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_gigachat_transport.HTTPTransportTests.test_binding_change_after_http_reply_preserves_sent_on_reopen"
+      ],
+      "exit": 0,
+      "seconds": 8.58,
+      "raw_sha256": "59d80ba4f0f028d0034bff087714d43d7becc38d257bfa9ac798c0ff2c2ec52d",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "after-reply",
+        "boundary",
+        "tests",
+        "test_web_alarm_gigachat_transport.HTTPTransportTests.test_binding_change_after_http_reply_preserves_sent_on_reopen"
+      ],
+      "stage": "candidate",
+      "group": "boundary",
+      "source": "47d9bd5d2e359f2f5babc52a1f57b2ff3fc1ceb0db3d42f827412f518e52867c",
+      "tests": 1,
+      "log": "evidence/logs/after-reply.txt",
+      "sha256": "c57d74d7ad5aee51a3b778eed16e596fd4bd1648c6e146b7b6357e0052d0cc9b"
+    },
+    "api-extra": {
+      "label": "api-extra",
+      "layout": "app",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_evm_unified",
+        "test_web_alarm_standard_credential_env"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_evm_unified",
+        "test_web_alarm_standard_credential_env"
+      ],
+      "exit": 0,
+      "seconds": 0.75,
+      "raw_sha256": "b78070053e5053eb9d2164c48290a372d890dc8a1beae29b0b1cb39fdcf44663",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "api-extra",
+        "app",
+        "tests",
+        "test_web_alarm_evm_unified",
+        "test_web_alarm_standard_credential_env"
+      ],
+      "stage": "candidate",
+      "group": "app",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 8,
+      "log": "evidence/logs/api-extra.txt",
+      "sha256": "ef7bc4d9d77c9f79baa6d2a3c716f8cfbcb96e53a7436ab30f216990e8a8cd4c"
+    },
+    "auth": {
+      "label": "auth",
+      "layout": "providers",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_standard_live",
+        "test_web_alarm_live_bootstrap",
+        "test_web_alarm_gigachat_multimodel",
+        "test_web_alarm_gigachat_live_control"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_standard_live",
+        "test_web_alarm_live_bootstrap",
+        "test_web_alarm_gigachat_multimodel",
+        "test_web_alarm_gigachat_live_control"
+      ],
+      "exit": 0,
+      "seconds": 204.74,
+      "raw_sha256": "8abc58d255999aabc7b96471c9ef82ebc56994fafd93f74536d4ee8cafef6309",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "auth",
+        "providers",
+        "tests",
+        "test_web_alarm_standard_live",
+        "test_web_alarm_live_bootstrap",
+        "test_web_alarm_gigachat_multimodel",
+        "test_web_alarm_gigachat_live_control"
+      ],
+      "stage": "candidate",
+      "group": "providers",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 57,
+      "log": "evidence/logs/auth.txt",
+      "sha256": "66b5eb4b498aeb3c33a9c59a5a3053e262e70003fae39cf1e2814685a2b7e988"
+    },
+    "d7-recovery": {
+      "label": "d7-recovery",
+      "layout": "d7",
+      "kind": "tests",
+      "args": [
+        "test_readonly_recovery.ReadOnlyRecoveryTests",
+        "test_d7_negative_controls.D7NegativeControls"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_readonly_recovery.ReadOnlyRecoveryTests",
+        "test_d7_negative_controls.D7NegativeControls"
+      ],
+      "exit": 0,
+      "seconds": 43.53,
+      "raw_sha256": "d03b37f54f26060fc795e51780d3320cf94dcfc63c9b9d0e3219ad25c56862a9",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "d7-recovery",
+        "d7",
+        "tests",
+        "test_readonly_recovery.ReadOnlyRecoveryTests",
+        "test_d7_negative_controls.D7NegativeControls"
+      ],
+      "stage": "candidate",
+      "group": "d7",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 13,
+      "log": "evidence/logs/d7-recovery.txt",
+      "sha256": "54e5cf8a1c807da96b71e61a03acc7313e9f8a0a7c5760b379478278b9e2d670"
+    },
+    "d8": {
+      "label": "d8",
+      "layout": "gates",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+      ],
+      "exit": 0,
+      "seconds": 3.22,
+      "raw_sha256": "ad86504256fe119dd5c210613d674ff2f269cf4b9c0d6c4479ec6d07b41d2ff8",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "d8",
+        "gates",
+        "tests",
+        "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+      ],
+      "stage": "candidate",
+      "group": "gates",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 1,
+      "log": "evidence/logs/d8.txt",
+      "sha256": "eea2d2884617a967f6f3805995130e5bd5f8b3572be59d330ba999abba5235cf"
+    },
+    "edge": {
+      "label": "edge",
+      "layout": "visual",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../../../ASTRA-WUA-H78-CHECK-RESULT-20261213-001/browser.py",
+        "../edge-shots"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../../../ASTRA-WUA-H78-CHECK-RESULT-20261213-001/browser.py",
+        "../edge-shots"
+      ],
+      "exit": 1,
+      "seconds": 25.11,
+      "raw_sha256": "427612f64b54543a007554cd360adc5409f8c6f6aa345ff29a33002e5ba2bf0c",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "edge",
+        "visual",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../../../ASTRA-WUA-H78-CHECK-RESULT-20261213-001/browser.py",
+        "../edge-shots"
+      ],
+      "stage": "candidate",
+      "group": "visual",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/edge.txt",
+      "sha256": "e552da3532e4efd61c6b10d554fa9d03729ef7fd3083fa587089c6cb6ce04c2e"
+    },
+    "edge2": {
+      "exit": 0,
+      "cmd": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports\\ASTRA-WUA-H78-CHECK-RESULT-20261213-001\\run_edge.py",
+        "reports\\_local\\check79f",
+        "edge2"
+      ],
+      "label": "edge2",
+      "layout": "visual",
+      "source_sha256": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "before_and_after": 459,
+      "raw_sha256": "a779a0f7463e94daae1a7673a3c13da5491eacf0a6d9cf99d478dd957befde87",
+      "seconds": 38.95,
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/edge2.txt",
+      "sha256": "478eb5068ac3a72bbebddcf86cf47d1bcb13cb1019c006afdda38e73ea4c8754"
+    },
+    "external": {
+      "label": "external",
+      "layout": "providers",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_external_api",
+        "test_web_alarm_model_cards",
+        "test_web_alarm_ultra_connections",
+        "test_independent_external_api.IndependentExternalApiTests"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_external_api",
+        "test_web_alarm_model_cards",
+        "test_web_alarm_ultra_connections",
+        "test_independent_external_api.IndependentExternalApiTests"
+      ],
+      "exit": 0,
+      "seconds": 82.28,
+      "raw_sha256": "b5630635d0d0568833c5314afd094321f1d9817f1914baf470268562af3122be",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "external",
+        "providers",
+        "tests",
+        "test_web_alarm_external_api",
+        "test_web_alarm_model_cards",
+        "test_web_alarm_ultra_connections",
+        "test_independent_external_api.IndependentExternalApiTests"
+      ],
+      "stage": "candidate",
+      "group": "providers",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 87,
+      "log": "evidence/logs/external.txt",
+      "sha256": "403be941448429709c2aea4856af0819d9a641d5290b86ac15b7c57a95ab377b"
+    },
+    "green1-loop": {
+      "label": "green1-loop",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "exit": 0,
+      "seconds": 24.44,
+      "raw_sha256": "1eeed9e63969226107f2b933d0ad53f509a77403635d8c575ee4f84730a05cf3",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green1-loop",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green1-loop.txt",
+      "sha256": "356c8c0a3a822d17225d97278f3e4fd5825917eb980e84eb609ec5400304f138"
+    },
+    "green1-readonly": {
+      "label": "green1-readonly",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "exit": 0,
+      "seconds": 8.06,
+      "raw_sha256": "0700e621095026b546c24d76a98324e33f0ccaadcf09d64b500bd9444c9d9def",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green1-readonly",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green1-readonly.txt",
+      "sha256": "4737c27be6a4c34532bbc1b5d95ea998058d6510ac1fdf8239612cf2c582b899"
+    },
+    "green1-ui": {
+      "label": "green1-ui",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green1-loop.txt']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green1-loop.txt']))"
+      ],
+      "exit": 0,
+      "seconds": 0.31,
+      "raw_sha256": "26dfe479bee4e66e3dc3875d71b07fe097693f27f3748f44e4f584a4733358db",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green1-ui",
+        "dev",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green1-loop.txt']))"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green1-ui.txt",
+      "sha256": "26dfe479bee4e66e3dc3875d71b07fe097693f27f3748f44e4f584a4733358db"
+    },
+    "green2-loop": {
+      "label": "green2-loop",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "exit": 0,
+      "seconds": 30.05,
+      "raw_sha256": "f98603e1155bdaef6a663e80e96edab643ea617797fb0e5c0f723068d9db12fd",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green2-loop",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green2-loop.txt",
+      "sha256": "f950f7f63ebb4e39f136da619d5ee4571b1236e3d6bdf4dcac916322ffb9750f"
+    },
+    "green2-readonly": {
+      "label": "green2-readonly",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "exit": 0,
+      "seconds": 8.83,
+      "raw_sha256": "0700e621095026b546c24d76a98324e33f0ccaadcf09d64b500bd9444c9d9def",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green2-readonly",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green2-readonly.txt",
+      "sha256": "4737c27be6a4c34532bbc1b5d95ea998058d6510ac1fdf8239612cf2c582b899"
+    },
+    "green2-ui": {
+      "label": "green2-ui",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green2-loop.txt']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green2-loop.txt']))"
+      ],
+      "exit": 0,
+      "seconds": 0.3,
+      "raw_sha256": "803204364ada561129a6fe3317f21cb1d969cd506580d5a44b3787e63a27e286",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green2-ui",
+        "dev",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green2-loop.txt']))"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green2-ui.txt",
+      "sha256": "803204364ada561129a6fe3317f21cb1d969cd506580d5a44b3787e63a27e286"
+    },
+    "green3-loop": {
+      "label": "green3-loop",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "exit": 0,
+      "seconds": 28.5,
+      "raw_sha256": "cf71489766fc5c36d585d265caca49121b50e55106b1a2e228bd5590365d9748",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green3-loop",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green3-loop.txt",
+      "sha256": "4120c08cf5ceba933011d90007e5e5e55baf7d39ec1d4a2ea238483500282a83"
+    },
+    "green3-readonly": {
+      "label": "green3-readonly",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "exit": 0,
+      "seconds": 10.26,
+      "raw_sha256": "0700e621095026b546c24d76a98324e33f0ccaadcf09d64b500bd9444c9d9def",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green3-readonly",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green3-readonly.txt",
+      "sha256": "4737c27be6a4c34532bbc1b5d95ea998058d6510ac1fdf8239612cf2c582b899"
+    },
+    "green3-ui": {
+      "label": "green3-ui",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green3-loop.txt']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green3-loop.txt']))"
+      ],
+      "exit": 0,
+      "seconds": 0.47,
+      "raw_sha256": "04b5ca14117e486f27efcd4fe691b3008dc8f2631905d0f314ce9bf85aad3e8c",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green3-ui",
+        "dev",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green3-loop.txt']))"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green3-ui.txt",
+      "sha256": "04b5ca14117e486f27efcd4fe691b3008dc8f2631905d0f314ce9bf85aad3e8c"
+    },
+    "green4-loop": {
+      "label": "green4-loop",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "exit": 0,
+      "seconds": 39.8,
+      "raw_sha256": "d17850f123c5d9336638212c8dec743073ddaea734cfe5dc67f8fea216ba6d7e",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green4-loop",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green4-loop.txt",
+      "sha256": "a46ac094adb9acdf04041050118cfd172fe252fdeae5f1593680e8ef026cb435"
+    },
+    "green4-readonly": {
+      "label": "green4-readonly",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "exit": 0,
+      "seconds": 9.99,
+      "raw_sha256": "0700e621095026b546c24d76a98324e33f0ccaadcf09d64b500bd9444c9d9def",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green4-readonly",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green4-readonly.txt",
+      "sha256": "4737c27be6a4c34532bbc1b5d95ea998058d6510ac1fdf8239612cf2c582b899"
+    },
+    "green4-ui": {
+      "label": "green4-ui",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green4-loop.txt']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green4-loop.txt']))"
+      ],
+      "exit": 0,
+      "seconds": 0.31,
+      "raw_sha256": "3e7c8fe6bc1f481f1263833157f33904812f8a167737a36aeae1cfa9a2f922a2",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green4-ui",
+        "dev",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green4-loop.txt']))"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green4-ui.txt",
+      "sha256": "3e7c8fe6bc1f481f1263833157f33904812f8a167737a36aeae1cfa9a2f922a2"
+    },
+    "green5-loop": {
+      "label": "green5-loop",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "exit": 0,
+      "seconds": 27.42,
+      "raw_sha256": "d1e680eafe56b73b7558e05206d0507a8132c753cbd30799660f951e2838faa4",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green5-loop",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../loop.py"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green5-loop.txt",
+      "sha256": "c3e669e9d3f3ef75a2e326c83c3452b4a4f3e896e38c35d753876bfac765f592"
+    },
+    "green5-readonly": {
+      "label": "green5-readonly",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "exit": 0,
+      "seconds": 9.0,
+      "raw_sha256": "0700e621095026b546c24d76a98324e33f0ccaadcf09d64b500bd9444c9d9def",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green5-readonly",
+        "dev",
+        "direct",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "script",
+        "../readonly.py"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green5-readonly.txt",
+      "sha256": "4737c27be6a4c34532bbc1b5d95ea998058d6510ac1fdf8239612cf2c582b899"
+    },
+    "green5-ui": {
+      "label": "green5-ui",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green5-loop.txt']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green5-loop.txt']))"
+      ],
+      "exit": 0,
+      "seconds": 0.33,
+      "raw_sha256": "db4a4f27c87ab6569f3d99d760ef77afea9d5bfd262ba1124402e8c7968eb059",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "green5-ui",
+        "dev",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../ui.cjs','../logs/green5-loop.txt']))"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/green5-ui.txt",
+      "sha256": "db4a4f27c87ab6569f3d99d760ef77afea9d5bfd262ba1124402e8c7968eb059"
+    },
+    "h33-http": {
+      "label": "h33-http",
+      "layout": "boundary",
+      "kind": "tests",
+      "args": [
+        "check_http.BrowserBoundary.test_policy_change_on_loopback"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "check_http.BrowserBoundary.test_policy_change_on_loopback"
+      ],
+      "exit": 0,
+      "seconds": 7.92,
+      "raw_sha256": "7cfe538e6c2e94fcefb5498a5cc2bf1c3502dad7dbb45a579bb40e3afcf27d49",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "h33-http",
+        "boundary",
+        "tests",
+        "check_http.BrowserBoundary.test_policy_change_on_loopback"
+      ],
+      "stage": "candidate",
+      "group": "boundary",
+      "source": "47d9bd5d2e359f2f5babc52a1f57b2ff3fc1ceb0db3d42f827412f518e52867c",
+      "tests": 1,
+      "log": "evidence/logs/h33-http.txt",
+      "sha256": "ca0b4a1537c0a6230763d5da53aef0b0708795e8279507d2c0171daad1b00998"
+    },
+    "h77": {
+      "label": "h77",
+      "layout": "dev",
+      "kind": "direct",
+      "args": [
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../repeat.cjs']))"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../repeat.cjs']))"
+      ],
+      "exit": 0,
+      "seconds": 0.69,
+      "raw_sha256": "da91402f4fae3be12c4e00fc0da82efa929ee950260aee99568bc5f23dfe349d",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "h77",
+        "dev",
+        "direct",
+        "-c",
+        "import subprocess,sys;sys.exit(subprocess.call(['node','../repeat.cjs']))"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": null,
+      "log": "evidence/logs/h77.txt",
+      "sha256": "da91402f4fae3be12c4e00fc0da82efa929ee950260aee99568bc5f23dfe349d"
+    },
+    "http-control": {
+      "label": "http-control",
+      "layout": "ordinary",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered"
+      ],
+      "exit": 0,
+      "seconds": 9.67,
+      "raw_sha256": "de041bdacbc8c79fc1398a13efcbefa4ff64962de5f7b5bade0d2f2f72a67fe0",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "http-control",
+        "ordinary",
+        "tests",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered",
+        "test_web_alarm_ordinary_application.CloudRuApplicationTests.test_constructor_catalog_is_read_only_scoped_and_filtered"
+      ],
+      "stage": "candidate",
+      "group": null,
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 5,
+      "log": "evidence/logs/http-control.txt",
+      "sha256": "b9bbba6287daa7bd186e14cc4b9c1874f9652ada7ec3f9f4426f18a5bcca5588"
+    },
+    "managed-launcher": {
+      "label": "managed-launcher",
+      "layout": "app",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_colibri_bridge_transport",
+        "test_web_alarm_launcher"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_colibri_bridge_transport",
+        "test_web_alarm_launcher"
+      ],
+      "exit": 0,
+      "seconds": 32.39,
+      "raw_sha256": "a9aa4ef097744988f5677699e95b4803d7adb2646f1b7099906cc9efe34a7dc3",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "managed-launcher",
+        "app",
+        "tests",
+        "test_web_alarm_colibri_bridge_transport",
+        "test_web_alarm_launcher"
+      ],
+      "stage": "candidate",
+      "group": "app",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 61,
+      "log": "evidence/logs/managed-launcher.txt",
+      "sha256": "1d53d166c466d099aa69609bf74a81ec23ee211a44d5e1dcfa6e2e35aaf7ce12"
+    },
+    "negative": {
+      "label": "negative",
+      "layout": "gates",
+      "kind": "tests",
+      "args": [
+        "test_negative_controls.NegativeControls",
+        "test_cloudru_oracle_controls.CloudRuOracleControls"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_negative_controls.NegativeControls",
+        "test_cloudru_oracle_controls.CloudRuOracleControls"
+      ],
+      "exit": 0,
+      "seconds": 57.77,
+      "raw_sha256": "376b3c69f221e0d135d9798d4b51c6fe832ebc324062f642fb3835755243a3ac",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "negative",
+        "gates",
+        "tests",
+        "test_negative_controls.NegativeControls",
+        "test_cloudru_oracle_controls.CloudRuOracleControls"
+      ],
+      "stage": "candidate",
+      "group": "gates",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 10,
+      "log": "evidence/logs/negative.txt",
+      "sha256": "23af7fef582da18077e1c924562ee0193af252030400ca3225f5a567722db24a"
+    },
+    "ordinary-http": {
+      "label": "ordinary-http",
+      "layout": "ordinary",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "exit": 1,
+      "seconds": 300.92,
+      "raw_sha256": "f2f5d68ced597c08d6adf6d50ca59fa13c58911221592c901c6145acc1abb61a",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "ordinary-http",
+        "ordinary",
+        "tests",
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "stage": "candidate",
+      "group": "ordinary",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 69,
+      "log": "evidence/logs/ordinary-http.txt",
+      "sha256": "e40fd428e9816f46f3a5485088a157b6e3f44e1304c1757535aef6de314b2a60"
+    },
+    "profiles-constructor-diagnostics": {
+      "label": "profiles-constructor-diagnostics",
+      "layout": "providers",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_api_profiles",
+        "test_web_alarm_api_constructor",
+        "test_web_alarm_api_model_diagnostics"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_api_profiles",
+        "test_web_alarm_api_constructor",
+        "test_web_alarm_api_model_diagnostics"
+      ],
+      "exit": 0,
+      "seconds": 175.69,
+      "raw_sha256": "736e4da33f7edc5325ddd98da6314d0d6ee0664e2d5356ba513896d298567f8b",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "profiles-constructor-diagnostics",
+        "providers",
+        "tests",
+        "test_web_alarm_api_profiles",
+        "test_web_alarm_api_constructor",
+        "test_web_alarm_api_model_diagnostics"
+      ],
+      "stage": "candidate",
+      "group": "providers",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 34,
+      "log": "evidence/logs/profiles-constructor-diagnostics.txt",
+      "sha256": "f34d09482880217d2681849591b40427967c44cfeb5fd2b340ec321129fd72b8"
+    },
+    "s1": {
+      "label": "s1",
+      "layout": "gates",
+      "kind": "direct",
+      "args": [
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "exit": 0,
+      "seconds": 18.72,
+      "raw_sha256": "204c6cbc69714c376c1de8cb864585bc8304c721dd78872c165923e6ae75a224",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "s1",
+        "gates",
+        "direct",
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "stage": "candidate",
+      "group": "gates",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 18,
+      "log": "evidence/logs/s1.txt",
+      "sha256": "8683f8bce2828e80f4a6d9e017844afb96c3bb44762394ede7763ec2c1c60496"
+    },
+    "s2": {
+      "label": "s2",
+      "layout": "gates",
+      "kind": "direct",
+      "args": [
+        "test_rt002_s2_budget_policy.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "test_rt002_s2_budget_policy.py"
+      ],
+      "exit": 0,
+      "seconds": 14.12,
+      "raw_sha256": "3833f4061206052f2c7f5f72d5a117687b2fa17506180edf80b4144e5410274a",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "s2",
+        "gates",
+        "direct",
+        "test_rt002_s2_budget_policy.py"
+      ],
+      "stage": "candidate",
+      "group": "gates",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 73,
+      "log": "evidence/logs/s2.txt",
+      "sha256": "dbd9258d32742172415d6dddc07af813e3f37a6363ea374cc39667107bf5137b"
+    },
+    "safety": {
+      "label": "safety",
+      "layout": "gates",
+      "kind": "tests",
+      "args": [
+        "test_wua_666_gates"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_wua_666_gates"
+      ],
+      "exit": 0,
+      "seconds": 67.14,
+      "raw_sha256": "c908c9713488ed568f1bab3cd321865de016548ffcbb8631550db8e29188f408",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "safety",
+        "gates",
+        "tests",
+        "test_wua_666_gates"
+      ],
+      "stage": "candidate",
+      "group": "gates",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 7,
+      "log": "evidence/logs/safety.txt",
+      "sha256": "e5976f2d8bd370df287a11d6cdbeb90ad76ccea0b81f6c90a6efb9a98fd3f4d4"
+    },
+    "standard-wiring": {
+      "label": "standard-wiring",
+      "layout": "app",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_colibri_standard_wiring"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_colibri_standard_wiring"
+      ],
+      "exit": 0,
+      "seconds": 188.51,
+      "raw_sha256": "fa100b096b6b6b992357cd123c552fcb397f2d695fb17d86889f6fcdfd9c7a46",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "standard-wiring",
+        "app",
+        "tests",
+        "test_web_alarm_colibri_standard_wiring"
+      ],
+      "stage": "candidate",
+      "group": "app",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 14,
+      "log": "evidence/logs/standard-wiring.txt",
+      "sha256": "edaaeba84ecccd2dd0f5ba183c345bedcc6cacb27e8d9b128c5921d8d8574540"
+    },
+    "ui": {
+      "label": "ui",
+      "layout": "gates",
+      "kind": "js",
+      "args": [
+        "test_web_alarm_ultra_chat_ui.js",
+        "test_web_alarm_evm_ui.js",
+        "test_web_alarm_operator_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "test_web_alarm_ultra_chat_ui.js",
+        "test_web_alarm_evm_ui.js",
+        "test_web_alarm_operator_ui.js"
+      ],
+      "exit": 0,
+      "seconds": 2.64,
+      "raw_sha256": "a02dc43951d38ce7442293fc2018500903ca6c94284dfcb2a74398cb5ce6894b",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "ui",
+        "gates",
+        "js",
+        "test_web_alarm_ultra_chat_ui.js",
+        "test_web_alarm_evm_ui.js",
+        "test_web_alarm_operator_ui.js"
+      ],
+      "stage": "candidate",
+      "group": "gates",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 245,
+      "log": "evidence/logs/ui.txt",
+      "sha256": "a02dc43951d38ce7442293fc2018500903ca6c94284dfcb2a74398cb5ce6894b"
+    },
+    "web50-controls": {
+      "label": "web50-controls",
+      "layout": "boundary",
+      "kind": "tests",
+      "args": [
+        "review_h76.CommitBoundary.test_not_started_skips_terminal",
+        "review_h76.CommitBoundary.test_reserved_is_not_sent",
+        "review_h76.CommitBoundary.test_synthetic_reply_received_before_binding_change",
+        "review_h76.CommitBoundary.test_unrelated_refusal_keeps_identity"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "review_h76.CommitBoundary.test_not_started_skips_terminal",
+        "review_h76.CommitBoundary.test_reserved_is_not_sent",
+        "review_h76.CommitBoundary.test_synthetic_reply_received_before_binding_change",
+        "review_h76.CommitBoundary.test_unrelated_refusal_keeps_identity"
+      ],
+      "exit": 0,
+      "seconds": 9.61,
+      "raw_sha256": "4570c84c8e92598181d6363c0de9b37d748412590742a46458a674b209d5617d",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "web50-controls",
+        "boundary",
+        "tests",
+        "review_h76.CommitBoundary.test_not_started_skips_terminal",
+        "review_h76.CommitBoundary.test_reserved_is_not_sent",
+        "review_h76.CommitBoundary.test_synthetic_reply_received_before_binding_change",
+        "review_h76.CommitBoundary.test_unrelated_refusal_keeps_identity"
+      ],
+      "stage": "candidate",
+      "group": "boundary",
+      "source": "47d9bd5d2e359f2f5babc52a1f57b2ff3fc1ceb0db3d42f827412f518e52867c",
+      "tests": 4,
+      "log": "evidence/logs/web50-controls.txt",
+      "sha256": "6df87f51b499a78fc1e67ffd63b59bfac44e8e1b6f1ad355fa4875e16c8dfeda"
+    },
+    "web50": {
+      "label": "web50",
+      "layout": "app",
+      "kind": "tests",
+      "args": [
+        "test_web50_probe.IndependentColdRevoke.test_close_contends_on_first_physical_read_and_denies_second"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web50_probe.IndependentColdRevoke.test_close_contends_on_first_physical_read_and_denies_second"
+      ],
+      "exit": 0,
+      "seconds": 4.3,
+      "raw_sha256": "f28b4ac5d3df3759d5ae03c9621b9a0a3267af980b628f2d2b49698c27b6c40d",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79f",
+        "web50",
+        "app",
+        "tests",
+        "test_web50_probe.IndependentColdRevoke.test_close_contends_on_first_physical_read_and_denies_second"
+      ],
+      "stage": "candidate",
+      "group": "app",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 1,
+      "log": "evidence/logs/web50.txt",
+      "sha256": "0c2b9d2f21b0c6b72a479ca0f967d92ac2ba4ebf92862cb6a53c0dfcefe5d878"
+    },
+    "retry-ordinary-http": {
+      "label": "ordinary-http",
+      "layout": "ordinary",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "exit": 0,
+      "seconds": 177.48,
+      "raw_sha256": "892c807caaa8ba9a48f0768ca68a93a607eae0ea9c16fa5652a979be3cc9a8ca",
+      "runner_argv": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/check79o",
+        "ordinary-http",
+        "ordinary",
+        "tests",
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "stage": "candidate",
+      "group": "retry-ordinary",
+      "source": "fcd01f76e29312dd36f2d205f8e8a67200cc2364b825bc9b335334e50bf8ba0b",
+      "tests": 69,
+      "log": "evidence/logs/retry-ordinary-http.txt",
+      "sha256": "02885ecbdc60e66cb0e3fdd5798ff24e9d0e5bb6071eaff1b3a2d3f28c72c77f"
+    }
+  }
+}

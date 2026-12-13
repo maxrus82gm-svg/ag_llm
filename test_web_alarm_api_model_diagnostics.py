@@ -68,8 +68,9 @@ class ModelDiagnostics(unittest.TestCase):
         if self.mode == "timeout":
             raise httpx.ReadTimeout("synthetic")
         if self.mode == "denied":
-            return httpx.Response(401)
-        return reply(data["model"] if self.mode == "answer" else CLOUDRU_WIRE_ID)
+            return httpx.Response(401, text="PRIVATE-PROVIDER-BODY")
+        return reply(data["model"] if self.mode == "answer" else CLOUDRU_WIRE_ID,
+                     getattr(self, "reply_text", "OFFLINE answer"))
 
     def send(self, mid, preview, auth=None):
         return self.case.http(self.server, "POST", "/ultra/model-cards/"+mid+"/check",
@@ -163,6 +164,94 @@ class ModelDiagnostics(unittest.TestCase):
         self.assertEqual(self.send(mid,confirmation(self.cards,mid))[1]["outcome"],"CONFIRMED")
         self.assertEqual([r[0]["model"] for r in self.observed],[last])
         print("MOCK TRANSPORT ONLY 2051 rows, one GET, zero implicit generation, explicit last ID",last)
+
+    def test_empty_secondary_probe_needs_preview_and_has_no_side_effects(self):
+        mid = cloudru_model_id(self.register(), SECOND)
+        before = self.cards._checks()
+        status, body = self.case.http(self.server, "POST", "/ultra/model-cards/"+mid+"/check", {}, self.write)
+        self.assertEqual((status, body["outcome"], body["network_calls"]), (200, "LIVE_CHECK_NOT_AUTHORIZED", 0))
+        self.assertEqual(body["card"]["model_id"], mid)
+        self.assertEqual(self.cards._checks(), before)
+        self.assertEqual(self.observed, [])
+
+    def test_diagnostic_result_is_current_across_reopen_chat_and_replay(self):
+        mid = cloudru_model_id(self.register("Trial"), SECOND)
+        ledger = BudgetLedger(self.root, self.wid)
+        previous, stamp = "", None
+        probes = []
+        for i, (self.mode, outcome, kind, fragment) in enumerate((
+                ("denied", "FAILED", "error", "401"),
+                ("answer", "CONFIRMED", "reply", "Answer A"),
+                ("denied", "FAILED", "error", "401"),
+                ("timeout", "UNKNOWN", "unknown", "неизвестен"),
+                ("answer", "CONFIRMED", "reply", "Answer B")), 1):
+            self.reply_text = fragment
+            preview = confirmation(self.cards, mid)
+            status, result = self.send(mid, preview)
+            self.assertEqual((status, result["outcome"]), (200, outcome))
+            probes.append(preview)
+            self.assertEqual(len(self.observed), i)
+            status, catalog = self.case.http(self.server, "GET", "/ultra/model-cards", headers=self.read)
+            self.assertEqual(status, 200)
+            card = next(c for c in catalog["cards"] if c["model_id"] == mid)
+            out = card["last_output"]
+            self.assertIsNotNone(out)
+            self.assertEqual(out["kind"], kind)
+            self.assertIn(fragment, out["text"])
+            self.assertEqual(out["at"], card["api"]["last_diagnostic_at"])
+            if kind == "reply":
+                previous, stamp = fragment, out["at"]
+            else:
+                self.assertNotIn("Answer", out["text"])
+            self.assertEqual((card["last_diagnostic_reply"], card["last_reply_at"]), (previous, stamp))
+            raw = self.cards.checks_path.read_bytes()
+            for secret in ("PRIVATE-PROVIDER-BODY", "SYNTHETIC-Trial"):
+                self.assertNotIn(secret, json.dumps([result, card]))
+                self.assertNotIn(secret.encode(), raw)
+            record = json.loads(raw)["checks"][card["connection_id"]]
+            self.assertEqual(record["last_output"], out)
+            self.assertEqual(record["history"][-1]["source"], "diagnostic")
+            budget = ledger.recover()
+            self.assertEqual(len(budget.attempts), i)
+            # Even an old successful Turn replayed after a timeout cannot republish its reply.
+            for old in (probes[-1], probes[1] if i > 2 else probes[0]):
+                self.assertEqual(self.send(mid, old)[0], 200)
+            self.assertEqual(len(self.observed), i)
+            self.assertEqual(self.cards.checks_path.read_bytes(), raw)
+            self.assertEqual(ledger.recover(), budget)
+        self.reply_text = "Ordinary chat only"
+        self.assertEqual(self.case.http(self.server, "POST", self.base+"/model", {"model_ref":mid}, self.write)[0], 200)
+        body = {**self.case.body(), "model_ref":mid}
+        self.assertEqual(self.case.http(self.server, "POST", self.base+"/turns", body, self.write)[1]["state"], "SUCCEEDED")
+        self.assertEqual(self.cards.card(mid)["api"]["last_success_source"], "chat")
+        self.assertEqual(len(self.observed), 6)
+        for method, extra in ((self.cards.record_chat_failure, {"code":"provider_http_401"}),
+                              (self.cards.record_chat_unknown, {})):
+            self.assertTrue(method(mid, card["settings_version"], turn_id=uuid4().hex, **extra))
+            fresh = self.cards.card(mid)
+            self.assertEqual(fresh["last_output"], out)
+            self.assertEqual((fresh["last_diagnostic_reply"], fresh["last_reply_at"]), (previous, stamp))
+
+    def test_h78_stale_reply_projection_without_rewriting_history(self):
+        mid = cloudru_model_id(self.register(), SECOND)
+        version = self.cards.card(mid)["settings_version"]
+        self.cards.record_chat_success(mid, version, diagnostic=True, turn_id=uuid4().hex, reply="Previous")
+        first = self.cards.card(mid)
+        for method, extra, kind in ((self.cards.record_chat_failure, {"code":"provider_http_401"}, "error"),
+                                    (self.cards.record_chat_unknown, {}, "unknown")):
+            method(mid, version, turn_id=uuid4().hex, diagnostic=True, **extra)
+            data = json.loads(self.cards.checks_path.read_bytes())
+            rec = data["checks"][first["connection_id"]]
+            rec["last_output"] = first["last_output"]
+            rec["history"][-1]["source"] = "chat"  # exact H78 legacy shape
+            self.cards._write(self.cards.checks_path, data)
+            before = self.cards.checks_path.read_bytes()
+            fresh = self.cards.card(mid)
+            self.assertEqual(fresh["last_output"]["kind"], kind)
+            self.assertEqual(fresh["last_output"]["at"], rec["last_diagnostic_at"])
+            self.assertEqual(fresh["last_diagnostic_reply"], "Previous")
+            self.assertEqual(fresh["last_reply_at"], first["last_reply_at"])
+            self.assertEqual(self.cards.checks_path.read_bytes(), before)
 
     def test_registered_secondary_ordinary_chat_and_recovery(self):
         pid = self.register()

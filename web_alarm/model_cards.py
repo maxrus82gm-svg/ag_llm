@@ -1396,8 +1396,8 @@ class ModelCards:
                     availability = "AVAILABLE"
             status.update(runtime_reason=reason, availability=availability)
         last_output = None
-        if isinstance(record, dict) and isinstance(record.get("last_output"), dict):
-            out = record["last_output"]
+        out = self._current_output(record) if isinstance(record, dict) else None
+        if out is not None:
             last_output = {"kind": out.get("kind"), "at": out.get("at"),
                            "text": safe_text(out.get("text", ""), profile["diagnostic_limit_chars"])}
         target=ctx.get("targets",{}).get(spec.model_id)
@@ -1650,6 +1650,47 @@ class ModelCards:
         record["seen_chat_turn_ids"] = [*seen, turn_id]
         return True
 
+    @staticmethod
+    def _diagnostic_problem(kind: str, at: str, code: str = "") -> dict[str, str]:
+        # Only known categories may reach the UI. Never echo a transport exception or response body.
+        if kind == "unknown":
+            text = "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет."
+        elif code in ("provider_http_401", "provider_http_403"):
+            text = f"Провайдер отказал в доступе (HTTP {code[-3:]}). Проверьте ключ и права подключения."
+        else:
+            text = "Проверка завершилась ошибкой. Проверьте настройки подключения и доступ к модели."
+        return {"kind": kind, "at": at, "text": text}
+
+    @classmethod
+    def _current_output(cls, record: Mapping[str, Any]) -> dict[str, Any] | None:
+        out = record.get("last_output")
+        out = out if isinstance(out, dict) else None
+        at = record.get("last_diagnostic_at")
+        # H78 kept the preceding reply on a FAILED/UNKNOWN Turn and tagged it as chat.
+        # Match the diagnostic timestamp, never a later ordinary chat event. No migration on read.
+        if not isinstance(at, str) or (out and (out.get("kind") != "reply" or out.get("at") == at)):
+            return out
+        history = record.get("history")
+        if isinstance(history, list):
+            for item in reversed(history):
+                if isinstance(item, dict) and item.get("at") == at:
+                    if item.get("outcome") == "FAILED":
+                        return cls._diagnostic_problem("error", at, item.get("code", ""))
+                    if item.get("outcome") == "UNKNOWN":
+                        return cls._diagnostic_problem("unknown", at)
+                    return out
+        if at == record.get("last_failure_at"):
+            return cls._diagnostic_problem("error", at)
+        # A long run of ordinary turns can evict the matching H78 history entry.
+        # Without evidence of the outcome do not resurface the preceding reply as current.
+        return cls._diagnostic_problem("unknown", at)
+
+    @staticmethod
+    def _diagnostic_reply(record: dict[str, Any], at: str, reply: str) -> None:
+        text = safe_text(reply, 8192)
+        record.update(last_diagnostic_reply=text, last_reply_at=at,
+                      last_output={"kind": "reply", "at": at, "text": text})
+
     def record_success(self, connection_id: str, settings_version: str, *, source: str, reply: str | None,
                        limit: int) -> None:
         at = self.now().isoformat()
@@ -1659,8 +1700,8 @@ class ModelCards:
                           last_success_source=source, last_event="success")
             if source == "diagnostic":
                 record["last_diagnostic_at"] = at
-            if reply is not None:
-                record["last_output"] = {"kind": "reply", "at": at, "text": safe_text(reply, 8192)}
+                if reply is not None:
+                    self._diagnostic_reply(record, at, reply)
             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
                                  {"at": at, "outcome": "CONFIRMED", "source": source,
                                   "settings_version": settings_version}]
@@ -1673,7 +1714,7 @@ class ModelCards:
         failure = {"code": safe_text(code, 60), "message": safe_text(message, MAX_ERROR_TEXT)}
 
         def update(record: dict[str, Any]) -> None:
-            record.update(last_failure_at=at, last_failure=failure,
+            record.update(last_diagnostic_at=at, last_failure_at=at, last_failure=failure,
                           failure_settings_version=settings_version, last_event="failure")
             record["last_output"] = {"kind": "error", "at": at,
                                      "text": safe_text(f"{failure['code']}: {failure['message']}", limit)}
@@ -1689,7 +1730,7 @@ class ModelCards:
         safe_code = safe_text(code, 60)
 
         def update(record: dict[str, Any]) -> None:
-            record.update(last_unknown_at=at, last_event="unknown")
+            record.update(last_diagnostic_at=at, last_unknown_at=at, last_event="unknown")
             record["last_output"] = {"kind": "unknown", "at": at,
                                      "text": safe_text("Исход проверки неизвестен: " + safe_code, limit)}
             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
@@ -1713,10 +1754,8 @@ class ModelCards:
                 return False
             record.update(settings_version=settings_version, last_success_at=at,
                           last_success_source=source, last_success_turn_id=turn_id, last_event="success")
-            if diagnostic and reply:
-                record["last_diagnostic_reply"] = safe_text(reply, 8192)
-                record["last_reply_at"] = at
-                record["last_output"] = {"kind": "reply", "at": at, "text": record["last_diagnostic_reply"]}
+            if diagnostic and reply is not None:
+                self._diagnostic_reply(record, at, reply)
             record["last_diagnostic_at" if diagnostic else "last_generation_at"] = at
             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
                                  {"at": at, "outcome": "CONFIRMED", "source": source,
@@ -1739,9 +1778,9 @@ class ModelCards:
             record.update(last_failure_at=at, last_failure={"code": safe_code, "message": "Turn did not succeed"},
                           failure_settings_version=settings_version, last_failure_turn_id=turn_id, last_event="failure")
             if diagnostic:
-                record["last_diagnostic_at"] = at
+                record.update(last_diagnostic_at=at, last_output=self._diagnostic_problem("error", at, safe_code))
             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
-                                 {"at": at, "outcome": "FAILED", "source": "chat", "code": safe_code,
+                                 {"at": at, "outcome": "FAILED", "source": "diagnostic" if diagnostic else "chat", "code": safe_code,
                                   "settings_version": settings_version, "turn_id": turn_id}]
             return True
         return self._record(card["connection_id"], update)
@@ -1758,9 +1797,9 @@ class ModelCards:
                 return False
             record.update(last_unknown_at=at, last_unknown_turn_id=turn_id, last_event="unknown")
             if diagnostic:
-                record["last_diagnostic_at"] = at
+                record.update(last_diagnostic_at=at, last_output=self._diagnostic_problem("unknown", at))
             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
-                                 {"at": at, "outcome": "UNKNOWN", "source": "chat",
+                                 {"at": at, "outcome": "UNKNOWN", "source": "diagnostic" if diagnostic else "chat",
                                   "settings_version": settings_version, "turn_id": turn_id}]
             return True
         return self._record(card["connection_id"], update)

@@ -1,0 +1,16 @@
+failed at edge confirms 0 ENOENT ENOENT: no such file or directory, open '<scratch>\ba1cb1\edge\DevToolsActivePort' 17
+
+EDGE_EXIT 1 MOCK_POSTS 0
+Traceback (most recent call last):
+  File "<scratch>\visual\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\visual\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "../../../ASTRA-WUA-H78-CHECK-RESULT-20261213-001/browser.py", line 57, in <module>
+    assert job.returncode == 0
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError

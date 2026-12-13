@@ -1,0 +1,63 @@
+/* Run from the pinned source root. Reuse project fixture only; do not edit the product script. */
+const input=require('node:fs').readFileSync('test_web_alarm_evm_ui.js','utf8');
+const fixture=input.slice(0,input.indexOf("test('E1 Ultra Chat"))+
+  input.slice(input.indexOf("function typeApi("),input.indexOf("test('External API uses one dialog"));
+const adapted=fixture.replace('vm.createContext({document, console, AbortController,','vm.createContext({document, console, AbortController, BroadcastChannel,')
+  .replace('localStorage: {getItem: () => null, setItem: () => {}, removeItem: () => {}}','localStorage: storage');
+const store=new Map(),storage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+const {open,type}=new Function('require','__dirname','storage','BroadcastChannel',adapted+'\nreturn {open:cloudEditor,type:typeApi}')(require,process.cwd(),storage,BroadcastChannel);
+const sleep=ms=>new Promise(done=>setTimeout(done,ms));
+const check=require('node:assert/strict');
+const owner=h=>h.run('apiSession.owner');
+const wait=async fn=>{for(let n=0;n<100;n++){if(fn())return;await sleep(5)}throw Error('timeout')};
+async function sync(decision){
+ store.clear();
+ const a=await open(),b=await open();
+ try{
+   for(const h of [a,b])h.routes.set('/ui/ultra-chat/capability',()=>({ultra_chat:{available:true,header:'X-WebAlarm-Ultra-Chat-Token',token:'synthetic-read-token-00000000000000000000'}}))
+   const record=a.apiEditor;b.apiEditor=record;
+   b.onEditorPost=req=>{record.revision=req.base_revision+1;record.constructor.profiles['cloud-A'].title=req.connection.title;return {...record,saved_profile_id:'cloud-A'}};
+   if(decision!=='clean')type(b,'externalApiName','new name');
+   a.el('apiOwner').value='personal';await a.el('apiOwner').onchange();
+   if(decision!=='clean'){
+     await wait(()=>b.run('!!editor.decision'));
+     b.el({save:'apiDecisionSave',stay:'apiStay',discard:'apiDiscard'}[decision]).onclick()
+   }
+   await wait(()=>!b.run('externalApiBusy || !!editor.decision || apiSession.waiting')&&!a.run('apiSession.waiting'));
+   await sleep(100);
+   const actual=[owner(a),owner(b),a.run('currentSelection().owner')];
+   const expected=Array(3).fill(decision==='stay'?'main':'personal');
+   console.log(JSON.stringify({decision,actual,expected,writes:b.writes().length,dirtyB:b.run('editor.dirty'),pass:actual.join()==expected.join()}));
+   check.equal(b.writes().length,decision==='save'?1:0);check.equal(b.run('editor.dirty'),decision==='stay');
+   return actual.join()===expected.join()
+ }finally{a.run('evmChannel.close()');b.run('evmChannel.close()')}
+}
+async function templateAfterDenied(modify){
+ store.clear();
+ const h=await open();
+ try{
+ h.routes.set('/ui/ultra-chat/capability',()=>({ultra_chat:{available:true,header:'X-WebAlarm-Ultra-Chat-Token',token:'synthetic-read-token-00000000000000000000'}}));
+ h.apiEditor.constructor.templates.myTemplate={builtin:false,values:{provider_id:'cloudru',protocol:'openai-chat',base_url:h.apiEditor.constructor.providers.cloudru.base_url,timeout_seconds:45,diagnostic_limit_chars:1000}};
+ await h.run("openConstructor('remote')");
+ check.ok(h.list('externalApiTemplate').some(v=>v.value==='myTemplate'));
+ const rejected='OFFLINE-SYNTHETIC-DECLINED';type(h,'externalApiKey',rejected);
+ h.onEditorPost=body=>body.catalog_draft?{outcome:'CATALOG_DENIED',models:[],generation_confirmed:false}:{...h.apiEditor,revision:5,saved_profile_id:'cloud-A'};
+ await h.el('apiCheck').onclick();check.equal(h.el('externalApiSave').disabled,true);
+ if(modify==='template'){h.el('externalApiTemplate').value='myTemplate';h.el('externalApiTemplate').onchange()}
+ if(modify==='title')type(h,'externalApiName','updated');
+ if(modify==='key')type(h,'externalApiKey','OFFLINE-SYNTHETIC-OTHER');
+ const enabled=!h.el('externalApiSave').disabled;
+ if(enabled)await h.el('externalApiSave').onclick();
+ const reused=h.writes().some(x=>x.connection?.api_key===rejected);
+ const pass=modify==='key'?enabled&&!reused:!enabled&&!reused;
+ console.log(JSON.stringify({afterDenial:modify,enabled,deniedValueResubmitted:reused,pass}));
+ return pass
+ }finally{h.run('evmChannel.close()')}
+}
+
+(async()=>{
+ let fail=0;
+ for(const decision of ['clean','stay','discard','save'])if(!await sync(decision))fail++;
+ for(const mod of ['title','key','template'])if(!await templateAfterDenied(mod))fail++;
+ process.exitCode=fail?1:0
+})().catch(e=>{console.error(e);process.exit(2)})

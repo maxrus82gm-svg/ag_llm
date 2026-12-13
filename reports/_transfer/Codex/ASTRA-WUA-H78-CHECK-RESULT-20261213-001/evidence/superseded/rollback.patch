@@ -1,0 +1,404 @@
+--- a/test_web_alarm_api_model_diagnostics.py
++++ b/test_web_alarm_api_model_diagnostics.py
+@@ -68,9 +68,8 @@
+         if self.mode == "timeout":
+             raise httpx.ReadTimeout("synthetic")
+         if self.mode == "denied":
+-            return httpx.Response(401, text="PRIVATE-PROVIDER-BODY")
+-        return reply(data["model"] if self.mode == "answer" else CLOUDRU_WIRE_ID,
+-                     getattr(self, "reply_text", "OFFLINE answer"))
++            return httpx.Response(401)
++        return reply(data["model"] if self.mode == "answer" else CLOUDRU_WIRE_ID)
+ 
+     def send(self, mid, preview, auth=None):
+         return self.case.http(self.server, "POST", "/ultra/model-cards/"+mid+"/check",
+@@ -164,94 +163,6 @@
+         self.assertEqual(self.send(mid,confirmation(self.cards,mid))[1]["outcome"],"CONFIRMED")
+         self.assertEqual([r[0]["model"] for r in self.observed],[last])
+         print("MOCK TRANSPORT ONLY 2051 rows, one GET, zero implicit generation, explicit last ID",last)
+-
+-    def test_empty_secondary_probe_needs_preview_and_has_no_side_effects(self):
+-        mid = cloudru_model_id(self.register(), SECOND)
+-        before = self.cards._checks()
+-        status, body = self.case.http(self.server, "POST", "/ultra/model-cards/"+mid+"/check", {}, self.write)
+-        self.assertEqual((status, body["outcome"], body["network_calls"]), (200, "LIVE_CHECK_NOT_AUTHORIZED", 0))
+-        self.assertEqual(body["card"]["model_id"], mid)
+-        self.assertEqual(self.cards._checks(), before)
+-        self.assertEqual(self.observed, [])
+-
+-    def test_diagnostic_result_is_current_across_reopen_chat_and_replay(self):
+-        mid = cloudru_model_id(self.register("Trial"), SECOND)
+-        ledger = BudgetLedger(self.root, self.wid)
+-        previous, stamp = "", None
+-        probes = []
+-        for i, (self.mode, outcome, kind, fragment) in enumerate((
+-                ("denied", "FAILED", "error", "401"),
+-                ("answer", "CONFIRMED", "reply", "Answer A"),
+-                ("denied", "FAILED", "error", "401"),
+-                ("timeout", "UNKNOWN", "unknown", "неизвестен"),
+-                ("answer", "CONFIRMED", "reply", "Answer B")), 1):
+-            self.reply_text = fragment
+-            preview = confirmation(self.cards, mid)
+-            status, result = self.send(mid, preview)
+-            self.assertEqual((status, result["outcome"]), (200, outcome))
+-            probes.append(preview)
+-            self.assertEqual(len(self.observed), i)
+-            status, catalog = self.case.http(self.server, "GET", "/ultra/model-cards", headers=self.read)
+-            self.assertEqual(status, 200)
+-            card = next(c for c in catalog["cards"] if c["model_id"] == mid)
+-            out = card["last_output"]
+-            self.assertIsNotNone(out)
+-            self.assertEqual(out["kind"], kind)
+-            self.assertIn(fragment, out["text"])
+-            self.assertEqual(out["at"], card["api"]["last_diagnostic_at"])
+-            if kind == "reply":
+-                previous, stamp = fragment, out["at"]
+-            else:
+-                self.assertNotIn("Answer", out["text"])
+-            self.assertEqual((card["last_diagnostic_reply"], card["last_reply_at"]), (previous, stamp))
+-            raw = self.cards.checks_path.read_bytes()
+-            for secret in ("PRIVATE-PROVIDER-BODY", "SYNTHETIC-Trial"):
+-                self.assertNotIn(secret, json.dumps([result, card]))
+-                self.assertNotIn(secret.encode(), raw)
+-            record = json.loads(raw)["checks"][card["connection_id"]]
+-            self.assertEqual(record["last_output"], out)
+-            self.assertEqual(record["history"][-1]["source"], "diagnostic")
+-            budget = ledger.recover()
+-            self.assertEqual(len(budget.attempts), i)
+-            # Even an old successful Turn replayed after a timeout cannot republish its reply.
+-            for old in (probes[-1], probes[1] if i > 2 else probes[0]):
+-                self.assertEqual(self.send(mid, old)[0], 200)
+-            self.assertEqual(len(self.observed), i)
+-            self.assertEqual(self.cards.checks_path.read_bytes(), raw)
+-            self.assertEqual(ledger.recover(), budget)
+-        self.reply_text = "Ordinary chat only"
+-        self.assertEqual(self.case.http(self.server, "POST", self.base+"/model", {"model_ref":mid}, self.write)[0], 200)
+-        body = {**self.case.body(), "model_ref":mid}
+-        self.assertEqual(self.case.http(self.server, "POST", self.base+"/turns", body, self.write)[1]["state"], "SUCCEEDED")
+-        self.assertEqual(self.cards.card(mid)["api"]["last_success_source"], "chat")
+-        self.assertEqual(len(self.observed), 6)
+-        for method, extra in ((self.cards.record_chat_failure, {"code":"provider_http_401"}),
+-                              (self.cards.record_chat_unknown, {})):
+-            self.assertTrue(method(mid, card["settings_version"], turn_id=uuid4().hex, **extra))
+-            fresh = self.cards.card(mid)
+-            self.assertEqual(fresh["last_output"], out)
+-            self.assertEqual((fresh["last_diagnostic_reply"], fresh["last_reply_at"]), (previous, stamp))
+-
+-    def test_h78_stale_reply_projection_without_rewriting_history(self):
+-        mid = cloudru_model_id(self.register(), SECOND)
+-        version = self.cards.card(mid)["settings_version"]
+-        self.cards.record_chat_success(mid, version, diagnostic=True, turn_id=uuid4().hex, reply="Previous")
+-        first = self.cards.card(mid)
+-        for method, extra, kind in ((self.cards.record_chat_failure, {"code":"provider_http_401"}, "error"),
+-                                    (self.cards.record_chat_unknown, {}, "unknown")):
+-            method(mid, version, turn_id=uuid4().hex, diagnostic=True, **extra)
+-            data = json.loads(self.cards.checks_path.read_bytes())
+-            rec = data["checks"][first["connection_id"]]
+-            rec["last_output"] = first["last_output"]
+-            rec["history"][-1]["source"] = "chat"  # exact H78 legacy shape
+-            self.cards._write(self.cards.checks_path, data)
+-            before = self.cards.checks_path.read_bytes()
+-            fresh = self.cards.card(mid)
+-            self.assertEqual(fresh["last_output"]["kind"], kind)
+-            self.assertEqual(fresh["last_output"]["at"], rec["last_diagnostic_at"])
+-            self.assertEqual(fresh["last_diagnostic_reply"], "Previous")
+-            self.assertEqual(fresh["last_reply_at"], first["last_reply_at"])
+-            self.assertEqual(self.cards.checks_path.read_bytes(), before)
+ 
+     def test_registered_secondary_ordinary_chat_and_recovery(self):
+         pid = self.register()
+--- a/test_web_alarm_colibri_bridge_transport.py
++++ b/test_web_alarm_colibri_bridge_transport.py
+@@ -447,16 +447,7 @@
+         self.assertEqual(request("POST", base + "/model", {"model_ref": ref}, headers)[0], 400)
+         self.assertEqual(request("POST", base + "/turns", {"model_ref": ref, "text": "synthetic",
+                          "idempotency_key": uuid4().hex}, headers)[0], 403)
+-        def evidence():
+-            mc = api.model_cards
+-            return [path.read_bytes() if path.exists() else None
+-                    for path in (mc.settings_path, mc.checks_path, mc.view_path)]
+-
+-        before = evidence()
+-        status, refused = request("POST", f"/ultra/model-cards/{ref}/check", {}, headers)
+-        self.assertEqual(status, 409)
+-        self.assertEqual(refused["error"]["code"], "check_refused")
+-        self.assertEqual(evidence(), before)
++        self.assertEqual(request("POST", f"/ultra/model-cards/{ref}/check", {}, headers)[0], 409)
+         self.assertEqual(self.calls, trace)
+         self.offline = True
+         column = request("GET", "/ultra/connections")[1]["columns"]["local_llm"]
+--- a/test_web_alarm_evm_ui.js
++++ b/test_web_alarm_evm_ui.js
+@@ -2114,45 +2114,3 @@
+   assert.equal(h.posts(url).length,1);assert.equal(h.posts(url)[0].preview.message,msg);
+   assert.equal(h.posts('/ultra/chat/live/start').length,0);
+ });
+-
+-test('H79 a late POST and a cached result never mask a later card outcome in either window', async () => {
+-  const c = mcard('alpha', 'Alpha');
+-  const data = cards([c], {live_check: {authorized: true, reason: null}});
+-  async function open() {
+-    const h = harness(); await settle();
+-    h.routes.set('/ui/ultra-chat/capability', () => ({turn_test: {mode: 'ORDINARY', execution_mode: 'REAL', real_available: true}}));
+-    await h.openEvm([conn('alpha', 'Alpha')], data);
+-    h.run("openWindow('check','alpha')");
+-    return h;
+-  }
+-  const a = await open(), b = await open();
+-  let release;
+-  a.routes.set('/ultra/model-cards/alpha/check', () => new Promise(resolve => { release = resolve; }));
+-  const pending = a.el('evmCheckSend').onclick(); await settle();
+-  assert.equal(a.posts('/ultra/model-cards/alpha/check').length, 1);
+-  c.last_diagnostic_reply = 'Answer A';
+-  c.last_reply_at = '2026-01-01T10:00:00Z';
+-  c.last_output = {kind: 'error', at: '2026-01-01T10:01:00Z', text: 'HTTP 401'};
+-  release({outcome: 'CONFIRMED', text: 'Answer A'}); await pending; await settle();
+-  for (const [kind, cls, text, at] of [['error', 'error', 'HTTP 401', '10:01'],
+-                                      ['unknown', 'info', 'Исход неизвестен', '10:02'],
+-                                      ['reply', 'reply', 'Answer B', '10:03']]) {
+-    c.last_output = {kind, at: '2026-01-01T'+at+':00Z', text};
+-    if (kind === 'reply') { c.last_diagnostic_reply = text; c.last_reply_at = c.last_output.at; }
+-    for (const h of [a, b, await open()]) {
+-      await h.run('loadEvm()'); await settle();
+-      const out = h.el('evmCheckOutput');
+-      assert.equal(out.className, 'output '+cls);
+-      assert.ok(out.textContent.includes(text));
+-      assert.ok(!out.textContent.includes('Answer A'));
+-      assert.ok(h.el('checkPrevious').textContent.includes(c.last_diagnostic_reply));
+-    }
+-  }
+-  assert.equal(a.posts('/ultra/model-cards/alpha/check').length, 1);
+-  assert.equal(b.posts('/ultra/model-cards/alpha/check').length, 0);
+-  // A replay can return A while the server's newest result is already B.
+-  b.routes.set('/ultra/model-cards/alpha/check', () => ({outcome: 'CONFIRMED', text: 'Answer A'}));
+-  await b.el('evmCheckSend').onclick(); await settle();
+-  assert.equal(b.posts('/ultra/model-cards/alpha/check').length, 1);
+-  assert.match(b.el('evmCheckOutput').textContent, /Answer B/);
+-});
+--- a/web_alarm/model_cards.py
++++ b/web_alarm/model_cards.py
+@@ -1396,8 +1396,8 @@
+                     availability = "AVAILABLE"
+             status.update(runtime_reason=reason, availability=availability)
+         last_output = None
+-        out = self._current_output(record) if isinstance(record, dict) else None
+-        if out is not None:
++        if isinstance(record, dict) and isinstance(record.get("last_output"), dict):
++            out = record["last_output"]
+             last_output = {"kind": out.get("kind"), "at": out.get("at"),
+                            "text": safe_text(out.get("text", ""), profile["diagnostic_limit_chars"])}
+         target=ctx.get("targets",{}).get(spec.model_id)
+@@ -1650,47 +1650,6 @@
+         record["seen_chat_turn_ids"] = [*seen, turn_id]
+         return True
+ 
+-    @staticmethod
+-    def _diagnostic_problem(kind: str, at: str, code: str = "") -> dict[str, str]:
+-        # Only known categories may reach the UI. Never echo a transport exception or response body.
+-        if kind == "unknown":
+-            text = "Исход проверки неизвестен. Ответ не подтверждён. Автоматического повтора нет."
+-        elif code in ("provider_http_401", "provider_http_403"):
+-            text = f"Провайдер отказал в доступе (HTTP {code[-3:]}). Проверьте ключ и права подключения."
+-        else:
+-            text = "Проверка завершилась ошибкой. Проверьте настройки подключения и доступ к модели."
+-        return {"kind": kind, "at": at, "text": text}
+-
+-    @classmethod
+-    def _current_output(cls, record: Mapping[str, Any]) -> dict[str, Any] | None:
+-        out = record.get("last_output")
+-        out = out if isinstance(out, dict) else None
+-        at = record.get("last_diagnostic_at")
+-        # H78 kept the preceding reply on a FAILED/UNKNOWN Turn and tagged it as chat.
+-        # Match the diagnostic timestamp, never a later ordinary chat event. No migration on read.
+-        if not isinstance(at, str) or (out and (out.get("kind") != "reply" or out.get("at") == at)):
+-            return out
+-        history = record.get("history")
+-        if isinstance(history, list):
+-            for item in reversed(history):
+-                if isinstance(item, dict) and item.get("at") == at:
+-                    if item.get("outcome") == "FAILED":
+-                        return cls._diagnostic_problem("error", at, item.get("code", ""))
+-                    if item.get("outcome") == "UNKNOWN":
+-                        return cls._diagnostic_problem("unknown", at)
+-                    return out
+-        if at == record.get("last_failure_at"):
+-            return cls._diagnostic_problem("error", at)
+-        # A long run of ordinary turns can evict the matching H78 history entry.
+-        # Without evidence of the outcome do not resurface the preceding reply as current.
+-        return cls._diagnostic_problem("unknown", at)
+-
+-    @staticmethod
+-    def _diagnostic_reply(record: dict[str, Any], at: str, reply: str) -> None:
+-        text = safe_text(reply, 8192)
+-        record.update(last_diagnostic_reply=text, last_reply_at=at,
+-                      last_output={"kind": "reply", "at": at, "text": text})
+-
+     def record_success(self, connection_id: str, settings_version: str, *, source: str, reply: str | None,
+                        limit: int) -> None:
+         at = self.now().isoformat()
+@@ -1700,8 +1659,8 @@
+                           last_success_source=source, last_event="success")
+             if source == "diagnostic":
+                 record["last_diagnostic_at"] = at
+-                if reply is not None:
+-                    self._diagnostic_reply(record, at, reply)
++            if reply is not None:
++                record["last_output"] = {"kind": "reply", "at": at, "text": safe_text(reply, 8192)}
+             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
+                                  {"at": at, "outcome": "CONFIRMED", "source": source,
+                                   "settings_version": settings_version}]
+@@ -1714,7 +1673,7 @@
+         failure = {"code": safe_text(code, 60), "message": safe_text(message, MAX_ERROR_TEXT)}
+ 
+         def update(record: dict[str, Any]) -> None:
+-            record.update(last_diagnostic_at=at, last_failure_at=at, last_failure=failure,
++            record.update(last_failure_at=at, last_failure=failure,
+                           failure_settings_version=settings_version, last_event="failure")
+             record["last_output"] = {"kind": "error", "at": at,
+                                      "text": safe_text(f"{failure['code']}: {failure['message']}", limit)}
+@@ -1730,7 +1689,7 @@
+         safe_code = safe_text(code, 60)
+ 
+         def update(record: dict[str, Any]) -> None:
+-            record.update(last_diagnostic_at=at, last_unknown_at=at, last_event="unknown")
++            record.update(last_unknown_at=at, last_event="unknown")
+             record["last_output"] = {"kind": "unknown", "at": at,
+                                      "text": safe_text("Исход проверки неизвестен: " + safe_code, limit)}
+             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
+@@ -1754,8 +1713,10 @@
+                 return False
+             record.update(settings_version=settings_version, last_success_at=at,
+                           last_success_source=source, last_success_turn_id=turn_id, last_event="success")
+-            if diagnostic and reply is not None:
+-                self._diagnostic_reply(record, at, reply)
++            if diagnostic and reply:
++                record["last_diagnostic_reply"] = safe_text(reply, 8192)
++                record["last_reply_at"] = at
++                record["last_output"] = {"kind": "reply", "at": at, "text": record["last_diagnostic_reply"]}
+             record["last_diagnostic_at" if diagnostic else "last_generation_at"] = at
+             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
+                                  {"at": at, "outcome": "CONFIRMED", "source": source,
+@@ -1778,9 +1739,9 @@
+             record.update(last_failure_at=at, last_failure={"code": safe_code, "message": "Turn did not succeed"},
+                           failure_settings_version=settings_version, last_failure_turn_id=turn_id, last_event="failure")
+             if diagnostic:
+-                record.update(last_diagnostic_at=at, last_output=self._diagnostic_problem("error", at, safe_code))
++                record["last_diagnostic_at"] = at
+             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
+-                                 {"at": at, "outcome": "FAILED", "source": "diagnostic" if diagnostic else "chat", "code": safe_code,
++                                 {"at": at, "outcome": "FAILED", "source": "chat", "code": safe_code,
+                                   "settings_version": settings_version, "turn_id": turn_id}]
+             return True
+         return self._record(card["connection_id"], update)
+@@ -1797,9 +1758,9 @@
+                 return False
+             record.update(last_unknown_at=at, last_unknown_turn_id=turn_id, last_event="unknown")
+             if diagnostic:
+-                record.update(last_diagnostic_at=at, last_output=self._diagnostic_problem("unknown", at))
++                record["last_diagnostic_at"] = at
+             record["history"] = [*((record.get("history") if type(record.get("history")) is list else [])[-49:]),
+-                                 {"at": at, "outcome": "UNKNOWN", "source": "diagnostic" if diagnostic else "chat",
++                                 {"at": at, "outcome": "UNKNOWN", "source": "chat",
+                                   "settings_version": settings_version, "turn_id": turn_id}]
+             return True
+         return self._record(card["connection_id"], update)
+@@ -1812,10 +1773,6 @@
+         card = self._card(ctx, spec)
+         if spec.is_local:
+             raise CheckRefusedError("Local LIVE check is not authorised")
+-        # Empty probes of preview-based external models never start a generation.
+-        if hasattr(self.checker, "confirm") and spec.model_id != self.EXTERNAL_MODEL_ID:
+-            return {"outcome": "LIVE_CHECK_NOT_AUTHORIZED", "network_calls": 0,
+-                    "message": self.checker.reason or "Preview required", "card": card}
+         if not spec.enabled or not card["enabled"]:
+             raise CheckRefusedError(f"model {spec.model_id!r} is disabled")
+         if card["api"]["reason"] == "ADAPTER_MISSING":
+@@ -1844,15 +1801,14 @@
+             if result.turn_id is None:
+                 self.record_unknown(card["connection_id"], version, code=result.error_code or "unknown", limit=limit)
+             else:
+-                self.record_chat_unknown(spec.model_id, version, turn_id=result.turn_id, diagnostic=True)
++                self.record_chat_unknown(spec.model_id, version, turn_id=result.turn_id)
+             text = safe_text(result.error_code or "unknown", limit)
+         elif result.ok:
+             outcome = "CONFIRMED"
+             if result.turn_id is None:
+                 self.record_success(card["connection_id"], version, source="diagnostic", reply=result.reply or "", limit=limit)
+             else:
+-                self.record_chat_success(spec.model_id, version, turn_id=result.turn_id,
+-                                         diagnostic=True, reply=result.reply or "")
++                self.record_chat_success(spec.model_id, version, turn_id=result.turn_id)
+             text = safe_text(result.reply or "", limit)
+         else:
+             outcome = "FAILED"
+@@ -1860,7 +1816,6 @@
+                 self.record_failure(card["connection_id"], version, code=result.error_code or "check_failed",
+                                     message=result.error_message or "", limit=limit)
+             else:
+-                self.record_chat_failure(spec.model_id, version, code=result.error_code or "check_failed",
+-                                         turn_id=result.turn_id, diagnostic=True)
++                self.record_chat_failure(spec.model_id, version, code=result.error_code or "check_failed", turn_id=result.turn_id)
+             text = safe_text(f"{result.error_code or 'check_failed'}: {result.error_message or ''}", limit)
+         return {"outcome": outcome, "text": text, "test_message": TEST_MESSAGE, "card": self.card(spec.model_id)}
+--- a/web_alarm/server.py
++++ b/web_alarm/server.py
+@@ -492,6 +492,13 @@
+                     if not hasattr(checker, "confirm"):
+                         raise CheckRefusedError("Provider unavailable")
+                     return 200, checker.confirm(self.model_cards, parts[2], data["preview"])
++                if hasattr(self.model_cards.checker, "confirm") and parts[2] != self.model_cards.EXTERNAL_MODEL_ID:
++                    # Preserve the read-only response for legacy empty probes.
++                    # Never convert an empty request into a paid generation.
++                    checker = self.model_cards.checker
++                    return 200, {"outcome":"LIVE_CHECK_NOT_AUTHORIZED", "network_calls":0,
++                                 "message":checker.reason or "Preview required",
++                                 "card":self.model_cards.card(parts[2])}
+                 if parts[2] == self.model_cards.EXTERNAL_MODEL_ID:
+                     if cloudru_check is not None:
+                         return 200, cloudru_check()
+--- a/web_alarm/ui.py
++++ b/web_alarm/ui.py
+@@ -2630,7 +2630,6 @@
+   button.onclick=e=>{e?.stopPropagation?.();if(!button.disabled)probeModel({id:c.model_id})};
+   return button
+ }
+-function checkBasis(c){return JSON.stringify([c.settings_version,c.last_output])}
+ function fillCheck(){
+   const w=evm.window,c=cardData(w.id),dir=apiSession.directory,live=evm.cards.live_check;
+   if(!w.preview)w.preview=previewOf(c);
+@@ -2645,9 +2644,6 @@
+     [dir.api_profiles[x.api_profile]?.title,dir.providers[x.provider_id]?.display_name||x.provider_id,p.title].join('  /  ')+'\nID  '+x.provider_model_id);
+   text('checkMessage',stale?'':x.message);
+   text('checkSize',stale?'':'Одно сообщение · '+Array.from(x.message).length+' симв. · Без истории, инструкций и инструментов');
+-  // A delayed POST or a lost peer notification must not conceal a newer persisted result.
+-  const local=evm.outputs[c.model_id];
+-  if(local?.basis&&(local.basis!==checkBasis(c)||(local.kind==='reply'&&c.last_output)))delete evm.outputs[c.model_id];
+   const out=evm.outputs[c.model_id]||(c.last_output?{kind:c.last_output.kind==='reply'?'reply':c.last_output.kind==='unknown'?'info':'error',text:c.last_output.text+'\n('+fmtTime(c.last_output.at)+')'}:
+     {kind:'info',text:c.enabled===false?'Модель отключена в EVM. Включите её перед проверкой.':why||
+       (evm.live?.provider_state==='RESTORE_REQUIRED'&&c.provider_id==='gigachat'?'Разрешение сохранено. Сессия восстановится при отправке.':
+@@ -2671,20 +2667,20 @@
+   const w=evm.window;
+   if(w.sent)return;
+   if(playReason(c)||!w.preview||JSON.stringify(w.preview)!==JSON.stringify(previewOf(c))){
+-    evm.outputs[c.model_id]={basis:checkBasis(c),kind:'info',text:c.enabled===false?'Модель отключена в EVM. Запрос не отправлялся.':
++    evm.outputs[c.model_id]={kind:'info',text:c.enabled===false?'Модель отключена в EVM. Запрос не отправлялся.':
+       'Провайдер не подключён или допуск к проверке отсутствует. Запрос не отправлялся.'};fillCheck();return
+   }
+   if(!window.confirm('Отправить одно тестовое сообщение модели '+c.display_name+' через '+c.provider_id+'? Запрос может тарифицироваться. Автоматического повтора нет.'))return;
+-  const id=c.model_id,basis=checkBasis(c);w.sent=true;evm.checking=true;evm.outputs[id]={kind:'info',text:'Проверяем…'};fillCheck();
++  const id=c.model_id;w.sent=true;evm.checking=true;evm.outputs[id]={kind:'info',text:'Проверяем…'};fillCheck();
+   try{
+     if(!chatEdit.token)await loadChatWriteAccess();
+     if(evm.window!==w||JSON.stringify(w.preview)!==JSON.stringify(previewOf(c))||playReason(c))throw {httpStatus:409,code:'preview_changed'};
+     const preview={...w.preview,request_id:crypto.randomUUID().replaceAll('-','')};
+     const output=checkOutput(await api('/ultra/model-cards/'+encodeURIComponent(id)+'/check',
+       {method:'POST',headers:{[CHAT_WRITE_HEADER]:chatEdit.token},body:{preview},timeoutMs:130000}));
+-    if(evm.window===w)evm.outputs[id]={...output,basis};else delete evm.outputs[id]
+-  }
+-  catch(e){if(evm.window!==w)delete evm.outputs[id];else evm.outputs[id]={basis,kind:'info',text:e.httpStatus&&e.httpStatus<500?
++    if(evm.window===w)evm.outputs[id]=output;else delete evm.outputs[id]
++  }
++  catch(e){if(evm.window!==w)delete evm.outputs[id];else evm.outputs[id]={kind:'info',text:e.httpStatus&&e.httpStatus<500?
+     'Проверка не выполнена: '+(e.code||e.message):'Исход проверки неизвестен. Автоматического повтора нет. '+(e.code||e.message)}}
+   evm.checking=false;
+   evmChannel?.postMessage({kind:'check_state',id});

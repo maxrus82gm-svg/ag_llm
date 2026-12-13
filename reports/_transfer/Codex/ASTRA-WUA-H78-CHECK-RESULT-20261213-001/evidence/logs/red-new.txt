@@ -1,0 +1,37 @@
+test_diagnostic_result_is_current_across_reopen_chat_and_replay (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_diagnostic_result_is_current_across_reopen_chat_and_replay) ... FAIL
+test_h78_stale_reply_projection_without_rewriting_history (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_h78_stale_reply_projection_without_rewriting_history) ... FAIL
+test_empty_secondary_probe_needs_preview_and_has_no_side_effects (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_empty_secondary_probe_needs_preview_and_has_no_side_effects) ... ok
+test_catalog_projection_is_read_only_and_keeps_stale_targets (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets) ... FAIL
+
+======================================================================
+FAIL: test_diagnostic_result_is_current_across_reopen_chat_and_replay (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_diagnostic_result_is_current_across_reopen_chat_and_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\dev\test_web_alarm_api_model_diagnostics.py", line 198, in test_diagnostic_result_is_current_across_reopen_chat_and_replay
+    self.assertIsNotNone(out)
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_h78_stale_reply_projection_without_rewriting_history (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_h78_stale_reply_projection_without_rewriting_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\dev\test_web_alarm_api_model_diagnostics.py", line 250, in test_h78_stale_reply_projection_without_rewriting_history
+    self.assertEqual(fresh["last_output"]["kind"], kind)
+AssertionError: 'reply' != 'error'
+- reply
++ error
+
+
+======================================================================
+FAIL: test_catalog_projection_is_read_only_and_keeps_stale_targets (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_catalog_projection_is_read_only_and_keeps_stale_targets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\dev\test_web_alarm_colibri_bridge_transport.py", line 457, in test_catalog_projection_is_read_only_and_keeps_stale_targets
+    self.assertEqual(status, 409)
+AssertionError: 200 != 409
+
+----------------------------------------------------------------------
+Ran 4 tests in 8.343s
+
+FAILED (failures=3)
+OFFLINE_NETWORK_DENIALS=0
