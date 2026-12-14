@@ -1,0 +1,55 @@
+seeded 1 verified pair
+PASS peer F5 before acceptance, readOnly draft, single pending bubble
+PASS live status overrides inferred interruption only on current user RAW
+PASS peer partial, one user, new draft on F5
+WINDOW A {"user":1,"answer":1,"draft":true,"clear":true}
+WINDOW B {"user":1,"answer":1,"draft":true,"clear":true}
+PASS double Enter, two windows, F5 during gap, one final
+
+SERVER {"case": {"name": "recover", "accept": 4, "gap": 8}, "ms": {"http_in": 0, "accept_hold": 0.005, "accept_released": 4000.851, "dispatch": 4000.873, "cloud_check": 4001.013, "submit": 4080.903, "prepare": 4124.344, "context": 4126.247, "context_end": 4128.256, "prepare_end": 4133.046, "saved_ACCEPTING": 4490.643, "user_raw": 4573.172, "user_raw_end": 4755.012, "saved_READY": 4812.732, "saved_ATTEMPTING": 5068.534, "turn_started": 5536.371, "admit": 5550.612, "reserve": 5623.701, "reserve_end": 5728.413, "sent": 5737.381, "sent_end": 5824.785, "admit_end": 5845.774, "api_call": 5999.117, "api_chunk": 5999.219, "api_content": 6027.946, "continuation": 14068.739, "api_end": 14111.567, "account": 14201.079, "terminal": 14213.702, "terminal_end": 14372.397, "account_end": 14383.726, "turn_result": 14948.812, "assistant_raw": 14984.862, "assistant_raw_end": 15215.186, "saved_SUCCEEDED": 15554.078, "submit_end": 15611.293, "evm": 15611.302, "history": 15667.162, "evm_end": 15709.196, "cloud_check_end": 15709.209, "http_out": 15709.63, "history_end": 15846.623}, "locks": [[4047.684, 0.356, 5.955], [4073.753, 0.277, 6.811], [4084.803, 0.012, 6.333], [4081.558, 0.313, 12.763], [4098.132, 0.01, 8.69], [4095.416, 0.337, 11.101], [4112.828, 0.011, 7.334], [4134.651, 0.015, 73.986], [4209.5, 0.009, 4.413], [4208.901, 0.011, 89.941], [4133.533, 0.02, 252.247], [4393.529, 0.013, 97.078], [4502.325, 0.012, 37.907], [4573.657, 0.01, 181.328], [4755.388, 0.013, 57.311], [4108.87, 0.336, 703.536], [4816.185, 0.009, 7.411], [4813.352, 0.354, 20.725], [4943.137, 0.011, 6.565], [5002.584, 0.013, 65.915], [5069.055, 0.015, 467.291], [4836.142, 104.055, 596.183], [5540.455, 0.344, 6.581], [5555.294, 0.011, 6.683], [5615.912, 0.011, 7.762], [5624.964, 0.01, 103.419], [5729.659, 0.01, 7.687], [5738.966, 0.016, 85.786], [5826.279, 0.011, 6.52], [5551.778, 0.582, 293.358], [5959.925, 0.012, 6.299], [5979.956, 0.012, 6.963], [5852.43, 104.828, 29.704], [14117.001, 0.018, 9.674], [14112.703, 0.358, 13.657], [14134.411, 0.018, 8.247], [14202.595, 0.012, 9.371], [14215.193, 0.014, 157.166], [14373.987, 0.016, 9.672], [14384.248, 0.016, 564.535], [14985.332, 0.01, 229.831], [15215.502, 0.013, 338.535], [14129.625, 0.353, 1481.214]], "saves": ["ACCEPTING", "READY", "ATTEMPTING", "SUCCEEDED"], "request": "72d2f9cb028f1418", "peer": {"status": 200, "ms": 117.84, "during_gap": true}, "ids": ["msg_42a3d269f2f60513308fd6bf0b2f831a", "msg_3f915272faf1c275b50534895ee402a7"], "final": "SUCCEEDED"}
+PASS 1 POST / 1 mock call / 1 ledger attempt / 2 new RAW
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 49366)
+Traceback (most recent call last):
+  File "<scratch>\dev\web_alarm\server.py", line 1600, in _run_inner
+    self._ultra_chat_request(path)
+  File "<repo>\reports\ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001\browser.py", line 157, in trace_request
+    return request(self,path)
+           ^^^^^^^^^^^^^^^^^^
+  File "<scratch>\dev\web_alarm\server.py", line 1393, in _ultra_chat_request
+    self._send_json(200, payload)
+  File "<scratch>\dev\web_alarm\server.py", line 1275, in _send_json
+    self.wfile.write(raw)
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 436, in handle
+    self.handle_one_request()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "<scratch>\dev\web_alarm\server.py", line 1653, in do_GET
+    self._run()
+  File "<scratch>\dev\web_alarm\server.py", line 1567, in _run
+    self._run_inner()
+  File "<scratch>\dev\web_alarm\server.py", line 1640, in _run_inner
+    self._send_json(
+  File "<scratch>\dev\web_alarm\server.py", line 1274, in _send_json
+    self.end_headers()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 538, in end_headers
+    self.flush_headers()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
+----------------------------------------

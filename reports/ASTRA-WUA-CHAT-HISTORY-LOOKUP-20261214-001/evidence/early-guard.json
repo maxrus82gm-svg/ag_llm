@@ -1,0 +1,42 @@
+{
+  "raw_hash": "8f77f6a34f53b0b81732d06ba1a9f48d4efb9b5aab7aeedf16c61010419d728a",
+  "expected_guard_tests": true,
+  "blocked": [
+    {
+      "event": "socket.connect",
+      "boundary": "physical_network"
+    },
+    {
+      "event": "socket.getaddrinfo",
+      "boundary": "dns"
+    },
+    {
+      "event": "credential_read",
+      "boundary": "credentials"
+    },
+    {
+      "event": "socket.connect",
+      "boundary": "physical_network"
+    },
+    {
+      "event": "socket.getaddrinfo",
+      "boundary": "dns"
+    },
+    {
+      "event": "credential_read",
+      "boundary": "credentials"
+    },
+    {
+      "event": "socket.connect",
+      "boundary": "physical_network"
+    },
+    {
+      "event": "socket.getaddrinfo",
+      "boundary": "dns"
+    },
+    {
+      "event": "credential_read",
+      "boundary": "credentials"
+    }
+  ]
+}

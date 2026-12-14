@@ -1,0 +1,160 @@
+--- 
++++ 
+@@ -3489,6 +3489,26 @@
+ }
+ function turnPending(){try{return JSON.parse(localStorage.getItem(turnScope())||'null')}catch(_){return null}}
+ const TURN_PENDING=['ACCEPTING','READY','ATTEMPTING'];
++const TURN_STATES=[...TURN_PENDING,'SUCCEEDED','FAILED','CANCELLED','UNKNOWN'];
++const CHAT_LOOKUP_WAIT='Состояние запроса временно недоступно. Ключ сохранён. Повторной отправки нет.';
++function temporaryTurnLookup(e){
++  return (e.httpStatus===503&&e.code==='turn_storage_unavailable')||e.name==='AbortError';
++}
++function missingTurn(e){
++  return e.httpStatus===404&&e.code==='turn_not_found';
++}
++// A successful by-key read can affect the draft as well as the history projection.
++// Validate it before either path can consume it. The selected model may have changed.
++async function readTurnByKey(base,pending){
++  const turn=await chatGet(base+'/by-key/'+encodeURIComponent(pending.key));
++  if(chatTurn.ordinary&&!pending.agent){
++    if(turn?.mode!=='ORDINARY'||turn.idempotency_key!==pending.key||!TURN_STATES.includes(turn.state)||
++       typeof turn.turn_id!=='string'||!turn.turn_id.trim()||typeof turn.user_message_id!=='string'||!turn.user_message_id.trim()||
++       turn.user_message_id===turn.assistant_message_id||(pending.userId&&pending.userId!==turn.user_message_id)||
++       typeof turn.references?.model_ref!=='string'||turn.references.model_ref!==pending.model)throw Error('Некорректный Turn');
++  }
++  return turn;
++}
+ // One projection of the existing pending key, never inserted into chat.messages.
+ function chatEcho(pending,initial=false){
+   if(!chatTurn.ordinary||pending?.agent)return;
+@@ -3770,7 +3790,7 @@
+   const next=async()=>{
+     if(!current())return;
+     try{
+-      const result=await chatGet(base+'/by-key/'+encodeURIComponent(key));
++      const result=await readTurnByKey(base,turnPending());
+       if(!current())return;
+       if((chatTurn.ordinary||isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&result.idempotency_key===key){
+         showTurn(result,true);
+@@ -3787,9 +3807,10 @@
+   colibriProgressTimer=setTimeout(next,cloud?160:400);
+ }
+ function showTurn(result,polling=false){
+-  if(!result||result.mode!==(chatTurn.ordinary?'ORDINARY':modelChat()?'TEST_OFFLINE':'TEST')||typeof result.turn_id!=='string'||!['ACCEPTING','READY','ATTEMPTING','SUCCEEDED','FAILED','CANCELLED','UNKNOWN'].includes(result.state))throw Error('Некорректный Turn');
++  if(!result||result.mode!==(chatTurn.ordinary?'ORDINARY':modelChat()?'TEST_OFFLINE':'TEST')||typeof result.turn_id!=='string'||!TURN_STATES.includes(result.state))throw Error('Некорректный Turn');
+   const pending=turnPending();
+   if(chatTurn.ordinary&&pending&&pending.key!==result.idempotency_key)return;
++  if(chatTurn.ordinary&&pending&&!chatTurn.checking)text('chatTurnCheckResult','');
+   chatTurn.revision++;
+   chatTurn.state=result.state;
+   chatTurn.cancellationPending=!!result.cancel_requested&&result.state==='ATTEMPTING';
+@@ -3850,7 +3871,7 @@
+   const current=()=>epoch===chat.epoch&&ticket===chatTurn.checkRevision;
+   const checked=()=>{if(manual&&current())text('chatTurnCheckResult','Проверка №'+count+' завершена. '+(revision===chatTurn.revision?'':'Показано актуальное состояние запроса.'))};
+   try{
+-    const found=pending?{turn:await chatGet(turnBase()+'/by-key/'+encodeURIComponent(pending.key))}:await chatGet(turnBase()+'/latest');
++    const found=pending?{turn:await readTurnByKey(turnBase(),pending)}:await chatGet(turnBase()+'/latest');
+     if(!current())return;
+     if(revision!==chatTurn.revision){checked();return}
+     if(chatTurn.ordinary&&turnPending()?.key!==pending?.key)return;
+@@ -3862,16 +3883,19 @@
+       localStorage.setItem(turnScope(),JSON.stringify(pending));
+     }
+     if(modelChat()&&!chatTurn.ordinary&&typeof pending?.text==='string')$('chatInput').value=pending.text;
++    if(chatTurn.ordinary&&!manual)text('chatTurnCheckResult','');
+     showTurn(result);await loadChatHistory(false);checked()
+   }
+   catch(e){if(current()){
+     if(revision!==chatTurn.revision){checked();return}
+-    if(chatTurn.ordinary&&pending&&pending.key===turnPending()?.key&&e.code==='turn_not_found'){
+-      // A peer may have attached the RAW id to this same key while the GET was outstanding.
+-      chatEcho(turnPending());
++    if(chatTurn.ordinary&&pending?.key!==turnPending()?.key)return;
++    const temporary=chatTurn.ordinary&&pending&&temporaryTurnLookup(e);
++    if(chatTurn.ordinary&&pending&&(missingTurn(e)||temporary)){
++      // Only a verified absence can restore a separate echo over an ambiguous page.
++      if(!temporary)chatEcho(turnPending());
+       pollColibriProgress(turnBase(),turnScope(),pending.key);
+     }
+-    text('chatTurnCheckResult',e.httpStatus===404?'Запрос ещё не найден. Исходный ключ сохранён; проверьте состояние перед повтором.':'Не удалось проверить состояние запроса. Автоматического повтора отправки нет.')
++    text('chatTurnCheckResult',temporary?CHAT_LOOKUP_WAIT:missingTurn(e)?'Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.':'Не удалось проверить состояние запроса. Автоматического повтора отправки нет.')
+   }}
+   finally{if(current()){chatTurn.checking=0;renderTurnComposer()}}
+ }
+@@ -3883,7 +3907,9 @@
+     checkTurn();
+   }else if(!turnPending()){
+     chat.liveUser=null;clearColibriProgressTimer();renderColibriProgress(null);chatEcho(null);
+-    text('chatTurnStatus','');renderTurnComposer();loadChatHistory(false);
++    // The peer may have consumed the draft and removed the key between storage events.
++    if($('chatInput').readOnly)$('chatInput').value=readChatDraft();
++    text('chatTurnCheckResult','');text('chatTurnStatus','');renderTurnComposer();loadChatHistory(false);
+   }
+ }
+ async function startGigaChat(){
+@@ -3963,7 +3989,7 @@
+     }
+     else{
+       try{
+-        const previous=await chatGet(base+'/by-key/'+encodeURIComponent(pending.key));
++        const previous=await readTurnByKey(base,pending);
+         if(['SUCCEEDED','FAILED','CANCELLED','ATTEMPTING'].includes(previous.state)||((ordinary||localRequest)&&previous.state==='UNKNOWN')){
+           acceptChatDraft(previous,scope);
+           if(epoch===chat.epoch){showTurn(previous);await loadChatHistory(false)}return
+@@ -4006,7 +4032,7 @@
+ }
+ async function cancelTurn(){
+   const pending=turnPending();if(!pending)return;const epoch=chat.epoch,base=turnBase();
+-  try{const current=await chatGet(base+'/by-key/'+encodeURIComponent(pending.key));const result=await chatPost(base+'/'+current.turn_id+'/cancel',{});if(epoch===chat.epoch){showTurn(result);await loadChatHistory(false)}}
++  try{const current=await readTurnByKey(base,pending);const result=await chatPost(base+'/'+current.turn_id+'/cancel',{});if(epoch===chat.epoch){showTurn(result);await loadChatHistory(false)}}
+   catch(_){if(epoch===chat.epoch)text('chatTurnStatus','Отмена не подтверждена. Проверьте состояние запроса.')}
+ }
+ const CHAT_REASON={missing_history:'В папке нет истории Ultra',missing_path:'Папка недоступна',not_directory:'Путь не является папкой',invalid_metadata:'Данные Ultra повреждены',unsupported_version:'Данные Ultra более новой версии',unsafe_storage_link:'Внутри хранилища Ultra ссылка вместо папки или файла — чтение запрещено',unreadable:'Данные не читаются',unsupported_registration_id:'Эта регистрация не поддерживается Чатом Нейрополис',registry_unavailable:'Реестр Workspace недоступен',too_many_workspaces:'Слишком много Workspace',chats_listing_too_large:'Слишком много диалогов для просмотра',history_too_large:'История слишком большая для просмотра',foreign_identity:'Диалог принадлежит другому Workspace',chat_damaged:'Диалог повреждён',ultra_core_unavailable:'Общее ядро Ultra недоступно'};
+@@ -4777,16 +4803,13 @@
+ }
+ // The user RAW may be in a fresh snapshot before the POST receipt. History carries
+ // no request keys. Resolve ambiguous IDs through the existing read-only Turn route.
+-async function chatEchoIdentity(key){
+-  let turn;
+-  try{turn=await chatGet(turnBase()+'/by-key/'+encodeURIComponent(key))}
++async function chatEchoIdentity(pending){
++  try{return {turn:await readTurnByKey(turnBase(),pending)}}
+   catch(e){
+-    if(['turn_not_found','turn_acceptance_incomplete'].includes(e.code))return null;
++    if(missingTurn(e)||(e.httpStatus===409&&e.code==='turn_acceptance_incomplete'))return {};
++    if(temporaryTurnLookup(e))return {unavailable:true};
+     throw e;
+   }
+-  if(turn?.mode!=='ORDINARY'||turn.idempotency_key!==key||typeof turn.turn_id!=='string'||
+-     typeof turn.user_message_id!=='string'||!turn.user_message_id)throw Error('Некорректный Turn');
+-  return turn;
+ }
+ async function readChatHistory(older){
+   if(!chat.workspace||!chat.chat||(older&&(chat.olderBusy||!chat.page?.next_before)))return;
+@@ -4800,14 +4823,24 @@
+     if(!current())return;
+     if(!validChatHistory(data))throw Error('Некорректный ответ сервера об истории диалога');
+     let pending=chatTurn.ordinary?turnPending():null;
++    if(pending&&!pending.agent&&(data.wa_workspace_id!==chat.workspace||data.chat_id!==chat.chat||
++       (data.chat&&data.chat.chat_id!==chat.chat)||new Set(data.messages.map(m=>m.message_id)).size!==data.messages.length))
++      throw Error('Некорректная страница истории');
+     if(!older&&pending?.key&&!pending.agent&&!pending.userId){
+       const known=chat.echo?.echoKey===pending.key?new Set(chat.messages.map(m=>m.message_id)):null;
+       if(data.messages.some(m=>m.role==='user'&&!known?.has(m.message_id))){
+-        const key=pending.key,turn=await chatEchoIdentity(key);
++        const key=pending.key,revision=chatTurn.revision;
++        const {turn,unavailable}=await chatEchoIdentity(pending);
+         if(!current())return;
+         pending=turnPending();
+         if(pending?.key!==key)return;
+-        if(turn&&!pending.userId){
++        if(unavailable&&!pending.userId&&revision===chatTurn.revision){
++          if(!chatTurn.checking)text('chatTurnCheckResult',CHAT_LOOKUP_WAIT);
++          // Keep the entire page. A possible collision defers only the extra bubble.
++          // Text can never identify a RAW, acknowledge receipt or consume the draft.
++          if(data.messages.some(m=>m.role==='user'&&!known?.has(m.message_id)&&
++             (m.too_large_for_page||m.text===pending.text)))pending=null;
++        }else if(turn&&!pending.userId&&revision===chatTurn.revision){
+           // Display only. The normal receipt/status path still owns acceptance and the draft.
+           pending={...pending,userId:turn.user_message_id};
+           if(turn.state==='ATTEMPTING'&&!turn.cancel_requested)chat.liveUser=turn.user_message_id;
