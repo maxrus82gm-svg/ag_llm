@@ -1,0 +1,41 @@
+ const firstTab=sessionId;
+ sessionId=undefined;
+ await page(large);
+ await wait('intact before F5','return !el("#chatOlder").hidden && el("#chatHistory").childElementCount>=50 && el("#chatInput").readOnly');
+ const origin=await dom('return performance.timeOrigin');
+ const fault=function(){
+   const fetch0=window.fetch.bind(window);
+   const log=window.lookupTest={messages:[],status:[]};
+   window.fetch=async (path,opts)=>{
+     const p=String(path);
+     if(p.includes('/by-key/')&&!log.status.length){
+       log.status.push(503);
+       return new Response(JSON.stringify({error:{code:'turn_storage_unavailable'}}),{status:503,headers:{'Content-Type':'application/json'}});
+     }
+     const response=await fetch0(path,opts);
+     if(p.includes('/by-key/'))log.status.push(response.status);
+     if(p.includes('/messages?'))log.messages.push([response.status,(await response.clone().json()).messages.length]);
+     return response
+   };
+ };
+ await call('Page.addScriptToEvaluateOnNewDocument',{source:'('+fault.toString()+')()'});
+ await call('Page.reload',{ignoreCache:true});
+ await wait('one by-key miss','return performance.timeOrigin!=='+origin+' && !!window.lookupTest?.status.length && !!el("#chatTurnCheckResult")?.textContent');
+ const view=async()=>{
+   const report=await dom('return {rows:el("#chatHistory").childElementCount,older:!el("#chatOlder").hidden,loading:el("#chatTitle").textContent.includes("Загружаем"),draft:el("#chatInput").value==="Проверка 82 · загрузить историю",readOnly:el("#chatInput").readOnly,hasPending:el("#chatHistory").innerText.includes("Отправляется"),...window.lookupTest}');
+   const history=await ids();report.oldVisible=history.filter(x=>initial.includes(x)).length;
+   return report
+ };
+ const cold=await view();console.log('WEB52_COLD',JSON.stringify(cold));
+ if(cold.messages[0]?.[0]!==200||cold.messages[0][1]!==50||!cold.draft||!cold.readOnly||cold.status[0]!==503)throw Error('preconditions');
+ await shot('cold');
+ await dom('el("#chatTurnCheck").click()');await pause(550);
+ console.log('WEB52_STATUS',JSON.stringify(await view()));
+ await dom('el("#chatRefresh").click()');
+ await wait('manual recovery','return !el("#chatOlder").hidden&&el("#chatHistory").childElementCount>=50');
+ const fixed=await view();console.log('WEB52_MANUAL',JSON.stringify(fixed));
+ if(fixed.oldVisible!==50||!fixed.readOnly||!fixed.draft)throw Error('manual recovery');
+ await shot('manual');
+ await call('Page.close');
+ sessionId=firstTab;
+ await call('Page.bringToFront');

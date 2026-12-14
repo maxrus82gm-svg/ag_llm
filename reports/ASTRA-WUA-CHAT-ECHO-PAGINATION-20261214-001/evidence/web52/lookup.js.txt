@@ -1,0 +1,22 @@
+for (const firstOnly of [true,false]){
+ test('WEB52 F5, pending before acceptance, by-key 503 '+(firstOnly?'once':'twice'),async()=>{
+  const {h,storage,more,loaded,lookup,body,complete,item,user}=await pendingPage();
+  let probes=0,served=0;
+  const peer=harness({storage,routes:ordinaryRoutes(true,{
+    [MESSAGES_A]:()=>{served++;return withCursor([item])},
+    [previousPage]:()=>page([msg(3,'user','earlier page','request')]),
+    [lookup]:()=>{probes++;return (!firstOnly||probes===1)?{httpError:true,status:503,data:{error:{code:'turn_storage_unavailable'}}}:rejectedTurn('turn_not_found')}
+  })});
+  await settle();
+  const seen=()=>({served,probes,olderVisible:!peer.el('chatOlder').hidden,original:echoIds(peer).includes(item.message_id),draft:peer.el('chatInput').value===user.text,echo:echoIds(peer).includes('pending-'+body.idempotency_key),title:peer.el('chatTitle').textContent,posts:echoPosts(peer),error:!!peer.el('chatError').textContent});
+  const initial=seen();
+  peer.routes.set(lookup,()=>rejectedTurn('turn_not_found'));
+  await peer.el('chatRefresh').onclick();await settle();
+  const refreshed=seen();
+  console.log(JSON.stringify({firstOnly,initial,refreshed}));
+  more(page([]));await loaded;await complete();
+  assert.equal(echoPosts(h),1);assert.equal(echoPosts(peer),0);
+  assert.ok(initial.draft);
+  assert.ok(initial.original&&initial.olderVisible,'first successful history page is missing');
+ });
+}

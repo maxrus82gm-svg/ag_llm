@@ -1,0 +1,207 @@
+{
+  "date": "2026-12-14",
+  "platform": "Linux",
+  "node": "24.24.0",
+  "suite": "5a0103b08d5aeb5c225b4c3c300dc1147726fb96",
+  "ui_test_blob": "88ba0f0024b06e2423ded8500de2e2626d22e7ed",
+  "offline": true,
+  "full": {
+    "tests": 269,
+    "pass": 269,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "H81": {
+    "app": "3b077eaafe151da8609316d4041b7c274676b20c",
+    "ui_blob": "b56df6c0ce2035a7d15df5a8877c9c46e280549b",
+    "old_page": [
+      {
+        "timing": "before",
+        "echo": false,
+        "status": false,
+        "draft": true,
+        "readOnly": true,
+        "posts": 1,
+        "finalCopies": 1
+      },
+      {
+        "timing": "after",
+        "echo": false,
+        "status": false,
+        "draft": true,
+        "readOnly": true,
+        "posts": 1,
+        "finalCopies": 1
+      }
+    ],
+    "H82_tests": {
+      "tests": 18,
+      "pass": 5,
+      "fail": 13,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "status_failure": [
+      {
+        "firstOnly": true,
+        "initial": {
+          "served": 1,
+          "probes": 1,
+          "olderVisible": true,
+          "original": true,
+          "draft": true,
+          "echo": false,
+          "title": "Первый диалог",
+          "posts": 0,
+          "error": false
+        },
+        "refreshed": {
+          "served": 2,
+          "probes": 1,
+          "olderVisible": true,
+          "original": true,
+          "draft": true,
+          "echo": true,
+          "title": "Первый диалог",
+          "posts": 0,
+          "error": false
+        }
+      },
+      {
+        "firstOnly": false,
+        "initial": {
+          "served": 1,
+          "probes": 1,
+          "olderVisible": true,
+          "original": true,
+          "draft": true,
+          "echo": false,
+          "title": "Первый диалог",
+          "posts": 0,
+          "error": false
+        },
+        "refreshed": {
+          "served": 2,
+          "probes": 1,
+          "olderVisible": true,
+          "original": true,
+          "draft": true,
+          "echo": true,
+          "title": "Первый диалог",
+          "posts": 0,
+          "error": false
+        }
+      }
+    ],
+    "status_failure_tests": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "H82": {
+    "app": "5a0103b08d5aeb5c225b4c3c300dc1147726fb96",
+    "ui_blob": "0a1cd382ca6723b1b4d30d45d73c3c4a124e6000",
+    "old_page": [
+      {
+        "timing": "before",
+        "echo": true,
+        "status": true,
+        "draft": true,
+        "readOnly": true,
+        "posts": 1,
+        "finalCopies": 1
+      },
+      {
+        "timing": "after",
+        "echo": true,
+        "status": true,
+        "draft": true,
+        "readOnly": true,
+        "posts": 1,
+        "finalCopies": 1
+      }
+    ],
+    "H82_tests": {
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "status_failure": [
+      {
+        "firstOnly": true,
+        "initial": {
+          "served": 1,
+          "probes": 2,
+          "olderVisible": false,
+          "original": false,
+          "draft": true,
+          "echo": true,
+          "title": "Загружаем историю…",
+          "posts": 0,
+          "error": true
+        },
+        "refreshed": {
+          "served": 2,
+          "probes": 2,
+          "olderVisible": true,
+          "original": true,
+          "draft": true,
+          "echo": true,
+          "title": "Первый диалог",
+          "posts": 0,
+          "error": false
+        }
+      },
+      {
+        "firstOnly": false,
+        "initial": {
+          "served": 1,
+          "probes": 2,
+          "olderVisible": false,
+          "original": false,
+          "draft": true,
+          "echo": false,
+          "title": "Загружаем историю…",
+          "posts": 0,
+          "error": true
+        },
+        "refreshed": {
+          "served": 2,
+          "probes": 2,
+          "olderVisible": true,
+          "original": true,
+          "draft": true,
+          "echo": true,
+          "title": "Первый диалог",
+          "posts": 0,
+          "error": false
+        }
+      }
+    ],
+    "status_failure_tests": {
+      "tests": 2,
+      "pass": 0,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "sha256": {
+    "lookup.js.txt": "b366fc62bce1320d7af7a121838e4cb1a7138608ebdcebfb7606dcd92608d9ec",
+    "edge-extra.js.txt": "20a9a3797598d9084247c38737c4ddbc5a07d036129847ead1ec527ed1f04222",
+    "manifest.json": "504c9c66db5453a4b3bf8103495998ad5dab58efcbb5493479ac6b4f49f4765e",
+    "browser.py": "a8464cd957dd2b09531668d432cb5e68ec385404565af3b6e45392e55cf280ee",
+    "edge.cjs": "25c9440f5cbf7fb4ddf345a855fe23ac88ae4064cd0b57ef466651d18a9580f1"
+  }
+}
