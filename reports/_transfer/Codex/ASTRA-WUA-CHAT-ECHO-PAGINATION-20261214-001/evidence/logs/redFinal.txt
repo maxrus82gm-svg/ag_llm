@@ -1,0 +1,480 @@
+TAP version 13
+# A1 {"echo":false,"status":false,"draft":true,"readOnly":true,"posts":1,"ids":["msg_00000000000000000000000000000009","msg_00000000000000000000000000000010"],"scrollTop":13,"durable":2,"accepted":false,"finalCopies":1}
+# Subtest: H82 A1 page before Enter keeps exactly one pending message and reading position until RAW
+not ok 1 - H82 A1 page before Enter keeps exactly one pending message and reading position until RAW
+  ---
+  duration_ms: 37.8397
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2204:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        accepted: false,
+        draft: true,
+        durable: 2,
+    +   echo: false,
+    -   echo: true,
+        ids: [
+          'msg_00000000000000000000000000000009',
+          'msg_00000000000000000000000000000010',
+    -     'pending-b9549394-e17f-4171-a331-baa349511462'
+        ],
+        posts: 1,
+        readOnly: true,
+    +   scrollTop: 13,
+    +   status: false
+    -   scrollTop: 113,
+    -   status: true
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    echo: true
+    status: true
+    draft: true
+    readOnly: true
+    posts: 1
+    ids:
+      0: 'msg_00000000000000000000000000000009'
+      1: 'msg_00000000000000000000000000000010'
+      2: 'pending-b9549394-e17f-4171-a331-baa349511462'
+    scrollTop: 113
+    durable: 2
+    accepted: false
+  actual:
+    echo: false
+    status: false
+    draft: true
+    readOnly: true
+    posts: 1
+    ids:
+      0: 'msg_00000000000000000000000000000009'
+      1: 'msg_00000000000000000000000000000010'
+    scrollTop: 13
+    durable: 2
+    accepted: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2220:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# A2 {"echo":false,"status":false,"draft":true,"readOnly":true,"posts":1,"ids":["msg_00000000000000000000000000000009","msg_00000000000000000000000000000010"],"scrollTop":13,"durable":2,"accepted":false,"finalCopies":1}
+# Subtest: H82 A2 Enter before page keeps exactly one pending message and reading position until RAW
+not ok 2 - H82 A2 Enter before page keeps exactly one pending message and reading position until RAW
+  ---
+  duration_ms: 17.1524
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2204:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        accepted: false,
+        draft: true,
+        durable: 2,
+    +   echo: false,
+    -   echo: true,
+        ids: [
+          'msg_00000000000000000000000000000009',
+          'msg_00000000000000000000000000000010',
+    -     'pending-426d1933-b9a0-4319-997e-076caff6c686'
+        ],
+        posts: 1,
+        readOnly: true,
+    +   scrollTop: 13,
+    +   status: false
+    -   scrollTop: 113,
+    -   status: true
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    echo: true
+    status: true
+    draft: true
+    readOnly: true
+    posts: 1
+    ids:
+      0: 'msg_00000000000000000000000000000009'
+      1: 'msg_00000000000000000000000000000010'
+      2: 'pending-426d1933-b9a0-4319-997e-076caff6c686'
+    scrollTop: 113
+    durable: 2
+    accepted: false
+  actual:
+    echo: false
+    status: false
+    draft: true
+    readOnly: true
+    posts: 1
+    ids:
+      0: 'msg_00000000000000000000000000000009'
+      1: 'msg_00000000000000000000000000000010'
+    scrollTop: 13
+    durable: 2
+    accepted: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2220:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 button, several pages with equal text and a refresh before admission never persist a preview
+not ok 3 - H82 button, several pages with equal text and a refresh before admission never persist a preview
+  ---
+  duration_ms: 14.3625
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2225:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'msg_00000000000000000000000000000007',
+        'msg_00000000000000000000000000000008',
+        'msg_00000000000000000000000000000010',
+    -   'pending-e1ec2e7e-8cba-4189-a081-9274d1682162'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'msg_00000000000000000000000000000007'
+    1: 'msg_00000000000000000000000000000008'
+    2: 'msg_00000000000000000000000000000010'
+    3: 'pending-e1ec2e7e-8cba-4189-a081-9274d1682162'
+  actual:
+    0: 'msg_00000000000000000000000000000007'
+    1: 'msg_00000000000000000000000000000008'
+    2: 'msg_00000000000000000000000000000010'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2233:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 a fresh history can precede POST receipt and include the actual RAW plus an identical older message
+not ok 4 - H82 a fresh history can precede POST receipt and include the actual RAW plus an identical older message
+  ---
+  duration_ms: 12.4582
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2244:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /Прервано/. Input:
+    
+    'Вы2026-10-01 10:00:11Прервано · исход неизвестенoutgoingКопировать'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Вы2026-10-01 10:00:11Прервано · исход неизвестенoutgoingКопировать'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2254:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 ACCEPTING exposes identity without clearing the draft or duplicating the RAW even across pagination
+not ok 5 - H82 ACCEPTING exposes identity without clearing the draft or duplicating the RAW even across pagination
+  ---
+  duration_ms: 16.2755
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2265:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'msg_00000000000000000000000000000011',
+    +   'pending-79a0b699-e749-480f-96dd-9e6dae71c44d'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'msg_00000000000000000000000000000011'
+  actual:
+    0: 'msg_00000000000000000000000000000011'
+    1: 'pending-79a0b699-e749-480f-96dd-9e6dae71c44d'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2273:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 equal text from a different Turn never replaces our pending key, even after refresh
+not ok 6 - H82 equal text from a different Turn never replaces our pending key, even after refresh
+  ---
+  duration_ms: 16.713
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2279:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'msg_00000000000000000000000000000035',
+    -   'pending-318f84a3-4ff0-444f-a6b3-0d642bf3b689'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'msg_00000000000000000000000000000035'
+    1: 'pending-318f84a3-4ff0-444f-a6b3-0d642bf3b689'
+  actual:
+    0: 'msg_00000000000000000000000000000035'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2285:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 a terminal POST outruns a delayed page and a stale read of the same key
+ok 7 - H82 a terminal POST outruns a delayed page and a stale read of the same key
+  ---
+  duration_ms: 17.1129
+  type: 'test'
+  ...
+# Subtest: H82 page in flight across chat and Workspace switches cannot leak, return recovers the original key
+ok 8 - H82 page in flight across chat and Workspace switches cannot leak, return recovers the original key
+  ---
+  duration_ms: 28.8088
+  type: 'test'
+  ...
+# Subtest: H82 pre-admission refusal during pagination restores editing and a late page cannot restore a ghost
+ok 9 - H82 pre-admission refusal during pagination restores editing and a late page cannot restore a ghost
+  ---
+  duration_ms: 13.9575
+  type: 'test'
+  ...
+# Subtest: H82 F5 / second window before acceptance, paging, UNKNOWN and dismissal never automatically POST
+not ok 10 - H82 F5 / second window before acceptance, paging, UNKNOWN and dismissal never automatically POST
+  ---
+  duration_ms: 21.6977
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2337:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'msg_00000000000000000000000000000010'
+    - 'pending-62d86377-fc8b-4d9b-8109-3a7393aaf9b6'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'pending-62d86377-fc8b-4d9b-8109-3a7393aaf9b6'
+  actual: 'msg_00000000000000000000000000000010'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2345:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 cancellation with late history and POST retains one RAW and all of the new draft
+ok 11 - H82 cancellation with late history and POST retains one RAW and all of the new draft
+  ---
+  duration_ms: 13.429
+  type: 'test'
+  ...
+# Subtest: H82 paging requested during terminal refresh uses the new cursor and never discards the receipt
+not ok 12 - H82 paging requested during terminal refresh uses the new cursor and never discards the receipt
+  ---
+  duration_ms: 14.4572
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2375:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'msg_00000000000000000000000000000007',
+    +   'msg_00000000000000000000000000000009',
+        'msg_00000000000000000000000000000010',
+    -   'msg_00000000000000000000000000000011',
+    -   'msg_00000000000000000000000000000012'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'msg_00000000000000000000000000000010'
+    1: 'msg_00000000000000000000000000000011'
+    2: 'msg_00000000000000000000000000000012'
+  actual:
+    0: 'msg_00000000000000000000000000000007'
+    1: 'msg_00000000000000000000000000000009'
+    2: 'msg_00000000000000000000000000000010'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2386:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 late by-key while refreshing must not restore pending or stale data after a terminal revision
+not ok 13 - H82 late by-key while refreshing must not restore pending or stale data after a terminal revision
+  ---
+  duration_ms: 13.042
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2392:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Отправляется/. Input:
+    
+    'Вы2026-10-01 10:00:98staleКопировать'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Вы2026-10-01 10:00:98staleКопировать'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2398:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 failed or foreign lookup cannot bind a candidate RAW to the pending key
+not ok 14 - H82 failed or foreign lookup cannot bind a candidate RAW to the pending key
+  ---
+  duration_ms: 14.688
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2407:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'msg_00000000000000000000000000000011'
+    -   'msg_00000000000000000000000000000010',
+    -   'pending-106db629-3d1f-4952-bf06-b36905fc1856'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'msg_00000000000000000000000000000010'
+    1: 'pending-106db629-3d1f-4952-bf06-b36905fc1856'
+  actual:
+    0: 'msg_00000000000000000000000000000011'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2413:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 accepted state keeps equal older messages and the reader when the final page overlaps
+not ok 15 - H82 accepted state keeps equal older messages and the reader when the final page overlaps
+  ---
+  duration_ms: 13.6783
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2420:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    -   'msg_00000000000000000000000000000008',
+        'msg_00000000000000000000000000000010',
+        'msg_00000000000000000000000000000011',
+        'msg_00000000000000000000000000000012'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'msg_00000000000000000000000000000008'
+    1: 'msg_00000000000000000000000000000010'
+    2: 'msg_00000000000000000000000000000011'
+    3: 'msg_00000000000000000000000000000012'
+  actual:
+    0: 'msg_00000000000000000000000000000010'
+    1: 'msg_00000000000000000000000000000011'
+    2: 'msg_00000000000000000000000000000012'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2428:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 stale not-found cannot reinsert an already joined RAW after another window accepts the same key
+not ok 16 - H82 stale not-found cannot reinsert an already joined RAW after another window accepts the same key
+  ---
+  duration_ms: 12.8494
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2435:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'msg_00000000000000000000000000000011',
+    +   'pending-bc952725-b8c1-4749-8567-bf4230c3bde0'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'msg_00000000000000000000000000000011'
+  actual:
+    0: 'msg_00000000000000000000000000000011'
+    1: 'pending-bc952725-b8c1-4749-8567-bf4230c3bde0'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2445:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 a live status received after pagination corrects only the interrupted label of its own RAW
+not ok 17 - H82 a live status received after pagination corrects only the interrupted label of its own RAW
+  ---
+  duration_ms: 13.9405
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2451:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Выполняется/. Input:
+    
+    'Вы2026-10-01 10:00:11Прервано · исход неизвестенoutgoingКопировать'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Вы2026-10-01 10:00:11Прервано · исход неизвестенoutgoingКопировать'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2460:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H82 a broken overlap or partial refresh must discard an unverifiable prefix
+ok 18 - H82 a broken overlap or partial refresh must discard an unverifiable prefix
+  ---
+  duration_ms: 25.7279
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 5
+# fail 13
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 393.8098

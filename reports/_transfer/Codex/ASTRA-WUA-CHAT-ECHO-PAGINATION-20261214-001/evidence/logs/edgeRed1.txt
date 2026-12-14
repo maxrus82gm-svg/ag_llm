@@ -1,0 +1,30 @@
+seeded 222 legacy user rows + 1 verified pair
+EDGE Edg/159.0.4402.55
+BEFORE {"rows":51,"copies":1,"user":true,"status":true,"id":true,"draft":true,"readOnly":true,"accepted":false,"posts":1,"elapsed":170,"atEnd":true}
+READING anchor shift px 128.5 same tail true
+AFTER {"rows":100,"copies":0,"user":false,"status":false,"draft":true,"readOnly":true,"accepted":false,"posts":1,"elapsed":795,"atEnd":true}
+TIMING {"ms":{"action":0.2,"self_frame":5.1,"self":6.3,"http":6.8,"accepted":6121.4,"received":6669.3,"first_frame":6686.3,"first":6687.7,"full_frame":9284.8,"full":9285.7,"post_receipt":10411,"history_response":10643.7,"settled":10669.1},"start":6235.5,"posts":1,"history":2,"polls":23,"request":"0dc108c84f6fc8f3","done":true}
+METRICS ["REAL · Запрос 3.85 с · Токены: вход 7 / выход 5 / всего 12","Первый текст на экране 6.69 с"]
+FINAL [1,1,false,false]
+RED actual visibility after paging
+
+SERVER {"case": {"name": "large-cold", "accept": 5, "gap": 2.7}, "ms": {"http_in": 0, "accept_hold": 0.006, "accept_released": 5000.54, "dispatch": 5000.549, "cloud_check": 5000.664, "submit": 5055.451, "prepare": 5093.493, "context": 5094.554, "context_end": 5274.291, "prepare_end": 5278.205, "saved_ACCEPTING": 5471.711, "user_raw": 5548.34, "user_raw_end": 5653.627, "saved_READY": 5703.067, "saved_ATTEMPTING": 5817.228, "turn_started": 6054.692, "admit": 6069.894, "reserve": 6182.734, "reserve_end": 6251.581, "sent": 6259.142, "sent_end": 6317.706, "admit_end": 6336.448, "api_call": 6379.678, "api_chunk": 6379.78, "api_content": 6456.513, "continuation": 9175.159, "api_end": 9213.77, "account": 9331.338, "terminal": 9340.479, "terminal_end": 9663.28, "account_end": 9671.837, "turn_result": 10010.219, "assistant_raw": 10046.17, "assistant_raw_end": 10221.079, "saved_SUCCEEDED": 10323.217, "submit_end": 10365.07, "evm": 10365.078, "evm_end": 10400.913, "cloud_check_end": 10400.925, "http_out": 10401.28, "history": 10407.941, "history_end": 10633.552}, "locks": [[5028.477, 0.312, 4.084], [5048.989, 0.398, 6.006], [5058.822, 0.009, 5.722], [5056.031, 0.319, 12.724], [5072.05, 0.01, 5.737], [5069.632, 0.291, 7.885], [5083.722, 0.011, 6.013], [5279.083, 0.009, 43.152], [5323.324, 0.013, 3.165], [5322.523, 0.011, 47.449], [5278.51, 0.013, 130.584], [5415.43, 0.014, 56.248], [5481.318, 0.013, 38.554], [5548.79, 0.009, 104.816], [5653.923, 0.012, 49.112], [5080.559, 0.365, 622.149], [5706.122, 0.009, 5.401], [5703.669, 0.285, 17.828], [5724.736, 0.009, 6.747], [5773.536, 0.011, 43.555], [5817.5, 0.012, 237.171], [5722.364, 0.328, 332.009], [6057.753, 0.301, 6.002], [6118.626, 0.01, 7.457], [6176.711, 0.01, 5.994], [6184.18, 0.01, 67.376], [6252.921, 0.01, 6.187], [6260.704, 0.013, 56.971], [6319.123, 0.01, 5.777], [6071.186, 41.948, 223.264], [6342.66, 0.01, 6.338], [6361.198, 0.01, 6.676], [6339.796, 0.287, 27.821], [9270.928, 0.01, 6.693], [9215.217, 52.525, 9.911], [9282.798, 0.009, 6.255], [9332.544, 0.009, 6.436], [9341.72, 0.01, 321.533], [9664.483, 0.01, 7.317], [9672.149, 0.012, 338.038], [10046.566, 0.01, 174.491], [10221.405, 0.012, 101.778], [9280.389, 0.285, 1084.295]], "saves": ["ACCEPTING", "READY", "ATTEMPTING", "SUCCEEDED"], "request": "0dc108c84f6fc8f3", "peer": {"status": 200, "ms": 7.69, "during_gap": true}, "ids": ["msg_5378f72b26b9b175d0b439fea8400157", "msg_da1ce0bb2a3ee6b571eabd928cf19bbb"], "final": "SUCCEEDED"}
+IDENTITY OK: browser POST key, saved Turn, all visible ids, unchanged 224 RAW, 226 unique, two final texts
+RED: pending user/status absent after pagination
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\run_edge.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\browser.py", line 285, in <module>
+    raise AssertionError("WEB_52 pagination echo")
+AssertionError: WEB_52 pagination echo

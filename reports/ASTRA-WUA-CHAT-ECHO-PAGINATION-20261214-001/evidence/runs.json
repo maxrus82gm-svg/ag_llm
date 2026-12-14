@@ -1,0 +1,1784 @@
+{
+  "groups": {
+    "gates": {
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "before_and_after": 459,
+      "results": {
+        "s1": 0,
+        "s2": 0,
+        "d8": 0,
+        "safety": 0,
+        "negative": 0,
+        "ui": 0
+      },
+      "extras": {
+        "test_cloudru_oracle_controls.py": "3b411222d051859c3e1d5598c70c557a226726e0807f27c5e15cbe391f7c5399"
+      }
+    },
+    "ordinary": {
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "before_and_after": 459,
+      "results": {
+        "ordinary-http": 1
+      },
+      "extras": {}
+    },
+    "turn": {
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "before_and_after": 459,
+      "results": {
+        "turns": 1,
+        "stage5": 0,
+        "early-guard": 0
+      },
+      "extras": {}
+    },
+    "core": {
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "before_and_after": 459,
+      "results": {
+        "core-bridge": 0,
+        "views": 0
+      },
+      "extras": {}
+    }
+  },
+  "python_runs": {
+    "s1": {
+      "collected": 18,
+      "exit": 0,
+      "ok": 18,
+      "skipped": 0,
+      "ERROR": 0,
+      "FAIL": 0
+    },
+    "s2": {
+      "collected": 73,
+      "exit": 0,
+      "ok": 73,
+      "skipped": 0,
+      "ERROR": 0,
+      "FAIL": 0
+    },
+    "d8": {
+      "collected": 1,
+      "exit": 0,
+      "ok": 1,
+      "skipped": 0,
+      "ERROR": 0,
+      "FAIL": 0
+    },
+    "safety": {
+      "collected": 7,
+      "exit": 0,
+      "ok": 7,
+      "skipped": 0,
+      "ERROR": 0,
+      "FAIL": 0
+    },
+    "negative": {
+      "collected": 10,
+      "exit": 0,
+      "ok": 10,
+      "skipped": 0,
+      "ERROR": 0,
+      "FAIL": 0
+    },
+    "ordinary-http": {
+      "collected": 72,
+      "exit": 1,
+      "ok": 69,
+      "skipped": 0,
+      "ERROR": 3,
+      "FAIL": 0
+    },
+    "turns": {
+      "collected": 50,
+      "exit": 1,
+      "ok": 47,
+      "skipped": 1,
+      "ERROR": 2,
+      "FAIL": 0
+    },
+    "stage5": {
+      "collected": 17,
+      "exit": 0,
+      "ok": 16,
+      "skipped": 1,
+      "ERROR": 0,
+      "FAIL": 0
+    },
+    "core-bridge": {
+      "collected": 75,
+      "exit": 0,
+      "ok": 74,
+      "skipped": 1,
+      "ERROR": 0,
+      "FAIL": 0
+    },
+    "views": {
+      "collected": 22,
+      "exit": 0,
+      "ok": 22,
+      "skipped": 0,
+      "ERROR": 0,
+      "FAIL": 0
+    },
+    "ntfs": {
+      "collected": 5,
+      "exit": 0,
+      "ok": 5,
+      "skipped": 0,
+      "ERROR": 0,
+      "FAIL": 0
+    },
+    "early-guard": {
+      "collected": 3,
+      "exit": 0,
+      "ok": 3,
+      "skipped": 0,
+      "ERROR": 0,
+      "FAIL": 0
+    }
+  },
+  "js_runs": {
+    "candidate1": [
+      "# tests 11",
+      "# pass 11",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "candidate2": [
+      "# tests 15",
+      "# pass 15",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "candidate3": [
+      "# tests 18",
+      "# pass 18",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "candidateChat": [
+      "# tests 107",
+      "# pass 107",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "redA": [
+      "# tests 2",
+      "# pass 0",
+      "# fail 2",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "redExtended": [
+      "# tests 11",
+      "# pass 4",
+      "# fail 7",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "redFinal": [
+      "# tests 18",
+      "# pass 5",
+      "# fail 13",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "redRisk": [
+      "# tests 15",
+      "# pass 4",
+      "# fail 11",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "redWindows": [
+      "# tests 3",
+      "# pass 1",
+      "# fail 2",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "ui": [
+      "# tests 269",
+      "# pass 269",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "redReplay": [
+      "# tests 18",
+      "# pass 5",
+      "# fail 13",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ]
+  },
+  "entries": {
+    "candidate1": {
+      "label": "candidate1",
+      "layout": "dev",
+      "kind": "js",
+      "args": [
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "exit": 0,
+      "seconds": 0.47,
+      "raw_sha256": "7c39ab7b20a78f8f3ea97503db8b005bd073ea171cdc1487daeaca7babf761cd",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "test_web_alarm_ultra_chat_ui.js": "74cf59d34b3d98721d5f8df4f89c244d2e5f5e5bd18a43f0ff86a00e8c422c85",
+        "web_alarm/ui.py": "5df39df928d7b982450d5f7e60b61cdcef01b2759c82679af3c5b620c7753001"
+      },
+      "summary": [
+        "# tests 11",
+        "# pass 11",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "time_end": "2026-12-14 00:31:40.641830+05:00",
+      "log": "evidence/logs/candidate1.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "candidate1",
+        "dev",
+        "js",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "source_sha256": "4b00500d6191e19703cf7dd3402cae25200d0a7948dd8c6bb738aa45440e52c5",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "candidate2": {
+      "label": "candidate2",
+      "layout": "dev",
+      "kind": "js",
+      "args": [
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "exit": 0,
+      "seconds": 0.42,
+      "raw_sha256": "fa00d265719007a1cdea5785d508512c9fc26d462ce0a543d3efbf834fc10104",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "test_web_alarm_ultra_chat_ui.js": "da428704085fa56a05251514d055bcfbae3130cf31a5669ed8f171738233588a",
+        "web_alarm/ui.py": "54b289444640fc04a631875ea5d6e48f88313c4a83ca81b224257259ee16a9dd"
+      },
+      "summary": [
+        "# tests 15",
+        "# pass 15",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "time_end": "2026-12-14 00:34:55.048529+05:00",
+      "log": "evidence/logs/candidate2.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "candidate2",
+        "dev",
+        "js",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "source_sha256": "e9c9639fbd6543369421122b1c245b1d29fc0cb29e57bc7d65c98a4a5ee0d819",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "candidate3": {
+      "label": "candidate3",
+      "layout": "dev",
+      "kind": "js",
+      "args": [
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "exit": 0,
+      "seconds": 0.47,
+      "raw_sha256": "bd93f28ee9027289f3901dd4144dac661d4339f787550daac49666b0f1b81c21",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "# tests 18",
+        "# pass 18",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "time_end": "2026-12-14 00:37:06.029688+05:00",
+      "log": "evidence/logs/candidate3.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "candidate3",
+        "dev",
+        "js",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "candidateChat": {
+      "label": "candidateChat",
+      "layout": "dev",
+      "kind": "js",
+      "args": [
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "exit": 0,
+      "seconds": 2.03,
+      "raw_sha256": "e9e93aa994a8e7ee6dc28a46f09eb7618bf2d04ee950c5d9de26064bc23e1675",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "test_web_alarm_ultra_chat_ui.js": "74cf59d34b3d98721d5f8df4f89c244d2e5f5e5bd18a43f0ff86a00e8c422c85",
+        "web_alarm/ui.py": "5df39df928d7b982450d5f7e60b61cdcef01b2759c82679af3c5b620c7753001"
+      },
+      "summary": [
+        "# tests 107",
+        "# pass 107",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "time_end": "2026-12-14 00:31:54.466564+05:00",
+      "log": "evidence/logs/candidateChat.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "candidateChat",
+        "dev",
+        "js",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "source_sha256": "4b00500d6191e19703cf7dd3402cae25200d0a7948dd8c6bb738aa45440e52c5",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "core-bridge": {
+      "label": "core-bridge",
+      "layout": "core",
+      "kind": "tests",
+      "args": [
+        "test_ordinary_chat_service",
+        "test_web_alarm_ordinary_admission",
+        "test_web_alarm_ordinary_core_bridge"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_ordinary_chat_service",
+        "test_web_alarm_ordinary_admission",
+        "test_web_alarm_ordinary_core_bridge"
+      ],
+      "exit": 0,
+      "seconds": 220.61,
+      "raw_sha256": "ccadeb80c0e95edc69d37cd9499bbf28d193a564b73743cd8b9fdd046a3d66be",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "Ran 75 tests in 219.798s",
+        "OK (skipped=1)",
+        "OFFLINE_NETWORK_DENIALS=0"
+      ],
+      "time_end": "2026-12-14 00:43:24.581522+05:00",
+      "log": "evidence/logs/core-bridge.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "core-bridge",
+        "core",
+        "tests",
+        "test_ordinary_chat_service",
+        "test_web_alarm_ordinary_admission",
+        "test_web_alarm_ordinary_core_bridge"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "d8": {
+      "label": "d8",
+      "layout": "gates",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+      ],
+      "exit": 0,
+      "seconds": 2.34,
+      "raw_sha256": "9cea254adca8d696cebb077ac722c223231eeda80d8aad36eec2aabccf74de1e",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "Ran 1 test in 1.799s",
+        "OK",
+        "OFFLINE_NETWORK_DENIALS=0"
+      ],
+      "time_end": "2026-12-14 00:39:12.668496+05:00",
+      "log": "evidence/logs/d8.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "d8",
+        "gates",
+        "tests",
+        "test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "early-guard": {
+      "label": "early-guard",
+      "layout": "turn",
+      "kind": "early",
+      "args": [
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_no_oauth_http_or_credentials_and_guard_controls",
+        "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_guard_and_provider_controls",
+        "test_ordinary_chat_service.OfflineBoundary.test_early_process_guard_negative_controls"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import sys,unittest; assert 'sitecustomize' in sys.modules; unittest.main(module=None,verbosity=2)",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_no_oauth_http_or_credentials_and_guard_controls",
+        "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_guard_and_provider_controls",
+        "test_ordinary_chat_service.OfflineBoundary.test_early_process_guard_negative_controls"
+      ],
+      "exit": 0,
+      "seconds": 8.11,
+      "raw_sha256": "3872d2b7b93a34b5f33b3f0d140678262179b45c52fe43cef522e1628fd538e5",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "Ran 3 tests in 7.356s",
+        "OK"
+      ],
+      "time_end": "2026-12-14 00:43:58.724963+05:00",
+      "log": "evidence/logs/early-guard.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "early-guard",
+        "turn",
+        "early",
+        "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_no_oauth_http_or_credentials_and_guard_controls",
+        "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_guard_and_provider_controls",
+        "test_ordinary_chat_service.OfflineBoundary.test_early_process_guard_negative_controls"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "edgeCandidate1": {
+      "exit": 0,
+      "cmd": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports\\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\\run_edge.py",
+        "reports\\_local\\echo82",
+        "edgeCandidate1"
+      ],
+      "label": "edgeCandidate1",
+      "layout": "dev",
+      "source_sha256": "4b00500d6191e19703cf7dd3402cae25200d0a7948dd8c6bb738aa45440e52c5",
+      "before_and_after": 459,
+      "raw_sha256": "ab9d4e2b053f4518ed169da160a089aaf290f1313666dff06fe96b6851b28981",
+      "seconds": 53.42,
+      "time_end": "2026-12-14 00:32:47.023846+05:00",
+      "log": "evidence/logs/edgeCandidate1.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports\\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\\run_edge.py",
+        "reports\\_local\\echo82",
+        "edgeCandidate1"
+      ]
+    },
+    "edgeGreen1": {
+      "exit": 0,
+      "cmd": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports\\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\\run_edge.py",
+        "reports\\_local\\echo82",
+        "edgeGreen1"
+      ],
+      "label": "edgeGreen1",
+      "layout": "dev",
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "before_and_after": 459,
+      "raw_sha256": "f54d5e70a2c86240f34d2d83e21a077c895c8a68bfdb9c60083d4d8ee75d0ec7",
+      "seconds": 88.47,
+      "time_end": "2026-12-14 00:41:31.297195+05:00",
+      "log": "evidence/logs/edgeGreen1.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports\\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\\run_edge.py",
+        "reports\\_local\\echo82",
+        "edgeGreen1"
+      ]
+    },
+    "edgeGreen2": {
+      "exit": 0,
+      "cmd": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports\\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\\run_edge.py",
+        "reports\\_local\\echo82",
+        "edgeGreen2"
+      ],
+      "label": "edgeGreen2",
+      "layout": "dev",
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "before_and_after": 459,
+      "raw_sha256": "139242bf0c6d23f00fb81b91eb99396070fa846422d00e0baff314101ebbbecd",
+      "seconds": 62.53,
+      "time_end": "2026-12-14 00:44:46.678200+05:00",
+      "log": "evidence/logs/edgeGreen2.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports\\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\\run_edge.py",
+        "reports\\_local\\echo82",
+        "edgeGreen2"
+      ]
+    },
+    "edgeRecovery1": {
+      "exit": 0,
+      "cmd": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports\\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\\run_edge.py",
+        "reports\\_local\\echo82",
+        "edgeRecovery1"
+      ],
+      "label": "edgeRecovery1",
+      "layout": "dev",
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "before_and_after": 459,
+      "raw_sha256": "7701c8e87dcc71d468bc719d023be2656a672c7a59f64cbce8d8773c9e3c17ac",
+      "seconds": 33.77,
+      "time_end": "2026-12-14 00:39:57.018119+05:00",
+      "log": "evidence/logs/edgeRecovery1.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports\\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\\run_edge.py",
+        "reports\\_local\\echo82",
+        "edgeRecovery1"
+      ]
+    },
+    "edgeRed1": {
+      "exit": 1,
+      "cmd": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports\\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\\run_edge.py",
+        "reports\\_local\\echo82",
+        "edgeRed1"
+      ],
+      "label": "edgeRed1",
+      "layout": "base",
+      "source_sha256": "90d6e7481319b7f2dd2ab17e132629fc03135dfe540287075118065c280334ff",
+      "before_and_after": 459,
+      "raw_sha256": "4aacce2b298edd4b97355a6f9ba020e2d7dbe510d2e148d4a47b2f0723d0cba1",
+      "seconds": 45.72,
+      "time_end": "2026-12-14 00:26:40.213662+05:00",
+      "log": "evidence/logs/edgeRed1.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports\\ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001\\run_edge.py",
+        "reports\\_local\\echo82",
+        "edgeRed1"
+      ]
+    },
+    "negative": {
+      "label": "negative",
+      "layout": "gates",
+      "kind": "tests",
+      "args": [
+        "test_negative_controls.NegativeControls",
+        "test_cloudru_oracle_controls.CloudRuOracleControls"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_negative_controls.NegativeControls",
+        "test_cloudru_oracle_controls.CloudRuOracleControls"
+      ],
+      "exit": 0,
+      "seconds": 48.48,
+      "raw_sha256": "ca1072e2fee552a8bd4314048bb909329dd0dfc1aacfa4762366f091a30bb04d",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "Ran 10 tests in 47.674s",
+        "OK",
+        "OFFLINE_NETWORK_DENIALS=0"
+      ],
+      "time_end": "2026-12-14 00:40:56.460478+05:00",
+      "log": "evidence/logs/negative.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "negative",
+        "gates",
+        "tests",
+        "test_negative_controls.NegativeControls",
+        "test_cloudru_oracle_controls.CloudRuOracleControls"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "ntfs": {
+      "label": "ntfs",
+      "layout": "dev",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ultra_chat.DataTests.test_d2_chats_list_shows_damaged_and_link_entries_and_hides_foreign_ones",
+        "test_web_alarm_ultra_chat.DataTests.test_d5_partial_empty_too_large_and_unavailable_histories_are_told_apart",
+        "test_web_alarm_ultra_chat.DataTests.test_d7_every_get_leaves_storage_and_workspaces_unchanged",
+        "test_web_alarm_ultra_chat_turn.TurnPrerequisiteTests.test_audit_junction_must_not_write_outside_workspace",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_turn_audit_junction_refused_without_external_bytes"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ultra_chat.DataTests.test_d2_chats_list_shows_damaged_and_link_entries_and_hides_foreign_ones",
+        "test_web_alarm_ultra_chat.DataTests.test_d5_partial_empty_too_large_and_unavailable_histories_are_told_apart",
+        "test_web_alarm_ultra_chat.DataTests.test_d7_every_get_leaves_storage_and_workspaces_unchanged",
+        "test_web_alarm_ultra_chat_turn.TurnPrerequisiteTests.test_audit_junction_must_not_write_outside_workspace",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_turn_audit_junction_refused_without_external_bytes"
+      ],
+      "exit": 0,
+      "seconds": 10.22,
+      "raw_sha256": "9d9df8103dabd514202194e2bd1528b86553ca7480c82954ddc0226766d1d66a",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "Ran 5 tests in 9.723s",
+        "OK",
+        "OFFLINE_NETWORK_DENIALS=0"
+      ],
+      "time_end": "2026-12-14 00:41:59.555046+05:00",
+      "log": "evidence/logs/ntfs.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "ntfs",
+        "dev",
+        "tests",
+        "test_web_alarm_ultra_chat.DataTests.test_d2_chats_list_shows_damaged_and_link_entries_and_hides_foreign_ones",
+        "test_web_alarm_ultra_chat.DataTests.test_d5_partial_empty_too_large_and_unavailable_histories_are_told_apart",
+        "test_web_alarm_ultra_chat.DataTests.test_d7_every_get_leaves_storage_and_workspaces_unchanged",
+        "test_web_alarm_ultra_chat_turn.TurnPrerequisiteTests.test_audit_junction_must_not_write_outside_workspace",
+        "test_web_alarm_ultra_chat_turn_service.TurnTests.test_turn_audit_junction_refused_without_external_bytes"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes",
+      "note": "Targeted Windows NTFS retry with junction permissions. Same guard and selectors."
+    },
+    "ordinary-http": {
+      "label": "ordinary-http",
+      "layout": "ordinary",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "exit": 1,
+      "seconds": 301.3,
+      "raw_sha256": "7ef4d8d6ce43452714d3ac9c3b74ed132af29e3cf125e982256ea5fdcd247228",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "Ran 72 tests in 300.548s",
+        "FAILED (errors=3)",
+        "OFFLINE_NETWORK_DENIALS=0"
+      ],
+      "time_end": "2026-12-14 00:43:25.458705+05:00",
+      "log": "evidence/logs/ordinary-http.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "ordinary-http",
+        "ordinary",
+        "tests",
+        "test_web_alarm_ultra_chat",
+        "test_web_alarm_ordinary_application"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "redA": {
+      "label": "redA",
+      "layout": "dev",
+      "kind": "js",
+      "args": [
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "exit": 1,
+      "seconds": 0.19,
+      "raw_sha256": "bb437c54361f1acf18ca6c6b7f6d8ab31006b79c6c9f177de92b94f0e36964f6",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "test_web_alarm_ultra_chat_ui.js": "c99f46988a0843ceb283f82b9b23f0ceb419b68652dd3c2c0ed8cb750f88ae8f",
+        "web_alarm/ui.py": "a747bc523085a0392028b7a362afe5b1c9ec5df497d0b8f9429d7cba2782323a"
+      },
+      "summary": [
+        "# tests 2",
+        "# pass 0",
+        "# fail 2",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "time_end": "2026-12-14 00:26:46.086172+05:00",
+      "log": "evidence/logs/redA.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "redA",
+        "dev",
+        "js",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "source_sha256": "4bda6029fa9ed1eb61ce9269925f3228480e1d0fdb4c6aacaa29d4b11d38a568",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "redExtended": {
+      "label": "redExtended",
+      "layout": "dev",
+      "kind": "js",
+      "args": [
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "exit": 1,
+      "seconds": 0.33,
+      "raw_sha256": "34cac34cd09ce145c8764b7a62d791d62617b1d86079a6e14345e22135e65aea",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "test_web_alarm_ultra_chat_ui.js": "d2be5fe86af1d1b5a8a96b445f8b3b2ffd1093c0415f94691034f3dffc0f6ac7",
+        "web_alarm/ui.py": "a747bc523085a0392028b7a362afe5b1c9ec5df497d0b8f9429d7cba2782323a"
+      },
+      "summary": [
+        "# tests 11",
+        "# pass 4",
+        "# fail 7",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "time_end": "2026-12-14 00:30:42.276265+05:00",
+      "log": "evidence/logs/redExtended.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "redExtended",
+        "dev",
+        "js",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "source_sha256": "783ecdeb8be1cbd75ca1a6041d37b498eedbe6950b182fa3bb82d6074ff33752",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "redFinal": {
+      "label": "redFinal",
+      "layout": "dev",
+      "kind": "js",
+      "args": [
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "exit": 1,
+      "seconds": 0.45,
+      "raw_sha256": "d74716aa59044a8c1652f8cda005dc77f2a862e44521a823c8a0584d90b11538",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "a747bc523085a0392028b7a362afe5b1c9ec5df497d0b8f9429d7cba2782323a",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "# tests 18",
+        "# pass 5",
+        "# fail 13",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "time_end": "2026-12-14 00:37:22.728570+05:00",
+      "log": "evidence/logs/redFinal.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "redFinal",
+        "dev",
+        "js",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "source_sha256": "619933029224789ab44883695418c4b4e0289d2cfcd688d84cecd9bd1e4434bc",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "redRisk": {
+      "label": "redRisk",
+      "layout": "dev",
+      "kind": "js",
+      "args": [
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "exit": 1,
+      "seconds": 0.44,
+      "raw_sha256": "4ea41af3a27b1a6b6670987e2ef4c7bf2919ced02f0e95c050528390aeb76c41",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "test_web_alarm_ultra_chat_ui.js": "2f8f717224e92dbe5e29c22112ee079b949dd4a834e051a431f55684702e0331",
+        "web_alarm/ui.py": "a747bc523085a0392028b7a362afe5b1c9ec5df497d0b8f9429d7cba2782323a"
+      },
+      "summary": [
+        "# tests 15",
+        "# pass 4",
+        "# fail 11",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "time_end": "2026-12-14 00:34:00.813836+05:00",
+      "log": "evidence/logs/redRisk.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "redRisk",
+        "dev",
+        "js",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "source_sha256": "eb9553c1eeaa11cb0bafdd0e7a167eba63b3e1ce41544dd0ba19b23ec8771d93",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "redWindows": {
+      "label": "redWindows",
+      "layout": "dev",
+      "kind": "js",
+      "args": [
+        "--test-name-pattern=H82.(stale|a.live|a.broken)",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "--test-name-pattern=H82.(stale|a.live|a.broken)",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "exit": 1,
+      "seconds": 0.22,
+      "raw_sha256": "9595aa7bd2272cad53c43b75f71818dd16a85598575d6ce00662f1f803d596de",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "test_web_alarm_ultra_chat_ui.js": "481af7aa7d3acd58e582bdf7db356cbc86b1b003eee25071028115f1ca792fbd",
+        "web_alarm/ui.py": "a747bc523085a0392028b7a362afe5b1c9ec5df497d0b8f9429d7cba2782323a"
+      },
+      "summary": [
+        "# tests 3",
+        "# pass 1",
+        "# fail 2",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "time_end": "2026-12-14 00:36:15.201783+05:00",
+      "log": "evidence/logs/redWindows.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "redWindows",
+        "dev",
+        "js",
+        "--test-name-pattern=H82.(stale|a.live|a.broken)",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "source_sha256": "ae01de6a2f63b40aa7aa76c768feb4d07e860abf8e4a1e0abdad1b5dc6ebb0a9",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "s1": {
+      "label": "s1",
+      "layout": "gates",
+      "kind": "direct",
+      "args": [
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "exit": 0,
+      "seconds": 16.11,
+      "raw_sha256": "7eb110033f5d8aa9a433360b89e590fbbba72e8569891a6ed90ca9da580b664a",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "Ran 18 tests in 15.746s",
+        "OK",
+        "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0"
+      ],
+      "time_end": "2026-12-14 00:38:58.196103+05:00",
+      "log": "evidence/logs/s1.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "s1",
+        "gates",
+        "direct",
+        "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "s2": {
+      "label": "s2",
+      "layout": "gates",
+      "kind": "direct",
+      "args": [
+        "test_rt002_s2_budget_policy.py"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "test_rt002_s2_budget_policy.py"
+      ],
+      "exit": 0,
+      "seconds": 11.89,
+      "raw_sha256": "574fa005372bd3d4efca3c9de391476b870b799851c734b94502e4189af189a3",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": {
+        "run": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "time_end": "2026-12-14 00:39:10.197797+05:00",
+      "log": "evidence/logs/s2.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "s2",
+        "gates",
+        "direct",
+        "test_rt002_s2_budget_policy.py"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "safety": {
+      "label": "safety",
+      "layout": "gates",
+      "kind": "tests",
+      "args": [
+        "test_wua_666_gates"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_wua_666_gates"
+      ],
+      "exit": 0,
+      "seconds": 55.11,
+      "raw_sha256": "a029c8cf1c8e74f1896831a94c7f2cfa2773ce5f2a62e41938f6ce326279379e",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "Ran 7 tests in 54.802s",
+        "OK",
+        "OFFLINE_NETWORK_DENIALS=0"
+      ],
+      "time_end": "2026-12-14 00:40:07.875786+05:00",
+      "log": "evidence/logs/safety.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "safety",
+        "gates",
+        "tests",
+        "test_wua_666_gates"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "stage5": {
+      "label": "stage5",
+      "layout": "turn",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ultra_chat_s5",
+        "test_web_alarm_ultra_chat_s5_recovery"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ultra_chat_s5",
+        "test_web_alarm_ultra_chat_s5_recovery"
+      ],
+      "exit": 0,
+      "seconds": 77.05,
+      "raw_sha256": "746bdc09a77925005e1b8390ea0cf425dfa0fc9d8c8723ecf68f2c6c7202c1e4",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "Ran 17 tests in 76.235s",
+        "OK (skipped=1)",
+        "OFFLINE_NETWORK_DENIALS=0"
+      ],
+      "time_end": "2026-12-14 00:43:50.516315+05:00",
+      "log": "evidence/logs/stage5.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "stage5",
+        "turn",
+        "tests",
+        "test_web_alarm_ultra_chat_s5",
+        "test_web_alarm_ultra_chat_s5_recovery"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "turns": {
+      "label": "turns",
+      "layout": "turn",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ultra_chat_turn",
+        "test_web_alarm_ultra_chat_turn_http",
+        "test_web_alarm_ultra_chat_turn_service",
+        "test_web_alarm_ultra_chat_turn_s4b"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ultra_chat_turn",
+        "test_web_alarm_ultra_chat_turn_http",
+        "test_web_alarm_ultra_chat_turn_service",
+        "test_web_alarm_ultra_chat_turn_s4b"
+      ],
+      "exit": 1,
+      "seconds": 233.58,
+      "raw_sha256": "c17e29d7ca1921909f23b820702e0f00a2e8d855ed4b9ee70e5c8d815a0da90d",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "Ran 50 tests in 232.811s",
+        "FAILED (errors=2, skipped=1)",
+        "OFFLINE_NETWORK_DENIALS=0"
+      ],
+      "time_end": "2026-12-14 00:42:33.316572+05:00",
+      "log": "evidence/logs/turns.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "turns",
+        "turn",
+        "tests",
+        "test_web_alarm_ultra_chat_turn",
+        "test_web_alarm_ultra_chat_turn_http",
+        "test_web_alarm_ultra_chat_turn_service",
+        "test_web_alarm_ultra_chat_turn_s4b"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "ui": {
+      "label": "ui",
+      "layout": "gates",
+      "kind": "js",
+      "args": [
+        "test_web_alarm_ultra_chat_ui.js",
+        "test_web_alarm_evm_ui.js",
+        "test_web_alarm_operator_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "test_web_alarm_ultra_chat_ui.js",
+        "test_web_alarm_evm_ui.js",
+        "test_web_alarm_operator_ui.js"
+      ],
+      "exit": 0,
+      "seconds": 2.2,
+      "raw_sha256": "23c0192b27e8b3309b9b622fe8d675868dea8f6f1d4a3d2ecb83c1ba9036353f",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "# tests 269",
+        "# pass 269",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "time_end": "2026-12-14 00:40:58.856004+05:00",
+      "log": "evidence/logs/ui.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "ui",
+        "gates",
+        "js",
+        "test_web_alarm_ultra_chat_ui.js",
+        "test_web_alarm_evm_ui.js",
+        "test_web_alarm_operator_ui.js"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "views": {
+      "label": "views",
+      "layout": "core",
+      "kind": "tests",
+      "args": [
+        "test_web_alarm_ui",
+        "test_web_alarm_chat_sidebar",
+        "test_web_alarm_perchat_usage_settings"
+      ],
+      "cmd": [
+        "<repo>\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+        "tests",
+        "test_web_alarm_ui",
+        "test_web_alarm_chat_sidebar",
+        "test_web_alarm_perchat_usage_settings"
+      ],
+      "exit": 0,
+      "seconds": 76.28,
+      "raw_sha256": "ce60c97466f1d58003def22e2940f273ea73eeb53785307bdcb53b17033d07bb",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "b5012c808512f4ba0c748b4e0b9a24c42bb5daaf49a5ef4a6ba9aa459dafbaa6",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "Ran 22 tests in 75.472s",
+        "OK",
+        "OFFLINE_NETWORK_DENIALS=0"
+      ],
+      "time_end": "2026-12-14 00:44:40.973960+05:00",
+      "log": "evidence/logs/views.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82",
+        "views",
+        "core",
+        "tests",
+        "test_web_alarm_ui",
+        "test_web_alarm_chat_sidebar",
+        "test_web_alarm_perchat_usage_settings"
+      ],
+      "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+      "version_basis": "H81 459 + listed changes"
+    },
+    "redReplay": {
+      "label": "redReplay",
+      "layout": "red",
+      "kind": "js",
+      "args": [
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "cmd": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--test",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "exit": 1,
+      "seconds": 0.5,
+      "raw_sha256": "58e748fa6e97be7ba21f519e540c7d192bff4f3ab2c05a2a1ca5f6ab5275d131",
+      "files": {
+        "context_storage.py": "50fbcc3d644514993f9199c8b2506c7ae7accad934831b100a96453cda547ec8",
+        "web_alarm/turn_service.py": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+        "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+        "web_alarm/ordinary_provider.py": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+        "web_alarm/ultra_chat.py": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+        "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+        "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+        "test_web_alarm_ordinary_application.py": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+        "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+        "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+        "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+        "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+        "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378",
+        "web_alarm/ui.py": "a747bc523085a0392028b7a362afe5b1c9ec5df497d0b8f9429d7cba2782323a",
+        "test_web_alarm_ultra_chat_ui.js": "1380eb5f4f5ff8ee50d75860d809ee71f1a41e6b199d1d25edc8b723804f0233"
+      },
+      "summary": [
+        "# tests 18",
+        "# pass 5",
+        "# fail 13",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "time_end": "2026-12-14 00:40:30.415933+05:00",
+      "log": "evidence/logs/redReplay.txt",
+      "run": [
+        "<venv-python>",
+        "-B",
+        "-X",
+        "utf8",
+        "reports/ASTRA-WUA-UNIFIED-API-CONSTRUCTOR-20261211-001/repro_helpers/run.py",
+        "reports/_local/echo82_replay",
+        "redReplay",
+        "red",
+        "js",
+        "--test-name-pattern=H82",
+        "test_web_alarm_ultra_chat_ui.js"
+      ],
+      "source_sha256": "619933029224789ab44883695418c4b4e0289d2cfcd688d84cecd9bd1e4434bc",
+      "version_basis": "H81 459 + listed changes"
+    }
+  }
+}

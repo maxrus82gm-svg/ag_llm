@@ -1,0 +1,55 @@
+{
+  "allocated": 345,
+  "distinct": 344,
+  "repeat": "D8 / ordinary-http",
+  "cases": {
+    "test_web_alarm_ultra_chat.DataTests.test_d2_chats_list_shows_damaged_and_link_entries_and_hides_foreign_ones": {
+      "label": "ordinary-http",
+      "status": "ERROR",
+      "resolved": true,
+      "retry": "ntfs"
+    },
+    "test_web_alarm_ultra_chat.DataTests.test_d5_partial_empty_too_large_and_unavailable_histories_are_told_apart": {
+      "label": "ordinary-http",
+      "status": "ERROR",
+      "resolved": true,
+      "retry": "ntfs"
+    },
+    "test_web_alarm_ultra_chat.DataTests.test_d7_every_get_leaves_storage_and_workspaces_unchanged": {
+      "label": "ordinary-http",
+      "status": "ERROR",
+      "resolved": true,
+      "retry": "ntfs"
+    },
+    "test_web_alarm_ultra_chat_turn.TurnPrerequisiteTests.test_audit_junction_must_not_write_outside_workspace": {
+      "label": "turns",
+      "status": "ERROR",
+      "resolved": true,
+      "retry": "ntfs"
+    },
+    "test_web_alarm_ultra_chat_turn_service.TurnTests.test_turn_audit_junction_refused_without_external_bytes": {
+      "label": "turns",
+      "status": "ERROR",
+      "resolved": true,
+      "retry": "ntfs"
+    },
+    "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_no_oauth_http_or_credentials_and_guard_controls": {
+      "label": "turns",
+      "status": "skipped",
+      "resolved": true,
+      "retry": "early-guard"
+    },
+    "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_guard_and_provider_controls": {
+      "label": "stage5",
+      "status": "skipped",
+      "resolved": true,
+      "retry": "early-guard"
+    },
+    "test_ordinary_chat_service.OfflineBoundary.test_early_process_guard_negative_controls": {
+      "label": "core-bridge",
+      "status": "skipped",
+      "resolved": true,
+      "retry": "early-guard"
+    }
+  }
+}

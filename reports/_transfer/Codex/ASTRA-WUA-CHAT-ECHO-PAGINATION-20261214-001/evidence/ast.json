@@ -1,0 +1,45 @@
+{
+  "input": "90d6e7481319b7f2dd2ab17e132629fc03135dfe540287075118065c280334ff",
+  "candidate": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+  "unchanged": {
+    "test_rt002_s1_routes.py": "3295ce3f516a2da0efec35f8315a4c5d903d4eed1899e3426de245c1919595d2",
+    "test_rt002_s2_budget_policy.py": "369e1f30760d46733e446eafe7e1866cb150287d4fc0152490262a2802bc4c84",
+    "rt002_multimodel_reconciliation.json": "0cbb56b6ff224fe469c7aefc51147cdce4ca6306c932c8d0fe9e8c5a855edc50",
+    "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py": "20b669e7692a5fd0682ba16647cb80b0c6b91fb669d71c4715ddbda0564d6382"
+  },
+  "selectors": [
+    "web_alarm/ui.py",
+    "test_web_alarm_ultra_chat_ui.js",
+    "web_alarm.ui"
+  ],
+  "intersections": {
+    "pins": [],
+    "references": [],
+    "policy_gates": []
+  },
+  "section_sizes": {
+    "pins": 10,
+    "references": 9,
+    "policy_gates": 10
+  },
+  "inline_targets": [],
+  "note": "Matches of ui.py in S1/S2 refer to ultra_ui.py. No changed selector, gate, or exclusion.",
+  "s1": [
+    "Ran 18 tests in 15.746s",
+    "OK",
+    "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0"
+  ],
+  "s2": {
+    "run": 73,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "d8": [
+    "Ran 1 test in 1.799s",
+    "OK",
+    "OFFLINE_NETWORK_DENIALS=0"
+  ]
+}

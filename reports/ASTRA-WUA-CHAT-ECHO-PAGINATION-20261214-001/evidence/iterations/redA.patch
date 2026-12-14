@@ -1,0 +1,71 @@
+--- a/test_web_alarm_ultra_chat_ui.js
++++ b/test_web_alarm_ultra_chat_ui.js
+@@ -2151,3 +2151,68 @@
+     assert.doesNotMatch(h.el('chatHistory').textContent,/please keep/);
+   }
+ });
++
++// H82: the POST and the page GET have independent, deterministic completion points.
++const previousPage = MESSAGES_A + '&before=msg_cursor';
++const withCursor = (messages, cursor='msg_cursor') => page(messages, {
++  page:{limit:50, returned:messages.length, has_more:true, next_before:cursor}
++});
++const echoIds = h => h.items().map(n=>n.getAttribute('data-message'));
++const echoPosts = h => h.calls.filter(c=>c.method==='POST'&&c.url===S5_TURN).length;
++const rejectedTurn = code => ({httpError:true,status:code==='turn_not_found'?404:400,data:{error:{code}}});
++
++async function pendingPage({olderFirst=false, button=false, storage=new Map()}={}){
++  const item=msg(10,'user','earlier','request'), user=msg(11,'user','outgoing','request');
++  const answer=msg(12,'assistant','response','completed');
++  let submit,body,more;
++  const h=harness({storage,routes:ordinaryRoutes(true,{
++    [MESSAGES_A]:()=>withCursor([item]),
++    [previousPage]:()=>new Promise(resolve=>{more=resolve}),
++    [S5_TURN]:opts=>new Promise(resolve=>{body=JSON.parse(opts.body);submit=resolve})
++  })});
++  await settle();
++  const field=h.el('chatInput'), box=h.el('chatScroll');
++  Object.defineProperty(box,'scrollHeight',{get:()=>h.items().length*100});
++  box.clientHeight=80;
++  const older=()=>h.el('chatOlder').onclick();
++  const start=olderFirst?older():null;
++  if(olderFirst){await settle();assert.ok(more)}
++  field.value=user.text;field.oninput();
++  const enter=()=>field.onkeydown({key:'Enter',preventDefault(){}});
++  const flight=button?h.el('chatSend').onclick():enter();
++  if(!button)enter();
++  assert.match(h.el('chatHistory').textContent,/outgoing.*Отправляется|Отправляется.*outgoing/);
++  const loaded=olderFirst?start:older();
++  await settle();
++  assert.ok(more&&submit);
++  const turn=(state,extra={})=>({...offlineTurn(body,state),mode:'ORDINARY',execution_mode:'CLOUDRU_REAL',
++    user_message_id:user.message_id,assistant_message_id:answer.message_id,...extra});
++  const lookup=S5_TURN+'/by-key/'+body.idempotency_key;
++  h.routes.set(lookup,()=>rejectedTurn('turn_not_found'));
++  const complete=async()=>{
++    h.routes.set(MESSAGES_A,()=>page([item,user,answer]));
++    submit(turn('SUCCEEDED',{answer:answer.text}));await flight;
++  };
++  return {h,storage,field,box,body,flight,submit,more,loaded,turn,complete,lookup,item,user,answer};
++}
++for(const olderFirst of [true,false]){
++  test('H82 '+(olderFirst?'A1 page before Enter':'A2 Enter before page')+' keeps exactly one pending message and reading position until RAW',async()=>{
++    const {h,field,box,body,loaded,more,complete,item,user,answer}=await pendingPage({olderFirst});
++    const old=msg(9,'user','same page','request'),tmp='pending-'+body.idempotency_key;
++    assert.deepEqual(echoIds(h),[item.message_id,tmp]);
++    box.scrollTop=13;
++    more(page([old]));await loaded;
++    const state={echo:h.items().some(n=>n.textContent.includes(user.text)),status:h.el('chatHistory').textContent.includes('Отправляется…'),
++      draft:field.value===user.text,readOnly:field.readOnly,posts:echoPosts(h),ids:echoIds(h),scrollTop:box.scrollTop,
++      durable:h.run('chat.messages.length'),accepted:!!h.run('turnPending().accepted')};
++    await complete();
++    const final=echoIds(h);
++    assert.deepEqual(final,[item.message_id,user.message_id,answer.message_id]);
++    assert.equal(echoPosts(h),1);
++    assert.equal(h.run('turnPending()'),null);
++    assert.doesNotMatch(h.el('chatHistory').textContent,/Отправляется/);
++    console.log(olderFirst?'A1':'A2',JSON.stringify({...state,ids:state.ids.map(x=>x===tmp?'pending':x),finalCopies:final.filter(x=>x===user.message_id).length}));
++    assert.deepEqual(state,{echo:true,status:true,draft:true,readOnly:true,posts:1,ids:[old.message_id,item.message_id,tmp],
++      scrollTop:113,durable:2,accepted:false});
++  });
++}

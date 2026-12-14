@@ -1,0 +1,78 @@
+TAP version 13
+# A1 {"echo":true,"status":true,"draft":true,"readOnly":true,"posts":1,"ids":["msg_00000000000000000000000000000009","msg_00000000000000000000000000000010","pending"],"scrollTop":113,"durable":2,"accepted":false,"finalCopies":1}
+# Subtest: H82 A1 page before Enter keeps exactly one pending message and reading position until RAW
+ok 1 - H82 A1 page before Enter keeps exactly one pending message and reading position until RAW
+  ---
+  duration_ms: 47.9889
+  type: 'test'
+  ...
+# A2 {"echo":true,"status":true,"draft":true,"readOnly":true,"posts":1,"ids":["msg_00000000000000000000000000000009","msg_00000000000000000000000000000010","pending"],"scrollTop":113,"durable":2,"accepted":false,"finalCopies":1}
+# Subtest: H82 A2 Enter before page keeps exactly one pending message and reading position until RAW
+ok 2 - H82 A2 Enter before page keeps exactly one pending message and reading position until RAW
+  ---
+  duration_ms: 25.6103
+  type: 'test'
+  ...
+# Subtest: H82 button, several pages with equal text and a refresh before admission never persist a preview
+ok 3 - H82 button, several pages with equal text and a refresh before admission never persist a preview
+  ---
+  duration_ms: 26.7228
+  type: 'test'
+  ...
+# Subtest: H82 a fresh history can precede POST receipt and include the actual RAW plus an identical older message
+ok 4 - H82 a fresh history can precede POST receipt and include the actual RAW plus an identical older message
+  ---
+  duration_ms: 33.1893
+  type: 'test'
+  ...
+# Subtest: H82 ACCEPTING exposes identity without clearing the draft or duplicating the RAW even across pagination
+ok 5 - H82 ACCEPTING exposes identity without clearing the draft or duplicating the RAW even across pagination
+  ---
+  duration_ms: 24.2556
+  type: 'test'
+  ...
+# Subtest: H82 equal text from a different Turn never replaces our pending key, even after refresh
+ok 6 - H82 equal text from a different Turn never replaces our pending key, even after refresh
+  ---
+  duration_ms: 19.5256
+  type: 'test'
+  ...
+# Subtest: H82 a terminal POST outruns a delayed page and a stale read of the same key
+ok 7 - H82 a terminal POST outruns a delayed page and a stale read of the same key
+  ---
+  duration_ms: 23.0788
+  type: 'test'
+  ...
+# Subtest: H82 page in flight across chat and Workspace switches cannot leak, return recovers the original key
+ok 8 - H82 page in flight across chat and Workspace switches cannot leak, return recovers the original key
+  ---
+  duration_ms: 33.2692
+  type: 'test'
+  ...
+# Subtest: H82 pre-admission refusal during pagination restores editing and a late page cannot restore a ghost
+ok 9 - H82 pre-admission refusal during pagination restores editing and a late page cannot restore a ghost
+  ---
+  duration_ms: 21.7282
+  type: 'test'
+  ...
+# Subtest: H82 F5 / second window before acceptance, paging, UNKNOWN and dismissal never automatically POST
+ok 10 - H82 F5 / second window before acceptance, paging, UNKNOWN and dismissal never automatically POST
+  ---
+  duration_ms: 32.0663
+  type: 'test'
+  ...
+# Subtest: H82 cancellation with late history and POST retains one RAW and all of the new draft
+ok 11 - H82 cancellation with late history and POST retains one RAW and all of the new draft
+  ---
+  duration_ms: 16.62
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 389.698

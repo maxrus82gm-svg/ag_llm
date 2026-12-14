@@ -1,0 +1,139 @@
+{
+  "task_id": "ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001",
+  "history_id": "H-CODEX-000082",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED",
+  "result": "OK",
+  "command": "python -B -X utf8 tools/task_slot_rotate.py finish --card \"Документация/000_Задачи Codex.md\" --task-id ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001 --no-chat-amendment --headless --expected-card-sha256 9476aaf3bd524aafbb6ae57da2b9aa0a90cd2ad663189a63b8bd59774019c855 --apply",
+  "exit": 0,
+  "steps": [
+    {
+      "command": "check",
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "result": "DRY RUN OK"
+    },
+    {
+      "command": "apply",
+      "result": "ROTATED"
+    },
+    {
+      "command": "readback",
+      "result": "OK"
+    }
+  ],
+  "before": "9476aaf3bd524aafbb6ae57da2b9aa0a90cd2ad663189a63b8bd59774019c855",
+  "after": "ca89fa6216aba02be0f13077fc320455681aa7dc16273b31df93aeb9a1fafad6",
+  "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+  },
+  "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001",
+    "copy_sha256": "13f0d51eb98a3ec345b28991b53cf284226e40ade29fee41202b0b75d9edd2b7",
+    "history_id": "H-CODEX-000082",
+    "history_record": "reports/ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001/task_record.json",
+    "problems": []
+  },
+  "outside_slots_verified": true,
+  "assignment_copy_lf_sha256": "13f0d51eb98a3ec345b28991b53cf284226e40ade29fee41202b0b75d9edd2b7",
+  "copied_exact": true,
+  "assignment_lines": 751,
+  "amendment_sha256": null,
+  "chat_amendment_count": 0,
+  "previous_history_id": "H-CODEX-000081",
+  "previous_history_preserved": true,
+  "task_record_sha256": "5645621091d662f1415f91812b2a54ca6da484441eea8b24bfa368f3eac96694",
+  "sources": {
+    "assignment": {
+      "path": "reports/ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001/handoff_task.md",
+      "sha256": "f25cee24768422441865ea1a904b8f29ce68f9870e6752bc627e1dee010eb74d"
+    },
+    "report": {
+      "path": "reports/ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001/report.md",
+      "sha256": "e4011d05ed2873491b5d1ed2c714a55048ef9127544247da12d26102b0f0f5a1"
+    }
+  },
+  "history_read": {
+    "record": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000082"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000082; part record; lines 1-20/20",
+      "matched": true
+    },
+    "assignment": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000082",
+        "--part",
+        "assignment",
+        "--start-line",
+        "1",
+        "--lines",
+        "5"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000082; part assignment; lines 1-5/769",
+      "matched": true
+    },
+    "report": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000082",
+        "--part",
+        "report",
+        "--start-line",
+        "1",
+        "--lines",
+        "5"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000082; part report; lines 1-5/66",
+      "matched": true
+    }
+  },
+  "history_read_verified": true,
+  "history_record_projection_equal": true,
+  "transfer": {
+    "path": "reports/_transfer/Codex/ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001",
+    "sha256_manifest": "a4bbc351e3bd98f35b2d3ebeacbf3b507032f0bb989a3824448122d72c378cb5",
+    "count": 99,
+    "verified": true
+  },
+  "source_sha256": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+  "sources_verified": 459,
+  "block_read": "e1e605030e52d30ea808e48356fa2f074d6a2d6f",
+  "git_head": "NOT RUN, task identifies #803 docs / #799 code",
+  "ci": "NOT RUN"
+}
