@@ -1,0 +1,310 @@
+{
+  "sha": "5a0103b08d5aeb5c225b4c3c300dc1147726fb96",
+  "offline": true,
+  "real": 0,
+  "return_codes": {
+    "edgeRedWEB52": 1,
+    "edgeGreenWEB52": 0,
+    "edgeRecoveryWEB52": 0
+  },
+  "verified": {
+    "base": 459,
+    "dev": 459
+  },
+  "edgeRedWEB52": {
+    "checks": [
+      "EDGE Edg/159.0.4402.55",
+      "IDENTITY OK: browser POST key, saved Turn, all visible ids, unchanged 224 RAW, 226 unique, two final texts",
+      "RED: pending user/status absent after pagination"
+    ],
+    "before": {
+      "rows": 51,
+      "copies": 1,
+      "user": true,
+      "status": true,
+      "id": true,
+      "draft": true,
+      "readOnly": true,
+      "accepted": false,
+      "posts": 1,
+      "elapsed": 170,
+      "atEnd": true
+    },
+    "after": {
+      "rows": 100,
+      "copies": 0,
+      "user": false,
+      "status": false,
+      "draft": true,
+      "readOnly": true,
+      "accepted": false,
+      "posts": 1,
+      "elapsed": 771,
+      "atEnd": true
+    },
+    "visible": false,
+    "sameContent": false,
+    "shift": 128.5,
+    "ms": {
+      "action": 0.1,
+      "self_frame": 5.4,
+      "self": 6.7,
+      "http": 7.4,
+      "accepted": 7058.9,
+      "received": 7058.9,
+      "first_frame": 7073.8,
+      "first": 7075.2,
+      "post_receipt": 10547.1,
+      "full_frame": 10558.7,
+      "full": 10560.1,
+      "history_response": 10810.3,
+      "settled": 10841.9
+    },
+    "post_count": 1,
+    "check": [
+      1,
+      1,
+      false,
+      false
+    ],
+    "dispatch_ms": 5000.646,
+    "states": [
+      "ACCEPTING",
+      "READY",
+      "ATTEMPTING",
+      "SUCCEEDED"
+    ],
+    "ids_match": true,
+    "echo_ms": 6.6,
+    "sha256_log": "7f96ba49a0188d441788a83de4c9cc2bc6cf5838b51d223cb4d6d77110d6fe37"
+  },
+  "edgeGreenWEB52": {
+    "checks": [
+      "EDGE Edg/159.0.4402.55",
+      "GREEN actual visibility after paging",
+      "IDENTITY OK: browser POST key, saved Turn, all visible ids, unchanged 224 RAW, 226 unique, two final texts",
+      "PASS 1 POST / 1 mock call / 1 ledger attempt / 2 new RAW"
+    ],
+    "before": {
+      "rows": 51,
+      "copies": 1,
+      "user": true,
+      "status": true,
+      "id": true,
+      "draft": true,
+      "readOnly": true,
+      "accepted": false,
+      "posts": 1,
+      "elapsed": 170,
+      "atEnd": true
+    },
+    "after": {
+      "rows": 101,
+      "copies": 1,
+      "user": true,
+      "status": true,
+      "id": true,
+      "draft": true,
+      "readOnly": true,
+      "accepted": false,
+      "posts": 1,
+      "elapsed": 791,
+      "atEnd": true
+    },
+    "visible": true,
+    "sameContent": true,
+    "shift": -0.5,
+    "ms": {
+      "action": 0.1,
+      "self_frame": 5.4,
+      "self": 6.7,
+      "http": 7.2,
+      "accepted": 6536.9,
+      "received": 6536.9,
+      "first_frame": 6553,
+      "first": 6555.3,
+      "post_receipt": 10142.4,
+      "full_frame": 10152.2,
+      "full": 10153.3,
+      "history_response": 10404.6,
+      "settled": 10435.3
+    },
+    "post_count": 1,
+    "check": [
+      1,
+      1,
+      false,
+      false
+    ],
+    "dispatch_ms": 5000.32,
+    "states": [
+      "ACCEPTING",
+      "READY",
+      "ATTEMPTING",
+      "SUCCEEDED"
+    ],
+    "ids_match": true,
+    "echo_ms": 6.6,
+    "sha256_log": "428a015a157363ecd6292bcdd6a5963bbadeefb800c8495023aadebb8788be17"
+  },
+  "edgeRecoveryWEB52": {
+    "checks": [
+      "PASS peer F5 before acceptance, readOnly draft, single pending bubble",
+      "PASS live status overrides inferred interruption only on current user RAW",
+      "PASS peer partial, one user, new draft on F5",
+      "WINDOW A {\"user\":1,\"answer\":1,\"draft\":true,\"clear\":true}",
+      "WINDOW B {\"user\":1,\"answer\":1,\"draft\":true,\"clear\":true}",
+      "PASS double Enter, two windows, F5 during gap, one final",
+      "PASS 1 POST / 1 mock call / 1 ledger attempt / 2 new RAW"
+    ],
+    "sha256_log": "94b0219620d35a95ea1b9d042add62a0854e7dd9ec619df824c66325407d6e24"
+  },
+  "edgeLookupB": {
+    "after_reload": {
+      "rows": 1,
+      "older": false,
+      "loading": true,
+      "draft": true,
+      "readOnly": true,
+      "hasPending": true,
+      "messages": [
+        [
+          200,
+          50
+        ]
+      ],
+      "status": [
+        503,
+        404
+      ],
+      "oldVisible": 0
+    },
+    "after_status": {
+      "rows": 1,
+      "older": false,
+      "loading": true,
+      "draft": true,
+      "readOnly": true,
+      "hasPending": true,
+      "messages": [
+        [
+          200,
+          50
+        ]
+      ],
+      "status": [
+        503,
+        404,
+        404,
+        404
+      ],
+      "oldVisible": 0
+    },
+    "after_refresh": {
+      "rows": 51,
+      "older": true,
+      "loading": false,
+      "draft": true,
+      "readOnly": true,
+      "hasPending": true,
+      "messages": [
+        [
+          200,
+          50
+        ],
+        [
+          200,
+          50
+        ]
+      ],
+      "status": [
+        503,
+        404,
+        404,
+        404,
+        404,
+        404,
+        404
+      ],
+      "oldVisible": 50
+    },
+    "exit_code": 0,
+    "dispatch_ms": 10000.413,
+    "source": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+    "unchanged_raw": 224,
+    "unique_final": 226,
+    "terminal": "SUCCEEDED",
+    "mock_calls": 1,
+    "network": "loopback + mock",
+    "sha256_log": "883fb197f7f8c0a5554f66ea9971041593d1408897843fc8bd49639fceabee5b"
+  },
+  "edgeRedLookupB": {
+    "after_reload": {
+      "rows": 50,
+      "older": true,
+      "loading": false,
+      "draft": true,
+      "readOnly": true,
+      "hasPending": false,
+      "messages": [
+        [
+          200,
+          50
+        ]
+      ],
+      "status": [
+        503
+      ],
+      "oldVisible": 50
+    },
+    "after_status": {
+      "rows": 51,
+      "older": true,
+      "loading": false,
+      "draft": true,
+      "readOnly": true,
+      "hasPending": true,
+      "messages": [
+        [
+          200,
+          50
+        ]
+      ],
+      "status": [
+        503,
+        404,
+        404
+      ],
+      "oldVisible": 50
+    },
+    "after_refresh": {
+      "rows": 51,
+      "older": true,
+      "loading": false,
+      "draft": true,
+      "readOnly": true,
+      "hasPending": true,
+      "messages": [
+        [
+          200,
+          50
+        ]
+      ],
+      "status": [
+        503,
+        404,
+        404
+      ],
+      "oldVisible": 50
+    },
+    "exit_code": 1,
+    "dispatch_ms": 10000.425,
+    "source": "90d6e7481319b7f2dd2ab17e132629fc03135dfe540287075118065c280334ff",
+    "unchanged_raw": 224,
+    "unique_final": 226,
+    "terminal": "SUCCEEDED",
+    "mock_calls": 1,
+    "network": "loopback + mock",
+    "sha256_log": "ac82c9bdf636634766ba4bffcfd21ef9608d526bd59d70d25203f157daa4d0da"
+  }
+}
