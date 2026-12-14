@@ -1,0 +1,422 @@
+{
+  "runner": "Node.js 24.24.0 / Linux",
+  "base": "5a0103b08d5aeb5c225b4c3c300dc1147726fb96",
+  "source": "2a183a01b13b5eb7e18c898362140699610614ec",
+  "full": {
+    "pass": 284,
+    "fail": 0,
+    "skip": 0,
+    "H82": 18,
+    "H83": 15
+  },
+  "H83testsOnH82": {
+    "pass": 3,
+    "fail": 12
+  },
+  "web52Probe": {
+    "before": {
+      "pass": 0,
+      "fail": 2
+    },
+    "after": {
+      "pass": 2,
+      "fail": 0
+    }
+  },
+  "web53FreshPage": {
+    "main": [
+      {
+        "fault": "503",
+        "first": {
+          "reads": 1,
+          "lookups": 2,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "manual": {
+          "reads": 1,
+          "lookups": 3,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "refresh": {
+          "reads": 2,
+          "lookups": 4,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        }
+      },
+      {
+        "fault": "aborted",
+        "first": {
+          "reads": 1,
+          "lookups": 2,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "manual": {
+          "reads": 1,
+          "lookups": 3,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "refresh": {
+          "reads": 2,
+          "lookups": 4,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        }
+      },
+      {
+        "fault": "connection_closed",
+        "first": {
+          "reads": 1,
+          "lookups": 2,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "manual": {
+          "reads": 1,
+          "lookups": 3,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "refresh": {
+          "reads": 2,
+          "lookups": 5,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        }
+      },
+      {
+        "fault": "forbidden",
+        "first": {
+          "reads": 1,
+          "lookups": 2,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Сервер не разрешил чтение истории. Проверьте доступ и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "manual": {
+          "reads": 1,
+          "lookups": 3,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Сервер не разрешил чтение истории. Проверьте доступ и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "refresh": {
+          "reads": 2,
+          "lookups": 5,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        }
+      },
+      {
+        "fault": "history_unavailable",
+        "first": {
+          "reads": 1,
+          "lookups": 1,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "manual": {
+          "reads": 1,
+          "lookups": 2,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "refresh": {
+          "reads": 2,
+          "lookups": 3,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        }
+      }
+    ],
+    "base": [
+      {
+        "fault": "503",
+        "first": {
+          "reads": 1,
+          "lookups": 2,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "manual": {
+          "reads": 1,
+          "lookups": 3,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "refresh": {
+          "reads": 2,
+          "lookups": 5,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        }
+      },
+      {
+        "fault": "aborted",
+        "first": {
+          "reads": 1,
+          "lookups": 2,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "manual": {
+          "reads": 1,
+          "lookups": 3,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "refresh": {
+          "reads": 2,
+          "lookups": 5,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        }
+      },
+      {
+        "fault": "connection_closed",
+        "first": {
+          "reads": 1,
+          "lookups": 2,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "manual": {
+          "reads": 1,
+          "lookups": 3,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "refresh": {
+          "reads": 2,
+          "lookups": 5,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        }
+      },
+      {
+        "fault": "forbidden",
+        "first": {
+          "reads": 1,
+          "lookups": 2,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Сервер не разрешил чтение истории. Проверьте доступ и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "manual": {
+          "reads": 1,
+          "lookups": 3,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Сервер не разрешил чтение истории. Проверьте доступ и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "refresh": {
+          "reads": 2,
+          "lookups": 5,
+          "old": 50,
+          "older": true,
+          "title": "Первый диалог",
+          "error": "",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        }
+      },
+      {
+        "fault": "history_unavailable",
+        "first": {
+          "reads": 1,
+          "lookups": 1,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "manual": {
+          "reads": 1,
+          "lookups": 2,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        },
+        "refresh": {
+          "reads": 2,
+          "lookups": 3,
+          "old": 0,
+          "older": false,
+          "title": "Загружаем историю…",
+          "error": "Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».",
+          "draft": true,
+          "locked": true,
+          "pending": true,
+          "posts": 1
+        }
+      }
+    ]
+  }
+}

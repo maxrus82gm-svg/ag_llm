@@ -1,0 +1,34 @@
+from pathlib import Path
+import hashlib,shutil,sys
+src=Path('reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/')
+out=Path('reports/_local/web53h83_2a183a01')/'web53probe'
+out.mkdir(exist_ok=False)
+for f in ['sources.json','run_edge.py','browser.py','lookup.cjs']:
+ shutil.copyfile(src/f,out/f)
+p=out/'lookup.cjs'
+s=p.read_text('utf-8')
+def change(a,b):
+ global s
+ assert s.count(a)==1,a
+ s=s.replace(a,b)
+change('let ws;', 'let ws,failedRequests=0;')
+change('  const payload=JSON.parse(data);',"""  const payload=JSON.parse(data);
+  if(payload.method==='Fetch.requestPaused'){
+    const {requestId,request}=payload.params;
+    const cut=failedRequests===0&&request.method==='GET'&&new URL(request.url).hostname==='127.0.0.1'&&new URL(request.url).pathname.includes('/turns/by-key/');
+    if(cut)failedRequests++;
+    call(cut?'Fetch.failRequest':'Fetch.continueRequest',cut?{requestId,errorReason:'ConnectionClosed'}:{requestId},payload.sessionId);
+    return;
+  }""")
+i=s.index('       const synthetic=q.injected===0;')
+j=s.index('       const result=await r.clone().json();',i)
+s=s[:i]+"""       let r;
+       try{r=await base(url,options)}catch(e){
+         q.injected++;q.lookups.push([0,e.name,e.message]);throw e;
+       }
+"""+s[j:]
+change(" await call('Page.reload',{ignoreCache:true});",""" await call('Fetch.enable',{patterns:[{urlPattern:'*/turns/by-key/*',requestStage:'Request'}]});
+ await call('Page.reload',{ignoreCache:true});""")
+change("peer.injected!==1||peer.lookups[0].join('/')!=='503/turn_storage_unavailable'","failedRequests!==1||peer.injected!==1||peer.lookups[0][1]!=='TypeError'")
+p.write_text(s,encoding='utf8',newline='\n')
+print('test driver only',hashlib.sha256(p.read_bytes()).hexdigest())
