@@ -901,6 +901,8 @@ NEXT — независимая проверка WEB_53.
 
 # БЛОК 4 — НЕЗАВИСИМАЯ ПРИЁМКА
 
+**WEB_53 · 14.12.2026 · H-CODEX-000082 · REVISE.** [проверка H82](../reports/ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001/review_web53.md) · №804 `8e028d6cd4715f27ece04d6922173c397ee00809`, Windows CI 3/3. Оба порядка подгрузки сохраняют реплику. F5 при 503 проверки статуса скрывает 50 полученных записей. Повторено в Node и Edge. По пункту 08 сдана H83, независимый вердикт отдельно. Пункт 01 остаётся открыт.
+
 **WEB_52 · 14.12.2026 · H-CODEX-000081 · REVISE.** [проверка H81](../reports/ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001/review_web52.md). Исходники №801 `52f05327bc8bf2c67b0ace13205b5ec913a4538f`. Windows OFFLINE 3/3, Edge и Node. По п. 06 журнала №06.1 «Показать ранее» убирает отправляемую реплику до подтверждения. Один POST, итог без дубля. Поток и видимость подтверждены на имитации. 616 Python — сводка автора. Причина WinError 10053 открыта. Исправление UNASSIGNED, затем независимый повтор. STANDARD с владельцем и REAL не проводились.
 
 **WEB49 / 11.12.2026 — H-CODEX-000074 / H73 successor: PARTIAL / SCOPED INDEPENDENT PASS OF SUPPLEMENT.** H74 исходная сдача VERIFIED FAIL (3 PASS/2 RED); дополнение #777 e3a9be06: независимый HOME OFFLINE 125/125, S1 18/18, S2 73/73, Safety 7/7, External/N08 2/2, lifecycle 12/12, protocol 6/6, authority 7/7; N08 ожидаемый RED, guard denials 0; cold1024 peer committed 124,115 мс (wait 0,330 мс), 7/1032 payload reads под writer. Полная приёмка, hosted CI, REAL/GUI/loaded-build и остаточные FOLLOWUP OPEN. Owner merge e886224a9001d5c60269e3133a9bbacdad861a0d unchanged source 455/455. [WEB49 review](../reports/H74-publication-authority-fix/review_web49.md). БЛОК 1/1.1 сохранены; следующая TASK только owner assign; no new REAL GO.
