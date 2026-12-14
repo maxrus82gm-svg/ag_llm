@@ -1,0 +1,212 @@
+TAP version 13
+# A1 {"echo":true,"status":true,"draft":true,"readOnly":true,"posts":1,"ids":["msg_00000000000000000000000000000009","msg_00000000000000000000000000000010","pending"],"scrollTop":113,"durable":2,"accepted":false,"finalCopies":1}
+# Subtest: H82 A1 page before Enter keeps exactly one pending message and reading position until RAW
+ok 1 - H82 A1 page before Enter keeps exactly one pending message and reading position until RAW
+  ---
+  duration_ms: 39.7892
+  type: 'test'
+  ...
+# A2 {"echo":true,"status":true,"draft":true,"readOnly":true,"posts":1,"ids":["msg_00000000000000000000000000000009","msg_00000000000000000000000000000010","pending"],"scrollTop":113,"durable":2,"accepted":false,"finalCopies":1}
+# Subtest: H82 A2 Enter before page keeps exactly one pending message and reading position until RAW
+ok 2 - H82 A2 Enter before page keeps exactly one pending message and reading position until RAW
+  ---
+  duration_ms: 20.1135
+  type: 'test'
+  ...
+# Subtest: H82 button, several pages with equal text and a refresh before admission never persist a preview
+ok 3 - H82 button, several pages with equal text and a refresh before admission never persist a preview
+  ---
+  duration_ms: 20.4935
+  type: 'test'
+  ...
+# Subtest: H82 a fresh history can precede POST receipt and include the actual RAW plus an identical older message
+ok 4 - H82 a fresh history can precede POST receipt and include the actual RAW plus an identical older message
+  ---
+  duration_ms: 20.5922
+  type: 'test'
+  ...
+# Subtest: H82 ACCEPTING exposes identity without clearing the draft or duplicating the RAW even across pagination
+ok 5 - H82 ACCEPTING exposes identity without clearing the draft or duplicating the RAW even across pagination
+  ---
+  duration_ms: 18.9004
+  type: 'test'
+  ...
+# Subtest: H82 equal text from a different Turn never replaces our pending key, even after refresh
+ok 6 - H82 equal text from a different Turn never replaces our pending key, even after refresh
+  ---
+  duration_ms: 21.9971
+  type: 'test'
+  ...
+# Subtest: H82 a terminal POST outruns a delayed page and a stale read of the same key
+ok 7 - H82 a terminal POST outruns a delayed page and a stale read of the same key
+  ---
+  duration_ms: 18.2075
+  type: 'test'
+  ...
+# Subtest: H82 page in flight across chat and Workspace switches cannot leak, return recovers the original key
+ok 8 - H82 page in flight across chat and Workspace switches cannot leak, return recovers the original key
+  ---
+  duration_ms: 26.1078
+  type: 'test'
+  ...
+# Subtest: H82 pre-admission refusal during pagination restores editing and a late page cannot restore a ghost
+ok 9 - H82 pre-admission refusal during pagination restores editing and a late page cannot restore a ghost
+  ---
+  duration_ms: 16.7564
+  type: 'test'
+  ...
+# Subtest: H82 F5 / second window before acceptance, paging, UNKNOWN and dismissal never automatically POST
+ok 10 - H82 F5 / second window before acceptance, paging, UNKNOWN and dismissal never automatically POST
+  ---
+  duration_ms: 29.0392
+  type: 'test'
+  ...
+# Subtest: H82 cancellation with late history and POST retains one RAW and all of the new draft
+ok 11 - H82 cancellation with late history and POST retains one RAW and all of the new draft
+  ---
+  duration_ms: 13.3306
+  type: 'test'
+  ...
+# Subtest: H82 paging requested during terminal refresh uses the new cursor and never discards the receipt
+ok 12 - H82 paging requested during terminal refresh uses the new cursor and never discards the receipt
+  ---
+  duration_ms: 14.9838
+  type: 'test'
+  ...
+# Subtest: H82 late by-key while refreshing must not restore pending or stale data after a terminal revision
+ok 13 - H82 late by-key while refreshing must not restore pending or stale data after a terminal revision
+  ---
+  duration_ms: 15.0887
+  type: 'test'
+  ...
+# Subtest: H82 failed or foreign lookup cannot bind a candidate RAW to the pending key
+ok 14 - H82 failed or foreign lookup cannot bind a candidate RAW to the pending key
+  ---
+  duration_ms: 17.7901
+  type: 'test'
+  ...
+# Subtest: H82 accepted state keeps equal older messages and the reader when the final page overlaps
+ok 15 - H82 accepted state keeps equal older messages and the reader when the final page overlaps
+  ---
+  duration_ms: 14.5384
+  type: 'test'
+  ...
+# Subtest: H82 stale not-found cannot reinsert an already joined RAW after another window accepts the same key
+ok 16 - H82 stale not-found cannot reinsert an already joined RAW after another window accepts the same key
+  ---
+  duration_ms: 14.6977
+  type: 'test'
+  ...
+# Subtest: H82 a live status received after pagination corrects only the interrupted label of its own RAW
+ok 17 - H82 a live status received after pagination corrects only the interrupted label of its own RAW
+  ---
+  duration_ms: 19.0386
+  type: 'test'
+  ...
+# Subtest: H82 a broken overlap or partial refresh must discard an unverifiable prefix
+ok 18 - H82 a broken overlap or partial refresh must discard an unverifiable prefix
+  ---
+  duration_ms: 27.1881
+  type: 'test'
+  ...
+# H83 before manual refresh 404 {"oldVisible":50,"older":true,"title":"Первый диалог","draft":true,"locked":true,"pending":true,"posts":1}
+# Subtest: H83 A1 F5 retains the whole page and its cursor during 503 then 404
+ok 19 - H83 A1 F5 retains the whole page and its cursor during 503 then 404
+  ---
+  duration_ms: 27.2179
+  type: 'test'
+  ...
+# H83 before manual refresh 503 {"oldVisible":50,"older":true,"title":"Первый диалог","draft":true,"locked":true,"pending":true,"posts":1}
+# Subtest: H83 A2 F5 retains the whole page and its cursor during 503 then 503
+ok 20 - H83 A2 F5 retains the whole page and its cursor during 503 then 503
+  ---
+  duration_ms: 25.7609
+  type: 'test'
+  ...
+# Subtest: H83 RAW ahead of receipt: two unreadable lookups never duplicate, confirm or assign either twin
+ok 21 - H83 RAW ahead of receipt: two unreadable lookups never duplicate, confirm or assign either twin
+  ---
+  duration_ms: 26.9964
+  type: 'test'
+  ...
+# Subtest: H83 a different Turn with identical text is preserved while status recovers and after acceptance
+ok 22 - H83 a different Turn with identical text is preserved while status recovers and after acceptance
+  ---
+  duration_ms: 29.9927
+  type: 'test'
+  ...
+# Subtest: H83 access, invalid lookup and genuine history failures cannot enter temporary recovery
+ok 23 - H83 access, invalid lookup and genuine history failures cannot enter temporary recovery
+  ---
+  duration_ms: 15.7017
+  type: 'test'
+  ...
+# Subtest: H83 malformed status after temporary lookup cannot clear the draft or impersonate a receipt
+ok 24 - H83 malformed status after temporary lookup cannot clear the draft or impersonate a receipt
+  ---
+  duration_ms: 27.6119
+  type: 'test'
+  ...
+# Subtest: H83 late lookup failure cannot overwrite a newer page or escape a chat switch
+ok 25 - H83 late lookup failure cannot overwrite a newer page or escape a chat switch
+  ---
+  duration_ms: 14.3995
+  type: 'test'
+  ...
+# Subtest: H83 receipt in shared storage outruns 503, retaining the new draft, one RAW and no stale error
+ok 26 - H83 receipt in shared storage outruns 503, retaining the new draft, one RAW and no stale error
+  ---
+  duration_ms: 13.559
+  type: 'test'
+  ...
+# Subtest: H83 missed intermediate storage event: final removal clears only the consumed draft and stale status
+ok 27 - H83 missed intermediate storage event: final removal clears only the consumed draft and stale status
+  ---
+  duration_ms: 22.379
+  type: 'test'
+  ...
+# Subtest: H83 late unavailable read during ACCEPTING cannot duplicate an already published user RAW
+ok 28 - H83 late unavailable read during ACCEPTING cannot duplicate an already published user RAW
+  ---
+  duration_ms: 13.2578
+  type: 'test'
+  ...
+# Subtest: H83 genuine history refusal on reopen survives a temporary status error
+ok 29 - H83 genuine history refusal on reopen survives a temporary status error
+  ---
+  duration_ms: 22.7575
+  type: 'test'
+  ...
+# Subtest: H83 a foreign by-key reply may not trigger a cancellation or a second POST
+ok 30 - H83 a foreign by-key reply may not trigger a cancellation or a second POST
+  ---
+  duration_ms: 12.0797
+  type: 'test'
+  ...
+# Subtest: H83 UNKNOWN recovered by a read after temporary failure never causes a new submit
+ok 31 - H83 UNKNOWN recovered by a read after temporary failure never causes a new submit
+  ---
+  duration_ms: 26.9591
+  type: 'test'
+  ...
+# Subtest: H83 a returned user ID cannot designate the assistant or a different user payload in the snapshot
+ok 32 - H83 a returned user ID cannot designate the assistant or a different user payload in the snapshot
+  ---
+  duration_ms: 14.1576
+  type: 'test'
+  ...
+# Subtest: H83 ambiguous oversized RAW and a timed-out lookup keep the real page, pending key and locked draft
+ok 33 - H83 ambiguous oversized RAW and a timed-out lookup keep the real page, pending key and locked draft
+  ---
+  duration_ms: 13.4776
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 759.1899

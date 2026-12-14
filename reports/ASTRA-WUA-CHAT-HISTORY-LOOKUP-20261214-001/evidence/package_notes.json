@@ -1,0 +1,62 @@
+{
+  "task": "ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001",
+  "result": "RESULT READY / REVIEW PENDING",
+  "author": "Astra / Codex 007",
+  "retained": "All test receipts and sanitized transcripts in runs.json and logs/. Header paths use placeholders. Screen data and message IDs are from disposable test fixtures only.",
+  "node": [
+    "redA is the first A1/A2 RED. redD added seven risks. dev1 passed H82 and the first nine H83 cases. dev2 found an extra bubble during ACCEPTING on case 10.",
+    "redFinal and redReplay apply the final 15 checks to H82. Twelve FAIL and three controls PASS. dev3 passed 33 H82/H83 cases. candidate and ui are the final version. See iterations.json for snapshots of earlier deltas."
+  ],
+  "edges": [
+    {
+      "run": "edgeRedLookup1",
+      "outcome": "RED on visibility. Initial assertion also required equal terminal window lengths. A retained 50 and B retained 52. Both end in the exact new pair.",
+      "python": "iterations/browser1.py.txt"
+    },
+    {
+      "run": "edgeRedLookup2",
+      "outcome": "RED on visibility. Both windows retained 52 IDs. Exact suffix checks passed but a second assertion still required 50 rows in window A.",
+      "python": "iterations/browser2.py.txt"
+    },
+    {
+      "run": "edgeRedLookup3",
+      "outcome": "Expected RED, exit 1 only at visibility. Each terminal window matched an ordered suffix and the last 50, plus the two final IDs. Independently checked 200 and 50 source IDs before 503.",
+      "driver": "iterations/lookup1.cjs.txt"
+    },
+    {
+      "run": "edgeGreenLookup1",
+      "outcome": "50 after F5 and status, 100 after older. Stopped the test before admission because refresh while reading retained the valid prefix of 100. No claim for the end of this run.",
+      "driver": "iterations/lookup1.cjs.txt"
+    },
+    {
+      "run": "edgeGreenLookup2",
+      "outcome": "End-to-end PASS. Only test driver change after earlier page was displayed was to return to the bottom before the manual refresh control. This branch is unreachable on H82. Application remained identical.",
+      "driver": "../lookup.cjs"
+    },
+    {
+      "run": "edgeRedC1 and edgeRedC2",
+      "outcome": "Both H82 baseline controls passed with 101 visible nodes. Used browser2.py.txt. The later change concerns only terminal lookup length, retaining the exact 50 requirement for C1/C2."
+    },
+    {
+      "run": "edgeGreenC1 and edgeGreenC2",
+      "outcome": "Both final controls passed with 100 exact original records and one waiting message. Absolute shift 0.5 CSS px."
+    },
+    {
+      "run": "edgeGreenRecovery",
+      "outcome": "Both windows correct. Exit 0. One loopback GET had WinError 10053 while writing HTTP 200 and again while writing error headers. No evidence that it is the same root cause as control79. Keep separate.",
+      "driver": "iterations/recovery1.cjs.txt"
+    },
+    {
+      "run": "edgeGreenRecovery2",
+      "outcome": "Exit 0. Rechecked after waiting for final history resource and two painted messages before browser close. Two history reads in A, three in B. No exception. No server change.",
+      "driver": "../recovery.cjs"
+    }
+  ],
+  "environment": "Python 3.12.10, local jsonschema 4.26.0. No dependency changes. Local verification does not substitute for the three exact-SHA Windows CI jobs.",
+  "unavailable": "No local copy of optional WEB_52 evidence/web52 from GPT #805. Reproduction built from the full assignment using H82.",
+  "separate_open": [
+    "control79 WinError 10053",
+    "long stream scaling",
+    "owner STANDARD acceptance #01"
+  ]
+}

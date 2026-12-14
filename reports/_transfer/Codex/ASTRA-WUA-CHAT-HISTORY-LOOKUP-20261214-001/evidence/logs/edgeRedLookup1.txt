@@ -1,0 +1,27 @@
+seeded 222 legacy user rows + 1 verified pair
+EDGE Edg/159.0.4402.55
+after_reload {"oldVisible":0,"inViewport":false,"rows":1,"copies":1,"older":false,"title":"Загружаем историю…","status":"Запрос ещё не найден. Исходный ключ сохранён; проверьте состояние перед повтором.","error":"Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».","draft":true,"locked":true,"pending":true,"accepted":false,"localPosts":0,"lookups":[[503,"turn_storage_unavailable"],[404,"turn_not_found"]],"elapsed":799.8999999910593,"first50Match":false,"realTitle":false,"correct":false}
+after_status {"oldVisible":0,"inViewport":false,"rows":1,"copies":1,"older":false,"title":"Загружаем историю…","status":"Запрос ещё не найден. Исходный ключ сохранён; проверьте состояние перед повтором.","error":"Не удалось загрузить данные Чата Нейрополис. Проверьте, запущена ли Студия Нейрополис, и нажмите «Обновить».","draft":true,"locked":true,"pending":true,"accepted":false,"localPosts":0,"lookups":[[503,"turn_storage_unavailable"],[404,"turn_not_found"],[404,"turn_not_found"]],"elapsed":1012.5,"first50Match":false,"realTitle":false,"correct":false}
+after_older unavailable, no older button
+after_refresh {"oldVisible":50,"inViewport":true,"rows":51,"copies":1,"older":true,"title":"Чат 2","status":"Запрос ещё не найден. Исходный ключ сохранён; проверьте состояние перед повтором.","error":"","draft":true,"locked":true,"pending":true,"accepted":false,"localPosts":0,"lookups":[[503,"turn_storage_unavailable"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"]],"elapsed":1801.7999999970198,"first50Match":true,"realTitle":true,"correct":true}
+PRE-ADMISSION {"elapsed":2836.1000000089407,"posts":1} outcome RED
+
+SERVER {"case": {"name": "large-cold", "accept": 10, "gap": 4}, "ms": {"http_in": 0, "accept_hold": 0.008, "accept_released": 10000.396, "dispatch": 10000.405, "cloud_check": 10000.522, "submit": 10070.634, "prepare": 10108.833, "context": 10110.792, "context_end": 10321.098, "prepare_end": 10325.191, "saved_ACCEPTING": 11037.816, "user_raw": 11114.286, "user_raw_end": 11553.64, "saved_READY": 11663.027, "saved_ATTEMPTING": 11936.883, "turn_started": 12556.271, "admit": 12571.276, "reserve": 12635.632, "reserve_end": 12875.464, "sent": 12884.336, "sent_end": 13005.482, "admit_end": 13023.744, "api_call": 13070.152, "api_chunk": 13070.258, "api_content": 13093.705, "continuation": 17118.408, "api_end": 17186.176, "account": 17295.906, "terminal": 17305.626, "terminal_end": 18435.281, "account_end": 18444.483, "turn_result": 19162.973, "assistant_raw": 19201.819, "assistant_raw_end": 19586.413, "saved_SUCCEEDED": 19790.654, "submit_end": 19842.566, "evm": 19842.574, "history": 19904.174, "evm_end": 20003.516, "cloud_check_end": 20003.529, "http_out": 20003.898, "history_end": 20244.682}, "locks": [[10041.116, 0.453, 5.692], [10064.223, 0.315, 6.036], [10073.954, 0.01, 6.114], [10071.285, 0.332, 12.029], [10087.015, 0.011, 6.067], [10084.213, 0.387, 8.506], [10098.961, 0.01, 6.001], [10326.754, 0.016, 289.766], [10617.429, 0.009, 3.839], [10616.854, 0.015, 141.644], [10325.905, 0.017, 573.897], [10906.53, 0.013, 131.253], [11047.573, 0.01, 36.624], [11114.785, 0.012, 438.831], [11553.972, 0.014, 109.02], [10096.196, 0.339, 1566.501], [11666.825, 0.011, 6.509], [11663.697, 0.389, 20.72], [11688.333, 0.012, 7.143], [11742.335, 0.013, 194.514], [11937.185, 0.016, 619.059], [11685.589, 0.342, 870.35], [12560.93, 0.305, 6.843], [12574.506, 0.03, 7.887], [12629.494, 0.011, 6.113], [12636.915, 0.011, 238.51], [12877.311, 0.016, 6.987], [12885.722, 0.019, 119.724], [13006.7, 0.009, 6.331], [12571.904, 0.321, 451.47], [13029.736, 0.009, 6.377], [13049.327, 0.019, 7.603], [13027.217, 0.3, 29.456], [17189.532, 0.009, 6.546], [17187.077, 0.28, 8.746], [17247.417, 0.011, 6.254], [17296.932, 0.009, 6.948], [17306.834, 0.011, 1128.418], [18436.804, 0.012, 7.637], [18444.843, 0.015, 718.078], [19202.346, 0.011, 384.039], [19586.846, 0.018, 203.769], [17201.823, 41.902, 2598.732]], "saves": ["ACCEPTING", "READY", "ATTEMPTING", "SUCCEEDED"], "request": "67f7a71c96afac75", "peer": {"status": 200, "ms": 9.04, "during_gap": true}, "ids": ["msg_8342733e3b7929465b534b7d7b97b2aa", "msg_598307d882071a8d71be24aed3e66a03"], "final": "SUCCEEDED"}
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001\run_edge.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001\browser.py", line 281, in <module>
+    assert all(x["ids"]==verdict["final"] for x in verdict["terminal"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,45 @@
+{
+  "before_finish": true,
+  "checked": "2026-12-14 23:34:03.688809+05:00",
+  "plan_sha256": "e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954",
+  "plan_checked_twice": true,
+  "source": "f813895ddd27d417bfbc2333dfe97fb6ce6a5349c8d97d2aeafe9a31eefaa6a8",
+  "baseline": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+  "source_files": 459,
+  "directories": {
+    "parent": {
+      "before": 26,
+      "after": 26,
+      "added": [],
+      "removed": []
+    },
+    "root": {
+      "before": 237,
+      "after": 237,
+      "added": [],
+      "removed": []
+    },
+    "reports": {
+      "before": 233,
+      "after": 234,
+      "added": [
+        "ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001"
+      ],
+      "removed": []
+    }
+  },
+  "new_content": "Only this report and local isolation directories, own transfer pending. Finish by script only.",
+  "delta": [
+    "test_web_alarm_ultra_chat_ui.js",
+    "web_alarm/ui.py"
+  ],
+  "old_tests_exact_prefix": true,
+  "documents_same": 13,
+  "operational_servers_used": false,
+  "git": false,
+  "active_card": "37e8820ed89ee85e98ae0945dc2d887946e6a1afd9bdcff0596d13c285dc1557",
+  "launchers": {
+    "Start_WebAlarm_Standard.cmd": "d078f557930a0428790a1fdf4ba565f2c048f48ba8afc38ebd282218ff2f80e4",
+    "Start_WebAlarm_Test.cmd": "70259cf25d8f4a907133761585ef3572008edb88809c175396da3d21cc323df6"
+  }
+}

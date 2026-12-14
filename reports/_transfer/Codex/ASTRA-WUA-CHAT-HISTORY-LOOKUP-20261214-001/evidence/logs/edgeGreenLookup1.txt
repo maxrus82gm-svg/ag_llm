@@ -1,0 +1,28 @@
+seeded 222 legacy user rows + 1 verified pair
+EDGE Edg/159.0.4402.55
+after_reload {"oldVisible":50,"inViewport":true,"rows":51,"copies":1,"older":true,"title":"Чат 2","status":"Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.","error":"","draft":true,"locked":true,"pending":true,"accepted":false,"localPosts":0,"lookups":[[503,"turn_storage_unavailable"],[404,"turn_not_found"]],"elapsed":648.8000000119209,"first50Match":true,"realTitle":true,"correct":true}
+after_status {"oldVisible":50,"inViewport":true,"rows":51,"copies":1,"older":true,"title":"Чат 2","status":"Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.","error":"","draft":true,"locked":true,"pending":true,"accepted":false,"localPosts":0,"lookups":[[503,"turn_storage_unavailable"],[404,"turn_not_found"],[404,"turn_not_found"]],"elapsed":865.4000000059605,"first50Match":true,"realTitle":true,"correct":true}
+after_older {"oldVisible":100,"inViewport":true,"rows":101,"copies":1,"older":true,"title":"Чат 2","status":"Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.","error":"","draft":true,"locked":true,"pending":true,"accepted":false,"localPosts":0,"lookups":[[503,"turn_storage_unavailable"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"]],"elapsed":1238.7000000029802,"first50Match":true,"realTitle":true,"correct":true}
+after_refresh {"oldVisible":100,"inViewport":true,"rows":101,"copies":1,"older":true,"title":"Чат 2","status":"Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.","error":"","draft":true,"locked":true,"pending":true,"accepted":false,"localPosts":0,"lookups":[[503,"turn_storage_unavailable"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"]],"elapsed":2043.4000000059605,"first50Match":true,"realTitle":true,"correct":false}
+failed at manual refresh confirms 0 undefined refresh control 19
+
+SERVER {"case": {"name": "large-cold", "accept": 10, "gap": 4}, "ms": {"http_in": 0, "accept_hold": 0.006}, "locks": [], "saves": []}
+NODE_FAILURE 1 [1536:46404:1214/232348.914:ERROR:chrome\browser\task_manager\providers\fallback_task_provider.cc:12
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001\run_edge.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\dev\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\dev\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001\browser.py", line 262, in <module>
+    assert job.returncode==0
+           ^^^^^^^^^^^^^^^^^
+AssertionError
