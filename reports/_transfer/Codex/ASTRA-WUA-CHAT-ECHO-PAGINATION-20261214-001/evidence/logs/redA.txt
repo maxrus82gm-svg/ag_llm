@@ -1,0 +1,138 @@
+TAP version 13
+# A1 {"echo":false,"status":false,"draft":true,"readOnly":true,"posts":1,"ids":["msg_00000000000000000000000000000009","msg_00000000000000000000000000000010"],"scrollTop":13,"durable":2,"accepted":false,"finalCopies":1}
+# Subtest: H82 A1 page before Enter keeps exactly one pending message and reading position until RAW
+not ok 1 - H82 A1 page before Enter keeps exactly one pending message and reading position until RAW
+  ---
+  duration_ms: 37.5991
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2199:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        accepted: false,
+        draft: true,
+        durable: 2,
+    +   echo: false,
+    -   echo: true,
+        ids: [
+          'msg_00000000000000000000000000000009',
+          'msg_00000000000000000000000000000010',
+    -     'pending-52bc8f27-b7b5-4615-8344-293f89337df0'
+        ],
+        posts: 1,
+        readOnly: true,
+    +   scrollTop: 13,
+    +   status: false
+    -   scrollTop: 113,
+    -   status: true
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    echo: true
+    status: true
+    draft: true
+    readOnly: true
+    posts: 1
+    ids:
+      0: 'msg_00000000000000000000000000000009'
+      1: 'msg_00000000000000000000000000000010'
+      2: 'pending-52bc8f27-b7b5-4615-8344-293f89337df0'
+    scrollTop: 113
+    durable: 2
+    accepted: false
+  actual:
+    echo: false
+    status: false
+    draft: true
+    readOnly: true
+    posts: 1
+    ids:
+      0: 'msg_00000000000000000000000000000009'
+      1: 'msg_00000000000000000000000000000010'
+    scrollTop: 13
+    durable: 2
+    accepted: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2215:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# A2 {"echo":false,"status":false,"draft":true,"readOnly":true,"posts":1,"ids":["msg_00000000000000000000000000000009","msg_00000000000000000000000000000010"],"scrollTop":13,"durable":2,"accepted":false,"finalCopies":1}
+# Subtest: H82 A2 Enter before page keeps exactly one pending message and reading position until RAW
+not ok 2 - H82 A2 Enter before page keeps exactly one pending message and reading position until RAW
+  ---
+  duration_ms: 16.405
+  type: 'test'
+  location: '<scratch>\\dev\\test_web_alarm_ultra_chat_ui.js:2199:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        accepted: false,
+        draft: true,
+        durable: 2,
+    +   echo: false,
+    -   echo: true,
+        ids: [
+          'msg_00000000000000000000000000000009',
+          'msg_00000000000000000000000000000010',
+    -     'pending-27304cee-1c17-4993-bcd7-69b54de9fbe8'
+        ],
+        posts: 1,
+        readOnly: true,
+    +   scrollTop: 13,
+    +   status: false
+    -   scrollTop: 113,
+    -   status: true
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    echo: true
+    status: true
+    draft: true
+    readOnly: true
+    posts: 1
+    ids:
+      0: 'msg_00000000000000000000000000000009'
+      1: 'msg_00000000000000000000000000000010'
+      2: 'pending-27304cee-1c17-4993-bcd7-69b54de9fbe8'
+    scrollTop: 113
+    durable: 2
+    accepted: false
+  actual:
+    echo: false
+    status: false
+    draft: true
+    readOnly: true
+    posts: 1
+    ids:
+      0: 'msg_00000000000000000000000000000009'
+      1: 'msg_00000000000000000000000000000010'
+    scrollTop: 13
+    durable: 2
+    accepted: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\dev\test_web_alarm_ultra_chat_ui.js:2215:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 125.9707

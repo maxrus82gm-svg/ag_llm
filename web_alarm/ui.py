@@ -3794,8 +3794,18 @@ function showTurn(result,polling=false){
   chatTurn.state=result.state;
   chatTurn.cancellationPending=!!result.cancel_requested&&result.state==='ATTEMPTING';
   acceptChatDraft(result,turnScope());
+  const priorLive=chat.liveUser;
   chat.liveUser=chatTurn.ordinary&&result.state==='ATTEMPTING'&&!result.cancel_requested?result.user_message_id:null;
-  if(chatTurn.ordinary&&pending)chatEcho(turnPending());
+  if(chatTurn.ordinary&&pending){
+    // A status poll can follow a snapshot whose run index still inferred an interruption.
+    if(chat.liveUser&&chat.liveUser!==priorLive){
+      const index=chat.messages.findIndex(m=>m.role==='user'&&m.message_id===chat.liveUser&&m.outcome==='interrupted');
+      if(index>=0)$('chatHistory').children[index]?.replaceWith(chatMessage(chat.messages[index]));
+    }
+    // ACCEPTING may already identify a RAW without authorising draft removal.
+    const current=turnPending();
+    if(current?.key===pending.key)chatEcho({...current,userId:current.userId||result.user_message_id});
+  }
   renderColibriProgress(result);
   if(chatTurn.ordinary&&pending&&!pending.agent)showSavedChatAnswer(result);
   renderAgentTools(result);
@@ -3857,7 +3867,8 @@ async function checkTurn(manual=false){
   catch(e){if(current()){
     if(revision!==chatTurn.revision){checked();return}
     if(chatTurn.ordinary&&pending&&pending.key===turnPending()?.key&&e.code==='turn_not_found'){
-      chatEcho(pending);
+      // A peer may have attached the RAW id to this same key while the GET was outstanding.
+      chatEcho(turnPending());
       pollColibriProgress(turnBase(),turnScope(),pending.key);
     }
     text('chatTurnCheckResult',e.httpStatus===404?'Запрос ещё не найден. Исходный ключ сохранён; проверьте состояние перед повтором.':'Не удалось проверить состояние запроса. Автоматического повтора отправки нет.')
@@ -4419,7 +4430,7 @@ function chatNotices(list){
 }
 function clearChatHistory(title){
   chat.historyRevision++;
-  chat.openingHistory=true;
+  chat.openingHistory=true;chat.historyRefresh=null;
   chat.clock=null;chat.echo=null;chat.liveUser=null;
   chatTurn.busy=chatTurn.sending.has(turnScope());
   clearColibriProgressTimer();renderColibriProgress(null);
@@ -4485,7 +4496,7 @@ function validChatHistory(d){
   return Boolean(d&&['complete','partial','empty','too_large','unavailable'].includes(d.history_state)&&Array.isArray(d.messages)&&d.page&&typeof d.page.has_more==='boolean'&&
     d.messages.every(m=>m&&typeof m.message_id==='string'&&['user','assistant','system','tool'].includes(m.role)&&typeof m.outcome==='string'&&(typeof m.text==='string'||m.too_large_for_page===true)))
 }
-function renderChatHistory(data,older=false){
+function renderChatHistory(data,older=false,pending=null){
   text('chatTitle',data.chat?.title||chat.chats.find(c=>c.chat_id===chat.chat)?.title||'Диалог');
   if(chatTurn.compact&&typeof data.chat?.title==='string'){
     const item=chat.chats.find(c=>c.chat_id===chat.chat);
@@ -4502,9 +4513,15 @@ function renderChatHistory(data,older=false){
   if(data.outcome_source==='run_index_unavailable')notes.push(['info','Журнал запусков недоступен: исход старых ответов определён только по их тексту.']);
   chatNotices(notes);
   const box=$('chatScroll'),top=box.scrollTop||0,before=box.scrollHeight||0,follow=chat.openingHistory||chatAtBottom(box);
-  $('chatHistory').replaceChildren(...chat.messages.map(chatMessage));
-  const pending=turnPending();
-  if(chatTurn.ordinary&&pending?.userId)chatEcho(pending);
+  const list=$('chatHistory');
+  if(older&&chatTurn.ordinary){
+    // A cursor page precedes the current slice. Keep its tail (including the live echo) intact.
+    list.prepend(...data.messages.map(chatMessage));
+    if(pending?.userId)chatEcho(pending);
+  }else{
+    list.replaceChildren(...chat.messages.map(chatMessage));
+    if(chatTurn.ordinary)chatEcho(pending);
+  }
   $('chatOlder').hidden=!chat.page?.has_more;
   box.scrollTop=older?top+(box.scrollHeight||0)-before:follow?box.scrollHeight||0:top;
   chat.openingHistory=false;
@@ -4735,7 +4752,43 @@ function selectChat(id){
   if(modelChat()){try{localStorage.setItem(chatTurn.ordinary?'webAlarm.ordinaryChatSelection':'webAlarm.testChatSelection',JSON.stringify({workspace:chat.workspace,chat:id}))}catch(_){/* selection is a preference; blocked storage must not block history */}}
   renderChatList();clearChatHistory('Загружаем историю…');renderTurnComposer();return ((chatTurn.ordinary||chatTurn.testModelPreferences)?loadChatModel():Promise.resolve()).then(()=>loadChatHistory(false)).then(()=>checkTurn())
 }
+// A click during a tail refresh must use its *new* cursor. It cannot supersede
+// the receipt's snapshot, or append a page based on the old boundary.
 async function loadChatHistory(older){
+  if(!chatTurn.ordinary)return readChatHistory(older);
+  if(older){
+    const epoch=chat.epoch;
+    while(chat.historyRefresh){
+      await chat.historyRefresh;
+      if(epoch!==chat.epoch)return;
+    }
+    return readChatHistory(true);
+  }
+  const refresh=chat.historyRefresh=readChatHistory(false);
+  try{await refresh}finally{if(chat.historyRefresh===refresh)chat.historyRefresh=null}
+}
+function chatReadingPrefix(data){
+  // Keep the loaded prefix only across a complete, contiguous, append-only overlap.
+  if(!chatTurn.ordinary||chat.openingHistory||chatAtBottom($('chatScroll'))||
+     data.history_state!=='complete'||!data.page.has_more||!data.messages.length)return 0;
+  const start=chat.messages.findIndex(m=>m.message_id===data.messages[0].message_id);
+  if(start<=0||!Number.isSafeInteger(data.total_messages)||start+data.messages.length>data.total_messages)return 0;
+  return chat.messages.slice(start).every((m,i)=>m.message_id===data.messages[i]?.message_id)?start:0;
+}
+// The user RAW may be in a fresh snapshot before the POST receipt. History carries
+// no request keys. Resolve ambiguous IDs through the existing read-only Turn route.
+async function chatEchoIdentity(key){
+  let turn;
+  try{turn=await chatGet(turnBase()+'/by-key/'+encodeURIComponent(key))}
+  catch(e){
+    if(['turn_not_found','turn_acceptance_incomplete'].includes(e.code))return null;
+    throw e;
+  }
+  if(turn?.mode!=='ORDINARY'||turn.idempotency_key!==key||typeof turn.turn_id!=='string'||
+     typeof turn.user_message_id!=='string'||!turn.user_message_id)throw Error('Некорректный Turn');
+  return turn;
+}
+async function readChatHistory(older){
   if(!chat.workspace||!chat.chat||(older&&(chat.olderBusy||!chat.page?.next_before)))return;
   const epoch=chat.epoch,request=++chat.historyRevision;
   let path='/ultra/chat/workspaces/'+encodeURIComponent(chat.workspace)+'/chats/'+encodeURIComponent(chat.chat)+'/messages?limit='+CHAT_PAGE;
@@ -4743,10 +4796,30 @@ async function loadChatHistory(older){
   if(older){path+='&before='+encodeURIComponent(chat.page.next_before);chat.olderBusy=true;$('chatOlder').disabled=true}
   try{
     const data=await chatGet(path);
-    if(epoch!==chat.epoch||request!==chat.historyRevision)return;
+    const current=()=>epoch===chat.epoch&&request===chat.historyRevision;
+    if(!current())return;
     if(!validChatHistory(data))throw Error('Некорректный ответ сервера об истории диалога');
-    notice('chatError','');chat.messages=older?[...data.messages,...chat.messages]:data.messages;chat.page=data.page;
-    renderChatHistory(data,older);renderChatUsage(data.usage_summary);if(!older&&chatPreferencesLoadedFor!==turnScope())await loadChatPreferences()
+    let pending=chatTurn.ordinary?turnPending():null;
+    if(!older&&pending?.key&&!pending.agent&&!pending.userId){
+      const known=chat.echo?.echoKey===pending.key?new Set(chat.messages.map(m=>m.message_id)):null;
+      if(data.messages.some(m=>m.role==='user'&&!known?.has(m.message_id))){
+        const key=pending.key,turn=await chatEchoIdentity(key);
+        if(!current())return;
+        pending=turnPending();
+        if(pending?.key!==key)return;
+        if(turn&&!pending.userId){
+          // Display only. The normal receipt/status path still owns acceptance and the draft.
+          pending={...pending,userId:turn.user_message_id};
+          if(turn.state==='ATTEMPTING'&&!turn.cancel_requested)chat.liveUser=turn.user_message_id;
+        }
+      }
+    }
+    notice('chatError','');
+    const keep=older?0:chatReadingPrefix(data);
+    if(older)chat.messages=[...data.messages,...chat.messages];
+    else chat.messages=keep?[...chat.messages.slice(0,keep),...data.messages]:data.messages;
+    if(!keep)chat.page=data.page;
+    renderChatHistory(data,older,pending);renderChatUsage(data.usage_summary);if(!older&&chatPreferencesLoadedFor!==turnScope())await loadChatPreferences()
   }catch(e){if(epoch===chat.epoch&&request===chat.historyRevision)chatFailure(e)}
   finally{if(older&&epoch===chat.epoch&&request===chat.historyRevision){chat.olderBusy=false;$('chatOlder').disabled=false}}
 }
