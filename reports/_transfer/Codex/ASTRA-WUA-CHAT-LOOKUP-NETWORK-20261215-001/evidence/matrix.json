@@ -1,0 +1,140 @@
+[
+  {
+    "n": 1,
+    "name": "H84 A1 connection then 404 retains all 50 messages without refresh",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 2,
+    "name": "H84 A2 consecutive fetch rejections retains all 50 messages without refresh",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 3,
+    "name": "H84 A3 connection then HTTP 503 retains all 50 messages without refresh",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 4,
+    "name": "H84 A4 HTTP 503 then connection retains all 50 messages without refresh",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 5,
+    "name": "H84 A5 restored GET confirms the original Turn and preserves a later draft through completion",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 6,
+    "name": "H84 A6 own RAW already saved is never guessed during a connection loss",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 7,
+    "name": "H84 A7 identical text of another Turn is never guessed during a connection loss",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 8,
+    "name": "H84 A8 late network rejection cannot cross the epoch into another chat",
+    "h83": "PASS",
+    "final": "PASS"
+  },
+  {
+    "n": 9,
+    "name": "H84 A9 a TypeError in application code or a synchronous call failure is not a network rejection",
+    "h83": "PASS",
+    "final": "PASS"
+  },
+  {
+    "n": 10,
+    "name": "H84 A10 failures after headers, including TypeError from json(), never enable temporary fallback",
+    "h83": "PASS",
+    "final": "PASS"
+  },
+  {
+    "n": 11,
+    "name": "H84 expired read capability permits one retry, still scoped to the by-key transport",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 12,
+    "name": "H84 failed access renewal must not be mistaken for transport loss on the protected GET",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 13,
+    "name": "H84 network failure of messages itself remains a history error and does not consult the key",
+    "h83": "PASS",
+    "final": "PASS"
+  },
+  {
+    "n": 14,
+    "name": "H84 a late rejected read cannot overwrite a concurrent same-key acceptance and the new draft",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 15,
+    "name": "H84 a rejected poll is bounded in a reopened window and never schedules a submit",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 16,
+    "name": "H84 structured HTTP rejection and malformed data cannot impersonate a fetch failure",
+    "h83": "PASS",
+    "final": "PASS"
+  },
+  {
+    "n": 17,
+    "name": "H84 ordinary explicit recovery cannot submit after transport loss or conflicting HTTP code/status",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 18,
+    "name": "H84 explicit retry still permits a real 409 incomplete acceptance with the original payload",
+    "h83": "PASS",
+    "final": "PASS"
+  },
+  {
+    "n": 19,
+    "name": "H84 general api preserves GET, POST, HTTP errors, rejection identity and pre-fetch serialization failures",
+    "h83": "PASS",
+    "final": "PASS"
+  },
+  {
+    "n": 20,
+    "name": "H84 by-key errors cannot be borrowed from an unsuccessful capability renewal",
+    "h83": "FAIL",
+    "final": "PASS"
+  },
+  {
+    "n": 21,
+    "name": "H84 invalid renewed header is not a network loss when Fetch rejects its options",
+    "h83": "PASS",
+    "final": "PASS"
+  },
+  {
+    "n": 22,
+    "name": "H84 real 404 still permits deliberate recovery with the same key and payload",
+    "h83": "PASS",
+    "final": "PASS"
+  },
+  {
+    "n": 23,
+    "name": "H84 DOM network and timeout rejections recover while unrelated fetch errors stay visible",
+    "h83": "FAIL",
+    "final": "PASS"
+  }
+]

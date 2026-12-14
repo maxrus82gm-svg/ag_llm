@@ -1042,9 +1042,7 @@ function badge(s){
   const value=String(s??'Неизвестно');
   const b=element('span',statusLabel(value),'tag '+statusClass(value));b.setAttribute('title',value);return b
 }
-async function api(path,options={
-}
-){
+async function api(path,options={},mapFetchError){
   const {timeoutMs=15000,...requestOptions}=options;
   const controller=new AbortController();
   const timer=timeoutMs===null?null:setTimeout(()=>controller.abort(),timeoutMs);
@@ -1059,7 +1057,12 @@ async function api(path,options={
         ...opts.headers,'Content-Type':'application/json'
       }
     }
-    const r=await fetch(path,opts);
+    // Only the rejection of the response promise belongs to this boundary.
+    // Synchronous setup, decoding and HTTP errors keep their own semantics.
+    const response=fetch(path,opts);
+    let r;
+    try{r=await response}
+    catch(e){throw mapFetchError?mapFetchError(e):e}
     let data;
     try{
       data=await r.json()
@@ -3493,16 +3496,28 @@ const TURN_STATES=[...TURN_PENDING,'SUCCEEDED','FAILED','CANCELLED','UNKNOWN'];
 const CHAT_LOOKUP_WAIT='Состояние запроса временно недоступно. Ключ сохранён. Повторной отправки нет.';
 const CHAT_LOOKUP_ABSENT='Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.';
 const CHAT_LOOKUP_FAILED='Не удалось проверить состояние запроса. Автоматического повтора отправки нет.';
+class TurnLookupTransportError extends Error {}
+function turnFetchError(e){
+  // Fetch rejection can cross realms. Do not rely on an English browser message.
+  const kind=Object.prototype.toString.call(e);
+  if((kind==='[object Error]'||kind==='[object DOMException]')&&e.httpStatus==null&&!e.serverRejected&&
+     ['TypeError','AbortError','NetworkError','TimeoutError'].includes(e.name))
+    return new TurnLookupTransportError(CHAT_LOOKUP_WAIT,{cause:e});
+  return e;
+}
+function turnHttpError(e,status,code){
+  return e.serverRejected===true&&!e.chatAccessFailed&&e.httpStatus===status&&e.code===code;
+}
 function temporaryTurnLookup(e){
-  return (e.httpStatus===503&&e.code==='turn_storage_unavailable')||e.name==='AbortError';
+  return e instanceof TurnLookupTransportError||turnHttpError(e,503,'turn_storage_unavailable');
 }
-function missingTurn(e){
-  return e.httpStatus===404&&e.code==='turn_not_found';
-}
+function missingTurn(e){return turnHttpError(e,404,'turn_not_found')}
+function incompleteTurn(e){return turnHttpError(e,409,'turn_acceptance_incomplete')}
 // A successful by-key read can affect the draft as well as the history projection.
 // Validate it before either path can consume it. The selected model may have changed.
 async function readTurnByKey(base,pending,messages=chat.messages){
-  const turn=await chatGet(base+'/by-key/'+encodeURIComponent(pending.key));
+  const classify=chatTurn.ordinary&&!pending.agent?turnFetchError:undefined;
+  const turn=await chatGet(base+'/by-key/'+encodeURIComponent(pending.key),classify);
   if(chatTurn.ordinary&&!pending.agent){
     if(turn?.mode!=='ORDINARY'||turn.idempotency_key!==pending.key||!TURN_STATES.includes(turn.state)||
        typeof turn.turn_id!=='string'||!turn.turn_id.trim()||typeof turn.user_message_id!=='string'||!turn.user_message_id.trim()||
@@ -4003,7 +4018,11 @@ async function sendTurn(){
           acceptChatDraft(previous,scope);
           if(epoch===chat.epoch){showTurn(previous);await loadChatHistory(false)}return
         }
-      }catch(e){if(e.code!=='turn_not_found'&&e.code!=='turn_acceptance_incomplete')throw e}
+      }catch(e){
+        const retryable=ordinary&&!agentRequest?missingTurn(e)||incompleteTurn(e):
+          e.code==='turn_not_found'||e.code==='turn_acceptance_incomplete';
+        if(!retryable)throw e;
+      }
     }
     const request=modelChat()?{idempotency_key:pending.key,text:pending.text??value,model_ref:pending.model}:
       {idempotency_key:pending.key,text:value,model_ref:'local-test:v1',context_ref:'empty:v1',config_ref:'test-only:v1'};
@@ -4051,6 +4070,8 @@ function chatTime(value){return typeof value==='string'?value.replace('T',' ').s
 function chatCount(map){return Object.values(map||{}).reduce((sum,n)=>sum+(Number(n)||0),0)}
 async function loadChatAccess(){
   const access=await api('/ui/ultra-chat/capability').catch(error=>{
+    // A failed capability renewal is not a response from the protected resource.
+    if(error?.serverRejected)error.chatAccessFailed=true;
     chatTurn.accessUnconfirmed=true;renderTurnComposer();throw error
   }),c=access?.ultra_chat;
   chatTurn.accessUnconfirmed=c?.available!==true;
@@ -4081,13 +4102,18 @@ async function loadChatAccess(){
   if(!chat.token)throw Object.assign(Error(c.reason==='disabled'?'Чтение истории Чата Нейрополис выключено при запуске сервера.':
     c.reason==='non_loopback_bind'?'Чтение истории Чата Нейрополис недоступно: сервер запущен не на локальном адресе.':'Чтение истории Чата Нейрополис недоступно в этом режиме сервера.'),{chatUnavailable:true});
 }
-async function chatGet(path){
+async function chatGet(path,mapFetchError){
   if(!chat.token)await loadChatAccess();
-  try{return await api(path,{headers:{[CHAT_TOKEN_HEADER]:chat.token}})}
+  const read=()=>{
+    // Fetch can also reject with TypeError for an invalid header, even after renewal.
+    if(mapFetchError&&/[\0\r\n]|[^\x00-\xff]/.test(chat.token))throw Object.assign(Error(),{chatTokenRejected:true});
+    return api(path,{headers:{[CHAT_TOKEN_HEADER]:chat.token}},mapFetchError);
+  };
+  try{return await read()}
   catch(e){
     if(e.code!=='ultra_chat_token_invalid')throw e;
     chat.token=null;await loadChatAccess();// the server was restarted: one new capability, one repeat
-    try{return await api(path,{headers:{[CHAT_TOKEN_HEADER]:chat.token}})}
+    try{return await read()}
     catch(again){if(again.code==='ultra_chat_token_invalid'){chat.token=null;throw Object.assign(Error(),{chatTokenRejected:true})}throw again}
   }
 }
@@ -4815,7 +4841,7 @@ function chatReadingPrefix(data){
 async function chatEchoIdentity(pending,messages){
   try{return {turn:await readTurnByKey(turnBase(),pending,messages)}}
   catch(e){
-    if(missingTurn(e)||(e.httpStatus===409&&e.code==='turn_acceptance_incomplete'))return {};
+    if(missingTurn(e)||incompleteTurn(e))return {};
     if(temporaryTurnLookup(e))return {unavailable:true};
     throw e;
   }

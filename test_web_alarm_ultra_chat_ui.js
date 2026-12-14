@@ -2745,3 +2745,361 @@ test('H83 ambiguous oversized RAW and a timed-out lookup keep the real page, pen
   assert.equal(h.el('chatInput').readOnly,true);
   a.more(page([]));await a.loaded;await a.complete();assert.equal(echoPosts(h),1);
 });
+
+// H84: a rejected fetch has no HTTP response. Hold A's POST until B has measured all three views.
+const history84=()=>Array.from({length:50},(_,i)=>msg(100+i,i%2?'assistant':'user','old row '+i+'.',i%2?'completed':'request'));
+const offline84=()=>{throw new TypeError('Failed to fetch')};
+const missing84=()=>rejectedTurn('turn_not_found');
+async function open84(a,rows,failures){
+  let reads=0;
+  const h=harness({storage:a.storage,routes:ordinaryRoutes(true,{
+    [MESSAGES_A]:()=>withCursor(rows),
+    [a.lookup]:()=>{const reply=failures[reads++]||missing84;return reply()}
+  })});
+  await settle();
+  assert.equal(reads,2);
+  return h;
+}
+function snapshot84(h,a,rows){
+  const key=a.body.idempotency_key,scope=h.run('turnScope()'),input=h.el('chatInput');
+  const ids=echoIds(h).filter(id=>id!=='pending-'+key);
+  return {old:ids.length,order:ids.length===rows.length&&rows.every((m,i)=>m.message_id===ids[i]&&h.items()[i].textContent.includes(m.text)),
+    title:h.el('chatTitle').textContent,older:!h.el('chatOlder').hidden&&!h.el('chatOlder').disabled&&h.run('chat.page?.next_before')==='msg_cursor',
+    draft:input.value===a.user.text&&a.storage.get(scope+'.draft')===a.user.text,locked:input.readOnly,
+    pending:h.run('turnPending().key')===key&&!h.run('turnPending().accepted')&&!h.run('turnPending().userId'),
+    posts:[echoPosts(a.h),echoPosts(h)],copies:echoIds(h).filter(id=>id==='pending-'+key).length};
+}
+async function finish84(a,h){
+  a.more(page([]));await a.loaded;await a.complete();
+  h.routes.set(MESSAGES_A,()=>page([a.user,a.answer]));
+  h.run('syncChatPending({key:turnScope(),newValue:null})');await settle();
+  assert.deepEqual(echoIds(h),[a.user.message_id,a.answer.message_id]);
+  assert.equal(echoPosts(h)+echoPosts(a.h),1);
+}
+for(const [id,pair] of [
+  ['A1 connection then 404',[offline84,missing84]],
+  ['A2 consecutive fetch rejections',[offline84,()=>{throw new TypeError('Соединение прервано')}]],
+  ['A3 connection then HTTP 503',[offline84,()=>lookupFailure()]],
+  ['A4 HTTP 503 then connection',[()=>lookupFailure(),offline84]]
+]){
+  test('H84 '+id+' retains all 50 messages without refresh',async()=>{
+    const a=await pendingPage(),rows=history84(),h=await open84(a,rows,pair);
+    const initial=snapshot84(h,a,rows),status=h.el('chatTurnCheckResult').textContent,error=h.el('chatError').textContent;
+    await h.el('chatTurnCheck').onclick();
+    const manual=snapshot84(h,a,rows);
+    await h.el('chatRefresh').onclick();
+    const refresh=snapshot84(h,a,rows);
+    console.log('H84 '+id.slice(0,2),JSON.stringify({initial,manual,refresh,status,error}));
+    const expected={old:50,order:true,title:'Первый диалог',older:true,draft:true,locked:true,pending:true,posts:[1,0],copies:1};
+    assert.deepEqual(refresh,expected);
+    assert.deepEqual(initial,expected);
+    assert.deepEqual(manual,expected);
+    assert.equal(error,'');
+    assert.match(status,id.startsWith('A1')?/ещё не найден/:/временно недоступно/);
+    await finish84(a,h);
+    assert.equal(h.el('chatInput').value,'');
+  });
+}
+
+test('H84 A5 restored GET confirms the original Turn and preserves a later draft through completion',async()=>{
+  const a=await pendingPage(),rows=history84();
+  const h=await open84(a,rows,[offline84,offline84]);
+  assert.equal(snapshot84(h,a,rows).old,50);
+  h.routes.set(a.lookup,()=>a.turn('ATTEMPTING',{partial_answer:'restored stream'}));
+  h.routes.set(MESSAGES_A,()=>withCursor([...rows.slice(1),a.user]));
+  await h.el('chatTurnCheck').onclick();
+  assert.equal(h.run('turnPending().userId'),a.user.message_id);
+  assert.equal(h.el('chatInput').value,'');
+  assert.equal(h.el('chatInput').readOnly,false);
+  assert.match(h.el('chatColibriPartial').textContent,/restored stream/);
+  assert.equal(h.items().filter(n=>n.textContent.includes(a.user.text)).length,1);
+  h.el('chatInput').value='new text in B';h.el('chatInput').oninput();
+  await finish84(a,h);
+  assert.equal(h.el('chatInput').value,'new text in B');
+  assert.equal(a.storage.get(h.run('turnScope()')+'.draft'),'new text in B');
+});
+
+for(const ahead of [true,false]){
+  test('H84 '+(ahead?'A6 own RAW already saved':'A7 identical text of another Turn')+' is never guessed during a connection loss',async()=>{
+    const a=await pendingPage(),other=msg(25,'user',a.user.text,'interrupted');
+    const pageRows=ahead?[other,{...a.user,outcome:'interrupted'}]:[other];
+    const h=await open84(a,pageRows,[offline84,offline84]);
+    assert.deepEqual(echoIds(h),pageRows.map(m=>m.message_id));
+    assert.equal(h.run('turnPending().userId'),undefined);
+    assert.equal(h.run('chat.liveUser'),null);
+    assert.equal(h.el('chatInput').readOnly,true);
+    assert.match(h.el('chatTurnCheckResult').textContent,/временно недоступно/);
+    if(!ahead){
+      await h.el('chatTurnCheck').onclick();
+      assert.deepEqual(echoIds(h),[other.message_id,'pending-'+a.body.idempotency_key]);
+    }
+    h.routes.set(a.lookup,()=>a.turn('ATTEMPTING'));
+    h.routes.set(MESSAGES_A,()=>page([other,a.user]));
+    await h.el('chatTurnCheck').onclick();
+    assert.deepEqual(echoIds(h),[other.message_id,a.user.message_id]);
+    assert.equal(h.run('turnPending().userId'),a.user.message_id);
+    assert.match(h.items()[0].textContent,/Прервано/);
+    await finish84(a,h);
+  });
+}
+
+test('H84 A8 late network rejection cannot cross the epoch into another chat',async()=>{
+  const a=await pendingPage(),{h}=a;
+  let reject;
+  h.routes.set(MESSAGES_A,()=>withCursor([a.user]));
+  h.routes.set(a.lookup,()=>new Promise((_,fail)=>{reject=fail}));
+  const read=h.run('loadChatHistory(false)');await settle();assert.ok(reject);
+  await h.run("selectChat('chat_empty')");
+  const state=()=>['chatHistory','chatTitle','chatError','chatTurnCheckResult'].map(n=>h.el(n).textContent);
+  const snapshot=state();
+  reject(new TypeError('Failed to fetch'));await read;
+  assert.deepEqual(state(),snapshot);
+  assert.equal(h.run('turnPending()'),null);
+  a.more(page([]));await a.loaded;await a.complete();
+  assert.equal(echoPosts(h),1);
+});
+
+async function failedProjection84(a){
+  const {h,item,user,body}=a;
+  h.routes.set(MESSAGES_A,()=>page([user]));
+  await h.run('loadChatHistory(false)');
+  assert.deepEqual(echoIds(h),[item.message_id,'pending-'+body.idempotency_key]);
+  assert.ok(h.el('chatError').textContent);
+  assert.doesNotMatch(h.el('chatTurnCheckResult').textContent,/временно недоступно/);
+  assert.equal(h.run('turnPending().accepted'),undefined);
+  assert.equal(h.el('chatInput').value,user.text);
+  assert.equal(h.el('chatInput').readOnly,true);
+  assert.equal(echoPosts(h),1);
+}
+
+test('H84 A9 a TypeError in application code or a synchronous call failure is not a network rejection',async()=>{
+  const a=await pendingPage(),{h}=a;
+  const get=h.run('chatGet'),fetch=h.context.fetch;
+  h.context.chatGet=offline84;
+  await failedProjection84(a);
+  h.context.chatGet=get;
+  h.context.fetch=offline84;
+  await failedProjection84(a);
+  h.context.fetch=fetch;
+  h.routes.set(a.lookup,()=>a.turn('READY'));
+  h.run("const savedValidation=TURN_STATES.includes;TURN_STATES.includes=()=>{throw new TypeError('Failed to fetch')}");
+  await failedProjection84(a);
+  h.run("TURN_STATES.includes=savedValidation");
+  a.more(page([]));await a.loaded;await a.complete();
+});
+
+test('H84 A10 failures after headers, including TypeError from json(), never enable temporary fallback',async()=>{
+  const a=await pendingPage(),{h}=a;
+  const fetch=h.context.fetch;
+  for(const err of [new SyntaxError('unexpected EOF'),new TypeError('Failed to fetch'),Object.assign(Error(),{name:'AbortError'})]){
+    let decoded=0;
+    h.context.fetch=async (url,options)=>url===a.lookup?{ok:true,status:200,json:async()=>{decoded++;throw err}}:fetch(url,options);
+    await failedProjection84(a);
+    assert.equal(decoded,1);
+  }
+  h.context.fetch=fetch;
+  a.more(page([]));await a.loaded;await a.complete();
+});
+
+test('H84 expired read capability permits one retry, still scoped to the by-key transport',async()=>{
+  const a=await pendingPage(),{h,lookup,user}=a;
+  let reads=0;
+  h.routes.set(MESSAGES_A,()=>page([user]));
+  h.routes.set(lookup,()=>++reads===1?lookupFailure(403,'ultra_chat_token_invalid'):offline84());
+  await h.run('loadChatHistory(false)');
+  assert.equal(reads,2);
+  assert.deepEqual(echoIds(h),[user.message_id]);
+  assert.match(h.el('chatTurnCheckResult').textContent,/временно недоступно/);
+  assert.equal(h.run('turnPending().userId'),undefined);
+  a.more(page([]));await a.loaded;await a.complete();
+  assert.equal(echoPosts(h),1);
+});
+
+test('H84 failed access renewal must not be mistaken for transport loss on the protected GET',async()=>{
+  const a=await pendingPage(),{h}=a;
+  const capability='/ui/ultra-chat/capability',normal=h.routes.get(capability);
+  let renewals=0;
+  h.routes.set(a.lookup,()=>lookupFailure(403,'ultra_chat_token_invalid'));
+  for(const name of ['TypeError','AbortError']){
+    h.run("chat.token='T'.repeat(43)");
+    h.routes.set(capability,()=>{renewals++;throw Object.assign(Error('refresh failed'),{name})});
+    await failedProjection84(a);
+    assert.equal(h.run('chat.token'),null);
+  }
+  assert.equal(renewals,2);
+  h.routes.set(capability,normal);
+  a.more(page([]));await a.loaded;await a.complete();
+});
+
+test('H84 network failure of messages itself remains a history error and does not consult the key',async()=>{
+  const a=await pendingPage(),{h}=a;
+  let lookups=0;
+  h.routes.set(MESSAGES_A,offline84);
+  h.routes.set(a.lookup,()=>{lookups++;return missing84()});
+  const old=echoIds(h);
+  await h.run('loadChatHistory(false)');
+  assert.equal(lookups,0);
+  assert.deepEqual(echoIds(h),old);
+  assert.ok(h.el('chatError').textContent);
+  assert.equal(h.el('chatTurnCheckResult').textContent,'');
+  a.more(page([]));await a.loaded;await a.complete();
+});
+
+test('H84 a late rejected read cannot overwrite a concurrent same-key acceptance and the new draft',async()=>{
+  const a=await pendingPage(),{h,field,user}=a;
+  let reject;
+  h.routes.set(a.lookup,()=>new Promise((_,fail)=>{reject=fail}));
+  h.routes.set(MESSAGES_A,()=>page([user]));
+  const load=h.run('loadChatHistory(false)');await settle();assert.ok(reject);
+  h.run('showTurn('+JSON.stringify(a.turn('ATTEMPTING',{partial_answer:'part'}))+',true)');
+  field.value='later';field.oninput();
+  reject(new TypeError('network lost'));await load;
+  assert.deepEqual(echoIds(h),[user.message_id]);
+  assert.equal(h.el('chatError').textContent,'');
+  assert.equal(h.el('chatTurnCheckResult').textContent,'');
+  assert.equal(h.el('chatColibriPartial').textContent,'part');
+  a.more(page([]));await a.loaded;await a.complete();
+  assert.equal(field.value,'later');assert.equal(echoPosts(h),1);
+});
+
+test('H84 a rejected poll is bounded in a reopened window and never schedules a submit',async()=>{
+  const a=await pendingPage(),h=await open84(a,[a.item],[offline84,offline84]);
+  h.run('clearColibriProgressTimer()');
+  const pending=new Map();let sequence=0,reads=0;
+  h.context.setTimeout=(fn,ms)=>{pending.set(++sequence,{fn,ms});return sequence};
+  h.context.clearTimeout=id=>pending.delete(id);
+  h.routes.set(a.lookup,()=>{reads++;return offline84()});
+  await h.el('chatTurnCheck').onclick();
+  for(let n=0;n<12&&pending.size;n++){
+    assert.equal(pending.size,1);
+    const [id,timer]=pending.entries().next().value;
+    assert.ok(timer.ms===400||timer.ms===750);
+    pending.delete(id);await timer.fn();
+  }
+  assert.equal(reads,9);
+  assert.equal(pending.size,0);
+  assert.equal(h.el('chatInput').readOnly,true);
+  assert.equal(h.run('turnPending().key'),a.body.idempotency_key);
+  assert.equal(echoPosts(h),0);
+  await finish84(a,h);
+});
+
+test('H84 structured HTTP rejection and malformed data cannot impersonate a fetch failure',async()=>{
+  const a=await pendingPage(),{h}=a;
+  for(const bad of [lookupFailure(403,'access_denied'),lookupFailure(403,'turn_storage_unavailable'),
+    lookupFailure(503,'unknown'),{},null,a.turn('READY',{idempotency_key:'foreign'}),
+    a.turn('READY',{references:{model_ref:'wrong'}}),a.turn('BAD_STATE')]){
+    h.routes.set(a.lookup,()=>bad);
+    await failedProjection84(a);
+  }
+  for(const err of [Error('Failed to fetch'),{name:'TypeError'},Object.assign(new TypeError('denied'),{httpStatus:403,serverRejected:true})]){
+    h.routes.set(a.lookup,()=>{throw err});
+    await failedProjection84(a);
+  }
+  a.more(page([]));await a.loaded;await a.complete();
+});
+
+test('H84 ordinary explicit recovery cannot submit after transport loss or conflicting HTTP code/status',async()=>{
+  const a=await pendingPage(),h=await open84(a,[a.item],[missing84,missing84]);
+  h.routes.set(S5_TURN,()=>a.turn('ACCEPTING'));
+  let reads=0;
+  for(const reply of [offline84,()=>lookupFailure(403,'turn_not_found'),()=>lookupFailure(503,'turn_acceptance_incomplete')]){
+    h.routes.set(a.lookup,()=>{reads++;return reply()});
+    await h.el('chatSend').onclick();
+    assert.equal(echoPosts(h),0);
+    assert.equal(h.run('turnPending().key'),a.body.idempotency_key);
+  }
+  assert.equal(reads,3);
+  await finish84(a,h);
+});
+
+test('H84 explicit retry still permits a real 409 incomplete acceptance with the original payload',async()=>{
+  const a=await pendingPage(),h=await open84(a,[a.item],[missing84,missing84]);
+  const incomplete=()=>lookupFailure(409,'turn_acceptance_incomplete');
+  h.routes.set(a.lookup,incomplete);
+  await h.run('loadChatHistory(false)');
+  assert.equal(h.el('chatError').textContent,'');
+  assert.equal(echoPosts(h),0);
+  h.routes.set(S5_TURN,()=>a.turn('ACCEPTING'));
+  await h.el('chatSend').onclick();
+  assert.equal(echoPosts(h),1);
+  assert.deepEqual(JSON.parse(h.calls.find(c=>c.method==='POST'&&c.url===S5_TURN).body),a.body);
+  assert.equal(h.el('chatInput').readOnly,true);
+  a.more(page([]));await a.loaded;await a.complete();
+});
+
+test('H84 general api preserves GET, POST, HTTP errors, rejection identity and pre-fetch serialization failures',async()=>{
+  const h=harness({routes:ordinaryRoutes()});await settle();
+  const path='/fixture/contract',err=new TypeError('Failed to fetch');
+  h.routes.set(path,()=>{throw err});
+  for(const call of ["api('/fixture/contract')","api('/fixture/contract',{method:'POST',body:{a:1}})","chatGet('/fixture/contract')","chatPost('/fixture/contract',{a:1})"]){
+    await assert.rejects(h.run(call),e=>e===err&&!h.run('temporaryTurnLookup')(e));
+  }
+  assert.deepEqual(h.calls.filter(c=>c.url===path).map(c=>c.method),['GET','POST','GET','POST']);
+  h.routes.set(path,()=>lookupFailure(403,'access_denied'));
+  await assert.rejects(h.run("api('/fixture/contract')"),e=>e.serverRejected&&e.httpStatus===403&&e.code==='access_denied');
+  const count=h.calls.length;
+  await assert.rejects(h.run("api('/fixture/contract',{method:'POST',body:{big:1n}})"),e=>e.name==='TypeError'&&!h.run('temporaryTurnLookup')(e));
+  assert.equal(h.calls.length,count);
+  h.routes.set(path,opts=>({method:opts.method||'GET',body:opts.body||'',cache:opts.cache}));
+  assert.equal((await h.run("api('/fixture/contract')")).method,'GET');
+  const written=await h.run("api('/fixture/contract',{method:'POST',body:{a:1}})");
+  assert.equal(written.method,'POST');assert.equal(written.body,'{"a":1}');assert.equal(written.cache,'no-store');
+});
+
+test('H84 by-key errors cannot be borrowed from an unsuccessful capability renewal',async()=>{
+  const a=await pendingPage(),{h}=a;
+  const path='/ui/ultra-chat/capability',normal=h.routes.get(path);
+  h.routes.set(a.lookup,()=>lookupFailure(403,'ultra_chat_token_invalid'));
+  for(const reply of [lookupFailure(),missing84(),lookupFailure(409,'turn_acceptance_incomplete')]){
+    h.run("chat.token='T'.repeat(43)");
+    h.routes.set(path,()=>reply);
+    await failedProjection84(a);
+    assert.equal(h.run('chat.token'),null);
+  }
+  h.routes.set(path,normal);
+  a.more(page([]));await a.loaded;await a.complete();
+});
+
+test('H84 invalid renewed header is not a network loss when Fetch rejects its options',async()=>{
+  const a=await pendingPage(),{h}=a;
+  const path='/ui/ultra-chat/capability',normal=h.routes.get(path),fetch=h.context.fetch;
+  h.routes.set(a.lookup,()=>lookupFailure(403,'ultra_chat_token_invalid'));
+  h.routes.set(path,()=>({...normal(),...cap({token:TOKEN+'\ninvalid'})}));
+  h.context.fetch=async (url,options)=>{
+    if(url===a.lookup)new Headers(options.headers);
+    return fetch(url,options);
+  };
+  await failedProjection84(a);
+  h.context.fetch=fetch;h.routes.set(path,normal);
+  a.more(page([]));await a.loaded;await a.complete();
+});
+
+test('H84 real 404 still permits deliberate recovery with the same key and payload',async()=>{
+  const a=await pendingPage(),h=await open84(a,[a.item],[missing84,missing84]);
+  h.routes.set(S5_TURN,()=>a.turn('ACCEPTING'));
+  assert.equal(echoPosts(h),0);
+  await h.el('chatSend').onclick();
+  assert.equal(echoPosts(h),1);
+  assert.deepEqual(JSON.parse(h.calls.find(c=>c.method==='POST'&&c.url===S5_TURN).body),a.body);
+  a.more(page([]));await a.loaded;await a.complete();
+});
+
+test('H84 DOM network and timeout rejections recover while unrelated fetch errors stay visible',async()=>{
+  const a=await pendingPage(),{h}=a;
+  for(const name of ['NetworkError','TimeoutError']){
+    const failure=new DOMException('fixture',name);
+    h.routes.set(a.lookup,()=>{throw failure});
+    const rows=[msg(name==='TimeoutError'?65:64,'user',name,'request')];
+    h.routes.set(MESSAGES_A,()=>withCursor(rows));
+    await h.run('loadChatHistory(false)');
+    assert.deepEqual(echoIds(h),[rows[0].message_id,'pending-'+a.body.idempotency_key]);
+    assert.match(h.el('chatTurnCheckResult').textContent,/временно недоступно/);
+    assert.equal(h.el('chatError').textContent,'');
+  }
+  h.routes.set(a.lookup,()=>{throw new DOMException('fixture','SecurityError')});
+  await h.el('chatTurnCheck').onclick();
+  assert.match(h.el('chatTurnCheckResult').textContent,/Не удалось/);
+  assert.equal(echoPosts(h),1);
+  a.more(page([]));await a.loaded;await a.complete();
+});

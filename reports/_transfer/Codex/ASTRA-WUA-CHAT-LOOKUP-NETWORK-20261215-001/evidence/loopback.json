@@ -1,0 +1,165 @@
+{
+  "edgeGreenC1": {
+    "exit": 1,
+    "reload_ms": [],
+    "close_ms": [
+      1797276911072
+    ],
+    "traceback_mentions": 4,
+    "observations": [
+      {
+        "method": "GET",
+        "kind": "other",
+        "start_ms": 1797276905823,
+        "error": "ConnectionAbortedError",
+        "winerror": 10053,
+        "phase": [
+          [
+            "trace_request",
+            164
+          ],
+          [
+            "_ultra_chat_request",
+            1384
+          ],
+          [
+            "_send_json",
+            1275
+          ],
+          [
+            "write",
+            845
+          ]
+        ],
+        "end_ms": 1797276912780,
+        "start_minus_close": -5249,
+        "end_minus_close": 1708
+      }
+    ],
+    "write_errors": [],
+    "loopback_entries": 36,
+    "log": "evidence/runs/edgeGreenC1.txt",
+    "driver": "evidence/iterations/browser.initial.py.txt",
+    "outcome": "AssertionError",
+    "details": [
+      "failed at complete page confirms 0 undefined complete page 21",
+      "web_alarm.server.ApiError: Chat storage could not be verified",
+      "KeyError: 'turn_fd4a915c20e2c7b9e8eb7e18a83482f6105a01acdb26ee1a9c17430f338c96a6'"
+    ]
+  },
+  "edgeGreenC2": {
+    "exit": 1,
+    "reload_ms": [],
+    "close_ms": [],
+    "traceback_mentions": 1,
+    "observations": [],
+    "write_errors": [],
+    "loopback_entries": 0,
+    "log": "evidence/runs/edgeGreenC2.txt",
+    "driver": "evidence/iterations/browser.initial.py.txt",
+    "outcome": "TimeoutError: timed out",
+    "details": [
+      "KeyError: 'turn_1444ffff541a8c8d48941bf53cd810074bb0cd8f4cdb03ecf0cb53bc4783e012'",
+      "TimeoutError: timed out"
+    ]
+  },
+  "edgeGreenLookup1": {
+    "exit": 0,
+    "reload_ms": [
+      1797276715810
+    ],
+    "close_ms": [
+      1797276733747
+    ],
+    "traceback_mentions": 0,
+    "observations": [],
+    "write_errors": [],
+    "loopback_entries": 106,
+    "log": "evidence/runs/edgeGreenLookup1.txt",
+    "driver": "evidence/iterations/browser.initial.py.txt",
+    "outcome": "PASS 1 POST / 1 mock call / 1 ledger attempt / 2 new RAW",
+    "details": []
+  },
+  "edgeGreenNetwork1": {
+    "exit": 0,
+    "reload_ms": [
+      1797276635660
+    ],
+    "close_ms": [
+      1797276653484
+    ],
+    "traceback_mentions": 0,
+    "observations": [],
+    "write_errors": [],
+    "loopback_entries": 107,
+    "log": "evidence/runs/edgeGreenNetwork1.txt",
+    "driver": "evidence/iterations/browser.initial.py.txt",
+    "outcome": "PASS 1 POST / 1 mock call / 1 ledger attempt / 2 new RAW",
+    "details": []
+  },
+  "edgeGreenRecovery1": {
+    "exit": 0,
+    "reload_ms": [
+      1797277150022,
+      1797277157217
+    ],
+    "close_ms": [
+      1797277167180
+    ],
+    "traceback_mentions": 0,
+    "observations": [],
+    "write_errors": [],
+    "loopback_entries": 117,
+    "log": "evidence/runs/edgeGreenRecovery1.txt",
+    "driver": "evidence/iterations/browser.initial.py.txt",
+    "outcome": "PASS 1 POST / 1 mock call / 1 ledger attempt / 2 new RAW",
+    "details": []
+  },
+  "edgeGreenRetryC1": {
+    "exit": 0,
+    "reload_ms": [],
+    "close_ms": [
+      1797277363679
+    ],
+    "traceback_mentions": 0,
+    "observations": [],
+    "write_errors": [],
+    "loopback_entries": 36,
+    "log": "evidence/runs/edgeGreenRetryC1.txt",
+    "driver": "browser.py",
+    "outcome": "PASS 1 POST / 1 mock call / 1 ledger attempt / 2 new RAW",
+    "details": []
+  },
+  "edgeGreenRetryC2": {
+    "exit": 0,
+    "reload_ms": [],
+    "close_ms": [
+      1797277422673
+    ],
+    "traceback_mentions": 0,
+    "observations": [],
+    "write_errors": [],
+    "loopback_entries": 36,
+    "log": "evidence/runs/edgeGreenRetryC2.txt",
+    "driver": "browser.py",
+    "outcome": "PASS 1 POST / 1 mock call / 1 ledger attempt / 2 new RAW",
+    "details": []
+  },
+  "edgeRedNetwork1": {
+    "exit": 1,
+    "reload_ms": [
+      1797276164428
+    ],
+    "close_ms": [
+      1797276180230
+    ],
+    "traceback_mentions": 0,
+    "observations": [],
+    "write_errors": [],
+    "loopback_entries": 100,
+    "log": "evidence/runs/edgeRedNetwork1.txt",
+    "driver": "evidence/iterations/browser.initial.py.txt",
+    "outcome": "AssertionError: WEB_53 ConnectionClosed",
+    "details": []
+  }
+}
