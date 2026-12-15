@@ -3104,6 +3104,97 @@ test('H84 DOM network and timeout rejections recover while unrelated fetch error
   a.more(page([]));await a.loaded;await a.complete();
 });
 
+function virtualPage(start,total=2000,version='raw-a',count=50){
+  const rows=Array.from({length:Math.min(count,total-start)},(_,i)=>msg(start+i,'assistant','Row '+(start+i),'completed'));
+  return page(rows,{total_messages:total,page:{offset:start,version,limit:50,returned:rows.length,
+    has_more:start>0,next_before:start>0?rows[0].message_id:null}});
+}
+async function virtualChat(){
+  const h=harness({routes:ordinaryRoutes(true,{[MESSAGES_A]:()=>virtualPage(1950)})});
+  const box=h.el('chatScroll');
+  Object.assign(box,{clientHeight:600,clientWidth:840,scrollTop:0});
+  Object.defineProperty(box,'scrollHeight',{get:()=>2000*140});
+  await settle();
+  return h;
+}
+test('older page delivered before the scroll event keeps the actual reading position',async()=>{
+  const h=await virtualChat(), box=h.el('chatScroll');
+  const top=h.run('chat.viewport.y[1990]+17');
+  box.scrollTop=top;
+  h.run('startChatViewport('+JSON.stringify(virtualPage(1900))+',true,null,false)');
+  assert.equal(box.scrollTop,top);
+  assert.equal(h.run('chat.viewport.anchor.id'),msg(1990).message_id);
+  assert.equal(h.run('chat.viewport.rows.size'),100);
+});
+test('virtual history requests a distant slice directly, keeps the tail and discards a late page',async()=>{
+  const h=await virtualChat();
+  assert.ok(h.items().length>0&&h.items().length<30);
+  assert.equal(h.items().at(-1).getAttribute('data-message'),msg(1999).message_id);
+  const request=MESSAGES_A+'&offset=500';
+  h.routes.set(request,()=>virtualPage(500));
+  await h.run('loadChatRange(chat.viewport,500)');await settle();
+  assert.equal(h.run('chat.viewport.rows.get(500).text'),'Row 500');
+  assert.equal(h.run('chat.viewport.rows.get(1999).text'),'Row 1999');
+  assert.deepEqual(h.chatCalls().filter(x=>x.url.includes('&offset')).map(x=>x.url),[request]);
+  let release;
+  h.routes.set(MESSAGES_A+'&offset=250',()=>new Promise(resolve=>release=resolve));
+  const stale=h.run('loadChatRange(chat.viewport,250)');await settle();
+  h.run('++chat.epoch;clearChatHistory("Другой диалог")');
+  release(virtualPage(250));await stale;
+  assert.equal(h.items().length,0);
+  assert.equal(h.el('chatHistory').style.paddingTop,'');
+});
+test('virtual history rejects a foreign page and never splices a changed version',async()=>{
+  const h=await virtualChat();
+  const before=h.run('chat.viewport');
+  h.routes.set(MESSAGES_A+'&offset=250',()=>({...virtualPage(250),chat_id:'foreign'}));
+  await h.run('loadChatRange(chat.viewport,250)');
+  assert.equal(before.rows.has(250),false);
+  assert.ok(h.el('chatError').textContent);
+  h.routes.set(MESSAGES_A+'&offset=100',()=>virtualPage(100,2000,'raw-b'));
+  h.routes.set(MESSAGES_A,()=>virtualPage(1950,2000,'raw-b'));
+  await h.run('loadChatRange(chat.viewport,100)');await settle();
+  assert.equal(before.rows.has(100),false);
+  assert.equal(h.run('chat.viewport.version'),'raw-b');
+});
+test('virtual history on access denial preserves only the mounted snapshot and cannot expose other pages',async()=>{
+  const h=await virtualChat(),before=echoIds(h);
+  h.routes.set(MESSAGES_A+'&offset=400',()=>lookupFailure(403,'access_denied'));
+  await h.run('loadChatRange(chat.viewport,400)');
+  assert.deepEqual(echoIds(h),before);
+  assert.equal(h.run('chat.viewport'),null);
+  assert.equal(h.run('chat.messages.length'),before.length);
+  assert.equal(h.el('chatFind').hidden,true);
+  assert.equal(h.el('chatOlder').hidden,true);
+  assert.match(h.el('chatError').textContent,/не разрешил/);
+});
+test('a recovered draft is distinct from a saved answer, remains copyable, and is scoped to the request',async()=>{
+  const {h,turn,more,loaded,complete}=await pendingPage();
+  const event=turn('ATTEMPTING',{execution_mode:'REAL',partial_answer:'фрагмент',recovery_status:'unsaved',confirmed_bytes:4});
+  const show=props=>h.run('showTurn('+JSON.stringify({...event,...props})+',true)');
+  show({});
+  assert.match(h.el('chatRecovery').textContent,/Часть ответа пока не сохранена/);
+  show({state:'UNKNOWN',draft_answer:'часть 🌱',recovery_status:'confirmed',confirmed_bytes:15});
+  assert.match(h.el('chatColibriPartialLabel').textContent,/Прерванный ответ.*черновик/);
+  assert.equal(h.el('chatColibriPartial').textContent,'часть 🌱');
+  let copied;h.context.navigator.clipboard.writeText=async t=>{copied=t};
+  await h.el('chatCopyPartial').onclick();
+  assert.equal(copied,'часть 🌱');
+  assert.equal(h.items().filter(n=>n.textContent.includes('часть')).length,0);
+  h.run('renderColibriProgress('+JSON.stringify({...event,state:'UNKNOWN',idempotency_key:'foreign',draft_answer:'не моё'})+')');
+  assert.equal(h.el('chatColibriProgress').hidden,true);
+  more(page([]));await loaded;await complete();
+});
+test('shutdown explains outstanding writes and leaves recovery controls enabled',async()=>{
+  const h=harness({routes:ordinaryRoutes()});await settle();
+  for(const [code,re] of [['chat_recovery_pending',/Дождитесь/],['chat_recovery_unsaved',/скопируйте/i]]){
+    h.routes.set('/ui/shutdown',()=>lookupFailure(409,code));
+    await h.el('shutdownWebAlarm').onclick();
+    assert.match(h.el('shutdownResult').textContent,re);
+    assert.equal(h.el('shutdownWebAlarm').disabled,false);
+  }
+});
+
 // H85. Observe the actual Ordinary controls, including transitions while A's POST is still open.
 for(const mode of ['PROTOCOL_TEST','REAL','CLOUDRU_REAL']){
   test('H85 '+mode+' renders only public content before completion and clears it on a terminal error',async()=>{
@@ -3202,4 +3293,90 @@ test('H85 direct partial requires the active request, its actual direct model an
     show(bad);assert.equal(h.el('chatColibriProgress').hidden,true);
   }
   more(page([]));await loaded;await complete();
+});
+
+const limitPath='/ultra/chat/workspaces/ws_a/chats/chat_a/settings';
+function limitFixture(changes={}){
+  return {settings:{compression_threshold_tokens:250000,answer_tokens:10000},limits:{
+    model:'gigachat_2_pro',source:'STANDARD',http_bytes:4096,question_bytes:2048,system_bytes:2048,
+    request:{max_request_bytes:4096,max_message_bytes:2048,max_messages:32,max_output_tokens:128},
+    ...changes}};
+}
+test('Limits: UTF-8 bytes and JSON POST are distinct, both guarded before a new key',async()=>{
+  const h=harness({routes:ordinaryRoutes(true,{[limitPath]:()=>limitFixture()})});await settle();
+  const field=h.el('chatInput'),meter=h.el('chatByteCount');
+  for(const n of [2047,2048,2049]){
+    field.value='я'.repeat(1021)+'🌱'+'x'.repeat(n-2046);field.oninput();
+    assert.match(meter.textContent,new RegExp(n+' / 2048'));
+    assert.equal(meter.getAttribute('data-warning'),String(n===2049));
+  }
+  await h.el('chatSend').onclick();
+  assert.equal(echoPosts(h),0);assert.equal(h.run('turnPending()'),null);
+  assert.match(h.el('chatTurnStatus').textContent,/Модели не отправлено/);
+  field.value='\x01'.repeat(700);field.oninput();
+  assert.match(meter.textContent,/HTTP POST/);
+  await h.el('chatSend').onclick();assert.equal(echoPosts(h),0);
+  assert.equal(h.run('readChatDraft()'),field.value);
+});
+test('Limits: context refusal releases editing and keeps a more recent draft across F5',async()=>{
+  let release;
+  const storage=new Map(),routes=ordinaryRoutes(true,{
+    [limitPath]:()=>limitFixture(),[S5_TURN]:()=>new Promise(resolve=>{release=resolve})});
+  const h=harness({routes,storage});await settle();
+  const field=h.el('chatInput');field.value='?';field.oninput();
+  const flight=h.el('chatSend').onclick();await settle();
+  storage.set(h.run('chatDraftKey()'),'черновик 🌱');
+  release({httpError:true,status:400,data:{error:{code:'limit_assistant',details:{reason:'2049/2048'}}}});
+  await flight;
+  assert.equal(field.readOnly,false);
+  assert.match(h.el('chatTurnStatus').textContent,/Предыдущий ответ.*2049\/2048/);
+  assert.equal(h.run('turnPending()'),null);assert.equal(field.value,'черновик 🌱');
+  let copied;h.context.navigator.clipboard.writeText=async t=>{copied=t};
+  await h.el('chatCopyDraft').onclick();assert.equal(copied,field.value);
+  h.context.window.confirm=()=>false;
+  await h.el('chatContinueNew').onclick();assert.equal(echoPosts(h),1);
+  const reopened=harness({routes,storage});await settle();
+  assert.equal(reopened.el('chatInput').value,'черновик 🌱');assert.equal(echoPosts(reopened),0);
+});
+test('Limits: model change discards stale measurement, retaining unsaved preferences',async()=>{
+  const modelPath=limitPath.replace('settings','model');
+  let selected='gigachat_2_pro',stale;
+  const routes=ordinaryRoutes(true,{
+    '/ui/ultra-chat/capability':()=>({...cap(),turn_test:{mode:'ORDINARY',available:true,chat_preferences:true,
+      execution_mode:'OFFLINE_APPLICATION',models:[{model_id:'gigachat_2_pro',display_name:'Pro'},
+        {model_id:'gigachat_ultra',display_name:'Ultra'}]}}),
+    [modelPath]:opts=>{if(opts.method==='POST')selected=JSON.parse(opts.body).model_ref;return {model_ref:selected,persisted:true}},
+    [limitPath]:()=>limitFixture({model:selected}),
+    [limitPath+'?limits=1']:()=>selected==='gigachat_2_pro'?new Promise(resolve=>{stale=resolve}):
+      limitFixture({model:selected,usage:{messages:34,files:32,bytes:999,envelope:600}})});
+  const h=harness({routes});await settle();
+  h.el('chatAnswerTokens').value='777';
+  h.el('chatPreferences').open=true;h.el('chatLimits').open=true;
+  h.el('chatLimits').ontoggle();await settle();
+  await h.el('chatModelPick').onclick();await settle();
+  await h.el('chatModelMenu').children.find(b=>b.getAttribute('data-model-id')==='gigachat_ultra').onclick();await settle();
+  stale(limitFixture({usage:{messages:2,files:0,bytes:0}}));await settle();
+  assert.match(h.el('chatLimitSource').textContent,/Ultra/);
+  assert.match(h.el('chatLimitRows').textContent,/занято 34.*превышение 2/);
+  assert.match(h.el('chatByteCount').textContent,/Слишком много сообщений/);
+  assert.equal(h.el('chatAnswerTokens').value,'777');
+  assert.equal(echoPosts(h),0);
+});
+test('Limits: provider 503 belongs to the confirmed user RAW, not a local status error',async()=>{
+  const a=msg(1,'user','old','no_answer',{diagnostic_code:'provider_http_503'});
+  const h=harness({routes:ordinaryRoutes(true,{[MESSAGES_A]:()=>page([a])})});await settle();
+  assert.match(h.items()[0].textContent,/Провайдер получил запрос.*HTTP 503/);
+});
+
+test('Limits: metadata errors are distinct from transport errors, without reflecting server content',async()=>{
+  const refusal=()=>({httpError:true,status:400,data:{error:{code:'limit_metadata',message:'private',details:{reason:'private'}}}});
+  const routes=ordinaryRoutes(true,{[limitPath]:opts=>opts.method==='POST'?refusal():limitFixture(),
+    [S5_TURN]:refusal});
+  const h=harness({routes});await settle();
+  await h.el('chatPreferencesSave').onclick();
+  assert.match(h.el('chatPreferencesStatus').textContent,/Метаданные/);
+  h.el('chatInput').value='?';h.el('chatInput').oninput();await h.el('chatSend').onclick();
+  assert.match(h.el('chatTurnStatus').textContent,/Модели не отправлено.*Метаданные/);
+  assert.doesNotMatch(h.el('chatTurnStatus').textContent,/private/);
+  assert.equal(h.el('chatInput').value,'?');assert.equal(h.run('turnPending()'),null)
 });

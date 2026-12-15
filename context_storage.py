@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import errno
+import hashlib
 import json
 import logging
 import os
@@ -1352,9 +1353,10 @@ DEFAULT_READ_LIMITS = ReadLimits()
 class StorageReadError(Exception):
     """A refused or impossible bounded read. ``code`` is safe to show; the message never carries a path."""
 
-    def __init__(self, code: str) -> None:
+    def __init__(self, code: str, *, limit: str | None = None) -> None:
         super().__init__(code)
         self.code = code
+        self.limit = limit
 
 
 def _is_link_or_reparse(st: os.stat_result) -> bool:
@@ -1389,6 +1391,46 @@ if os.name == "nt":
         wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
     ]
     _kernel32.GetFileInformationByHandleEx.restype = wintypes.BOOL
+
+    class _FileIdentity(ctypes.Structure):
+        _fields_ = [(name, wintypes.DWORD) for name in (
+            "attributes", "created_low", "created_high", "access_low", "access_high", "write_low",
+            "write_high", "volume", "size_high", "size_low", "links", "index_high", "index_low")]
+
+    _kernel32.GetFileInformationByHandle.argtypes = [wintypes.HANDLE, ctypes.POINTER(_FileIdentity)]
+    _kernel32.GetFileInformationByHandle.restype = wintypes.BOOL
+
+    def _history_file(anchor, parts, limit, prior):
+        # Open for DATA on every hit (not just attributes): revoked ACLs and exclusive
+        # writers must still be respected. Do not cache while another handle can write.
+        try:
+            handle = _winapi.CreateFile(os.path.join(anchor.root, *parts), _GENERIC_READ, 1 | 4, 0,
+                                        _OPEN_EXISTING, _FLAG_OPEN_REPARSE_POINT, 0)
+        except OSError:
+            return _read_file_bounded(anchor, parts, limit), None
+        try:
+            identity, times = _FileIdentity(), _FileBasicInfo()
+            stamp = None
+            if (_kernel32.GetFileInformationByHandle(handle, ctypes.byref(identity))
+                    and _kernel32.GetFileInformationByHandleEx(handle, 0, ctypes.byref(times), ctypes.sizeof(times))
+                    and identity.links == 1 and not times.attributes & _FILE_ATTRIBUTE_REPARSE_POINT
+                    and times.change and (identity.index_low or identity.index_high)):
+                size = identity.size_high << 32 | identity.size_low
+                stamp = (identity.volume, identity.index_high, identity.index_low,
+                         times.creation, times.write, times.change, size)
+                if prior is not None and prior.stamp == stamp and size <= limit:
+                    return None, stamp
+            fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+            handle = None  # The descriptor owns the same handle from here on.
+            try:
+                return _read_handle_bounded(anchor, parts, limit, fd), stamp
+            finally:
+                os.close(fd)
+        except OSError:
+            raise StorageReadError("unreadable") from None
+        finally:
+            if handle is not None:
+                _winapi.CloseHandle(handle)
 
     def _raw_file_stamp(path: str, st: os.stat_result) -> tuple | None:
         # Windows st_ctime is creation time. A same-size restore can preserve both that and
@@ -1443,6 +1485,24 @@ else:
 
     def _raw_file_stamp(path: str, st: os.stat_result) -> tuple:
         return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
+    def _history_file(anchor, parts, limit, prior):
+        try:
+            fd = _open_file_no_follow(anchor.path(parts))
+            try:
+                info = os.fstat(fd)
+                stamp = _raw_file_stamp("", info)
+                if (prior is not None and prior.stamp == stamp and stat.S_ISREG(info.st_mode)
+                        and info.st_nlink == 1 and info.st_size <= limit):
+                    return None, stamp
+                data = _read_handle_bounded(anchor, parts, limit, fd)
+                return data, stamp if stamp == _raw_file_stamp("", os.fstat(fd)) else None
+            finally:
+                os.close(fd)
+        except FileNotFoundError:
+            raise StorageReadError("missing") from None
+        except OSError:
+            raise StorageReadError("unreadable") from None
 
     def _final_path_of_fd(fd: int) -> str:
         try:
@@ -1539,6 +1599,13 @@ def _read_file_bounded(anchor: _StorageAnchor, parts: tuple[str, ...], limit: in
         # A directory, a junction or a link in the final position cannot be opened as a regular file.
         raise StorageReadError("unreadable") from None
     try:
+        return _read_handle_bounded(anchor, parts, limit, fd)
+    finally:
+        os.close(fd)
+
+
+def _read_handle_bounded(anchor, parts, limit, fd):
+    try:
         st = os.fstat(fd)
         if _is_link_or_reparse(st) or not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
             raise StorageReadError("unsafe_storage_link")
@@ -1552,8 +1619,6 @@ def _read_file_bounded(anchor: _StorageAnchor, parts: tuple[str, ...], limit: in
         return data
     except OSError:
         raise StorageReadError("unreadable") from None
-    finally:
-        os.close(fd)
 
 
 def _decode_json(data: bytes) -> Any:
@@ -1733,18 +1798,34 @@ def _message_problem(data: Any, message_id: str, chat_id: str, workspace_id: str
     return None
 
 
+def _history_order(items):
+    """Resolve ordering and all conflicting groups before selecting any page."""
+    positions = Counter(item["raw_seq"] for item in items if "raw_seq" in item)
+    ordered, duplicates = [], []
+    for item in sorted(items, key=_raw_order):
+        target = duplicates if positions[item.get("raw_seq")] > 1 else ordered
+        target.append(item["message_id"])
+    return tuple(ordered), tuple(duplicates)
+
+
 def read_chat_history_bounded(
     workspace_root: str | Path,
     chat_id: str,
     *,
     limits: ReadLimits = DEFAULT_READ_LIMITS,
+    cache=None,
+    page: tuple[str | int | None, int] | None = None,
+    summary: bool = False,
 ) -> dict[str, Any]:
     """All valid RAW messages of one chat in display order, with counted exclusions, under hard I/O limits.
 
     The listing is refused above ``max_message_files`` entries and the whole history above ``max_history_bytes``;
     a single file above ``max_message_bytes`` is excluded unread. Reading stops at the byte budget even if files
-    grow after they were listed. For display only: the model context keeps its own fail-closed path.
+    grow after they were listed. With an optional cache, even hits are charged exactly the RAW file size.
+    The page and activity projections use that verified index. Context always requests the full history.
     """
+    if cache is None and (page is not None or summary):
+        raise ValueError("A projection requires an index")
     if not isinstance(chat_id, str) or not _CHAT_ID_RE.fullmatch(chat_id):
         raise StorageReadError("invalid_chat_id")
     anchor, identity = _open_workspace_bounded(workspace_root, limits)
@@ -1771,7 +1852,7 @@ def read_chat_history_bounded(
         if exc.code == "missing":
             entries = []
         elif exc.code == "listing_too_large":
-            raise StorageReadError("history_too_large") from None
+            raise StorageReadError("history_too_large", limit="files") from None
         else:
             raise
     excluded: dict[str, int] = {}
@@ -1803,18 +1884,30 @@ def read_chat_history_bounded(
         listed_bytes += size
         candidates.append(message_id)
     if listed_bytes > limits.max_history_bytes:
-        raise StorageReadError("history_too_large")
+        raise StorageReadError("history_too_large", limit="bytes")
     budget = limits.max_history_bytes
-    messages: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    positions: Counter[int] = Counter()
+    scan = cache.start((os.getpid(), anchor.final, workspace_id, chat_id)) if cache is not None else None
+    records = {}
+    seen = scan.records if scan else records
     for message_id in candidates:
         cap = min(limits.max_message_bytes, budget)
+        parts = messages_parts + (message_id + ".json",)
+        if message_id in seen:
+            exclude("duplicate_id", message_id)
+            continue
         try:
-            data = _read_file_bounded(anchor, messages_parts + (message_id + ".json",), cap)
+            if scan:
+                prior = scan.previous(message_id)
+                data, stamp = _history_file(anchor, parts, cap, prior)
+                if data is None:
+                    budget -= prior.length
+                    scan.records[message_id] = prior
+                    continue
+            else:
+                data = _read_file_bounded(anchor, parts, cap)
         except StorageReadError as exc:
             if exc.code == "too_large" and cap < limits.max_message_bytes:
-                raise StorageReadError("history_too_large") from None
+                raise StorageReadError("history_too_large", limit="bytes") from None
             if exc.code != "missing":
                 exclude(exc.code if exc.code in {"too_large", "unsafe_storage_link"} else "damaged", message_id)
             continue
@@ -1825,37 +1918,63 @@ def read_chat_history_bounded(
             exclude("damaged", message_id)
             continue
         reason = _message_problem(record, message_id, chat_id, workspace_id)
-        if reason is None and message_id in seen:
-            reason = "duplicate_id"
         if reason:
             exclude(reason, message_id)
             continue
-        seen.add(message_id)
         item: dict[str, Any] = {"message_id": message_id, "role": record["role"],
                                 "created_at": record["created_at"], "text": record["original_text"]}
         if "raw_seq" in record:
             item["raw_seq"] = record["raw_seq"]
-            positions[record["raw_seq"]] += 1
         if "task_block_id" in record:
             item["task_block_id"] = record["task_block_id"]
         producer = record.get("producer")
         if isinstance(producer, dict):
             item["producer"] = {key: producer[key] for key in ("kind", "run_id", "model_id", "model_display_name")
                                 if isinstance(producer.get(key), str)}
-        messages.append(item)
-    messages.sort(key=_raw_order)
-    if positions:
-        # Exclude every member of an ambiguous group before pagination or Turn context selection.
-        ordered = []
-        for item in messages:
-            seq = item.pop("raw_seq", None)
-            if seq is not None and positions[seq] > 1:
-                exclude("duplicate_raw_seq", item["message_id"])
+        if scan:
+            scan.add(message_id, item, data, stamp)
+        else:
+            records[message_id] = item
+    projection = {}
+    if scan:
+        index = scan.index(_history_order)
+        ids, duplicates = index.order, index.duplicates
+        if summary:
+            projection = {"last_activity_at": index.last_activity}
+            ids = ()
+        elif page is not None:
+            cursor, count = page
+            if isinstance(cursor, int):
+                first = min(cursor, len(ids))
+                end = first + count
             else:
-                ordered.append(item)
-        messages = ordered
+                end = len(ids) if cursor is None else index.positions.get(cursor)
+                if end is None:
+                    raise StorageReadError("cursor_not_found")
+                first = max(0, end - count)
+            projection = {"offset": first, "total_messages": len(ids), "version": index.version,
+                          "answered": index.answered}
+            ids = ids[first:end]
+
+        def reload_text(mid, row):
+            # A large chat may only have its order/ID index in memory. Charge each
+            # missing payload once, and never mix content from two versions.
+            raw = _read_file_bounded(anchor, messages_parts + (mid + ".json",), row.length)
+            if hashlib.sha256(raw).digest() != row.digest:
+                raise StorageReadError("history_changed")
+            return _decode_json(raw)["original_text"], raw
+
+        messages = scan.materialize(index, ids, reload_text)
+        scan.publish(index, ids)
+    else:
+        ids, duplicates = _history_order(records.values())
+        messages = [records[mid] for mid in ids]
+        for item in messages:
+            item.pop("raw_seq", None)
+    for mid in duplicates:
+        exclude("duplicate_raw_seq", mid)
     return {**identity, "chat": chat, "messages": messages, "excluded": excluded, "excluded_ids": excluded_ids,
-            "files_read": len(candidates), "bytes_read": limits.max_history_bytes - budget}
+            "files_read": len(candidates), "bytes_read": limits.max_history_bytes - budget, **projection}
 
 
 def _storage_parts(relative_parts: tuple[str, ...]) -> tuple[str, ...]:
@@ -1865,6 +1984,20 @@ def _storage_parts(relative_parts: tuple[str, ...]) -> tuple[str, ...]:
     ):
         raise StorageReadError("invalid_path")
     return (ULTRA_DIRNAME, *relative_parts)
+
+
+_history_reads = threading.local()
+
+
+@contextlib.contextmanager
+def _reuse_history_payloads(cache):
+    """Make validated RAW bytes available only to synchronous read-side verification."""
+    previous = getattr(_history_reads, "cache", None)
+    _history_reads.cache = cache
+    try:
+        yield
+    finally:
+        _history_reads.cache = previous
 
 
 def read_ultra_json_bounded(
@@ -1879,6 +2012,14 @@ def read_ultra_json_bounded(
     anchor, _identity = _open_workspace_bounded(workspace_root, limits)
     for depth in range(2, len(parts)):
         _verify_directory(anchor, parts[:depth])
+    cache = getattr(_history_reads, "cache", None)
+    if (cache is not None and len(parts) == 5 and parts[1] == "chats"
+            and parts[3] == "messages" and parts[4].endswith(".json")):
+        key = (os.getpid(), anchor.final, _identity["workspace_id"], parts[2])
+        prior, payload = cache.payload(key, parts[4][:-5])
+        if prior is not None:
+            data, _ = _history_file(anchor, parts, max_bytes, prior)
+            return _decode_json(payload if data is None else data)
     return _read_json_bounded(anchor, parts, max_bytes)
 
 

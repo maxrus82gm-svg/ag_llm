@@ -13,7 +13,7 @@ import time
 from model_registry import CLOUDRU_MODEL_ID, get_model_spec, list_model_specs
 from ordinary_gigachat_transport import OfflineHTTPFixture
 from ordinary_chat_service import PreSendDenied
-from .ultra_chat import OrdinaryCoreChatService, UltraChatError, UltraChatService, _core
+from .ultra_chat import OrdinaryCoreChatService, UltraChatError, UltraChatService, _chat_metadata_bytes, _core
 
 
 # Reserved technical stream. Ordinary user-created chats accept UUIDs only.
@@ -298,6 +298,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 api.ultra_connections.bind_offline_colibri(self._colibri_transport)
                 self._colibri_enabled=api.ultra_connections.enabled_local_targets
         self._http_fixture = factory._fixture
+        from .chat_recovery_writer import Backlog
+        self._drafts = Backlog()
         self._owners = {}
         self._owner_lock = threading.Lock()
         self._registered_standard = lambda: False
@@ -843,7 +845,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 selected = view["model_ref"]
                 if metadata.get('ordinary_chat_model') != selected:
                     core._replace_verified(writer.anchor, parts + ("metadata.json",),
-                        core._json_bytes({**metadata, "ordinary_chat_model": selected}))
+                        _chat_metadata_bytes(core, {**metadata, "ordinary_chat_model": selected}))
                 return view
         except (core.StorageWriteError, core.ChatNotFoundError, OSError, ValueError):
             raise UltraChatError(503, "ordinary_model_unavailable", "Chat model could not be verified") from None
@@ -853,6 +855,15 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             if body.get('agent_mode') != 'READ' or set(body) != {'idempotency_key','model_ref','text','agent_mode'}:
                 raise UltraChatError(400, 'invalid_turn_request', 'Invalid agent mode')
             return self._submit_agent(wa_workspace_id, chat_id, body)
+        if type(body) is dict and type(body.get("text")) is str:
+            from .ordinary_chat_bridge import ORDINARY_LIMITS
+            try:
+                used = len(body["text"].encode("utf-8"))
+            except UnicodeError:
+                raise UltraChatError(400, "invalid_turn_request", "Expected valid UTF-8") from None
+            if used > ORDINARY_LIMITS.max_message_bytes:
+                raise UltraChatError(400, "limit_question", "Question exceeds the UTF-8 limit",
+                                     reason=f"{used}/{ORDINARY_LIMITS.max_message_bytes}")
         if type(body) is dict and type(body.get("model_ref")) is str and body["model_ref"].startswith("cloudru_"):
             return self._submit_cloudru(wa_workspace_id, chat_id, body)
         root, wid = self._writable_workspace(_core(), wa_workspace_id)
@@ -1115,7 +1126,17 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         adapter.presentation_name = card["display_name"]
         return adapter
 
+    def _turns_for(self, root, workspace_id, chat_id):
+        turns = super()._turns_for(root, workspace_id, chat_id)
+        turns.drafts = self._drafts
+        return turns
+
     def _submission_turns(self,root,context,context_ref,response,body,previous):
+        turns, config = self._build_submission(root, context, context_ref, response, body, previous)
+        turns.drafts = self._drafts
+        return turns, config
+
+    def _build_submission(self,root,context,context_ref,response,body,previous):
         from .colibri_turn import ColibriTurnAdapter, STANDARD_CONFIG_REF, model_ref
         from .turn_service import OFFLINE_REF, TurnService
         if body["model_ref"].startswith("cloudru_"):
@@ -1247,11 +1268,11 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             if item['status'] != 'ok':
                 continue
             try:
-                history = core.read_chat_history_bounded(root, item['chat_id'])
+                history = core.read_chat_history_bounded(root, item['chat_id'],
+                                                         cache=self._history_cache, summary=True)
             except core.StorageReadError:
                 continue
-            item['last_activity_at'] = max((m['created_at'] for m in history['messages']),
-                                           default=None)
+            item['last_activity_at'] = history['last_activity_at']
         return listing
 
     def messages(self, wa_workspace_id, chat_id, before, limit):
@@ -1275,15 +1296,82 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             page['usage_summary']['available'] = False
         return page
 
-    def chat_preferences(self, wa_workspace_id, chat_id, update=...):
-        result = super().chat_preferences(wa_workspace_id, chat_id, update)
+    def _limit_profile(self, metadata, limits):
+        """Local configuration only. No authorization, key, catalog refresh or token lookup."""
+        import re
+        from dataclasses import replace
+        from .ordinary_chat_bridge import ORDINARY_LIMITS, PROVIDER_RESPONSE_BYTES, cloud_limits, provider_limits
+        from .chat_recovery_writer import INTERVAL_MS, BATCH_BYTES, QUEUE_BYTES
+
+        model = metadata.get("ordinary_chat_model", self._default_model())
+        if type(model) is not str:
+            raise ValueError("Invalid selection")
+        if re.fullmatch(r"tgt_[a-f0-9]{64}", model):
+            from .colibri_bridge_transport import MAX_BODY, MAX_EVENT, MAX_SSE_BYTES
+            from .colibri_turn import MAX_RAW_JSON
+            limits.update(source="Client", model=model, request=None,
+                          local=dict(body=MAX_BODY, event=MAX_EVENT, stream=MAX_SSE_BYTES, raw=MAX_RAW_JSON))
+            return None
+
         session = self._factory._session
-        if session is not None:
-            selected = self.chat_model(wa_workspace_id, chat_id)['model_ref']
-            contract = next((c for c in session.approval.contracts if c.model_id == selected), None)
-            result['effective_answer_tokens'] = min(result['settings']['answer_tokens'],
-                session.approval.max_answer_tokens, contract.output_tokens) if contract else None
-            result['applied_to_provider'] = self.capability()['available'] and contract is not None
+        cards = self._api.model_cards if self._api is not None else None
+        answer = metadata.get("ordinary_chat_settings", {}).get("answer_tokens")
+        limits["saved_answer"] = answer is not None
+        if model.startswith("cloudru_"):
+            from .cloudru_transport import bound_model
+            if cards is None:
+                raise ValueError("No Cloud.ru profile")
+            _, profiles, models, _ = cards._external_snapshot()
+            entry = models[model]
+            spec = bound_model(entry["profile_id"], entry["provider_model_id"])
+            if spec.model_id != model:
+                raise ValueError("Model changed")
+            request = cloud_limits(profiles[entry["profile_id"]]["timeout_seconds"],
+                                   fixture=self._factory._cloudru_fixture is not None)
+            limits["source"] = "Cloud.ru"
+        else:
+            spec = get_model_spec(model)
+            if spec.provider != "gigachat" or spec.is_local:
+                raise ValueError("Unknown provider")
+            timeout = ORDINARY_LIMITS.timeout_seconds
+            if cards is not None and self._factory._fixture is None and not (session and session.synthetic):
+                settings = cards._settings()
+                if settings["state"] == "CORRUPT":
+                    raise ValueError("Invalid profile")
+                timeout = cards._profile_for(settings, spec)["timeout_seconds"]
+            if session is not None:
+                approval = session.approval
+                contract = next((c for c in approval.contracts if c.model_id == model), None)
+                if contract is None:
+                    raise ValueError("Model not in session")
+                request = provider_limits(approval, contract, answer or approval.max_answer_tokens, timeout)
+                limits.update(source="GigaChat", window=contract.context_tokens,
+                              session_answer=approval.max_answer_tokens, model_answer=contract.output_tokens,
+                              provider_answer=contract.provider_output_cap_tokens)
+                for name, ceiling in (("inference", approval.max_inference), ("liability", approval.max_liability_tokens)):
+                    if ceiling is not None:
+                        limits[name] = dict(maximum=ceiling, used=session._counts[name])
+            elif self._factory._fixture is None:
+                from .standard_live import _REQUEST_BYTES, MAX_ANSWER_TOKENS
+                request = replace(ORDINARY_LIMITS, max_request_bytes=_REQUEST_BYTES,
+                                  max_response_bytes=PROVIDER_RESPONSE_BYTES, timeout_seconds=timeout,
+                                  max_output_tokens=min(answer or MAX_ANSWER_TOKENS, MAX_ANSWER_TOKENS))
+                limits.update(source="STANDARD", session_answer=MAX_ANSWER_TOKENS)
+            else:
+                request = ORDINARY_LIMITS
+        limits.update(model=model, request=vars(request).copy())
+        if limits["source"] != "OFFLINE":
+            limits["recovery"] = dict(interval_ms=INTERVAL_MS, batch_bytes=BATCH_BYTES,
+                                      queue_bytes=min(QUEUE_BYTES, request.max_response_bytes))
+        return spec
+
+    def chat_preferences(self, wa_workspace_id, chat_id, update=..., *, measure=False):
+        result = super().chat_preferences(wa_workspace_id, chat_id, update, measure=measure)
+        if self._factory._session is not None:
+            caps = result["limits"]
+            result["effective_answer_tokens"] = (caps["request"]["max_output_tokens"]
+                                                  if caps["source"] == "GigaChat" else None)
+            result["applied_to_provider"] = caps["source"] == "GigaChat" and self.capability()["available"]
         return result
 
     def _fixture_turns(self, root, context=(), context_ref='offline-read:v1', response_text='TEST'):

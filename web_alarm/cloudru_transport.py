@@ -69,8 +69,7 @@ def prepare(context, text, context_ref, limits, *, model=MODEL):
                                      context_ref=context_ref, limits=limits)
     prepared = replace(validated, model=model)
     stream_payload = payload(prepared)
-    if len(canonical_json_text(stream_payload).encode("utf-8")) > limits.max_request_bytes:
-        raise chat.PreparationError("limit_exceeded")
+    chat.check_limit("request", len(canonical_json_text(stream_payload).encode("utf-8")), limits.max_request_bytes)
     binding = {"payload": stream_payload, "context_ref": context_ref,
                "model": vars(model), "limits": vars(limits)}
     return replace(prepared, request_ref="sha256:" + hashlib.sha256(
@@ -348,7 +347,7 @@ class CloudRuTransport:
             async with self.exchange("POST", "/chat/completions", key=key, body=wire,
                                      accept="text/event-stream") as reply:
                 if reply.status != 200:
-                    known = {301, 302, 307, 308, 400, 401, 402, 403, 404, 413, 422, 429, 500}
+                    known = {301, 302, 307, 308, 400, 401, 402, 403, 404, 413, 422, 429, 500, 503}
                     code = f"provider_http_{reply.status}" if reply.status in known else "provider_http_status"
                     return chat.ProviderResponse(reply.status, None, code)
                 if reply.media_type != "text/event-stream":

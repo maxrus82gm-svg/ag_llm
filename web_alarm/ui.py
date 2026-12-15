@@ -271,6 +271,11 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 .chat-actions{display:flex;gap:8px;flex-wrap:wrap}.chat-name-form{display:grid;gap:6px}.chat-name-form[hidden]{display:none}.chat-name-form label{margin:0}
 .chat-scroll{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;overflow-anchor:none}
 .chat-history{list-style:none;margin:0;padding:0 4px 0 0;display:flex;flex-direction:column;gap:12px}
+.chat-history-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+.chat-history-nav input{min-width:0;width:min(32vw,230px)}
+.chat-history-nav :is(input,button){padding:5px 9px}
+#chatLatest{margin-left:auto;color:var(--blue)}
+#chatRecovery{color:var(--amber);font-size:12px}
 #chatColibriProgress{margin-top:12px}
 .msg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);max-width:880px;width:fit-content;min-width:min(260px,100%);display:grid;gap:8px}
 .msg[data-role=user]{align-self:flex-end;background:#1d3044;border-color:#3d5f7d}
@@ -382,6 +387,16 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 #chatView .chat-model-menu{background:#151b25;border-color:#526584}
 #chatView .chat-model-menu button[aria-selected=true]{background:#282640;border-color:#8f8aff}
 #chatView #chatComposerNote{margin:0;font-size:11px;overflow-wrap:anywhere}
+#chatPreferences{flex:none;max-height:36dvh;overflow:auto;overscroll-behavior:contain}
+#chatPreferences[open]{background:#172332;padding:8px 12px;border:1px solid #404d63;border-radius:10px}
+#chatPreferences summary{cursor:pointer}
+#chatLimits{margin-top:8px}
+#chatLimitRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:6px 16px}
+#chatLimitRows p{overflow-wrap:anywhere;border-top:1px solid #404d63;margin:0;padding:6px 0;font-size:12px}
+#chatLimitRows strong{display:block;color:#cad9ef}
+#chatByteCount{font-size:12px;color:#b1c2d7;overflow-wrap:anywhere}
+#chatByteCount[data-warning=true],#chatLimitRows .warn{color:#ffd18b}
+#chatDraftActions button{font-size:12px;padding:4px 7px}
 #chatView .chat-resize{display:block;position:relative;width:100%;height:12px;min-height:12px;border:0;padding:0;background:transparent;cursor:ns-resize;touch-action:none}
 #chatView .chat-resize:after{content:'';position:absolute;left:calc(50% - 15px);top:4px;width:30px;height:3px;border-radius:3px;background:#a7b7cb}
 #chatView .chat-resize:hover:after,#chatView .chat-resize:focus-visible:after{background:#8f8cff}
@@ -393,6 +408,14 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 #chatView #chatSend[data-recover=false]:after{content:'↵';font-size:19px;line-height:1.1}
 #chatView #chatSend:hover:not(:disabled){background:#514e89}
 #chatView #chatMic{font-size:13px;padding:4px 6px}
+@media(min-width:851px){
+ body:has(#chatView:not([hidden])){display:flex;flex-direction:column}
+ body:has(#chatView:not([hidden])) .top{flex:none}
+ #chatView{flex:1;min-height:0}
+ #chatView .chat-layout{height:100%}
+ #chatView .chat-main{overflow-y:auto}
+ #chatView .chat-scroll{min-height:min(16dvh,132px)}
+}
 @media(min-width:1250px){
  body:has(#chatView:not([hidden])) .top{background:#121720;padding-left:16px}
  body:has(#chatView:not([hidden])) .top-nav{position:fixed;left:0;top:73px;bottom:0;width:174px;padding:18px 12px;background:#121720;border-right:1px solid #283140;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;overflow:auto}
@@ -687,15 +710,27 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div id="chatMain" class="chat-main" tabindex="-1" role="region" aria-labelledby="chatTitle">
 <div class="chat-head"><div><span class="eyebrow" id="chatWorkspaceName">Чат Нейрополис</span><h2 id="chatTitle">Выберите диалог</h2></div><span id="chatModel" class="tag" title="Модель, выбранная в EVM">Модель: —</span></div>
 <div id="chatNotice" class="notice" role="status" hidden></div>
+<div class="chat-history-nav" id="chatHistoryNav" hidden>
 <button type="button" id="chatOlder" hidden>Показать ранее</button>
+<input type="search" id="chatFind" aria-label="Поиск по истории чата" placeholder="Поиск по истории" hidden>
+<button type="button" id="chatFindNext" hidden>Найти далее</button>
+<span class="muted" id="chatPosition" role="status"></span>
+<button type="button" id="chatLatest" hidden>↓ К последнему</button>
+</div>
 <div id="chatScroll" class="chat-scroll" tabindex="0" aria-label="Сообщения и поток генерации"><ol id="chatHistory" class="chat-history" aria-label="История диалога"></ol>
-<div id="chatColibriProgress" class="msg" hidden><details id="chatColibriDetails" open><summary>Рассуждения локальной модели</summary><div id="chatColibriReasoning" class="msg-text"></div></details><p id="chatColibriPartialLabel" hidden>Незавершённый ответ (не сохранён как итоговый)</p><div id="chatColibriPartial" class="msg-text" hidden></div><div id="chatFirstVisible" class="msg-metrics" hidden></div></div></div>
+<div id="chatColibriProgress" class="msg" hidden><details id="chatColibriDetails" open><summary>Рассуждения локальной модели</summary><div id="chatColibriReasoning" class="msg-text"></div></details><p id="chatColibriPartialLabel" hidden>Незавершённый ответ (не сохранён как итоговый)</p><div id="chatColibriPartial" class="msg-text" hidden></div><div id="chatFirstVisible" class="msg-metrics" hidden></div>
+<div class="msg-footer" id="chatPartialFooter" hidden><button type="button" class="msg-copy" id="chatCopyPartial" title="Копировать текущий текст" aria-label="Копировать текущий текст">Копировать</button><span id="chatPartialCopyStatus" role="status"></span></div></div></div>
+<div id="chatRecovery" role="status" hidden></div>
 <p id="chatUsage" class="muted" role="status" aria-live="polite" hidden></p>
 <details id="chatPreferences" hidden><summary>Настройки этого чата</summary>
 <label>Порог предложения сжатия, токенов <input id="chatContextTokens" type="number" min="1" step="1"></label>
 <label>Предпочтительный максимум ответа, токенов <input id="chatAnswerTokens" type="number" min="1" step="1"></label>
 <button id="chatAnswerExtended" type="button">20 000 (расширенный)</button> <button id="chatPreferencesSave" type="button">Сохранить</button>
-<p class="muted">Предпочтения этого чата. Порог сжатия не равен окну модели. Автосжатие выключено. Применение к провайдеру не подтверждено; TEST использует прежние пределы, REAL закрыт до S3b.</p>
+<p class="muted">Автосжатие выключено. Порог относится к предложению сжатия. Фактический максимум ответа зависит от модели и сессии.</p>
+<details id="chatLimits"><summary>Лимиты</summary>
+<p id="chatLimitSource" role="status"></p><div id="chatLimitRows"></div>
+<button id="chatLimitRefresh" type="button">Обновить расход</button>
+</details>
 <p id="chatPreferencesStatus" role="status" aria-live="polite"></p></details>
 <div id="chatTurnControls" class="chat-request-status" hidden><p id="chatTurnStatus" role="status" aria-live="polite"></p><button type="button" id="chatTurnCheck" title="Если ответ не появился или связь прервалась, проверьте состояние отправленного запроса.">Проверить состояние запроса</button> <button type="button" id="chatTurnCancel">Отменить</button> <button type="button" id="chatTurnNew" hidden>Новый отдельный запрос</button><p id="chatTurnCheckResult" class="muted" role="status" aria-live="polite"></p></div>
 <form id="chatComposer" class="chat-composer" aria-label="Новое сообщение">
@@ -704,6 +739,8 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <button type="button" id="chatComposerGrip" class="chat-resize" role="separator" aria-label="Высота поля сообщения" aria-orientation="horizontal" aria-valuemin="72" aria-valuemax="420" aria-valuenow="140" title="Потяните вверх или вниз; стрелки клавиатуры меняют высоту"></button>
 <button type="button" id="chatAgentMode" aria-pressed="false" title="Только разрешённые READ-инструменты">Обычный чат</button><pre id="chatAgentTools" class="msg-text" hidden></pre>
 <div class="chat-input-wrap"><textarea id="chatInput" disabled aria-describedby="chatComposerNote" placeholder="Отправка появится на следующем этапе"></textarea><button type="button" id="chatSend" disabled data-recover="false" title="Отправить (Enter)">Отправить</button></div>
+<div id="chatByteCount" hidden></div>
+<div id="chatDraftActions" hidden><button type="button" id="chatCopyDraft">Копировать черновик</button> <button type="button" id="chatContinueNew">Открыть новый чат…</button> <span id="chatCopyStatus" role="status"></span></div>
 </form>
 </div>
 </div>
@@ -3528,9 +3565,11 @@ async function readTurnByKey(base,pending,messages=chat.messages,progress=null){
       if(!progress||turn.turn_id!==progress.id||turn.assistant_message_id!==progress.assistant||
          turn.state!=='ATTEMPTING'||turn.cancel_requested||turn.progress_from!==progress.cursor||
          !Number.isSafeInteger(turn.progress_cursor)||turn.progress_cursor<progress.cursor||
-         typeof turn.partial_answer!=='string'||(turn.progress_cursor===progress.cursor&&turn.partial_answer))
+         typeof turn.partial_answer!=='string'||(turn.progress_cursor>progress.cursor)!==Boolean(turn.partial_answer))
         throw Error('Некорректное продолжение ответа');
-      turn.partial_answer=progress.text+turn.partial_answer;
+      // Only the verified delta crosses the rendering boundary. The text node owns the prefix.
+      const body=$('chatColibriPartial');
+      if(body.turn!==turn.turn_id||body.cursor!==progress.cursor)throw Error('Позиция ответа изменилась');
     }
     if(!pending.userId){
       const raw=messages.find(m=>m.message_id===turn.user_message_id);
@@ -3540,15 +3579,16 @@ async function readTurnByKey(base,pending,messages=chat.messages,progress=null){
   return turn;
 }
 // One projection of the existing pending key, never inserted into chat.messages.
-function chatEcho(pending,initial=false){
+function chatEcho(pending){
   if(!chatTurn.ordinary||pending?.agent)return;
-  const list=$('chatHistory'),box=$('chatScroll'),follow=initial||chatAtBottom(box);
+  const list=$('chatHistory'),box=$('chatScroll'),follow=chatAtBottom(box);
   const old=chat.echo;
   const needed=typeof pending?.text==='string'&&!chat.messages.some(m=>m.message_id===pending.userId);
   if($('chatNotice').textContent===EMPTY_CHAT)$('chatNotice').hidden=needed;
   if(old?.parentNode===list){
     if(needed&&old.echoKey===pending.key&&old.rawId===pending.userId&&old.accepted===pending.accepted)return;
-    list.replaceChildren(...Array.from(list.children).filter(node=>node!==old));
+    if(old.remove)old.remove();
+    else list.replaceChildren(...Array.from(list.children).filter(node=>node!==old));
   }
   chat.echo=null;
   if(!needed)return;
@@ -3566,7 +3606,7 @@ function firstTextLabel(sample){
 }
 function measureChatText(node,label,sample){
   label.textContent=firstTextLabel(sample);
-  if(!sample||sample.seconds!=null||!node.textContent.trim()||!window.requestAnimationFrame)return;
+  if(!sample||sample.seconds!=null||!window.requestAnimationFrame||!node.textContent.trim())return;
   const visible=()=>{
     if(!node.isConnected||document.visibilityState!=='visible')return false;
     const rect=node.getBoundingClientRect(),box=$('chatScroll').getBoundingClientRect();
@@ -3589,14 +3629,19 @@ function bindChatClock(result,scope){
     screenTimes.set(id,chat.clock);
   }
 }
-function showSavedChatAnswer(result){
+function showSavedChatAnswer(result,reading){
   if(result.state!=='SUCCEEDED'||!result.assistant_message_id||!result.answer||
       chat.messages.some(m=>m.message_id===result.assistant_message_id))return;
   const box=$('chatScroll'),follow=chatAtBottom(box);
   const node=chatMessage({message_id:result.assistant_message_id,role:'assistant',outcome:'completed',
     text:result.answer,metrics:{}});
+  if(chat.viewport)chat.viewport.saved=node;
   $('chatHistory').append(node);
-  if(follow)box.scrollTop=box.scrollHeight||0;
+  if(reading){
+    if(reading.top!=null)box.scrollTop+=node.children[1].getBoundingClientRect().top-reading.top;
+    else box.scrollTop=reading.scroll;
+    if(chat.viewport)rememberChatAnchor(chat.viewport);
+  }else if(follow)box.scrollTop=box.scrollHeight||0;
 }
 function acceptChatDraft(result,scope){
   if(result?.mode!=='ORDINARY'||result.state==='ACCEPTING')return;
@@ -3631,6 +3676,158 @@ function renderChatUsage(summary){
 }
 let chatPreferencesRevision=0,chatPreferencesLoadedFor=null,ordinaryModelRevision=0;
 function preferencesBase(){return turnBase().replace(/\/turns$/,'/settings')}
+const LIMIT_REASONS={
+  limit_question:'Вопрос слишком длинный. Сократите текст или разделите на части.',
+  limit_assistant:'Предыдущий ответ слишком длинный для контекста. Скопируйте нужный фрагмент и откройте новый чат.',
+  limit_previous_question:'Предыдущий вопрос слишком длинный для контекста. Начните новый чат.',
+  limit_system:'Системный текст превышает лимит. Проверьте контекст проекта в Workspace.',
+  limit_messages:'Слишком много сообщений вместе с системным текстом и новым вопросом. Продолжите в новом чате.',
+  limit_request:'Запрос JSON вместе с историей превышает лимит. Сократите вопрос или начните новый чат.',
+  limit_window:'Запрос с резервом ответа превышает окно модели. Уменьшите максимум ответа или начните новый чат.',
+  limit_context_files:'Слишком много файлов для контекста. Историю можно читать. Продолжите в новом чате.',
+  limit_context_total:'Объём файлов контекста превышает лимит. Продолжите в новом чате.',
+  limit_context_file:'Файл сообщения слишком велик для контекста. Продолжите в новом чате.',
+  limit_metadata:'Метаданные чата превышают лимит. Проверьте настройки чата или начните новый чат.',
+  request_too_large:'Превышен размер HTTP POST вместе с полями и экранированием JSON. Сократите вопрос.',
+  offline_history_invalid:'Историю чата не удалось проверить. Проверьте файлы или начните новый чат.',
+  test_chat_busy:'В этом чате уже выполняется запрос. Дождитесь его завершения.'
+};
+let limitState=null,limitRevision=0;
+function utf8Size(value){
+  if(typeof TextEncoder==='function')return new TextEncoder().encode(value).length;
+  let bytes=0;
+  for(const char of value){const n=char.codePointAt(0);bytes+=n<128?1:n<2048?2:n<65536?3:4}
+  return bytes
+}
+function draftMeasure(value,limits){
+  const used=utf8Size(value),max=limits?.question_bytes;
+  if(!limits||used>max)return {used,problem:used>max?'limit_question':null};
+  // The actual browser POST uses JSON.stringify and a 36-character randomUUID.
+  const http=utf8Size(JSON.stringify({idempotency_key:'0'.repeat(36),text:value,model_ref:chatTurn.model}));
+  const u=limits.usage,r=limits.request;
+  const request=u?.envelope==null?null:u.envelope+utf8Size(JSON.stringify(value))-2;
+  let problem=null;
+  if(http>limits.http_bytes)problem='request_too_large';
+  else if(u?.issue)problem=u.issue;
+  else if(r&&u){
+    if(u.messages>r.max_messages)problem='limit_messages';
+    else if(u.assistant>r.max_message_bytes)problem='limit_assistant';
+    else if(u.user>r.max_message_bytes)problem='limit_previous_question';
+    else if(request>r.max_request_bytes)problem='limit_request';
+    else if(request!=null&&request-1+r.max_output_tokens>limits.window)problem='limit_window';
+  }
+  return {used,http,request,problem}
+}
+function showLimitRows(caps,draft){
+  const h=caps.history,c=caps.context,u=caps.usage,r=caps.request;
+  const rows=[];
+  function add(name,n,unit,used){
+    if(n==null)return;
+    const row=element('p');
+    let value=n+' '+unit;
+    if(used!=null){
+      value+=' · занято '+used+(used>n?' · превышение '+(used-n):' · осталось '+(n-used));
+      if(used>n)row.className='warn';
+    }
+    row.append(element('strong',name),element('span',value));rows.push(row)
+  }
+  const bytes=(name,n,used)=>add(name,n,'байт',used);
+  bytes('Вопрос · UTF-8',caps.question_bytes,draft.used);
+  bytes('POST Студии · JSON',caps.http_bytes,draft.http);
+  bytes('Системный текст · Workspace',caps.system_bytes,u?.system);
+  if(r){
+    bytes('Самый длинный ответ в контексте',r.max_message_bytes,u?.assistant);
+    bytes('Самый длинный прошлый вопрос',r.max_message_bytes,u?.user);
+    add('Контекст с новым вопросом',r.max_messages,'сообщений',u?.messages);
+    bytes(caps.source==='Cloud.ru'?'JSON Cloud.ru со stream_options':'JSON модели до потоковой выдачи',r.max_request_bytes,draft.request);
+    add('Окно · байты передачи + резерв ответа',caps.window,'единиц',draft.request==null?null:draft.request-1+r.max_output_tokens);
+    add('Резерв ответа · фактический',r.max_output_tokens,'токенов');
+    add('Максимум ответа · сессия',caps.session_answer,'токенов');
+    add('Максимум ответа · профиль модели',caps.model_answer,'токенов');
+    add('Максимум ответа · провайдер',caps.provider_answer,'токенов');
+    bytes('Ответ · HTTP и разбор',r.max_response_bytes);
+    add('Ожидание ответа · транспорт',r.timeout_seconds,'с');
+    add('Вызовы сессии',caps.inference?.maximum,'вызовов',caps.inference?.used);
+    add('Резерв сессии',caps.liability?.maximum,'единиц',caps.liability?.used);
+  }
+  if(caps.local){
+    bytes('Client · запрос',caps.local.body);bytes('Client · поток',caps.local.stream);
+    bytes('Client · событие',caps.local.event);bytes('Client · ответ RAW',caps.local.raw);
+  }
+  if(c){
+    add('Контекст · чтение RAW',c.max_message_files,'файлов',u?.files);
+    bytes('Контекст · все RAW',c.max_history_bytes,u?.bytes);bytes('Контекст · один RAW',c.max_message_bytes);
+  }
+  if(h){
+    add('Просмотр · чтение RAW',h.max_message_files,'файлов',u?.files);
+    bytes('Просмотр · все RAW',h.max_history_bytes,u?.bytes);bytes('Просмотр · один RAW',h.max_message_bytes);
+    add('Просмотр · страница',caps.page_size,'сообщений');bytes('Просмотр · страница JSON',caps.page_bytes);
+    add('Рабочие пространства',caps.workspaces,'папок');add('Чаты в Workspace',h.max_chats,'чатов');
+    add('Каталог чатов',h.max_chat_entries,'записей');add('Название чата',caps.title_chars,'символов');
+    bytes('Карточка Workspace',h.max_workspace_metadata_bytes);bytes('Карточка чата при записи',h.max_chat_metadata_bytes,caps.metadata_bytes);
+    bytes('Журнал RUN',caps.audit_bytes);bytes('Индекс RUN',caps.run_index_bytes);add('Индекс RUN',caps.index_generations,'версий');
+  }
+  if(caps.recovery){
+    add('Запись фрагментов · интервал',caps.recovery.interval_ms,'мс');
+    bytes('Досрочная запись',caps.recovery.batch_bytes);bytes('Буфер записи',caps.recovery.queue_bytes);
+  }
+  $('chatLimitRows').replaceChildren(...rows);
+}
+function updateDraftMeter(){
+  const meter=$('chatByteCount'),actions=$('chatDraftActions');
+  meter.hidden=!chatTurn.ordinary||!turnScope()||agentReadSelected();
+  $('chatInput').setAttribute('aria-describedby',meter.hidden?'chatComposerNote':'chatComposerNote chatByteCount');
+  if(meter.hidden){actions.hidden=true;return}
+  const caps=limitState?.scope===turnScope()&&limitState.model===chatTurn.model?limitState.caps:null;
+  const value=$('chatInput').value,draft=draftMeasure(value,caps);
+  const warning=LIMIT_REASONS[draft.problem];
+  meter.setAttribute('data-warning',String(!!warning));
+  meter.textContent=draft.used+(caps?' / '+caps.question_bytes:'')+' байт UTF-8'+
+    (caps?' · осталось '+Math.max(0,caps.question_bytes-draft.used):'')+(warning?' · '+warning:'');
+  actions.hidden=!warning&&!actions.refused;
+  $('chatCopyDraft').disabled=!value;
+  if(caps&&$('chatLimits').open)showLimitRows(caps,draft);
+  return draft
+}
+function displayLimits(caps){
+  if(!chatTurn.ordinary)return;
+  $('chatLimitRows').replaceChildren();
+  limitState=null;
+  if(caps&&(!caps.model||caps.model===chatTurn.model)){
+    limitState={scope:turnScope(),model:chatTurn.model,caps};
+    const model=chatTurn.models.find(m=>m.model_id===chatTurn.model);
+    const source=caps.source==='STANDARD'?'STANDARD до подключения сессии':caps.source==='UNKNOWN'?'профиль недоступен':caps.source;
+    const issue=caps.usage?.issue;
+    text('chatLimitSource',(model?.display_name||'Модель')+' · '+source+
+      '. Служебные пределы Студии и транспорта. Неизвестные квоты провайдера не учитываются.'+
+      (issue?' '+(LIMIT_REASONS[issue]||'Расход контекста недоступен.'):''));
+  }else text('chatLimitSource','Пределы не подтверждены. Обновите данные для выбранной модели.');
+  updateDraftMeter();
+}
+async function refreshLimits(){
+  if(!chatTurn.ordinary||!turnScope()||!chatTurn.preferencesEnabled)return;
+  const revision=++limitRevision,epoch=chat.epoch,model=chatTurn.model;
+  const current=()=>epoch===chat.epoch&&revision===limitRevision&&model===chatTurn.model;
+  try{
+    const measure=$('chatLimits').open&&$('chatPreferences').open;
+    if(measure)text('chatLimitSource','Проверяем расход…');
+    const result=await chatGet(preferencesBase()+(measure?'?limits=1':''));
+    if(current()){
+      displayLimits(result.limits);
+      if(chatPreferencesLoadedFor===turnScope()&&result.limits?.model===model){
+        const saved=result.settings;
+        const edited=String(saved.answer_tokens)!==$('chatAnswerTokens').value||
+          String(saved.compression_threshold_tokens)!==$('chatContextTokens').value;
+        text('chatPreferencesStatus',edited?'Показаны лимиты для сохранённых настроек. Изменения ещё не сохранены.':settingsStatus(result,false));
+      }
+    }
+  }catch(_){if(current())displayLimits(null)}
+}
+function settingsStatus(result,saved){
+  return (saved?'Предпочтения сохранены. ':'Предпочтения загружены. ')+
+    (result.applied_to_provider?'Действующий резерв ответа — '+result.effective_answer_tokens+' токенов.':
+      'К провайдеру не применены.');
+}
 function preferencesBusy(value){for(const id of ['chatContextTokens','chatAnswerTokens','chatAnswerExtended','chatPreferencesSave'])$(id).disabled=value}
 async function loadChatPreferences(){
   $('chatPreferences').hidden=!chatTurn.preferencesEnabled||!chat.workspace||!chat.chat;
@@ -3642,7 +3839,9 @@ async function loadChatPreferences(){
     $('chatContextTokens').value=String(result.settings.compression_threshold_tokens);
     $('chatAnswerTokens').value=String(result.settings.answer_tokens);
     chatPreferencesLoadedFor=turnScope();
-    text('chatPreferencesStatus','Предпочтения загружены; к провайдеру не применены.');
+    text('chatPreferencesStatus',settingsStatus(result,false));
+    displayLimits(result.limits);
+    if($('chatLimits').open&&$('chatPreferences').open)refreshLimits();
   }catch(_){if(epoch===chat.epoch&&revision===chatPreferencesRevision)text('chatPreferencesStatus','Настройки не загружены. Сохранение недоступно.');return}
   finally{if(epoch===chat.epoch&&revision===chatPreferencesRevision)preferencesBusy(true)}
   if(epoch===chat.epoch&&revision===chatPreferencesRevision)preferencesBusy(false);
@@ -3655,9 +3854,14 @@ async function saveChatPreferences(){
   }
   const epoch=chat.epoch,revision=++chatPreferencesRevision;preferencesBusy(true);
   try{
-    await chatPost(preferencesBase(),{compression_threshold_tokens:Number(values[0]),answer_tokens:Number(values[1])});
-    if(epoch===chat.epoch&&revision===chatPreferencesRevision)text('chatPreferencesStatus','Сохранено для этого чата. К провайдеру не применено.');
-  }catch(_){if(epoch===chat.epoch&&revision===chatPreferencesRevision)text('chatPreferencesStatus','Сохранение не подтверждено. Проверьте настройки повторным открытием.');}
+    const result=await chatPost(preferencesBase(),{compression_threshold_tokens:Number(values[0]),answer_tokens:Number(values[1])});
+    if(epoch===chat.epoch&&revision===chatPreferencesRevision){
+      text('chatPreferencesStatus',settingsStatus(result,true));
+      limitRevision++;displayLimits(result.limits);
+      if($('chatLimits').open&&$('chatPreferences').open)refreshLimits();
+    }
+  }catch(e){if(epoch===chat.epoch&&revision===chatPreferencesRevision)text('chatPreferencesStatus',e.code==='limit_metadata'?
+    'Изменения не сохранены. '+LIMIT_REASONS.limit_metadata:'Сохранение не подтверждено. Проверьте настройки повторным открытием.');}
   finally{if(epoch===chat.epoch&&revision===chatPreferencesRevision)preferencesBusy(false)}
 }
 function agentReadSelected(){try{return localStorage.getItem(turnScope()+'.agentRead')==='READ'}catch(_){return false}}
@@ -3680,6 +3884,7 @@ function renderAgentTools(result){
 }
 function renderTurnComposer(){
   renderAgentMode();
+  updateDraftMeter();
   const liveVisible=chatTurn.ordinary&&!stage5Offline;
   const enabled=chatTurn.available&&!!chat.workspace&&!!chat.chat;
   const pending=turnPending();
@@ -3787,7 +3992,14 @@ function renderTurnComposer(){
   }
 }
 let colibriProgressTicket=0,colibriProgressTimer=null;
-function chatAtBottom(box){return (box.scrollHeight||0)-(box.scrollTop||0)-(box.clientHeight||0)<=32}
+function chatAtBottom(box){
+  // Loading preferences, usage and status can shrink the viewport after
+  // scrolling to the tail. A delayed scroll event for our own position
+  // must not be interpreted as the reader leaving the tail.
+  const v=chat.viewport;
+  return (box.scrollHeight||0)-(box.scrollTop||0)-(box.clientHeight||0)<=32||
+    Boolean(v?.anchor?.follow&&v.paintedTop===box.scrollTop);
+}
 function clearColibriProgressTimer(){
   colibriProgressTicket++;
   if(colibriProgressTimer!==null)clearTimeout(colibriProgressTimer);
@@ -3803,17 +4015,44 @@ function renderColibriProgress(result){
     pending.model===result.references?.model_ref&&!!result.user_message_id&&!!result.assistant_message_id;
   const external=direct||['CLOUDRU_REAL','CLOUDRU_OFFLINE'].includes(result?.execution_mode);
   const active=external?result.state==='ATTEMPTING'&&!result.cancel_requested:isColibriTurn(result)&&result.state!=='SUCCEEDED';
-  const answer=active&&typeof result.partial_answer==='string'?result.partial_answer:'';
-  panel.hidden=!reasoning&&!answer;
+  const draft=chatTurn.ordinary&&result?.mode==='ORDINARY'&&['UNKNOWN','FAILED'].includes(result.state)&&
+    typeof result.draft_answer==='string'&&!!result.draft_answer&&result.user_message_id&&result.assistant_message_id&&
+    (!pending||(!pending.agent&&pending.key===result.idempotency_key&&pending.model===result.references?.model_ref&&
+      (!pending.userId||pending.userId===result.user_message_id)));
+  const answer=draft?result.draft_answer:active&&typeof result.partial_answer==='string'?result.partial_answer:'';
+  const body=$('chatColibriPartial'),label=$('chatFirstVisible');
+  const delta=external&&active&&result.progress_from!=null&&result.turn_id===body.turn&&body.cursor===result.progress_from;
+  if(delta){
+    if(answer){
+      if(body.firstChild?.appendData)body.firstChild.appendData(answer);
+      else body.append(answer);
+    }
+  }else if(body.textContent!==answer)text('chatColibriPartial',answer);
+  body.turn=active?result.turn_id:null;
+  body.cursor=active?result.progress_cursor:null;
+  const visible=delta||!!answer;
+  panel.hidden=!reasoning&&!visible;
   $('chatColibriDetails').hidden=!reasoning;
   text('chatColibriReasoning',reasoning);
-  const body=$('chatColibriPartial'),label=$('chatFirstVisible');
-  if(body.textContent!==answer)text('chatColibriPartial',answer);
-  label.hidden=!answer||!chatTurn.ordinary;
+  text('chatColibriPartialLabel',draft?'Прерванный ответ · черновик':'Незавершённый ответ (не сохранён как итоговый)');
+  const recovery=(draft||active)&&visible?result.recovery_status:null;
+  notice('chatRecovery',recovery==='unsaved'?'Часть ответа пока не сохранена. Скопируйте текст.':
+    recovery==='pending'?'Сохраняем ответ в фоне…':recovery==='confirmed'&&Number.isSafeInteger(result.confirmed_bytes)?
+      'Подтверждена запись черновика · '+result.confirmed_bytes+' Б':'');
+  $('chatPartialFooter').hidden=!visible;
+  if(!delta||answer)text('chatPartialCopyStatus','');
+  label.hidden=!visible||!chatTurn.ordinary||!!draft;
   label.sample=screenTimes.get(result?.assistant_message_id);
   if(!label.hidden)measureChatText(body,label,label.sample);
-  $('chatColibriPartial').hidden=!answer;$('chatColibriPartialLabel').hidden=!answer;
+  body.hidden=!visible;$('chatColibriPartialLabel').hidden=!visible;
   if(follow&&!panel.hidden)box.scrollTop=box.scrollHeight||0;
+}
+function chatStreamReading(result){
+  const body=$('chatColibriPartial'),box=$('chatScroll');
+  if(result.state!=='SUCCEEDED'||body.hidden||body.turn!==result.turn_id||
+     !body.getBoundingClientRect||chatAtBottom(box))return null;
+  const rect=body.getBoundingClientRect(),frame=box.getBoundingClientRect();
+  return rect.top<=frame.top&&rect.bottom>frame.top?{top:rect.top}:{scroll:box.scrollTop};
 }
 function pollColibriProgress(base,scope,key){
   clearColibriProgressTimer();
@@ -3832,7 +4071,7 @@ function pollColibriProgress(base,scope,key){
       if(!current())return;
       if(external&&result.state==='ATTEMPTING'&&!result.cancel_requested&&
          typeof result.partial_answer==='string'&&Number.isSafeInteger(result.progress_cursor)&&result.progress_cursor>0){
-        progress={id:result.turn_id,assistant:result.assistant_message_id,cursor:result.progress_cursor,text:result.partial_answer};
+        progress={id:result.turn_id,assistant:result.assistant_message_id,cursor:result.progress_cursor};
       }else progress=null;
       if((chatTurn.ordinary||isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&result.idempotency_key===key){
         showTurn(result,true);
@@ -3840,13 +4079,14 @@ function pollColibriProgress(base,scope,key){
         if(result.state!=='ATTEMPTING'&&!chatTurn.sending.has(scope)&&++waiting>=8)return;
       }
       misses=0;
-    }catch(_){
+    }catch(error){
       // A missing key after reload is not authority to submit a second request.
+      if(!(error instanceof TurnLookupTransportError)&&!error.serverRejected)progress=null;
       if(++misses>=8&&!chatTurn.sending.has(scope))return;
     }
     // Poll promptly until first content. Once text is flowing, ask for
     // new fragments only. A failed read retains the last verified cursor.
-    if(current())colibriProgressTimer=setTimeout(next,external&&!misses?(progress?160:65):750);
+    if(current())colibriProgressTimer=setTimeout(next,external&&!misses?65:750);
   };
   colibriProgressTimer=setTimeout(next,cloud?160:400);
 }
@@ -3865,15 +4105,16 @@ function showTurn(result,polling=false){
   if(chatTurn.ordinary&&pending){
     // A status poll can follow a snapshot whose run index still inferred an interruption.
     if(chat.liveUser&&chat.liveUser!==priorLive){
-      const index=chat.messages.findIndex(m=>m.role==='user'&&m.message_id===chat.liveUser&&m.outcome==='interrupted');
-      if(index>=0)$('chatHistory').children[index]?.replaceWith(chatMessage(chat.messages[index]));
+      const row=chat.messages.find(m=>m.role==='user'&&m.message_id===chat.liveUser&&m.outcome==='interrupted');
+      if(row)chatNode(row.message_id)?.replaceWith(chatMessage(row));
     }
     // ACCEPTING may already identify a RAW without authorising draft removal.
     const current=turnPending();
     if(current?.key===pending.key)chatEcho({...current,userId:current.userId||result.user_message_id});
   }
+  const reading=chatStreamReading(result);
   renderColibriProgress(result);
-  if(chatTurn.ordinary&&pending&&!pending.agent)showSavedChatAnswer(result);
+  if(chatTurn.ordinary&&pending&&!pending.agent)showSavedChatAnswer(result,reading);
   renderAgentTools(result);
   if(!TURN_PENDING.includes(result.state))clearColibriProgressTimer();
   else if(!polling&&(result.state==='ATTEMPTING'||chatTurn.ordinary&&TURN_PENDING.includes(result.state))&&(chatTurn.ordinary||isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&turnPending()?.key)
@@ -3895,8 +4136,10 @@ function showTurn(result,polling=false){
     provider_http_403:'Cloud.ru отказал в доступе. Проверьте права ключа.'};
   const reasons=isColibriTurn(result)?LOCAL_CHAT_REASON:result.execution_mode==='CLOUDRU_REAL'?cloudErrors:null;
   const diagnostic=result.state==='FAILED'?(
-    chatTurn.ordinary&&result.diagnostic_code==='provider_http_429'&&result.user_message_id?
-      CHAT_RATE_LIMIT:reasons?.[result.diagnostic_code]):null;
+    chatTurn.ordinary&&result.user_message_id&&HTTP_REFUSALS[result.diagnostic_code]||
+      reasons?.[result.diagnostic_code]||chatTurn.ordinary&&result.user_message_id&&providerRefusal(result.diagnostic_code)):
+    result.state==='UNKNOWN'&&result.diagnostic_code==='transport_failed_after_start'?
+      'Связь с моделью прервана. Исход неизвестен. Проверьте состояние запроса перед повтором.':null;
   text('chatTurnStatus',(diagnostic||labels[result.state])+detail+(typeof result.diagnostic_code==='string'?' · '+result.diagnostic_code:'')+
     (result.evm_status_sync==='UNAVAILABLE'?' · Статус EVM не обновлён; проверьте подключение.':''));
   $('chatTurnNew').hidden=result.state!=='UNKNOWN';
@@ -3904,6 +4147,11 @@ function showTurn(result,polling=false){
   if(['SUCCEEDED','FAILED','CANCELLED'].includes(result.state)){
     const hadPending=!!turnPending();
     localStorage.removeItem(turnScope());
+    if(hadPending&&chatTurn.ordinary){
+      limitRevision++;
+      if(limitState)delete limitState.caps.usage;
+      if($('chatLimits').open&&$('chatPreferences').open)refreshLimits();
+    }
     if(!chatTurn.ordinary&&(modelChat()?hadPending:result.state==='SUCCEEDED'))$('chatInput').value='';
   }
   renderTurnComposer();
@@ -4006,6 +4254,21 @@ const LOCAL_CHAT_REASON={
   ordinary_model_disabled:'Модель выключена в EVM.',
   unsupported_capability:'Client не поддерживает системные инструкции этого контекста.'
 };
+function providerRefusal(code){
+  if(code==='admission_denied')return 'Модели не отправлено. Проверьте права, бюджет и подключение в EVM.';
+  if(code==='response_limit_exceeded')return 'Провайдер ответил, превышен размер ответа. Уменьшите максимум ответа.';
+  if(/^provider_http_(401|403)$/.test(code))return 'Провайдер отказал в доступе. Проверьте разрешение в EVM.';
+  if(code==='provider_http_413')return 'Провайдер отклонил размер запроса. Сократите вопрос или откройте новый чат.';
+  if(/^provider_http_/.test(code))return 'Провайдер отклонил запрос. Проверьте модель и профиль в EVM.';
+  if(/^cloudru_|^invalid_|^response_model/.test(code))return 'Ответ модели не прошёл проверку. Проверьте профиль и формат в EVM.';
+}
+function refusalHint(e){
+  const hint=LIMIT_REASONS[e.code];
+  if(!hint)return '';
+  const n=e.details?.reason;
+  const detail=typeof n==='string'&&/^\d{1,12}(?:\/\d{1,12})?$/.test(n)?' ('+n+')':'';
+  return 'Модели не отправлено. '+hint+detail
+}
 async function sendTurn(){
   if(chatTurn.testModelPreferences&&(chatTurn.testModelBusy||(!chatTurn.testModelLoaded&&!turnPending()?.model)))return;
   if($('chatSend').disabled||!chatTurn.available||chatTurn.busy||!chat.workspace||!chat.chat||!($('chatInput').value.trim()||chatTurn.ordinary&&turnPending()?.text)||(modelChat()&&!chatTurn.model&&!(chatTurn.testModelPreferences&&turnPending()?.model)))return;
@@ -4017,6 +4280,14 @@ async function sendTurn(){
      chatTurn.models.find(m=>m.model_id===chatTurn.model)?.availability!=='AVAILABLE'&&!turnPending())return;
   const start=globalThis.performance?.now();
   const agentRequest=turnPending()?.agent===true||(!turnPending()&&agentReadSelected());
+  if(ordinary&&!agentRequest&&!turnPending()){
+    const problem=updateDraftMeter()?.problem;
+    if(problem==='limit_question'||problem==='request_too_large'){
+      saveChatDraft(value);
+      text('chatTurnStatus',refusalHint({code:problem}));return
+    }
+    $('chatDraftActions').refused=false;text('chatCopyStatus','');
+  }
   const localRequest=chatTurn.colibri&&String(turnPending()?.model||chatTurn.model||'').startsWith('tgt_');
   if(localRequest)renderColibriProgress(null);
   chatTurn.sending.add(scope);
@@ -4030,7 +4301,7 @@ async function sendTurn(){
       if(ordinary&&!agentRequest){
         clearColibriProgressTimer();renderColibriProgress(null);
         chat.clock=Number.isFinite(start)?{start,key:pending.key}:null;
-        chatEcho(pending,true);
+        chatEcho(pending);
       }
       if(modelChat()){chatTurn.state=null;$('chatTurnNew').hidden=true;renderTurnComposer()}
     }
@@ -4057,22 +4328,34 @@ async function sendTurn(){
     if(chatTurn.ordinary){evmChannel?.postMessage({kind:'model_state'});await loadChatAccess().catch(()=>{})}
   }catch(e){
     const providerHold=chatTurn.ordinary&&['ordinary_real_hold','ordinary_model_disabled','ordinary_workspace_not_enrolled','live_storage_unavailable','ordinary_model_selection_changed'].includes(e.code);
-    const invalid=modelChat()&&['invalid_turn_request','invalid_offline_request','request_too_large'].includes(e.code);
+    const rejection=ordinary&&e.serverRejected&&Object.hasOwn(LIMIT_REASONS,e.code)&&refusalHint(e);
+    const invalid=modelChat()&&(rejection||['invalid_turn_request','invalid_offline_request','request_too_large'].includes(e.code));
     // A local admission rejection happens before creation of a Turn. Do not
     // discard a saved key for ambiguous post-dispatch errors.
     const preflight=localRequest&&Object.hasOwn(LOCAL_CHAT_REASON,e.code);
     const agentDenied=['agent_permission_required','agent_capability_unavailable'].includes(e.code);
-    const denied=ordinary&&(e.chatWriteUnavailable||['cloudru_hold','cloudru_turn_changed','ordinary_model_not_allowed','ultra_chat_write_token_invalid'].includes(e.code));
+    const denied=ordinary&&(e.chatWriteUnavailable||['cloudru_hold','cloudru_turn_changed','ordinary_model_not_allowed','ultra_chat_write_token_invalid','ultra_chat_forbidden'].includes(e.code));
     const saved=pending&&JSON.parse(localStorage.getItem(scope)||'null');
     if((invalid||preflight||providerHold||agentDenied||denied)&&saved&&saved.key===pending.key&&!saved.accepted){
       localStorage.removeItem(scope);
       if(ordinary&&scope===turnScope()){
         clearColibriProgressTimer();chatEcho(null);
-        if(!$('chatInput').value)$('chatInput').value=pending.text;
+        const draft=readChatDraft();
+        if(!$('chatInput').value||$('chatInput').value===pending.text)$('chatInput').value=draft||pending.text;
+        if(!draft)saveChatDraft($('chatInput').value);
+        $('chatDraftActions').refused=true;
+        if(providerHold)text('chatCopyStatus','Модели не отправлено. Проверьте подключение и разрешения.');
       }
     }
-    if(epoch===chat.epoch)text('chatTurnStatus',denied?'Отправка отклонена. Проверьте подключение и доступ к модели.':agentDenied?'Агент: нет разрешения на READ или подтверждённой поддержки Tool Calling. Запрос не выполнен.':preflight?LOCAL_CHAT_REASON[e.code]:providerHold?providerReason(e.details?.reason||e.message||e.code):invalid?(ordinary?'Исправьте текст или выбор модели.':'TEST · исправьте текст или выбор модели.'):
-      e.code==='idempotency_conflict'?'Конфликт ключа: верните исходный текст. Перезаписи нет.':'Ответ не подтверждён. Ключ сохранён. Проверьте состояние запроса перед повтором.')
+    if(epoch===chat.epoch)text('chatTurnStatus',rejection||(
+      denied?'Отправка отклонена. Модели не отправлено. Проверьте подключение и доступ к модели.':
+      agentDenied?'Агент: нет разрешения на READ или подтверждённой поддержки Tool Calling. Запрос не выполнен.':
+      preflight?LOCAL_CHAT_REASON[e.code]:
+      providerHold?(PROVIDER_REASONS[e.details?.reason]||LOCAL_CHAT_REASON[e.code]||'Проверьте выбранную модель и доступ в EVM.'):
+      invalid?(ordinary?'Модели не отправлено. Исправьте текст или выбор модели.':'TEST · исправьте текст или выбор модели.'):
+      e.code==='idempotency_conflict'?'Конфликт ключа: верните исходный текст. Перезаписи нет.':
+      (e.httpStatus===503?'Студия временно недоступна (HTTP 503). ':e.httpStatus===403?'Не удалось подтвердить права. ':!e.httpStatus?'Сбой связи со Студией. ':'')+
+      'Ответ не подтверждён. Ключ сохранён. Проверьте состояние запроса перед повтором.'))
   }
   finally{
     chatTurn.sending.delete(scope);
@@ -4088,6 +4371,8 @@ async function cancelTurn(){
 }
 const CHAT_REASON={missing_history:'В папке нет истории Ultra',missing_path:'Папка недоступна',not_directory:'Путь не является папкой',invalid_metadata:'Данные Ultra повреждены',unsupported_version:'Данные Ultra более новой версии',unsafe_storage_link:'Внутри хранилища Ultra ссылка вместо папки или файла — чтение запрещено',unreadable:'Данные не читаются',unsupported_registration_id:'Эта регистрация не поддерживается Чатом Нейрополис',registry_unavailable:'Реестр Workspace недоступен',too_many_workspaces:'Слишком много Workspace',chats_listing_too_large:'Слишком много диалогов для просмотра',history_too_large:'История слишком большая для просмотра',foreign_identity:'Диалог принадлежит другому Workspace',chat_damaged:'Диалог повреждён',ultra_core_unavailable:'Общее ядро Ultra недоступно'};
 const CHAT_RATE_LIMIT='Сообщение сохранено. Провайдер ограничил запрос (HTTP 429). Ответ модели не получен.';
+const HTTP_REFUSALS={provider_http_429:CHAT_RATE_LIMIT+' Проверьте квоту и повторите позже.',
+  provider_http_503:'Провайдер получил запрос, сервис временно недоступен (HTTP 503). Повторите позже.'};
 const CHAT_OUTCOME={failed:['Ошибка выполнения (старая запись), не ответ модели','bad'],no_answer:['Ответ не сохранён','warn'],interrupted:['Прервано · исход неизвестен','unknown'],unknown:['Исход неизвестен','unknown'],pending:['Ожидает выполнения','warn'],running:['Выполняется','active'],cancelled:['Отменено до выполнения','warn'],request_failed:['Выполнение завершилось ошибкой','bad']};
 function chatReason(code){return CHAT_REASON[code]||'Недоступно ('+String(code)+')'}
 function chatTime(value){return typeof value==='string'?value.replace('T',' ').slice(0,19):''}
@@ -4514,7 +4799,10 @@ function chatNotices(list){
   notice('chatNotice',list.map(item=>item[1]).join('\n'))
 }
 function clearChatHistory(title){
+  limitRevision++;limitState=null;$('chatDraftActions').refused=false;
+  text('chatCopyStatus','');text('chatLimitSource','');$('chatLimitRows').replaceChildren();
   chat.historyRevision++;
+  clearChatViewport();
   chat.openingHistory=true;chat.historyRefresh=null;
   chat.clock=null;chat.echo=null;chat.liveUser=null;
   chatTurn.busy=chatTurn.sending.has(turnScope());
@@ -4540,10 +4828,10 @@ function chatMessage(m){
   meta.append(element('strong',m.role==='user'?'Вы':m.role==='assistant'?(failed?'Ошибка выполнения':'Ultra'):m.role==='system'?'Система':'Инструмент'));
   if(m.created_at)meta.append(element('span',chatTime(m.created_at)));
   if(m.model&&!failed)meta.append(element('span',m.model,'tag'));
-  const limited=m.role==='user'&&m.diagnostic_code==='provider_http_429';
+  const limited=m.role==='user'&&Object.hasOwn(HTTP_REFUSALS,m.diagnostic_code);
   const outcome=CHAT_OUTCOME[m.outcome];if(outcome&&!limited)meta.append(element('span',outcome[0],'tag '+outcome[1]));
   li.append(meta,m.too_large_for_page?element('p','Сообщение слишком большое для одной страницы ('+m.size_bytes+' байт) и не показано.','muted'):element('div',m.text,'msg-text'));
-  if(limited)li.append(element('p',CHAT_RATE_LIMIT,'warn'));
+  if(limited)li.append(element('p',HTTP_REFUSALS[m.diagnostic_code],'warn'));
   if(!m.too_large_for_page&&typeof m.text==='string'){
     const footer=element('div',null,'msg-footer'), status=element('span','');
     status.setAttribute('role','status');
@@ -4583,6 +4871,325 @@ function validChatHistory(d){
   return Boolean(d&&['complete','partial','empty','too_large','unavailable'].includes(d.history_state)&&Array.isArray(d.messages)&&d.page&&typeof d.page.has_more==='boolean'&&
     d.messages.every(m=>m&&typeof m.message_id==='string'&&['user','assistant','system','tool'].includes(m.role)&&typeof m.outcome==='string'&&(typeof m.text==='string'||m.too_large_for_page===true)))
 }
+// Positions are offsets in a single verified snapshot, never DOM child indices.
+// The server still owns order, visibility, content and access to every range.
+const CHAT_ROW=140,CHAT_GAP=12;
+function chatNode(id){
+  return Array.from($('chatHistory').children).find(n=>n.getAttribute('data-message')===id);
+}
+function clearChatViewport(){
+  const view=chat.viewport;
+  view?.observer?.disconnect();
+  chat.viewport=null;
+  const nav=$('chatHistoryNav'),list=$('chatHistory');
+  nav.hidden=true;list.style.paddingTop='';list.style.paddingBottom='';
+  $('chatFind').value='';$('chatFindNext').textContent='Найти далее';
+  $('chatFind').hidden=$('chatFindNext').hidden=$('chatLatest').hidden=true;
+  text('chatPosition','');
+}
+function invalidateChatRanges(e){
+  if(chat.viewport&&(e.httpStatus===403||e.httpStatus===404||e.chatUnavailable||e.chatTokenRejected)){
+    // Keep the already displayed H83 snapshot and pending bubble intact.
+    // Off-screen rows require a fresh authorized read after a denial.
+    const mounted=Array.from($('chatHistory').children);
+    for(const node of mounted)node.style.marginBottom='';
+    chat.messages=mounted.map(node=>node.row).filter(Boolean);
+    clearChatViewport();chat.page=null;$('chatOlder').hidden=true;
+    return true;
+  }
+  return false;
+}
+function chatOffsets(v){
+  for(let i=0;i<v.total;i++)v.y[i+1]=v.y[i]+(v.heights[i]||CHAT_ROW);
+}
+function chatRowAt(v,y){
+  let low=0,high=v.total;
+  while(high-low>1){
+    const mid=(low+high)>>>1;
+    if(v.y[mid]>y)high=mid;else low=mid;
+  }
+  return low;
+}
+function chatTextPoint(node,start,length=1){
+  const textNode=node?.children[1]?.firstChild;
+  if(textNode?.nodeType!==3||start<0||start+length>textNode.length)return null;
+  const range=document.createRange();
+  range.setStart(textNode,start);range.setEnd(textNode,start+length);
+  return range;
+}
+// Remember a character at the top line, not just a pixel fraction of a long card.
+function rememberChatAnchor(v){
+  const box=$('chatScroll'),y=box.scrollTop||0;
+  const index=chatRowAt(v,y),row=v.rows.get(index);
+  if(!row||!box.clientHeight)return;
+  const saved=v.saved&&v.saved.getBoundingClientRect&&v.saved.getBoundingClientRect().top<=box.getBoundingClientRect().top;
+  const node=saved?v.saved:chatNode(row.message_id),body=node?.children[1];
+  const anchor={index,id:saved?node.getAttribute('data-message'):row.message_id,
+    offset:saved?box.getBoundingClientRect().top-node.getBoundingClientRect().top:y-v.y[index],follow:chatAtBottom(box)};
+  if(!anchor.follow&&body?.firstChild?.nodeType===3){
+    const top=box.getBoundingClientRect().top,rect=body.getBoundingClientRect();
+    if(rect.top<top&&rect.bottom>top){
+      let a=0,b=body.firstChild.length;
+      while(a<b){
+        const m=(a+b)>>>1;
+        if(chatTextPoint(node,m).getBoundingClientRect().bottom<=top)a=m+1;else b=m;
+      }
+      if(a<body.firstChild.length){
+        anchor.character=a;anchor.line=chatTextPoint(node,a).getBoundingClientRect().top-top;
+      }
+    }
+  }
+  v.anchor=anchor;
+  try{
+    if(anchor.follow)sessionStorage.removeItem(v.storage);
+    else sessionStorage.setItem(v.storage,JSON.stringify(anchor));
+  }catch(_){}
+}
+function rangePage(data){
+  return Number.isSafeInteger(data.total_messages)&&data.total_messages>0&&
+    Number.isSafeInteger(data.page.offset)&&data.page.offset>=0&&data.messages.length>0&&
+    data.page.offset+data.messages.length<=data.total_messages&&
+    typeof data.page.version==='string'&&data.page.version.length>0;
+}
+function addChatRows(v,data){
+  data.messages.forEach((m,j)=>v.rows.set(data.page.offset+j,m));
+  // Hold the original tail plus a small window of recently used pages. Search
+  // walks one page at a time without retaining all matching text or markup.
+  if(v.rows.size>4*CHAT_PAGE){
+    const target=chatRowAt(v,$('chatScroll').scrollTop||0);
+    for(const i of v.rows.keys())if(i<v.total-CHAT_PAGE&&Math.abs(i-target)>CHAT_PAGE&&
+      (i<data.page.offset||i>=data.page.offset+data.messages.length))v.rows.delete(i);
+  }
+}
+async function loadChatRange(v,offset,before=null){
+  if(v!==chat.viewport||v.epoch!==chat.epoch||offset<0||offset>=v.total)return false;
+  const query=before?'&before='+encodeURIComponent(before):'&offset='+offset;
+  const path=turnBase().replace(/\/turns$/,'/messages?limit='+CHAT_PAGE+query);
+  try{
+    const data=await chatGet(path);
+    if(v!==chat.viewport||v.epoch!==chat.epoch)return false;
+    if(!validChatHistory(data)||data.wa_workspace_id!==chat.workspace||data.chat_id!==chat.chat||
+       (data.chat&&data.chat.chat_id!==chat.chat)||new Set(data.messages.map(m=>m.message_id)).size!==data.messages.length)
+      throw Error('Некорректная страница истории');
+    if(!rangePage(data)||data.page.version!==v.version||data.total_messages!==v.total){
+      // Imports, appends or repairs invalidate every ordinal. Re-open the tail.
+      if(!chat.historyRefresh)await loadChatHistory(false);
+      return false;
+    }
+    if(before?data.page.offset+data.messages.length!==offset+1:data.page.offset!==offset)
+      throw Error('Неверная позиция истории');
+    addChatRows(v,data);
+    return true;
+  }catch(e){
+    if(v===chat.viewport&&v.epoch===chat.epoch){
+      invalidateChatRanges(e);
+      chatFailure(e);
+    }
+    return false;
+  }
+}
+function requestChatRows(v,offset){
+  if(v.loading)return;
+  v.loading=true;
+  if(!v.searching)text('chatPosition','Загружаем…');
+  // When reading upwards, use the next known ID so one click or wheel
+  // movement does not become a sequence of single-row requests.
+  loadChatRange(v,offset,v.rows.get(offset+1)?.message_id).then(ok=>{
+    v.loading=false;
+    if(ok&&v===chat.viewport)paintChatRows(v);
+  });
+}
+async function locateChatAnchor(v,anchor){
+  // A new import can have inserted rows before this same ID. Locate it
+  // through a checked cursor without walking through intervening pages.
+  const path=turnBase().replace(/\/turns$/,'/messages?limit=1&before='+encodeURIComponent(anchor.id));
+  try{
+    const data=await chatGet(path);
+    if(v!==chat.viewport||v.pendingAnchor!==anchor)return;
+    if(validChatHistory(data)&&data.wa_workspace_id===chat.workspace&&data.chat_id===chat.chat&&
+       data.page.version===v.version&&Number.isSafeInteger(data.page.offset)){
+      const index=data.page.offset+data.messages.length;
+      if(index>=0&&index<v.total)anchor.index=index;
+    }
+  }catch(e){
+    if(v!==chat.viewport||v.pendingAnchor!==anchor)return;
+    if(e.code!=='cursor_not_found'&&invalidateChatRanges(e)){chatFailure(e);return}
+  }
+  anchor.located=true;paintChatRows(v,anchor);
+}
+function paintChatRows(v,anchor=null){
+  if(!v||v!==chat.viewport||v.epoch!==chat.epoch)return;
+  const box=$('chatScroll'),list=$('chatHistory'),height=box.clientHeight||600;
+  if(v.pendingAnchor)anchor=v.pendingAnchor;
+  const follow=anchor?.follow??chatAtBottom(box);
+  const y=follow?v.y[v.total]-height:anchor?v.y[anchor.index]+anchor.offset:box.scrollTop||0;
+  // An old in-card offset can exceed the estimate by thousands of lines
+  // after reflow. Mount the identified row before resolving that offset.
+  const target=anchor&&!follow?anchor.index:chatRowAt(v,y);
+  const row=v.rows.get(target),pixels=y-v.y[target];
+  if(!row){
+    v.pendingAnchor=anchor;
+    requestChatRows(v,target);
+    return;
+  }
+  if(!follow&&anchor?.id&&anchor.id!==row.message_id&&!anchor.located){
+    if(!anchor.locating){
+      anchor.locating=true;v.pendingAnchor=anchor;
+      locateChatAnchor(v,anchor);
+    }
+    return;
+  }
+  v.pendingAnchor=null;
+  let first=target,last=target;
+  const center=anchor&&!follow&&!v.heights[target]?v.y[target]:y;
+  const lower=chatRowAt(v,center-height),upper=chatRowAt(v,center+2*height);
+  while(first>lower&&target-first<16&&v.rows.has(first-1))first--;
+  while(last<upper&&last-first<63&&v.rows.has(last+1))last++;
+  // Preserve focused copy buttons and the browser selection on retained nodes.
+  const mounted=new Map(Array.from(list.children,n=>[n.getAttribute('data-message'),n]));
+  const nodes=[];
+  for(let i=first;i<=last;i++){
+    const m=v.rows.get(i);
+    let node=mounted.get(m.message_id);
+    if(!node||node.row!==m){
+      node=chatMessage(m);node.row=m;
+      node.setAttribute('aria-posinset',i+1);node.setAttribute('aria-setsize',v.total);
+    }
+    nodes.push(node);
+  }
+  if(chat.echo)nodes.push(chat.echo);
+  if(v.saved)nodes.push(v.saved);
+  if(list.insertBefore){
+    const keep=new Set(nodes);
+    for(const n of Array.from(list.children))if(!keep.has(n)){v.observer?.unobserve(n);n.remove()}
+    let prev=null;
+    for(const node of nodes){
+      const next=prev?prev.nextSibling:list.firstChild;
+      if(next!==node)list.insertBefore(node,next);
+      prev=node;
+    }
+  }else list.replaceChildren(...nodes);
+  let resized=false;
+  for(let i=first;i<=last;i++){
+    const node=nodes[i-first],h=node.getBoundingClientRect?.().height;
+    if(h>0&&h+CHAT_GAP!==v.heights[i]){v.heights[i]=h+CHAT_GAP;resized=true}
+    v.observer?.observe(node);
+  }
+  if(resized)chatOffsets(v);
+  list.style.paddingTop=v.y[first]+'px';
+  // Trailing space must precede the provisional echo, which is not yet a RAW.
+  for(let i=first;i<=last;i++)nodes[i-first].style.marginBottom=i===last?v.y[v.total]-v.y[last+1]+'px':'';
+  if(follow)box.scrollTop=box.scrollHeight;
+  else{
+    if(anchor?.id===row.message_id&&Number.isSafeInteger(anchor.character)&&Number.isFinite(anchor.line)){
+      const range=chatTextPoint(nodes[target-first],anchor.character);
+      if(range)box.scrollTop+=range.getBoundingClientRect().top-box.getBoundingClientRect().top-anchor.line;
+      else box.scrollTop=v.y[target]+anchor.offset;
+    }else{
+      // Removing cards can temporarily clamp scrollTop before the new
+      // padding is applied, even when every height was already known.
+      box.scrollTop=v.y[target]+pixels;
+    }
+  }
+  $('chatLatest').hidden=chatAtBottom(box);
+  if(!v.searching)text('chatPosition',(target+1)+' из '+v.total);
+  rememberChatAnchor(v);
+  v.paintedTop=box.scrollTop;
+  if(last<upper&&!v.rows.has(last+1))requestChatRows(v,last+1);
+}
+function queueChatPaint(v,resize=false){
+  if(!v||v!==chat.viewport)return;
+  v.resize=v.resize||resize;
+  if(v.queued)return;
+  v.queued=true;
+  window.requestAnimationFrame(()=>{
+    v.queued=false;
+    const box=$('chatScroll');
+    if(v!==chat.viewport||!box.clientWidth)return;
+    const widthChanged=box.clientWidth!==v.width;
+    if(widthChanged){
+      v.width=box.clientWidth;v.heights.fill(0);chatOffsets(v);
+    }
+    const anchor=(v.resize||widthChanged)&&!v.scrolling&&!v.saved?v.anchor:null;
+    v.resize=v.scrolling=false;
+    paintChatRows(v,anchor);
+  });
+}
+function startChatViewport(data,older,pending,follow){
+  const old=chat.viewport,box=$('chatScroll');
+  const storage='chat.reading.'+turnScope();
+  // An older page can arrive after scrollTop changed but before the scroll
+  // event or its animation frame. Capture that position on the old layout.
+  if(old&&!follow&&old.paintedTop!==box.scrollTop&&!old.pendingAnchor)rememberChatAnchor(old);
+  let anchor=follow?null:old?.anchor;
+  if(chat.openingHistory){
+    try{anchor=JSON.parse(sessionStorage.getItem(storage))}catch(_){}
+  }
+  if(!older||!old){
+    old?.observer?.disconnect();
+    const total=data.total_messages;
+    const v=chat.viewport={epoch:chat.epoch,version:data.page.version,storage,total,rows:new Map(),
+      y:new Float64Array(total+1),heights:new Float64Array(total),width:box.clientWidth};
+    chatOffsets(v);
+    if(window.ResizeObserver){
+      v.observer=new window.ResizeObserver(()=>queueChatPaint(v,true));
+      v.observer.observe(box);
+    }
+    $('chatHistory').replaceChildren();chat.echo=null;$('chatFindNext').textContent='Найти далее';
+  }
+  const v=chat.viewport;
+  addChatRows(v,data);
+  if(chatTurn.ordinary&&(!older||pending?.userId))chatEcho(pending);
+  $('chatHistoryNav').hidden=$('chatFind').hidden=$('chatFindNext').hidden=false;
+  $('chatOlder').hidden=!chat.page?.has_more;
+  if(!Number.isSafeInteger(anchor?.index)||anchor.index<0||!Number.isFinite(anchor.offset)||typeof anchor.id!=='string')anchor=null;
+  if(anchor){
+    const known=data.messages.findIndex(row=>row.message_id===anchor.id);
+    anchor={...anchor,index:known>=0?data.page.offset+known:Math.min(anchor.index,v.total-1),locating:false,located:false};
+  }
+  if(anchor&&!v.rows.has(anchor.index)){
+    paintChatRows(v,{follow:true});
+    v.anchor=anchor;
+  }
+  paintChatRows(v,anchor||{follow:true});
+}
+async function findChatText(){
+  const v=chat.viewport,field=$('chatFind'),button=$('chatFindNext'),term=field.value;
+  if(!v||!term){field.focus();return}
+  if(v.searching){v.searching=null;button.textContent='Найти далее';text('chatPosition','');return}
+  const ticket=v.searching={};
+  const current=()=>v===chat.viewport&&v.searching===ticket&&field.value===term;
+  button.textContent='Остановить поиск';
+  const previous=v.match?.term===term?v.match:null;
+  let index=previous?.index||0,skipped=false;
+  try{
+    for(let n=0;n<v.total+(previous?1:0);n++,index=(index+1)%v.total){
+      if(!current())return;
+      if(!v.rows.has(index)){
+        text('chatPosition','Поиск… '+(index+1)+' из '+v.total);
+        if(!await loadChatRange(v,index)||!current())return;
+      }
+      const m=v.rows.get(index);
+      if(m.too_large_for_page){skipped=true;continue}
+      const pos=m.text.indexOf(term,!n&&previous?previous.pos+term.length:0);
+      if(pos<0)continue;
+      v.match={index,pos,term};v.pendingAnchor=null;
+      paintChatRows(v,{index,id:m.message_id,offset:0,follow:false});
+      const range=chatTextPoint(chatNode(m.message_id),pos,term.length);
+      if(range){
+        const selection=window.getSelection();
+        selection.removeAllRanges();selection.addRange(range);
+        const box=$('chatScroll');
+        box.scrollTop+=range.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/3;
+      }
+      text('chatPosition',(index+1)+' из '+v.total);
+      return;
+    }
+    text('chatPosition',skipped?'Нет в доступном тексте':'Не найдено');
+  }finally{
+    if(v===chat.viewport&&v.searching===ticket){v.searching=null;button.textContent='Найти далее'}
+  }
+}
 function renderChatHistory(data,older=false,pending=null){
   text('chatTitle',data.chat?.title||chat.chats.find(c=>c.chat_id===chat.chat)?.title||'Диалог');
   if(chatTurn.compact&&typeof data.chat?.title==='string'){
@@ -4601,6 +5208,13 @@ function renderChatHistory(data,older=false,pending=null){
   chatNotices(notes);
   const box=$('chatScroll'),top=box.scrollTop||0,before=box.scrollHeight||0,follow=chat.openingHistory||chatAtBottom(box);
   const list=$('chatHistory');
+  if(rangePage(data)){
+    startChatViewport(data,older,pending,follow);
+    chat.openingHistory=false;
+    return;
+  }
+  if(chat.viewport)clearChatViewport();
+  $('chatHistoryNav').hidden=!chat.page?.has_more;
   if(older&&chatTurn.ordinary){
     // A cursor page precedes the current slice. Keep its tail (including the live echo) intact.
     list.prepend(...data.messages.map(chatMessage));
@@ -4717,9 +5331,11 @@ function renderModelOptions(focus=true){
         }
         if(epoch===chat.epoch&&scope===turnScope()&&(!chatTurn.ordinary||revision===ordinaryModelRevision)){
           chatTurn.model=m.model_id;notice('chatModelError','');closePicker(true);renderTurnComposer();
+          if(chatTurn.ordinary){displayLimits(null);refreshLimits()}
         }
       }catch(e){if(epoch===chat.epoch&&revision===ordinaryModelRevision)
-        notice('chatModelError',e?.code==='ordinary_workspace_not_enrolled'?
+        notice('chatModelError',e?.code==='limit_metadata'?'Выбор модели не сохранён. '+LIMIT_REASONS.limit_metadata:
+          e?.code==='ordinary_workspace_not_enrolled'?
           'Журнал учёта Workspace недоступен или требует восстановления. Выбор модели не сохранён.':
           e?.code==='provider_workspace_scope'?
           'Workspace не зарегистрирован для этого подключения GigaChat. Выбор модели не сохранён.':
@@ -4879,12 +5495,15 @@ async function readChatHistory(older){
   if(!older){chat.olderBusy=false;$('chatOlder').disabled=false}
   if(older){path+='&before='+encodeURIComponent(chat.page.next_before);chat.olderBusy=true;$('chatOlder').disabled=true}
   try{
-    const data=await chatGet(path);
     const current=()=>epoch===chat.epoch&&request===chat.historyRevision;
+    const data=await chatGet(path).catch(e=>{
+      if(current()&&e.code!=='cursor_not_found')invalidateChatRanges(e);
+      throw e;
+    });
     if(!current())return;
     if(!validChatHistory(data))throw Error('Некорректный ответ сервера об истории диалога');
     let pending=chatTurn.ordinary?turnPending():null;
-    if(pending&&!pending.agent&&(data.wa_workspace_id!==chat.workspace||data.chat_id!==chat.chat||
+    if((rangePage(data)||pending&&!pending.agent)&&(data.wa_workspace_id!==chat.workspace||data.chat_id!==chat.chat||
        (data.chat&&data.chat.chat_id!==chat.chat)||new Set(data.messages.map(m=>m.message_id)).size!==data.messages.length))
       throw Error('Некорректная страница истории');
     if(!older&&pending?.key&&!pending.agent&&!pending.userId){
@@ -4909,9 +5528,12 @@ async function readChatHistory(older){
       }
     }
     notice('chatError','');
-    const keep=older?0:chatReadingPrefix(data);
-    if(older)chat.messages=[...data.messages,...chat.messages];
-    else chat.messages=keep?[...chat.messages.slice(0,keep),...data.messages]:data.messages;
+    if(older&&chat.viewport&&(!rangePage(data)||data.page.version!==chat.viewport.version||data.total_messages!==chat.viewport.total))
+      return loadChatHistory(false);
+    const keep=older||rangePage(data)?0:chatReadingPrefix(data);
+    if(older){
+      if(!chat.viewport)chat.messages=[...data.messages,...chat.messages];
+    }else chat.messages=keep?[...chat.messages.slice(0,keep),...data.messages]:data.messages;
     if(!keep)chat.page=data.page;
     renderChatHistory(data,older,pending);renderChatUsage(data.usage_summary);if(!older&&chatPreferencesLoadedFor!==turnScope())await loadChatPreferences()
   }catch(e){if(epoch===chat.epoch&&request===chat.historyRevision)chatFailure(e)}
@@ -5081,7 +5703,39 @@ $('chatTestWorkspaceForm').onsubmit=e=>{e.preventDefault();return createTestWork
 $('chatTestWorkspaceCancel').onclick=()=>{if(!chat.creatingWorkspace){$('chatTestWorkspaceForm').hidden=true;$('chatRegisterWorkspace').focus()}};
 $('viewBlueprint').onclick=()=>showView('blueprint');
 $('chatRefresh').onclick=()=>{loadChatModel();return loadChatWorkspaces().then(()=>checkTurn())};
-$('chatOlder').onclick=()=>loadChatHistory(true);
+$('chatOlder').onclick=async()=>{
+  const v=chat.viewport;
+  if(v&&v.anchor?.index>0&&v.anchor.index<chat.page.offset){
+    if(!v.loading)requestChatRows(v,v.anchor.index-1);
+    return;
+  }
+  return loadChatHistory(true);
+};
+$('chatScroll').onscroll=()=>{
+  const v=chat.viewport;
+  if(!v){
+    const tail=chatAtBottom($('chatScroll'));
+    $('chatHistoryNav').hidden=tail&&!chat.page?.has_more;
+    $('chatLatest').hidden=tail;
+    return;
+  }
+  v.scrolling=true;queueChatPaint(v);
+};
+$('chatLatest').onclick=()=>{
+  const v=chat.viewport;
+  if(v){v.pendingAnchor=null;paintChatRows(v,{follow:true})}
+  else $('chatScroll').scrollTop=$('chatScroll').scrollHeight;
+  $('chatScroll').focus({preventScroll:true});
+};
+$('chatFindNext').onclick=findChatText;
+$('chatFind').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();findChatText()}};
+$('chatCopyPartial').onclick=async()=>{
+  const node=$('chatColibriPartial'),epoch=chat.epoch;
+  if(node.hidden)return;
+  let status='Скопировано';
+  try{await navigator.clipboard.writeText(node.textContent)}catch(_){status='Выделите текст и скопируйте вручную.'}
+  if(epoch===chat.epoch&&!node.hidden)text('chatPartialCopyStatus',status);
+};
 $('chatNew').onclick=()=>chatTurn.compact?createCompactChat(chat.workspace):openChatName('create');
 $('chatRename').onclick=()=>{
   if(!chatTurn.compact)return openChatName('rename');
@@ -5137,7 +5791,9 @@ $('shutdownWebAlarm').onclick=async()=>{
     text('shutdownResult','Студия Нейрополис завершает работу. Дождитесь остановки сервера; эту вкладку можно закрыть.');
     $('shutdownResult').hidden=false;
   }catch(error){
-    text('shutdownResult','Остановка не подтверждена: '+(error.message||'неизвестная ошибка'));
+    text('shutdownResult',error.code==='chat_recovery_pending'?'Запись ещё идёт. Дождитесь завершения и повторите остановку.':
+      error.code==='chat_recovery_unsaved'?'Часть ответа пока не сохранена. Скопируйте текст, проверьте свободное место и повторите остановку.':
+      'Остановка не подтверждена: '+(error.message||'неизвестная ошибка'));
     $('shutdownResult').hidden=false;
     $('shutdownWebAlarm').disabled=false;
   }
@@ -5169,7 +5825,20 @@ async function checkPageInstance(){
     }
   }catch(_){/* Older server: diagnostics unavailable, no automatic action. */}
 }
-$('chatInput').oninput=()=>saveChatDraft($('chatInput').value);
+$('chatInput').oninput=()=>{saveChatDraft($('chatInput').value);text('chatCopyStatus','');updateDraftMeter()};
+$('chatLimits').ontoggle=()=>{if($('chatLimits').open)refreshLimits()};
+$('chatPreferences').ontoggle=()=>{if($('chatPreferences').open&&$('chatLimits').open)refreshLimits()};
+$('chatLimitRefresh').onclick=refreshLimits;
+$('chatCopyDraft').onclick=async()=>{
+  const epoch=chat.epoch;
+  try{await navigator.clipboard.writeText($('chatInput').value);if(epoch===chat.epoch)text('chatCopyStatus','Скопировано')}
+  catch(_){if(epoch===chat.epoch)text('chatCopyStatus','Выделите текст и скопируйте вручную.')}
+};
+$('chatContinueNew').onclick=()=>{
+  if(!chatTurn.ordinary||!turnScope()||!window.confirm('Открыть новый чат здесь? Черновик останется в текущем чате. История не переносится.'))return;
+  saveChatDraft($('chatInput').value);
+  return chatTurn.compact?createCompactChat(chat.workspace===chatTurn.personalWorkspaceId?null:chat.workspace):openChatName('create')
+};
 $('chatInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!$('chatSend').disabled){e.preventDefault();return sendTurn()}};
 $('chatTurnCheck').onclick=()=>checkTurn(true);
 $('chatTurnCancel').onclick=cancelTurn;

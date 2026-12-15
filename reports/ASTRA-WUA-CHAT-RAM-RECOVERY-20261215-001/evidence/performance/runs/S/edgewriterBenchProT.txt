@@ -1,0 +1,39 @@
+ROUTE Pro selected [('gigachat_2_pro', 'AVAILABLE')]
+пе. (0x5)
+
+DevTools listening on ws://127.0.0.1:55051/devtools/browser/558ca7e2-9a10-4069-97ee-149ae5425e3e
+[21064:5784:1215/223640.841:ERROR:components\edge_auth\edge_auth_errors.cc:561] EDGE_IDENTITY: Image Fetch FAILED: Error: Primary Error: kAccountImageFetchFailure, Secondary Error: kUnspecified, Platform error: 0, Error string: [empty]
+
+
+EDGE Edg/159.0.4402.55
+driver state [
+  { action: 0.09999999403953552, self: 5, post: 6.0999999940395355 },
+  null,
+  '',
+  '',
+  'Модель: GigaChat 2 Pro',
+  'Повторить / восстановить'
+]
+failed at settled 0 confirms 0 undefined settled 0 20
+Close command ms 1797356221332
+
+SERVER {"case": {"i": 0, "route": "Pro", "area": "personal", "rep": 0, "ws": "ws_71c3b18b89be4a6db90e7712803b0047", "cid": "chat_70f04b4e0a07497b92a676fbf58394a2", "model": "gigachat_2_pro", "filled": false, "long": true, "repeat": false, "gate": false, "input": "\u0418\u0437\u043c\u0435\u0440\u0435\u043d\u0438\u0435 Pro \u21160", "first": "\u041d\u0430\u0447\u0430\u043b\u043e \ud83c\udf31 Pro \u21160 \u00b7"}, "start": 216361.6300615, "ms": {"http_in": 0, "submit": 73.133, "http_out": 92.5}, "locks": [[3.949, 0.424, 6.892], [12.73, 0.358, 1.541], [25.156, 0.308, 6.838], [32.897, 0.304, 1.598], [35.325, 0.337, 1.339], [41.557, 0.335, 4.206], [50.381, 0.383, 0.554], [52.067, 0.511, 1.852], [55.27, 0.516, 1.835], [58.465, 0.635, 2.401], [62.467, 0.572, 2.123], [66.283, 0.473, 1.673], [71.135, 0.495, 1.343], [75.376, 0.014, 1.479], [73.996, 0.545, 5.856], [82.778, 0.011, 1.326], [81.087, 0.522, 2.523], [86.982, 0.009, 1.311], [85.863, 0.349, 6.233]], "saves": [], "io_start": [2308, 26, 40652, 18595479, 7528, 2994198], "cost": {"_read_file_bounded": [90, 28.407999999999998], "_read_bytes": [9, 9.926], "load_workspace_run_index": [7, 22.555], "load_run_summary": [3, 9.459], "_load": [2, 6.598]}, "cid": "chat_70f04b4e0a07497b92a676fbf58394a2", "request": "a797d3911f75637b"}
+Web Alarm server internal error: cannot import name '_chat_metadata_bytes' from 'web_alarm.ultra_chat' (<scratch>\writer\web_alarm\ultra_chat.py)
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001\evidence\performance\run_edge.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\writer\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\writer\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001\evidence\performance\measure.py", line 383, in <module>
+    assert job.returncode==0
+           ^^^^^^^^^^^^^^^^^
+AssertionError

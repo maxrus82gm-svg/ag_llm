@@ -1,0 +1,1218 @@
+{
+  "label": "hist16Physical",
+  "layout": "hist",
+  "kind": "direct",
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "script",
+    "<repo>\\reports\\ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001\\evidence\\performance\\history\\benchmark.py",
+    "16",
+    "100"
+  ],
+  "exit": 0,
+  "seconds": 34.42,
+  "raw_sha256": "da056b40974bc8f650daed5533bcbcfa5457c3011f770d0ac1cab51fa63b02fa",
+  "files": {
+    "context_storage.py": "7cdb16691968f026464ed7178cc56a00dde1ff001a71acc0add52975dbc93f93",
+    "web_alarm/turn_service.py": "8739719329e0d29100a7c28ce9b50129fafb00f8bde30773f788b71d51d8bb65",
+    "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+    "web_alarm/ordinary_provider.py": "b0d19663617aa6e281f4647cc95d069c5da7d4dafcece1cbcc35ecddd5f61413",
+    "web_alarm/ultra_chat.py": "f80e782f9792900bf9541106dcf1ab95dd2df81ae1a5b3b86be007d9cd532770",
+    "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "8d84f4cc159c1e497f0fb9eb95e6af4de4d26c1a6ea7f8907484776cf3a7277e",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+    "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+    "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+    "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378"
+  },
+  "summary": [],
+  "checksums": {
+    "web_alarm/chat_history_cache.py": "7f1424814f75aca7e9881e2a338631b29b9dd36ca10266e3759c61707c239e7f",
+    "web_alarm/ultra_chat.py": "f80e782f9792900bf9541106dcf1ab95dd2df81ae1a5b3b86be007d9cd532770",
+    "web_alarm/ordinary_provider.py": "b0d19663617aa6e281f4647cc95d069c5da7d4dafcece1cbcc35ecddd5f61413"
+  },
+  "result": {
+    "budget_mib": 16,
+    "seconds_clock": "perf_counter_ns",
+    "rows": [
+      {
+        "label": "cold",
+        "ms": 13126.04,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 2000,
+        "raw_bytes": 1056786
+      },
+      {
+        "label": "repeat",
+        "ms": 134.272,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 96.662,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 86.191,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 107.319,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 92.739,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 109.422,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 93.27,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 89.114,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 91.222,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 92.74,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 100.868,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 85.172,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 110.453,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 86.956,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 139.804,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 141.5,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 91.579,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 91.144,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 98.466,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 100.083,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 110.454,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 131.155,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 117.491,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 111.141,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 141.297,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 166.251,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 282.835,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 148.906,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 155.978,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 138.64,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 142.921,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 119.278,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 117.284,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 116.979,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 110.871,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 123.85,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 106.73,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 101.915,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 87.865,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 95.829,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 94.543,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 97.058,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 163.776,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 149.595,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 131.314,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 125.184,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 100.187,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 117.006,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 139.795,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 129.474,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 135.383,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 114.473,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 106.496,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 98.796,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 94.901,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 146.089,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 147.175,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 89.593,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 94.502,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 92.604,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 90.794,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 98.006,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 91.794,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 128.156,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 125.883,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 138.201,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 109.934,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 110.242,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 99.25,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 108.576,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 137.186,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 102.677,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 92.252,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 97.027,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 101.912,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 95.526,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 101.56,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 115.526,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 101.053,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 102.43,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 127.291,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 120.5,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 80.748,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 89.553,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 82.544,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 88.026,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 97.144,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 95.512,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 99.548,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 94.468,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 94.977,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 106.173,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 91.099,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 137.94,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 123.06,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 95.07,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 101.257,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 93.725,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 91.747,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "repeat",
+        "ms": 88.95,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 92.764,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 90.06,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 104.141,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 96.949,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 96.668,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 84.227,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 108.654,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 122.586,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 85.718,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 87.892,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 112.05,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 112.204,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 86.825,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 106.425,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 104.629,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 111.216,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 103.958,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 104.525,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 120.67,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 118.503,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 90.7,
+        "http_bytes": 23076,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 98.007,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 104.763,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 105.685,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 95.406,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 96.646,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 126.084,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 113.431,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 104.427,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 132.494,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 146.847,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 113.583,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 107.232,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 96.562,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 94.67,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 95.167,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 98.396,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 96.414,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 101.559,
+        "http_bytes": 23025,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "traverse",
+        "ms": 97.366,
+        "http_bytes": 22981,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "sidebar",
+        "ms": 97.861,
+        "http_bytes": 819,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      },
+      {
+        "label": "replace",
+        "ms": 125.522,
+        "http_bytes": 23126,
+        "retained": 4160796,
+        "payload_reads": 1,
+        "raw_bytes": 532
+      },
+      {
+        "label": "jump",
+        "ms": 108.067,
+        "http_bytes": 23075,
+        "retained": 4160796,
+        "payload_reads": 0,
+        "raw_bytes": 0
+      }
+    ],
+    "sha256": {
+      "context_storage.py": "7cdb16691968f026464ed7178cc56a00dde1ff001a71acc0add52975dbc93f93",
+      "web_alarm/ultra_chat.py": "f80e782f9792900bf9541106dcf1ab95dd2df81ae1a5b3b86be007d9cd532770",
+      "web_alarm/ordinary_provider.py": "b0d19663617aa6e281f4647cc95d069c5da7d4dafcece1cbcc35ecddd5f61413",
+      "web_alarm/chat_history_cache.py": "7f1424814f75aca7e9881e2a338631b29b9dd36ca10266e3759c61707c239e7f"
+    },
+    "summary": {
+      "repeat": {
+        "n": 100,
+        "median": 102.17250000000001,
+        "p95": 148.906,
+        "maximum": 282.835
+      },
+      "traverse": {
+        "n": 40,
+        "median": 104.0495,
+        "p95": 126.084,
+        "maximum": 146.847
+      }
+    }
+  }
+}

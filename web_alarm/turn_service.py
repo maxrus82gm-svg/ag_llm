@@ -5,6 +5,7 @@ only an already durable result can be published on an explicit repeat of the sam
 """
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import copy
 from dataclasses import asdict
@@ -21,6 +22,7 @@ import time
 import context_storage as core
 import run_store as runs
 from .ultra_chat import UltraChatError
+from . import chat_recovery_writer as recovery
 
 REFERENCES = {'model_ref': 'local-test:v1', 'context_ref': 'empty:v1', 'config_ref': 'test-only:v1'}
 ANSWER = 'TEST: сообщение принято.'
@@ -115,7 +117,7 @@ DIAGNOSTICS = frozenset({'response_model_version_mismatch', 'invalid_json_respon
     'admission_commit_uncertain', 'transport_failed_after_start',
     'provider_http_301', 'provider_http_302', 'provider_http_307', 'provider_http_308',
     'provider_http_400', 'provider_http_401', 'provider_http_402', 'provider_http_403',
-    'provider_http_404', 'provider_http_413', 'provider_http_422', 'provider_http_429', 'provider_http_500',
+    'provider_http_404', 'provider_http_413', 'provider_http_422', 'provider_http_429', 'provider_http_500', 'provider_http_503',
     'cloudru_model_mismatch', 'cloudru_provider_error_event', 'cloudru_invalid_delta',
     'cloudru_incomplete_finish', 'cloudru_invalid_stream', 'invalid_assistant_message'})
 
@@ -143,17 +145,19 @@ class _TurnAdmission:
         self.used = False
         self.dispatched = False
         self._active_key = None
+        self._stop = threading.Event()
+        self._stamp = None
+        self._task = None
+        self._draft = None
 
     def publish_content(self, transport, text):
         """Ephemeral preview only. Never acquire a Workspace lock from here."""
         self._transport(transport)
         if not (self.used and self.dispatched):
             raise ValueError('progress_before_dispatch')
-        if self._active_key is None:
-            self._active_key = (str(Path(self.args[0]).resolve()), self.args[3])
         with self.owner._active_lock:
-            if self._active_key in self.owner._active:
-                self.owner._cloud_progress.setdefault(self._active_key, []).append(text)
+            if self.owner._cloud_progress.get(self._active_key) is self and not self._stop.is_set():
+                self._draft.publish(text)
 
     def __call__(self, wire):
         import ordinary_chat_service as chat
@@ -173,10 +177,36 @@ class _TurnAdmission:
             raise chat.PreSendDenied('server_transport_required')
 
     def cancelled(self):
-        root, workspace_id, chat_id, turn_id, _, _ = self.args
-        with self.owner._read_session(root, workspace_id, chat_id):
-            turn = self.owner._load(root, workspace_id, chat_id, turn_id)
-            return turn["cancel_requested"] or turn["state"] != "ATTEMPTING"
+        return self._stop.is_set()
+
+    def signal_stop(self):
+        self._stop.set()
+        task = self._task
+        if task is not None and not task.done():
+            with contextlib.suppress(RuntimeError):
+                task.get_loop().call_soon_threadsafe(task.cancel)
+
+    def _watch(self):
+        # A local Stop signals the exact active attempt after durable cancellation.
+        # Other processes atomically replace summary.json. Check even while the
+        # transport is waiting for headers, EOF or an idle connection.
+        if self._task.done() or self.cancelled():
+            return
+        root, wid, cid, tid, start, _ = self.args
+        try:
+            stamp = _summary_stamp(root, cid, tid)
+            if stamp is None or stamp != self._stamp:
+                with self.owner._read_session(root, wid, cid):
+                    turn = self.owner._load(root, wid, cid, tid)
+                    if (turn['state'] != 'ATTEMPTING' or turn['cancel_requested']
+                            or self.owner._started(turn) != start):
+                        self.signal_stop()
+                        return
+                    self._stamp = stamp
+        except (OSError, UltraChatError, ValueError, core.StorageReadError):
+            self.signal_stop()
+            return
+        self._task.get_loop().call_later(.05, self._watch)
 
     def authorize(self, wire, transport):
         self._transport(transport)
@@ -196,11 +226,32 @@ class _TurnAdmission:
             self._transport(transport)
             if not self.used or self.dispatched:
                 raise ValueError('admission_not_fresh')
-            self.owner._ordinary_recheck(*self.args, wire)
+            turn, stamp = self.owner._ordinary_recheck(*self.args, wire)
             if physical:
+                root, _, _, tid, _, prepared = self.args
+                self._active_key = (str(Path(root).resolve()), tid)
+                self._draft = recovery.Draft(recovery.identity(root, turn),
+                                             capacity=prepared.limits.max_response_bytes)
+                self._stamp = stamp
+                self._task = asyncio.current_task()
+                with self.owner._active_lock:
+                    if self._active_key not in self.owner._active:
+                        raise ValueError('inactive_owner')
+                    self.owner._cloud_progress[self._active_key] = self
+                self._watch()
+                if self.cancelled():
+                    raise ValueError('cancelled')
                 self.dispatched = True
         except Exception:
             raise chat.PreSendUncertain('physical_admission_not_verified') from None
+
+
+def _summary_stamp(root, cid, tid):
+    path = Path(root) / core.ULTRA_DIRNAME / 'audit' / cid / tid / 'summary.json'
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or core._is_link_or_reparse(info):
+        raise ValueError('unsafe_summary')
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
 
 
 from .agent_loop import AgentTurnSupport
@@ -271,6 +322,7 @@ class TurnService(AgentTurnSupport):
         self._active = set()
         self._active_lock = threading.Lock()
         self._cloud_progress = {}
+        self.drafts = recovery.Backlog()
 
     def capability(self):
         return {'available': bool(self.test_roots), 'mode': 'TEST' if self.test_roots else 'DISABLED',
@@ -318,8 +370,8 @@ class TurnService(AgentTurnSupport):
                                                     read_access=turn_access)
                        if publish else checked_writer())
             with session as writer:
-                core._require_chat_for_write(writer, chat_id)
-                yield
+                _, metadata = core._require_chat_for_write(writer, chat_id)
+                yield metadata
         except (UltraChatError, PreSendDenied):
             raise
         except core.ChatNotFoundError:
@@ -334,7 +386,7 @@ class TurnService(AgentTurnSupport):
         Keep the lock for non-publishing paths, including terminal replay. When preparation
         is needed the caller reloads all authoritative state under the final lock.
         """
-        with self._session(root, workspace_id, chat_id):
+        with self._session(root, workspace_id, chat_id) as metadata:
             summary = runs.load_run_summary(root, turn_id, chat_id)
             turn = summary.get('turn') if isinstance(summary, dict) else None
             state = turn.get('state') if isinstance(turn, dict) else None
@@ -354,10 +406,10 @@ class TurnService(AgentTurnSupport):
                         terminal = self._offline_evidence(turn, records)
                         prepare = terminal is not None and terminal[0] == 'SUCCEEDED'
             if not prepare:
-                yield
+                yield metadata
                 return
-        with self._session(root, workspace_id, chat_id, publish=True):
-            yield
+        with self._session(root, workspace_id, chat_id, publish=True) as metadata:
+            yield metadata
 
     def _body(self, body):
         try:
@@ -391,9 +443,15 @@ class TurnService(AgentTurnSupport):
     def _load(self, root, workspace_id, chat_id, turn_id):
         if not isinstance(turn_id, str) or not TURN.fullmatch(turn_id):
             raise UltraChatError(400, 'invalid_turn_id', 'Invalid Turn ID')
-        summary = runs.load_run_summary(root, turn_id, chat_id)
-        if summary is None:
+        # Use the same validated, versioned index entry for locating the
+        # summary and checking its binding, within the caller's Workspace lock.
+        entry = runs.get_run_index_entry(root, turn_id)
+        if not entry or entry.get('chat_id') != chat_id:
             raise UltraChatError(404, 'turn_not_found', 'Turn is not in this Chat')
+        try:
+            summary = runs._read_json(runs.audit_root(root) / entry['summary_path'])
+        except FileNotFoundError:
+            raise UltraChatError(404, 'turn_not_found', 'Turn is not in this Chat') from None
         if not isinstance(summary, dict):
             raise ValueError('Damaged RUN summary')
         turn = summary.get('turn')
@@ -413,7 +471,7 @@ class TurnService(AgentTurnSupport):
             if turn.get('references') != REFERENCES:
                 raise ValueError('Damaged TEST references')
         elif turn['schema_version'] == 2:
-            self._verify_offline_binding(root, summary, turn)
+            self._verify_offline_binding(root, summary, turn, entry)
         elif turn['schema_version'] == 4:
             self._agent_verify(root, summary, turn)
         else:
@@ -438,7 +496,7 @@ class TurnService(AgentTurnSupport):
         return _digest({k: v for k, v in turn.items()
                         if k not in {'state', 'cancel_requested', 'binding_sha256'}})
 
-    def _verify_offline_binding(self, root, summary, turn):
+    def _verify_offline_binding(self, root, summary, turn, entry):
         # A reader without an adapter can validate/recover old v2 evidence.
         # _body still refuses v2 submission without an executable adapter.
         refs, snapshot = turn.get('references'), turn.get('prepared')
@@ -465,7 +523,6 @@ class TurnService(AgentTurnSupport):
                     or admission.get("provider_mode") not in (MODE, REAL_MODE)
                     or type(admission.get("profile_revision")) is not int):
                 raise ValueError("Damaged Cloud.ru binding")
-        entry = runs.get_run_index_entry(root, turn['run_id'])
         for key in ('run_id', 'chat_id', 'task_block_id'):
             if summary.get(key) != turn[key] or not entry or entry.get(key) != turn[key]:
                 raise ValueError('Damaged offline RUN identity')
@@ -700,8 +757,10 @@ class TurnService(AgentTurnSupport):
                     and state == 'ATTEMPTING' and not turn['cancel_requested'] and terminal is None):
                 key = (str(Path(root).resolve()), turn['turn_id'])
                 with self._active_lock:
-                    parts = self._cloud_progress.get(key)
+                    guard = self._cloud_progress.get(key)
+                    parts = guard._draft.parts if guard else None
                     if parts:
+                        view.update(guard._draft.status())
                         # Count validated fragments, independent of UTF-8/UTF-16 widths.
                         # Each reader keeps its own cursor. No client can consume another's prefix.
                         if progress is not None and 0 <= progress <= len(parts):
@@ -712,6 +771,14 @@ class TurnService(AgentTurnSupport):
                         tail = None
                 if tail is not None:
                     view['partial_answer'] = ''.join(tail)
+            if (state in ('UNKNOWN', 'FAILED') and 'turn_started' in events
+                    and provider_mode in ('REAL','PROTOCOL_TEST','CLOUDRU_OFFLINE','CLOUDRU_REAL')):
+                with self._active_lock:
+                    guard = self._cloud_progress.get((str(Path(root).resolve()), turn['turn_id']))
+                    if guard and guard._draft.parts:
+                        view.update(guard._draft.status(), draft_answer=''.join(guard._draft.parts))
+                if 'draft_answer' not in view:
+                    view.update(self.drafts.read(recovery.identity(root, turn)))
             evm_profile = turn.get('ordinary_admission', {}).get('evm_profile')
             if provider_mode in ('REAL','CLOUDRU_REAL') and type(evm_profile) is dict:
                 view['evm_profile'] = evm_profile
@@ -802,7 +869,12 @@ class TurnService(AgentTurnSupport):
                 turn['state'] = state
                 self._save(root, turn)
                 saved = self._load(root, turn['workspace_id'], turn['chat_id'], turn['turn_id'])
-                return self._view(root, saved)
+                result = self._view(root, saved)
+                if state == 'SUCCEEDED' and turn.get('ordinary_admission') and not self._is_active(root, turn):
+                    key = recovery.identity(root, saved)
+                    self.drafts.forget(key)
+                    recovery.discard(key)
+                return result
         return view
 
     def _is_active(self, root, turn):
@@ -817,8 +889,8 @@ class TurnService(AgentTurnSupport):
                     or (scope is not None and (Path(root) != scope.root or workspace_id != scope.workspace_id
                         or scope.registry.find_by_root(scope.root) is None))):
                 raise UltraChatError(403, 'test_turn_unavailable', 'Turn reading is disabled for this Workspace')
-            with read_chat_snapshot(root, workspace_id, chat_id):
-                yield
+            with read_chat_snapshot(root, workspace_id, chat_id) as metadata:
+                yield metadata
         except (WorkspaceRegistryError, OSError, ValueError, TypeError, KeyError,
                 core.StorageReadError, core.StorageWriteError):
             raise UltraChatError(503, "turn_storage_unavailable", "Turn could not be verified") from None
@@ -870,12 +942,21 @@ class TurnService(AgentTurnSupport):
         offline = body['config_ref'] == OFFLINE_REF
         local = body['config_ref'] in ('colibri-offline:v1', 'colibri-standard:v1')
         agent = body['config_ref'] == 'agent-read-offline:v1'
-        with self._publication_session(root, workspace_id, chat_id, ids['turn_id'], accepting=True):
+        with self._publication_session(root, workspace_id, chat_id, ids['turn_id'], accepting=True) as metadata:
             summary = runs.load_run_summary(root, ids['run_id'], chat_id)
             if summary is not None and not isinstance(summary, dict):
                 raise ValueError('Damaged RUN summary')
             snapshot = None
             if offline and (summary is None or summary.get('turn') is None):
+                if self._ordinary():
+                    # Check headroom for both question and answer before the
+                    # first reservation. Imported sequences can be higher, so
+                    # the authoritative RAW writer still checks at publication.
+                    from .ultra_chat import _chat_metadata_bytes
+                    reserved = metadata.get('raw_seq_reserved', 0)
+                    if type(reserved) is not int or reserved < 0:
+                        raise ValueError('Invalid RAW reservation')
+                    _chat_metadata_bytes(core, {**metadata, 'raw_seq_reserved': reserved + 2})
                 try:
                     snapshot = self._offline_adapter.freeze(body)
                 except ValueError:
@@ -900,9 +981,9 @@ class TurnService(AgentTurnSupport):
             if summary is None:
                 # A crash here has accepted no body/RAW yet; a retry can finish the empty reservation.
                 runs.create_run_summary(root, workspace_id, chat_id, ids['task_block_id'], ids['run_id'])
+                summary = runs.load_run_summary(root, ids['run_id'], chat_id)
             else:
                 if summary.get('workspace_id') != workspace_id: raise ValueError('Foreign RUN')
-            summary = runs.load_run_summary(root, ids['run_id'], chat_id)
             if summary.get('turn') is None:
                 turn = dict(schema_version=1,workspace_id=workspace_id,chat_id=chat_id,**ids,
                             idempotency_key=body['idempotency_key'],request_sha256=_digest(body),
@@ -953,6 +1034,10 @@ class TurnService(AgentTurnSupport):
         return ANSWER
 
     def _execute(self, root, workspace_id, chat_id, turn_id):
+        # A dedicated Ordinary adapter cannot execute local or agent Turns.
+        # Do the READY check once in the same writer as ATTEMPTING.
+        if self._ordinary():
+            return self._execute_bound(root, workspace_id, chat_id, turn_id)
         # Claim an OS-held owner lease BEFORE the durable ATTEMPTING transition.
         # The lease spans external HTTP/streaming and terminal persistence; a
         # crashed process loses its lock, not its immutable request identity.
@@ -977,6 +1062,8 @@ class TurnService(AgentTurnSupport):
         with self._session(root,workspace_id,chat_id):
             turn = self._load(root,workspace_id,chat_id,turn_id)
             if turn['state'] != 'READY': return self._view(root,turn)
+            if self._ordinary() and turn['schema_version'] != 2:
+                raise ValueError('Ordinary adapter requires a bound v2 Turn')
             self._view(root,turn)  # validate the accepted RAW again immediately before reserving execution
             offline = turn['schema_version'] == 2
             local = turn['schema_version'] == 3
@@ -1098,6 +1185,7 @@ class TurnService(AgentTurnSupport):
             receipt, saved = BudgetLedger(root, workspace_id).reservation(turn['attempt_id'])
             if receipt.record.state != policy.SENT or saved != expected:
                 raise ValueError('sent_binding_changed')
+            return turn, _summary_stamp(root, chat_id, turn_id)
 
     def _ordinary_terminal(self, root, workspace_id, turn, prepared, result):
         import ordinary_chat_service as chat
@@ -1144,15 +1232,40 @@ class TurnService(AgentTurnSupport):
             raise ValueError('Ordinary terminal not durably verified')
 
     def _execute_offline(self, root, workspace_id, chat_id, turn_id, start, prepared):
+        guard = None
         try:
             if self._ordinary():
-                result = self._offline_adapter.execute_turn(prepared,
-                    _TurnAdmission(self, root, workspace_id, chat_id, turn_id, start, prepared))
+                guard = _TurnAdmission(self, root, workspace_id, chat_id, turn_id, start, prepared)
+                result = self._offline_adapter.execute_turn(prepared, guard)
             else:
                 result = self._offline_adapter.execute(prepared)
         except Exception:
             # An adapter exception cannot prove that execution never happened.
             result = None
+        draft = guard._draft if guard else None
+        if draft and draft.parts:
+            # Overlap the last fsync with accounting and RAW publication.
+            draft.finish()
+        view = None
+        try:
+            view = self._publish_offline(root, workspace_id, chat_id, turn_id, start, prepared, result)
+            return view
+        finally:
+            # Never wait for the pipe under a Workspace lock. A lost writer
+            # cannot cancel an already verified result or trigger a resend.
+            if draft and draft.parts:
+                complete = draft.drain()
+                self._last_writer_metrics = draft.metrics
+                if view and view['state'] == 'SUCCEEDED':
+                    self.drafts.forget(draft.key)
+                    recovery.discard(draft.key)
+                else:
+                    if not complete:
+                        self.drafts.remember(draft)
+                    if view is not None:
+                        view.update(draft.status(), draft_answer=''.join(draft.parts))
+
+    def _publish_offline(self, root, workspace_id, chat_id, turn_id, start, prepared, result):
         with self._session(root, workspace_id, chat_id, publish=result is not None):
             turn = self._load(root, workspace_id, chat_id, turn_id)
             records = self._records(root, turn)
@@ -1464,5 +1577,10 @@ class TurnService(AgentTurnSupport):
                 raise UltraChatError(409,'turn_acceptance_incomplete','Complete acceptance before cancellation')
             turn['state']='UNKNOWN' if turn['state']=='ATTEMPTING' else 'CANCELLED'
             self._save(root,turn)
+            if offline:
+                with self._active_lock:
+                    guard = self._cloud_progress.get((str(Path(root).resolve()), turn_id))
+                    if guard and guard.args[4] == self._started(turn):
+                        guard.signal_stop()
             self._event(root,turn,'turn_cancel_requested',self._started(turn) if offline or turn['schema_version']==4 else {'attempt_id':turn['attempt_id']})
             return self._view(root,turn)

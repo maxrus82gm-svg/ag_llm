@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "<scratch>\hist\current\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\hist\current\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001\evidence\performance\history\benchmark.py", line 113, in <module>
+    measure()
+  File "<repo>\reports\ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001\evidence\performance\history\benchmark.py", line 49, in measure
+    server = case.serve()
+             ^^^^^^^^^^^^
+  File "<scratch>\hist\current\test_web_alarm_ultra_chat_s5.py", line 200, in serve
+    server = create_server(self.api, port=0, **options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\hist\current\web_alarm\server.py", line 1729, in create_server
+    if test_turn_roots else OrdinaryApplicationChatService(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\hist\current\web_alarm\ordinary_provider.py", line 301, in __init__
+    from .chat_recovery_writer import Backlog
+ModuleNotFoundError: No module named 'web_alarm.chat_recovery_writer'
