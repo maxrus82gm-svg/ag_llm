@@ -3515,14 +3515,23 @@ function missingTurn(e){return turnHttpError(e,404,'turn_not_found')}
 function incompleteTurn(e){return turnHttpError(e,409,'turn_acceptance_incomplete')}
 // A successful by-key read can affect the draft as well as the history projection.
 // Validate it before either path can consume it. The selected model may have changed.
-async function readTurnByKey(base,pending,messages=chat.messages){
+async function readTurnByKey(base,pending,messages=chat.messages,progress=null){
   const classify=chatTurn.ordinary&&!pending.agent?turnFetchError:undefined;
-  const turn=await chatGet(base+'/by-key/'+encodeURIComponent(pending.key),classify);
+  const suffix=classify&&progress?'?progress='+progress.cursor:'';
+  const turn=await chatGet(base+'/by-key/'+encodeURIComponent(pending.key)+suffix,classify);
   if(chatTurn.ordinary&&!pending.agent){
     if(turn?.mode!=='ORDINARY'||turn.idempotency_key!==pending.key||!TURN_STATES.includes(turn.state)||
        typeof turn.turn_id!=='string'||!turn.turn_id.trim()||typeof turn.user_message_id!=='string'||!turn.user_message_id.trim()||
        turn.user_message_id===turn.assistant_message_id||(pending.userId&&pending.userId!==turn.user_message_id)||
        typeof turn.references?.model_ref!=='string'||turn.references.model_ref!==pending.model)throw Error('Некорректный Turn');
+    if(turn.progress_from!=null){
+      if(!progress||turn.turn_id!==progress.id||turn.assistant_message_id!==progress.assistant||
+         turn.state!=='ATTEMPTING'||turn.cancel_requested||turn.progress_from!==progress.cursor||
+         !Number.isSafeInteger(turn.progress_cursor)||turn.progress_cursor<progress.cursor||
+         typeof turn.partial_answer!=='string'||(turn.progress_cursor===progress.cursor&&turn.partial_answer))
+        throw Error('Некорректное продолжение ответа');
+      turn.partial_answer=progress.text+turn.partial_answer;
+    }
     if(!pending.userId){
       const raw=messages.find(m=>m.message_id===turn.user_message_id);
       if(raw&&(raw.role!=='user'||(!raw.too_large_for_page&&raw.text!==pending.text)))throw Error('Противоречивый Turn');
@@ -3742,10 +3751,6 @@ function renderTurnComposer(){
             chatTurn.model&&!effective?'Выбранная модель отключена в EVM. История сохранена; выберите другую модель.':
             'Выбранная модель не подтверждена для этого LIVE-сеанса.');
         }
-        if(pending?.model&&pending.model!==chatTurn.model){
-          $('chatSend').disabled=true;
-          text('chatComposerNote','Сохранённый незавершённый запрос привязан к другой модели. Проверьте его состояние.');
-        }
         // The same connected provider may serve any registered and audited
         // Workspace. Server-side scope and per-Workspace Turn/ledger checks
         // remain authoritative; never treat the personal root as a UI allowlist.
@@ -3764,6 +3769,10 @@ function renderTurnComposer(){
             selected.display_name+' скрыта из списка. Сообщения по-прежнему уходят через '+provider.display_name+'.':
             'Модель скрыта из списка. Проверьте доступ и подключение в EVM.');
         }
+      }
+      if(pending?.model&&!pending.agent&&pending.model!==chatTurn.model){
+        $('chatSend').disabled=true;
+        text('chatComposerNote','Есть незавершённый запрос к другой модели. Нажмите «Проверить состояние запроса». Черновик сохранён.');
       }
     }
   }
@@ -3788,8 +3797,12 @@ function renderColibriProgress(result){
   const panel=$('chatColibriProgress');if(!panel)return;
   const box=$('chatScroll'),follow=chatAtBottom(box);
   const reasoning=isColibriTurn(result)&&typeof result.reasoning==='string'?result.reasoning:'';
-  const cloud=['CLOUDRU_REAL','CLOUDRU_OFFLINE'].includes(result?.execution_mode);
-  const active=cloud?result.state==='ATTEMPTING'&&!result.cancel_requested:isColibriTurn(result)&&result.state!=='SUCCEEDED';
+  const pending=turnPending();
+  const direct=['REAL','PROTOCOL_TEST'].includes(result?.execution_mode)&&result.mode==='ORDINARY'&&
+    pending?.key===result.idempotency_key&&!pending?.agent&&pending?.model?.startsWith('gigachat_')&&
+    pending.model===result.references?.model_ref&&!!result.user_message_id&&!!result.assistant_message_id;
+  const external=direct||['CLOUDRU_REAL','CLOUDRU_OFFLINE'].includes(result?.execution_mode);
+  const active=external?result.state==='ATTEMPTING'&&!result.cancel_requested:isColibriTurn(result)&&result.state!=='SUCCEEDED';
   const answer=active&&typeof result.partial_answer==='string'?result.partial_answer:'';
   panel.hidden=!reasoning&&!answer;
   $('chatColibriDetails').hidden=!reasoning;
@@ -3805,16 +3818,22 @@ function renderColibriProgress(result){
 function pollColibriProgress(base,scope,key){
   clearColibriProgressTimer();
   const ticket=colibriProgressTicket,epoch=chat.epoch;
-  const cloud=chatTurn.ordinary&&turnPending()?.model?.startsWith('cloudru_');
-  let misses=0,waiting=0;
+  const model=turnPending()?.model;
+  const cloud=chatTurn.ordinary&&model?.startsWith('cloudru_');
+  const external=cloud||(chatTurn.ordinary&&!turnPending()?.agent&&model?.startsWith('gigachat_'));
+  let misses=0,waiting=0,progress=null;
   const current=()=>ticket===colibriProgressTicket&&epoch===chat.epoch&&scope===turnScope()&&turnPending()?.key===key;
   const next=async()=>{
     if(!current())return;
     try{
       const pending=turnPending();
       if(pending?.key!==key)return;
-      const result=await readTurnByKey(base,pending);
+      const result=await readTurnByKey(base,pending,chat.messages,progress);
       if(!current())return;
+      if(external&&result.state==='ATTEMPTING'&&!result.cancel_requested&&
+         typeof result.partial_answer==='string'&&Number.isSafeInteger(result.progress_cursor)&&result.progress_cursor>0){
+        progress={id:result.turn_id,assistant:result.assistant_message_id,cursor:result.progress_cursor,text:result.partial_answer};
+      }else progress=null;
       if((chatTurn.ordinary||isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&result.idempotency_key===key){
         showTurn(result,true);
         if(!TURN_PENDING.includes(result.state)){await loadChatHistory(false);return}
@@ -3825,7 +3844,9 @@ function pollColibriProgress(base,scope,key){
       // A missing key after reload is not authority to submit a second request.
       if(++misses>=8&&!chatTurn.sending.has(scope))return;
     }
-    if(current())colibriProgressTimer=setTimeout(next,cloud&&!misses?160:750);
+    // Poll promptly until first content. Once text is flowing, ask for
+    // new fragments only. A failed read retains the last verified cursor.
+    if(current())colibriProgressTimer=setTimeout(next,external&&!misses?(progress?160:65):750);
   };
   colibriProgressTimer=setTimeout(next,cloud?160:400);
 }
@@ -3873,7 +3894,9 @@ function showTurn(result,polling=false){
     provider_http_401:'Cloud.ru отклонил ключ. Проверьте подключение.',
     provider_http_403:'Cloud.ru отказал в доступе. Проверьте права ключа.'};
   const reasons=isColibriTurn(result)?LOCAL_CHAT_REASON:result.execution_mode==='CLOUDRU_REAL'?cloudErrors:null;
-  const diagnostic=result.state==='FAILED'?reasons?.[result.diagnostic_code]:null;
+  const diagnostic=result.state==='FAILED'?(
+    chatTurn.ordinary&&result.diagnostic_code==='provider_http_429'&&result.user_message_id?
+      CHAT_RATE_LIMIT:reasons?.[result.diagnostic_code]):null;
   text('chatTurnStatus',(diagnostic||labels[result.state])+detail+(typeof result.diagnostic_code==='string'?' · '+result.diagnostic_code:'')+
     (result.evm_status_sync==='UNAVAILABLE'?' · Статус EVM не обновлён; проверьте подключение.':''));
   $('chatTurnNew').hidden=result.state!=='UNKNOWN';
@@ -4064,6 +4087,7 @@ async function cancelTurn(){
   catch(_){if(epoch===chat.epoch)text('chatTurnStatus','Отмена не подтверждена. Проверьте состояние запроса.')}
 }
 const CHAT_REASON={missing_history:'В папке нет истории Ultra',missing_path:'Папка недоступна',not_directory:'Путь не является папкой',invalid_metadata:'Данные Ultra повреждены',unsupported_version:'Данные Ultra более новой версии',unsafe_storage_link:'Внутри хранилища Ultra ссылка вместо папки или файла — чтение запрещено',unreadable:'Данные не читаются',unsupported_registration_id:'Эта регистрация не поддерживается Чатом Нейрополис',registry_unavailable:'Реестр Workspace недоступен',too_many_workspaces:'Слишком много Workspace',chats_listing_too_large:'Слишком много диалогов для просмотра',history_too_large:'История слишком большая для просмотра',foreign_identity:'Диалог принадлежит другому Workspace',chat_damaged:'Диалог повреждён',ultra_core_unavailable:'Общее ядро Ultra недоступно'};
+const CHAT_RATE_LIMIT='Сообщение сохранено. Провайдер ограничил запрос (HTTP 429). Ответ модели не получен.';
 const CHAT_OUTCOME={failed:['Ошибка выполнения (старая запись), не ответ модели','bad'],no_answer:['Ответ не сохранён','warn'],interrupted:['Прервано · исход неизвестен','unknown'],unknown:['Исход неизвестен','unknown'],pending:['Ожидает выполнения','warn'],running:['Выполняется','active'],cancelled:['Отменено до выполнения','warn'],request_failed:['Выполнение завершилось ошибкой','bad']};
 function chatReason(code){return CHAT_REASON[code]||'Недоступно ('+String(code)+')'}
 function chatTime(value){return typeof value==='string'?value.replace('T',' ').slice(0,19):''}
@@ -4516,8 +4540,10 @@ function chatMessage(m){
   meta.append(element('strong',m.role==='user'?'Вы':m.role==='assistant'?(failed?'Ошибка выполнения':'Ultra'):m.role==='system'?'Система':'Инструмент'));
   if(m.created_at)meta.append(element('span',chatTime(m.created_at)));
   if(m.model&&!failed)meta.append(element('span',m.model,'tag'));
-  const outcome=CHAT_OUTCOME[m.outcome];if(outcome)meta.append(element('span',outcome[0],'tag '+outcome[1]));
+  const limited=m.role==='user'&&m.diagnostic_code==='provider_http_429';
+  const outcome=CHAT_OUTCOME[m.outcome];if(outcome&&!limited)meta.append(element('span',outcome[0],'tag '+outcome[1]));
   li.append(meta,m.too_large_for_page?element('p','Сообщение слишком большое для одной страницы ('+m.size_bytes+' байт) и не показано.','muted'):element('div',m.text,'msg-text'));
+  if(limited)li.append(element('p',CHAT_RATE_LIMIT,'warn'));
   if(!m.too_large_for_page&&typeof m.text==='string'){
     const footer=element('div',null,'msg-footer'), status=element('span','');
     status.setAttribute('role','status');

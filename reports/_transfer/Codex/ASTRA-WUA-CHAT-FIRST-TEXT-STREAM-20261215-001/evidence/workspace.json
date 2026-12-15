@@ -1,0 +1,54 @@
+{
+  "before_finish": true,
+  "checked": "2026-12-15 20:45:14.361981+05:00",
+  "plan_sha256": "e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954",
+  "plan_checked_twice": true,
+  "source": "040b15eb5339cc9e3c5ff85a0d203bf1a9c2c4b3da3d6731cad67acb337823ff",
+  "baseline": "efd25926aed587bf7a51234234bb4e965a889222dc8471cddb3b58db2ab98d0d",
+  "source_files": 459,
+  "directories": {
+    "parent": {
+      "before": 26,
+      "after": 26,
+      "added": [],
+      "removed": []
+    },
+    "root": {
+      "before": 237,
+      "after": 237,
+      "added": [],
+      "removed": []
+    },
+    "reports": {
+      "before": 238,
+      "after": 239,
+      "added": [
+        "ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001"
+      ],
+      "removed": []
+    }
+  },
+  "new_content": "Only this report and local isolation directories, own transfer pending. Finish by script only.",
+  "delta": [
+    "gigachat_runtime.py",
+    "rt002_multimodel_reconciliation.json",
+    "test_rt002_s1_routes.py",
+    "test_web_alarm_ordinary_application.py",
+    "test_web_alarm_ultra_chat_ui.js",
+    "web_alarm/cloudru_transport.py",
+    "web_alarm/ordinary_chat_bridge.py",
+    "web_alarm/ordinary_provider.py",
+    "web_alarm/turn_service.py",
+    "web_alarm/ui.py",
+    "web_alarm/ultra_chat.py"
+  ],
+  "old_tests_exact_prefix": true,
+  "documents_same": 16,
+  "operational_servers_used": false,
+  "git": false,
+  "active_card": "e28bdf9b9dfc3e9c882ebfd5b9d7e0f95a377ee1dad724e95d763f02008fb9d0",
+  "launchers": {
+    "Start_WebAlarm_Standard.cmd": "d078f557930a0428790a1fdf4ba565f2c048f48ba8afc38ebd282218ff2f80e4",
+    "Start_WebAlarm_Test.cmd": "70259cf25d8f4a907133761585ef3572008edb88809c175396da3d21cc323df6"
+  }
+}

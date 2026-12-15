@@ -769,6 +769,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             return lambda body: (200, self.chat_model(ws, cid, body))
         return super().write_route(path, raw_query)
 
+    _incremental_progress = True
+
     def _default_model(self):
         session = self._factory._session
         if session is not None and not session.synthetic and len(session.approval.contracts) == 1:
@@ -1136,6 +1138,10 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         local=(previous['schema_version']==3 if previous is not None else model_ref(body['model_ref']))
         if not self._colibri_standard or not local:
             turns, config = super()._submission_turns(root,context,context_ref,response,body,previous)
+            # A pre-stream ACCEPTING/READY Turn retains its original admitted
+            # representation. The exact envelope is checked again before send.
+            if previous is not None and not local and turns._ordinary():
+                turns._offline_adapter._stream = previous.get('ordinary_admission', {}).get('stream') is True
             if previous is None and not local and self._api is not None and turns._ordinary():
                 turns._offline_adapter.presentation_name = self._api.model_cards.card(body["model_ref"])["display_name"]
             return turns, config

@@ -134,10 +134,14 @@ class UltraChatService:
         """Validate route, IDs and query without touching any disk; the caller checks the token, then runs it."""
         parts = path.split("/")[1:]
         if len(parts) == 9 and parts[:3] == ['ultra','chat','workspaces'] and parts[4] == 'chats' and parts[6:8] == ['turns','by-key']:
-            parse_query(raw_query, frozenset())
+            query = parse_query(raw_query, frozenset({'progress'}) if getattr(self, '_incremental_progress', False) else frozenset())
             workspace, chat_id = _wa_id(parts[3]), parts[5]
             if not _CHAT_ID_RE.fullmatch(chat_id):
                 raise UltraChatError(400,'invalid_ultra_chat_request','Invalid chat_id')
+            if 'progress' in query:
+                if not re.fullmatch(r'[0-9]{1,9}', query['progress']):
+                    raise UltraChatError(400, 'invalid_ultra_chat_request', 'Invalid progress cursor')
+                return lambda: self._turn_request('lookup', workspace, chat_id, parts[8], int(query['progress']))
             return lambda: self._turn_request('lookup',workspace,chat_id,parts[8])
         if len(parts) == 8 and parts[:3] == ['ultra','chat','workspaces'] and parts[4] == 'chats' and parts[6] == 'turns':
             parse_query(raw_query, frozenset())
@@ -531,6 +535,8 @@ class OfflineUltraChatService(UltraChatService):
         if action == "cancel":
             return turns.cancel(root, workspace_id, chat_id, value, body)
         if action == "lookup":
+            if body is not None:
+                return turns.lookup(root, workspace_id, chat_id, value, progress=body)
             return turns.lookup(root, workspace_id, chat_id, value)
         return turns.get(root, workspace_id, chat_id, value)
 
@@ -854,7 +860,10 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         summary = self.chat_usage(wa_workspace_id, chat_id, message_ids=ids,
                                   empty_history=page["history_state"] == "empty")
         metrics = summary.pop("message_metrics", {})
+        limited = summary.pop("limited_messages", ())
         for item in page["messages"]:
+            if item["role"] == "user" and item["message_id"] in limited:
+                item["diagnostic_code"] = "provider_http_429"
             if item["message_id"] in metrics:
                 item["metrics"] = metrics[item["message_id"]]
         return summary
@@ -871,6 +880,7 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         last, seen = None, set()
         incomplete_local_usage = False
         message_metrics = {}
+        limited_messages = set()
         with turns._read_session(root, workspace_id, chat_id):
             runs, _, source = _run_index(core, root)
             if source != "run_index" and not (source == "no_run_index" and empty_history):
@@ -892,6 +902,10 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
                 if any(r["event"] == "turn_failed" and r["payload"].get("execution") == "not_started"
                        for r in records):
                     continue  # a trusted preflight refusal proves no execution
+                # Only a verified terminal may explain the exact saved user RAW.
+                if (message_ids is not None and view["state"] == "FAILED"
+                        and view.get("diagnostic_code") == "provider_http_429"):
+                    limited_messages.add(view["user_message_id"])
                 attempt = view["attempt_id"]
                 if attempt in seen:
                     raise ValueError("Duplicate attempt identity")
@@ -958,6 +972,7 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         return {"available": True, "synthetic": True, "attempts": len(seen),
                 "known": known, "missing": missing, "complete": missing["total_tokens"] == 0 and not incomplete_local_usage,
                 "last": last, 'cached_input': cached_input,
+                **({"limited_messages": limited_messages} if limited_messages else {}),
                 **({"message_metrics": message_metrics} if message_ids is not None else {})}
 
     def _context(self, root, workspace_id, chat_id, turns):

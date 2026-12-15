@@ -1,0 +1,115 @@
+test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire) ... 
+  test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire) (model='gigachat_2_pro') ... FAIL
+  test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire) (model='gigachat_ultra') ... FAIL
+test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire) ... FAIL
+test_direct_non_json_429_is_bound_to_user_and_survives_reopen (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_non_json_429_is_bound_to_user_and_survives_reopen) ... FAIL
+test_direct_stream_failures_never_complete_or_resend (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_stream_failures_never_complete_or_resend) ... 
+  test_direct_stream_failures_never_complete_or_resend (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_stream_failures_never_complete_or_resend) (mode='empty_break') ... FAIL
+  test_direct_stream_failures_never_complete_or_resend (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_stream_failures_never_complete_or_resend) (mode='missing_done') ... FAIL
+test_existing_ready_snapshot_is_not_converted_to_stream (test_web_alarm_ordinary_application.FirstTextStreamTests.test_existing_ready_snapshot_is_not_converted_to_stream) ... ok
+test_stream_cancel_replay (test_web_alarm_ordinary_application.FirstTextStreamTests.test_stream_cancel_replay) ... FAIL
+test_tampered_wire_cannot_reserve_or_dispatch (test_web_alarm_ordinary_application.FirstTextStreamTests.test_tampered_wire_cannot_reserve_or_dispatch) ... FAIL
+test_cloud_no_paid_probe_429_switch_and_refresh (test_web_alarm_ordinary_application.CloudFirstTextTests.test_cloud_no_paid_probe_429_switch_and_refresh) ... FAIL
+test_independent_incremental_readers_preserve_full_read_and_usage (test_web_alarm_ordinary_application.CloudFirstTextTests.test_independent_incremental_readers_preserve_full_read_and_usage) ... FAIL
+
+======================================================================
+FAIL: test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire) (model='gigachat_2_pro')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_ordinary_application.py", line 1492, in test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire
+    self.assertIs(json.loads(self.wires[-1])['stream'],True)
+AssertionError: False is not True
+
+======================================================================
+FAIL: test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire) (model='gigachat_ultra')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_ordinary_application.py", line 1492, in test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire
+    self.assertIs(json.loads(self.wires[-1])['stream'],True)
+AssertionError: False is not True
+
+======================================================================
+FAIL: test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_ordinary_application.py", line 1509, in test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire
+    self.assertEqual(len(core.load_chat_messages(p.workspace,p.cid)),4)
+AssertionError: 2 != 4
+
+======================================================================
+FAIL: test_direct_non_json_429_is_bound_to_user_and_survives_reopen (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_non_json_429_is_bound_to_user_and_survives_reopen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_ordinary_application.py", line 1531, in test_direct_non_json_429_is_bound_to_user_and_survives_reopen
+    self.assertEqual((limited['state'],limited.get('diagnostic_code')),('FAILED','provider_http_429'))
+AssertionError: Tuples differ: ('FAILED', 'invalid_json_response') != ('FAILED', 'provider_http_429')
+
+First differing element 1:
+'invalid_json_response'
+'provider_http_429'
+
+- ('FAILED', 'invalid_json_response')
++ ('FAILED', 'provider_http_429')
+
+======================================================================
+FAIL: test_direct_stream_failures_never_complete_or_resend (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_stream_failures_never_complete_or_resend) (mode='empty_break')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_ordinary_application.py", line 1518, in test_direct_stream_failures_never_complete_or_resend
+    self.assertEqual(result['state'],'UNKNOWN' if mode in ('empty_break','lost','missing_done') else 'FAILED')
+AssertionError: 'FAILED' != 'UNKNOWN'
+- FAILED
++ UNKNOWN
+
+
+======================================================================
+FAIL: test_direct_stream_failures_never_complete_or_resend (test_web_alarm_ordinary_application.FirstTextStreamTests.test_direct_stream_failures_never_complete_or_resend) (mode='missing_done')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_ordinary_application.py", line 1518, in test_direct_stream_failures_never_complete_or_resend
+    self.assertEqual(result['state'],'UNKNOWN' if mode in ('empty_break','lost','missing_done') else 'FAILED')
+AssertionError: 'FAILED' != 'UNKNOWN'
+- FAILED
++ UNKNOWN
+
+
+======================================================================
+FAIL: test_stream_cancel_replay (test_web_alarm_ordinary_application.FirstTextStreamTests.test_stream_cancel_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_ordinary_application.py", line 1558, in test_stream_cancel_replay
+    self.assertEqual(active.get('partial_answer'),'Начало 🌱')
+AssertionError: None != 'Начало 🌱'
+
+======================================================================
+FAIL: test_tampered_wire_cannot_reserve_or_dispatch (test_web_alarm_ordinary_application.FirstTextStreamTests.test_tampered_wire_cannot_reserve_or_dispatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_ordinary_application.py", line 1602, in test_tampered_wire_cannot_reserve_or_dispatch
+    self.assertEqual(refused['state'],'FAILED')
+AssertionError: 'UNKNOWN' != 'FAILED'
+- UNKNOWN
++ FAILED
+
+
+======================================================================
+FAIL: test_cloud_no_paid_probe_429_switch_and_refresh (test_web_alarm_ordinary_application.CloudFirstTextTests.test_cloud_no_paid_probe_429_switch_and_refresh)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_ordinary_application.py", line 1645, in test_cloud_no_paid_probe_429_switch_and_refresh
+    self.assertEqual(item.get('diagnostic_code'),'provider_http_429')
+AssertionError: None != 'provider_http_429'
+
+======================================================================
+FAIL: test_independent_incremental_readers_preserve_full_read_and_usage (test_web_alarm_ordinary_application.CloudFirstTextTests.test_independent_incremental_readers_preserve_full_read_and_usage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\red\test_web_alarm_ordinary_application.py", line 1679, in test_independent_incremental_readers_preserve_full_read_and_usage
+    self.assertEqual(self.c.http(self.server,'GET',self.base+path+'?progress=1')[0],403)
+AssertionError: 400 != 403
+
+----------------------------------------------------------------------
+Ran 8 tests in 85.886s
+
+FAILED (failures=10)
+OFFLINE_NETWORK_DENIALS=0

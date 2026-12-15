@@ -1,0 +1,26 @@
+EDGE Edg/159.0.4402.55
+F5 command ms 1797348183364
+F5 command ms 1797348188176
+SWITCH {"limited":false,"reopen":false,"ids":["msg_4ce612f42c222bb7e6d28122a30b2d71","msg_ec6ca455a042ec267845702628246381","msg_c80aca694414bb5de30d99be3eebb7ae"],"posts":2,"model":"gigachat_ultra","rates":0}
+Close command ms 1797348188952
+
+wire_count 2
+VERIFIED 2 explicit POST / 2 attempts / 3 unique RAW / saved Ultra after reopen
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001\run_edge.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001\switch.py", line 148, in <module>
+    assert proof['limited'] and proof['reopen'], 'H85 missing saved HTTP 429'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: H85 missing saved HTTP 429

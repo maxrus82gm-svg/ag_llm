@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: H85 PROTOCOL_TEST renders only public content before completion and clears it on a terminal error
+ok 1 - H85 PROTOCOL_TEST renders only public content before completion and clears it on a terminal error
+  ---
+  duration_ms: 37.6917
+  type: 'test'
+  ...
+# Subtest: H85 REAL renders only public content before completion and clears it on a terminal error
+ok 2 - H85 REAL renders only public content before completion and clears it on a terminal error
+  ---
+  duration_ms: 21.1984
+  type: 'test'
+  ...
+# Subtest: H85 CLOUDRU_REAL renders only public content before completion and clears it on a terminal error
+ok 3 - H85 CLOUDRU_REAL renders only public content before completion and clears it on a terminal error
+  ---
+  duration_ms: 23.9331
+  type: 'test'
+  ...
+# Subtest: H85 confirmed 429 belongs only to its own saved user message, also after reload
+ok 4 - H85 confirmed 429 belongs only to its own saved user message, also after reload
+  ---
+  duration_ms: 29.8958
+  type: 'test'
+  ...
+# Subtest: H85 switch after admission preserves the next draft and explains how to check the old model
+ok 5 - H85 switch after admission preserves the next draft and explains how to check the old model
+  ---
+  duration_ms: 37.8167
+  type: 'test'
+  ...
+# Subtest: H85 ordinary single connected model does not require an EVM generation or reuse its result
+ok 6 - H85 ordinary single connected model does not require an EVM generation or reuse its result
+  ---
+  duration_ms: 44.8298
+  type: 'test'
+  ...
+# Subtest: H85 cursor follows only the verified key and appends exactly once after a failed poll
+ok 7 - H85 cursor follows only the verified key and appends exactly once after a failed poll
+  ---
+  duration_ms: 18.4013
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 294.4173

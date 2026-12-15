@@ -71,6 +71,7 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
                          response=response)
         self._context_loader = context_loader
         self._evm_profile = None
+        self._stream = False
         self._preview_guard = None
         if http_fixture is not None:
             self._transport = GigaChatTransport(http_fixture)
@@ -91,6 +92,9 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
         adapter._limits = chat.RequestLimits(32, 2048, session.approval.max_request_bytes,
             524288, min(answer_tokens, session.approval.max_answer_tokens, contract.output_tokens),
             evm_profile['timeout_seconds'] if evm_profile is not None else 8)
+        # Keep the canonical request_ref provider-neutral. Bind the physical
+        # stream choice in the Turn before reserve, exactly like Cloud.ru.
+        adapter._stream = context_ref.startswith('stage5:')
         adapter._transport = create_real_transport(model_id, authority=session)
         return adapter
 
@@ -99,7 +103,7 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
             self._preview_guard()
         if type(self._transport) is RealGigaChatTransport:
             session = self._transport.session
-            wire = policy.serialize_request_body(prepared.payload)
+            wire = self.wire(prepared)
             contract = next(c for c in session.approval.contracts if c.model_id == prepared.model.model_id)
             raw = offline_policy()
             raw['revision_label'] = 'Ordinary bounded provider '+session.approval.grant_id
@@ -109,6 +113,7 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
             return dict(endpoint=self._transport.endpoint, wire_bytes=len(wire),
                 wire_sha256=hashlib.sha256(wire).hexdigest(), policy=raw,
                 policy_sha256=policy.validate_policy(raw).revision_sha256,
+                **({'stream': True} if self._stream else {}),
                 grant_id=session.approval.grant_id, model_contract={**vars(contract), 'response_models': list(contract.response_models)},
                 provider_mode='PROTOCOL_TEST' if session.synthetic else 'REAL',
                 **({'evm_profile': self._evm_profile} if self._evm_profile is not None else {}))
@@ -141,6 +146,8 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
 
     def wire(self, prepared):
         payload = cloudru.payload(prepared) if type(self._transport) is cloudru.CloudRuTransport else prepared.payload
+        if type(self._transport) is RealGigaChatTransport and self._stream:
+            payload = {**payload, 'stream': True}
         return policy.serialize_request_body(payload)
 
     def valid_model(self, prepared):
@@ -232,7 +239,13 @@ class _UsageCapture:
         if self.used or type(self.transport) not in (_FixtureTransport, GigaChatTransport, RealGigaChatTransport):
             raise chat.PreSendDenied("fixture_admission_required")
         self.used = True
-        wire = policy.serialize_request_body(payload)
+        if type(self.transport) is RealGigaChatTransport:
+            prepared = self.guard.args[-1]
+            if payload != prepared.payload:
+                raise chat.PreSendDenied("ordinary_payload_changed")
+            wire = self.adapter.wire(prepared)
+        else:
+            wire = policy.serialize_request_body(payload)
         if type(self.transport) is _FixtureTransport:
             self.guard(wire)
         if self.adapter._transport is not self.transport:

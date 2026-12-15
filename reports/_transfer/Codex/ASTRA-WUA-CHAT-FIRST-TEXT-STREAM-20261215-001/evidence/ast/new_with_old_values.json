@@ -1,0 +1,198 @@
+{
+  "gigachat_runtime": {
+    "policy": "47a73f03efc2dca5da94cce325a0bde408477968884c2ba879d1d2d3175b498a",
+    "expected_policy": "6064049d11684bf59018b43534002dea667877a6a80a9fa0db438080ca2757db",
+    "pins": {
+      "ProviderSession": "d2fe3e3b3eb9d46de1a4c224c82818940d00d431b581ddb0188b0eb47cb1dc64",
+      "RealGigaChatTransport": "544ccfa8359ea7d5272079f354027c1c0c8d427dc91552c8eb0df459ff9436a8"
+    },
+    "effective": {
+      "ProviderSession": "9df7a08787470b9c5396be42d21d8ef4824cce82efb8afd08c22a152c52f225b",
+      "RealGigaChatTransport": "5c23005542e57148b0ddbf01fa573018b95fc3a559f4c42ae0234cb7de0c6086"
+    },
+    "json": {
+      "ProviderSession": "9df7a08787470b9c5396be42d21d8ef4824cce82efb8afd08c22a152c52f225b",
+      "RealGigaChatTransport": "5c23005542e57148b0ddbf01fa573018b95fc3a559f4c42ae0234cb7de0c6086"
+    },
+    "references": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "expected_references": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "issues": [
+      [
+        "gigachat_runtime.py",
+        "changed reconciliation AST",
+        "ProviderSession"
+      ],
+      [
+        "gigachat_runtime.py",
+        "changed reconciliation AST",
+        "RealGigaChatTransport"
+      ]
+    ],
+    "references_at": [],
+    "drift": true
+  },
+  "web_alarm.ordinary_chat_bridge": {
+    "policy": "59af5839a18d8d8859287921c3244e6fcf8bbfa6ac705b590235cf28758ad79a",
+    "expected_policy": "37aed989d2960a7c7311dfac52495f8ebefbb0afe7c3b3a6c5999d2ca7467ea2",
+    "pins": {
+      "OrdinaryCoreAdapter": "d1f6f4896ea19cd9b16ef8aeb5dbad2a7845f3e31f5699d429914c3782a2252e",
+      "_UsageCapture": "e2545fe81600d2d6968374740ba700f2dbe952414cbac8af0c476c484a616b26"
+    },
+    "effective": {
+      "OrdinaryCoreAdapter": "128678203badcc394b1bf1c8a5dcd328ae8b0631c40a2627aebbb391acdf9c25",
+      "_UsageCapture": "e39c1c6ed5f4c98a514c8e4ea138ec34f6f5944a7aaa449e5859511a4e8c0d55"
+    },
+    "json": {
+      "OrdinaryCoreAdapter": "128678203badcc394b1bf1c8a5dcd328ae8b0631c40a2627aebbb391acdf9c25",
+      "_UsageCapture": "e39c1c6ed5f4c98a514c8e4ea138ec34f6f5944a7aaa449e5859511a4e8c0d55"
+    },
+    "references": "4e30475ac814a78755288467e67786b6fba65aa3a680c13defae922e4ab3e5cb",
+    "expected_references": "4e30475ac814a78755288467e67786b6fba65aa3a680c13defae922e4ab3e5cb",
+    "issues": [
+      [
+        "ordinary_chat_bridge.py",
+        "changed reconciliation AST",
+        "OrdinaryCoreAdapter"
+      ],
+      [
+        "ordinary_chat_bridge.py",
+        "changed reconciliation AST",
+        "_UsageCapture"
+      ]
+    ],
+    "references_at": [
+      [
+        210,
+        "chat.execute_request"
+      ],
+      [
+        126,
+        "cloudru.BASE_URL"
+      ]
+    ],
+    "drift": true
+  },
+  "web_alarm.cloudru_transport": {
+    "policy": "8e2b7a2330cab84d04e80f5da24799effdafe68c9a312fc159e1078c34d7131c",
+    "expected_policy": "5d84f372a47d39635bd4daf036dbf867267fa84a22abd2c2a91e28172d86b79f",
+    "pins": {
+      "CloudRuTransport": "fb3bc75ecf4ad282928f499beffd595cb8abb56826ec1e25368f6a831d6f0708",
+      "WireRequest": "34276c9c21f6b16c4422669745e19cad1d2b9c12739e011ce6527d36123904f1",
+      "prepare": "0415f570a05cbb3daeb3acb51bc116bae8c5439f01044be22bb1e206beb4bf06",
+      "verify": "9a51a42474b9d73d63c75dfdaec9cfab28eb5bbb4cd12c01a2836b6b63384383",
+      "bound_model": "2bc79c0bd5df3794731c6df84128eed14efba4ac29ba1247427ff56583425568",
+      "stream_response": "999e29e390a6a95f4eac15a985873a6c65c32183eec6b2ef6f425c7d80284ffb"
+    },
+    "effective": {
+      "CloudRuTransport": "fb3bc75ecf4ad282928f499beffd595cb8abb56826ec1e25368f6a831d6f0708",
+      "WireRequest": "34276c9c21f6b16c4422669745e19cad1d2b9c12739e011ce6527d36123904f1",
+      "prepare": "0415f570a05cbb3daeb3acb51bc116bae8c5439f01044be22bb1e206beb4bf06",
+      "verify": "9a51a42474b9d73d63c75dfdaec9cfab28eb5bbb4cd12c01a2836b6b63384383",
+      "bound_model": "2bc79c0bd5df3794731c6df84128eed14efba4ac29ba1247427ff56583425568",
+      "stream_response": "3950d0bb3fdf55fa5d905bc45403d211b9c7bb147bac21c599dff7e072d0c79d"
+    },
+    "json": {
+      "CloudRuTransport": "fb3bc75ecf4ad282928f499beffd595cb8abb56826ec1e25368f6a831d6f0708",
+      "WireRequest": "34276c9c21f6b16c4422669745e19cad1d2b9c12739e011ce6527d36123904f1",
+      "prepare": "0415f570a05cbb3daeb3acb51bc116bae8c5439f01044be22bb1e206beb4bf06",
+      "verify": "9a51a42474b9d73d63c75dfdaec9cfab28eb5bbb4cd12c01a2836b6b63384383",
+      "bound_model": "2bc79c0bd5df3794731c6df84128eed14efba4ac29ba1247427ff56583425568",
+      "stream_response": "3950d0bb3fdf55fa5d905bc45403d211b9c7bb147bac21c599dff7e072d0c79d"
+    },
+    "references": "dde45d19c88a8687e192fce383e9b56e21c5dccd40f222f02708a4c855d2e27f",
+    "expected_references": "dde45d19c88a8687e192fce383e9b56e21c5dccd40f222f02708a4c855d2e27f",
+    "issues": [
+      [
+        "cloudru_transport.py",
+        "changed reconciliation AST",
+        "stream_response"
+      ]
+    ],
+    "references_at": [
+      [
+        12,
+        "from model_registry import CLOUDRU_BASE_URL as BASE_URL, CLOUDRU_MODEL_ID as MODEL_ID, CLOUDRU_WIRE_ID as WIRE_MODEL"
+      ],
+      [
+        42,
+        "exchange"
+      ],
+      [
+        297,
+        "WireRequest"
+      ],
+      [
+        297,
+        "BASE_URL"
+      ],
+      [
+        304,
+        "httpx"
+      ],
+      [
+        47,
+        "self.exchange"
+      ],
+      [
+        299,
+        "self.fixture.exchange"
+      ],
+      [
+        305,
+        "httpx"
+      ],
+      [
+        313,
+        "self.exchange"
+      ],
+      [
+        348,
+        "self.exchange"
+      ]
+    ],
+    "drift": true
+  },
+  "web_alarm.turn_service": {
+    "policy": "fdbf366b341fec5630aa553a8442555ed1cb26bf8be9ff474ee8a805dd84b880",
+    "expected_policy": "ef35e719dc9760f5249e37ccaff3f761c22da349316bbbc741508b310ce6f132",
+    "pins": {
+      "TurnService._verify_offline_binding": "b633c1b50ead02143590a5b5282bfc060b760787cd20969a45526126bddd0495"
+    },
+    "effective": {
+      "TurnService._verify_offline_binding": "b633c1b50ead02143590a5b5282bfc060b760787cd20969a45526126bddd0495"
+    },
+    "json": {
+      "TurnService._verify_offline_binding": "b633c1b50ead02143590a5b5282bfc060b760787cd20969a45526126bddd0495"
+    },
+    "references": "3c313d23ed9187e6121a00e1070611830ec37eee3e49095ece1abb96af0c9368",
+    "expected_references": "3c313d23ed9187e6121a00e1070611830ec37eee3e49095ece1abb96af0c9368",
+    "issues": [],
+    "references_at": [
+      [
+        457,
+        "from .cloudru_transport import BASE_URL, MODEL, MODEL_ID, MODE, REAL_MODE, bound_model"
+      ],
+      [
+        464,
+        "BASE_URL"
+      ]
+    ],
+    "drift": true
+  },
+  "web_alarm.ordinary_provider": {
+    "policy": "f7ebafb5a70235996563bea36ad767e25199270d698d658ba569958d8c3e8530",
+    "expected_policy": "61f510ad1b135aa3d3363eebb148fa6d828d5df91f09bdbceebe696e7ca9a836",
+    "pins": {},
+    "effective": {},
+    "json": {},
+    "drift": true
+  },
+  "web_alarm.ultra_chat": {
+    "policy": "9f617480ab3f797b4b02304292ead1ee44360b8b3dfd62e93d3044f515de1d88",
+    "expected_policy": "2697e9ac36010cb3a075606620f046f1673bba43d6081d7cf06cd25d217b73e2",
+    "pins": {},
+    "effective": {},
+    "json": {},
+    "drift": true
+  }
+}

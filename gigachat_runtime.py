@@ -352,7 +352,7 @@ class ProviderSession:
         found[0].validate()
         return found[0]
 
-    def validate_wire(self, model_id, wire):
+    def validate_wire(self, model_id, wire, *, stream=False):
         c = self.contract(model_id)
         if self._model_enabled is not None and not self._model_enabled(model_id):
             raise PreSendDenied('ordinary_model_disabled')
@@ -360,7 +360,7 @@ class ProviderSession:
         output = body.get('max_tokens')
         if (get_model_spec(model_id).provider_model_id not in self._available
                 or body.get('model') != get_model_spec(model_id).provider_model_id
-                or body.get('stream') is not False or type(output) is not int
+                or type(stream) is not bool or body.get('stream') is not stream or type(output) is not int
                 or not 0 < output <= min(c.output_tokens, self.approval.max_answer_tokens)
                 or len(wire) > self.approval.max_request_bytes
                 or len(wire)+output > c.context_tokens):
@@ -466,7 +466,8 @@ class RealGigaChatTransport:
         session = self.session
         task = asyncio.current_task()
         deadline = asyncio.get_running_loop().time()+timeout_seconds
-        session.validate_wire(self.model_id, wire)
+        stream = admission.owner._offline_adapter._stream
+        session.validate_wire(self.model_id, wire, stream=stream)
         admission.limits(timeout_seconds, max_response_bytes)
         # Serialize all model streams for this account within this process. The
         # workspace's durable single-use grant fences restart/replay as well.
@@ -481,32 +482,50 @@ class RealGigaChatTransport:
             if task.cancelling() or asyncio.get_running_loop().time() >= deadline:
                 raise PreSendUncertain('provider_deadline_or_cancel')
             admission.check(wire, self)
-            c = session.validate_wire(self.model_id, wire)
+            c = session.validate_wire(self.model_id, wire, stream=stream)
             session._consume('inference', len(wire)+json.loads(wire)['max_tokens'])
             async with session.client(timeout_seconds) as client:
                 request = client.build_request('POST', self.endpoint, content=wire, headers={
-                    'Authorization': 'Bearer '+token, 'Accept': 'application/json',
+                    'Authorization': 'Bearer '+token, 'Accept': 'text/event-stream, application/json' if stream else 'application/json',
                     'Content-Type': 'application/json; charset=utf-8'})
                 if request.content != wire or str(request.url) != CHAT_URL or request.method != 'POST':
                     raise PreSendUncertain('physical_request_changed')
-                session.validate_wire(self.model_id, wire)
+                session.validate_wire(self.model_id, wire, stream=stream)
                 admission.check(wire, self, physical=True)
                 response = await client.send(request, stream=True)
                 try:
-                    raw = bytearray()
-                    async for chunk in response.aiter_bytes():
-                        if len(raw)+len(chunk) > max_response_bytes:
-                            return ProviderResponse(response.status_code, None, 'response_limit_exceeded')
-                        raw.extend(chunk)
-                    try:
-                        decoded = json.loads(raw)
-                    except (ValueError, RecursionError):
-                        return ProviderResponse(response.status_code, None, 'invalid_json_response')
-                    if response.status_code != 200:
-                        # Do not expose provider error text, headers or redirects.
-                        safe = {'usage': decoded['usage']} if type(decoded) is dict and type(decoded.get('usage')) is dict else {}
-                        return ProviderResponse(response.status_code, safe, 'provider_http_'+str(response.status_code))
+                    media = response.headers.get('content-type', '').partition(';')[0].strip().lower()
                     pinned = session._confirmed_versions.get(self.model_id)
+                    if stream and response.status_code == 200 and media == 'text/event-stream':
+                        from web_alarm.cloudru_transport import FakeReply, InvalidStream, stream_response
+                        def approved(observed):
+                            return response_model_allowed(c, observed) and (pinned is None or observed == pinned)
+                        try:
+                            decoded = await stream_response(
+                                FakeReply(200, media, response.aiter_bytes()), max_response_bytes,
+                                admission.cancelled, token, expected=get_model_spec(self.model_id).provider_model_id,
+                                direct_model=approved, progress=lambda part: admission.publish_content(self, part))
+                        except InvalidStream as error:
+                            code = {'cloudru_model_mismatch':'response_model_version_mismatch',
+                                    'response_limit_exceeded':'response_limit_exceeded'}.get(error.diagnostic)
+                            return ProviderResponse(200, None, code or 'invalid_assistant_message')
+                    else:
+                        # A single JSON response is valid for legacy snapshots and
+                        # non-streaming replies. Never resend to negotiate formats.
+                        raw = bytearray()
+                        async for chunk in response.aiter_bytes():
+                            if len(raw)+len(chunk) > max_response_bytes:
+                                return ProviderResponse(response.status_code, None, 'response_limit_exceeded')
+                            raw.extend(chunk)
+                        try:
+                            decoded = json.loads(raw)
+                        except (ValueError, RecursionError):
+                            if response.status_code == 200:
+                                return ProviderResponse(200, None, 'invalid_json_response')
+                            decoded = None
+                        if response.status_code != 200:
+                            safe = {'usage': decoded['usage']} if type(decoded) is dict and type(decoded.get('usage')) is dict else {}
+                            return ProviderResponse(response.status_code, safe, 'provider_http_'+str(response.status_code))
                     if (type(decoded) is not dict or not response_model_allowed(c, decoded.get('model'))
                             or (pinned is not None and decoded.get('model') != pinned)):
                         return ProviderResponse(200, decoded, 'response_model_version_mismatch')

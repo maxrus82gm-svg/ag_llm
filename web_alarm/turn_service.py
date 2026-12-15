@@ -643,7 +643,7 @@ class TurnService(AgentTurnSupport):
             raise ValueError('Unexpected offline event order or multiplicity')
         return terminal
 
-    def _view(self, root, turn, *, records=None):
+    def _view(self, root, turn, *, records=None, progress=None):
         state = turn['state']
         if records is None:
             records = self._records(root, turn)  # verify checksums/tails even in a terminal projection
@@ -696,12 +696,22 @@ class TurnService(AgentTurnSupport):
                 view['execution_mode'] = provider_mode
             if provider_mode in ('CLOUDRU_OFFLINE', 'CLOUDRU_REAL'):
                 view['provider'] = 'cloudru'
-                if state == 'ATTEMPTING' and not turn['cancel_requested'] and terminal is None:
-                    key = (str(Path(root).resolve()), turn['turn_id'])
-                    with self._active_lock:
-                        parts = self._cloud_progress.get(key)
-                        if parts:
-                            view['partial_answer'] = ''.join(parts)
+            if (provider_mode in ('REAL', 'PROTOCOL_TEST', 'CLOUDRU_OFFLINE', 'CLOUDRU_REAL')
+                    and state == 'ATTEMPTING' and not turn['cancel_requested'] and terminal is None):
+                key = (str(Path(root).resolve()), turn['turn_id'])
+                with self._active_lock:
+                    parts = self._cloud_progress.get(key)
+                    if parts:
+                        # Count validated fragments, independent of UTF-8/UTF-16 widths.
+                        # Each reader keeps its own cursor. No client can consume another's prefix.
+                        if progress is not None and 0 <= progress <= len(parts):
+                            view['progress_from'] = progress
+                        view['progress_cursor'] = len(parts)
+                        tail = parts[view.get('progress_from', 0):]
+                    else:
+                        tail = None
+                if tail is not None:
+                    view['partial_answer'] = ''.join(tail)
             evm_profile = turn.get('ordinary_admission', {}).get('evm_profile')
             if provider_mode in ('REAL','CLOUDRU_REAL') and type(evm_profile) is dict:
                 view['evm_profile'] = evm_profile
@@ -817,10 +827,14 @@ class TurnService(AgentTurnSupport):
         with self._read_session(root, workspace_id, chat_id):
             return self._view(root, self._load(root,workspace_id,chat_id,turn_id))
 
-    def lookup(self, root, workspace_id, chat_id, key):
+    def lookup(self, root, workspace_id, chat_id, key, *, progress=None):
         if not isinstance(key,str) or not KEY.fullmatch(key):
             raise UltraChatError(400,'invalid_turn_request','Invalid retry key')
-        return self.get(root,workspace_id,chat_id,identities(workspace_id,chat_id,key)['turn_id'])
+        turn_id = identities(workspace_id, chat_id, key)['turn_id']
+        if progress is None:
+            return self.get(root, workspace_id, chat_id, turn_id)
+        with self._read_session(root, workspace_id, chat_id):
+            return self._view(root, self._load(root, workspace_id, chat_id, turn_id), progress=progress)
 
     def recover_existing_ordinary(self, root, workspace_id, chat_id, body, *, provider_mode):
         """Reconcile already-started work without constructing a provider sender."""

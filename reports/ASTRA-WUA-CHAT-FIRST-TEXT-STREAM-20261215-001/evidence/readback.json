@@ -1,0 +1,139 @@
+{
+  "task_id": "ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001",
+  "history_id": "H-CODEX-000085",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED",
+  "result": "OK",
+  "command": "python -B -X utf8 tools/task_slot_rotate.py finish --card \"Документация/000_Задачи Codex.md\" --task-id ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001 --no-chat-amendment --headless --expected-card-sha256 e28bdf9b9dfc3e9c882ebfd5b9d7e0f95a377ee1dad724e95d763f02008fb9d0 --apply",
+  "exit": 0,
+  "steps": [
+    {
+      "command": "check",
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "result": "DRY RUN OK"
+    },
+    {
+      "command": "apply",
+      "result": "ROTATED"
+    },
+    {
+      "command": "readback",
+      "result": "OK"
+    }
+  ],
+  "before": "e28bdf9b9dfc3e9c882ebfd5b9d7e0f95a377ee1dad724e95d763f02008fb9d0",
+  "after": "ce7049270b495957f92a4d63cee5c33efbdf00a6f95fa4aff2dc35330ef27834",
+  "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+  },
+  "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001",
+    "copy_sha256": "0d18e86307c5864e170c8dfa615d947117c85741e3b1f8fce0dee10ebe6cc8c5",
+    "history_id": "H-CODEX-000085",
+    "history_record": "reports/ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001/task_record.json",
+    "problems": []
+  },
+  "outside_slots_verified": true,
+  "assignment_copy_lf_sha256": "0d18e86307c5864e170c8dfa615d947117c85741e3b1f8fce0dee10ebe6cc8c5",
+  "copied_exact": true,
+  "assignment_lines": 539,
+  "amendment_sha256": null,
+  "chat_amendment_count": 0,
+  "previous_history_id": "H-CODEX-000084",
+  "previous_history_preserved": true,
+  "task_record_sha256": "0d5d73c684e80327fe93cfba6a188f1456e143740c2b9ef60d69fb205815e8d8",
+  "sources": {
+    "assignment": {
+      "path": "reports/ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001/handoff_task.md",
+      "sha256": "b4eabde752d885f51c3242f43836c158cc96689b43ef743d962363cce867a6fd"
+    },
+    "report": {
+      "path": "reports/ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001/report.md",
+      "sha256": "6015afa708e3af9ca49386dc1a0d0747aa8611e2fd73502b05b5ae96d321d0af"
+    }
+  },
+  "history_read": {
+    "record": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000085"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000085; part record; lines 1-20/20",
+      "matched": true
+    },
+    "assignment": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000085",
+        "--part",
+        "assignment",
+        "--start-line",
+        "1",
+        "--lines",
+        "5"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000085; part assignment; lines 1-5/557",
+      "matched": true
+    },
+    "report": {
+      "command": [
+        "python",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/task_history.py",
+        "--max-tokens",
+        "4000",
+        "read",
+        "--id",
+        "H-CODEX-000085",
+        "--part",
+        "report",
+        "--start-line",
+        "1",
+        "--lines",
+        "5"
+      ],
+      "exit": 0,
+      "header": "ID H-CODEX-000085; part report; lines 1-5/79",
+      "matched": true
+    }
+  },
+  "history_read_verified": true,
+  "history_record_projection_equal": true,
+  "transfer": {
+    "path": "reports/_transfer/Codex/ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001",
+    "sha256_manifest": "3562c783640232c07c29c75e86767ee610b175963acf7595f2604b0a56fe6fba",
+    "count": 216,
+    "verified": true
+  },
+  "source_sha256": "040b15eb5339cc9e3c5ff85a0d203bf1a9c2c4b3da3d6731cad67acb337823ff",
+  "sources_verified": 459,
+  "block_read": "e1e605030e52d30ea808e48356fa2f074d6a2d6f",
+  "git_head": "NOT RUN / assignment #802, docs #810",
+  "ci": "NOT RUN"
+}

@@ -1,0 +1,79 @@
+
+// H85. Observe the actual Ordinary controls, including transitions while A's POST is still open.
+for(const mode of ['PROTOCOL_TEST','REAL','CLOUDRU_REAL']){
+  test('H85 '+mode+' renders only public content before completion and clears it on a terminal error',async()=>{
+    const a=await pendingPage(),{h,turn,more,loaded,submit,flight}=a;
+    const event=turn('ATTEMPTING',{execution_mode:mode,reasoning:'private',partial_answer:'Начало 🌱'});
+    h.run('showTurn('+JSON.stringify(event)+',true)');
+    assert.equal(h.el('chatColibriPartial').textContent,'Начало 🌱');
+    assert.equal(h.el('chatColibriProgress').hidden,false);
+    assert.equal(h.el('chatColibriReasoning').textContent,'');
+    assert.equal(h.items().filter(n=>n.textContent.includes('Начало')).length,0);
+    h.run('showTurn('+JSON.stringify({...event,cancel_requested:true})+',true)');
+    assert.equal(h.el('chatColibriProgress').hidden,true);
+    more(page([]));await loaded;
+    submit({...event,state:'FAILED',diagnostic_code:'provider_http_429'});await flight;
+    assert.equal(h.el('chatColibriPartial').textContent,'');
+    assert.equal(echoPosts(h),1);
+  });
+}
+test('H85 confirmed 429 belongs only to its own saved user message, also after reload',async()=>{
+  const text='Сообщение сохранено. Провайдер ограничил запрос (HTTP 429). Ответ модели не получен';
+  const user={...msg(21,'user','old','no_answer'),diagnostic_code:'provider_http_429'};
+  const other=msg(22,'user','old','no_answer');
+  const assistant={...msg(23,'assistant','ok','completed'),diagnostic_code:'provider_http_429'};
+  const options={storage:new Map(),routes:ordinaryRoutes(true,{[MESSAGES_A]:()=>page([user,other,assistant])})};
+  for(let i=0;i<2;i++){
+    const h=harness(options);await settle();
+    assert.ok(h.items()[0].textContent.includes(text));
+    assert.doesNotMatch(h.items()[0].textContent,/Ответ не сохранён/);
+    assert.match(h.items()[1].textContent,/Ответ не сохранён/);
+    assert.doesNotMatch(h.items()[1].textContent+h.items()[2].textContent,/429/);
+    assert.equal(echoPosts(h),0);
+  }
+});
+test('H85 switch after admission preserves the next draft and explains how to check the old model',async()=>{
+  const {h,turn,more,loaded,complete,field}=await pendingPage();
+  h.run('showTurn('+JSON.stringify(turn('ATTEMPTING',{execution_mode:'REAL'}))+',true)');
+  field.value='следующий ввод';field.oninput();
+  h.run("chatTurn.models.push({model_id:'gigachat_ultra',display_name:'GigaChat 3 Ultra',provider_id:'gigachat',availability:'AVAILABLE'});chatTurn.model='gigachat_ultra';renderTurnComposer()");
+  assert.match(h.el('chatComposerNote').textContent,/другой модели.*Проверить состояние запроса/);
+  assert.equal(h.el('chatTurnCheck').disabled,false);
+  assert.equal(h.el('chatSend').disabled,true);
+  more(page([]));await loaded;await complete();
+  assert.equal(field.value,'следующий ввод');assert.equal(echoPosts(h),1);
+  assert.equal(h.el('chatSend').disabled,false);
+});
+test('H85 ordinary single connected model does not require an EVM generation or reuse its result',async()=>{
+  for(const checked of [false,true]){
+    const h=harness({routes:ordinaryRoutes()});await settle();
+    h.run("chatTurn.executionMode='REAL';Object.assign(chatTurn.models[0],{provider_id:'gigachat',availability:'AVAILABLE',checked:"+checked+"});renderTurnComposer()");
+    h.routes.set(S5_TURN,opts=>({...offlineTurn(JSON.parse(opts.body),'FAILED'),mode:'ORDINARY',execution_mode:'REAL',diagnostic_code:'provider_http_429'}));
+    h.el('chatInput').value='send';await h.el('chatSend').onclick();
+    assert.equal(echoPosts(h),1);
+    assert.match(h.el('chatTurnStatus').textContent,/HTTP 429/);
+  }
+});
+test('H85 cursor follows only the verified key and appends exactly once after a failed poll',async()=>{
+  const {h,lookup,turn,complete,more,loaded}=await pendingPage();
+  const timers=new Map();let sequence=0;
+  h.context.setTimeout=(fn,ms)=>{timers.set(++sequence,{fn,ms});return sequence};
+  h.context.clearTimeout=id=>timers.delete(id);
+  const poll=async()=>{
+    const entry=[...timers].find(([,v])=>v.ms<1000);
+    assert.ok(entry);timers.delete(entry[0]);await entry[1].fn();await settle();
+  };
+  const page1=turn('ATTEMPTING',{execution_mode:'REAL',partial_answer:'a🌱',progress_cursor:2});
+  const page2={...page1,partial_answer:'b',progress_from:2,progress_cursor:3};
+  let calls=0;
+  h.routes.set(lookup,()=>page1);
+  h.routes.set(lookup+'?progress=2',()=>{if(!calls++)throw new TypeError('network');return page2});
+  h.routes.set(lookup+'?progress=3',()=>({...page2,progress_from:1,partial_answer:'wrong'}));
+  h.run('pollColibriProgress(turnBase(),turnScope(),turnPending().key)');
+  await poll();assert.equal(h.el('chatColibriPartial').textContent,'a🌱');
+  await poll();assert.equal(h.el('chatColibriPartial').textContent,'a🌱');
+  await poll();assert.equal(h.el('chatColibriPartial').textContent,'a🌱b');
+  await poll();assert.equal(h.el('chatColibriPartial').textContent,'a🌱b');
+  assert.equal(calls,2);assert.equal(echoPosts(h),1);
+  more(page([]));await loaded;await complete();
+});

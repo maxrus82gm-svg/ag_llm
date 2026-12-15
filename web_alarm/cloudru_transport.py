@@ -137,7 +137,10 @@ async def chunks(reply, limit, cancelled):
             await close()
 
 
-async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL, progress=None):
+async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL, progress=None,
+                          direct_model=None):
+    # Both providers use data frames. Identity, usage and terminal rules
+    # differ. The direct validator belongs to the already admitted session.
     allowed = RESPONSE_IDS if expected == WIRE_MODEL else (expected,)
     buffer = bytearray()
     fields = []
@@ -179,7 +182,8 @@ async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL, 
             if "error" in event:
                 raise InvalidStream("provider error event")
             if "model" in event:
-                if event["model"] not in allowed or model_seen not in (None, event["model"]):
+                mismatch = (event["model"] not in allowed if direct_model is None else not direct_model(event["model"]))
+                if mismatch or model_seen not in (None, event["model"]):
                     raise InvalidStream("provider model mismatch")
                 model_seen = event["model"]
             choices = event.get("choices")
@@ -187,8 +191,10 @@ async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL, 
             if reported is not None:
                 if usage is not None or type(reported) is not dict:
                     raise InvalidStream("ambiguous token usage")
-                usage = {k: reported[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens")
-                         if k in reported}
+                keys = ("prompt_tokens", "completion_tokens", "total_tokens")
+                if direct_model is not None:
+                    keys += ("precached_prompt_tokens", "completion_tokens_details")
+                usage = {k: reported[k] for k in keys if k in reported}
             if choices == [] and reported is not None:
                 continue
             if type(choices) is not list or len(choices) != 1 or type(choices[0]) is not dict or finished:
@@ -213,7 +219,8 @@ async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL, 
                     raise InvalidStream("invalid response text") from None
                 answer.append(delta["content"])
             if choice.get("finish_reason") is not None:
-                if choice["finish_reason"] != "stop":
+                if choice["finish_reason"] != "stop" and not (
+                        direct_model is not None and choice["finish_reason"] == "eos"):
                     raise InvalidStream("incomplete or unsupported finish")
                 finished = True
             if progress is not None and model_seen and forwarded < len(answer):
@@ -232,12 +239,15 @@ async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL, 
                 safe = previous + len(delta_text) - matched
                 if safe:
                     progress((key[:previous] + delta_text)[:safe])
-    if not done or buffer or fields or not finished or not model_seen:
+    # GigaChat also documents content followed directly by [DONE].
+    # A missing [DONE] never confirms either provider.
+    if not done or buffer or fields or (not finished and direct_model is None) or not model_seen:
         raise TruncatedStream("terminal event not confirmed")
     content = "".join(answer)
     if key in content:
         raise InvalidStream("credential echo")
-    return {"model": expected, "choices": [{"message": {"role": "assistant", "content": content},
+    return {"model": expected if direct_model is None else model_seen,
+            "choices": [{"message": {"role": "assistant", "content": content},
                                              "finish_reason": "stop"}], "usage": usage}
 
 

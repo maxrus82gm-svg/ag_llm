@@ -1,0 +1,298 @@
+{
+  "gigachat_runtime.py": {
+    "old_bytes": "ddf22762c5efc4d1549781df1cf6a86e7559dd57bca012db238bff5280f26fb7",
+    "new_bytes": "ed1f483fffc56612eb1db57b159800ded0d9910e5b7dbee6aa39ff9954e0f0a7",
+    "functions": {
+      "ProviderSession.validate_wire": {
+        "before": [
+          355,
+          "927451bb493bf522647b9790ae8676435fcaab855ba4d618eea36b5b23d10b1b"
+        ],
+        "after": [
+          355,
+          "328e6824632a1809fadb4e7a87d51fa929c26e866f613907c4fcf250d1560373"
+        ]
+      },
+      "RealGigaChatTransport.send_bytes": {
+        "before": [
+          462,
+          "51c9e182f531b480fc2dc89261ed2b6768dd3efc845ff0263469479f7dee2766"
+        ],
+        "after": [
+          462,
+          "f87342ed3545728478180b5822d2c8f8742c4afa60d9ffe16cce3a0706e12bd6"
+        ]
+      }
+    }
+  },
+  "web_alarm/ordinary_chat_bridge.py": {
+    "old_bytes": "757904516ab5f51f2620fda0518f72d254442c739f43061b2f6e013e04d09aaf",
+    "new_bytes": "b07017a8eaaf1ff94fda47496698add1b3eadc67fc0680070a1a3a2b70429777",
+    "functions": {
+      "OrdinaryCoreAdapter.__init__": {
+        "before": [
+          68,
+          "f4d72ab7dd6fe5737beae22c6bc14b40645cd38eb6f9b8264bf58ac243f27c28"
+        ],
+        "after": [
+          68,
+          "e7e5eb0dc877b3710052ece3e49275ba298d14a92b1234df6ae8576fe577cc56"
+        ]
+      },
+      "OrdinaryCoreAdapter.admission_snapshot": {
+        "before": [
+          97,
+          "94029efb1dce744ded6c45694b0a31ee24b6c167ac2e1e203cb13cf6742c64f0"
+        ],
+        "after": [
+          101,
+          "7b5d48ce9163bf77d4e6feb783837df44e6f02b7db89d32ea7a67cfad706c237"
+        ]
+      },
+      "OrdinaryCoreAdapter.for_provider": {
+        "before": [
+          79,
+          "d35bc6d42f90ec2ca54cb358cdd650cc8e4aa9ae4ce15a9e5924df2c18f0ec57"
+        ],
+        "after": [
+          80,
+          "ee0b95e7bd1cd1711c7b335d019bbb93db309453f3934c1e52de5fdb30c9df49"
+        ]
+      },
+      "OrdinaryCoreAdapter.wire": {
+        "before": [
+          142,
+          "9fe5968425d832066d627c6d99f8a0944a0846c36a1144cfd98f0ded81e8f4c9"
+        ],
+        "after": [
+          147,
+          "10ec3568fd7fecb9c42cbc3fe713955b6b5a3e1d9416438d95f1cf8f5490ebe0"
+        ]
+      },
+      "_UsageCapture.send": {
+        "before": [
+          231,
+          "deca52ecf99b6ef41a18851d34dfc14b90d7c72dd086510c035b4397ba31c59e"
+        ],
+        "after": [
+          238,
+          "db8db247f26734ad719dc2d287fe0d1a8a928fb7c250d878948479181616c306"
+        ]
+      }
+    }
+  },
+  "web_alarm/cloudru_transport.py": {
+    "old_bytes": "72770e36de14c04d440b7d64b237f467d904c3525f2db6d2c05d70a1b050d0dd",
+    "new_bytes": "f0c46ea28339addfa36962ad324b3d1f5031b8949c33f44df1b7bea8c08f8f80",
+    "functions": {
+      "stream_response": {
+        "before": [
+          140,
+          "3950d0bb3fdf55fa5d905bc45403d211b9c7bb147bac21c599dff7e072d0c79d"
+        ],
+        "after": [
+          140,
+          "2b87e48a3df9b45f2a1ad5be4bbc50d753f09c29bdbb9ed793003578e73fc453"
+        ]
+      }
+    }
+  },
+  "web_alarm/turn_service.py": {
+    "old_bytes": "2dbefc80e646a4a1c52cff4bfc632dd46a10e530e54e779ee05166e8fda25dbd",
+    "new_bytes": "8739719329e0d29100a7c28ce9b50129fafb00f8bde30773f788b71d51d8bb65",
+    "functions": {
+      "TurnService._view": {
+        "before": [
+          646,
+          "1b543b0cba7ac66b477b72b9ca8d94568c697124d9c05b624b6862e7fd71d8c4"
+        ],
+        "after": [
+          646,
+          "eaa103cf3e873068732728373fe223b2e6f18ce178bc8506615e47b698c2f5ba"
+        ]
+      },
+      "TurnService.lookup": {
+        "before": [
+          820,
+          "de9e21da48d0cc0cbc4f93288eb049b1487052152815ae2928178c99feabd566"
+        ],
+        "after": [
+          830,
+          "c7f026bd2858b4e5692395da14ab3578db193494f28a61613b6c0f8b113c5843"
+        ]
+      }
+    }
+  },
+  "web_alarm/ordinary_provider.py": {
+    "old_bytes": "ffb4d5e3d4746ecabe42a6c401805f67bff23512ebeb8c2c10c7f0e19731caa5",
+    "new_bytes": "05a984dda4ef4fbfde97793d7337ad8b269170e130274a7a9379249513d98807",
+    "functions": {
+      "OrdinaryApplicationChatService._submission_turns": {
+        "before": [
+          1116,
+          "1d1d377f056df6ba588a29d4f51d9e44775e6dcc45a695fd792c8254127cd285"
+        ],
+        "after": [
+          1118,
+          "f3edc6f4a95b3fb8ba3c9ed4a0963469f164d07deda9e891a570922e01bbadee"
+        ]
+      }
+    }
+  },
+  "web_alarm/ultra_chat.py": {
+    "old_bytes": "5a3433a1cd9930d88b1c27bbd08bfb9262bc2e1dc9dc5f33599605976dbf90fe",
+    "new_bytes": "4f9d244a19a6ce0e1a72dcb19bf7d6db195b816b8e1b51999eef75087a111a54",
+    "functions": {
+      "OfflineUltraChatService._turn_request": {
+        "before": [
+          526,
+          "4fd0889a795dc62c318ffe8b6c7e06eff3c9a7f0bd7c2de7cec92f9b39f751d7"
+        ],
+        "after": [
+          530,
+          "0fc2feb41b821a53d6df3c655d43f08556cf718c61a5e01ce485ec6829410f08"
+        ]
+      },
+      "OrdinaryCoreChatService._project_message_usage": {
+        "before": [
+          849,
+          "e77f91d83f10bc10faacac4a089201b755392e81ba34e53599c34512419f8993"
+        ],
+        "after": [
+          855,
+          "efab9cd9150498ebb001da3e40c5b860d02a0aaebaf0f17a39d667ca2195c81e"
+        ]
+      },
+      "OrdinaryCoreChatService.chat_usage": {
+        "before": [
+          862,
+          "a30ce5923d6511338f6d6d35688a3b804f1fa74fb577db5e9dbd16d86d0815f2"
+        ],
+        "after": [
+          871,
+          "10d6e19cfcddd8cd4527b717f232bbb5946275f68185640f406595b38225d277"
+        ]
+      },
+      "UltraChatService.route": {
+        "before": [
+          133,
+          "b2aa1724895988eb47142b5112a012e7073bee477d7b24ba9780dff235800000"
+        ],
+        "after": [
+          133,
+          "e0f591bc776aeef83133a067eff48119386a238e8e2265c94aa4f4df7fc0213d"
+        ]
+      }
+    }
+  },
+  "web_alarm/ui.py": {
+    "old_bytes": "bf621ac5621fcc6ee382f4accdfaec1db4b371604439705a20552a72d0cd6ad9",
+    "new_bytes": "14008a37bc6f45c2b49f32f14f026feca8f85a315eb8a450a6db7978bbe980be",
+    "functions": {}
+  },
+  "test_web_alarm_ordinary_application.py": {
+    "old_bytes": "21b2219843d8be97c9d33bb846feffc89075fbbe8bdb5c299b3510d4e6e4b558",
+    "new_bytes": "8d84f4cc159c1e497f0fb9eb95e6af4de4d26c1a6ea7f8907484776cf3a7277e",
+    "functions": {
+      "CloudFirstTextTests.request": {
+        "before": null,
+        "after": [
+          1622,
+          "ff0d509c6215c2a5be8732fc77303a1d9d4a8750fb682f9caace77c4682382fa"
+        ]
+      },
+      "CloudFirstTextTests.setUp": {
+        "before": null,
+        "after": [
+          1609,
+          "8cf2176ca277e7ff046f97e17d205a86bc03b4923877092b7fed72773151ff5e"
+        ]
+      },
+      "CloudFirstTextTests.test_cloud_no_paid_probe_429_switch_and_refresh": {
+        "before": null,
+        "after": [
+          1625,
+          "5aac9b75cff1230911686a1bf3daceb6ff482b5743bdb93a470b224b4f6133ad"
+        ]
+      },
+      "CloudFirstTextTests.test_independent_incremental_readers_preserve_full_read_and_usage": {
+        "before": null,
+        "after": [
+          1653,
+          "fa435e129400a0498b2a06d1ab089a2bbd198f9997d6e9b393011a3dbaabaaf3"
+        ]
+      },
+      "FirstTextStreamTests.setUp": {
+        "before": null,
+        "after": [
+          1411,
+          "2d5d9b40147e48caeb70c60ecf72be190740c4f46de129f120e2a3ad255bac8d"
+        ]
+      },
+      "FirstTextStreamTests.stream": {
+        "before": null,
+        "after": [
+          1434,
+          "bb7c0e804a87378b50b9a576ae256cad7626c633913171c541becefa297cd553"
+        ]
+      },
+      "FirstTextStreamTests.test_direct_first_content_precedes_terminal_and_binds_exact_stream_wire": {
+        "before": null,
+        "after": [
+          1477,
+          "00a04dca390d804a8d91c9f49231275ea3f8773372b4f790008d6851aae95b55"
+        ]
+      },
+      "FirstTextStreamTests.test_direct_non_json_429_is_bound_to_user_and_survives_reopen": {
+        "before": null,
+        "after": [
+          1526,
+          "82dbfd8064a4a05271fe96c6640f60632011945b438abe9b5b43430135daa5ef"
+        ]
+      },
+      "FirstTextStreamTests.test_direct_stream_failures_never_complete_or_resend": {
+        "before": null,
+        "after": [
+          1511,
+          "0eae0543d2f07956bd41dba57888107e8f3bb0cccb2a0438a3b4aefaf05b38d0"
+        ]
+      },
+      "FirstTextStreamTests.test_existing_ready_snapshot_is_not_converted_to_stream": {
+        "before": null,
+        "after": [
+          1569,
+          "c695c569ad9adf4aa95a83e6b7ea11a2c6dff806f6bfc8c7eb7124739c693dd0"
+        ]
+      },
+      "FirstTextStreamTests.test_stream_cancel_replay": {
+        "before": null,
+        "after": [
+          1546,
+          "9ad3d2fe67e9b91e476a4f95af81eafcee37565511fef61e4370904d58edc08b"
+        ]
+      },
+      "FirstTextStreamTests.test_tampered_wire_cannot_reserve_or_dispatch": {
+        "before": null,
+        "after": [
+          1593,
+          "5fdf1b9a38e94ae05c9cf8eea6be7557f1ea60a8ed0e69c24424940d552ae520"
+        ]
+      }
+    }
+  },
+  "test_web_alarm_ultra_chat_ui.js": {
+    "old_bytes": "9c9b73c4b6f44418551741b5e34a028983b2bf22896b334491bdcf8cf9d1996e",
+    "new_bytes": "c1219a7b430c7c49ccc4258dfbd0220baa87173ea5f9e5e2b22abbdd753580aa",
+    "functions": {}
+  },
+  "test_rt002_s1_routes.py": {
+    "old_bytes": "3295ce3f516a2da0efec35f8315a4c5d903d4eed1899e3426de245c1919595d2",
+    "new_bytes": "bc88631654905b9b1aea0740efd354581600fd22087a114fb1fc077648603ba5",
+    "functions": {}
+  },
+  "rt002_multimodel_reconciliation.json": {
+    "old_bytes": "0cbb56b6ff224fe469c7aefc51147cdce4ca6306c932c8d0fe9e8c5a855edc50",
+    "new_bytes": "697369c7ed3c06e7b7f89220587a90d5a32284da2d8adcc7c7c85bb0f3cd97d9",
+    "functions": {}
+  }
+}
