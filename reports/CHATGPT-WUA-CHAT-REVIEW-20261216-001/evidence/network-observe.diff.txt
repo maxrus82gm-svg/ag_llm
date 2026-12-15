@@ -1,0 +1,19 @@
+--- original/network.cjs
++++ observe/network.cjs
+@@ -274,3 +274,15 @@
+  }
+- await shot("final");
++
++ const observeIds = [];
++ const clkIds = Date.now();
++ for (const delay of [0,100,400,1500]){
++   if(delay) await new Promise(resolve=>setTimeout(resolve,delay));
++   for(const w of [a,b]) {
++     sessionId=w;
++     const live=await ids();
++     observeIds.push({tab:w===a?'A':'B',ms:Date.now()-clkIds, ids:live.slice(-2)});
++   }
++ }
++ fs.writeFileSync(path.join(out,'observed.json'),JSON.stringify(observeIds),{flag:'wx'});
++  await shot("final");
+  const final=terminal[0].ids;

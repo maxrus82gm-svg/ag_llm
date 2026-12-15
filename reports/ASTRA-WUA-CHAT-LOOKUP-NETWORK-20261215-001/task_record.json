@@ -3,10 +3,10 @@
   "id": "ASTRA-WUA-CHAT-LOOKUP-NETWORK-20261215-001",
   "history_id": "H-CODEX-000084",
   "agent": "codex",
-  "title": "CHAT-ONLY AMENDMENT 1 — SHA-256 `3f0843871c7a1b71e669484f0f57240bd267a14c7e76eedc86ff8bda0e764215`",
+  "title": "Нейрополис — устойчивость отображения истории обычного чата при обрыве сетевого соединения во время проверки состояния",
   "date": "2026-12-15",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PARTIAL / История после F5 при обрыве. Edge по данным Астры, 23 теста H84 в CI. Повторить сравнение ID в Chrome и Edge.",
   "sources": {
     "assignment": {
       "path": "reports/ASTRA-WUA-CHAT-LOOKUP-NETWORK-20261215-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/ASTRA-WUA-CHAT-LOOKUP-NETWORK-20261215-001/report.md",
       "sha256": "7ea14097dc021b4fbc5750bc5b843a54858bfb5b80a7c2c4f42358ad10ab2dee"
+    },
+    "review": {
+      "path": "reports/ASTRA-WUA-CHAT-LOOKUP-NETWORK-20261215-001/review_web54.md",
+      "sha256": "a8f834924170dad24beaf380ac27100892475e0f0c33dcd6addd0bf9e63967d8"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "ASTRA-WUA-CHAT-LOOKUP-NETWORK-20261215-001",
+      "history_id": "H-CODEX-000084",
+      "agent": "codex",
+      "title": "CHAT-ONLY AMENDMENT 1 — SHA-256 `3f0843871c7a1b71e669484f0f57240bd267a14c7e76eedc86ff8bda0e764215`",
+      "date": "2026-12-15",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/ASTRA-WUA-CHAT-LOOKUP-NETWORK-20261215-001/handoff_task.md",
+          "sha256": "1fbd5bc693c050349afcb2334904dde84bbd98cd3ff542ec2fbf55997ccfd1a6"
+        },
+        "report": {
+          "path": "reports/ASTRA-WUA-CHAT-LOOKUP-NETWORK-20261215-001/report.md",
+          "sha256": "7ea14097dc021b4fbc5750bc5b843a54858bfb5b80a7c2c4f42358ad10ab2dee"
+        }
+      }
+    }
+  ]
 }

@@ -1,0 +1,382 @@
+{
+  "runs": [
+    {
+      "label": "edgesrcBenchNetworkChrome",
+      "source_sha256": "a099f1feacc4b42b4c97f3e7ab08f444be6ee1abfd49fc525e6d7a21089f5318",
+      "seconds": 59.05,
+      "exit": 1,
+      "raw_sha256": "773a49239e4ae0ff333a6fc72bcf531578421d7e5c6bd67ddaaf43230b5f3028",
+      "request": "eb089fd4b2788053",
+      "final": "SUCCEEDED",
+      "peer": {
+        "status": 200,
+        "ms": 57.71,
+        "during_gap": true
+      },
+      "saves": [
+        "ACCEPTING",
+        "READY",
+        "ATTEMPTING",
+        "SUCCEEDED"
+      ],
+      "ids": [
+        "msg_14a9ab4f5f7be2cfd68acbde5f788747",
+        "msg_9dda72b4f8d6814b8757fb77eda6877e"
+      ],
+      "log_summary": [
+        "EDGE Chrome/159.0.8154.59",
+        "    assert verdict[\"request\"]==posts[0] and verdict[\"ids\"]==tr[\"ids\"]",
+        "AssertionError"
+      ],
+      "initial_ids": [
+        "msg_ac8d1e8a6105be74520a7704a33f712f",
+        "msg_79cbf56739db6b287fc8d1a61e1e8431"
+      ],
+      "request_match": true,
+      "observed_terminal": [
+        {
+          "ids": [
+            "msg_ac8d1e8a6105be74520a7704a33f712f",
+            "msg_79cbf56739db6b287fc8d1a61e1e8431"
+          ],
+          "ids_match": false,
+          "answer": 1,
+          "copies": 1,
+          "post_count": 1
+        },
+        {
+          "ids": [
+            "msg_14a9ab4f5f7be2cfd68acbde5f788747",
+            "msg_9dda72b4f8d6814b8757fb77eda6877e"
+          ],
+          "ids_match": true,
+          "answer": 1,
+          "copies": 1,
+          "post_count": 0
+        }
+      ],
+      "draft": {
+        "cleared": true,
+        "saved": true
+      },
+      "visible": true,
+      "cdp": {
+        "failed": 1,
+        "reason": "ConnectionClosed"
+      }
+    },
+    {
+      "label": "edgesrcBenchNetworkChromeR2",
+      "source_sha256": "a099f1feacc4b42b4c97f3e7ab08f444be6ee1abfd49fc525e6d7a21089f5318",
+      "seconds": 61.53,
+      "exit": 1,
+      "raw_sha256": "2b0840a913a88ba69bc5286d3395735d762baee903ff420f290fa1d8d9ac8b0f",
+      "request": "10535ac9b7710b07",
+      "final": "SUCCEEDED",
+      "peer": {
+        "status": 200,
+        "ms": 47.44,
+        "during_gap": true
+      },
+      "saves": [
+        "ACCEPTING",
+        "READY",
+        "ATTEMPTING",
+        "SUCCEEDED"
+      ],
+      "ids": [
+        "msg_446a70ee6d2eddea4483227e28e559ae",
+        "msg_5bdfbed76bfda25eb59729ffa4797a94"
+      ],
+      "log_summary": [
+        "EDGE Chrome/159.0.8154.59",
+        "    assert verdict[\"request\"]==posts[0] and verdict[\"ids\"]==tr[\"ids\"]",
+        "AssertionError"
+      ],
+      "initial_ids": [
+        "msg_37d7d6885d1b351e3e61c20fd5fb9418",
+        "msg_bbcbb23e1b588035af89318374b48079"
+      ],
+      "request_match": true,
+      "observed_terminal": [
+        {
+          "ids": [
+            "msg_37d7d6885d1b351e3e61c20fd5fb9418",
+            "msg_bbcbb23e1b588035af89318374b48079"
+          ],
+          "ids_match": false,
+          "answer": 1,
+          "copies": 1,
+          "post_count": 1
+        },
+        {
+          "ids": [
+            "msg_446a70ee6d2eddea4483227e28e559ae",
+            "msg_5bdfbed76bfda25eb59729ffa4797a94"
+          ],
+          "ids_match": true,
+          "answer": 1,
+          "copies": 1,
+          "post_count": 0
+        }
+      ],
+      "draft": {
+        "cleared": true,
+        "saved": true
+      },
+      "visible": true,
+      "cdp": {
+        "failed": 1,
+        "reason": "ConnectionClosed"
+      },
+      "observations_after_both_tabs": [
+        {
+          "ms_after_both": 0,
+          "tab": "A",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 1,
+          "tab": "B",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 106,
+          "tab": "A",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 106,
+          "tab": "B",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 511,
+          "tab": "A",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 512,
+          "tab": "B",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 2026,
+          "tab": "A",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 2027,
+          "tab": "B",
+          "ids_match": true
+        }
+      ]
+    },
+    {
+      "label": "edgesrcBenchNetworkChromeR3",
+      "source_sha256": "a099f1feacc4b42b4c97f3e7ab08f444be6ee1abfd49fc525e6d7a21089f5318",
+      "seconds": 69.81,
+      "exit": 1,
+      "raw_sha256": "ef7ad4dcda2225cb1fc889733856df185e32c4cd876f4837fa4f9abaf5ee91c0",
+      "request": "a21511889858b312",
+      "final": "SUCCEEDED",
+      "peer": {
+        "status": 200,
+        "ms": 65.29,
+        "during_gap": true
+      },
+      "saves": [
+        "ACCEPTING",
+        "READY",
+        "ATTEMPTING",
+        "SUCCEEDED"
+      ],
+      "ids": [
+        "msg_cd9e4acf26e9a086d7e056df67dbb0da",
+        "msg_a806cd43e6b1159c9b16cbb6dcd1a6d2"
+      ],
+      "log_summary": [
+        "EDGE Chrome/159.0.8154.59",
+        "    assert verdict[\"request\"]==posts[0] and verdict[\"ids\"]==tr[\"ids\"]",
+        "AssertionError"
+      ],
+      "initial_ids": [
+        "msg_dbcbff260d4265e870b34b76686f9d62",
+        "msg_bb06927e4123a3966dcb43d8982636f5"
+      ],
+      "request_match": true,
+      "observed_terminal": [
+        {
+          "ids": [
+            "msg_dbcbff260d4265e870b34b76686f9d62",
+            "msg_bb06927e4123a3966dcb43d8982636f5"
+          ],
+          "ids_match": false,
+          "answer": 1,
+          "copies": 1,
+          "post_count": 1
+        },
+        {
+          "ids": [
+            "msg_cd9e4acf26e9a086d7e056df67dbb0da",
+            "msg_a806cd43e6b1159c9b16cbb6dcd1a6d2"
+          ],
+          "ids_match": true,
+          "answer": 1,
+          "copies": 1,
+          "post_count": 0
+        }
+      ],
+      "draft": {
+        "cleared": true,
+        "saved": true
+      },
+      "visible": true,
+      "cdp": {
+        "failed": 1,
+        "reason": "ConnectionClosed"
+      },
+      "observations_after_both_tabs": [
+        {
+          "ms_after_both": 1,
+          "tab": "A",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 1,
+          "tab": "B",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 109,
+          "tab": "A",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 109,
+          "tab": "B",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 522,
+          "tab": "A",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 523,
+          "tab": "B",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 2039,
+          "tab": "A",
+          "ids_match": true
+        },
+        {
+          "ms_after_both": 2040,
+          "tab": "B",
+          "ids_match": true
+        }
+      ]
+    },
+    {
+      "label": "edgesrcBenchNetworkChromeWait",
+      "source_sha256": "a099f1feacc4b42b4c97f3e7ab08f444be6ee1abfd49fc525e6d7a21089f5318",
+      "seconds": 59.05,
+      "exit": 0,
+      "raw_sha256": "e225ed7647f3db2bea3ef4f5452669e53ca996d9c29c7479e9ee737ba208a629",
+      "request": "d82d45057ae8529c",
+      "final": "SUCCEEDED",
+      "peer": {
+        "status": 200,
+        "ms": 119.39,
+        "during_gap": true
+      },
+      "saves": [
+        "ACCEPTING",
+        "READY",
+        "ATTEMPTING",
+        "SUCCEEDED"
+      ],
+      "ids": [
+        "msg_7a964bb046e9b51c5e5e5279a38f0504",
+        "msg_961ea1d212bc5a169aafbc0977c634ec"
+      ],
+      "log_summary": [
+        "EDGE Chrome/159.0.8154.59",
+        "WAITED ACTIVE IDS A 0",
+        "WAITED ACTIVE IDS B 1",
+        "IDENTITY OK: browser POST key, saved Turn, all visible ids, unchanged 224 RAW, 226 unique, two final texts",
+        "COUNTS POST=1 mock=1 ledger=1 old=224 new=2 unique=226 draft=checked",
+        "PASS 1 POST / 1 mock call / 1 ledger attempt / 2 new RAW"
+      ],
+      "initial_ids": [
+        "msg_2ab75ce75358af7498c9efaef4d57e84",
+        "msg_9d3edc53fda0ee1430cd181299dfecf3"
+      ],
+      "request_match": true,
+      "observed_terminal": [
+        {
+          "ids": [
+            "msg_7a964bb046e9b51c5e5e5279a38f0504",
+            "msg_961ea1d212bc5a169aafbc0977c634ec"
+          ],
+          "ids_match": true,
+          "answer": 1,
+          "copies": 1,
+          "post_count": 1
+        },
+        {
+          "ids": [
+            "msg_7a964bb046e9b51c5e5e5279a38f0504",
+            "msg_961ea1d212bc5a169aafbc0977c634ec"
+          ],
+          "ids_match": true,
+          "answer": 1,
+          "copies": 1,
+          "post_count": 0
+        }
+      ],
+      "draft": {
+        "cleared": true,
+        "saved": true
+      },
+      "visible": true,
+      "cdp": {
+        "failed": 1,
+        "reason": "ConnectionClosed"
+      }
+    },
+    {
+      "label": "edgesrcBenchRecoveryChrome",
+      "source_sha256": "a099f1feacc4b42b4c97f3e7ab08f444be6ee1abfd49fc525e6d7a21089f5318",
+      "seconds": 26.28,
+      "exit": 0,
+      "raw_sha256": "e84e7be410535f2b203d4a08d9deca21a8bb5b25173003e2061d266f46d62d9a",
+      "request": "1a59b01b17ab59b1",
+      "final": "SUCCEEDED",
+      "peer": {
+        "status": 200,
+        "ms": 61.39,
+        "during_gap": true
+      },
+      "saves": [
+        "ACCEPTING",
+        "READY",
+        "ATTEMPTING",
+        "SUCCEEDED"
+      ],
+      "ids": [
+        "msg_7a0e4140a97ea279c1224e1e01450617",
+        "msg_4a0795499fbea4ef9c01832485a7add7"
+      ],
+      "log_summary": [
+        "PASS peer F5 before acceptance, readOnly draft, single pending bubble",
+        "PASS live status overrides inferred interruption only on current user RAW",
+        "PASS peer partial, one user, new draft on F5",
+        "PASS double Enter, two windows, F5 during gap, one final",
+        "PASS 1 POST / 1 mock call / 1 ledger attempt / 2 new RAW"
+      ]
+    }
+  ]
+}

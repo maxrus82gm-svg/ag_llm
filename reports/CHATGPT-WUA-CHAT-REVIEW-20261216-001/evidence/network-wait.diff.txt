@@ -1,0 +1,8 @@
+--- original/network.cjs
++++ wait/network.cjs
+@@ -269,2 +269,5 @@
+     const fact=await dom('const h=el("#chatHistory");return {copies:h.innerText.split("Проверка 84 · сетевой обрыв").length-1,answer:h.innerText.split("Начало 🌱 large-cold · закончено").length-1,draft:el("#chatInput").value,cleared:!h.innerText.includes("Отправляется"),posts:window.lookup83?.posts??window.probe.posts}');
++    const startedIDs=Date.now();
++    await wait('committed ordered pair in window model','const p=[...chat.viewport.rows].sort((a,b)=>a[0]-b[0]).slice(-2).map(x=>x[1]);return p.length===2&&!!p[0].message_id&&!!p[1].message_id&&p[0].text==="Проверка 84 · сетевой обрыв"&&p[1].text==="Начало 🌱 large-cold · закончено"');
++    console.log("WAITED ACTIVE IDS",windowId===a?"A":"B",Date.now()-startedIDs);
+     fact.ids=await ids();

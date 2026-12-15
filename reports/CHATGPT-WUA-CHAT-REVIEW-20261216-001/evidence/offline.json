@@ -1,0 +1,478 @@
+{
+  "task": "ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001",
+  "history_id": "H-CODEX-000086",
+  "baseline": "e0be214d5da569b0328d0e114b0ca4c6368058d0",
+  "sources_sha256": "a099f1feacc4b42b4c97f3e7ab08f444be6ee1abfd49fc525e6d7a21089f5318",
+  "package_manifest_sha256": "80afc6478aae99b452026dfa6e8048047f18faa11800a5fda8979fe2d8f28550",
+  "samples_sha256": "3e7bccc1b66b192c791382dcde63efcb1fd49ab3c6ecd665ce58368578d46816",
+  "unique_samples": 480,
+  "groups_checked": 20,
+  "order": [
+    "count",
+    "median",
+    "p95_nearest_rank",
+    "maximum"
+  ],
+  "latency_ms_pending_bytes": {
+    "C/paired/base": {
+      "prepare": [
+        24,
+        1168.67,
+        1375.79,
+        1488.22
+      ],
+      "first": [
+        24,
+        1545.75,
+        1747.1,
+        1911.4
+      ],
+      "full": [
+        24,
+        2600.65,
+        3529.6,
+        3626.1
+      ],
+      "settle": [
+        24,
+        2979.6,
+        3809.1,
+        3896.8
+      ],
+      "screen_ack_ms": null,
+      "screen_pending": null
+    },
+    "C/paired/verify": {
+      "prepare": [
+        24,
+        1022.53,
+        1214.56,
+        1228.65
+      ],
+      "first": [
+        24,
+        1282.3,
+        1431.4,
+        1487.0
+      ],
+      "full": [
+        24,
+        2370.35,
+        3283.1,
+        3367.4
+      ],
+      "settle": [
+        24,
+        2701.55,
+        3500.4,
+        3567.5
+      ],
+      "screen_ack_ms": [
+        24,
+        425.1,
+        660.6,
+        670.6
+      ],
+      "screen_pending": [
+        24,
+        174.0,
+        355,
+        355
+      ]
+    },
+    "M/paired/base": {
+      "prepare": [
+        24,
+        2120.28,
+        2517.28,
+        3530.74
+      ],
+      "first": [
+        24,
+        2487.95,
+        2821.0,
+        3917.9
+      ],
+      "full": [
+        24,
+        4353.35,
+        5428.0,
+        7484.5
+      ],
+      "settle": [
+        24,
+        4469.75,
+        5645.6,
+        7635.0
+      ],
+      "screen_ack_ms": null,
+      "screen_pending": null
+    },
+    "M/paired/verify": {
+      "prepare": [
+        24,
+        2180.59,
+        3828.23,
+        3903.1
+      ],
+      "first": [
+        24,
+        2445.6,
+        4075.7,
+        4140.2
+      ],
+      "full": [
+        24,
+        4545.9,
+        5575.9,
+        7456.3
+      ],
+      "settle": [
+        24,
+        4930.55,
+        7377.4,
+        7689.3
+      ],
+      "screen_ack_ms": [
+        24,
+        1443.4,
+        2124.5,
+        2297.9
+      ],
+      "screen_pending": [
+        24,
+        188.5,
+        519,
+        639
+      ]
+    },
+    "M/quiet/base": {
+      "prepare": [
+        24,
+        1529.63,
+        2254.48,
+        2419.16
+      ],
+      "first": [
+        24,
+        1870.3,
+        2612.8,
+        2723.5
+      ],
+      "full": [
+        24,
+        3416.95,
+        4796.5,
+        4990.2
+      ],
+      "settle": [
+        24,
+        3533.75,
+        4928.6,
+        5157.2
+      ],
+      "screen_ack_ms": null,
+      "screen_pending": null
+    },
+    "M/quiet/crash": {
+      "prepare": [
+        24,
+        1573.41,
+        5023.69,
+        6512.61
+      ],
+      "first": [
+        24,
+        1849.6,
+        5321.3,
+        6751.6
+      ],
+      "full": [
+        24,
+        3163.6,
+        6770.1,
+        9067.4
+      ],
+      "settle": [
+        24,
+        3684.55,
+        9201.5,
+        9238.4
+      ],
+      "screen_ack_ms": [
+        24,
+        958.25,
+        1576.4,
+        2463.1
+      ],
+      "screen_pending": [
+        24,
+        210.5,
+        497,
+        521
+      ]
+    },
+    "S/paired/base": {
+      "prepare": [
+        24,
+        916.92,
+        1040.18,
+        1046.14
+      ],
+      "first": [
+        24,
+        1260.3,
+        1388.4,
+        1393.3
+      ],
+      "full": [
+        24,
+        2381.6,
+        3159.5,
+        3242.7
+      ],
+      "settle": [
+        24,
+        2550.3,
+        3359.2,
+        3375.4
+      ],
+      "screen_ack_ms": null,
+      "screen_pending": null
+    },
+    "S/paired/verify": {
+      "prepare": [
+        24,
+        827.28,
+        945.11,
+        1191.47
+      ],
+      "first": [
+        24,
+        1120.1,
+        1261.0,
+        1383.5
+      ],
+      "full": [
+        24,
+        2222.75,
+        2872.5,
+        3059.8
+      ],
+      "settle": [
+        24,
+        2542.8,
+        3188.3,
+        3311.1
+      ],
+      "screen_ack_ms": [
+        24,
+        345.7,
+        573.6,
+        633.9
+      ],
+      "screen_pending": [
+        24,
+        170.0,
+        354,
+        355
+      ]
+    }
+  },
+  "history_2000": {
+    "BaselinePhysical": {
+      "cold": {
+        "ms": [
+          1,
+          12379.81,
+          12379.81,
+          12379.81
+        ],
+        "payload_reads": 2000
+      },
+      "repeat": {
+        "ms": [
+          100,
+          1462.41,
+          1762.25,
+          2127.49
+        ],
+        "payload_reads": 200000
+      },
+      "traverse": {
+        "ms": [
+          40,
+          1457.09,
+          1669.71,
+          1711.09
+        ],
+        "payload_reads": 80000
+      }
+    },
+    "Active32": {
+      "cold": {
+        "ms": [
+          1,
+          13251.56,
+          13251.56,
+          13251.56
+        ],
+        "payload_reads": 2000
+      },
+      "repeat": {
+        "ms": [
+          100,
+          105.86,
+          135.8,
+          309.49
+        ],
+        "payload_reads": 0
+      },
+      "traverse": {
+        "ms": [
+          40,
+          94.37,
+          158.24,
+          283.85
+        ],
+        "payload_reads": 0
+      }
+    },
+    "BaselineSSD": {
+      "cold": {
+        "ms": [
+          1,
+          12949.42,
+          12949.42,
+          12949.42
+        ],
+        "payload_reads": 2000
+      },
+      "repeat": {
+        "ms": [
+          100,
+          1299.8,
+          1626.98,
+          1947.66
+        ],
+        "payload_reads": 200000
+      },
+      "traverse": {
+        "ms": [
+          40,
+          1308.06,
+          1484.04,
+          1662.25
+        ],
+        "payload_reads": 80000
+      }
+    },
+    "32SSD": {
+      "cold": {
+        "ms": [
+          1,
+          12807.12,
+          12807.12,
+          12807.12
+        ],
+        "payload_reads": 2000
+      },
+      "repeat": {
+        "ms": [
+          100,
+          91.28,
+          115.1,
+          122.44
+        ],
+        "payload_reads": 0
+      },
+      "traverse": {
+        "ms": [
+          40,
+          88.24,
+          108.99,
+          141.93
+        ],
+        "payload_reads": 0
+      }
+    }
+  },
+  "test_logs": {
+    "s1": {
+      "sha256": "c25406f6d63d7f90d00e8ac53ad84a1f456c5c35f565b15e8af293bf5b4c8c37",
+      "result": [
+        "Ran 18 tests in 15.618s",
+        "OK"
+      ]
+    },
+    "s2": {
+      "sha256": "e43d3a112b5da7d5ce289bafe39fd6337c048ac2b1dd9f9633cf860411f27cd2",
+      "result": {
+        "run": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      }
+    },
+    "new": {
+      "sha256": "2f6382a2382bcb19039da04a9f05246f8cfb9c70aead2f12e0bf51c651145380",
+      "result": [
+        "Ran 21 tests in 80.563s",
+        "OK"
+      ]
+    },
+    "ordinary": {
+      "sha256": "783f96b595f5491fea3d992dd09ea9ecc45dc4da34eea7d8fd3dc09bf39aa74e",
+      "result": [
+        "Ran 59 tests in 221.946s",
+        "OK"
+      ]
+    },
+    "ordinaryExtra": {
+      "sha256": "1aa03e40ad64abcb0a51fef86ca48c576275518d5ffada31644b008487ce040a",
+      "result": [
+        "Ran 28 tests in 48.834s",
+        "OK"
+      ]
+    },
+    "mutations": {
+      "sha256": "672c8371d420bafad316443cfc8859d2fdccc61222fce1c15010fb47918bf982",
+      "result": [
+        "REJECTED policy gigachat_runtime",
+        "REJECTED policy web_alarm.ordinary_provider",
+        "REJECTED policy web_alarm.ordinary_chat_bridge",
+        "REJECTED policy web_alarm.turn_service",
+        "REJECTED policy web_alarm.ultra_chat",
+        "REJECTED policy web_alarm.chat_sidebar",
+        "REJECTED policy web_alarm.cloudru_transport",
+        "REJECTED symbol turn_service.py TurnService._verify_offline_binding",
+        "REJECTED caller turn_service.py",
+        "REJECTED symbol cloudru_transport.py CloudRuTransport",
+        "REJECTED symbol cloudru_transport.py prepare",
+        "REJECTED symbol cloudru_transport.py stream_response",
+        "REJECTED caller cloudru_transport.py",
+        "REJECTED symbol ordinary_chat_bridge.py OrdinaryCoreAdapter",
+        "REJECTED symbol ordinary_chat_bridge.py _UsageCapture",
+        "REJECTED caller ordinary_chat_bridge.py"
+      ]
+    },
+    "node": {
+      "sha256": "e5837c68a76489bd497b6fcc5b9e955dc9411548306bf1418e0099672a21c672",
+      "result": [
+        "# pass 326",
+        "# fail 0",
+        "# skipped 0"
+      ]
+    },
+    "std86c": {
+      "sha256": "05024b8d1a33ec6e1fc269c104cdad7acfac9b5b91e5ff54ca35d1bd557722b6",
+      "result": "std86c.txt"
+    },
+    "buffer": {
+      "sha256": "f984f166b292c32c89b1e37fc2388f61e914021d05015a7dd08f61137d44ee92",
+      "result": "buffer.txt"
+    }
+  }
+}
