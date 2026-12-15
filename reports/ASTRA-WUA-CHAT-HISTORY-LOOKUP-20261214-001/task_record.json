@@ -6,7 +6,7 @@
   "title": "ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001",
   "date": "2026-12-14",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "REVISE / Пункты 06 и 08 прошли. При обрыве до ответа статуса после F5 видны 0/50 без ↻, пункт 09. Node и Edge, №806 CI 3/3. STANDARD открыт.",
   "sources": {
     "assignment": {
       "path": "reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/report.md",
       "sha256": "ce8bf305cb5f9953af693fc83c8349896b3ef23f43a7b5e717664473c2a792f8"
+    },
+    "review": {
+      "path": "reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/review_web53.md",
+      "sha256": "1d3962d2fc4a34933dc772e71c005040f38094cfa4ac1e3c79563094891c0a2d"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001",
+      "history_id": "H-CODEX-000083",
+      "agent": "codex",
+      "title": "ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001",
+      "date": "2026-12-14",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/handoff_task.md",
+          "sha256": "86ff26063b624652b00ca965c01d5b6d76edaa877a94ba13181fc84edb9e428f"
+        },
+        "report": {
+          "path": "reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/report.md",
+          "sha256": "ce8bf305cb5f9953af693fc83c8349896b3ef23f43a7b5e717664473c2a792f8"
+        }
+      }
+    }
+  ]
 }

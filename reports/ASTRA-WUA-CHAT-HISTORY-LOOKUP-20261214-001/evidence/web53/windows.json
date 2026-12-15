@@ -1,0 +1,344 @@
+{
+  "runner": "Edge 159.0.4402.55 / Windows, Node 22.23.4 / OFFLINE, loopback, new profile per trial",
+  "sha": "4b475eba9f241064ca9d506558006e0887a60d19",
+  "source": "2a183a01b13b5eb7e18c898362140699610614ec",
+  "base": "5a0103b08d5aeb5c225b4c3c300dc1147726fb96",
+  "rawReplay": {
+    "frozen": 459,
+    "reverse": 2,
+    "forward": 2,
+    "base": "ca4e3ed32cdd6d1fb6b55b6d9d91a9604a4077e4b944b034c532f39a2c00612f",
+    "candidate": "f813895ddd27d417bfbc2333dfe97fb6ce6a5349c8d97d2aeafe9a31eefaa6a8"
+  },
+  "runs": [
+    {
+      "label": "edgeGreenC1",
+      "seconds": 63.36,
+      "exit": 0,
+      "source": "2a183a01b13b5eb7e18c898362140699610614ec",
+      "error10053": false,
+      "log_sha256_raw": "1f3ff0f4afd9f1bda466ef386415eeaed7f576847c15afb7e72979f05bae38af",
+      "passedFinalChecks": true,
+      "visible": true,
+      "initial": 50,
+      "older": 100,
+      "same": true,
+      "steady": true,
+      "shift_px": -0.5,
+      "post": 1,
+      "mock": 1,
+      "ledger": 1,
+      "unchanged": 224,
+      "unique": 226
+    },
+    {
+      "label": "edgeGreenC2",
+      "seconds": 50.11,
+      "exit": 0,
+      "source": "2a183a01b13b5eb7e18c898362140699610614ec",
+      "error10053": false,
+      "log_sha256_raw": "11801c5b6aaa5d00a6ea1781a6388b742515e701f500a6604704a5d190b0a424",
+      "passedFinalChecks": true,
+      "visible": true,
+      "initial": 50,
+      "older": 100,
+      "same": true,
+      "steady": true,
+      "shift_px": -0.5,
+      "post": 1,
+      "mock": 1,
+      "ledger": 1,
+      "unchanged": 224,
+      "unique": 226
+    },
+    {
+      "label": "edgeGreenLookup53",
+      "seconds": 54.95,
+      "exit": 0,
+      "source": "2a183a01b13b5eb7e18c898362140699610614ec",
+      "error10053": false,
+      "log_sha256_raw": "35c76d5e5f19f289a4dd105ccdaf10fb3b7214500498f91cc40e4c5100124e4a",
+      "passedFinalChecks": true,
+      "messagesHTTP": 200,
+      "statusLookups": [
+        [
+          503,
+          "turn_storage_unavailable"
+        ],
+        [
+          404,
+          "turn_not_found"
+        ],
+        [
+          404,
+          "turn_not_found"
+        ]
+      ],
+      "snapshots": {
+        "after_reload": {
+          "oldVisible": 50,
+          "older": true,
+          "realTitle": true,
+          "draft": true,
+          "locked": true,
+          "inViewport": true,
+          "first50Match": true,
+          "correct": true,
+          "echoCopies": 1
+        },
+        "after_status": {
+          "oldVisible": 50,
+          "older": true,
+          "realTitle": true,
+          "draft": true,
+          "locked": true,
+          "inViewport": true,
+          "first50Match": true,
+          "correct": true,
+          "echoCopies": 1
+        },
+        "after_older": {
+          "oldVisible": 100,
+          "older": true,
+          "realTitle": true,
+          "draft": true,
+          "locked": true,
+          "inViewport": true,
+          "first50Match": true,
+          "correct": true,
+          "echoCopies": 1
+        },
+        "after_refresh": {
+          "oldVisible": 50,
+          "older": true,
+          "realTitle": true,
+          "draft": true,
+          "locked": true,
+          "inViewport": true,
+          "first50Match": true,
+          "correct": true,
+          "echoCopies": 1
+        }
+      },
+      "windows": [
+        {
+          "count": 50,
+          "user": 1,
+          "answer": 1,
+          "cleared": true
+        },
+        {
+          "count": 50,
+          "user": 1,
+          "answer": 1,
+          "cleared": true
+        }
+      ],
+      "failedVisibilityCheck": false,
+      "post": 1,
+      "mock": 1,
+      "ledger": 1,
+      "unchanged": 224,
+      "unique": 226
+    },
+    {
+      "label": "edgeGreenRecovery53",
+      "seconds": 30.03,
+      "exit": 0,
+      "source": "2a183a01b13b5eb7e18c898362140699610614ec",
+      "error10053": true,
+      "log_sha256_raw": "030f6be2fb63d01867317f8ee5aab444ca3c8617f7eef51e6a1a04dca627bff5",
+      "passedFinalChecks": true,
+      "post": 1,
+      "mock": 1,
+      "ledger": 1,
+      "new_raw": 2
+    },
+    {
+      "label": "edgeLookupClosed53",
+      "seconds": 73.72,
+      "exit": 1,
+      "source": "2a183a01b13b5eb7e18c898362140699610614ec",
+      "error10053": false,
+      "log_sha256_raw": "62ba2b59ce1b2a755b514672374061b6c841546f8b79175e2ed5d41c77ea5a8b",
+      "passedFinalChecks": false,
+      "messagesHTTP": 200,
+      "statusLookups": [
+        [
+          0,
+          "TypeError",
+          "Failed to fetch"
+        ],
+        [
+          404,
+          "turn_not_found"
+        ],
+        [
+          404,
+          "turn_not_found"
+        ]
+      ],
+      "snapshots": {
+        "after_reload": {
+          "oldVisible": 0,
+          "older": false,
+          "realTitle": false,
+          "draft": true,
+          "locked": true,
+          "inViewport": false,
+          "first50Match": false,
+          "correct": false,
+          "echoCopies": 1
+        },
+        "after_status": {
+          "oldVisible": 0,
+          "older": false,
+          "realTitle": false,
+          "draft": true,
+          "locked": true,
+          "inViewport": false,
+          "first50Match": false,
+          "correct": false,
+          "echoCopies": 1
+        },
+        "after_refresh": {
+          "oldVisible": 50,
+          "older": true,
+          "realTitle": true,
+          "draft": true,
+          "locked": true,
+          "inViewport": true,
+          "first50Match": true,
+          "correct": true,
+          "echoCopies": 1
+        }
+      },
+      "windows": [
+        {
+          "count": 50,
+          "user": 1,
+          "answer": 1,
+          "cleared": true
+        },
+        {
+          "count": 50,
+          "user": 1,
+          "answer": 1,
+          "cleared": true
+        }
+      ],
+      "failedVisibilityCheck": true,
+      "post": 1,
+      "mock": 1,
+      "ledger": 1,
+      "unchanged": 224,
+      "unique": 226
+    },
+    {
+      "label": "edgeRedLookup53",
+      "seconds": 54.94,
+      "exit": 1,
+      "source": "5a0103b08d5aeb5c225b4c3c300dc1147726fb96",
+      "error10053": false,
+      "log_sha256_raw": "7785d84289e356fa8f737fd913a452d9aaeeea91b6f4e491cf879b0fc44a4e76",
+      "passedFinalChecks": false,
+      "messagesHTTP": 200,
+      "statusLookups": [
+        [
+          503,
+          "turn_storage_unavailable"
+        ],
+        [
+          404,
+          "turn_not_found"
+        ],
+        [
+          404,
+          "turn_not_found"
+        ]
+      ],
+      "snapshots": {
+        "after_reload": {
+          "oldVisible": 0,
+          "older": false,
+          "realTitle": false,
+          "draft": true,
+          "locked": true,
+          "inViewport": false,
+          "first50Match": false,
+          "correct": false,
+          "echoCopies": 1
+        },
+        "after_status": {
+          "oldVisible": 0,
+          "older": false,
+          "realTitle": false,
+          "draft": true,
+          "locked": true,
+          "inViewport": false,
+          "first50Match": false,
+          "correct": false,
+          "echoCopies": 1
+        },
+        "after_refresh": {
+          "oldVisible": 50,
+          "older": true,
+          "realTitle": true,
+          "draft": true,
+          "locked": true,
+          "inViewport": true,
+          "first50Match": true,
+          "correct": true,
+          "echoCopies": 1
+        }
+      },
+      "windows": [
+        {
+          "count": 50,
+          "user": 1,
+          "answer": 1,
+          "cleared": true
+        },
+        {
+          "count": 52,
+          "user": 1,
+          "answer": 1,
+          "cleared": true
+        }
+      ],
+      "failedVisibilityCheck": true,
+      "post": 1,
+      "mock": 1,
+      "ledger": 1,
+      "unchanged": 224,
+      "unique": 226
+    }
+  ],
+  "recoveryTrace": {
+    "method": "browser.py and recovery.cjs copies, time.time() × 1000 on server, Date.now() just before Page.reload and browser close, same machine. No failure injected.",
+    "runs": [
+      {
+        "label": "edgeRecoveryTrace1",
+        "exit": 0,
+        "start_by_key_ms": 1797274162572,
+        "stream_reload_command_ms": 1797274162614,
+        "write_error_ms": 1797274162634,
+        "error": 10053,
+        "close_command_ms": 1797274171791,
+        "post": 1,
+        "attempt": 1,
+        "raw_added": 2
+      },
+      {
+        "label": "edgeRecoveryTrace2",
+        "exit": 0,
+        "stream_reload_command_ms": 1797274191609,
+        "close_command_ms": 1797274200727,
+        "error": null,
+        "post": 1,
+        "attempt": 1,
+        "raw_added": 2
+      }
+    ]
+  }
+}

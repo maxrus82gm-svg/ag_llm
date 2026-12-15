@@ -1,0 +1,32 @@
+from pathlib import Path
+import hashlib,shutil
+src=Path('reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/')
+out=Path('reports/_local/web53h83_2a183a01')/'trace53'
+out.mkdir(exist_ok=False)
+for f in ['sources.json','run_edge.py','browser.py','recovery.cjs']:
+ shutil.copyfile(src/f,out/f)
+p=out/'browser.py'
+s=p.read_text('utf8')
+a='            return request(self,path)\n        replace(_JsonHandler,"_ultra_chat_request",trace_request)'
+assert s.count(a)==1
+b="""            start=round(time.time()*1000)
+            kind='by-key' if '/by-key/' in path else next((key for key in ('messages','latest','access','preferences','chats','runs','usage','models','workspaces') if path.split('?')[0].endswith('/'+key)),'other')
+            outcome='ok'
+            try:
+                return request(self,path)
+            except OSError as e:
+                outcome='os'+str(getattr(e,'winerror',e.errno))
+                raise
+            finally:
+                print('TRACE53',start,round(time.time()*1000),self.command,kind,outcome,flush=True)
+        replace(_JsonHandler,"_ultra_chat_request",trace_request)"""
+p.write_text(s.replace(a,b),encoding='utf8',newline='\n')
+p=out/'recovery.cjs'
+s=p.read_text('utf8')
+a="await call('Page.reload',{ignoreCache:true});"
+assert s.count(a)==2
+s=s.replace(a,"console.log('EV53',Date.now(),'reload');"+a)
+a="step='exit';sessionId=undefined;"
+assert s.count(a)==1
+s=s.replace(a,"console.log('EV53',Date.now(),'close');"+a)
+p.write_text(s,encoding='utf8',newline='\n')

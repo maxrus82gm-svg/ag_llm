@@ -1,0 +1,33 @@
+// WEB_53: fresh page, status fails independently, test the page before any manual action.
+for (const fault of ['503','aborted','connection_closed','forbidden','history_unavailable']) {
+ test('WEB53 first by-key '+fault,async()=>{
+   const a=await pendingPage();
+   const rows=Array.from({length:50},(_,i)=>msg(140+i,i%2?'assistant':'user','kept '+i,i%2?'completed':'request'));
+   let reads=0,lookups=0;
+   const peer=harness({storage:a.storage,routes:ordinaryRoutes(true,{
+    [MESSAGES_A]:()=>{reads++;return fault==='history_unavailable'?lookupFailure():withCursor(rows)},
+    [a.lookup]:()=>{if (++lookups>1)return rejectedTurn('turn_not_found');
+       if(fault==='connection_closed')throw new TypeError('Failed to fetch');
+       if(fault==='aborted')throw Object.assign(new Error('test abort'),{name:'AbortError'});
+       if(fault==='forbidden')return lookupFailure(403,'access_denied');
+       return lookupFailure();}
+   })});
+   await settle();
+   const take=()=>({reads,lookups,old:rows.filter((m,i)=>echoIds(peer)[i]===m.message_id&&peer.items()[i].textContent.includes(m.text)).length,
+    older:!peer.el('chatOlder').hidden&&!peer.el('chatOlder').disabled,
+    title:peer.el('chatTitle').textContent,
+    error:peer.el('chatError').textContent,
+    draft:peer.el('chatInput').value===a.user.text,locked:peer.el('chatInput').readOnly,
+    pending:peer.run('turnPending().key')===a.body.idempotency_key,posts:echoPosts(a.h)+echoPosts(peer)});
+   const first=take();
+   await peer.el('chatTurnCheck').onclick();await settle();const manual=take();
+   await peer.el('chatRefresh').onclick();await settle();const refresh=take();
+   a.more(page([]));await a.loaded;await a.complete();
+   console.log('WEB53_OBS',JSON.stringify({fault,first,manual,refresh}));
+   assert.ok(first.draft&&first.locked&&first.pending&&first.posts===1&&manual.posts===1&&refresh.posts===1);
+   if(['forbidden','history_unavailable'].includes(fault)){
+     assert.equal(first.old,0);assert.ok(first.error);return;
+   }
+   assert.equal(first.old,50);assert.ok(first.older);assert.equal(manual.old,50);assert.ok(manual.older);
+ });
+}

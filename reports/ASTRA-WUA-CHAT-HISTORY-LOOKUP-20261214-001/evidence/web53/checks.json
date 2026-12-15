@@ -1,0 +1,80 @@
+{
+  "source": "2a183a01b13b5eb7e18c898362140699610614ec",
+  "ci": "4b475eba9f241064ca9d506558006e0887a60d19",
+  "original": "5a0103b08d5aeb5c225b4c3c300dc1147726fb96",
+  "task": "ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001",
+  "history": "H-CODEX-000083",
+  "assignment_and_report_hashes": {
+    "assignment": {
+      "path": "reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/handoff_task.md",
+      "sha256": "86ff26063b624652b00ca965c01d5b6d76edaa877a94ba13181fc84edb9e428f"
+    },
+    "report": {
+      "path": "reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/report.md",
+      "sha256": "ce8bf305cb5f9953af693fc83c8349896b3ef23f43a7b5e717664473c2a792f8"
+    }
+  },
+  "manifest_blob": "83b53b7ca36b3bc4c0824e8bee1ac83a4cb92f34",
+  "source_sha256": "f813895ddd27d417bfbc2333dfe97fb6ce6a5349c8d97d2aeafe9a31eefaa6a8",
+  "code_blob_lf_match": 459,
+  "changedSourceFiles": [
+    [
+      "web_alarm/ui.py",
+      "9248472e4414b8e1b5c694a48c380403febcdd17"
+    ],
+    [
+      "test_web_alarm_ultra_chat_ui.js",
+      "ff93d2bbce37489821d30384343cec89e40b657e"
+    ]
+  ],
+  "astSources": {
+    "test_rt002_s1_routes.py": {
+      "blob": "aa15cb003ea445db084533d55db6aed58faaf390",
+      "onBaseline": true,
+      "same": true,
+      "direct": false
+    },
+    "test_rt002_s2_budget_policy.py": {
+      "blob": "93088ca49562dba48ab1d200847c90ce68db0134",
+      "onBaseline": true,
+      "same": true,
+      "direct": false
+    },
+    "rt002_multimodel_reconciliation.json": {
+      "blob": "d06338189907490b772db29c952160e279a57e15",
+      "onBaseline": true,
+      "same": true,
+      "direct": false
+    },
+    "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py": {
+      "blob": "5f6fa96094d59317a27850a47b38595d7e9c5a74",
+      "onBaseline": true,
+      "same": true,
+      "direct": false
+    }
+  },
+  "pins": 10,
+  "references": 9,
+  "policy_gates": 10,
+  "changed_pins": [],
+  "evidence": {
+    "textLF": 94,
+    "transferLogsPreserved": 32,
+    "png": 49,
+    "pngBlobMapSha256": "d554853d396b9df2dbbc1826d63246a3f71b8a4bcc1c7fb1c5454d492a6a859f",
+    "manifest": 1
+  },
+  "historyCheck": {
+    "records": 129,
+    "preExistingIssues": 29,
+    "exactAfterCRLF": 26,
+    "otherHashMismatch": [
+      "H-CHATGPT-000026: 2"
+    ],
+    "noHash": [
+      "H-CODEX-000028: 1"
+    ],
+    "validate": "FAIL at H-CODEX-000068, existing FOLLOWUP-WUA-HISTORY-SOURCE-INTEGRITY-001",
+    "H82and83": "individual assignment/report pass"
+  }
+}

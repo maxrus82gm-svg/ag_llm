@@ -1,0 +1,359 @@
+{
+  "sha": "4b475eba9f241064ca9d506558006e0887a60d19",
+  "runs": [
+    {
+      "name": "Web Alarm smoke",
+      "id": 49364632640,
+      "status": "completed",
+      "result": "success",
+      "jobs": [
+        {
+          "id": 151920816609,
+          "name": "WA4-E smoke / Python 3.12 / Windows",
+          "result": "success",
+          "status": "completed",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Check Python",
+              "success"
+            ],
+            [
+              "Run five isolated WA4-E tests",
+              "success"
+            ],
+            [
+              "Post Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Post Checkout project",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ]
+        },
+        {
+          "id": 151920817008,
+          "name": "WA4-A direct-close race / 80 rounds / Windows",
+          "result": "success",
+          "status": "completed",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Run isolated WA4-A mutation versus direct TASK closure (80 rounds)",
+              "success"
+            ],
+            [
+              "Upload independent direct-close race evidence",
+              "success"
+            ],
+            [
+              "Post Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Post Checkout project",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ]
+        },
+        {
+          "id": 151920817054,
+          "name": "WA4-R DIAG / 80 race rounds / Windows",
+          "result": "success",
+          "status": "completed",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Run guarded WA4-R closeout diagnostic separately (80 rounds)",
+              "success"
+            ],
+            [
+              "Upload independent WA4-R diagnostic evidence",
+              "success"
+            ],
+            [
+              "Post Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Post Checkout project",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ]
+        },
+        {
+          "id": 151920817373,
+          "name": "WA-017 dying closeout race / 80 rounds / Windows",
+          "result": "success",
+          "status": "completed",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Checkout project",
+              "success"
+            ],
+            [
+              "Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Run guarded WA-017 crash versus writer race (80 rounds, no assertion changes)",
+              "success"
+            ],
+            [
+              "Upload WA-017 crash race evidence, including failures",
+              "success"
+            ],
+            [
+              "Post Set up Python 3.12",
+              "success"
+            ],
+            [
+              "Post Checkout project",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ]
+        },
+        {
+          "id": 151920819039,
+          "name": "WA4-A focused + full / Python 3.12 / Windows",
+          "result": "skipped",
+          "status": "completed"
+        }
+      ],
+      "branch": "GPT",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49364632640",
+      "created": "2026-12-14T18:48:08Z",
+      "finished": "2026-12-14T18:51:57Z"
+    },
+    {
+      "name": "WUA 666 S1 static + S2 full + D8 offline",
+      "id": 49364632656,
+      "status": "completed",
+      "result": "success",
+      "jobs": [
+        {
+          "id": 151920817659,
+          "name": "windows-offline",
+          "result": "success",
+          "status": "completed",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Enable Git long-path support before checkout",
+              "success"
+            ],
+            [
+              "Run actions/checkout@v4",
+              "success"
+            ],
+            [
+              "Run actions/setup-python@v5",
+              "success"
+            ],
+            [
+              "Test-only Python dependencies",
+              "success"
+            ],
+            [
+              "Verify exact MCP Python SDK used by WUA",
+              "success"
+            ],
+            [
+              "S1 STATIC source census - NOT the private-RAW full S1 gate",
+              "success"
+            ],
+            [
+              "S2 FULL 73-case guarded offline gate",
+              "success"
+            ],
+            [
+              "D8 read-only transport isolation",
+              "success"
+            ],
+            [
+              "S1 S2 negative controls",
+              "success"
+            ],
+            [
+              "Ultra Chat HTTP and ordinary application regression",
+              "success"
+            ],
+            [
+              "D7 focused read-only recovery and expected RED controls",
+              "success"
+            ],
+            [
+              "H46 and managed Client binding OFFLINE",
+              "success"
+            ],
+            [
+              "External API DPAPI and HTTP authorization OFFLINE",
+              "success"
+            ],
+            [
+              "Browser UI JavaScript regression",
+              "success"
+            ],
+            [
+              "Post Run actions/setup-python@v5",
+              "success"
+            ],
+            [
+              "Post Run actions/checkout@v4",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ]
+        }
+      ],
+      "branch": "GPT",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49364632656",
+      "created": "2026-12-14T18:48:08Z",
+      "finished": "2026-12-14T18:54:07Z"
+    },
+    {
+      "name": "WUA STANDARD LIVE bounded OFFLINE Windows",
+      "id": 49364632584,
+      "status": "completed",
+      "result": "success",
+      "jobs": [
+        {
+          "id": 151920816634,
+          "name": "guarded-offline",
+          "result": "success",
+          "status": "completed",
+          "steps": [
+            [
+              "Set up job",
+              "success"
+            ],
+            [
+              "Run actions/checkout@v4",
+              "success"
+            ],
+            [
+              "Run actions/setup-python@v5",
+              "success"
+            ],
+            [
+              "Install test-only HTTP and Windows credential dependencies",
+              "success"
+            ],
+            [
+              "Confirm isolated source and no live credentials",
+              "success"
+            ],
+            [
+              "Print changed AST fingerprints for independent reconciliation (diagnostic)",
+              "success"
+            ],
+            [
+              "New guarded launch and existing provider regressions (NO REAL)",
+              "success"
+            ],
+            [
+              "Run deterministic browser JS regression without network",
+              "success"
+            ],
+            [
+              "Upload independent Windows log",
+              "success"
+            ],
+            [
+              "Post Run actions/setup-python@v5",
+              "success"
+            ],
+            [
+              "Post Run actions/checkout@v4",
+              "success"
+            ],
+            [
+              "Complete job",
+              "success"
+            ]
+          ]
+        }
+      ],
+      "branch": "GPT",
+      "url": "https://github.com/maxrus82gm-svg/ag_llm/actions/runs/49364632584",
+      "created": "2026-12-14T18:48:07Z",
+      "finished": "2026-12-14T18:51:53Z"
+    }
+  ]
+}
