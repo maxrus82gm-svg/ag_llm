@@ -616,6 +616,157 @@ class ApplicationTests(s5.Fixture):
         wid = core.read_workspace_identity_bounded(root)['workspace_id']
         return ws,cid,server,cap,read,write,base,root,wid
 
+    def test_limit_previous_answer_before_attempt_and_settings(self):
+        ws,cid,server,_,read,write,base,root,wid = self.application()
+        answer = 'я' * 1022 + '🌱x'
+        self.assertEqual(len(answer.encode()),2049)
+        self.fixture.body=json.dumps({'choices':[{'message':{'role':'assistant','content':answer}}]},
+                                     ensure_ascii=False).encode()
+        status,turn=self.http(server,'POST',base+'/turns',self.body('one'),write)
+        self.assertEqual((status,turn.get('state')),(200,'SUCCEEDED'))
+        self.assertEqual(self.http(server,'GET',base+'/settings?limits=1')[0],403)
+        self.assertEqual(self.http(server,'POST',base+'/settings?limits=1',{},write)[0],400)
+        caps=self.http(server,'GET',base+'/settings?limits=1',headers=read)[1]['limits']
+        self.assertNotIn(answer,str(caps))
+        self.assertEqual((caps['http_bytes'],caps['question_bytes'],caps['request']['max_request_bytes']),
+                         (4096,2048,8192))
+        self.assertEqual((caps['usage']['assistant'],caps['usage']['messages'],caps['usage']['files']),(2049,4,2))
+        self.assertEqual(caps['history']['max_message_files'],2000)
+        self.assertEqual(caps['context']['max_message_files'],256)
+        self.assertEqual(caps['history']['max_history_bytes'],64*1024*1024)
+        self.assertEqual(caps['context']['max_history_bytes'],8*1024*1024)
+        status,refused=self.http(server,'POST',base+'/turns',self.body('?'),write)
+        self.assertEqual((status,refused['error']['code'],refused['error']['details']['reason']),
+                         (400,'limit_assistant','2049/2048'))
+        self.assertEqual((len(self.fixture.requests),len(BudgetLedger(root,wid).recover().attempts)),(1,1))
+        self.assertEqual(len(core.load_chat_messages(root,cid)),2)
+
+    def test_limit_question_system_and_outer_http(self):
+        _,cid,server,_,read,write,base,root,wid=self.application()
+        for size in (2047,2048,2049):
+            body=self.body('x'*size)
+            status,reply=self.http(server,'POST',base+'/turns',body,write)
+            if size>2048:
+                self.assertEqual((status,reply['error']['code']),(400,'limit_question'))
+            else:
+                self.assertEqual((status,reply.get('state')),(200,'SUCCEEDED'))
+        system=root/core.ULTRA_DIRNAME/core.PROJECT_CONTEXT_NAME
+        system.write_bytes(b's'*2049)
+        status,reply=self.http(server,'POST',base+'/turns',self.body('?'),write)
+        self.assertEqual((status,reply['error']['code']),(400,'limit_system'))
+        system.write_bytes(b's'*2048)
+        self.assertEqual(self.http(server,'GET',base+'/settings?limits=1',headers=read)[1]['limits']['usage']['system'],2048)
+        # Isolate the browser HTTP cap from JSON, message and context limits.
+        for n in (4095,4096,4097):
+            body = {'compression_threshold_tokens':1,'answer_tokens':1,'padding':''}
+            body['padding']=' '* (n-len(json.dumps(body).encode()))
+            self.assertEqual(len(json.dumps(body).encode()),n)
+            status,reply=self.http(server,'POST',base+'/settings',body,write)
+            self.assertEqual((status,reply['error']['code']),
+                             (413,'request_too_large') if n>4096 else (400,'invalid_chat_settings'))
+        self.assertEqual((len(self.fixture.requests),len(BudgetLedger(root,wid).recover().attempts)),(2,2))
+
+    def test_limit_message_count_and_serialization(self):
+        from web_alarm.ordinary_chat_bridge import ORDINARY_LIMITS
+        from web_alarm import cloudru_transport as cloud
+        from dataclasses import replace
+        pair=[{'role':'user','content':'код'}, {'role':'assistant','content':'🌱'}]
+        system=[{'role':'system','content':'S'}]
+        def direct(context,text,limits):
+            return chat.prepare_request(context=context,user_text=text,context_ref='ref',limits=limits,model_id=MODEL_ID)
+        for count in (15,16):
+            context=system+pair*count
+            if count==15:
+                self.assertEqual(len(direct(context,'?',ORDINARY_LIMITS).messages),32)
+            else:
+                with self.assertRaises(chat.LimitExceeded) as rejected:
+                    direct(context,'?',ORDINARY_LIMITS)
+                self.assertEqual((rejected.exception.kind,rejected.exception.used),('messages',34))
+        for size in (2047,2048,2049):
+            text='🌱'*511+'x'*(size-2044)
+            self.assertEqual(len(text.encode()),size)
+            if size>2048:
+                with self.assertRaises(chat.LimitExceeded) as error:
+                    direct([],text,ORDINARY_LIMITS)
+                self.assertEqual(error.exception.kind,'question')
+            else:
+                self.assertEqual(direct([],text,ORDINARY_LIMITS).messages[-1].content,text)
+        for ceiling in (1024,4096,8192):
+            limits=replace(ORDINARY_LIMITS,max_request_bytes=ceiling)
+            for via_cloud in (True,False):
+                def prepare(text):
+                    return cloud.prepare([],text,'ref',limits) if via_cloud else direct([],text,limits)
+                def size(result):
+                    return len(policy.serialize_request_body(cloud.payload(result) if via_cloud else result.payload))
+                overhead=size(prepare('a'))-1
+                for n in (ceiling-1,ceiling,ceiling+1):
+                    # A control byte is escaped as six bytes of JSON.
+                    q,r=divmod(n-overhead,6)
+                    text='\x01'*q+'x'*r
+                    if n<=ceiling:
+                        self.assertEqual(size(prepare(text)),n)
+                    else:
+                        with self.assertRaises(chat.LimitExceeded) as cause:
+                            prepare(text)
+                        self.assertEqual((cause.exception.kind,cause.exception.used),('request',n))
+
+    def test_limit_metadata_preserves_readable_chat(self):
+        _,cid,server,_,read,write,base,root,wid=self.application()
+        path=root/core.ULTRA_DIRNAME/'chats'/cid/'metadata.json'
+        m={**json.loads(path.read_bytes()),'fixture_padding':''}
+        m['fixture_padding']='x'*(core.DEFAULT_READ_LIMITS.max_chat_metadata_bytes-len(core._json_bytes(m)))
+        before=core._json_bytes(m)
+        path.write_bytes(before)
+        self.assertEqual(self.http(server,'GET',base+'/settings',headers=read)[0],200)
+        for route,body in (('/settings',dict(compression_threshold_tokens=123,answer_tokens=5)),
+                           ('/model',dict(model_ref='gigachat_ultra')),('/turns',self.body('?'))):
+            status,reply=self.http(server,'POST',base+route,body,write)
+            self.assertEqual((status,reply['error']['code']),(400,'limit_metadata'))
+            self.assertEqual(path.read_bytes(),before)
+        self.assertEqual(len(self.fixture.requests),0)
+        self.assertEqual(len(BudgetLedger(root,wid).recover().attempts),0)
+
+    def test_limit_context_files_do_not_block_browsing(self):
+        ws,cid,server,_,read,write,base,root,wid=self.application()
+        # Feed the exact same synthetic Workspace to STANDARD's archive reader.
+        # The HTTP fixture's Stage 5 verifier has a separate 1 MiB RAW limit.
+        viewer=self.serve()
+        _,viewer_read,_=self.tokens(viewer)
+        directory=root/core.ULTRA_DIRNAME/'chats'/cid/'messages'
+        unit=1024**2
+        def raw(seq,size):
+            mid='msg_'+str(seq).zfill(32)
+            row=dict(workspace_id=wid,chat_id=cid,schema_version=1,message_id=mid,raw_seq=seq,
+                     created_at='2026-01-01T00:00:00Z',role='user',original_text='?')
+            wire=json.dumps(row).encode()
+            self.assertLessEqual(len(wire),size)
+            (directory/(mid+'.json')).write_bytes(wire.ljust(size))
+        def usage():
+            return self.http(server,'GET',base+'/settings?limits=1',headers=read,timeout=45)[1]['limits']['usage']
+        def check(reason,total):
+            self.assertEqual(usage().get('issue'),reason)
+            status,reply=self.http(server,'POST',base+'/turns',self.body('?'),write,timeout=45)
+            self.assertEqual((status,reply['error']['code']),(400,reason))
+            status,page=self.http(viewer,'GET',base+'/messages?limit=1',headers=viewer_read,timeout=45)
+            self.assertEqual((status,page.get('history_state'),page.get('total_messages')),(200,'complete',total))
+        raw(1,unit-1)
+        self.assertEqual(usage()['bytes'],unit-1)
+        raw(1,unit+1)
+        check('limit_context_file',1)
+        for i in range(1,9):
+            raw(i,unit)
+        self.assertEqual(usage()['bytes'],8*unit)
+        raw(8,unit-512+1)
+        raw(9,512)
+        check('limit_context_total',9)
+        for i in range(1,257):
+            raw(i,512)
+        self.assertEqual(usage()['files'],256)
+        raw(257,512)
+        check('limit_context_files',257)
+        self.assertEqual(len(self.fixture.requests),0)
+        self.assertEqual(len(BudgetLedger(root,wid).recover().attempts),0)
+
     def test_standard_exact_wire_terminal_history_usage_model_and_reopen(self):
         ws,cid,server,cap,read,write,base,root,wid = self.application()
         self.assertIsNone(server.web_alarm_offline_chat)
@@ -1523,6 +1674,23 @@ class FirstTextStreamTests(unittest.TestCase):
                 self.assertEqual(len(self.wires),i)
         self.assertTrue(all(m['role']=='user' for m in core.load_chat_messages(self.p.workspace,self.p.cid)))
 
+    def test_limit_session_and_503_are_scoped_to_turn(self):
+        p=self.p
+        p.app.chat_model(p.ws,p.cid,{'model_ref':'gigachat_2_pro'})
+        cap=p.app.chat_preferences(p.ws,p.cid,measure=True)['limits']
+        self.assertEqual(cap['request']['max_request_bytes'],p.session.approval.max_request_bytes)
+        self.assertEqual(cap['window'],p.session.contract('gigachat_2_pro').context_tokens)
+        self.assertEqual(self.wires,[])
+        self.reply=lambda name:httpx.Response(503,text='not for browser')
+        body=p.body('limited','gigachat_2_pro')
+        result=p.send(body=body)
+        self.assertEqual((result['state'],result.get('diagnostic_code')),('FAILED','provider_http_503'))
+        self.assertEqual(p.send(body=body)['turn_id'],result['turn_id'])
+        page=p.app.messages(p.ws,p.cid,None,50)
+        self.assertEqual(page['messages'][0]['diagnostic_code'],'provider_http_503')
+        self.assertNotIn('not for browser',str(page))
+        self.assertEqual(len(self.wires),1)
+
     def test_direct_non_json_429_is_bound_to_user_and_survives_reopen(self):
         p=self.p
         self.reply=lambda name:httpx.Response(429,text='private status')
@@ -1621,6 +1789,24 @@ class CloudFirstTextTests(unittest.TestCase):
 
     def request(self,verb,route,data=None):
         return self.c.http(self.server,verb,self.base+route,data,self.read if verb=='GET' else self.write,timeout=25)
+
+    def test_limit_cloud_switch_updates_effective_profile_without_probe(self):
+        async def unavailable(req):
+            self.seen.append(req.method)
+            return httpx.Response(503,text='private error')
+        with patch('web_alarm.cloudru_transport.httpx.AsyncHTTPTransport',side_effect=lambda **kw:httpx.MockTransport(unavailable)):
+            for model,maximum in [('gigachat_2_pro',4096),('gigachat_ultra',4096),(self.c.model,8192)]:
+                self.assertEqual(self.request('POST','/model',dict(model_ref=model))[0],200)
+                settings=self.request('GET','/settings?limits=1')[1]
+                limits=settings['limits']
+                self.assertEqual((limits['model'],limits['request']['max_request_bytes']),(model,maximum))
+                self.assertNotIn(self.c.key,str(settings))
+                self.assertEqual(self.seen,[])
+            self.assertEqual((limits['request']['max_output_tokens'],limits['request']['timeout_seconds']),(128,30))
+            result=self.request('POST','/turns',self.c.body())[1]
+            self.assertEqual((result['state'],result['diagnostic_code']),('FAILED','provider_http_503'))
+            self.assertNotIn('private error',str(result))
+            self.assertEqual(self.seen,['POST'])
 
     def test_cloud_no_paid_probe_429_switch_and_refresh(self):
         c=self.c

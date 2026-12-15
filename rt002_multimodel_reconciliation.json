@@ -18,7 +18,7 @@
       "account_owner_lock": "e4ab08d7bfd106d0aab3078d4f7bc055b5d7b57ecdd369f7251dc28b0eea32f3"
     },
     "ordinary_chat_bridge.py": {
-      "OrdinaryCoreAdapter": "d1f6f4896ea19cd9b16ef8aeb5dbad2a7845f3e31f5699d429914c3782a2252e",
+      "OrdinaryCoreAdapter": "6e3d2719601bb175d77df9d23219bf7b1fbc39c2ec5398830d3a63649ba6a5db",
       "_UsageCapture": "e2545fe81600d2d6968374740ba700f2dbe952414cbac8af0c476c484a616b26"
     },
     "launcher.py": {
@@ -40,9 +40,9 @@
       "_consent_binding": "3ffb11c04322dcf8cadbfc891b7d618724735257faeba87b72d0a81141b5e8ed"
     },
     "cloudru_transport.py": {
-      "CloudRuTransport": "fb3bc75ecf4ad282928f499beffd595cb8abb56826ec1e25368f6a831d6f0708",
+      "CloudRuTransport": "76fda2efc4dc766f25380c638df84fa62ec78765930f4fc58fa2eb607965f60a",
       "WireRequest": "34276c9c21f6b16c4422669745e19cad1d2b9c12739e011ce6527d36123904f1",
-      "prepare": "0415f570a05cbb3daeb3acb51bc116bae8c5439f01044be22bb1e206beb4bf06",
+      "prepare": "b66ee1c0c3c9a4bddbe0fb1ed5183e746c84620bb1137868538ecfe5de7c0b41",
       "verify": "9a51a42474b9d73d63c75dfdaec9cfab28eb5bbb4cd12c01a2836b6b63384383",
       "bound_model": "2bc79c0bd5df3794731c6df84128eed14efba4ac29ba1247427ff56583425568",
       "stream_response": "2b87e48a3df9b45f2a1ad5be4bbc50d753f09c29bdbb9ed793003578e73fc453"
@@ -53,7 +53,7 @@
       "cloudru_text_candidate": "f2a1991f318cd6db5a948334e1370cc77db67253b713ff0033d1e51a9056d1c2"
     },
     "turn_service.py": {
-      "TurnService._verify_offline_binding": "b633c1b50ead02143590a5b5282bfc060b760787cd20969a45526126bddd0495"
+      "TurnService._verify_offline_binding": "cdc05f284ab6ee720db64489e1fd37b04d6321bdbada40e71693eb1ee0978ff9"
     }
   },
   "references": {
@@ -63,21 +63,21 @@
     "ordinary_chat_bridge.py": "4e30475ac814a78755288467e67786b6fba65aa3a680c13defae922e4ab3e5cb",
     "launcher.py": "f4b717469e0909100a901f8e7f136b979c9e8ce070d7a271051c95dcdce97d8c",
     "model_cards.py": "37ea54bec37307b1a490b5028da3a1379695032da0f669a35f7c8e3b36be3329",
-    "cloudru_transport.py": "dde45d19c88a8687e192fce383e9b56e21c5dccd40f222f02708a4c855d2e27f",
+    "cloudru_transport.py": "019938e04f7313ecdd81649d01ba2ce7533f6436a92d986190d31c5a59638dfb",
     "model_registry.py": "6a201ed595782768380325dd8b3babde3a433f56ce61ce70a7da6acd099b06d8",
     "turn_service.py": "3c313d23ed9187e6121a00e1070611830ec37eee3e49095ece1abb96af0c9368"
   },
   "policy_gates": {
-    "web_alarm.ordinary_provider": "f7ebafb5a70235996563bea36ad767e25199270d698d658ba569958d8c3e8530",
-    "web_alarm.ordinary_chat_bridge": "59af5839a18d8d8859287921c3244e6fcf8bbfa6ac705b590235cf28758ad79a",
-    "web_alarm.turn_service": "fdbf366b341fec5630aa553a8442555ed1cb26bf8be9ff474ee8a805dd84b880",
-    "web_alarm.ultra_chat": "9f617480ab3f797b4b02304292ead1ee44360b8b3dfd62e93d3044f515de1d88",
+    "web_alarm.ordinary_provider": "f1472701a76a7febe375735c107170aa11c842ab33508d1e16b6dbeb8f515226",
+    "web_alarm.ordinary_chat_bridge": "8b90d26bc7b7aa51c8f184a04253cdf4a6bb7a5f6c10c142713d0fc26c5a362e",
+    "web_alarm.turn_service": "33c619a3be578386b9fd030f0f9c73184780f58398bd876712552bcc07b3d85c",
+    "web_alarm.ultra_chat": "0b10e74a52e36e9c1e147a0406dd8390a17e3b0eae4ec71d17bf0a0bb31ce6dd",
     "gigachat_admission": "c902f1faf5e810117284d92d0861fdfd44f131d19cb5fcc72599f085650428ce",
     "gigachat_runtime": "47a73f03efc2dca5da94cce325a0bde408477968884c2ba879d1d2d3175b498a",
     "web_alarm.live_bootstrap": "2afc0692a542b4d5f6619120009b93d7cfc92395bcbf5f7dcb866d6784155fbd",
     "web_alarm.standard_live": "794b386c826f98926046adf736befaf7d974ee67c73c8aa2e71f5f6965e26378",
     "web_alarm.chat_sidebar": "3682365fffeadc749242ec503350476f40ccb6dc6f726b73585ed1ee30306380",
-    "web_alarm.cloudru_transport": "b81e3b39b93371110b07655d8b7db085d4cf2f239257b4dd97628691f1b17564"
+    "web_alarm.cloudru_transport": "8470f966f3e0a104aaeceb4a04862a795738f0837d892617e25bb4ac654a0d02"
   },
   "review_note": "#666 source review: launcher main only authorises interactive standard --live; EVM run_check refuses Colibri LIVE and catalog reads snapshots; pinned original S1 reference census remains, extra dynamic EVM caller now exact. S2 current budget policy/ledger import gates explicitly pinned; unknown import root and opaque imports still DENY. Pure TEST model catalog separated from history read adapter. No production activation. Persistent STANDARD consent: reviewed existing account lease, runtime renewal and read-only Ordinary reconciliation; exact S1/S2 pins updated without adding network sinks or budget import roots. | 08.12.2026 CODEX-WUA-RT002-S1-STATIC-20261208-001: #729 launcher help name, #746 guarded Cloud.ru adapter, #754 API metadata. Exact Cloud.ru host, endpoint reference census and one GET/models or POST/chat/completions stream site; eight historical LLM sites unchanged. S2 policy pins not repinned by this S1 change. | ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001 per owner amendment. Preserve exact Cloud.ru endpoint, SSE, accounting and no-retry checks. Bind wire to saved profile at acceptance, dispatch and recovery. Pin canonical identity, preparation and stream parser as well. Independent review pending."
 }

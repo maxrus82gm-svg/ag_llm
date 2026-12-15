@@ -1,0 +1,14 @@
+repeat_raw_reads 51 offset_first invalid_ultra_chat_request
+Traceback (most recent call last):
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\base\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001\evidence\performance\history\probe.py", line 44, in <module>
+    assert len(reads) == 0 and first == "1"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

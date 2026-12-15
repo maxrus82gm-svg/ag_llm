@@ -12,6 +12,7 @@ here imports the GigaChat transport, the Tk shell or the agent runtime, and no r
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import secrets
@@ -23,6 +24,7 @@ from typing import Any, Callable, Mapping
 from uuid import uuid4
 
 from .workspace_registry import WorkspaceRegistry, WorkspaceRegistryError
+from .chat_history_cache import HistoryCache
 
 ULTRA_CHAT_CAPABILITY_PATH = "/ui/ultra-chat/capability"
 ULTRA_CHAT_TOKEN_HEADER = "X-WebAlarm-Ultra-Chat-Token"
@@ -122,11 +124,39 @@ def _core():
     return context_storage
 
 
+def _context_read_limits():
+    return _core().ReadLimits(max_message_files=256, max_history_bytes=8 * 1024 * 1024,
+                              max_message_bytes=1024 * 1024)
+
+
+def _chat_metadata_bytes(core, metadata):
+    payload = core._json_bytes(metadata)
+    maximum = core.DEFAULT_READ_LIMITS.max_chat_metadata_bytes
+    if len(payload) > maximum:
+        raise UltraChatError(400, "limit_metadata", "Chat metadata exceeds the read limit",
+                             reason=f"{len(payload)}/{maximum}")
+    return payload
+
+
+def _storage_limits(core, metadata):
+    from .ordinary_chat_bridge import ORDINARY_LIMITS
+    from run_store import _MAX_AUDIT_BYTES
+    read = core.DEFAULT_READ_LIMITS
+    return dict(history=vars(read).copy(), context=vars(_context_read_limits()).copy(),
+                http_bytes=MAX_WRITE_BODY_BYTES, question_bytes=ORDINARY_LIMITS.max_message_bytes,
+                system_bytes=ORDINARY_LIMITS.max_message_bytes, page_size=MAX_PAGE_SIZE,
+                page_bytes=MAX_PAGE_BYTES, audit_bytes=_MAX_AUDIT_BYTES,
+                workspaces=MAX_WORKSPACES, title_chars=core.MAX_CHAT_TITLE_CHARS,
+                run_index_bytes=MAX_RUN_INDEX_BYTES, index_generations=MAX_INDEX_GENERATIONS,
+                metadata_bytes=len(core._json_bytes(metadata)))
+
+
 class UltraChatService:
     """Routes of /ultra/chat/*; every answer is built from the registry and the bounded core functions."""
 
     def __init__(self, registry: WorkspaceRegistry, *, test_turn_roots=()) -> None:
         self.registry = registry
+        self._history_cache = HistoryCache()
         from .turn_service import TurnService
         self.turns = TurnService(test_roots=test_turn_roots)
 
@@ -158,13 +188,17 @@ class UltraChatService:
             return lambda: self.chats(wa_workspace_id)
         if (len(parts) == 7 and parts[:3] == ["ultra", "chat", "workspaces"] and parts[4] == "chats"
                 and parts[6] == "messages"):
-            query = parse_query(raw_query, frozenset({"before", "limit"}))
+            query = parse_query(raw_query, frozenset({"before", "limit", "offset"}))
             chat_id = parts[5]
             if not _CHAT_ID_RE.fullmatch(chat_id):
                 raise UltraChatError(400, "invalid_ultra_chat_request", "Invalid chat_id")
             before = query.get("before") or None
             if before is not None and not _MESSAGE_ID_RE.fullmatch(before):
                 raise UltraChatError(400, "invalid_ultra_chat_request", "Invalid cursor")
+            if "offset" in query:
+                if "before" in query or not re.fullmatch(r"[0-9]{1,9}", query["offset"]):
+                    raise UltraChatError(400, "invalid_ultra_chat_request", "Invalid page offset")
+                before = int(query["offset"])  # Forward range. String cursors still read backwards.
             limit_text = query.get("limit", str(DEFAULT_PAGE_SIZE))
             if not limit_text.isdigit() or len(limit_text) > 3 or not 1 <= int(limit_text) <= MAX_PAGE_SIZE:
                 raise UltraChatError(400, "invalid_ultra_chat_request", "limit must be 1..200")
@@ -344,29 +378,33 @@ class UltraChatService:
 
     # --- messages -------------------------------------------------------------------------------------------
 
-    def messages(self, wa_workspace_id: str, chat_id: str, before: str | None, limit: int) -> dict[str, Any]:
+    def messages(self, wa_workspace_id: str, chat_id: str, before: str | int | None, limit: int) -> dict[str, Any]:
         core = _core()
         record = self._registration(wa_workspace_id)
         base = {"wa_workspace_id": wa_workspace_id, "chat_id": chat_id}
         try:
-            history = core.read_chat_history_bounded(record.workspace_root, chat_id)
+            history = core.read_chat_history_bounded(record.workspace_root, chat_id, cache=self._history_cache,
+                                                     page=(before, limit))
         except core.StorageReadError as exc:
+            if exc.code == "cursor_not_found":
+                raise UltraChatError(404, "cursor_not_found", "The cursor message is not in this chat") from None
             if exc.code == "chat_not_found":
                 raise UltraChatError(404, "chat_not_found", "Chat is not found in this Workspace") from None
             state = "too_large" if exc.code == "history_too_large" else "unavailable"
             return {**base, "history_state": state, "reason": exc.code, "messages": [], "excluded": {},
                     "excluded_ids": [], "page": {"limit": limit, "returned": 0, "has_more": False, "next_before": None}}
         runs, tasks, classification = _run_index(core, record.workspace_root)
-        messages = _classify(history["messages"], runs, tasks)
-        page = _page(messages, before, limit)
+        messages = _classify(history["messages"], runs, tasks, history["answered"])
+        page = _page(messages, history["offset"], limit, forward=isinstance(before, int))
+        page["page"]["version"] = history["version"]
         if history["excluded"]:
             state = "partial"
-        elif not history["messages"]:
+        elif not history["total_messages"]:
             state = "empty"
         else:
             state = "complete"
         return {**base, "chat": history["chat"], "history_state": state, "excluded": history["excluded"],
-                "excluded_ids": history["excluded_ids"], "total_messages": len(messages),
+                "excluded_ids": history["excluded_ids"], "total_messages": history["total_messages"],
                 "outcome_source": classification, **page}
 
 
@@ -461,30 +499,39 @@ class OfflineUltraChatService(UltraChatService):
         root, workspace_id = self._writable_workspace(core, wa_workspace_id)
         turns = self._turns_for(root, workspace_id, chat_id)
         try:
-            for item in tracked:
-                raw = core.read_ultra_json_bounded(root, ("chats", chat_id, "messages", item["message_id"] + ".json"),
-                                                  max_bytes=1048576)
-                agent = raw.get("producer", {}).get("provider") == "agent_offline"
-                if item["role"] == "user" and raw.get("producer", {}).get("kind") != "offline_chat_fixture" and not agent:
-                    continue
-                run_id = raw["producer"]["run_id"]
-                turn = turns.get(root, workspace_id, chat_id, run_id)
-                if item["role"] == "user":
-                    if (turn["mode"] != "TEST_OFFLINE" and not (agent and turn.get("execution_mode")=="AGENT_READ_OFFLINE")) or turn["user_message_id"] != item["message_id"]:
-                        raise ValueError("TEST user RAW has no matching Turn")
-                    # RUNNING in the durable index alone cannot prove that an owner is alive.
-                    # The same TurnService used for execution distinguishes active from lost-owner UNKNOWN.
-                    item["turn_state"] = turn["state"]
-                    item["outcome"] = {"ACCEPTING": "pending", "READY": "pending", "ATTEMPTING": "running",
-                                       "SUCCEEDED": "request", "FAILED": "request_failed",
-                                       "CANCELLED": "cancelled", "UNKNOWN": "unknown"}[turn["state"]]
-                    continue
-                if ((turn["mode"] != "TEST_OFFLINE" and not (agent and turn.get("execution_mode")=="AGENT_READ_OFFLINE")) or turn["state"] != "SUCCEEDED"
-                        or turn["assistant_message_id"] != item["message_id"] or turn["answer"] != item["text"]):
-                    raise ValueError("TEST assistant RAW has no confirmed result")
+            with turns._read_session(root, workspace_id, chat_id), core._reuse_history_payloads(self._history_cache):
+                self._verify_offline_page(core, root, workspace_id, chat_id, tracked, turns)
         except (KeyError, TypeError, ValueError, core.StorageReadError, UltraChatError):
             raise UltraChatError(503, "offline_history_invalid", "TEST answer could not be verified") from None
         return page
+
+    @staticmethod
+    def _verify_offline_page(core, root, workspace_id, chat_id, tracked, turns):
+        # A user/assistant pair shares one verified Turn within this snapshot only.
+        views = {}
+        for item in tracked:
+            raw = core.read_ultra_json_bounded(root, ("chats", chat_id, "messages", item["message_id"] + ".json"),
+                                              max_bytes=1048576)
+            agent = raw.get("producer", {}).get("provider") == "agent_offline"
+            if item["role"] == "user" and raw.get("producer", {}).get("kind") != "offline_chat_fixture" and not agent:
+                continue
+            run_id = raw["producer"]["run_id"]
+            if run_id not in views:
+                views[run_id] = turns._view(root, turns._load(root, workspace_id, chat_id, run_id))
+            turn = views[run_id]
+            if item["role"] == "user":
+                if (turn["mode"] != "TEST_OFFLINE" and not (agent and turn.get("execution_mode")=="AGENT_READ_OFFLINE")) or turn["user_message_id"] != item["message_id"]:
+                    raise ValueError("TEST user RAW has no matching Turn")
+                # RUNNING in the durable index alone cannot prove that an owner is alive.
+                # The same TurnService used for execution distinguishes active from lost-owner UNKNOWN.
+                item["turn_state"] = turn["state"]
+                item["outcome"] = {"ACCEPTING": "pending", "READY": "pending", "ATTEMPTING": "running",
+                                   "SUCCEEDED": "request", "FAILED": "request_failed",
+                                   "CANCELLED": "cancelled", "UNKNOWN": "unknown"}[turn["state"]]
+                continue
+            if ((turn["mode"] != "TEST_OFFLINE" and not (agent and turn.get("execution_mode")=="AGENT_READ_OFFLINE")) or turn["state"] != "SUCCEEDED"
+                    or turn["assistant_message_id"] != item["message_id"] or turn["answer"] != item["text"]):
+                raise ValueError("TEST assistant RAW has no confirmed result")
 
     def capability(self):
         return {"available": True, "mode": "TEST_OFFLINE", "label": "TEST · локальный имитатор"}
@@ -762,6 +809,9 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
             ws, chat = self._settings_route(path, raw_query)
             return lambda: self.test_chat_model(ws, chat)
         if self._settings_path(path):
+            if raw_query == "limits=1":
+                ws, chat = self._settings_route(path, "")
+                return lambda: self.chat_preferences(ws, chat, measure=True)
             ws, chat = self._settings_route(path, raw_query)
             return lambda: self.chat_preferences(ws, chat)
         return super().route(path, raw_query)
@@ -812,7 +862,55 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         except (core.ChatNotFoundError, core.StorageWriteError, ValueError, OSError) as error:
             raise _write_error(core, error) from None
 
-    def chat_preferences(self, wa_workspace_id, chat_id, update=...):
+    def _limit_profile(self, metadata, limits):
+        return None  # The separate TEST catalog is not a STANDARD provider contract.
+
+    def _chat_limits(self, core, metadata, root, chat_id, measure):
+        from .ordinary_chat_bridge import ORDINARY_LIMITS
+        from .model_cards import ModelCardsError
+        limits = _storage_limits(core, metadata)
+        limits.update(source="OFFLINE", request=vars(ORDINARY_LIMITS).copy())
+        try:
+            spec = self._limit_profile(metadata, limits)
+        except (ModelCardsError, KeyError, ValueError, OSError, TypeError):
+            limits.update(source="UNKNOWN", request=None)
+            spec = None
+        if measure:
+            # Only on explicit expansion. The caller holds the same snapshot
+            # guard as for the settings, never admit or send a provider Turn.
+            usage = limits["usage"] = {}
+            try:
+                context = self._chat_context(root, chat_id, usage=usage)
+                usage["messages"] = len(context) + 1
+                for role in ("assistant", "user"):
+                    usage[role] = max((len(item["content"].encode("utf-8"))
+                                      for item in context if item["role"] == role), default=0)
+                if (spec is not None and usage["messages"] <= limits["request"]["max_messages"]
+                        and max(usage["assistant"], usage["user"]) <= limits["request"]["max_message_bytes"]):
+                    # Measure the exact JSON envelope with an empty final question.
+                    # No text leaves the server and this object is never admitted.
+                    import ordinary_chat_service as chat
+                    from ultra_budget_policy import serialize_request_body
+                    messages = tuple(chat.Message(**item) for item in context) + (chat.Message("user", ""),)
+                    request = chat.PreparedRequest(spec, messages, "", chat.RequestLimits(**limits["request"]), "")
+                    if spec.provider == "cloudru":
+                        from .cloudru_transport import payload
+                        usage["envelope"] = len(serialize_request_body(payload(request)))
+                    else:
+                        usage["envelope"] = len(serialize_request_body(request.payload))
+            except UltraChatError as exc:
+                usage["issue"] = exc.code
+                if exc.code in ("limit_context_files", "limit_context_total", "limit_context_file"):
+                    try:
+                        history = core.read_chat_history_bounded(root, chat_id, cache=self._history_cache, summary=True)
+                        usage.update(files=history["files_read"], bytes=history["bytes_read"])
+                    except core.StorageReadError:
+                        pass  # The independent viewing budget can also be exceeded.
+            except (core.StorageReadError, OSError, ValueError, KeyError, TypeError):
+                usage["issue"] = "offline_history_invalid"
+        return limits
+
+    def chat_preferences(self, wa_workspace_id, chat_id, update=..., *, measure=False):
         defaults = {"compression_threshold_tokens": 250000, "answer_tokens": 10000}
         valid = lambda value: (type(value) is dict and set(value) == set(defaults)
                               and all(type(n) is int and 0 < n <= 9007199254740991 for n in value.values()))
@@ -821,13 +919,19 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         core = _core()
         root, workspace_id = self._writable_workspace(core, wa_workspace_id)
 
+        def result(metadata, settings):
+            return {"settings": dict(settings), "applied_to_provider": False, "automatic_compression": False,
+                    "limits": self._chat_limits(core, metadata, root, chat_id, measure)}
+
         if update is ...:
             from .turn_service import read_chat_snapshot
-            with read_chat_snapshot(root, workspace_id, chat_id) as metadata:
+            snapshot = (self._turns_for(root, workspace_id, chat_id)._read_session if measure
+                        else read_chat_snapshot)
+            with snapshot(root, workspace_id, chat_id) as metadata:
                 settings = metadata.get("ordinary_chat_settings", defaults)
                 if not valid(settings):
                     raise UltraChatError(503, "chat_settings_damaged", "Chat preferences could not be verified")
-                return {"settings": dict(settings), "applied_to_provider": False, "automatic_compression": False}
+                return result(metadata, settings)
         try:
             with core._existing_workspace_writer(root, workspace_id) as writer:
                 parts, metadata = core._require_chat_for_write(writer, chat_id)
@@ -835,10 +939,11 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
                 if not valid(settings):
                     raise UltraChatError(503, "chat_settings_damaged", "Chat preferences could not be verified")
                 if update != settings or "ordinary_chat_settings" not in metadata:
+                    metadata = {**metadata, "ordinary_chat_settings": dict(update)}
                     core._replace_verified(writer.anchor, parts + ("metadata.json",),
-                        core._json_bytes({**metadata, "ordinary_chat_settings": dict(update)}))
+                        _chat_metadata_bytes(core, metadata))
                     settings = update
-                return {"settings": dict(settings), "applied_to_provider": False, "automatic_compression": False}
+                return result(metadata, settings)
         except (core.ChatNotFoundError, core.StorageWriteError, ValueError, OSError) as error:
             raise _write_error(core, error) from None
 
@@ -860,10 +965,10 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         summary = self.chat_usage(wa_workspace_id, chat_id, message_ids=ids,
                                   empty_history=page["history_state"] == "empty")
         metrics = summary.pop("message_metrics", {})
-        limited = summary.pop("limited_messages", ())
+        limited = summary.pop("limited_messages", {})
         for item in page["messages"]:
             if item["role"] == "user" and item["message_id"] in limited:
-                item["diagnostic_code"] = "provider_http_429"
+                item["diagnostic_code"] = limited[item["message_id"]]
             if item["message_id"] in metrics:
                 item["metrics"] = metrics[item["message_id"]]
         return summary
@@ -880,8 +985,8 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         last, seen = None, set()
         incomplete_local_usage = False
         message_metrics = {}
-        limited_messages = set()
-        with turns._read_session(root, workspace_id, chat_id):
+        limited_messages = {}
+        with turns._read_session(root, workspace_id, chat_id), core._reuse_history_payloads(self._history_cache):
             runs, _, source = _run_index(core, root)
             if source != "run_index" and not (source == "no_run_index" and empty_history):
                 return {"available": False, "synthetic": True}
@@ -904,8 +1009,8 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
                     continue  # a trusted preflight refusal proves no execution
                 # Only a verified terminal may explain the exact saved user RAW.
                 if (message_ids is not None and view["state"] == "FAILED"
-                        and view.get("diagnostic_code") == "provider_http_429"):
-                    limited_messages.add(view["user_message_id"])
+                        and view.get("diagnostic_code") in {"provider_http_429", "provider_http_503"}):
+                    limited_messages[view["user_message_id"]] = view["diagnostic_code"]
                 attempt = view["attempt_id"]
                 if attempt in seen:
                     raise ValueError("Duplicate attempt identity")
@@ -994,25 +1099,56 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
             http_fixture=self._http_fixture)
         return TurnService(test_roots=[root], offline_adapter=adapter)
 
-    def _chat_context(self, root, chat_id):
+    def _chat_context(self, root, chat_id, *, usage=None):
         core = _core()
         # Use the existing bounded/no-follow storage reader for PROJECT CONTEXT.
         anchor, identity = core._open_workspace_bounded(root, core.DEFAULT_READ_LIMITS)
         try:
             system = core._read_file_bounded(anchor, (core.ULTRA_DIRNAME, core.PROJECT_CONTEXT_NAME), 2048).decode("utf-8")
         except core.StorageReadError as error:
+            if error.code == "too_large":
+                raise UltraChatError(400, "limit_system", "Project context exceeds UTF-8 bytes", reason="2048") from None
             if error.code != "missing":
                 raise
             system = ""
-        history = core.read_chat_history_bounded(root, chat_id,
-            limits=core.ReadLimits(max_message_files=256, max_history_bytes=8 * 1024 * 1024,
-                                   max_message_bytes=1024 * 1024))
+        limits = _context_read_limits()
+        if usage is not None:
+            usage.update(system=len(system.encode("utf-8")))
+        try:
+            history = core.read_chat_history_bounded(root, chat_id, limits=limits, cache=self._history_cache)
+        except core.StorageReadError as error:
+            if error.code != "history_too_large":
+                raise
+            if error.limit == "files":
+                raise UltraChatError(400, "limit_context_files", "Too many context files",
+                                     reason=str(limits.max_message_files)) from None
+            raise UltraChatError(400, "limit_context_total", "Context files exceed byte limit",
+                                 reason=str(limits.max_history_bytes)) from None
+        if history["workspace_id"] != identity["workspace_id"]:
+            raise UltraChatError(409, "workspace_identity_changed", "Chat workspace changed")
+        if usage is not None:
+            usage.update(files=history["files_read"], bytes=history["bytes_read"])
+        if history["excluded"].get("too_large"):
+            raise UltraChatError(400, "limit_context_file", "A context file exceeds byte limit",
+                                 reason=str(limits.max_message_bytes))
         if history["excluded"]:
             raise UltraChatError(503, "offline_history_invalid", "Chat context contains unreadable records")
         context = [{"role": "system", "content": system}] if system.strip() else []
         messages = history["messages"]
-        by_id = {m["message_id"]: m for m in messages}
         turns = self._fixture_turns(root)
+        # The limits dialog already owns a verified Turn read session. A second
+        # byte lock here would deadlock. On send, retain the checked session and
+        # derive both durable state and projection from the very same summary.
+        if messages:
+            grant = (contextlib.nullcontext() if usage is not None
+                     else turns._read_session(root, identity["workspace_id"], chat_id))
+            with grant, core._reuse_history_payloads(self._history_cache):
+                self._verified_context(context, messages, turns, root, identity["workspace_id"], chat_id)
+        return context
+
+    @staticmethod
+    def _verified_context(context, messages, turns, root, workspace_id, chat_id):
+        by_id = {m["message_id"]: m for m in messages}
         included = set()
         for user in messages:
             if user["role"] != "user":
@@ -1023,8 +1159,8 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
                 # the LLM context. Only verified Ordinary Turns are admissible.
                 # Never infer that a legacy assistant/user pair succeeded.
                 continue
-            turn = turns.get(root, identity["workspace_id"], chat_id, producer.get("run_id"))
-            stored = turns._load(root, identity["workspace_id"], chat_id, turn["turn_id"])
+            stored = turns._load(root, workspace_id, chat_id, producer.get("run_id"))
+            turn = turns._view(root, stored)
             if turn["user_message_id"] != user["message_id"]:
                 raise ValueError("Chat user does not match its Turn")
             if stored["state"] in {"ACCEPTING", "READY", "ATTEMPTING"}:
@@ -1040,7 +1176,6 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
             raise ValueError("Unverified assistant context")
         # prepare_request enforces the complete aggregate limits. No last-pair
         # projection or silent truncation is allowed on this bridge.
-        return context
 
 
 _WRITE_REFUSALS = {
@@ -1123,9 +1258,8 @@ def _status_of(run: Any) -> str | None:
     return status if isinstance(status, str) else None
 
 
-def _classify(messages: list[dict[str, Any]], runs: Mapping, tasks: Mapping) -> list[dict[str, Any]]:
+def _classify(messages: list[dict[str, Any]], runs: Mapping, tasks: Mapping, answered) -> list[dict[str, Any]]:
     """Outcome of each message for display only (contract section 4); RAW is never rewritten."""
-    answered = {m.get("task_block_id") for m in messages if m["role"] == "assistant" and m.get("task_block_id")}
     result = []
     for message in messages:
         item = {key: message[key] for key in ("message_id", "role", "created_at", "text")}
@@ -1162,17 +1296,11 @@ def _classify(messages: list[dict[str, Any]], runs: Mapping, tasks: Mapping) -> 
     return result
 
 
-def _page(messages: list[dict[str, Any]], before: str | None, limit: int) -> dict[str, Any]:
-    """The ``limit`` messages before the cursor (newest first when absent), cut at MAX_PAGE_BYTES between items."""
-    end = len(messages)
-    if before is not None:
-        end = next((index for index, item in enumerate(messages) if item["message_id"] == before), -1)
-        if end < 0:
-            raise UltraChatError(404, "cursor_not_found", "The cursor message is not in this chat")
-    window = messages[max(0, end - limit):end]
+def _page(messages: list[dict[str, Any]], offset: int, limit: int, *, forward=False) -> dict[str, Any]:
+    """Apply the wire cap to a verified range, preserving the requested end of that range."""
     selected: list[dict[str, Any]] = []
     used = 0
-    for item in reversed(window):
+    for item in (messages if forward else reversed(messages)):
         size = len(json.dumps(item, ensure_ascii=False).encode("utf-8"))
         if size > MAX_PAGE_BYTES:
             placeholder = {key: item[key] for key in ("message_id", "role", "created_at", "outcome")}
@@ -1181,9 +1309,10 @@ def _page(messages: list[dict[str, Any]], before: str | None, limit: int) -> dic
             break
         selected.append(item)
         used += size
-    selected.reverse()
-    first = end - len(selected)
+    if not forward:
+        selected.reverse()
+    first = offset if forward else offset + len(messages) - len(selected)
     has_more = first > 0
     return {"messages": selected,
-            "page": {"limit": limit, "returned": len(selected), "has_more": has_more,
+            "page": {"limit": limit, "returned": len(selected), "has_more": has_more, "offset": first,
                      "next_before": selected[0]["message_id"] if has_more and selected else None}}

@@ -1,0 +1,852 @@
+--- a/context_storage.py
++++ b/context_storage.py
+@@ -2,6 +2,7 @@
+ 
+ import contextlib
+ import errno
++import hashlib
+ import json
+ import logging
+ import os
+@@ -1352,9 +1353,10 @@
+ class StorageReadError(Exception):
+     """A refused or impossible bounded read. ``code`` is safe to show; the message never carries a path."""
+ 
+-    def __init__(self, code: str) -> None:
++    def __init__(self, code: str, *, limit: str | None = None) -> None:
+         super().__init__(code)
+         self.code = code
++        self.limit = limit
+ 
+ 
+ def _is_link_or_reparse(st: os.stat_result) -> bool:
+@@ -1390,6 +1392,46 @@
+     ]
+     _kernel32.GetFileInformationByHandleEx.restype = wintypes.BOOL
+ 
++    class _FileIdentity(ctypes.Structure):
++        _fields_ = [(name, wintypes.DWORD) for name in (
++            "attributes", "created_low", "created_high", "access_low", "access_high", "write_low",
++            "write_high", "volume", "size_high", "size_low", "links", "index_high", "index_low")]
++
++    _kernel32.GetFileInformationByHandle.argtypes = [wintypes.HANDLE, ctypes.POINTER(_FileIdentity)]
++    _kernel32.GetFileInformationByHandle.restype = wintypes.BOOL
++
++    def _history_file(anchor, parts, limit, prior):
++        # Open for DATA on every hit (not just attributes): revoked ACLs and exclusive
++        # writers must still be respected. Do not cache while another handle can write.
++        try:
++            handle = _winapi.CreateFile(os.path.join(anchor.root, *parts), _GENERIC_READ, 1 | 4, 0,
++                                        _OPEN_EXISTING, _FLAG_OPEN_REPARSE_POINT, 0)
++        except OSError:
++            return _read_file_bounded(anchor, parts, limit), None
++        try:
++            identity, times = _FileIdentity(), _FileBasicInfo()
++            stamp = None
++            if (_kernel32.GetFileInformationByHandle(handle, ctypes.byref(identity))
++                    and _kernel32.GetFileInformationByHandleEx(handle, 0, ctypes.byref(times), ctypes.sizeof(times))
++                    and identity.links == 1 and not times.attributes & _FILE_ATTRIBUTE_REPARSE_POINT
++                    and times.change and (identity.index_low or identity.index_high)):
++                size = identity.size_high << 32 | identity.size_low
++                stamp = (identity.volume, identity.index_high, identity.index_low,
++                         times.creation, times.write, times.change, size)
++                if prior is not None and prior.stamp == stamp and size <= limit:
++                    return None, stamp
++            fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
++            handle = None  # The descriptor owns the same handle from here on.
++            try:
++                return _read_handle_bounded(anchor, parts, limit, fd), stamp
++            finally:
++                os.close(fd)
++        except OSError:
++            raise StorageReadError("unreadable") from None
++        finally:
++            if handle is not None:
++                _winapi.CloseHandle(handle)
++
+     def _raw_file_stamp(path: str, st: os.stat_result) -> tuple | None:
+         # Windows st_ctime is creation time. A same-size restore can preserve both that and
+         # LastWriteTime. Query the actual change stamp. Without one always revalidate the RAW.
+@@ -1444,6 +1486,24 @@
+     def _raw_file_stamp(path: str, st: os.stat_result) -> tuple:
+         return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+ 
++    def _history_file(anchor, parts, limit, prior):
++        try:
++            fd = _open_file_no_follow(anchor.path(parts))
++            try:
++                info = os.fstat(fd)
++                stamp = _raw_file_stamp("", info)
++                if (prior is not None and prior.stamp == stamp and stat.S_ISREG(info.st_mode)
++                        and info.st_nlink == 1 and info.st_size <= limit):
++                    return None, stamp
++                data = _read_handle_bounded(anchor, parts, limit, fd)
++                return data, stamp if stamp == _raw_file_stamp("", os.fstat(fd)) else None
++            finally:
++                os.close(fd)
++        except FileNotFoundError:
++            raise StorageReadError("missing") from None
++        except OSError:
++            raise StorageReadError("unreadable") from None
++
+     def _final_path_of_fd(fd: int) -> str:
+         try:
+             return os.readlink(f"/proc/self/fd/{fd}")
+@@ -1538,6 +1598,13 @@
+     except OSError:
+         # A directory, a junction or a link in the final position cannot be opened as a regular file.
+         raise StorageReadError("unreadable") from None
++    try:
++        return _read_handle_bounded(anchor, parts, limit, fd)
++    finally:
++        os.close(fd)
++
++
++def _read_handle_bounded(anchor, parts, limit, fd):
+     try:
+         st = os.fstat(fd)
+         if _is_link_or_reparse(st) or not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+@@ -1552,8 +1619,6 @@
+         return data
+     except OSError:
+         raise StorageReadError("unreadable") from None
+-    finally:
+-        os.close(fd)
+ 
+ 
+ def _decode_json(data: bytes) -> Any:
+@@ -1733,18 +1798,34 @@
+     return None
+ 
+ 
++def _history_order(items):
++    """Resolve ordering and all conflicting groups before selecting any page."""
++    positions = Counter(item["raw_seq"] for item in items if "raw_seq" in item)
++    ordered, duplicates = [], []
++    for item in sorted(items, key=_raw_order):
++        target = duplicates if positions[item.get("raw_seq")] > 1 else ordered
++        target.append(item["message_id"])
++    return tuple(ordered), tuple(duplicates)
++
++
+ def read_chat_history_bounded(
+     workspace_root: str | Path,
+     chat_id: str,
+     *,
+     limits: ReadLimits = DEFAULT_READ_LIMITS,
++    cache=None,
++    page: tuple[str | int | None, int] | None = None,
++    summary: bool = False,
+ ) -> dict[str, Any]:
+     """All valid RAW messages of one chat in display order, with counted exclusions, under hard I/O limits.
+ 
+     The listing is refused above ``max_message_files`` entries and the whole history above ``max_history_bytes``;
+     a single file above ``max_message_bytes`` is excluded unread. Reading stops at the byte budget even if files
+-    grow after they were listed. For display only: the model context keeps its own fail-closed path.
++    grow after they were listed. With an optional cache, even hits are charged exactly the RAW file size.
++    The page and activity projections use that verified index. Context always requests the full history.
+     """
++    if cache is None and (page is not None or summary):
++        raise ValueError("A projection requires an index")
+     if not isinstance(chat_id, str) or not _CHAT_ID_RE.fullmatch(chat_id):
+         raise StorageReadError("invalid_chat_id")
+     anchor, identity = _open_workspace_bounded(workspace_root, limits)
+@@ -1771,7 +1852,7 @@
+         if exc.code == "missing":
+             entries = []
+         elif exc.code == "listing_too_large":
+-            raise StorageReadError("history_too_large") from None
++            raise StorageReadError("history_too_large", limit="files") from None
+         else:
+             raise
+     excluded: dict[str, int] = {}
+@@ -1803,18 +1884,30 @@
+         listed_bytes += size
+         candidates.append(message_id)
+     if listed_bytes > limits.max_history_bytes:
+-        raise StorageReadError("history_too_large")
++        raise StorageReadError("history_too_large", limit="bytes")
+     budget = limits.max_history_bytes
+-    messages: list[dict[str, Any]] = []
+-    seen: set[str] = set()
+-    positions: Counter[int] = Counter()
++    scan = cache.start((os.getpid(), anchor.final, workspace_id, chat_id)) if cache is not None else None
++    records = {}
++    seen = scan.records if scan else records
+     for message_id in candidates:
+         cap = min(limits.max_message_bytes, budget)
+-        try:
+-            data = _read_file_bounded(anchor, messages_parts + (message_id + ".json",), cap)
++        parts = messages_parts + (message_id + ".json",)
++        if message_id in seen:
++            exclude("duplicate_id", message_id)
++            continue
++        try:
++            if scan:
++                prior = scan.previous(message_id)
++                data, stamp = _history_file(anchor, parts, cap, prior)
++                if data is None:
++                    budget -= prior.length
++                    scan.records[message_id] = prior
++                    continue
++            else:
++                data = _read_file_bounded(anchor, parts, cap)
+         except StorageReadError as exc:
+             if exc.code == "too_large" and cap < limits.max_message_bytes:
+-                raise StorageReadError("history_too_large") from None
++                raise StorageReadError("history_too_large", limit="bytes") from None
+             if exc.code != "missing":
+                 exclude(exc.code if exc.code in {"too_large", "unsafe_storage_link"} else "damaged", message_id)
+             continue
+@@ -1825,37 +1918,63 @@
+             exclude("damaged", message_id)
+             continue
+         reason = _message_problem(record, message_id, chat_id, workspace_id)
+-        if reason is None and message_id in seen:
+-            reason = "duplicate_id"
+         if reason:
+             exclude(reason, message_id)
+             continue
+-        seen.add(message_id)
+         item: dict[str, Any] = {"message_id": message_id, "role": record["role"],
+                                 "created_at": record["created_at"], "text": record["original_text"]}
+         if "raw_seq" in record:
+             item["raw_seq"] = record["raw_seq"]
+-            positions[record["raw_seq"]] += 1
+         if "task_block_id" in record:
+             item["task_block_id"] = record["task_block_id"]
+         producer = record.get("producer")
+         if isinstance(producer, dict):
+             item["producer"] = {key: producer[key] for key in ("kind", "run_id", "model_id", "model_display_name")
+                                 if isinstance(producer.get(key), str)}
+-        messages.append(item)
+-    messages.sort(key=_raw_order)
+-    if positions:
+-        # Exclude every member of an ambiguous group before pagination or Turn context selection.
+-        ordered = []
++        if scan:
++            scan.add(message_id, item, data, stamp)
++        else:
++            records[message_id] = item
++    projection = {}
++    if scan:
++        index = scan.index(_history_order)
++        ids, duplicates = index.order, index.duplicates
++        if summary:
++            projection = {"last_activity_at": index.last_activity}
++            ids = ()
++        elif page is not None:
++            cursor, count = page
++            if isinstance(cursor, int):
++                first = min(cursor, len(ids))
++                end = first + count
++            else:
++                end = len(ids) if cursor is None else index.positions.get(cursor)
++                if end is None:
++                    raise StorageReadError("cursor_not_found")
++                first = max(0, end - count)
++            projection = {"offset": first, "total_messages": len(ids), "version": index.version,
++                          "answered": index.answered}
++            ids = ids[first:end]
++
++        def reload_text(mid, row):
++            # A large chat may only have its order/ID index in memory. Charge each
++            # missing payload once, and never mix content from two versions.
++            raw = _read_file_bounded(anchor, messages_parts + (mid + ".json",), row.length)
++            if hashlib.sha256(raw).digest() != row.digest:
++                raise StorageReadError("history_changed")
++            return _decode_json(raw)["original_text"], raw
++
++        messages = scan.materialize(index, ids, reload_text)
++        scan.publish(index, ids)
++    else:
++        ids, duplicates = _history_order(records.values())
++        messages = [records[mid] for mid in ids]
+         for item in messages:
+-            seq = item.pop("raw_seq", None)
+-            if seq is not None and positions[seq] > 1:
+-                exclude("duplicate_raw_seq", item["message_id"])
+-            else:
+-                ordered.append(item)
+-        messages = ordered
++            item.pop("raw_seq", None)
++    for mid in duplicates:
++        exclude("duplicate_raw_seq", mid)
+     return {**identity, "chat": chat, "messages": messages, "excluded": excluded, "excluded_ids": excluded_ids,
+-            "files_read": len(candidates), "bytes_read": limits.max_history_bytes - budget}
++            "files_read": len(candidates), "bytes_read": limits.max_history_bytes - budget, **projection}
+ 
+ 
+ def _storage_parts(relative_parts: tuple[str, ...]) -> tuple[str, ...]:
+@@ -1865,6 +1984,20 @@
+     ):
+         raise StorageReadError("invalid_path")
+     return (ULTRA_DIRNAME, *relative_parts)
++
++
++_history_reads = threading.local()
++
++
++@contextlib.contextmanager
++def _reuse_history_payloads(cache):
++    """Make validated RAW bytes available only to synchronous read-side verification."""
++    previous = getattr(_history_reads, "cache", None)
++    _history_reads.cache = cache
++    try:
++        yield
++    finally:
++        _history_reads.cache = previous
+ 
+ 
+ def read_ultra_json_bounded(
+@@ -1879,6 +2012,14 @@
+     anchor, _identity = _open_workspace_bounded(workspace_root, limits)
+     for depth in range(2, len(parts)):
+         _verify_directory(anchor, parts[:depth])
++    cache = getattr(_history_reads, "cache", None)
++    if (cache is not None and len(parts) == 5 and parts[1] == "chats"
++            and parts[3] == "messages" and parts[4].endswith(".json")):
++        key = (os.getpid(), anchor.final, _identity["workspace_id"], parts[2])
++        prior, payload = cache.payload(key, parts[4][:-5])
++        if prior is not None:
++            data, _ = _history_file(anchor, parts, max_bytes, prior)
++            return _decode_json(payload if data is None else data)
+     return _read_json_bounded(anchor, parts, max_bytes)
+ 
+ 
+--- a/web_alarm/ultra_chat.py
++++ b/web_alarm/ultra_chat.py
+@@ -12,6 +12,7 @@
+ 
+ from __future__ import annotations
+ 
++import contextlib
+ import json
+ import re
+ import secrets
+@@ -23,6 +24,7 @@
+ from uuid import uuid4
+ 
+ from .workspace_registry import WorkspaceRegistry, WorkspaceRegistryError
++from .chat_history_cache import HistoryCache
+ 
+ ULTRA_CHAT_CAPABILITY_PATH = "/ui/ultra-chat/capability"
+ ULTRA_CHAT_TOKEN_HEADER = "X-WebAlarm-Ultra-Chat-Token"
+@@ -122,11 +124,39 @@
+     return context_storage
+ 
+ 
++def _context_read_limits():
++    return _core().ReadLimits(max_message_files=256, max_history_bytes=8 * 1024 * 1024,
++                              max_message_bytes=1024 * 1024)
++
++
++def _chat_metadata_bytes(core, metadata):
++    payload = core._json_bytes(metadata)
++    maximum = core.DEFAULT_READ_LIMITS.max_chat_metadata_bytes
++    if len(payload) > maximum:
++        raise UltraChatError(400, "limit_metadata", "Chat metadata exceeds the read limit",
++                             reason=f"{len(payload)}/{maximum}")
++    return payload
++
++
++def _storage_limits(core, metadata):
++    from .ordinary_chat_bridge import ORDINARY_LIMITS
++    from run_store import _MAX_AUDIT_BYTES
++    read = core.DEFAULT_READ_LIMITS
++    return dict(history=vars(read).copy(), context=vars(_context_read_limits()).copy(),
++                http_bytes=MAX_WRITE_BODY_BYTES, question_bytes=ORDINARY_LIMITS.max_message_bytes,
++                system_bytes=ORDINARY_LIMITS.max_message_bytes, page_size=MAX_PAGE_SIZE,
++                page_bytes=MAX_PAGE_BYTES, audit_bytes=_MAX_AUDIT_BYTES,
++                workspaces=MAX_WORKSPACES, title_chars=core.MAX_CHAT_TITLE_CHARS,
++                run_index_bytes=MAX_RUN_INDEX_BYTES, index_generations=MAX_INDEX_GENERATIONS,
++                metadata_bytes=len(core._json_bytes(metadata)))
++
++
+ class UltraChatService:
+     """Routes of /ultra/chat/*; every answer is built from the registry and the bounded core functions."""
+ 
+     def __init__(self, registry: WorkspaceRegistry, *, test_turn_roots=()) -> None:
+         self.registry = registry
++        self._history_cache = HistoryCache()
+         from .turn_service import TurnService
+         self.turns = TurnService(test_roots=test_turn_roots)
+ 
+@@ -158,13 +188,17 @@
+             return lambda: self.chats(wa_workspace_id)
+         if (len(parts) == 7 and parts[:3] == ["ultra", "chat", "workspaces"] and parts[4] == "chats"
+                 and parts[6] == "messages"):
+-            query = parse_query(raw_query, frozenset({"before", "limit"}))
++            query = parse_query(raw_query, frozenset({"before", "limit", "offset"}))
+             chat_id = parts[5]
+             if not _CHAT_ID_RE.fullmatch(chat_id):
+                 raise UltraChatError(400, "invalid_ultra_chat_request", "Invalid chat_id")
+             before = query.get("before") or None
+             if before is not None and not _MESSAGE_ID_RE.fullmatch(before):
+                 raise UltraChatError(400, "invalid_ultra_chat_request", "Invalid cursor")
++            if "offset" in query:
++                if "before" in query or not re.fullmatch(r"[0-9]{1,9}", query["offset"]):
++                    raise UltraChatError(400, "invalid_ultra_chat_request", "Invalid page offset")
++                before = int(query["offset"])  # Forward range. String cursors still read backwards.
+             limit_text = query.get("limit", str(DEFAULT_PAGE_SIZE))
+             if not limit_text.isdigit() or len(limit_text) > 3 or not 1 <= int(limit_text) <= MAX_PAGE_SIZE:
+                 raise UltraChatError(400, "invalid_ultra_chat_request", "limit must be 1..200")
+@@ -344,29 +378,33 @@
+ 
+     # --- messages -------------------------------------------------------------------------------------------
+ 
+-    def messages(self, wa_workspace_id: str, chat_id: str, before: str | None, limit: int) -> dict[str, Any]:
++    def messages(self, wa_workspace_id: str, chat_id: str, before: str | int | None, limit: int) -> dict[str, Any]:
+         core = _core()
+         record = self._registration(wa_workspace_id)
+         base = {"wa_workspace_id": wa_workspace_id, "chat_id": chat_id}
+         try:
+-            history = core.read_chat_history_bounded(record.workspace_root, chat_id)
++            history = core.read_chat_history_bounded(record.workspace_root, chat_id, cache=self._history_cache,
++                                                     page=(before, limit))
+         except core.StorageReadError as exc:
++            if exc.code == "cursor_not_found":
++                raise UltraChatError(404, "cursor_not_found", "The cursor message is not in this chat") from None
+             if exc.code == "chat_not_found":
+                 raise UltraChatError(404, "chat_not_found", "Chat is not found in this Workspace") from None
+             state = "too_large" if exc.code == "history_too_large" else "unavailable"
+             return {**base, "history_state": state, "reason": exc.code, "messages": [], "excluded": {},
+                     "excluded_ids": [], "page": {"limit": limit, "returned": 0, "has_more": False, "next_before": None}}
+         runs, tasks, classification = _run_index(core, record.workspace_root)
+-        messages = _classify(history["messages"], runs, tasks)
+-        page = _page(messages, before, limit)
++        messages = _classify(history["messages"], runs, tasks, history["answered"])
++        page = _page(messages, history["offset"], limit, forward=isinstance(before, int))
++        page["page"]["version"] = history["version"]
+         if history["excluded"]:
+             state = "partial"
+-        elif not history["messages"]:
++        elif not history["total_messages"]:
+             state = "empty"
+         else:
+             state = "complete"
+         return {**base, "chat": history["chat"], "history_state": state, "excluded": history["excluded"],
+-                "excluded_ids": history["excluded_ids"], "total_messages": len(messages),
++                "excluded_ids": history["excluded_ids"], "total_messages": history["total_messages"],
+                 "outcome_source": classification, **page}
+ 
+ 
+@@ -762,6 +800,9 @@
+             ws, chat = self._settings_route(path, raw_query)
+             return lambda: self.test_chat_model(ws, chat)
+         if self._settings_path(path):
++            if raw_query == "limits=1":
++                ws, chat = self._settings_route(path, "")
++                return lambda: self.chat_preferences(ws, chat, measure=True)
+             ws, chat = self._settings_route(path, raw_query)
+             return lambda: self.chat_preferences(ws, chat)
+         return super().route(path, raw_query)
+@@ -812,7 +853,55 @@
+         except (core.ChatNotFoundError, core.StorageWriteError, ValueError, OSError) as error:
+             raise _write_error(core, error) from None
+ 
+-    def chat_preferences(self, wa_workspace_id, chat_id, update=...):
++    def _limit_profile(self, metadata, limits):
++        return None  # The separate TEST catalog is not a STANDARD provider contract.
++
++    def _chat_limits(self, core, metadata, root, chat_id, measure):
++        from .ordinary_chat_bridge import ORDINARY_LIMITS
++        from .model_cards import ModelCardsError
++        limits = _storage_limits(core, metadata)
++        limits.update(source="OFFLINE", request=vars(ORDINARY_LIMITS).copy())
++        try:
++            spec = self._limit_profile(metadata, limits)
++        except (ModelCardsError, KeyError, ValueError, OSError, TypeError):
++            limits.update(source="UNKNOWN", request=None)
++            spec = None
++        if measure:
++            # Only on explicit expansion. The caller holds the same snapshot
++            # guard as for the settings, never admit or send a provider Turn.
++            usage = limits["usage"] = {}
++            try:
++                context = self._chat_context(root, chat_id, usage=usage)
++                usage["messages"] = len(context) + 1
++                for role in ("assistant", "user"):
++                    usage[role] = max((len(item["content"].encode("utf-8"))
++                                      for item in context if item["role"] == role), default=0)
++                if (spec is not None and usage["messages"] <= limits["request"]["max_messages"]
++                        and max(usage["assistant"], usage["user"]) <= limits["request"]["max_message_bytes"]):
++                    # Measure the exact JSON envelope with an empty final question.
++                    # No text leaves the server and this object is never admitted.
++                    import ordinary_chat_service as chat
++                    from ultra_budget_policy import serialize_request_body
++                    messages = tuple(chat.Message(**item) for item in context) + (chat.Message("user", ""),)
++                    request = chat.PreparedRequest(spec, messages, "", chat.RequestLimits(**limits["request"]), "")
++                    if spec.provider == "cloudru":
++                        from .cloudru_transport import payload
++                        usage["envelope"] = len(serialize_request_body(payload(request)))
++                    else:
++                        usage["envelope"] = len(serialize_request_body(request.payload))
++            except UltraChatError as exc:
++                usage["issue"] = exc.code
++                if exc.code in ("limit_context_files", "limit_context_total", "limit_context_file"):
++                    try:
++                        history = core.read_chat_history_bounded(root, chat_id, cache=self._history_cache, summary=True)
++                        usage.update(files=history["files_read"], bytes=history["bytes_read"])
++                    except core.StorageReadError:
++                        pass  # The independent viewing budget can also be exceeded.
++            except (core.StorageReadError, OSError, ValueError, KeyError, TypeError):
++                usage["issue"] = "offline_history_invalid"
++        return limits
++
++    def chat_preferences(self, wa_workspace_id, chat_id, update=..., *, measure=False):
+         defaults = {"compression_threshold_tokens": 250000, "answer_tokens": 10000}
+         valid = lambda value: (type(value) is dict and set(value) == set(defaults)
+                               and all(type(n) is int and 0 < n <= 9007199254740991 for n in value.values()))
+@@ -821,13 +910,19 @@
+         core = _core()
+         root, workspace_id = self._writable_workspace(core, wa_workspace_id)
+ 
++        def result(metadata, settings):
++            return {"settings": dict(settings), "applied_to_provider": False, "automatic_compression": False,
++                    "limits": self._chat_limits(core, metadata, root, chat_id, measure)}
++
+         if update is ...:
+             from .turn_service import read_chat_snapshot
+-            with read_chat_snapshot(root, workspace_id, chat_id) as metadata:
++            snapshot = (self._turns_for(root, workspace_id, chat_id)._read_session if measure
++                        else read_chat_snapshot)
++            with snapshot(root, workspace_id, chat_id) as metadata:
+                 settings = metadata.get("ordinary_chat_settings", defaults)
+                 if not valid(settings):
+                     raise UltraChatError(503, "chat_settings_damaged", "Chat preferences could not be verified")
+-                return {"settings": dict(settings), "applied_to_provider": False, "automatic_compression": False}
++                return result(metadata, settings)
+         try:
+             with core._existing_workspace_writer(root, workspace_id) as writer:
+                 parts, metadata = core._require_chat_for_write(writer, chat_id)
+@@ -835,10 +930,11 @@
+                 if not valid(settings):
+                     raise UltraChatError(503, "chat_settings_damaged", "Chat preferences could not be verified")
+                 if update != settings or "ordinary_chat_settings" not in metadata:
++                    metadata = {**metadata, "ordinary_chat_settings": dict(update)}
+                     core._replace_verified(writer.anchor, parts + ("metadata.json",),
+-                        core._json_bytes({**metadata, "ordinary_chat_settings": dict(update)}))
++                        _chat_metadata_bytes(core, metadata))
+                     settings = update
+-                return {"settings": dict(settings), "applied_to_provider": False, "automatic_compression": False}
++                return result(metadata, settings)
+         except (core.ChatNotFoundError, core.StorageWriteError, ValueError, OSError) as error:
+             raise _write_error(core, error) from None
+ 
+@@ -860,10 +956,10 @@
+         summary = self.chat_usage(wa_workspace_id, chat_id, message_ids=ids,
+                                   empty_history=page["history_state"] == "empty")
+         metrics = summary.pop("message_metrics", {})
+-        limited = summary.pop("limited_messages", ())
++        limited = summary.pop("limited_messages", {})
+         for item in page["messages"]:
+             if item["role"] == "user" and item["message_id"] in limited:
+-                item["diagnostic_code"] = "provider_http_429"
++                item["diagnostic_code"] = limited[item["message_id"]]
+             if item["message_id"] in metrics:
+                 item["metrics"] = metrics[item["message_id"]]
+         return summary
+@@ -880,8 +976,8 @@
+         last, seen = None, set()
+         incomplete_local_usage = False
+         message_metrics = {}
+-        limited_messages = set()
+-        with turns._read_session(root, workspace_id, chat_id):
++        limited_messages = {}
++        with turns._read_session(root, workspace_id, chat_id), core._reuse_history_payloads(self._history_cache):
+             runs, _, source = _run_index(core, root)
+             if source != "run_index" and not (source == "no_run_index" and empty_history):
+                 return {"available": False, "synthetic": True}
+@@ -904,8 +1000,8 @@
+                     continue  # a trusted preflight refusal proves no execution
+                 # Only a verified terminal may explain the exact saved user RAW.
+                 if (message_ids is not None and view["state"] == "FAILED"
+-                        and view.get("diagnostic_code") == "provider_http_429"):
+-                    limited_messages.add(view["user_message_id"])
++                        and view.get("diagnostic_code") in {"provider_http_429", "provider_http_503"}):
++                    limited_messages[view["user_message_id"]] = view["diagnostic_code"]
+                 attempt = view["attempt_id"]
+                 if attempt in seen:
+                     raise ValueError("Duplicate attempt identity")
+@@ -994,19 +1090,36 @@
+             http_fixture=self._http_fixture)
+         return TurnService(test_roots=[root], offline_adapter=adapter)
+ 
+-    def _chat_context(self, root, chat_id):
++    def _chat_context(self, root, chat_id, *, usage=None):
+         core = _core()
+         # Use the existing bounded/no-follow storage reader for PROJECT CONTEXT.
+         anchor, identity = core._open_workspace_bounded(root, core.DEFAULT_READ_LIMITS)
+         try:
+             system = core._read_file_bounded(anchor, (core.ULTRA_DIRNAME, core.PROJECT_CONTEXT_NAME), 2048).decode("utf-8")
+         except core.StorageReadError as error:
++            if error.code == "too_large":
++                raise UltraChatError(400, "limit_system", "Project context exceeds UTF-8 bytes", reason="2048") from None
+             if error.code != "missing":
+                 raise
+             system = ""
+-        history = core.read_chat_history_bounded(root, chat_id,
+-            limits=core.ReadLimits(max_message_files=256, max_history_bytes=8 * 1024 * 1024,
+-                                   max_message_bytes=1024 * 1024))
++        limits = _context_read_limits()
++        if usage is not None:
++            usage.update(system=len(system.encode("utf-8")))
++        try:
++            history = core.read_chat_history_bounded(root, chat_id, limits=limits, cache=self._history_cache)
++        except core.StorageReadError as error:
++            if error.code != "history_too_large":
++                raise
++            if error.limit == "files":
++                raise UltraChatError(400, "limit_context_files", "Too many context files",
++                                     reason=str(limits.max_message_files)) from None
++            raise UltraChatError(400, "limit_context_total", "Context files exceed byte limit",
++                                 reason=str(limits.max_history_bytes)) from None
++        if usage is not None:
++            usage.update(files=history["files_read"], bytes=history["bytes_read"])
++        if history["excluded"].get("too_large"):
++            raise UltraChatError(400, "limit_context_file", "A context file exceeds byte limit",
++                                 reason=str(limits.max_message_bytes))
+         if history["excluded"]:
+             raise UltraChatError(503, "offline_history_invalid", "Chat context contains unreadable records")
+         context = [{"role": "system", "content": system}] if system.strip() else []
+@@ -1023,8 +1136,14 @@
+                 # the LLM context. Only verified Ordinary Turns are admissible.
+                 # Never infer that a legacy assistant/user pair succeeded.
+                 continue
+-            turn = turns.get(root, identity["workspace_id"], chat_id, producer.get("run_id"))
+-            stored = turns._load(root, identity["workspace_id"], chat_id, turn["turn_id"])
++            # The limits dialog already owns a verified Turn read session. A second
++            # byte lock here would deadlock. On send, retain the checked session and
++            # derive both durable state and projection from the very same summary.
++            grant = (contextlib.nullcontext() if usage is not None
++                     else turns._read_session(root, identity["workspace_id"], chat_id))
++            with grant, core._reuse_history_payloads(self._history_cache):
++                stored = turns._load(root, identity["workspace_id"], chat_id, producer.get("run_id"))
++                turn = turns._view(root, stored)
+             if turn["user_message_id"] != user["message_id"]:
+                 raise ValueError("Chat user does not match its Turn")
+             if stored["state"] in {"ACCEPTING", "READY", "ATTEMPTING"}:
+@@ -1123,9 +1242,8 @@
+     return status if isinstance(status, str) else None
+ 
+ 
+-def _classify(messages: list[dict[str, Any]], runs: Mapping, tasks: Mapping) -> list[dict[str, Any]]:
++def _classify(messages: list[dict[str, Any]], runs: Mapping, tasks: Mapping, answered) -> list[dict[str, Any]]:
+     """Outcome of each message for display only (contract section 4); RAW is never rewritten."""
+-    answered = {m.get("task_block_id") for m in messages if m["role"] == "assistant" and m.get("task_block_id")}
+     result = []
+     for message in messages:
+         item = {key: message[key] for key in ("message_id", "role", "created_at", "text")}
+@@ -1162,17 +1280,11 @@
+     return result
+ 
+ 
+-def _page(messages: list[dict[str, Any]], before: str | None, limit: int) -> dict[str, Any]:
+-    """The ``limit`` messages before the cursor (newest first when absent), cut at MAX_PAGE_BYTES between items."""
+-    end = len(messages)
+-    if before is not None:
+-        end = next((index for index, item in enumerate(messages) if item["message_id"] == before), -1)
+-        if end < 0:
+-            raise UltraChatError(404, "cursor_not_found", "The cursor message is not in this chat")
+-    window = messages[max(0, end - limit):end]
++def _page(messages: list[dict[str, Any]], offset: int, limit: int, *, forward=False) -> dict[str, Any]:
++    """Apply the wire cap to a verified range, preserving the requested end of that range."""
+     selected: list[dict[str, Any]] = []
+     used = 0
+-    for item in reversed(window):
++    for item in (messages if forward else reversed(messages)):
+         size = len(json.dumps(item, ensure_ascii=False).encode("utf-8"))
+         if size > MAX_PAGE_BYTES:
+             placeholder = {key: item[key] for key in ("message_id", "role", "created_at", "outcome")}
+@@ -1181,9 +1293,10 @@
+             break
+         selected.append(item)
+         used += size
+-    selected.reverse()
+-    first = end - len(selected)
++    if not forward:
++        selected.reverse()
++    first = offset if forward else offset + len(messages) - len(selected)
+     has_more = first > 0
+     return {"messages": selected,
+-            "page": {"limit": limit, "returned": len(selected), "has_more": has_more,
++            "page": {"limit": limit, "returned": len(selected), "has_more": has_more, "offset": first,
+                      "next_before": selected[0]["message_id"] if has_more and selected else None}}
+--- a/web_alarm/ordinary_provider.py
++++ b/web_alarm/ordinary_provider.py
+@@ -1247,11 +1247,11 @@
+             if item['status'] != 'ok':
+                 continue
+             try:
+-                history = core.read_chat_history_bounded(root, item['chat_id'])
++                history = core.read_chat_history_bounded(root, item['chat_id'],
++                                                         cache=self._history_cache, summary=True)
+             except core.StorageReadError:
+                 continue
+-            item['last_activity_at'] = max((m['created_at'] for m in history['messages']),
+-                                           default=None)
++            item['last_activity_at'] = history['last_activity_at']
+         return listing
+ 
+     def messages(self, wa_workspace_id, chat_id, before, limit):
+--- /dev/null
++++ b/web_alarm/chat_history_cache.py
+@@ -0,0 +1,157 @@
++"""Discardable process-local RAW index. Never stores authorization or Turn outcomes.
++
++The shared reader verifies every current directory entry, open handle and byte limit.
++Only that reader can reuse a projection. Concurrent requests build private snapshots,
++so no disk operation needs the cache lock and even an older publication is only a hint.
++"""
++from __future__ import annotations
++
++from collections import OrderedDict
++from dataclasses import dataclass
++from hashlib import sha256
++import sys
++import threading
++
++
++def _size(value):
++    """Conservative retained bytes, counting shared references more than once."""
++    amount = sys.getsizeof(value)
++    if isinstance(value, dict):
++        return amount + sum(_size(k) + _size(v) for k, v in value.items())
++    if isinstance(value, (tuple, list, frozenset)):
++        return amount + sum(map(_size, value))
++    return amount
++
++
++@dataclass(frozen=True, slots=True)
++class _Record:
++    stamp: tuple | None
++    length: int
++    digest: bytes
++    fields: dict
++    size: int
++
++
++@dataclass(frozen=True, slots=True)
++class _Index:
++    records: dict
++    order: tuple
++    positions: dict
++    duplicates: tuple
++    answered: frozenset
++    last_activity: str | None
++    version: str
++    size: int
++
++
++class HistoryCache:
++    """LRU per Studio service. Large chats can keep just the index and hot payloads."""
++
++    def __init__(self, budget=32 * 1024 * 1024):
++        self.budget = budget
++        self.retained = 0
++        self._lock = threading.Lock()
++        self._items = OrderedDict()
++
++    def start(self, key):
++        with self._lock:
++            snapshot = self._items.get(key)
++        return _Scan(self, key, snapshot)
++
++    def payload(self, key, mid):
++        """Only for another checked read in the service. No Turn/RUN data here."""
++        with self._lock:
++            snapshot = self._items.get(key)
++            if snapshot:
++                body = snapshot[1].get(mid)
++                if body is not None and body[1] is not None:
++                    return snapshot[0].records[mid], body[1]
++        return None, None
++
++    def _publish(self, key, index, texts, size):
++        with self._lock:
++            old = self._items.pop(key, None)
++            if old:
++                self.retained -= old[2]
++            if size > self.budget:
++                return
++            while self.retained + size > self.budget:
++                self.retained -= self._items.popitem(last=False)[1][2]
++            self._items[key] = (index, texts, size)
++            self.retained += size
++
++
++class _Scan:
++    def __init__(self, cache, key, snapshot):
++        self.cache, self.key = cache, key
++        self.prior, self.texts, _ = snapshot or (None, {}, 0)
++        self.records = {}
++        self.added = {}
++
++    def previous(self, mid):
++        return self.prior.records.get(mid) if self.prior else None
++
++    def add(self, mid, fields, data, stamp):
++        self.added[mid] = (fields.pop("text"), data)
++        digest = sha256(data).digest()
++        # Include the record itself, its integer fields and key references.
++        charge = 256 + _size((mid, stamp, fields, digest))
++        self.records[mid] = _Record(stamp, len(data), digest, fields, charge)
++
++    def index(self, order):
++        if self.prior and not self.added and len(self.records) == len(self.prior.records):
++            return self.prior
++        ids, duplicates = order([row.fields for row in self.records.values()])
++        positions = {mid: i for i, mid in enumerate(ids)}
++        answered = frozenset(self.records[mid].fields["task_block_id"] for mid in ids
++                             if self.records[mid].fields["role"] == "assistant"
++                             and self.records[mid].fields.get("task_block_id"))
++        last = max((self.records[mid].fields["created_at"] for mid in ids), default=None)
++        version = sha256()
++        for mid in ids:
++            version.update(self.records[mid].digest)
++        charge = (1024 + _size((self.key, ids, duplicates, positions, answered)) + sys.getsizeof(self.records)
++                  + sum(r.size for r in self.records.values()))
++        return _Index(self.records, ids, positions, duplicates, answered, last, version.hexdigest(), charge)
++
++    def materialize(self, index, ids, reload_text):
++        messages = []
++        for mid in ids:
++            record = index.records[mid]
++            if mid not in self.added and mid not in self.texts:
++                self.added[mid] = reload_text(mid, record)
++            item = record.fields.copy()
++            item.pop("raw_seq", None)
++            if "producer" in item:
++                item["producer"] = item["producer"].copy()
++            item["text"] = (self.added[mid] if mid in self.added else self.texts[mid])[0]
++            messages.append(item)
++        return messages
++
++    def publish(self, index, ids):
++        if not self.added and index is self.prior:
++            # The entire snapshot was checked again. Only update its recency.
++            with self.cache._lock:
++                if self.key in self.cache._items:
++                    self.cache._items.move_to_end(self.key)
++            return
++        size = index.size + sys.getsizeof({})
++        kept = {}
++        # Page payloads first. No upper bound on the number of records is introduced.
++        for mid in (*ids, *reversed(index.order)):
++            if mid in kept:
++                continue
++            payload = self.added.get(mid, self.texts.get(mid))
++            if payload is not None:
++                charge = 192 + sys.getsizeof(payload[0])
++                if size + charge <= self.cache.budget:
++                    kept[mid] = (payload[0], None)
++                    size += charge
++        # Exact bytes for additional checked reads only get spare space. Preserving
++        # the indexed text of the active conversation takes precedence.
++        for mid in kept:
++            payload = self.added.get(mid, self.texts.get(mid))
++            if payload[1] is not None and size + sys.getsizeof(payload[1]) <= self.cache.budget:
++                kept[mid] = payload
++                size += sys.getsizeof(payload[1])
++        self.cache._publish(self.key, index, kept, size)

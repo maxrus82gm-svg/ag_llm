@@ -1,0 +1,105 @@
+test_ask_gigachat_is_reached_only_from_mcp_tools (test_rt002_s1_routes.StaticRouteInventoryTests.test_ask_gigachat_is_reached_only_from_mcp_tools) ... ok
+test_canonical_url_constants_are_defined_once_and_never_rebound (test_rt002_s1_routes.StaticRouteInventoryTests.test_canonical_url_constants_are_defined_once_and_never_rebound) ... ok
+test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed) ... 
+  test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed) (baseline='cloudru_transport.py') ... FAIL
+  test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed) (baseline='ordinary_chat_bridge.py') ... FAIL
+  test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed) (baseline='turn_service.py') ... FAIL
+test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed) ... FAIL
+test_direct_mode_stage_context_returns_without_lifecycle (test_rt002_s1_routes.StaticRouteInventoryTests.test_direct_mode_stage_context_returns_without_lifecycle) ... ok
+test_direct_run_planner_has_no_production_caller (test_rt002_s1_routes.StaticRouteInventoryTests.test_direct_run_planner_has_no_production_caller) ... ok
+test_every_endpoint_constant_read_is_an_inventoried_send_url (test_rt002_s1_routes.StaticRouteInventoryTests.test_every_endpoint_constant_read_is_an_inventoried_send_url)
+Second, receiver-independent net: an LLM/OAuth endpoint read anywhere else is unexplained. ... ok
+test_httpx_is_imported_only_by_known_modules (test_rt002_s1_routes.StaticRouteInventoryTests.test_httpx_is_imported_only_by_known_modules) ... ok
+test_negative_control_aliases_send_stream_and_wrappers_are_detected (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_aliases_send_stream_and_wrappers_are_detected) ... ok
+test_negative_control_baseline_synthetic_route (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_baseline_synthetic_route) ... ok
+test_negative_control_endpoint_read_through_unknown_receiver_is_unexplained (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_endpoint_read_through_unknown_receiver_is_unexplained) ... ok
+test_negative_control_inventory_comparison_fails_on_any_drift (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_inventory_comparison_fails_on_any_drift) ... ok
+test_negative_control_module_level_httpx_other_stacks_and_unknown_urls (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_module_level_httpx_other_stacks_and_unknown_urls) ... ok
+test_negative_control_real_source_mutations_are_detected (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_real_source_mutations_are_detected) ... ok
+test_negative_control_second_post_in_same_function_changes_multiplicity (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_second_post_in_same_function_changes_multiplicity) ... ok
+test_negative_control_unlisted_httpx_importer (test_rt002_s1_routes.StaticRouteInventoryTests.test_negative_control_unlisted_httpx_importer) ... ok
+test_non_production_send_sites_are_known_and_isolated (test_rt002_s1_routes.StaticRouteInventoryTests.test_non_production_send_sites_are_known_and_isolated) ... ok
+test_production_send_sites_match_inventory_with_multiplicity (test_rt002_s1_routes.StaticRouteInventoryTests.test_production_send_sites_match_inventory_with_multiplicity) ... FAIL
+test_provider_attempt_events_are_not_mandatory_durable_events (test_rt002_s1_routes.StaticRouteInventoryTests.test_provider_attempt_events_are_not_mandatory_durable_events) ... ok
+
+======================================================================
+FAIL: test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed) (baseline='cloudru_transport.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\oldhash\test_rt002_s1_routes.py", line 1699, in test_cloudru_and_reconciliation_mutations_fail_closed
+    self.assertEqual(observed["reconciliation_issues"], [])
+AssertionError: Lists differ: [('cloudru_transport.py', 'changed reconci[168 chars]er')] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+('cloudru_transport.py', 'changed reconciliation AST', 'CloudRuTransport')
+
++ []
+- [('cloudru_transport.py', 'changed reconciliation AST', 'CloudRuTransport'),
+-  ('cloudru_transport.py', 'changed reconciliation AST', 'prepare'),
+-  ('cloudru_transport.py', 'unreviewed reconciliation reference/caller')]
+
+======================================================================
+FAIL: test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed) (baseline='ordinary_chat_bridge.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\oldhash\test_rt002_s1_routes.py", line 1699, in test_cloudru_and_reconciliation_mutations_fail_closed
+    self.assertEqual(observed["reconciliation_issues"], [])
+AssertionError: Lists differ: [('ordinary_chat_bridge.py', 'changed reco[35 chars]er')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+('ordinary_chat_bridge.py', 'changed reconciliation AST', 'OrdinaryCoreAdapter')
+
++ []
+- [('ordinary_chat_bridge.py',
+-   'changed reconciliation AST',
+-   'OrdinaryCoreAdapter')]
+
+======================================================================
+FAIL: test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed) (baseline='turn_service.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\oldhash\test_rt002_s1_routes.py", line 1699, in test_cloudru_and_reconciliation_mutations_fail_closed
+    self.assertEqual(observed["reconciliation_issues"], [])
+AssertionError: Lists differ: [('turn_service.py', 'changed reconciliati[43 chars]ng')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+('turn_service.py', 'changed reconciliation AST', 'TurnService._verify_offline_binding')
+
++ []
+- [('turn_service.py',
+-   'changed reconciliation AST',
+-   'TurnService._verify_offline_binding')]
+
+======================================================================
+FAIL: test_cloudru_and_reconciliation_mutations_fail_closed (test_rt002_s1_routes.StaticRouteInventoryTests.test_cloudru_and_reconciliation_mutations_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\oldhash\test_rt002_s1_routes.py", line 1701, in test_cloudru_and_reconciliation_mutations_fail_closed
+    self.assertEqual(site_multiset(scan_send_sites("cloudru_transport.py", cloud)),
+AssertionError: {('cl[30 chars]ransport.exchange', 'client.stream', 'UNKNOWN'): 1} != {('cl[30 chars]ransport.exchange', 'client.stream', 'CLOUDRU_GET_OR_POST'): 1}
+- {('cloudru_transport.py', 'CloudRuTransport.exchange', 'client.stream', 'UNKNOWN'): 1}
+?                                                                           ^^^ ^^
+
++ {('cloudru_transport.py', 'CloudRuTransport.exchange', 'client.stream', 'CLOUDRU_GET_OR_POST'): 1}
+?                                                                          +++ ^^^^^^^^ ^^^^^^
+
+
+======================================================================
+FAIL: test_production_send_sites_match_inventory_with_multiplicity (test_rt002_s1_routes.StaticRouteInventoryTests.test_production_send_sites_match_inventory_with_multiplicity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\oldhash\test_rt002_s1_routes.py", line 1536, in test_production_send_sites_match_inventory_with_multiplicity
+    sites = _module_sites(production)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\oldhash\test_rt002_s1_routes.py", line 1512, in _module_sites
+    raise AssertionError(analysis["reconciliation_issues"])
+AssertionError: [('cloudru_transport.py', 'changed reconciliation AST', 'CloudRuTransport'), ('cloudru_transport.py', 'changed reconciliation AST', 'prepare'), ('cloudru_transport.py', 'unreviewed reconciliation reference/caller')]
+
+----------------------------------------------------------------------
+Ran 18 tests in 15.909s
+
+FAILED (failures=5)
+S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=False violations=0

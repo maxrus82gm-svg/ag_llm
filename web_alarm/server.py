@@ -1274,12 +1274,13 @@ class _JsonHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(raw)
         except OSError as error:
-            if not (getattr(self.server, "web_alarm_offline_chat", None)
+            chat_read = self.command == "GET" and self.path.partition("?")[0].startswith("/ultra/chat/")
+            if not ((chat_read or getattr(self.server, "web_alarm_offline_chat", None))
                     and (isinstance(error, (BrokenPipeError, ConnectionAbortedError, ConnectionResetError))
                          or getattr(error, "winerror", None) in (10053, 10054))):
                 raise
-            # The TEST client may reload during a Turn. A failed delivery has
-            # no authority to change the already committed outcome.
+            # F5 may close a pending GET. A second response on this socket
+            # would also fail. Delivery has no authority over the stored Turn.
             self.close_connection = True
 
     def _send_html(self, html: str) -> None:
@@ -1464,6 +1465,14 @@ class _JsonHandler(BaseHTTPRequestHandler):
             if tracker['stopping']:
                 self._send_json(202, {'state': 'STOPPING', 'scope': 'THIS_INSTANCE'})
                 return
+            # The POST owner drains its writer before releasing the HTTP
+            # request. Leave the UI available for Stop and copying on failure.
+            if not tracker['condition'].wait_for(lambda: not tracker.get('turns'), timeout=4):
+                raise ApiError(409, 'chat_recovery_pending', 'Дождитесь сохранения ответа или нажмите Стоп.')
+            drafts = getattr(self.server.web_alarm_ultra_chat, '_drafts', None)
+            if drafts and drafts.unsaved() and not tracker.get('draft_warning'):
+                tracker['draft_warning'] = True
+                raise ApiError(409, 'chat_recovery_unsaved', 'Часть ответа пока не сохранена. Скопируйте текст перед повторным выходом.')
             tracker['stopping'] = True
         threading.Thread(target=self.server.shutdown, name='web-alarm-shutdown', daemon=True).start()
         self._send_json(202, {'state': 'STOPPING', 'scope': 'THIS_INSTANCE'})
@@ -1555,6 +1564,7 @@ class _JsonHandler(BaseHTTPRequestHandler):
 
     def _run(self) -> None:
         tracker = self.server.web_alarm_shutdown_tracker
+        turn_post = self.command == 'POST' and self.path.partition('?')[0].endswith('/turns')
         with tracker['condition']:
             if tracker['stopping']:
                 if urlsplit(self.path).path == '/ui/shutdown':
@@ -1563,11 +1573,16 @@ class _JsonHandler(BaseHTTPRequestHandler):
                 self._send_json(503, {'error': {'code': 'application_stopping', 'message': 'Neuropolis Studio is stopping'}})
                 return
             tracker['active'] += 1
+            if turn_post:
+                tracker['turns'] = tracker.get('turns', 0) + 1
+                tracker['draft_warning'] = False
         try:
             self._run_inner()
         finally:
             with tracker['condition']:
                 tracker['active'] -= 1
+                if turn_post:
+                    tracker['turns'] -= 1
                 tracker['condition'].notify_all()
 
     def _run_inner(self) -> None:

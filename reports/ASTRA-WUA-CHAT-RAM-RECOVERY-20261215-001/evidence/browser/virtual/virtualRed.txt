@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: virtual history requests a distant slice directly, keeps the tail and discards a late page
+not ok 1 - virtual history requests a distant slice directly, keeps the tail and discards a late page
+  ---
+  duration_ms: 74.2297
+  type: 'test'
+  location: '<scratch>\\ui\\test_web_alarm_ultra_chat_ui.js:3120:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(h.items().length>0&&h.items().length<30)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<scratch>\ui\test_web_alarm_ultra_chat_ui.js:3122:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: virtual history rejects a foreign page and never splices a changed version
+not ok 2 - virtual history rejects a foreign page and never splices a changed version
+  ---
+  duration_ms: 19.7696
+  type: 'test'
+  location: '<scratch>\\ui\\test_web_alarm_ultra_chat_ui.js:3138:1'
+  failureType: 'testCodeFailure'
+  error: 'loadChatRange is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    evalmachine.<anonymous>:1:1
+    Script.runInContext (node:vm:149:12)
+    Object.runInContext (node:vm:301:6)
+    h.run (<scratch>\ui\test_web_alarm_ultra_chat_ui.js:98:22)
+    TestContext.<anonymous> (<scratch>\ui\test_web_alarm_ultra_chat_ui.js:3142:11)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a recovered draft is distinct from a saved answer, remains copyable, and is scoped to the request
+not ok 3 - a recovered draft is distinct from a saved answer, remains copyable, and is scoped to the request
+  ---
+  duration_ms: 19.1866
+  type: 'test'
+  location: '<scratch>\\ui\\test_web_alarm_ultra_chat_ui.js:3151:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'textContent')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\ui\test_web_alarm_ultra_chat_ui.js:3156:36)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: shutdown explains outstanding writes and leaves recovery controls enabled
+not ok 4 - shutdown explains outstanding writes and leaves recovery controls enabled
+  ---
+  duration_ms: 12.7741
+  type: 'test'
+  location: '<scratch>\\ui\\test_web_alarm_ultra_chat_ui.js:3168:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Дождитесь/. Input:
+    
+    'Остановка не подтверждена: chat_recovery_pending: Запрос отклонён'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Остановка не подтверждена: chat_recovery_pending: Запрос отклонён'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\ui\test_web_alarm_ultra_chat_ui.js:3173:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 304.8678

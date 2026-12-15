@@ -1,0 +1,137 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "8eb501ad25621cdc510ff317c8206ce0ba26da2653421ee0a531cdc7e933cec9",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 54,
+    "b1e": 165,
+    "b11b": 171,
+    "b11e": 713
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001",
+    "problems": [],
+    "title": "Комплексная оптимизация обычного чата Студии, ускорение отправки и потоковых ответов, работа истории в оперативной памяти и фоновое сохранение",
+    "lines": 110
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001",
+    "copy_sha256": "0d18e86307c5864e170c8dfa615d947117c85741e3b1f8fce0dee10ebe6cc8c5",
+    "history_id": "H-CODEX-000085",
+    "history_record": "reports/ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "8eb501ad25621cdc510ff317c8206ce0ba26da2653421ee0a531cdc7e933cec9",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001",
+    "copy_sha256": "0d18e86307c5864e170c8dfa615d947117c85741e3b1f8fce0dee10ebe6cc8c5",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001/handoff_task.md",
+    "archive_sha256": "b4eabde752d885f51c3242f43836c158cc96689b43ef743d962363cce867a6fd"
+   },
+   "history_id": "H-CODEX-000086",
+   "new_card_sha256": "d8f01a643c410ca78b2d605122a0b91481035e5494a919a0c6cdc7fff0475528",
+   "copy_sha256_lf": "e2760cc16a39471ff41501d4770c30e745b55312c2ee73ddf1894bbc6a005afb",
+   "copy_lines": 110,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 1,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  },
+  {
+   "command": "apply",
+   "mode": "apply",
+   "task_id": "ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "8eb501ad25621cdc510ff317c8206ce0ba26da2653421ee0a531cdc7e933cec9",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001",
+    "copy_sha256": "0d18e86307c5864e170c8dfa615d947117c85741e3b1f8fce0dee10ebe6cc8c5",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001/handoff_task.md",
+    "archive_sha256": "b4eabde752d885f51c3242f43836c158cc96689b43ef743d962363cce867a6fd"
+   },
+   "history_id": "H-CODEX-000086",
+   "new_card_sha256": "d8f01a643c410ca78b2d605122a0b91481035e5494a919a0c6cdc7fff0475528",
+   "copy_sha256_lf": "e2760cc16a39471ff41501d4770c30e745b55312c2ee73ddf1894bbc6a005afb",
+   "copy_lines": 110,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 1,
+   "history": {
+    "id": "ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001",
+    "history_id": "H-CODEX-000086",
+    "record": "reports/ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001/task_record.json",
+    "status": "SUBMITTED / REVIEW PENDING",
+    "review": "NOT VERIFIED"
+   },
+   "snapshot_sha256": "417231a693a6ab42cab4e94557ef7da3182eef52a99fe882a6985335564831db",
+   "result": "ROTATED",
+   "card_unchanged": false
+  },
+  {
+   "command": "readback",
+   "card_sha256": "d8f01a643c410ca78b2d605122a0b91481035e5494a919a0c6cdc7fff0475528",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 54,
+    "b1e": 56,
+    "b11b": 62,
+    "b11e": 175
+   },
+   "block1": {
+    "state": "WAITING",
+    "problems": [],
+    "lines": 1
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001",
+    "copy_sha256": "e2760cc16a39471ff41501d4770c30e745b55312c2ee73ddf1894bbc6a005afb",
+    "history_id": "H-CODEX-000086",
+    "history_record": "reports/ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  }
+ ],
+ "result": "ROTATED",
+ "task_id": "ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001",
+ "history": {
+  "id": "ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001",
+  "history_id": "H-CODEX-000086",
+  "record": "reports/ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001/task_record.json",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED"
+ }
+}

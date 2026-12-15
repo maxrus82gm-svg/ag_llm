@@ -1,0 +1,192 @@
+test_chat_folder_junction_is_reported_and_never_read (test_ultra_chat_read.ChatListingTests.test_chat_folder_junction_is_reported_and_never_read) ... ERROR
+test_chat_of_another_workspace_is_excluded_and_counted (test_ultra_chat_read.ChatListingTests.test_chat_of_another_workspace_is_excluded_and_counted) ... ok
+test_chats_are_listed_in_creation_order_with_titles (test_ultra_chat_read.ChatListingTests.test_chats_are_listed_in_creation_order_with_titles) ... ok
+test_chats_folder_junction_refuses_the_listing (test_ultra_chat_read.ChatListingTests.test_chats_folder_junction_refuses_the_listing) ... ERROR
+test_folder_name_must_match_chat_id_and_odd_entries_are_ignored (test_ultra_chat_read.ChatListingTests.test_folder_name_must_match_chat_id_and_odd_entries_are_ignored) ... ok
+test_missing_chats_folder_is_an_empty_list_and_too_many_entries_are_refused (test_ultra_chat_read.ChatListingTests.test_missing_chats_folder_is_an_empty_list_and_too_many_entries_are_refused) ... ok
+test_one_damaged_card_hides_nothing_else (test_ultra_chat_read.ChatListingTests.test_one_damaged_card_hides_nothing_else) ... ok
+test_reading_while_the_tk_writer_appends_and_renames_in_another_process (test_ultra_chat_read.ConcurrencyTests.test_reading_while_the_tk_writer_appends_and_renames_in_another_process) ... S1-CONCURRENCY {"reads": 1079, "ok": 80, "fail": 0, "renamed": 10, "rename_fail": 0}
+ok
+test_all_ambiguous_numbers_excluded_before_paging (test_ultra_chat_read.HistoryTests.test_all_ambiguous_numbers_excluded_before_paging) ... ok
+test_chat_level_states (test_ultra_chat_read.HistoryTests.test_chat_level_states) ... ok
+test_copy_under_another_name_is_excluded_once_and_shown_once (test_ultra_chat_read.HistoryTests.test_copy_under_another_name_is_excluded_once_and_shown_once) ... ok
+test_every_kind_of_damage_is_counted_while_good_messages_stay (test_ultra_chat_read.HistoryTests.test_every_kind_of_damage_is_counted_while_good_messages_stay) ... ok
+test_legacy_prefix_is_immutable_and_both_readers_agree (test_ultra_chat_read.HistoryTests.test_legacy_prefix_is_immutable_and_both_readers_agree) ... ok
+test_message_of_another_workspace_or_chat_is_excluded (test_ultra_chat_read.HistoryTests.test_message_of_another_workspace_or_chat_is_excluded) ... ok
+test_order_identity_and_legacy_records (test_ultra_chat_read.HistoryTests.test_order_identity_and_legacy_records) ... ok
+test_a_file_larger_than_its_stat_is_cut_at_the_limit (test_ultra_chat_read.LimitTests.test_a_file_larger_than_its_stat_is_cut_at_the_limit) ... ok
+test_budget_holds_when_files_grow_after_the_listing (test_ultra_chat_read.LimitTests.test_budget_holds_when_files_grow_after_the_listing) ... ok
+test_default_limits_follow_the_stage0_contract (test_ultra_chat_read.LimitTests.test_default_limits_follow_the_stage0_contract) ... ok
+test_oversized_message_is_excluded_without_reading_its_content (test_ultra_chat_read.LimitTests.test_oversized_message_is_excluded_without_reading_its_content) ... ok
+test_too_many_files_or_bytes_refuse_the_history_before_any_message_is_read (test_ultra_chat_read.LimitTests.test_too_many_files_or_bytes_refuse_the_history_before_any_message_is_read) ... ok
+test_file_symlink_is_refused_when_the_platform_allows_creating_one (test_ultra_chat_read.PathSafetyTests.test_file_symlink_is_refused_when_the_platform_allows_creating_one) ... skipped 'symlink creation needs a privilege this host does not grant (NOT RUN, junctions covered)'
+test_folder_swapped_between_listing_and_open_is_caught (test_ultra_chat_read.PathSafetyTests.test_folder_swapped_between_listing_and_open_is_caught) ... FAIL
+test_folder_swapped_for_a_junction_after_its_check_is_caught_at_open (test_ultra_chat_read.PathSafetyTests.test_folder_swapped_for_a_junction_after_its_check_is_caught_at_open) ... ERROR
+test_generic_storage_reader_refuses_traversal_names (test_ultra_chat_read.PathSafetyTests.test_generic_storage_reader_refuses_traversal_names) ... ok
+test_hard_link_to_a_file_elsewhere_is_refused (test_ultra_chat_read.PathSafetyTests.test_hard_link_to_a_file_elsewhere_is_refused) ... ERROR
+test_messages_folder_junction_is_refused (test_ultra_chat_read.PathSafetyTests.test_messages_folder_junction_is_refused) ... ERROR
+test_every_read_leaves_every_byte_name_and_time_unchanged (test_ultra_chat_read.ReadOnlyTests.test_every_read_leaves_every_byte_name_and_time_unchanged) ... ERROR
+test_bare_folder_has_no_history_and_nothing_is_created (test_ultra_chat_read.WorkspaceIdentityTests.test_bare_folder_has_no_history_and_nothing_is_created) ... ok
+test_missing_relative_file_and_damaged_roots_are_named_not_raised (test_ultra_chat_read.WorkspaceIdentityTests.test_missing_relative_file_and_damaged_roots_are_named_not_raised) ... ok
+test_ultra_folder_replaced_by_a_junction_is_refused (test_ultra_chat_read.WorkspaceIdentityTests.test_ultra_folder_replaced_by_a_junction_is_refused) ... ERROR
+test_c1_read_capability_works_with_the_folder_picker_off_by_default_and_on (test_web_alarm_ultra_chat.CapabilityTests.test_c1_read_capability_works_with_the_folder_picker_off_by_default_and_on) ... ok
+test_c2_tokens_never_cross_scopes (test_web_alarm_ultra_chat.CapabilityTests.test_c2_tokens_never_cross_scopes) ... ok
+test_c3_switched_off_chat_reading_leaves_picker_evm_and_operator_working (test_web_alarm_ultra_chat.CapabilityTests.test_c3_switched_off_chat_reading_leaves_picker_evm_and_operator_working) ... ok
+test_c4_non_loopback_bind_gives_no_capability_and_no_history (test_web_alarm_ultra_chat.CapabilityTests.test_c4_non_loopback_bind_gives_no_capability_and_no_history) ... ok
+test_c5_command_line_switch_reaches_create_server (test_web_alarm_ultra_chat.CapabilityTests.test_c5_command_line_switch_reaches_create_server) ... ok
+test_c6_token_of_a_restarted_or_other_server_process_is_refused (test_web_alarm_ultra_chat.CapabilityTests.test_c6_token_of_a_restarted_or_other_server_process_is_refused) ... ok
+test_binding_reader_reuses_existing_lock_without_write_open (test_web_alarm_ultra_chat.D7ManagedReadOnlyTests.test_binding_reader_reuses_existing_lock_without_write_open) ... ok
+test_first_binding_writer_invalidates_old_lockless_snapshot (test_web_alarm_ultra_chat.D7ManagedReadOnlyTests.test_first_binding_writer_invalidates_old_lockless_snapshot) ... ok
+test_fresh_standard_gets_do_not_create_binding_lock (test_web_alarm_ultra_chat.D7ManagedReadOnlyTests.test_fresh_standard_gets_do_not_create_binding_lock) ... ok
+test_standard_recovers_saved_binding_without_creating_absent_lock (test_web_alarm_ultra_chat.D7ManagedReadOnlyTests.test_standard_recovers_saved_binding_without_creating_absent_lock) ... ok
+test_d10_reading_over_http_while_the_tk_writer_appends_in_another_process (test_web_alarm_ultra_chat.DataTests.test_d10_reading_over_http_while_the_tk_writer_appends_in_another_process) ... ok
+test_d11_damaged_or_oversized_run_index_leaves_history_readable (test_web_alarm_ultra_chat.DataTests.test_d11_damaged_or_oversized_run_index_leaves_history_readable) ... ok
+test_d11_invalid_summary_locators_fail_closed_without_writes (test_web_alarm_ultra_chat.DataTests.test_d11_invalid_summary_locators_fail_closed_without_writes) ... ok
+test_d12_newer_index_generation_wins_as_in_run_store (test_web_alarm_ultra_chat.DataTests.test_d12_newer_index_generation_wins_as_in_run_store) ... ok
+test_d1_workspaces_are_named_with_their_history_state_and_never_with_paths (test_web_alarm_ultra_chat.DataTests.test_d1_workspaces_are_named_with_their_history_state_and_never_with_paths) ... ok
+test_d2_chats_list_shows_damaged_and_link_entries_and_hides_foreign_ones (test_web_alarm_ultra_chat.DataTests.test_d2_chats_list_shows_damaged_and_link_entries_and_hides_foreign_ones) ... ERROR
+test_d3_pages_walk_the_whole_history_once_and_bad_requests_stay_off_the_disk (test_web_alarm_ultra_chat.DataTests.test_d3_pages_walk_the_whole_history_once_and_bad_requests_stay_off_the_disk) ... ok
+test_d4_legacy_outcomes_are_classified_without_rewriting_raw (test_web_alarm_ultra_chat.DataTests.test_d4_legacy_outcomes_are_classified_without_rewriting_raw) ... ok
+test_d5_partial_empty_too_large_and_unavailable_histories_are_told_apart (test_web_alarm_ultra_chat.DataTests.test_d5_partial_empty_too_large_and_unavailable_histories_are_told_apart) ... ERROR
+test_d6_page_is_cut_between_messages_at_the_byte_limit (test_web_alarm_ultra_chat.DataTests.test_d6_page_is_cut_between_messages_at_the_byte_limit) ... ok
+test_d7_every_get_leaves_storage_and_workspaces_unchanged (test_web_alarm_ultra_chat.DataTests.test_d7_every_get_leaves_storage_and_workspaces_unchanged) ... ERROR
+test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser (test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser) ... ok
+test_d9_token_appears_only_in_the_capability_answer (test_web_alarm_ultra_chat.DataTests.test_d9_token_appears_only_in_the_capability_answer) ... ok
+test_pages_keep_publication_order_when_a_new_raw_arrives (test_web_alarm_ultra_chat.DataTests.test_pages_keep_publication_order_when_a_new_raw_arrives) ... ok
+test_o1_foreign_or_opaque_origin_is_refused_on_every_route (test_web_alarm_ultra_chat.OriginTests.test_o1_foreign_or_opaque_origin_is_refused_on_every_route) ... ok
+test_o2_normal_same_origin_reads_pass (test_web_alarm_ultra_chat.OriginTests.test_o2_normal_same_origin_reads_pass) ... ok
+test_o3_other_methods_and_preflight_are_refused_without_cors (test_web_alarm_ultra_chat.OriginTests.test_o3_other_methods_and_preflight_are_refused_without_cors) ... ok
+test_t1_invalid_tokens_are_refused_and_query_tokens_are_not_accepted (test_web_alarm_ultra_chat.TokenTests.test_t1_invalid_tokens_are_refused_and_query_tokens_are_not_accepted) ... ok
+test_archiving_former_personal_container_is_refused_without_hiding_its_chats (test_web_alarm_chat_sidebar.CompactSidebarTests.test_archiving_former_personal_container_is_refused_without_hiding_its_chats) ... ok
+test_chat_storage_setting_reopens_and_keeps_old_history_and_authority (test_web_alarm_chat_sidebar.CompactSidebarTests.test_chat_storage_setting_reopens_and_keeps_old_history_and_authority) ... ok
+test_personal_containers_stay_personal_across_storage_changes_and_restart (test_web_alarm_chat_sidebar.CompactSidebarTests.test_personal_containers_stay_personal_across_storage_changes_and_restart) ... ok
+test_real_http_offline_turn_and_title (test_web_alarm_chat_sidebar.CompactSidebarTests.test_real_http_offline_turn_and_title) ... ok
+test_sidebar_recovers_h64_personal_group_hidden_before_upgrade (test_web_alarm_chat_sidebar.CompactSidebarTests.test_sidebar_recovers_h64_personal_group_hidden_before_upgrade) ... ok
+test_standard_hold (test_web_alarm_chat_sidebar.CompactSidebarTests.test_standard_hold) ... ok
+test_test_offline (test_web_alarm_chat_sidebar.CompactSidebarTests.test_test_offline) ... ok
+test_title_cap_and_manual_override (test_web_alarm_chat_sidebar.CompactSidebarTests.test_title_cap_and_manual_override) ... ok
+test_standard_legacy_history_without_test_turn_is_readable_and_unchanged (test_web_alarm_ordinary_application.ApplicationTests.test_standard_legacy_history_without_test_turn_is_readable_and_unchanged) ... ok
+
+======================================================================
+ERROR: test_chat_folder_junction_is_reported_and_never_read (test_ultra_chat_read.ChatListingTests.test_chat_folder_junction_is_reported_and_never_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\hist\test_ultra_chat_read.py", line 184, in test_chat_folder_junction_is_reported_and_never_read
+    self.junction(other / ".ultra" / "chats" / foreign_chat, root / ".ultra" / "chats" / foreign_chat)
+  File "<scratch>\hist\test_ultra_chat_read.py", line 71, in junction
+    _winapi.CreateJunction(str(target), str(link))
+PermissionError: [WinError 5] Отказано в доступе
+
+======================================================================
+ERROR: test_chats_folder_junction_refuses_the_listing (test_ultra_chat_read.ChatListingTests.test_chats_folder_junction_refuses_the_listing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\hist\test_ultra_chat_read.py", line 199, in test_chats_folder_junction_refuses_the_listing
+    self.junction(other / ".ultra" / "chats", root / ".ultra" / "chats")
+  File "<scratch>\hist\test_ultra_chat_read.py", line 71, in junction
+    _winapi.CreateJunction(str(target), str(link))
+PermissionError: [WinError 5] Отказано в доступе
+
+======================================================================
+ERROR: test_folder_swapped_for_a_junction_after_its_check_is_caught_at_open (test_ultra_chat_read.PathSafetyTests.test_folder_swapped_for_a_junction_after_its_check_is_caught_at_open)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\hist\test_ultra_chat_read.py", line 464, in test_folder_swapped_for_a_junction_after_its_check_is_caught_at_open
+    history = cs.read_chat_history_bounded(root, chat)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\hist\context_storage.py", line 1849, in read_chat_history_bounded
+    _verify_directory(anchor, messages_parts)
+  File "<scratch>\hist\test_ultra_chat_read.py", line 461, in verify_then_swap
+    self.junction(forged, folder)
+  File "<scratch>\hist\test_ultra_chat_read.py", line 71, in junction
+    _winapi.CreateJunction(str(target), str(link))
+PermissionError: [WinError 5] Отказано в доступе
+
+======================================================================
+ERROR: test_hard_link_to_a_file_elsewhere_is_refused (test_ultra_chat_read.PathSafetyTests.test_hard_link_to_a_file_elsewhere_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\hist\test_ultra_chat_read.py", line 494, in test_hard_link_to_a_file_elsewhere_is_refused
+    os.link(outside, self.messages_dir(root, chat) / f"{mid(5)}.json")
+PermissionError: [WinError 5] Отказано в доступе: '<scratch>\\b4e7d4\\temp\\wa_s1_read_v6ktvppc\\outside.json' -> '<scratch>\\b4e7d4\\temp\\wa_s1_read_v6ktvppc\\w\\.ultra\\chats\\chat_<synthetic>\\messages\\msg_<synthetic>.json'
+
+======================================================================
+ERROR: test_messages_folder_junction_is_refused (test_ultra_chat_read.PathSafetyTests.test_messages_folder_junction_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\hist\test_ultra_chat_read.py", line 443, in test_messages_folder_junction_is_refused
+    self.junction(self.messages_dir(other, foreign_chat), self.messages_dir(root, chat))
+  File "<scratch>\hist\test_ultra_chat_read.py", line 71, in junction
+    _winapi.CreateJunction(str(target), str(link))
+PermissionError: [WinError 5] Отказано в доступе
+
+======================================================================
+ERROR: test_every_read_leaves_every_byte_name_and_time_unchanged (test_ultra_chat_read.ReadOnlyTests.test_every_read_leaves_every_byte_name_and_time_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\hist\test_ultra_chat_read.py", line 527, in test_every_read_leaves_every_byte_name_and_time_unchanged
+    self.junction(other / ".ultra" / "chats" / foreign_chat, root / ".ultra" / "chats" / foreign_chat)
+  File "<scratch>\hist\test_ultra_chat_read.py", line 71, in junction
+    _winapi.CreateJunction(str(target), str(link))
+PermissionError: [WinError 5] Отказано в доступе
+
+======================================================================
+ERROR: test_ultra_folder_replaced_by_a_junction_is_refused (test_ultra_chat_read.WorkspaceIdentityTests.test_ultra_folder_replaced_by_a_junction_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\hist\test_ultra_chat_read.py", line 135, in test_ultra_folder_replaced_by_a_junction_is_refused
+    self.junction(other / ".ultra", root / ".ultra")
+  File "<scratch>\hist\test_ultra_chat_read.py", line 71, in junction
+    _winapi.CreateJunction(str(target), str(link))
+PermissionError: [WinError 5] Отказано в доступе
+
+======================================================================
+ERROR: test_d2_chats_list_shows_damaged_and_link_entries_and_hides_foreign_ones (test_web_alarm_ultra_chat.DataTests.test_d2_chats_list_shows_damaged_and_link_entries_and_hides_foreign_ones)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\hist\test_web_alarm_ultra_chat.py", line 342, in test_d2_chats_list_shows_damaged_and_link_entries_and_hides_foreign_ones
+    self.junction(other_root / ".ultra" / "chats" / other_chat, root / ".ultra" / "chats" / other_chat)
+  File "<scratch>\hist\test_web_alarm_ultra_chat.py", line 125, in junction
+    _winapi.CreateJunction(str(target), str(link))
+PermissionError: [WinError 5] Отказано в доступе
+
+======================================================================
+ERROR: test_d5_partial_empty_too_large_and_unavailable_histories_are_told_apart (test_web_alarm_ultra_chat.DataTests.test_d5_partial_empty_too_large_and_unavailable_histories_are_told_apart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\hist\test_web_alarm_ultra_chat.py", line 449, in test_d5_partial_empty_too_large_and_unavailable_histories_are_told_apart
+    self.junction(other_root / ".ultra" / "chats" / other_chat / "messages",
+  File "<scratch>\hist\test_web_alarm_ultra_chat.py", line 125, in junction
+    _winapi.CreateJunction(str(target), str(link))
+PermissionError: [WinError 5] Отказано в доступе
+
+======================================================================
+ERROR: test_d7_every_get_leaves_storage_and_workspaces_unchanged (test_web_alarm_ultra_chat.DataTests.test_d7_every_get_leaves_storage_and_workspaces_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\hist\test_web_alarm_ultra_chat.py", line 497, in test_d7_every_get_leaves_storage_and_workspaces_unchanged
+    self.junction(other_root / ".ultra" / "chats" / other_chat, root / ".ultra" / "chats" / other_chat)
+  File "<scratch>\hist\test_web_alarm_ultra_chat.py", line 125, in junction
+    _winapi.CreateJunction(str(target), str(link))
+PermissionError: [WinError 5] Отказано в доступе
+
+======================================================================
+FAIL: test_folder_swapped_between_listing_and_open_is_caught (test_ultra_chat_read.PathSafetyTests.test_folder_swapped_between_listing_and_open_is_caught)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\hist\test_ultra_chat_read.py", line 485, in test_folder_swapped_between_listing_and_open_is_caught
+    self.assertEqual((history["messages"], history["excluded"]), ([], {"unsafe_storage_link": 1}))
+AssertionError: Tuples differ: ([], {'damaged': 1}) != ([], {'unsafe_storage_link': 1})
+
+First differing element 1:
+{'damaged': 1}
+{'unsafe_storage_link': 1}
+
+- ([], {'damaged': 1})
++ ([], {'unsafe_storage_link': 1})
+
+----------------------------------------------------------------------
+Ran 67 tests in 137.372s
+
+FAILED (failures=1, errors=10, skipped=1)
+OFFLINE_NETWORK_DENIALS=0

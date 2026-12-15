@@ -1,0 +1,25 @@
+html_sha256 f10cc9f284afea53cd3b80934835db56acbf2648817a1d821317b30e667c678f
+BROWSER chrome Chrome/159.0.8154.59
+boundary 0 {"rendered":0,"bottom":0,"notice":"В этом диалоге нет сообщений.","errors":[]}
+boundary 1 {"rendered":1,"total":1,"loaded":1,"last":"a0","bottom":0,"notice":"","errors":[]}
+boundary 49 {"rendered":8,"total":49,"loaded":49,"last":"a48","bottom":0,"notice":"","errors":[]}
+boundary 50 {"rendered":8,"total":50,"loaded":50,"last":"a49","bottom":0,"notice":"","errors":[]}
+boundary 51 {"rendered":8,"total":51,"loaded":50,"last":"a50","bottom":0,"notice":"","errors":[]}
+boundary 100 {"rendered":8,"total":100,"loaded":50,"last":"a99","bottom":0,"notice":"","errors":[]}
+boundary 256 {"rendered":8,"total":256,"loaded":50,"last":"a255","bottom":0,"notice":"","errors":[]}
+boundary 257 {"rendered":8,"total":257,"loaded":50,"last":"a256","bottom":0,"notice":"","errors":[]}
+boundary 1000 {"rendered":8,"total":1000,"loaded":50,"last":"a999","bottom":0,"notice":"","errors":[]}
+boundary 2001 {"rendered":0,"bottom":0,"notice":"История слишком большая для просмотра. История не показана и не обрезана.","errors":[]}
+boundary 2000 {"rendered":7,"total":2000,"loaded":50,"last":"a1999","bottom":0,"notice":"","errors":[]}
+before {"before":{"size":100,"first":1994,"offset":84.8125,"visible":true},"calls":[{"offset":1900,"n":50,"direct":false,"before":true}]}
+far {"far":{"created":8,"dom":8,"anchor":{"index":1239,"id":"a1239","offset":77,"follow":false}},"calls":[{"offset":1239,"n":50,"direct":true,"before":false}]}
+stream anchor {"start":{"id":"a1239","top":-77,"follow":false},"end":{"id":"a1239","top":-77,"follow":false},"drift":0}
+switch {"start":{"id":"a1239","top":-77,"follow":false},"back":{"id":"a1239","top":-77,"follow":false}}
+import {"start":{"id":"a1239","top":-77,"follow":false},"shifted":{"id":"a1239","top":-76.9375,"follow":false},"calls":[{"offset":1950,"n":50,"direct":false,"before":false},{"offset":1239,"n":50,"direct":true,"before":false},{"offset":1242,"n":1,"direct":false,"before":true}]}
+search {"anchor":{"index":524,"id":"a524","offset":11895.8125,"follow":false,"character":58082,"line":-0.875},"selection":"const range_0280","top":149.1875,"height":448}
+resize {"anchor":{"index":524,"id":"a524","offset":17812.375,"follow":false,"character":58038,"line":-0.6875},"selection":"const range_0280","top":235.125,"height":309}
+scale {"anchor":{"index":524,"id":"a524","offset":17790.9375,"follow":false,"character":57960,"line":-0.6875},"selection":"const range_0280","top":256.5625,"height":448}
+copy {"size":138599,"equal":true}
+keyboard 392
+latest {"bottom":0,"last":"a1999","errors":[],"stats":{"max":11,"frames":393,"long":0,"worst":0}}
+FAIL live-to-raw SyntaxError: Identifier 'node' has already been declared []

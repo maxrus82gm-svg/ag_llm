@@ -27,6 +27,19 @@ class PreparationError(ValueError):
         super().__init__(code)
 
 
+class LimitExceeded(PreparationError):
+    """Keep the original core code. The UI can expose the dimension and counts only."""
+
+    def __init__(self, kind: str, used: int, maximum: int):
+        super().__init__("limit_exceeded")
+        self.kind, self.used, self.maximum = kind, used, maximum
+
+
+def check_limit(kind: str, used: int, maximum: int) -> None:
+    if used > maximum:
+        raise LimitExceeded(kind, used, maximum)
+
+
 class PreSendDenied(PreparationError):
     """Trusted offline admission proves the transport was not entered."""
 
@@ -92,15 +105,14 @@ class PreparedRequest:
                 "messages": [{"role": m.role, "content": m.content} for m in self.messages]}
 
 
-def _text(value: object, maximum: int, code: str) -> str:
+def _text(value: object, maximum: int, code: str, kind: str) -> str:
     if type(value) is not str or not value.strip():
         raise PreparationError(code)
     try:
         size = len(value.encode("utf-8"))
     except UnicodeError:
         raise PreparationError(code) from None
-    if size > maximum:
-        raise PreparationError("limit_exceeded")
+    check_limit(kind, size, maximum)
     return value
 
 
@@ -131,11 +143,10 @@ def prepare_request(*, model_id: str, context: list | tuple, user_text: str,
     if type(limits) is not RequestLimits:
         raise PreparationError("invalid_limits")
     model = _model(model_id)
-    context_ref = _text(context_ref, limits.max_message_bytes, "invalid_context_ref")
+    context_ref = _text(context_ref, limits.max_message_bytes, "invalid_context_ref", "metadata")
     if type(context) not in (list, tuple):
         raise PreparationError("invalid_context")
-    if len(context) + 1 > limits.max_messages:
-        raise PreparationError("limit_exceeded")
+    check_limit("messages", len(context) + 1, limits.max_messages)
     messages = []
     expected = "user"
     for index, item in enumerate(context):
@@ -150,14 +161,14 @@ def prepare_request(*, model_id: str, context: list | tuple, user_text: str,
             expected = "assistant" if expected == "user" else "user"
         else:
             raise PreparationError("invalid_context")
-        messages.append(Message(role, _text(item["content"], limits.max_message_bytes, "invalid_context")))
+        kind = "previous_question" if role == "user" else role
+        messages.append(Message(role, _text(item["content"], limits.max_message_bytes, "invalid_context", kind)))
     if expected != "user":
         raise PreparationError("invalid_context")
-    messages.append(Message("user", _text(user_text, limits.max_message_bytes, "invalid_user_text")))
+    messages.append(Message("user", _text(user_text, limits.max_message_bytes, "invalid_user_text", "question")))
     prepared = PreparedRequest(model, tuple(messages), context_ref, limits, "")
     payload_text = canonical_json_text(prepared.payload)
-    if len(payload_text.encode("utf-8")) > limits.max_request_bytes:
-        raise PreparationError("limit_exceeded")
+    check_limit("request", len(payload_text.encode("utf-8")), limits.max_request_bytes)
     # Bind provenance and limits too; this is a deterministic content reference,
     # not a Turn ID, idempotency key, authorization capability or deduplication.
     binding = {"payload": prepared.payload, "context_ref": context_ref,

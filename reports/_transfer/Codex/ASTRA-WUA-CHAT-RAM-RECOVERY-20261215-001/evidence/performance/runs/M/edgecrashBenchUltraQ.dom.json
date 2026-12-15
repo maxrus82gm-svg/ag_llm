@@ -1,0 +1,1655 @@
+[
+  {
+    "ms": {
+      "action": 0.4000000059604645,
+      "self": 5.800000011920929,
+      "post": 7.5,
+      "accepted": 5086.800000011921,
+      "received": 5313.0999999940395,
+      "first": 5321.700000017881,
+      "full": 6770.5,
+      "post_receipt": 9118.200000017881,
+      "history": 9206.90000000596,
+      "settled": 9238.800000011921
+    },
+    "start": 6883.9000000059605,
+    "posts": 1,
+    "gets": [
+      {
+        "start": 406.5,
+        "duration": 4680.300000011921,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 5153.800000011921,
+        "duration": 46.19999998807907,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 5267.800000011921,
+        "duration": 45.19999998807907,
+        "bytes": 1058,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 59
+      },
+      {
+        "start": 5382.300000011921,
+        "duration": 44.79999998211861,
+        "bytes": 1119,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 5504.5999999940395,
+        "duration": 45.60000002384186,
+        "bytes": 1119,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 5617.4000000059605,
+        "duration": 47.69999998807907,
+        "bytes": 1119,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 5737.300000011921,
+        "duration": 47,
+        "bytes": 1122,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 5851.9000000059605,
+        "duration": 45.5,
+        "bytes": 1053,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 39
+      },
+      {
+        "start": 5970.9000000059605,
+        "duration": 46.80000001192093,
+        "bytes": 1196,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 120
+      },
+      {
+        "start": 6087.800000011921,
+        "duration": 49.099999994039536,
+        "bytes": 1054,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 40
+      },
+      {
+        "start": 6203.4000000059605,
+        "duration": 50.30000001192093,
+        "bytes": 1125,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 6321.0999999940395,
+        "duration": 48.400000005960464,
+        "bytes": 1125,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 6438,
+        "duration": 45.20000001788139,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 6554.5,
+        "duration": 88.80000001192093,
+        "bytes": 1197,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 120
+      },
+      {
+        "start": 6710.700000017881,
+        "duration": 46.79999998211861,
+        "bytes": 1066,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 46
+      },
+      {
+        "start": 6824.200000017881,
+        "duration": 2338.699999988079,
+        "bytes": 2758,
+        "status": 200,
+        "state": "SUCCEEDED",
+        "chars": 0
+      }
+    ],
+    "lengths": [
+      59,
+      137,
+      215,
+      293,
+      371,
+      410,
+      530,
+      570,
+      650,
+      730,
+      810,
+      930,
+      976
+    ],
+    "changes": [
+      5321,
+      5436.700000017881,
+      5553.9000000059605,
+      5670.4000000059605,
+      5788.300000011921,
+      5904.300000011921,
+      6020.300000011921,
+      6138,
+      6254.700000017881,
+      6370.4000000059605,
+      6487.9000000059605,
+      6655.0999999940395,
+      6770.4000000059605
+    ],
+    "maxCards": 2,
+    "longFrames": 0,
+    "last": 9237.700000017881,
+    "heap": 2172212,
+    "model": "gigachat_ultra",
+    "request": "75dafa2316006523",
+    "acks": [
+      [
+        5313,
+        0
+      ],
+      [
+        5427.200000017881,
+        0
+      ],
+      [
+        5550.200000017881,
+        0
+      ],
+      [
+        5665.0999999940395,
+        0
+      ],
+      [
+        5784.300000011921,
+        241
+      ],
+      [
+        5897.5,
+        521
+      ],
+      [
+        6017.700000017881,
+        521
+      ],
+      [
+        6136.9000000059605,
+        873
+      ],
+      [
+        6253.700000017881,
+        873
+      ],
+      [
+        6369.5,
+        873
+      ],
+      [
+        6483.200000017881,
+        1157
+      ],
+      [
+        6643.300000011921,
+        1512
+      ],
+      [
+        6757.5,
+        1512
+      ],
+      [
+        9118.200000017881,
+        1736
+      ],
+      [
+        9162.90000000596,
+        1736
+      ]
+    ],
+    "sizes": [
+      101,
+      241,
+      381,
+      521,
+      661,
+      731,
+      944,
+      1015,
+      1157,
+      1299,
+      1441,
+      1654,
+      1736
+    ],
+    "attempt": "attempt_2d69fdefe5e7e3d500f2d27c75c7e96fd033033bd2e2270cb2025dcfd3ab4b9e",
+    "usage": 12,
+    "ids": [
+      "msg_46a5f49204cce219c248555c51eec82a",
+      "msg_1026ffdf14e081781abe4cebf306b5ad"
+    ],
+    "state": "SUCCEEDED",
+    "pair": true,
+    "copies": 1,
+    "metric": true,
+    "cleared": true,
+    "done": true,
+    "treeRSS": 756830208,
+    "processCount": 13,
+    "clock": {
+      "rtt": 2.2000000178813934,
+      "offset": 218098755.5043
+    },
+    "gateVisible": null
+  },
+  {
+    "ms": {
+      "action": 0.30000001192092896,
+      "post": 2,
+      "self": 3.2000000178813934,
+      "accepted": 6105.5999999940395,
+      "received": 6743.700000017881,
+      "first": 6751.9000000059605,
+      "post_receipt": 9060.300000011921,
+      "full": 9067.700000017881,
+      "history": 9186.59999999404,
+      "settled": 9201.800000011921
+    },
+    "start": 16519.90000000596,
+    "posts": 1,
+    "gets": [
+      {
+        "start": 413.59999999403954,
+        "duration": 5692,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 6172.200000017881,
+        "duration": 317.2999999821186,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 6560.200000017881,
+        "duration": 57.5,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 6684.0999999940395,
+        "duration": 59.60000002384186,
+        "bytes": 988,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 20
+      },
+      {
+        "start": 6818.0999999940395,
+        "duration": 54.900000005960464,
+        "bytes": 1119,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 6949.0999999940395,
+        "duration": 47.10000002384186,
+        "bytes": 1119,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 7063.5999999940395,
+        "duration": 53.900000005960464,
+        "bytes": 1121,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 7184.0999999940395,
+        "duration": 48.60000002384186,
+        "bytes": 1121,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 7301.300000011921,
+        "duration": 48.29999998211861,
+        "bytes": 1122,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 7416.5,
+        "duration": 49.30000001192093,
+        "bytes": 1125,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 7533.5,
+        "duration": 52,
+        "bytes": 1125,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 7652.300000011921,
+        "duration": 47.099999994039536,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 7766.4000000059605,
+        "duration": 47,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 7880.5999999940395,
+        "duration": 48.400000005960464,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 7996,
+        "duration": 46.80000001192093,
+        "bytes": 1055,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 40
+      },
+      {
+        "start": 8110.5999999940395,
+        "duration": 52.5,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 8230.90000000596,
+        "duration": 875.0999999940395,
+        "bytes": 2758,
+        "status": 200,
+        "state": "SUCCEEDED",
+        "chars": 0
+      }
+    ],
+    "lengths": [
+      20,
+      98,
+      176,
+      254,
+      332,
+      410,
+      490,
+      570,
+      650,
+      730,
+      810,
+      850,
+      930,
+      976
+    ],
+    "changes": [
+      6751.0999999940395,
+      6884.0999999940395,
+      7000.800000011921,
+      7134.9000000059605,
+      7234.0999999940395,
+      7351,
+      7468.300000011921,
+      7600.9000000059605,
+      7700.800000011921,
+      7817.300000011921,
+      7933.300000011921,
+      8050.4000000059605,
+      8167.200000017881,
+      9066.90000000596
+    ],
+    "maxCards": 4,
+    "longFrames": 0,
+    "model": "gigachat_ultra",
+    "request": "2bef63f9e2b0f644",
+    "last": 9200.800000011921,
+    "heap": 2447683,
+    "acks": [
+      [
+        6743.700000017881,
+        0
+      ],
+      [
+        6873,
+        0
+      ],
+      [
+        6996.200000017881,
+        0
+      ],
+      [
+        7117.5,
+        311
+      ],
+      [
+        7232.700000017881,
+        311
+      ],
+      [
+        7349.700000017881,
+        661
+      ],
+      [
+        7465.800000011921,
+        661
+      ],
+      [
+        7585.5,
+        661
+      ],
+      [
+        7699.4000000059605,
+        1015
+      ],
+      [
+        7813.4000000059605,
+        1015
+      ],
+      [
+        7929,
+        1370
+      ],
+      [
+        8042.800000011921,
+        1370
+      ],
+      [
+        8163.0999999940395,
+        1370
+      ],
+      [
+        9060.200000017881,
+        1736
+      ],
+      [
+        9106,
+        1736
+      ]
+    ],
+    "sizes": [
+      31,
+      171,
+      311,
+      451,
+      591,
+      731,
+      873,
+      1015,
+      1157,
+      1299,
+      1441,
+      1512,
+      1654,
+      1736
+    ],
+    "attempt": "attempt_ebc53459fd2a5165106dc5004a1d964e2f896c487219a5968563a5042e463ebf",
+    "usage": 12,
+    "ids": [
+      "msg_251fee5d623e2b7631a4aec5527c7454",
+      "msg_caf8ff6389595e6b0d258fc59bc3a72e"
+    ],
+    "state": "SUCCEEDED",
+    "pair": true,
+    "copies": 1,
+    "metric": true,
+    "cleared": true,
+    "done": true,
+    "treeRSS": 682340352,
+    "processCount": 11,
+    "clock": {
+      "rtt": 1.5999999940395355,
+      "offset": 218098755.5791
+    },
+    "gateVisible": null
+  },
+  {
+    "ms": {
+      "action": 0.30000001192092896,
+      "self": 4.800000011920929,
+      "post": 6.200000017881393,
+      "accepted": 1253.9000000059605,
+      "received": 1927.800000011921,
+      "first": 1939.9000000059605,
+      "post_receipt": 2894.600000023842,
+      "full": 2907.9000000059605,
+      "history": 2992.2000000178814,
+      "settled": 3008.600000023842
+    },
+    "start": 397.39999997615814,
+    "posts": 1,
+    "gets": [
+      {
+        "start": 406.40000000596046,
+        "duration": 847.5,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1320.6000000238419,
+        "duration": 357.7999999821186,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1751.6000000238419,
+        "duration": 44.099999994039536,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1873.300000011921,
+        "duration": 54.5,
+        "bytes": 1001,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 28
+      },
+      {
+        "start": 2000.6000000238419,
+        "duration": 940.0999999940395,
+        "bytes": 1090,
+        "status": 200,
+        "state": "SUCCEEDED",
+        "chars": 0
+      }
+    ],
+    "lengths": [
+      28,
+      42
+    ],
+    "changes": [
+      1939.2000000178814,
+      2906.800000011921
+    ],
+    "maxCards": 2,
+    "longFrames": 0,
+    "last": 3007.2000000178814,
+    "heap": 2292912,
+    "model": "gigachat_ultra",
+    "request": "ebb9fd0f9350dddf",
+    "acks": [
+      [
+        1927.800000011921,
+        0
+      ],
+      [
+        2894.600000023842,
+        68
+      ],
+      [
+        2940.7000000178814,
+        68
+      ]
+    ],
+    "sizes": [
+      44,
+      68
+    ],
+    "attempt": "attempt_c2409b9e9611c2d127a784d24d1f59c47ec554ec514fddd1ea51997e68e139d4",
+    "usage": 12,
+    "ids": [
+      "msg_f956464fc768830ee4c36deda68cefe3",
+      "msg_cd540eee667c12a6afb6d83450df616b"
+    ],
+    "state": "SUCCEEDED",
+    "pair": true,
+    "copies": 1,
+    "metric": true,
+    "cleared": true,
+    "done": true,
+    "treeRSS": 679247872,
+    "processCount": 11,
+    "clock": {
+      "rtt": 1.5,
+      "offset": 218124855.55320004
+    },
+    "gateVisible": null
+  },
+  {
+    "ms": {
+      "action": 0.19999998807907104,
+      "post": 2.5,
+      "self": 3.899999976158142,
+      "accepted": 1310,
+      "received": 2025.2999999821186,
+      "first": 2032.2999999821186,
+      "full": 2166,
+      "post_receipt": 3015.899999976158,
+      "history": 3156.699999988079,
+      "settled": 3182.399999976158
+    },
+    "start": 3771.5,
+    "posts": 1,
+    "gets": [
+      {
+        "start": 414.69999998807907,
+        "duration": 895.3000000119209,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1379.2999999821186,
+        "duration": 227.7000000178814,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1682.5999999940395,
+        "duration": 110.5,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1858.7999999821186,
+        "duration": 45.80000001192093,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1970.0999999940395,
+        "duration": 55.19999998807907,
+        "bytes": 1001,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 28
+      },
+      {
+        "start": 2093.399999976158,
+        "duration": 63.60000002384186,
+        "bytes": 1003,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 14
+      },
+      {
+        "start": 2231.2999999821186,
+        "duration": 834.9000000059605,
+        "bytes": 1090,
+        "status": 200,
+        "state": "SUCCEEDED",
+        "chars": 0
+      }
+    ],
+    "lengths": [
+      28,
+      42
+    ],
+    "changes": [
+      2031.3999999761581,
+      2165
+    ],
+    "maxCards": 4,
+    "longFrames": 0,
+    "model": "gigachat_ultra",
+    "request": "09f4b680941b332d",
+    "last": 3181.5,
+    "heap": 2135917,
+    "acks": [
+      [
+        2025.2999999821186,
+        0
+      ],
+      [
+        2157,
+        0
+      ],
+      [
+        3015.7999999821186,
+        68
+      ],
+      [
+        3066.2999999821186,
+        68
+      ]
+    ],
+    "sizes": [
+      44,
+      68
+    ],
+    "attempt": "attempt_ea14ae51f6acf1bf1a6551c392efd15d7d60f91e6c0f2c1e836dfd4973d16de5",
+    "usage": 12,
+    "ids": [
+      "msg_56f039c40fe974445fbdea247c5d5a24",
+      "msg_d342e4e32af38ff2a9223f9778b8af9a"
+    ],
+    "state": "SUCCEEDED",
+    "pair": true,
+    "copies": 1,
+    "metric": true,
+    "cleared": true,
+    "done": true,
+    "treeRSS": 679227392,
+    "processCount": 11,
+    "clock": {
+      "rtt": 1.899999976158142,
+      "offset": 218124855.71460003
+    },
+    "gateVisible": null
+  },
+  {
+    "ms": {
+      "action": 0.30000001192092896,
+      "self": 5.0999999940395355,
+      "post": 6.300000011920929,
+      "accepted": 1336.9000000059605,
+      "received": 2012.5,
+      "first": 2021.199999988079,
+      "full": 3570.699999988079,
+      "post_receipt": 4273.5999999940395,
+      "history": 4374.300000011921,
+      "settled": 4404.0999999940395
+    },
+    "start": 402,
+    "posts": 1,
+    "gets": [
+      {
+        "start": 410.09999999403954,
+        "duration": 926.7000000178814,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1404.5999999940395,
+        "duration": 212,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1683.699999988079,
+        "duration": 58,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1811.4000000059605,
+        "duration": 64.19999998807907,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1951.800000011921,
+        "duration": 60.69999998807907,
+        "bytes": 988,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 20
+      },
+      {
+        "start": 2086.9000000059605,
+        "duration": 50.599999994039536,
+        "bytes": 1119,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 2217.800000011921,
+        "duration": 47.5,
+        "bytes": 1119,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 2337.800000011921,
+        "duration": 127.5,
+        "bytes": 1261,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 156
+      },
+      {
+        "start": 2531.800000011921,
+        "duration": 50.099999994039536,
+        "bytes": 1122,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 2648.5,
+        "duration": 47.69999998807907,
+        "bytes": 1054,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 40
+      },
+      {
+        "start": 2763.699999988079,
+        "duration": 50.900000005960464,
+        "bytes": 1125,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 2881.199999988079,
+        "duration": 48.5,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 2996.300000011921,
+        "duration": 49.599999994039536,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 3118.300000011921,
+        "duration": 51.5,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 3236.699999988079,
+        "duration": 58.10000002384186,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 3366.199999988079,
+        "duration": 51.70000001788139,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 3486.300000011921,
+        "duration": 67,
+        "bytes": 1068,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 46
+      },
+      {
+        "start": 3619.800000011921,
+        "duration": 702.3999999761581,
+        "bytes": 2758,
+        "status": 200,
+        "state": "SUCCEEDED",
+        "chars": 0
+      }
+    ],
+    "lengths": [
+      20,
+      98,
+      176,
+      332,
+      410,
+      450,
+      530,
+      610,
+      690,
+      770,
+      850,
+      930,
+      976
+    ],
+    "changes": [
+      2020.4000000059605,
+      2152.9000000059605,
+      2270.4000000059605,
+      2469.699999988079,
+      2586.5,
+      2703.699999988079,
+      2819.9000000059605,
+      2936.199999988079,
+      3052.4000000059605,
+      3170.699999988079,
+      3304.699999988079,
+      3419.0999999940395,
+      3570.699999988079
+    ],
+    "maxCards": 2,
+    "longFrames": 0,
+    "last": 4403.0999999940395,
+    "heap": 2586511,
+    "model": "gigachat_ultra",
+    "request": "1eddab1ddffb09bd",
+    "acks": [
+      [
+        2012.5,
+        0
+      ],
+      [
+        2137.5,
+        0
+      ],
+      [
+        2265.300000011921,
+        0
+      ],
+      [
+        2465.300000011921,
+        311
+      ],
+      [
+        2581.9000000059605,
+        311
+      ],
+      [
+        2696.300000011921,
+        661
+      ],
+      [
+        2814.5999999940395,
+        661
+      ],
+      [
+        2929.699999988079,
+        1015
+      ],
+      [
+        3045.9000000059605,
+        1015
+      ],
+      [
+        3169.800000011921,
+        1015
+      ],
+      [
+        3294.800000011921,
+        1370
+      ],
+      [
+        3417.9000000059605,
+        1370
+      ],
+      [
+        3553.4000000059605,
+        1736
+      ],
+      [
+        4273.5,
+        1736
+      ],
+      [
+        4322.199999988079,
+        1736
+      ]
+    ],
+    "sizes": [
+      31,
+      171,
+      311,
+      591,
+      731,
+      802,
+      944,
+      1086,
+      1228,
+      1370,
+      1512,
+      1654,
+      1736
+    ],
+    "attempt": "attempt_4c1f3f1fb1b68ecf4c127cc2d6e4a64f4f1195bbad75d7d5bc4e99ec9ef36c76",
+    "usage": 12,
+    "ids": [
+      "msg_f6bdff8ee8df6f8ce19c5a8727c3e413",
+      "msg_2b50b89307615cbd19ba26597725fed0"
+    ],
+    "state": "SUCCEEDED",
+    "pair": true,
+    "copies": 1,
+    "metric": true,
+    "cleared": true,
+    "done": true,
+    "treeRSS": 536420352,
+    "processCount": 8,
+    "clock": {
+      "rtt": 1.7999999821186066,
+      "offset": 218132153.7647
+    },
+    "gateVisible": null
+  },
+  {
+    "ms": {
+      "action": 0.19999998807907104,
+      "post": 2,
+      "self": 3.300000011920929,
+      "accepted": 1094.5,
+      "received": 1658.0999999940395,
+      "first": 1675.9000000059605,
+      "full": 3240.4000000059605,
+      "post_receipt": 3939.5,
+      "history": 4083.800000011921,
+      "settled": 4107.199999988079
+    },
+    "start": 5131.5,
+    "posts": 1,
+    "gets": [
+      {
+        "start": 407,
+        "duration": 687.5,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1168.300000011921,
+        "duration": 251.69999998807907,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1490.0999999940395,
+        "duration": 49.70000001788139,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1605.5,
+        "duration": 52.599999994039536,
+        "bytes": 988,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 20
+      },
+      {
+        "start": 1728.199999988079,
+        "duration": 47.80000001192093,
+        "bytes": 1049,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 39
+      },
+      {
+        "start": 1853.5,
+        "duration": 50.30000001192093,
+        "bytes": 1189,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 117
+      },
+      {
+        "start": 1971.0999999940395,
+        "duration": 48.70000001788139,
+        "bytes": 1121,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 2087.199999988079,
+        "duration": 81.60000002384186,
+        "bytes": 1121,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 2238.699999988079,
+        "duration": 51.400000005960464,
+        "bytes": 1122,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 78
+      },
+      {
+        "start": 2356.199999988079,
+        "duration": 48.80000001192093,
+        "bytes": 1125,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 2470.9000000059605,
+        "duration": 46.29999998211861,
+        "bytes": 1125,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 2590.5,
+        "duration": 52,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 2708.5999999940395,
+        "duration": 46.900000005960464,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 2824.699999988079,
+        "duration": 47.20000001788139,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 2938.0999999940395,
+        "duration": 43.70000001788139,
+        "bytes": 1055,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 40
+      },
+      {
+        "start": 3056.9000000059605,
+        "duration": 46.099999994039536,
+        "bytes": 1126,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 80
+      },
+      {
+        "start": 3171.800000011921,
+        "duration": 65.7999999821186,
+        "bytes": 1068,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 46
+      },
+      {
+        "start": 3306.5999999940395,
+        "duration": 681.2000000178814,
+        "bytes": 2758,
+        "status": 200,
+        "state": "SUCCEEDED",
+        "chars": 0
+      }
+    ],
+    "lengths": [
+      20,
+      59,
+      176,
+      254,
+      332,
+      410,
+      490,
+      570,
+      650,
+      730,
+      810,
+      850,
+      930,
+      976
+    ],
+    "changes": [
+      1674.699999988079,
+      1790.699999988079,
+      1906.4000000059605,
+      2023.699999988079,
+      2173.4000000059605,
+      2291.199999988079,
+      2406,
+      2523.4000000059605,
+      2656.0999999940395,
+      2757.5999999940395,
+      2873.199999988079,
+      2990.300000011921,
+      3106.9000000059605,
+      3239.699999988079
+    ],
+    "maxCards": 4,
+    "longFrames": 0,
+    "model": "gigachat_ultra",
+    "request": "9bd1c83112af76e3",
+    "last": 4106.199999988079,
+    "heap": 2651429,
+    "acks": [
+      [
+        1658.0999999940395,
+        0
+      ],
+      [
+        1776.0999999940395,
+        0
+      ],
+      [
+        1903.800000011921,
+        0
+      ],
+      [
+        2019.800000011921,
+        311
+      ],
+      [
+        2168.800000011921,
+        311
+      ],
+      [
+        2290.0999999940395,
+        661
+      ],
+      [
+        2405,
+        661
+      ],
+      [
+        2517.199999988079,
+        661
+      ],
+      [
+        2642.5,
+        1015
+      ],
+      [
+        2755.5,
+        1015
+      ],
+      [
+        2871.9000000059605,
+        1370
+      ],
+      [
+        2981.800000011921,
+        1370
+      ],
+      [
+        3103,
+        1370
+      ],
+      [
+        3237.5999999940395,
+        1736
+      ],
+      [
+        3939.4000000059605,
+        1736
+      ],
+      [
+        3987.800000011921,
+        1736
+      ]
+    ],
+    "sizes": [
+      31,
+      101,
+      311,
+      451,
+      591,
+      731,
+      873,
+      1015,
+      1157,
+      1299,
+      1441,
+      1512,
+      1654,
+      1736
+    ],
+    "attempt": "attempt_c8df718fe156409e70d0f56c432560351925215bac263c9db77319c23e1e82d1",
+    "usage": 12,
+    "ids": [
+      "msg_81a485c764dc62d91736e2ed0affc0cc",
+      "msg_215cdf38bb4918958d4118b0aa4f208a"
+    ],
+    "state": "SUCCEEDED",
+    "pair": true,
+    "copies": 1,
+    "metric": true,
+    "cleared": true,
+    "done": true,
+    "treeRSS": 548728832,
+    "processCount": 8,
+    "clock": {
+      "rtt": 1.5,
+      "offset": 218132153.75259998
+    },
+    "gateVisible": null
+  },
+  {
+    "ms": {
+      "action": 0.29999998211860657,
+      "self": 4.9000000059604645,
+      "post": 6.5,
+      "accepted": 1152.9000000059605,
+      "received": 1840.9000000059605,
+      "first": 1845.5999999940395,
+      "full": 1979.5999999940395,
+      "post_receipt": 2725.5,
+      "history": 2832.4000000059605,
+      "settled": 2863.5
+    },
+    "start": 391.80000001192093,
+    "posts": 1,
+    "gets": [
+      {
+        "start": 404.5,
+        "duration": 748.4000000059605,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1223.0999999940395,
+        "duration": 222.19999998807907,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1510.7999999821186,
+        "duration": 60.60000002384186,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1645.2999999821186,
+        "duration": 62.10000002384186,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1780,
+        "duration": 60.79999998211861,
+        "bytes": 988,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 20
+      },
+      {
+        "start": 1912.7999999821186,
+        "duration": 62.400000005960464,
+        "bytes": 1016,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 22
+      },
+      {
+        "start": 2042.5999999940395,
+        "duration": 737.9000000059605,
+        "bytes": 1090,
+        "status": 200,
+        "state": "SUCCEEDED",
+        "chars": 0
+      }
+    ],
+    "lengths": [
+      20,
+      42
+    ],
+    "changes": [
+      1844.9000000059605,
+      1978.7999999821186
+    ],
+    "maxCards": 2,
+    "longFrames": 0,
+    "last": 2862.5999999940395,
+    "heap": 2385277,
+    "model": "gigachat_ultra",
+    "request": "7d88357030aa7375",
+    "acks": [
+      [
+        1840.9000000059605,
+        0
+      ],
+      [
+        1975.199999988079,
+        0
+      ],
+      [
+        2725.5,
+        68
+      ],
+      [
+        2780.5,
+        68
+      ]
+    ],
+    "sizes": [
+      31,
+      68
+    ],
+    "attempt": "attempt_d52ce682ca1bbb1bf6b43074f3d8f1a6be8c6f613a4e17fb94d9286bde5bd5f4",
+    "usage": 12,
+    "ids": [
+      "msg_23a11cdc14979808e2aac9eba7deb931",
+      "msg_9d458d7481995ce42e5bb66642ff581e"
+    ],
+    "state": "SUCCEEDED",
+    "pair": true,
+    "copies": 1,
+    "metric": true,
+    "cleared": true,
+    "done": true,
+    "treeRSS": 530214912,
+    "processCount": 8,
+    "clock": {
+      "rtt": 1.5,
+      "offset": 218141754.3518
+    },
+    "gateVisible": null
+  },
+  {
+    "ms": {
+      "action": 0.09999999403953552,
+      "post": 1.9000000059604645,
+      "self": 3.4000000059604645,
+      "accepted": 1405.5,
+      "received": 1784.300000011921,
+      "first": 1792.0999999940395,
+      "post_receipt": 2752.4000000059605,
+      "full": 2758.4000000059605,
+      "history": 2896,
+      "settled": 2909.800000011921
+    },
+    "start": 3562.5,
+    "posts": 1,
+    "gets": [
+      {
+        "start": 403,
+        "duration": 1002.5,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1475,
+        "duration": 57,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1600.7000000178814,
+        "duration": 49.79999998211861,
+        "bytes": 853,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 0
+      },
+      {
+        "start": 1725.300000011921,
+        "duration": 59,
+        "bytes": 988,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 20
+      },
+      {
+        "start": 1857.800000011921,
+        "duration": 58.5,
+        "bytes": 1005,
+        "status": 200,
+        "state": "ATTEMPTING",
+        "chars": 16
+      },
+      {
+        "start": 1983.0999999940395,
+        "duration": 818.6000000238419,
+        "bytes": 1090,
+        "status": 200,
+        "state": "SUCCEEDED",
+        "chars": 0
+      }
+    ],
+    "lengths": [
+      20,
+      36,
+      42
+    ],
+    "changes": [
+      1791.2000000178814,
+      1924.4000000059605,
+      2757.5
+    ],
+    "maxCards": 4,
+    "longFrames": 0,
+    "model": "gigachat_ultra",
+    "request": "b9a96dfa6273a369",
+    "last": 2908.9000000059605,
+    "heap": 2187071,
+    "acks": [
+      [
+        1784.300000011921,
+        0
+      ],
+      [
+        1916.300000011921,
+        0
+      ],
+      [
+        2752.300000011921,
+        68
+      ],
+      [
+        2801.7000000178814,
+        68
+      ]
+    ],
+    "sizes": [
+      31,
+      57,
+      68
+    ],
+    "attempt": "attempt_6bfc2f4d5ec1db1b158d8ac362b46756f86342bef92048a82b2ee6dcb175a593",
+    "usage": 12,
+    "ids": [
+      "msg_06f283fbcd647d7d86d02f94c9d29fc4",
+      "msg_994f2814f3ed5c33824a50beaa236e3c"
+    ],
+    "state": "SUCCEEDED",
+    "pair": true,
+    "copies": 1,
+    "metric": true,
+    "cleared": true,
+    "done": true,
+    "treeRSS": 538624000,
+    "processCount": 8,
+    "clock": {
+      "rtt": 1.5,
+      "offset": 218141754.30609998
+    },
+    "gateVisible": null
+  }
+]

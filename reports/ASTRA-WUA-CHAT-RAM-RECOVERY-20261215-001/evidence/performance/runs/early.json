@@ -1,0 +1,43 @@
+{
+  "label": "early",
+  "layout": "final",
+  "kind": "early",
+  "args": [
+    "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_no_oauth_http_or_credentials_and_guard_controls",
+    "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_guard_and_provider_controls",
+    "test_ordinary_chat_service.OfflineBoundary.test_early_process_guard_negative_controls"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-c",
+    "import sys,unittest; assert 'sitecustomize' in sys.modules; unittest.main(module=None,verbosity=2)",
+    "test_web_alarm_ultra_chat_turn_s4b.OfflineTurnTests.test_no_oauth_http_or_credentials_and_guard_controls",
+    "test_web_alarm_ultra_chat_s5.HttpAndTkTests.test_guard_and_provider_controls",
+    "test_ordinary_chat_service.OfflineBoundary.test_early_process_guard_negative_controls"
+  ],
+  "exit": 0,
+  "seconds": 14.84,
+  "raw_sha256": "3f86948aacb5a235d8c27b5710ae3a628eca9893b0fee9ac6e3c5d522db58f50",
+  "files": {
+    "context_storage.py": "288a509d5ac2d8dc8343e5b3af0c187e48efea8e4128a907124a65d792224632",
+    "web_alarm/turn_service.py": "8f7d91e1d512f1a2c1b7a2659a53dc428ac84f5a18c4ab2ac0c1f5bf6c5c2e07",
+    "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+    "web_alarm/ordinary_provider.py": "2310095c8c1e43c04c161d1311a061ec1833310fc3cfae5ce21f99c98e0e3cab",
+    "web_alarm/ultra_chat.py": "dc1043c3f33e5659f41db0b275962fed7d3d62d24520e98178fc6f77e9caf02d",
+    "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "10a94b6ddf223cff9d733b86d43336cedb8a028d725f54edebecdbe731a73de3",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+    "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+    "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+    "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378"
+  },
+  "summary": [
+    "Ran 3 tests in 13.738s",
+    "OK"
+  ]
+}

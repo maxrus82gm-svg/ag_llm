@@ -1,0 +1,92 @@
+test_crash_after_final_raw_before_cleanup (test_web_alarm_chat_recovery.HttpRecovery.test_crash_after_final_raw_before_cleanup) ... FAIL
+test_stop_cross_process_headers_body_pause_done_and_final_first (test_web_alarm_chat_recovery.HttpRecovery.test_stop_cross_process_headers_body_pause_done_and_final_first) ... STOP headers 4219.0 200 UNKNOWN
+STOP before_text 2453.0 200 UNKNOWN
+
+  test_stop_cross_process_headers_body_pause_done_and_final_first (test_web_alarm_chat_recovery.HttpRecovery.test_stop_cross_process_headers_body_pause_done_and_final_first) (phase='pause') ... FAIL
+  test_stop_cross_process_headers_body_pause_done_and_final_first (test_web_alarm_chat_recovery.HttpRecovery.test_stop_cross_process_headers_body_pause_done_and_final_first) (phase='done') ... FAIL
+STOP final 125.0 200 SUCCEEDED
+test_link_and_hardlink_fail_closed (test_web_alarm_chat_recovery.Recovery.test_link_and_hardlink_fail_closed) ... ERROR
+test_one_owner_disk_full_and_queue_pressure (test_web_alarm_chat_recovery.Recovery.test_one_owner_disk_full_and_queue_pressure) ... FAIL
+test_partial_tail_replay_corruption_and_no_other_binding (test_web_alarm_chat_recovery.Recovery.test_partial_tail_replay_corruption_and_no_other_binding) ... FAIL
+test_writer_death_before_flush_restart_and_98_confirmed (test_web_alarm_chat_recovery.Recovery.test_writer_death_before_flush_restart_and_98_confirmed) ... FAIL
+
+======================================================================
+ERROR: test_link_and_hardlink_fail_closed (test_web_alarm_chat_recovery.Recovery.test_link_and_hardlink_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 114, in test_link_and_hardlink_fail_closed
+    os.link(other, self.path)
+PermissionError: [WinError 5] Отказано в доступе: '<scratch>\\b43265\\temp\\tmphx_lymr8\\outside' -> '<scratch>\\b43265\\temp\\tmphx_lymr8\\.ultra\\audit\\chat_7b1f7245b6be4e2b9ab0431c9afff683\\turn_540e09a6b49a77a084623d22e1065a2edd3f3216ea92366f6fc0474064049754\\ordinary.draft'
+
+======================================================================
+FAIL: test_crash_after_final_raw_before_cleanup (test_web_alarm_chat_recovery.HttpRecovery.test_crash_after_final_raw_before_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 214, in test_crash_after_final_raw_before_cleanup
+    self.assertTrue(path.is_file())
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_stop_cross_process_headers_body_pause_done_and_final_first (test_web_alarm_chat_recovery.HttpRecovery.test_stop_cross_process_headers_body_pause_done_and_final_first) (phase='pause')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 143, in test_stop_cross_process_headers_body_pause_done_and_final_first
+    self.stop_case(phase)
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 177, in stop_case
+    until(lambda:f.http(server,'GET',by_key,headers=read)[1].get('confirmed_bytes') == len('Ответ 🌱'.encode()))
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 30, in until
+    raise AssertionError("deadline")
+AssertionError: deadline
+
+======================================================================
+FAIL: test_stop_cross_process_headers_body_pause_done_and_final_first (test_web_alarm_chat_recovery.HttpRecovery.test_stop_cross_process_headers_body_pause_done_and_final_first) (phase='done')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 143, in test_stop_cross_process_headers_body_pause_done_and_final_first
+    self.stop_case(phase)
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 177, in stop_case
+    until(lambda:f.http(server,'GET',by_key,headers=read)[1].get('confirmed_bytes') == len('Ответ 🌱'.encode()))
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 30, in until
+    raise AssertionError("deadline")
+AssertionError: deadline
+
+======================================================================
+FAIL: test_one_owner_disk_full_and_queue_pressure (test_web_alarm_chat_recovery.Recovery.test_one_owner_disk_full_and_queue_pressure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 90, in test_one_owner_disk_full_and_queue_pressure
+    until(lambda:first.acked == 1)
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 30, in until
+    raise AssertionError("deadline")
+AssertionError: deadline
+
+======================================================================
+FAIL: test_partial_tail_replay_corruption_and_no_other_binding (test_web_alarm_chat_recovery.Recovery.test_partial_tail_replay_corruption_and_no_other_binding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 78, in test_partial_tail_replay_corruption_and_no_other_binding
+    self.assertEqual(rw.recover((*self.key[:-1],'2'*64)), ('','corrupt'))
+AssertionError: Tuples differ: ('', 'unavailable') != ('', 'corrupt')
+
+First differing element 1:
+'unavailable'
+'corrupt'
+
+- ('', 'unavailable')
++ ('', 'corrupt')
+
+======================================================================
+FAIL: test_writer_death_before_flush_restart_and_98_confirmed (test_web_alarm_chat_recovery.Recovery.test_writer_death_before_flush_restart_and_98_confirmed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 56, in test_writer_death_before_flush_restart_and_98_confirmed
+    until(lambda: draft.process and self.path.exists())
+  File "<scratch>\rec\test_web_alarm_chat_recovery.py", line 30, in until
+    raise AssertionError("deadline")
+AssertionError: deadline
+
+----------------------------------------------------------------------
+Ran 6 tests in 85.270s
+
+FAILED (failures=6, errors=1)
+OFFLINE_NETWORK_DENIALS=0
