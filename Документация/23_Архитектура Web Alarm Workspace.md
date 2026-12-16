@@ -1,77 +1,19 @@
-### 2026-10-26 / USER: переносимость Web Alarm Ultra с первого этапа (архитектурное требование, реализация OPEN)
-
-**Обязательный контракт:** общее приложение должно развёртываться на другом Windows-компьютере без изменения исходников; Workspace/TASK/Chat идентичности, история, учёт и recovery не привязаны намертво к диску/профилю. Корни Workspace и локальные registry — перепривязываемые machine-specific настройки с безопасной проверкой identity, path containment и полномочий. Абсолютные пути допустимы как локальная конфигурация, не как переносимый идентификатор. Данные/журналы не смешиваются с secrets, OS credentials, SID/ACL и сетевыми правилами: на другом хосте интеграции требуют нового разрешения и проверки. **Реальная clean-Windows установка и миграция NOT VERIFIED.**
-
-**Ownership:** №37 §2.4 определяет общую программу и этапы; №03 — модель данных; №19 — адаптеры и авторизации; этот №23 — неизменность серверной authority и границы безопасности WA4-R. №40 разводит А / Ultra Chat и Б / Web Alarm Core. Новых implementation TASK, прав на WA4-R, live/strict/rollback или разморозку MCP это дополнение не создаёт. При будущих задачах переносимость проверять по конкретным последствиям, а не по декларации.
-
-### 2026-10-20 / 🟨 AUD-01T-R: separate OFFLINE operator recovery, independent Windows test gate PASS; no production authority
-
-**Implemented source:** `web_alarm/transport_event_recovery.py` + 35 new `test_web_alarm_transport_event_recovery.py` methods, published by Claude (`CLAUDE-WA4-R-TRANSPORT-TAIL-RECOVERY-001`). `inspect` is a read-only plan; `apply` requires matching fingerprint and operator reason, rechecks under the existing transport writer lock, archives exact `original.bin` and `tail.bin` with fsync/read-back before atomic replacement by validated prefix; receipt stored outside log. Middle corruption, event-id conflict, ambiguous/unsafe tail, stale plan, questionable target => refusal. No server/API/auto-heal modifications; an excluded partial event's delivery remains UNKNOWN and is not replayed. Lock-free readers may transiently fail closed/impede replace on Windows: **stop Web Alarm first** for any future explicitly approved operator procedure. Process death testing is NOT power-loss/fsync-directory proof (PWR-01). Security boundary under deliberate path-swap remains open; `_proven_attempts` on retry verifies original/plan but not separate tail/receipt (follow-up oracle needed; original retains tail).
-
-[Independent Windows Actions #39461766337](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/39461766337) finished **5/5 successful jobs, 909/909 unique full PASS, 0 FAIL/ERROR/SKIP/isolation**, all 35 recovery tests PASS; ZIP-level/raw-case independently audited. Only diagnostic marker + CI 30→60 timeout in PR #17, DO NOT MERGE. Publication still has unredacted path fragments in some historical JSON error strings; correct in a separately approved privacy procedure preserving evidence history. Actual production use, W3, WARN/GATEWAY REQUIRED/STRICT/Final Audit NOT AUTHORIZED. **Overall WA4-R PARTIAL**, not system VERIFIED.
-
-### 2026-10-18 / R-MT + R-OP implementation status and authority — bounded review, WA4-R PARTIAL
-
-**SOURCE:** [published Claude repair / commit 366](https://github.com/maxrus82gm-svg/ag_llm/commit/2789587880bc79d10d8524773b2d87f7082d43c3); `CLAUDE-WA4-R-CRASH-CONSISTENCY-REPAIR-001`, evidence `Alarm/ALARM_TASK_SESSION/TASK_CLAUDE-WA4-R-CRASH-CONSISTENCY-REPAIR-001/`; 9/9 changed source/tests and six primary evidence artefacts independently SHA-256+byte matched, 142 manifest-listed artefacts present. **IMPLEMENTED ON GITHUB; not yet independently CI-gated or DONE/VERIFIED.** Claude-local final 874 = 873 PASS/1 known SKIP; no new W1 or user-approved W3.
-
-**R-MT / AUD-02b-R:** Existing MicrotaskRecord schema retained. Under mutation lock: first settle any pre-existing open microtask intents, then durable `MICROTASK_TRANSITION_INTENT` containing `from`, `to`, evidence and `basis_updated_at`, then CAS, then `MICROTASK_TRANSITION` referencing `intent_id`. On fresh-process reopen, deterministic `status==to` permits commit rebuilt from original durable intent; `status==from` **and unchanged updated_at** permits explicit `MICROTASK_TRANSITION_ABANDONED`; other contradictions are fail-closed/operator. `projection` reports pending/contradictory history; `closeout` is **pure gate**, does not write/reconcile evidence. Reconciliation occurs in `recover` and entry of relevant transitions/RC-6 status writes. New lifecycle event types: `MICROTASK_TRANSITION_INTENT`, `MICROTASK_TRANSITION_ABANDONED`, `MICROTASK_VERIFICATION_REAFFIRMED`. Existing completed TASKs are not rewritten by contract. `MICROTASK_VERIFICATION_UNPROVEN` prevents closeout if VERIFIED state has no recorded verification event.
-
-**Safe re-check semantics:** `POST /microtasks/{id}/reaffirm` accepts a *new* caller-supplied verification_evidence for an old unproven VERIFIED, only under task-operation/mutation locks and existing VERIFIED recovery gates; does not change status or execute any physical mutation; records `original_evidence_recorded=false`. The authoritative status may still read VERIFIED while **not being eligible for closeout**. This API verifies permissions/state constraints and presence of a claim; it does **not independently prove the real-world result**, so acceptance requires a genuine independent check under the existing trust model. On uncertainty remain blocked/ask operator.
-
-**R-OP / AUD-03:** Only saved `OperationRecord` in `INTENT`, rev1, valid v2 contract, with no receipt/settlement/progress event, may enter `INTENT_EVENT_PENDING`; reconstruct `OPERATION_INTENT` from the durable record under TASK-lock, mark `reconstructed_from_record`. The call that reconstructs refuses execution (409 `operation_intent_reconciled`), while an I/O failure that leaves durable intent returns 409 `operation_history_pending`. Unrecognized shapes and corrupt/conflicting history fail closed. Never use event reconstruction as proof of physical mutation; no automatic physical replay.
-
-**UNACCEPTED RELEASE GATES/RISKS:** W1 new exact-source Windows CI and separately USER-authorized W3 read-only live-storage preflight NOT RUN. PWR-01 power loss / directory durability, AUD-01T-R / AUD-02c / AUD-04 plus F-1 executor misleading error, F-2 TASK_COMPLETED missing after completion crash, F-3 rejected transition on completed TASK, F-4 old-executable rollback removes checks. This is published implementation behavior, **not unconditional architecture-wide VERIFIED or permission for WARN/GATEWAY REQUIRED/STRICT/Final Audit**. Existing authority, operation-write locks and normal RC/WA4-E safeguards remain in force; no automatic rollout.
-
-### 2026-10-17 / Crash consistency audit facts — contract not yet approved (AUD-02b-R / AUD-03)
-
-**INDEPENDENT BOUNDED EVIDENCE REVIEW:** [Claude research published](https://github.com/maxrus82gm-svg/ag_llm/commit/6256ac0cb072d4b40e04c506a8549dbfbf136f26); `CLAUDE-WA4-R-CRASH-CONSISTENCY-DESIGN-001` / `Alarm/ALARM_TASK_SESSION/TASK_CLAUDE-WA4-R-CRASH-CONSISTENCY-DESIGN-001/` verified 39/39 published manifest-file hashes and sizes, cross-read source and process-death/fresh-reopen probe oracles; agent-run 13 crash probes ×3 show 8 PASS/5 deliberately FAIL each time. No independent Windows reexecution, power loss or W1/W3 gates.
-
-**Authoritative facts:** microtask status CAS occurs before its `MICROTASK_TRANSITION`; verification evidence is in the event payload, not the persisted status. Real child-process death at this boundary leaves VERIFIED without audit event; the current projection checks readability of history but not the status/event correspondence, so fresh closeout may return COMPLETED without recorded verification evidence (**AUD-02b-R HIGH**, safety blocker). In `OperationStore.begin`, INTENT rev1 is persisted before `OPERATION_INTENT`; its missing event triggers `_validate_history` and makes a TASK-wide `list()` unreadable (**AUD-03 MEDIUM**, fail-closed availability blocker). A missing post-DONE operation event has different, intentionally tolerated semantics. RC-6 and manifest-store have status-write paths without matching microtask transition events; do not assume existing TASK history alone is a complete event-sourced state machine.
-
-**NOT YET ADOPTED:** Claude design candidates `R-OP` (limited recoverable INTENT_EVENT_PENDING from verified durable operation record) and `R-MT` (durable pre-CAS microtask transition intent carrying evidence, post-CAS commit, explicit pending/contradiction and closeout blockers). They are **PROPOSAL / USER DECISION PENDING**, not an implemented contract. Future implementation must cover every state writer and preserve legacy compatibility; compatibility probes confirm only narrow current-reader behavior, not production-wide mixed-version rollback. Automatic roll-forward/abandon and legacy VERIFIED without evidence require separate explicit policy approval. Filesystem rename/power-loss risk PWR-01 remains NOT TESTED; no authority for silent history repair or permission elevation. Existing RC/recovery invariants and WA4-R rollout restrictions unchanged.
-
-### WA4-R 2026-10-17 / Global transport and microtask-event integrity — implementation review boundary
-
-**IMPLEMENTED / LIMITED REVIEW ONLY:** [published commit #354](https://github.com/maxrus82gm-svg/ag_llm/commit/3fd942b783ea36b969f801045c7f3ec550689a44); Claude `CLAUDE-WA4-R-AUD01T02B-REPAIR-001` report in `Alarm/ALARM_TASK_SESSION/TASK_CLAUDE-WA4-R-AUD01T02B-REPAIR-001/`. Independent GitHub source/evidence/integrity review checked six modified source/test files (SHA-256 and sizes) and report artefacts; no new verifier runtime run or clean CI. **WA4-R PARTIAL**, not WARN/STRICT-ready.
-
-**Global transport evidence `transport_event_store.py`:** physical-LF framed JSONL; CRLF-compatible historical reads; U+0085/U+2028/U+2029 escaped on new writes; invalid UTF-8/schema/JSON or unterminated tail fails closed. Serial `read → replay/conflict check → append` under interprocess transport lock; writing one record and `fsync` failure attempts truncate-back/flush under lock, reporting failed rollback explicitly. Existing readers remain lock-free. A process crash during append can still leave an incomplete tail (**AUD-01T-R OPEN**): no automatic trimming or authority to discard evidence. Global full-log parse on each append is O(n); no large-history benchmark or rotation gate.
-
-**Per-TASK lifecycle/history `state_machine.py` + `event_checkpoint_store.py`:** entry and mutation-lock checks refuse already unreadable history before CAS/prepare, including rejection-event paths; unencodable text fails before writes. The normal status CAS and transition event append are held in one mutation-lock section; VERIFIED retains operation TASK-lock/verification gate; ACTIVE retains recovery/activation authority. TASK history append now has separate leaf interprocess events-lock, with lock-free inspection. After CAS, an event I/O failure is reported **as an already-committed status** (`event_recorded=false` plus `history_error`), not as an undone transition. This is an observation of current code, **not** an atomic status+event guarantee across process death.
-
-**UNRESOLVED AUTHORITY/EVIDENCE GAPS:** AUD-02b-R can lose its event after persisted CAS on process death; AUD-03 analogous durable INTENT/event gap; AUD-02c report endpoint can append to history with an invalid middle line; AUD-04 pre-validation lock creation. Do not infer reconciliation from a green transition response or a replay receipt alone; require explicit persistent correlation/fail-closed blockers and independent crash-phase proof in a future separately approved design. Release gates W1 exact-source Windows CI and W3 separately authorized read-only live-storage scan remain NOT RUN. Existing 23 authority, snapshots, ownership and recovery rules are unchanged.
-
-### WA4-R task-event history integrity — 2026-10-16 implementation / bounded evidence acceptance
-
-**SOURCE:** [user commit #352](https://github.com/maxrus82gm-svg/ag_llm/commit/7778c9e255ee6982391c58e30c77d89f296cd0e0) / Claude `CLAUDE-WA4-R-AUD010205-REPAIR-001` report + tests + evidence. **INDEPENDENT ChatGPT BOUNDED SOURCE/EVIDENCE ACCEPTED** for AUD-01/02/05, no independent full Windows execution or new clean CI. Claude-reported 822 = 821 PASS / 0 FAIL / 0 ERROR / 1 SKIP; repair 20/20, 4/4 RAM mutants, R-006 11/11, quality 12/12, focused 3×172 and bounded race 5×2 PASS. Existing historical FAIL unchanged. WA4-R **PARTIAL**; only bounded OBSERVE accepted, WARN/GATEWAY REQUIRED/STRICT/Final Audit **NOT AUTHORIZED**.
-
-**Implemented contract AUD-01:** an event record ends at a physical LF (CRLF read-compatible); U+0085/U+2028/U+2029 inside JSON values are escaped by new writer, and older valid raw-Unicode records remain readable. Blank, malformed UTF-8/JSON/schema, wrong task identity and unterminated last record fail-closed; neither reader nor writer silently repairs history; lone CR is not a separator. This applies ONLY to per-TASK `event_checkpoint_store.py`, not global transport evidence.
-
-**AUD-02 admission:** `OperationStore.begin()` under existing task serialization/mutation locks first checks history readability, before persisting new payload/INTENT/event. No durable artifacts on an already-unreadable history at admission, but crash/I/O between persisted INTENT and event still belongs to AUD-03. **AUD-05:** `ProjectionService.build()` includes `HISTORY_UNREADABLE` blocker even without operations, mapped to closeout `PROJECTION_HISTORY_UNREADABLE`; healthy history basis/fingerprint unchanged, `STATUS_WRITTEN_NOT_MOVED` rejects move, `MOVED_STATUS_PENDING` may complete status-only with `event_recorded=false` (commit point already passed). Lock-free transient partial-line reads may produce safe provisional refusal. History scans add overhead; large-histories benchmark NOT RUN.
-
-**OPEN findings:** AUD-01T HIGH in `web_alarm/transport_event_store.py`: global transport JSONL reader splits U+2028 payloads, blocking future reads/writes, and an unterminated tail can splice with append; two red TEMP probes. AUD-02b MEDIUM in `web_alarm/state_machine.py`: microtask status can persist before history append refusal; one red TEMP probe. Both **not repaired**. Prior AUD-03 crash INTENT/event orphan and AUD-04 pre-validation lock creation still OPEN. Claude's next task candidate is scoped engineering on 01T/02b, assigned manually by user. Clean CI exact SHA and explicit read-only live-storage preflight are separate future gates.
-
 # Архитектура Web Alarm Workspace
 
-### Future integration direction / 2026-10-14 — USER APPROVED STRATEGY, NOT GO
-
-Target product concept: **Web Alarm Ultra**. One authoritative TASK/state/mutation/recovery/evidence control plane (Web Alarm) plus reusable Ultra AI services (Planner, Executor, Dredd, model registry, compressor and context/token-budget logic) through explicit, versioned adapters. Neither reuse of Ultra state as a second authority nor unreviewed import of Tkinter runtime into Web Alarm is authorized. Required pre-integration analysis: map IDs, lifecycle, persistence/backup, agent permissions, model transports, audit receipts and migration/rollback; preserve Tkinter fallback until web alternative verified. Multi-model round table and Codex/MCP are future options, not delivered integrations. The current Web Alarm WA4-R delivery plan/gates are unchanged.
-
-### Verified bounded OBSERVE / 2026-10-13
-
-**CURRENT VERIFIED UPDATE / 2026-10-13 / WEB_07 / CODEX-WA4-R-001:** bounded read-only **OBSERVE ACCEPTED WITH OPEN RISKS** after independent source/HTTP/CLI/test review and GitHub Windows job-log verification. Pinned source `7caee3af61679f963eb90a323e57a1015f9a565e`; Actions [38229502661](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/38229502661), rerun job `115156352428`: WA4-A 167/167, WA4-O 29/29, OBSERVE 228/228, closeout diagnostic 20/20 (80 rounds), JS 23/23, full Web Alarm 750/750 PASS (zero FAIL/ERROR/SKIP). Astra [38258103453](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/38258103453), job `115156365504`: P1–P3 3/3 and focused 103/103 PASS. Workflow artifacts and job logs confirmed; original artifact ZIP payloads not independently unpacked in this closeout. **Only bounded on-demand observation is accepted**, not filesystem watching, writer attribution, mutation gateway, enforcement, lifecycle transition or global STRICT acceptance. `DONE` receipts are historical evidence only, not proof of current bytes. F1 RC-5 Windows closeout, F2 direct-close vs MutationExecutor, F3 WA-017 crash race remain OPEN; historical CI failures are not erased by green reruns. `CODEX-WA4-R-001-DIAG-01` establishes a controlled native WinError 5 safe pre-move refusal, **not** the root cause or terminal invariants of the original red CI. WA4-R overall **IN PROGRESS / STRICT NOT VERIFIED**. **NEXT SAFE ACTION:** separately authorize F1–F3 deterministic raw-state/fresh-process evidence or next bounded rollout decision; **no automatic WARN / GATEWAY REQUIRED / STRICT / Final Audit**. Prior `NOT STARTED / NOT ASSIGNED` lines below are preserved as historical snapshots and superseded by this current update.
-
-**Authority boundary:** observe is an on-demand, bounded, read-only comparison of existing stores and current microtask manifest; not a filesystem watcher or proof of external writer identity. Historical receipt correlation never elevates permission. This is architectural status, not a claim of system-wide strict enforcement.
-
+**16.12.2026 · границы серверного ядра.** Сервер владеет состоянием задачи, разрешениями, операциями, подтверждениями и восстановлением. Чат владеет перепиской. Появление текста в браузере не меняет состояние файловой операции. Состав Студии — №46, PR-401–403.
 
 ## Статус документа
 
-**ARCHITECTURAL SOURCE / PARTIAL IMPLEMENTATION — WA-1…WA-3, RC-0…RC-6, WA4-E + WA4-A / CODEX-WA4-A-001 DONE / VERIFIED (independent Windows CI focused 166/166, full 689/689, smoke 5/5, 2026-10-11). WA4-O/R NOT ASSIGNED.**
+Здесь хранятся правила Workspace и обязательные свойства реализации. При изменении протокола или формата хранения сверяются переходы состояний, блокировки, проверки снимка, повтор по ID и восстановление. Состояние задачи должно переживать закрытие чата и перезапуск сервера.
 
-WA-1 и WA-2 реализованы и проверены полностью. WA-3.1–WA-3.7 также DONE / VERIFIED с fresh-process recovery evidence. Старый literal combined post-change disconnect criterion **не получил PASS задним числом**: по утверждённому RT-001 он закрыт как `SUPERSEDED / DEFERRED`, а его смысл перенесён в отдельный WA4-A deterministic lost-response acceptance, теперь DONE / VERIFIED (без retroactive PASS старого real Remote criterion). Канонический маршрут: `RC-0 → RC-1 → RC-2 → RC-3 → RC-4 → RC-5 → RC-6 → WA4-E → WA4-A → WA4-O → WA4-R`. RC-0…RC-4 завершены и независимо проверены. RC-5 после WA-016 независимо принят 2026-10-09: closeout согласован с RC-6 settlement; закрытая TASK показывает read-only NEXT. RC-6 завершён после цепочки независимых проверок и Repair #1…\#4B/WA-014; его итог проверен ChatGPT по GitHub, без собственного запуска тестов. WA4-E реализован и независимо принят; WA4-A independently accepted; следующий кандидат WA4-O (UX/Ops) требует отдельной пользовательской TASK. RC-1 добавил durable Operation Contract v2; RC-2 — persistent Resolver; RC-3 — persistent canonical-target claims, interprocess conflict gate и mutation-boundary CAS; RC-4 — tracked safe rollback; RC-5 — projection/inspection; RC-6 — bounded project recovery/resume. Authoritative physical mutation executor реализован в `web_alarm/mutation_executor.py`; это не означает завершения WA4-O/R или strict rollout.
+### Хранение и восстановление
 
-Этот документ является каноническим владельцем архитектуры Web Alarm Workspace. Его нужно проверять и обновлять при любом подтверждённом изменении протокола, state machine, структуры TASK/микрозадач, snapshot/recovery-механики, правил replay protection, хранения или роли Web Alarm Server.
+- Реестр рабочих областей отделяет постоянную идентичность от локального пути. При переносе подтверждаются владелец, новый путь, права и состояние незавершённых операций. Требования к переносимости — №37 §2.4.
+- Журналы событий задачи и транспорта разбиваются по физическому LF. Пустая, повреждённая или оборванная запись исключает безопасную дозапись. Диагностика отделена от восстановления. Для ремонта конца журнала оператор сначала сверяет отпечаток, сохраняет исходные байты и отдельно подтверждает действие.
+- Для перехода микрозадачи сохраняются намерение, исходная версия, новое состояние и доказательство. Изменение проверяет версию под блокировкой. Незавершённое намерение и противоречие сверяются при восстановлении. Повторное подтверждение ранее неполного VERIFIED требует нового доказательства и не запускает файловое действие.
+- Для INTENT без первого события допускается только узкое восстановление из записи операции с проверенным контрактом, ревизией и отсутствием признаков исполнения. Конфликт или неполное доказательство требуют сверки. Действия наблюдения OBSERVE читают данные по запросу и не выдают полномочий.
+- Надёжность при физической потере питания, смена цели во время чтения, сценарии перемещения файлов и эксплуатационный допуск восстановления оцениваются отдельно по №24. Серверные проверки и защита данных действуют и при потерянном ответе.
 
-Порядок реализации, крупные этапы, критерии приёмки и их статус принадлежат отдельному документу `24_План реализации Web Alarm Workspace`. Связка документов намеренная: `23` отвечает на вопрос **«что строим и какие правила обязаны сохраняться»**, а `24` — **«в каком порядке и как именно это реализуем»**.
 
 ### Обсуждение архитектурных вопросов
 
@@ -623,11 +565,7 @@ Independent GitHub review WA-014 2026-10-08: PASS по коду и сохран�
 
 Этот документ описывает архитектуру и правила системы, а не конкретный порядок её реализации.
 
-Программа внедрения уже вынесена в [[24_План реализации Web Alarm Workspace]]. В начале `24` хранится короткая карта крупных этапов, а ниже — подробная реализация каждого этапа, критерии приёмки и контрольные точки.
-
-Фактическая история выполненных больших задач и микрозадач этой ветки ведётся отдельно в [[25_Журнал Web Alarm Workspace - выполненные задачи и аудит]]. В `25` попадает только подтверждённый результат выполнения и проверки, а не будущий план.
-
-До начала реализации этот документ остаётся архитектурным источником идеи, а не утверждением о работающей функции.
+Открытые требования и критерии завершения — [[24_План реализации Web Alarm Workspace|№24]]. Поиск исторических решений WA, RC и результатов проверок по ID — №06 и `reports/ASTRA-WUA-STUDIO-RELEASE-20261216-001/evidence/history.json`. Реальные наблюдения об обрывах — №26.
 
 ### FUTURE — масштабируемая многоэтапная программа TASK
 
@@ -653,25 +591,7 @@ Web Alarm должен сохранять возможность масштаб�
 
 ## 24. Связь в Obsidian
 
-В графе Obsidian для этой ветки достаточно минимальной цепочки:
-
-```text
-00_Главная - карта проекта
-        ↓
-37_Старт перехода - Web Alarm Ultra
-        ↓
-44_Заморожен — ChatGPT Desktop MCP, НЕ серверный Workspace
-        ↓
-23_Архитектура Web Alarm Workspace
-        ├──→ 24_План реализации Web Alarm Workspace
-        ├──→ 25_Журнал Web Alarm Workspace - выполненные задачи и аудит
-        └──→ 26_Журнал наблюдений Remote - обрывы, transport и recovery evidence
-```
-
-Документ `26` — технический evidence-журнал реальных Remote-обрывов и recovery-наблюдений; он специально подключён к графу только здесь, как дочерний источник фактов для Web Alarm architecture.
-
-Дополнительные Wiki Links из `23`, `24`, `25` и `26` на остальные архитектурные документы не создавать, чтобы не превращать граф проекта в плотную сетку. Связанные темы при необходимости упоминаются обычным текстом.
-
+План Студии №37 ведёт к архитектуре Workspace, отсюда открывается №24. Исторические ID остаются текстовыми адресами.
 ## Итог
 
 Web Alarm Workspace — это внешняя рабочая память, протокол, журнал, restore points и диспетчер состояния TASK для длительной работы Web ChatGPT с реальными локальными проектами.
@@ -685,7 +605,9 @@ Web Alarm Workspace — это внешняя рабочая память, пр�
 **сделать потерю Chat или Remote локальной проблемой текущего этапа, а не потерей всей TASK.**
 
 
-## 23. Controlled real Remote disconnect acceptance evidence
+## Приложение. Проверки обрыва связи и восстановления
+
+Исторические свидетельства на дату проверки. Действующие критерии собраны в №24.
 
 WA-3.7 provides the live controlled acceptance proof for the Remote recovery architecture. The authoritative passing incident is `WA37-CTRL-002` / `INC-WA37-CTRL-002`.
 
@@ -722,4 +644,4 @@ ROLLBACK_STAGE_PROTECTED with protected_state=ROLLBACK_ACCEPTED blocks closeout 
 
 **Integrity gate:** `web_alarm/operation_contract.py` проверяет action↔kind, revision/status/receipt, expected post match/EOL; `web_alarm/operation_store.py` связывает record/Workspace/TASK с обязательной `OPERATION_INTENT` и существующими transition/execution events до replay/выполнения. Противоречия или отсутствие начального intent → fail-closed, не automatic healing. Record persisted **до** завершающего события — отсутствующий terminal tail при durable receipt возможен после crash, но присутствующие события обязаны согласовываться. Исторический receipt **не current physical proof**, ADOPT/new mutation требуют собственной актуальной проверки.
 
-**Evidence:** №259 `b009f803`, `reports/CODEX-WA4-A-001/report.md`; Windows GitHub PR №5 [38135287346](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/38135287346) focused 166/166, full 689/689, smoke 5/5, zero failures/errors/skips/guard violations; первоначальная ошибка CI №260 устранена infra-only №261 `9ad29853`. P-2/P-3/P-4/R-1…R-4, неатомарность move, отсутствие реального Remote disconnect, неаутентифицированные согласованные подмены журнала и performance больших history — НЕ закрыты. WA4-O only USER GO; WA4-R NOT ASSIGNED.
+**Evidence:** №259 `b009f803`, `reports/CODEX-WA4-A-001/report.md`; Windows GitHub PR №5 [38135287346](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/38135287346) focused 166/166, full 689/689, smoke 5/5, zero failures/errors/skips/guard violations; первоначальная ошибка CI №260 устранена infra-only №261 `9ad29853`. P-2/P-3/P-4/R-1…R-4, неатомарность move, отсутствие реального Remote disconnect, неаутентифицированные согласованные подмены журнала и performance больших history — НЕ закрыты.

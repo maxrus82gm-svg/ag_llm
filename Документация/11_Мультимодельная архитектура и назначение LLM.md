@@ -2,7 +2,7 @@
 
 ## Статус документа
 
-Архитектура мультимодельного фундамента и будущих расширений.
+**16.12.2026 · Студия Нейрополис.** В EVM есть профили API, каталог и отдельные назначения. Модель сохраняется для каждого чата. Нативный GigaChat, Cloud.ru и локальный Client используют общий маршрут обычного чата. Текущие возможности — №46 PR-204, PR-301–303. Источники — H-CODEX-000036, H-CODEX-000063, H-CODEX-000076, №06.1. Общее описание ролей ниже также относится к исходной Ultra.
 
 **Связанная тема:** `44_Заморожен.md` — только пауза интеграции ChatGPT Desktop ↔ MCP; мультимодельная архитектура и Model Registry не заморожены. Ссылка дана текстом, без дополнительного ребра в графе Obsidian.
 
@@ -14,14 +14,12 @@
 
 Исследовательская конфигурация: сервер 48 ГБ RAM и RTX 3070 8 ГБ, игровые службы DayZ/Valheim; одна LLM CPU/RAM (например KAT), вторая CUDA/RAM (Qwen), отдельные экземпляры и порты, учёт CPU/GPU/RAM/VRAM/KV-cache, планировщик и очередь. Наличие моделей в RAM и одновременная активная генерация — разные требования; жизнеспособность ещё НЕ ДОКАЗАНА. Приоритет после завершения №37/Ultra Chat: локальные LLM → Codex adapter → Blueprint multi-agent по №43. ChatGPT Desktop MCP №39/44 остаётся FROZEN; любые реализации отдельно по USER GO.
 
-### CURRENT IMPLEMENTATION STATUS
-
-Фактически сейчас:
+### Назначения в исходной Ultra
 
 - Model Registry и GigaChat multi-model transport реализованы;
 - MAIN CHAT, COMPRESSOR, PLANNER и VERIFIER имеют отдельные model assignments; Verifier default — `gigachat_3_pro`, Planner default — `gigachat_ultra`;
 - Compressor выполняет отдельный model call; Chat хранит Working Representation, а normal Planner-enabled Executor после TASK 139 получает task-scoped role context вместо автоматической полной Chat history;
-- универсальный Provider Adapter, Local Provider, per-Chat assignment, Agent Profiles / Context Policy и Coordinator остаются будущими.
+- универсальный адаптер для всех ролей, Agent Profiles / Context Policy и Coordinator остаются самостоятельными направлениями.
 
 MM.0–MM.4 реализованы в коде и покрыты tests. Будущие роли и провайдеры ниже помечены как целевая архитектура.
 
