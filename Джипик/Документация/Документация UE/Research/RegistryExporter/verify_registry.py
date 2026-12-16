@@ -18,6 +18,21 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
+_ASCII_FOLD = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+
+
+def fold_category_counts(counts):
+    # Unreal's FString keys aggregate case variants; preserve original row spelling.
+    # Limit this QA normalization to ASCII rather than merging unrelated Unicode names.
+    if not isinstance(counts, dict) or not all(isinstance(k, str) and type(n) is int and n >= 0
+                                               for k, n in counts.items()):
+        raise ValueError("invalid exported_per_category")
+    result = Counter()
+    for category, count in counts.items():
+        result[category.translate(_ASCII_FOLD)] += count
+    return result
+
+
 def validate(folder: Path, expected_version: str):
     require(not any(folder.glob("*.part")), "capture has unfinished .part files")
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
@@ -73,12 +88,17 @@ def validate(folder: Path, expected_version: str):
     require(rows > 0, "empty registry is not an accepted capture")
     for field, observed in (("exported", rows), ("missing_id_candidate", missing_id),
                             ("templates_attempted", attempted), ("templates_present", with_template),
-                            ("rows_with_pins", with_pins), ("exported_per_category", dict(categories))):
+                            ("rows_with_pins", with_pins)):
         require(manifest.get(field) == observed, f"counter mismatch: {field}")
+    declared_categories = manifest.get("exported_per_category")
+    category_case_aliases = declared_categories != dict(categories)
+    require(fold_category_counts(declared_categories) == fold_category_counts(categories),
+            "counter mismatch: exported_per_category")
     if manifest["mode"] == "registry_only":
         require(attempted == 0, "unexpected template sampling")
     # Duplicate identity candidates are reported, not deleted or conflated.
     return {"version": version, "run_id": r, "rows": rows, "by_category": dict(sorted(categories.items())),
+            "category_case_aliases": category_case_aliases, "category_groups": len(fold_category_counts(categories)),
             "duplicate_id_candidates": sum(v > 1 for v in ids.values()),
             "without_identity": missing_id, "templates_with_pins": with_pins,
             "runtime_independent_verification": False}

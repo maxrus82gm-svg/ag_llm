@@ -77,3 +77,15 @@ class CaptureTest(unittest.TestCase):
         self.man.update(mode="registry_plus_template_sample", templates_attempted=1, templates_present=1, rows_with_pins=1)
         self.write()
         self.assertEqual(validate(self.root, "5.8")["templates_with_pins"], 1)
+
+    def test_ascii_case_alias(self):
+        second = dict(self.row, category="synthetic Category")
+        self.man.update(discovered=2, exported=2, exported_per_category={"Synthetic Category": 2})
+        self.write([self.row,second])
+        self.assertTrue(validate(self.root, "5.8")["category_case_aliases"])
+
+    def test_unrelated_category_is_not_merged(self):
+        self.man["exported_per_category"] = {"Different Category": 1}
+        self.write()
+        with self.assertRaisesRegex(ValueError, "counter mismatch"):
+            validate(self.root, "5.8")
