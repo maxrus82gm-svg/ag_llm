@@ -2,7 +2,8 @@
 
 TASK GIPIK-UE-KNOWLEDGE-20261216-001 v2.0 · 16.12.2026 · пилот, не принятый формат SQLite.
 
-- [5.8 — Transform (JSONL)](UE_5.8/transform.jsonl) · [5.9 — Transform (JSONL)](UE_5.9/transform.jsonl).
+- Пакеты Blueprint: [5.8](UE_5.8/blueprint.jsonl) · [5.9](UE_5.9/blueprint.jsonl). Это исходные факты для последующей систематизации, не готовая БД.
+- Контрольный пример: [5.8 — Transform (JSONL)](UE_5.8/transform.jsonl) · [5.9 — Transform (JSONL)](UE_5.9/transform.jsonl).
 - [Источники и правила хранения](Sources/README.md) · [карта охвата](Research/COVERAGE.md) · [изменения версий](Changelog/README.md) · [пакет на проверку](Handoff/README.md).
 - [Самостоятельная очередь UE](Research/QUEUE.md) · [черновики UE](Research/DRAFTS.md) · [чистовые итоги UE](Research/SUMMARY.md).
 
