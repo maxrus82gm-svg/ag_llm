@@ -58,7 +58,7 @@ External API E1: H66 shared editor/template CRUD, protected DPAPI/native OAuth, 
 
 ### Shared local plan / coordination gate
 
-[[34.1_Общий план развития WUA и Colibri]] — единственный физический канон HOME. PLAN_READ HOME 16.12.2026 00:44 +05 SHA e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954, both MVP1 IN_PROGRESS unchanged. LOCAL-PLAN-01 before TASK/значимый результат/closeout, helper lock/CAS only own row; archive after both ACCEPTED. №34.1/34.1.1 local-only, no publish/copy/force add. GitHub-first GPT/GPT_2_local, owner merge main; no stash/reset/clean on dirty overlap. №08/18.
+34.1_Общий план развития WUA и Colibri — единственный физический канон HOME. PLAN_READ HOME 16.12.2026 00:44 +05 SHA e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954, both MVP1 IN_PROGRESS unchanged. LOCAL-PLAN-01 before TASK/значимый результат/closeout, helper lock/CAS only own row; archive after both ACCEPTED. №34.1/34.1.1 local-only, no publish/copy/force add. GitHub-first GPT/GPT_2_local, owner merge main; no stash/reset/clean on dirty overlap. №08/18.
 
 ### Открытые продолжения, которые нельзя потерять
 
