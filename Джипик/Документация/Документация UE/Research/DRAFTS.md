@@ -98,3 +98,8 @@ _Перенесено в [карту охвата](COVERAGE.md#bp-03-pin-instanc
 <a name="bp-03-implicit-target"></a>
 _Перенесено в [карту охвата](COVERAGE.md#bp-03-implicit-target) после сверки 17.12.2026._
 
+<a name="bp-03-pcg-cross-surface"></a>
+**BP-03 · 17.12.2026 · проход 00:30 ЕКБ · PCG → Blueprint · документальная проверка**<br>
+**Результат.** Официальные справочники [UE 5.8](https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-framework-node-reference-in-unreal-engine?application_version=5.8) и [UE 5.9](https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-framework-node-reference-in-unreal-engine) оба отдельно описывают `Execute Blueprint` как узел PCG Graph. Он вызывает `Execute` или `Execute With Context` на новом экземпляре выбранного подкласса `UPCGBlueprintElement`. Это связь между поверхностями, а не подтверждение, что узел присутствует в меню K2 или что он заменяет отдельные Blueprint-операции.<br>
+**Самопроверка.** [Схема 5.8](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/PCGEditor/UPCGEditorGraphSchema) отдельно показывает `GetGraphContextActions` и `GetPaletteActions`. Документация узла 5.9 подтверждает поверхность PCG, но не конкретную C++-сигнатуру её редактора в 5.9, список пинов, фильтры или полноту. Справочник не перечень фактического меню установленной сборки; не переносить счётчик PCG в итог K2.<br>
+**Дальше.** После первого контроля Possess и отдельного разрешения на живой проход: в обеих сборках сравнить пустой PCG Graph и выбранный тестовый подкласс на размещённом `Execute Blueprint`. Снять меню PCG, пины и выбранный класс как наблюдения отдельно от меню BP. Не предсказывать появление пинов. Редактор не запускался.
