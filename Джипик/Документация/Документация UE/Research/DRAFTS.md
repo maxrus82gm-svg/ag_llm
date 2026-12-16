@@ -106,3 +106,9 @@ _Перенесено в [карту охвата](COVERAGE.md#bp-03-implicit-ta
 
 <a name="bp-03-module-state"></a>
 Сверено 17.12.2026 в 03:30 ЕКБ → [карта охвата](COVERAGE.md#bp-03-module-state).
+
+<a name="bp-03-pcg-action-sources"></a>
+**BP-03 · 17.12.2026 · проход 03:30 ЕКБ · происхождение действий PCG · документальная проверка**<br>
+**Результат.** Схема PCG в [5.8](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/PCGEditor/UPCGEditorGraphSchema?application_version=5.8) и [5.9](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/PCGEditor/UPCGEditorGraphSchema) документирует отдельные защищённые методы для нативных и Blueprint-элементов, Settings, Data Asset, Subgraph, Extra и Named Reroute Usage. `GetGraphActions` и `GetSettingsElementActions` принимают признак контекстного вызова. Это ориентиры для охвата, не доказательство, что каждый метод вызывается в каждом меню, и не публичные входы для экспортёра.<br>
+**Самопроверка.** [Контракт фильтра 5.8](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/PCGEditor/FPCGActionsFilter?application_version=5.8) показывает граф, тип элементов, настройку редактора и проверку категории; самостоятельная страница типа для 5.9 не подтверждена, хотя схема 5.9 явно использует его. Не переносить поля фильтра между версиями. Документация не даёт фактических составов палитры и меню, в частности для ассетов проекта.<br>
+**Дальше.** После Possess и отдельного разрешения брать действия через фактическую схему редактора: палитра, меню пустого места, меню от типизированного пина. В тестовом проекте добавить один собственный PCG Blueprint-элемент и подграф, фиксировать наличие до/после и контекст. Не выводить происхождение действия из имени категории и не суммировать эти наблюдения как отдельные узлы. Новый запуск и выгрузка не проводились.
