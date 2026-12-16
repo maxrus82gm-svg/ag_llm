@@ -88,3 +88,9 @@ _Перенесено после повторной сверки в [карту 
 
 <a name="bp-03-rigvm-surfaces"></a>
 _Перенесено после повторной сверки в [карту охвата](COVERAGE.md#bp-03-rigvm-surfaces)._
+
+<a name="bp-03-menu-vs-filter"></a>
+**BP-03 · 16.12.2026 21:31 UTC+5 · меню Blueprint и результат отдельного фильтра · документальная проверка**<br>
+**Результат.** Проба №832 вызвала `FBlueprintActionFilter`; она не снимала готовое контекстное меню. Epic описывает меню от пина в [5.8](https://dev.epicgames.com/documentation/unreal-engine/blueprint-best-practices-in-unreal-engine?application_version=5.8) и [5.9](https://dev.epicgames.com/documentation/unreal-engine/blueprint-best-practices-in-unreal-engine?lang=en-US). В [Kismet API 5.8](https://dev.epicgames.com/documentation/unreal-engine/API/Editor/Kismet/FBlueprintActionMenuUtils/MakeContextMenu?application_version=5.8) `MakeContextMenu` собирает меню из набора фильтров и принимает `bIsContextSensitive`, `ClassTargetMask` и контекст. Сигнатуру именно 5.9 подтвердить не удалось; отсутствие страницы не доказывает удаления. [Справка IsFiltered 5.8](https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Editor/BlueprintGraph/FBlueprintActionFilter/IsFiltered) противоречиво указывает `false` в обеих ветвях, поэтому не использовать эту строку как единственный критерий интерпретации.<br>
+**Контроль.** К существующим четырём парам Possess добавить отдельное наблюдение фактического меню с включённым Context Sensitive: без выделения и от того же пина, с неизменными классом Blueprint, графом и выделением прочих объектов. Если зафиксированы программный фильтр и меню, сохранять их раздельно, а ответ `CanCreateConnection` — отдельно от обоих. При несовпадении не объявлять узел удалённым; сначала проверить настройки и источник пункта.<br>
+**Дальше.** Первая живая проверка по-прежнему Possess в обеих изолированных сборках, только после отдельного разрешения. Ни результат меню, ни значения новых сравнений не измерялись.
