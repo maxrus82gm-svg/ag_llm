@@ -1613,7 +1613,12 @@ def _read_handle_bounded(anchor, parts, limit, fd):
             raise StorageReadError("unsafe_storage_link")
         if st.st_size > limit:
             raise StorageReadError("too_large")
-        data = _read_up_to(fd, limit + 1)
+        # A limit of several MiB is common even for a 500-byte record.
+        # Allocate against the verified size. Keep the growth probe and the
+        # original hard ceiling for files changing while they are being read.
+        data = _read_up_to(fd, st.st_size + 1)
+        if len(data) > st.st_size and st.st_size < limit:
+            data += _read_up_to(fd, limit + 1 - len(data))
         if len(data) > limit:
             raise StorageReadError("too_large")
         return data
@@ -1808,6 +1813,40 @@ def _history_order(items):
     return tuple(ordered), tuple(duplicates)
 
 
+_cold_history_slot = threading.Lock()
+
+
+def _cold_history_reads(anchor, parts, sizes):
+    """Overlap first opens only. Each worker uses the same no-follow handle checks."""
+    if os.name != "nt" or len(sizes) < 96 or not _cold_history_slot.acquire(False):
+        return {}
+    try:
+        # Worker threads cannot inherit an impersonated reader's access.
+        # Fail back to serial reads unless this thread has no access token.
+        token = wintypes.HANDLE()
+        advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+        if advapi.OpenThreadToken(ctypes.c_void_p(-2), 8, True, ctypes.byref(token)):
+            _winapi.CloseHandle(token.value)
+            return {}
+        if ctypes.get_last_error() != 1008:  # ERROR_NO_TOKEN
+            return {}
+        from concurrent.futures import ThreadPoolExecutor
+
+        def read(mid):
+            try:
+                # The sum of listed sizes was checked before starting. Never
+                # let concurrent growth multiply the request's byte budget.
+                data, stamp = _history_file(anchor, parts + (mid + ".json",), sizes[mid], None)
+                return data, stamp
+            except StorageReadError as error:
+                return error.code, None
+
+        with ThreadPoolExecutor(max_workers=6, thread_name_prefix="chat-raw") as pool:
+            return dict(zip(sizes, pool.map(read, sizes)))
+    finally:
+        _cold_history_slot.release()
+
+
 def read_chat_history_bounded(
     workspace_root: str | Path,
     chat_id: str,
@@ -1887,6 +1926,10 @@ def read_chat_history_bounded(
         raise StorageReadError("history_too_large", limit="bytes")
     budget = limits.max_history_bytes
     scan = cache.start((os.getpid(), anchor.final, workspace_id, chat_id)) if cache is not None else None
+    cold = {}
+    if scan and scan.prior is None and len(candidates) >= 96:
+        lengths = {name[:-5]:size for name, kind, size in entries if kind == "file" and name.endswith(".json")}
+        cold = _cold_history_reads(anchor, messages_parts, {mid:lengths[mid] for mid in candidates})
     records = {}
     seen = scan.records if scan else records
     for message_id in candidates:
@@ -1898,7 +1941,14 @@ def read_chat_history_bounded(
         try:
             if scan:
                 prior = scan.previous(message_id)
-                data, stamp = _history_file(anchor, parts, cap, prior)
+                if cold:
+                    data, stamp = cold.pop(message_id)
+                    if isinstance(data, str):
+                        if data == "too_large":
+                            raise StorageReadError("history_changed")
+                        raise StorageReadError(data)
+                else:
+                    data, stamp = _history_file(anchor, parts, cap, prior)
                 if data is None:
                     budget -= prior.length
                     scan.records[message_id] = prior

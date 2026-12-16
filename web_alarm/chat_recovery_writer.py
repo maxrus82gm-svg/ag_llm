@@ -6,6 +6,7 @@ draft, acknowledges groups after fsync and exits on EOF, including parent death.
 from __future__ import annotations
 
 import hashlib
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -26,6 +27,8 @@ import context_storage as core
 INTERVAL_MS = 250
 BATCH_BYTES = 32768
 QUEUE_BYTES = 524288  # largest accepted ordinary answer
+BACKLOG_BYTES = 16 * QUEUE_BYTES
+BACKLOG_SLOTS = 32
 _HEADER = struct.Struct(">II")
 _DIGEST = 32
 _MAX_FILE = QUEUE_BYTES * (1 + _HEADER.size + _DIGEST)
@@ -186,22 +189,118 @@ def _serve(source, sink):
 
 
 class Backlog:
-    """Only unsaved tails after a disk fault, scoped to one application.
+    """Reserve before acceptance. Keep original frame boundaries for disk-only replay.
 
-    Never holds adapters or credentials. Read access still requires a validated
-    Turn and its exact original binding. A confirmed RAW always wins.
+    The budget counts accepted UTF-8 bytes. One uint32 per nonempty frame
+    bounds the extra retained boundary data to four times that budget, even
+    for an adversarial one-byte stream. Never evict another attempt.
     """
-    def __init__(self):
-        self.lock = threading.Lock()
+    def __init__(self, *, capacity=BACKLOG_BYTES, slots=BACKLOG_SLOTS, validate=None):
+        self.lock = threading.Condition()
         self.items = {}
-        self.evicted = False
+        self.capacity, self.slots = capacity, slots
+        self.reserved = {}
+        self.validate = validate
+        self.worker = None
+        self.stopped = False
+        self.retry_lock = threading.Lock()
+        self.evicted = False  # compatibility with the H86 diagnostic
+
+    def _fits(self, amount, ticket=None):
+        free = self.capacity - sum(len(v[0]) for v in self.items.values()) - sum(self.reserved.values())
+        return (amount <= free + self.reserved.get(ticket, 0)
+                and len(self.items) + len(self.reserved) - (ticket in self.reserved) < self.slots)
+
+    @contextlib.contextmanager
+    def reserve(self, ticket, amount):
+        with self.lock:
+            if (self.stopped or ticket in self.reserved or not 0 < amount <= QUEUE_BYTES
+                    or not self._fits(amount)):
+                raise BufferError("recovery_buffer_full")
+            self.reserved[ticket] = amount
+        try:
+            yield
+        finally:
+            with self.lock:
+                self.reserved.pop(ticket, None)
 
     def remember(self, draft):
+        frames = [part.encode("utf8") for part in draft.parts if part]
+        data = b"".join(frames)
+        ends = b"".join(struct.pack(">I", len(f)) for f in frames)
         with self.lock:
-            self.items[draft.key] = ("".join(draft.parts), draft.confirmed)
-            if len(self.items) > 16:
-                self.items.pop(next(iter(self.items)))
-                self.evicted = True
+            current = self.items.get(draft.key)
+            if current is not None:
+                if current[:2] != (data, ends):
+                    raise ValueError("conflicting_draft")
+                return
+            ticket = draft.key[:4]
+            if not self._fits(len(data), ticket):
+                raise BufferError("recovery_buffer_full")
+            self.reserved.pop(ticket, None)
+            self.items[draft.key] = (data, ends, draft.confirmed)
+            if self.validate and not self.worker and not self.stopped:
+                self.worker = threading.Thread(target=self._work, name="chat-draft-retry", daemon=True)
+                try:
+                    self.worker.start()
+                except RuntimeError:
+                    self.worker = None  # The copy remains accessible even at thread exhaustion.
+
+    def _work(self):
+        delay = 3
+        while True:
+            with self.lock:
+                if self.stopped or not self.items:
+                    self.worker = None
+                    return
+                self.lock.wait(delay)
+                if self.stopped:
+                    self.worker = None
+                    return
+            self.retry()
+            delay = min(30, delay * 2)
+
+    def retry(self):
+        # Never dispatch a Turn here. Reopen only under the verified immutable
+        # identity. A changed or unavailable Workspace retains the unsaved copy.
+        with self.retry_lock:
+            with self.lock:
+                keys = tuple(self.items)
+            for key in keys:
+                with self.lock:
+                    pending = self.items.get(key)
+                    if self.stopped:
+                        return
+                if not pending:
+                    continue
+                try:
+                    if self.validate and not self.validate(key):
+                        continue
+                    data, lengths, confirmed = pending
+                    writer = Draft(key)
+                    pos = 0
+                    for (n,) in struct.iter_unpack(">I", lengths):
+                        writer.publish(data[pos:pos+n].decode("utf8"), defer=True)
+                        pos += n
+                    writer.finish()
+                    writer.thread.start()
+                    complete = writer.drain()
+                    with self.lock:
+                        if self.items.get(key) is pending:
+                            if complete and writer.confirmed == pos == len(data):
+                                del self.items[key]
+                            elif writer.confirmed > confirmed:
+                                self.items[key] = (data, lengths, writer.confirmed)
+                except (OSError, ValueError, RuntimeError, core.StorageReadError):
+                    continue
+
+    def close(self):
+        with self.lock:
+            self.stopped = True
+            self.lock.notify_all()
+            worker = self.worker
+        if worker:
+            worker.join()
 
     def forget(self, key):
         with self.lock:
@@ -211,7 +310,7 @@ class Backlog:
         with self.lock:
             pending = self.items.get(key)
         if pending:
-            return dict(draft_answer=pending[0], confirmed_bytes=pending[1], recovery_status="unsaved")
+            return dict(draft_answer=pending[0].decode("utf8"), confirmed_bytes=pending[2], recovery_status="unsaved")
         text, state = recover(key)
         if not text and state == "missing":
             return {}
@@ -220,7 +319,7 @@ class Backlog:
 
     def unsaved(self):
         with self.lock:
-            return bool(self.items) or self.evicted
+            return bool(self.items)
 
 
 class Draft:
@@ -238,7 +337,7 @@ class Draft:
         self.metrics = dict(writes=0, depth=0, lag_bytes=0, age_ms=0, restarts=0)
         self.thread = threading.Thread(target=self._pump, name="chat-draft", daemon=True)
 
-    def publish(self, text):
+    def publish(self, text, *, defer=False):
         data = text.encode("utf8")
         with self.signal:
             if not data:
@@ -251,7 +350,7 @@ class Draft:
             self.pending.append((time.monotonic(), data))
             self.metrics["depth"] = max(self.metrics["depth"], len(self.pending))
             self.metrics["lag_bytes"] = max(self.metrics["lag_bytes"], self.size - self.confirmed)
-            if len(self.parts) == 1:
+            if len(self.parts) == 1 and not defer:
                 try:
                     self.thread.start()
                 except RuntimeError:

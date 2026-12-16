@@ -1,0 +1,216 @@
+{
+  "final": {
+    "hash": "75d2f8b919f3d5ce67df502e69637e4c3315ed8fe8a3586efd777698e9e4ddce",
+    "files": 465,
+    "diff_to_delivery": [
+      "test_web_alarm_chat_recovery_browser.cjs"
+    ],
+    "delta_lf": {
+      "context_storage.py": "e23975c05955d47f1ee0e8ad3d46c367a20b19051247a4ab07dd1ec35f9a209c",
+      "rt002_multimodel_reconciliation.json": "38aee721e6e04ae5cc8beb533d6f5cc2996497b759cd146b4658248858e5d19d",
+      "test_web_alarm_chat_recovery.py": "56701f34af940e809083fe9810c9bfbe906ad011e05992364a8f94f4c1f2704e",
+      "test_web_alarm_chat_recovery_browser.cjs": "b9c458bf610eaeb2e076271b08f4d37bde170b03b6d5dfeef182e7bc49a5eb60",
+      "test_web_alarm_ultra_chat_ui.js": "6fdafe2007ede92e565b4e310a683bd754135d1ee525ce61b6867c75616767f4",
+      "web_alarm/chat_recovery_writer.py": "93afeebf33675fc76fb4bce9f5b986a3823c29ae05ce6320aa533a225019455d",
+      "web_alarm/ordinary_provider.py": "96d4366373584f6b3f03ea4092ee92f83e6c803cfb7a448d1b61aa4931658b92",
+      "web_alarm/server.py": "39ad6c7050036cbdb2bb895dde323101c54e03357ea96b4909210bdd6cffab35",
+      "web_alarm/turn_service.py": "d6ae805d570deaaefd3ab3aac54fcb7e95be6e8d03411ee887f1b6c9667414c7",
+      "web_alarm/ui.py": "9c0ed32500be5a2388d1cbad346baf21bdd0d2aec4913a018a250a0fa30249ae",
+      "web_alarm/ultra_chat.py": "d9101b72fef61f28711b7e7eaf40375754b0f55eb2396aaeaf082eaa6911fb2d"
+    }
+  },
+  "rec2": {
+    "hash": "df22096641ce357f70217ce460ac0572080e74cb7e0357408996ae877424dfa0",
+    "files": 464,
+    "diff_to_delivery": [
+      "rt002_multimodel_reconciliation.json",
+      "test_web_alarm_chat_recovery.py",
+      "test_web_alarm_chat_recovery_browser.cjs",
+      "test_web_alarm_ultra_chat_ui.js",
+      "web_alarm/chat_recovery_writer.py",
+      "web_alarm/ordinary_provider.py",
+      "web_alarm/server.py",
+      "web_alarm/turn_service.py",
+      "web_alarm/ui.py",
+      "web_alarm/ultra_chat.py"
+    ],
+    "delta_lf": {
+      "context_storage.py": "e23975c05955d47f1ee0e8ad3d46c367a20b19051247a4ab07dd1ec35f9a209c",
+      "web_alarm/chat_recovery_writer.py": "6028a621772e28258d4778fffecbd85288edd3522302705213377bc7f5d51443",
+      "web_alarm/ordinary_provider.py": "aa129d05efd93693d47c0354bc385a843892e67375cc52a45ffb9522fd60d0cd",
+      "web_alarm/server.py": "1eec129a1ed641c863073fc4d9122bae753d60338275721b28ef8bc3d7439506",
+      "web_alarm/turn_service.py": "bd0fadf302d845f986d2a4f3755dd0b9a336fee9ce0c5957d844269c6179744e",
+      "web_alarm/ui.py": "54cdea3330aaa32e763863b0beefeaa56e1ebf7e757409c1e291576f38321bb6"
+    }
+  },
+  "base": {
+    "hash": "a099f1feacc4b42b4c97f3e7ab08f444be6ee1abfd49fc525e6d7a21089f5318",
+    "files": 464,
+    "diff_to_delivery": [
+      "context_storage.py",
+      "rt002_multimodel_reconciliation.json",
+      "test_web_alarm_chat_recovery.py",
+      "test_web_alarm_chat_recovery_browser.cjs",
+      "test_web_alarm_ultra_chat_ui.js",
+      "web_alarm/chat_recovery_writer.py",
+      "web_alarm/ordinary_provider.py",
+      "web_alarm/server.py",
+      "web_alarm/turn_service.py",
+      "web_alarm/ui.py",
+      "web_alarm/ultra_chat.py"
+    ],
+    "delta_lf": {}
+  },
+  "rec": {
+    "hash": "760e2ab90f348c02b8383809dc58e7a4b310dcba87f022015cc323f5910a01a1",
+    "files": 464,
+    "diff_to_delivery": [
+      "rt002_multimodel_reconciliation.json",
+      "test_web_alarm_chat_recovery.py",
+      "test_web_alarm_chat_recovery_browser.cjs",
+      "test_web_alarm_ultra_chat_ui.js",
+      "web_alarm/chat_recovery_writer.py",
+      "web_alarm/ordinary_provider.py",
+      "web_alarm/server.py",
+      "web_alarm/turn_service.py",
+      "web_alarm/ui.py",
+      "web_alarm/ultra_chat.py"
+    ],
+    "delta_lf": {
+      "context_storage.py": "e23975c05955d47f1ee0e8ad3d46c367a20b19051247a4ab07dd1ec35f9a209c",
+      "web_alarm/chat_recovery_writer.py": "6028a621772e28258d4778fffecbd85288edd3522302705213377bc7f5d51443",
+      "web_alarm/ordinary_provider.py": "aa129d05efd93693d47c0354bc385a843892e67375cc52a45ffb9522fd60d0cd",
+      "web_alarm/server.py": "1eec129a1ed641c863073fc4d9122bae753d60338275721b28ef8bc3d7439506",
+      "web_alarm/turn_service.py": "c91cef045a0f276eb6f3dbb98def8b703d748ca5369d73f6075c8c67b80606b2"
+    }
+  },
+  "cold": {
+    "hash": "b075f5ed2adc06a8b8bc76d5bfb846d3fd94c73241d2ab713849220e240a8cd9",
+    "files": 464,
+    "diff_to_delivery": [
+      "rt002_multimodel_reconciliation.json",
+      "test_web_alarm_chat_recovery.py",
+      "test_web_alarm_chat_recovery_browser.cjs",
+      "test_web_alarm_ultra_chat_ui.js",
+      "web_alarm/chat_recovery_writer.py",
+      "web_alarm/ordinary_provider.py",
+      "web_alarm/server.py",
+      "web_alarm/turn_service.py",
+      "web_alarm/ui.py",
+      "web_alarm/ultra_chat.py"
+    ],
+    "delta_lf": {
+      "context_storage.py": "e23975c05955d47f1ee0e8ad3d46c367a20b19051247a4ab07dd1ec35f9a209c"
+    }
+  },
+  "drift": {
+    "hash": "27c2b839a2d3257423501262b8fc1a9763df2f26f47ecce2a872b5aac4662686",
+    "files": 465,
+    "diff_to_delivery": [
+      "rt002_multimodel_reconciliation.json",
+      "test_web_alarm_chat_recovery.py",
+      "test_web_alarm_chat_recovery_browser.cjs",
+      "web_alarm/chat_recovery_writer.py",
+      "web_alarm/ordinary_provider.py",
+      "web_alarm/turn_service.py"
+    ],
+    "delta_lf": {
+      "context_storage.py": "e23975c05955d47f1ee0e8ad3d46c367a20b19051247a4ab07dd1ec35f9a209c",
+      "test_web_alarm_chat_recovery.py": "f59879fadc87414e25e5b7d8094075b667e4daaf0b74b0976e8041a215159f62",
+      "test_web_alarm_chat_recovery_browser.cjs": "b9c458bf610eaeb2e076271b08f4d37bde170b03b6d5dfeef182e7bc49a5eb60",
+      "test_web_alarm_ultra_chat_ui.js": "6fdafe2007ede92e565b4e310a683bd754135d1ee525ce61b6867c75616767f4",
+      "web_alarm/chat_recovery_writer.py": "6028a621772e28258d4778fffecbd85288edd3522302705213377bc7f5d51443",
+      "web_alarm/ordinary_provider.py": "aa129d05efd93693d47c0354bc385a843892e67375cc52a45ffb9522fd60d0cd",
+      "web_alarm/server.py": "39ad6c7050036cbdb2bb895dde323101c54e03357ea96b4909210bdd6cffab35",
+      "web_alarm/turn_service.py": "4ab5661647491825a96db14c01a9df94e149590a3b70d81582427db02b88adc6",
+      "web_alarm/ui.py": "9c0ed32500be5a2388d1cbad346baf21bdd0d2aec4913a018a250a0fa30249ae",
+      "web_alarm/ultra_chat.py": "d9101b72fef61f28711b7e7eaf40375754b0f55eb2396aaeaf082eaa6911fb2d"
+    }
+  },
+  "checked": {
+    "hash": "39d47e07fd74055e84f4371bdb30e110ad04b6e3c068fc797e4e9e4a4ce2b25b",
+    "files": 465,
+    "diff_to_delivery": [],
+    "delta_lf": {
+      "context_storage.py": "e23975c05955d47f1ee0e8ad3d46c367a20b19051247a4ab07dd1ec35f9a209c",
+      "rt002_multimodel_reconciliation.json": "38aee721e6e04ae5cc8beb533d6f5cc2996497b759cd146b4658248858e5d19d",
+      "test_web_alarm_chat_recovery.py": "56701f34af940e809083fe9810c9bfbe906ad011e05992364a8f94f4c1f2704e",
+      "test_web_alarm_chat_recovery_browser.cjs": "df5b0df8fe924b8ff2bb641c11707ad002b24bc5cb22583fc078c6c4d1788745",
+      "test_web_alarm_ultra_chat_ui.js": "6fdafe2007ede92e565b4e310a683bd754135d1ee525ce61b6867c75616767f4",
+      "web_alarm/chat_recovery_writer.py": "93afeebf33675fc76fb4bce9f5b986a3823c29ae05ce6320aa533a225019455d",
+      "web_alarm/ordinary_provider.py": "96d4366373584f6b3f03ea4092ee92f83e6c803cfb7a448d1b61aa4931658b92",
+      "web_alarm/server.py": "39ad6c7050036cbdb2bb895dde323101c54e03357ea96b4909210bdd6cffab35",
+      "web_alarm/turn_service.py": "d6ae805d570deaaefd3ab3aac54fcb7e95be6e8d03411ee887f1b6c9667414c7",
+      "web_alarm/ui.py": "9c0ed32500be5a2388d1cbad346baf21bdd0d2aec4913a018a250a0fa30249ae",
+      "web_alarm/ultra_chat.py": "d9101b72fef61f28711b7e7eaf40375754b0f55eb2396aaeaf082eaa6911fb2d"
+    }
+  },
+  "phase2": {
+    "hash": "b87d2d01d847cba8b6dd4a2a3ee177002c899667d58defff746d9010ab2ae787",
+    "files": 465,
+    "diff_to_delivery": [
+      "rt002_multimodel_reconciliation.json",
+      "test_web_alarm_chat_recovery.py",
+      "test_web_alarm_chat_recovery_browser.cjs",
+      "test_web_alarm_ultra_chat_ui.js",
+      "web_alarm/chat_recovery_writer.py",
+      "web_alarm/ordinary_provider.py",
+      "web_alarm/turn_service.py"
+    ],
+    "delta_lf": {
+      "context_storage.py": "e23975c05955d47f1ee0e8ad3d46c367a20b19051247a4ab07dd1ec35f9a209c",
+      "test_web_alarm_chat_recovery.py": "f59879fadc87414e25e5b7d8094075b667e4daaf0b74b0976e8041a215159f62",
+      "test_web_alarm_chat_recovery_browser.cjs": "b9c458bf610eaeb2e076271b08f4d37bde170b03b6d5dfeef182e7bc49a5eb60",
+      "web_alarm/chat_recovery_writer.py": "6028a621772e28258d4778fffecbd85288edd3522302705213377bc7f5d51443",
+      "web_alarm/ordinary_provider.py": "aa129d05efd93693d47c0354bc385a843892e67375cc52a45ffb9522fd60d0cd",
+      "web_alarm/server.py": "39ad6c7050036cbdb2bb895dde323101c54e03357ea96b4909210bdd6cffab35",
+      "web_alarm/turn_service.py": "bd0fadf302d845f986d2a4f3755dd0b9a336fee9ce0c5957d844269c6179744e",
+      "web_alarm/ui.py": "9c0ed32500be5a2388d1cbad346baf21bdd0d2aec4913a018a250a0fa30249ae",
+      "web_alarm/ultra_chat.py": "d9101b72fef61f28711b7e7eaf40375754b0f55eb2396aaeaf082eaa6911fb2d"
+    }
+  },
+  "phase": {
+    "hash": "493c125776c19252b474f8668954f83869d031cb0355faa12714635635f17a15",
+    "files": 465,
+    "diff_to_delivery": [
+      "rt002_multimodel_reconciliation.json",
+      "test_web_alarm_chat_recovery.py",
+      "test_web_alarm_chat_recovery_browser.cjs",
+      "test_web_alarm_ultra_chat_ui.js",
+      "web_alarm/chat_recovery_writer.py",
+      "web_alarm/ordinary_provider.py",
+      "web_alarm/turn_service.py"
+    ],
+    "delta_lf": {
+      "context_storage.py": "e23975c05955d47f1ee0e8ad3d46c367a20b19051247a4ab07dd1ec35f9a209c",
+      "test_web_alarm_chat_recovery.py": "4028fa7e60a84fa636e8e0b58b019571515ab78ad9e591cf87b2685c37f21531",
+      "test_web_alarm_chat_recovery_browser.cjs": "b9c458bf610eaeb2e076271b08f4d37bde170b03b6d5dfeef182e7bc49a5eb60",
+      "web_alarm/chat_recovery_writer.py": "6028a621772e28258d4778fffecbd85288edd3522302705213377bc7f5d51443",
+      "web_alarm/ordinary_provider.py": "aa129d05efd93693d47c0354bc385a843892e67375cc52a45ffb9522fd60d0cd",
+      "web_alarm/server.py": "39ad6c7050036cbdb2bb895dde323101c54e03357ea96b4909210bdd6cffab35",
+      "web_alarm/turn_service.py": "bd0fadf302d845f986d2a4f3755dd0b9a336fee9ce0c5957d844269c6179744e",
+      "web_alarm/ui.py": "9c0ed32500be5a2388d1cbad346baf21bdd0d2aec4913a018a250a0fa30249ae",
+      "web_alarm/ultra_chat.py": "d9101b72fef61f28711b7e7eaf40375754b0f55eb2396aaeaf082eaa6911fb2d"
+    }
+  },
+  "red": {
+    "hash": "8f072b1102bf142f507997d8375010f565f95028178a8c51a956f086733eed90",
+    "files": 465,
+    "diff_to_delivery": [
+      "rt002_multimodel_reconciliation.json",
+      "test_web_alarm_chat_recovery_browser.cjs"
+    ],
+    "delta_lf": {
+      "context_storage.py": "e23975c05955d47f1ee0e8ad3d46c367a20b19051247a4ab07dd1ec35f9a209c",
+      "test_web_alarm_chat_recovery.py": "56701f34af940e809083fe9810c9bfbe906ad011e05992364a8f94f4c1f2704e",
+      "test_web_alarm_chat_recovery_browser.cjs": "b9c458bf610eaeb2e076271b08f4d37bde170b03b6d5dfeef182e7bc49a5eb60",
+      "test_web_alarm_ultra_chat_ui.js": "6fdafe2007ede92e565b4e310a683bd754135d1ee525ce61b6867c75616767f4",
+      "web_alarm/chat_recovery_writer.py": "93afeebf33675fc76fb4bce9f5b986a3823c29ae05ce6320aa533a225019455d",
+      "web_alarm/ordinary_provider.py": "96d4366373584f6b3f03ea4092ee92f83e6c803cfb7a448d1b61aa4931658b92",
+      "web_alarm/server.py": "39ad6c7050036cbdb2bb895dde323101c54e03357ea96b4909210bdd6cffab35",
+      "web_alarm/turn_service.py": "d6ae805d570deaaefd3ab3aac54fcb7e95be6e8d03411ee887f1b6c9667414c7",
+      "web_alarm/ui.py": "9c0ed32500be5a2388d1cbad346baf21bdd0d2aec4913a018a250a0fa30249ae",
+      "web_alarm/ultra_chat.py": "d9101b72fef61f28711b7e7eaf40375754b0f55eb2396aaeaf082eaa6911fb2d"
+    }
+  }
+}

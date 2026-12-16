@@ -1265,7 +1265,10 @@ class _JsonHandler(BaseHTTPRequestHandler):
             raise ApiError(400, "invalid_json", "request body is not valid UTF-8 JSON") from exc
 
     def _send_json(self, status: int, payload: Mapping[str, Any]) -> None:
-        raw = json.dumps(_jsonable(dict(payload)), ensure_ascii=False, indent=2).encode("utf-8")
+        # Frequent cursor reads do not need indentation on every repeated field.
+        compact = self.command == "GET" and "/turns/by-key/" in self.path
+        options = {"separators": (",", ":")} if compact else {"indent": 2}
+        raw = json.dumps(_jsonable(dict(payload)), ensure_ascii=False, **options).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
@@ -1689,6 +1692,42 @@ def offline_test_models():
             for model in list_model_specs() if model.enabled and model.provider == "gigachat" and not model.is_local]
 
 
+class _StudioServer(ThreadingHTTPServer):
+    """The launcher and local instance registration are independent startup steps."""
+    _launch = _instance = None
+    _resumed = False
+
+    def _resume_registered_chat(self):
+        service = self.web_alarm_ultra_chat
+        if (not self._resumed and getattr(service, "_registered_standard", lambda: False)()):
+            self._resumed = True
+            service.resume_standard()
+
+    @property
+    def web_alarm_launch(self):
+        return self._launch
+
+    @web_alarm_launch.setter
+    def web_alarm_launch(self, launch):
+        self._launch = launch
+        self._resume_registered_chat()
+
+    @property
+    def web_alarm_instance(self):
+        return self._instance
+
+    @web_alarm_instance.setter
+    def web_alarm_instance(self, instance):
+        self._instance = instance
+        self._resume_registered_chat()
+
+    def server_close(self):
+        drafts = getattr(getattr(self, 'web_alarm_ultra_chat', None), '_drafts', None)
+        if drafts:
+            drafts.close()
+        super().server_close()
+
+
 def create_server(
     api: WebAlarmApi,
     *,
@@ -1726,7 +1765,7 @@ def create_server(
         pass
 
     picker = FolderPicker(enabled=enable_folder_picker and host in LOOPBACK_HOSTS, timeout=folder_picker_timeout)
-    server = ThreadingHTTPServer((host, port), Handler)
+    server = _StudioServer((host, port), Handler)
     server.daemon_threads = True
     server.web_alarm_shutdown_tracker = {'condition': threading.Condition(), 'active': 0, 'stopping': False}  # type: ignore[attr-defined]
     server.web_alarm_api = api  # type: ignore[attr-defined]

@@ -3380,3 +3380,32 @@ test('Limits: metadata errors are distinct from transport errors, without reflec
   assert.doesNotMatch(h.el('chatTurnStatus').textContent,/private/);
   assert.equal(h.el('chatInput').value,'?');assert.equal(h.run('turnPending()'),null)
 });
+
+test('Recovery pressure refuses admission without losing the input or replaying on reload',async()=>{
+  const storage=new Map();
+  const routes=ordinaryRoutes(true,{[S5_TURN]:()=>({httpError:true,status:409,
+    data:{error:{code:'recovery_buffer_full'}}})});
+  const h=harness({routes,storage});await settle();
+  h.el('chatInput').value='ещё 🌱';h.el('chatInput').oninput();await h.el('chatSend').onclick();
+  assert.match(h.el('chatTurnStatus').textContent,/Модели не отправлено.*пока не сохранена/);
+  assert.equal(h.run('turnPending()'),null);
+  const next=harness({routes,storage});await settle();
+  assert.equal(next.el('chatInput').value,'ещё 🌱');
+  assert.equal(echoPosts(next),0);
+});
+
+test('Copy an earlier unsaved tail only from its own verified attempt',async()=>{
+  const id='turn_'+'d'.repeat(64),user=msg(1,'user','old','interrupted',{
+    recovery_status:'unsaved',draft_turn_id:id});
+  let owner=user.message_id,copied='';
+  const h=harness({routes:ordinaryRoutes(true,{[MESSAGES_A]:()=>page([user,msg(2,'user','new','request')]),
+    [S5_TURN+'/'+id]:()=>({state:'UNKNOWN',turn_id:id,user_message_id:owner,draft_answer:'first 98 next 2'})})});
+  await settle();
+  h.context.navigator.clipboard.writeText=async t=>{copied=t};
+  assert.match(h.items()[0].textContent,/Часть ответа пока не сохранена/);
+  assert.doesNotMatch(h.items()[1].textContent,/Часть ответа/);
+  const copy=h.items()[0].children.find(n=>n.textContent==='Копировать черновик ответа');
+  await copy.onclick();assert.equal(copied,'first 98 next 2');
+  copied='';owner=msg(2).message_id;
+  await copy.onclick();assert.equal(copied,'');assert.equal(echoPosts(h),0);
+});

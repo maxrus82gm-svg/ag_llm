@@ -3690,7 +3690,8 @@ const LIMIT_REASONS={
   limit_metadata:'Метаданные чата превышают лимит. Проверьте настройки чата или начните новый чат.',
   request_too_large:'Превышен размер HTTP POST вместе с полями и экранированием JSON. Сократите вопрос.',
   offline_history_invalid:'Историю чата не удалось проверить. Проверьте файлы или начните новый чат.',
-  test_chat_busy:'В этом чате уже выполняется запрос. Дождитесь его завершения.'
+  test_chat_busy:'В этом чате уже выполняется запрос. Дождитесь его завершения.',
+  recovery_buffer_full:'Часть ответа пока не сохранена. Проверьте свободное место и дождитесь записи черновиков.'
 };
 let limitState=null,limitRevision=0;
 function utf8Size(value){
@@ -4069,12 +4070,16 @@ function pollColibriProgress(base,scope,key){
       if(pending?.key!==key)return;
       const result=await readTurnByKey(base,pending,chat.messages,progress);
       if(!current())return;
+      const updating=external&&progress&&result.progress_from===progress.cursor&&pending.accepted&&
+        chatTurn.state==='ATTEMPTING'&&chat.liveUser===result.user_message_id&&
+        result.state==='ATTEMPTING'&&!result.cancel_requested;
       if(external&&result.state==='ATTEMPTING'&&!result.cancel_requested&&
          typeof result.partial_answer==='string'&&Number.isSafeInteger(result.progress_cursor)&&result.progress_cursor>0){
         progress={id:result.turn_id,assistant:result.assistant_message_id,cursor:result.progress_cursor};
       }else progress=null;
       if((chatTurn.ordinary||isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&result.idempotency_key===key){
-        showTurn(result,true);
+        if(updating)renderColibriProgress(result);
+        else showTurn(result,true);
         if(!TURN_PENDING.includes(result.state)){await loadChatHistory(false);return}
         if(result.state!=='ATTEMPTING'&&!chatTurn.sending.has(scope)&&++waiting>=8)return;
       }
@@ -4086,7 +4091,8 @@ function pollColibriProgress(base,scope,key){
     }
     // Poll promptly until first content. Once text is flowing, ask for
     // new fragments only. A failed read retains the last verified cursor.
-    if(current())colibriProgressTimer=setTimeout(next,external&&!misses?65:750);
+    if(current())colibriProgressTimer=setTimeout(next,external&&!misses?65:
+      external&&chatTurn.sending.has(scope)&&misses<=2?150:750);
   };
   colibriProgressTimer=setTimeout(next,cloud?160:400);
 }
@@ -4838,6 +4844,25 @@ function chatMessage(m){
     const button=element('button','Копировать','msg-copy');button.type='button';button.title='Копировать сообщение';button.setAttribute('aria-label','Копировать сообщение');
     button.onclick=async()=>{try{await navigator.clipboard.writeText(m.text);status.textContent='Скопировано'}catch(_){status.textContent='Не удалось скопировать. Выделите текст вручную.'}};
     footer.append(button,status);li.append(footer);
+    if(m.role==='user'&&/^turn_[a-f0-9]{64}$/.test(m.draft_turn_id)){
+      const warn=element('span',m.recovery_status==='unsaved'?'Часть ответа пока не сохранена.':'Прерванный ответ · черновик','warn');
+      const draft=element('button','Копировать черновик ответа');
+      draft.type='button';
+      draft.onclick=async()=>{
+        const epoch=chat.epoch;
+        try{
+          const current=await chatGet(turnBase()+'/'+m.draft_turn_id);
+          if(epoch!==chat.epoch)return;
+          if(current.turn_id!==m.draft_turn_id||current.user_message_id!==m.message_id||
+             !['UNKNOWN','FAILED'].includes(current.state)||typeof current.draft_answer!=='string'||!current.draft_answer)
+            throw Error('draft unavailable');
+          await navigator.clipboard.writeText(current.draft_answer);
+          status.textContent='Черновик скопирован';
+          if(current.recovery_status==='confirmed')warn.textContent='Прерванный ответ · черновик';
+        }catch(_){status.textContent='Не удалось скопировать черновик. Проверьте состояние запроса.'}
+      };
+      li.append(warn,draft);
+    }
   }
   if(m.role==='assistant'&&m.metrics){
     const u=m.metrics.usage||{}, count=k=>Number.isSafeInteger(u[k])&&u[k]>=0?String(u[k]):'—';

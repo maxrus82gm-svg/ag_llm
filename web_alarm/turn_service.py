@@ -514,6 +514,15 @@ class TurnService(AgentTurnSupport):
             raise ValueError('Damaged offline request binding')
         from .cloudru_transport import BASE_URL, MODEL, MODEL_ID, MODE, REAL_MODE, bound_model
         admission = turn.get("ordinary_admission", {})
+        if type(admission) is not dict:
+            raise ValueError('Damaged admission')
+        if admission.get('provider_mode') in ('REAL','CLOUDRU_REAL'):
+            if (type(admission.get('wire_bytes')) is not int or admission['wire_bytes'] <= 0
+                    or not isinstance(admission.get('wire_sha256'), str)
+                    or not re.fullmatch('[a-f0-9]{64}', admission['wire_sha256'])
+                    or type(admission.get('policy')) is not dict
+                    or type(snapshot.get('context')) is not list or type(snapshot.get('limits')) is not dict):
+                raise ValueError('Incomplete persisted request proof')
         if refs["model_ref"].startswith("cloudru_") or admission.get("provider_mode") in (MODE, REAL_MODE):
             # Old v2 admissions predate profile_id and only support the original model.
             expected = (bound_model(admission["profile_id"], snapshot["model"].get("provider_model_id"))
@@ -857,7 +866,71 @@ class TurnService(AgentTurnSupport):
             return self._view(root, self._load(root, turn['workspace_id'], turn['chat_id'], turn['turn_id']))
         return view
 
-    def _settle_offline(self, root, turn):
+    def _verified_success(self, root, turn, payload):
+        """Check committed proof without a credential, current model selection or sender."""
+        from .ordinary_chat_test_adapter import OfflineTestAdapter
+        from . import cloudru_transport
+        import ordinary_chat_service as chat
+        import ultra_budget_policy as policy
+        from ultra_budget_ledger import BudgetLedger
+
+        admission = turn['ordinary_admission']
+        text = self._raw(root, turn, 'user')['original_text']
+        snapshot = turn['prepared']
+        request = OfflineTestAdapter.restore(snapshot, turn['references'], text)
+        if admission.get('provider_mode') in ('CLOUDRU_REAL', 'CLOUDRU_OFFLINE'):
+            if not cloudru_transport.verify(request, model=request.model):
+                return False
+            wire = policy.serialize_request_body(cloudru_transport.payload(request))
+        else:
+            if request != chat.prepare_request(model_id=turn['references']['model_ref'],
+                    context=snapshot['context'], user_text=text, context_ref=request.context_ref,
+                    limits=request.limits):
+                return False
+            body = request.payload
+            if admission.get('stream') is True:
+                body = {**body, 'stream': True}
+            wire = policy.serialize_request_body(body)
+        receipt, saved = BudgetLedger(root, turn['workspace_id']).reservation(turn['attempt_id'])
+        record = receipt.record
+        usage = payload['usage']
+        if usage.get('status') != 'complete':
+            return False
+        counts = {k: usage[k] for k in ('prompt_tokens','completion_tokens','total_tokens')}
+        if usage.get('precached_prompt_tokens') is not None:
+            counts['precached_prompt_tokens'] = usage['precached_prompt_tokens']
+        status, expected, _ = policy.validate_usage(counts)
+        return (not turn['cancel_requested'] and status == 'KNOWN'
+                and receipt.record.attempt_id == turn['attempt_id']
+                and record.state == policy.KNOWN_TERMINAL and not record.anomalies
+                and record.terminal_events == (('completed', expected),)
+                and record.provider_model_id == request.model.provider_model_id
+                and admission['wire_bytes'] == len(wire)
+                and admission['wire_sha256'] == hashlib.sha256(wire).hexdigest()
+                and saved == self._bound_envelope(turn, admission, wire, request.model))
+
+    def resume_ordinary(self, root, workspace_id, chat_id, turn_id, registered):
+        """Startup only. Recheck the index candidate under both ownership and publication locks."""
+        from .colibri_owner_lease import claim, OwnerLeaseBusy, OwnerLeaseUnavailable
+        with self._read_session(root, workspace_id, chat_id):
+            candidate = self._load(root, workspace_id, chat_id, turn_id)
+            if (candidate['schema_version'] != 2 or candidate['state'] != 'ATTEMPTING'
+                    or candidate['cancel_requested']
+                    or candidate.get('ordinary_admission', {}).get('provider_mode') not in ('REAL','CLOUDRU_REAL')):
+                return
+            terminal = self._offline_evidence(candidate, self._records(root, candidate))
+            if not terminal or terminal[0] != 'SUCCEEDED':
+                return
+        try:
+            with claim(root, turn_id), self._publication_session(root, workspace_id, chat_id, turn_id):
+                current = self._load(root, workspace_id, chat_id, turn_id)
+                if current != candidate or not registered():
+                    return
+                self._settle_offline(root, current, owner_lease=True)
+        except (OwnerLeaseBusy, OwnerLeaseUnavailable):
+            return
+
+    def _settle_offline(self, root, turn, *, owner_lease=False):
         records = self._records(root, turn)
         view = self._view(root, turn, records=records)
         if turn['state'] == 'ATTEMPTING' and not turn['cancel_requested']:
@@ -865,6 +938,19 @@ class TurnService(AgentTurnSupport):
             if terminal:
                 state, payload = terminal
                 if state == 'SUCCEEDED':
+                    if (turn.get('ordinary_admission', {}).get('provider_mode') in ('REAL','CLOUDRU_REAL')
+                            and not self._is_active(root, turn)):
+                        if not owner_lease:
+                            # An explicit repeat or Stop may meet an owner in
+                            # another instance. It cannot publish for that owner.
+                            from .colibri_owner_lease import claim, OwnerLeaseBusy, OwnerLeaseUnavailable
+                            try:
+                                with claim(root, turn['turn_id']):
+                                    return self._settle_offline(root, turn, owner_lease=True)
+                            except (OwnerLeaseBusy, OwnerLeaseUnavailable):
+                                return view
+                        if not self._verified_success(root, turn, payload):
+                            return view
                     self._commit(root, turn, 'assistant', payload['answer'])
                 turn['state'] = state
                 self._save(root, turn)
@@ -938,6 +1024,10 @@ class TurnService(AgentTurnSupport):
 
     def submit(self, root, workspace_id, chat_id, body):
         body = self._body(body)
+        with contextlib.ExitStack() as permits:
+            return self._submit(root, workspace_id, chat_id, body, permits)
+
+    def _submit(self, root, workspace_id, chat_id, body, permits):
         ids = identities(workspace_id, chat_id, body['idempotency_key'])
         offline = body['config_ref'] == OFFLINE_REF
         local = body['config_ref'] in ('colibri-offline:v1', 'colibri-standard:v1')
@@ -947,6 +1037,19 @@ class TurnService(AgentTurnSupport):
             if summary is not None and not isinstance(summary, dict):
                 raise ValueError('Damaged RUN summary')
             snapshot = None
+            previous = summary.get('turn') if summary else None
+            if (offline and self._ordinary() and
+                    (previous is None or previous.get('state') in ('ACCEPTING','READY'))):
+                # Guarantee space for the entire accepted stream, even if the
+                # disk goes offline immediately after physical dispatch.
+                amount = (previous['prepared']['limits']['max_response_bytes'] if previous
+                          else self._offline_adapter._limits.max_response_bytes)
+                ticket = (os.path.normcase(os.path.abspath(root)), workspace_id, chat_id, ids['turn_id'])
+                try:
+                    permits.enter_context(self.drafts.reserve(ticket, amount))
+                except BufferError:
+                    raise UltraChatError(409, 'recovery_buffer_full',
+                        'Часть ответа пока не сохранена. Дождитесь записи перед новой отправкой.') from None
             if offline and (summary is None or summary.get('turn') is None):
                 if self._ordinary():
                     # Check headroom for both question and answer before the
@@ -1037,7 +1140,7 @@ class TurnService(AgentTurnSupport):
         # A dedicated Ordinary adapter cannot execute local or agent Turns.
         # Do the READY check once in the same writer as ATTEMPTING.
         if self._ordinary():
-            return self._execute_bound(root, workspace_id, chat_id, turn_id)
+            return self._execute_owned(root, workspace_id, chat_id, turn_id)
         # Claim an OS-held owner lease BEFORE the durable ATTEMPTING transition.
         # The lease spans external HTTP/streaming and terminal persistence; a
         # crashed process loses its lock, not its immutable request identity.
@@ -1045,17 +1148,20 @@ class TurnService(AgentTurnSupport):
             turn=self._load(root,workspace_id,chat_id,turn_id)
             local=turn['schema_version'] in (3,4)
         if local:
-            from .colibri_owner_lease import claim,OwnerLeaseBusy,OwnerLeaseUnavailable
-            try:
-                with claim(root,turn_id):
-                    return self._execute_bound(root,workspace_id,chat_id,turn_id)
-            except OwnerLeaseBusy:
-                with self._session(root,workspace_id,chat_id):
-                    return self._view(root,self._load(root,workspace_id,chat_id,turn_id))
-            except OwnerLeaseUnavailable:
-                raise UltraChatError(503,'local_owner_lock_unavailable',
-                                     'Local owner lock could not be verified') from None
+            return self._execute_owned(root, workspace_id, chat_id, turn_id)
         return self._execute_bound(root,workspace_id,chat_id,turn_id)
+
+    def _execute_owned(self, root, workspace_id, chat_id, turn_id):
+        from .colibri_owner_lease import claim,OwnerLeaseBusy,OwnerLeaseUnavailable
+        try:
+            with claim(root,turn_id):
+                return self._execute_bound(root,workspace_id,chat_id,turn_id)
+        except OwnerLeaseBusy:
+            with self._session(root,workspace_id,chat_id):
+                return self._view(root,self._load(root,workspace_id,chat_id,turn_id))
+        except OwnerLeaseUnavailable:
+            raise UltraChatError(503,'local_owner_lock_unavailable',
+                                 'Local owner lock could not be verified') from None
 
     def _execute_bound(self, root, workspace_id, chat_id, turn_id):
         active_key = (str(Path(root).resolve()),turn_id)
@@ -1126,10 +1232,14 @@ class TurnService(AgentTurnSupport):
                 or wire != self._offline_adapter.wire(restored)
                 or not self._offline_adapter.valid_model(prepared)):
             raise chat.PreSendDenied('ordinary_binding_changed')
+        return self._bound_envelope(turn, accepted, wire, prepared.model)
+
+    @staticmethod
+    def _bound_envelope(turn, accepted, wire, model):
         binding = dict(run_id=turn['run_id'], chat_id=turn['chat_id'], turn_id=turn['turn_id'],
                        logical_call_id='ordinary:'+_digest(dict(admission=accepted,
                            workspace=turn['workspace_id'], chat=turn['chat_id'], attempt=turn['attempt_id'],
-                           binding=turn['binding_sha256'], model=vars(prepared.model))))
+                         binding=turn['binding_sha256'], model=vars(model))))
         return dict(policy=accepted['policy'], route_id='ordinary_chat', wire_utf8=wire.decode('utf-8'),
                     context=dict(scope_id=turn['attempt_id'], final_audit_enabled=False), binding=binding)
 
@@ -1570,6 +1680,10 @@ class TurnService(AgentTurnSupport):
             if offline:
                 view = self._settle_offline(root, turn)
                 if turn['state'] in {'SUCCEEDED', 'FAILED', 'UNKNOWN'}:
+                    return view
+                if view['state']=='UNKNOWN' and any(r['event']=='turn_result' for r in self._records(root,turn)):
+                    # A blocked reconciliation does not authorize contradicting
+                    # its already recorded result with a later cancellation.
                     return view
             turn['cancel_requested']=True
             # ACCEPTING has no confirmed user RAW; retain the unaccepted state rather than forge acceptance.

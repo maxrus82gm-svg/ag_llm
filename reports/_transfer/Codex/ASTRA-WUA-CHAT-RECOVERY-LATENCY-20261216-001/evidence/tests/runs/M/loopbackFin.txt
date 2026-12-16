@@ -1,0 +1,64 @@
+TIMELINE {"at_ms": 1580.789, "event": "no_origin", "requests": 75, "status": 403, "attempts": 0, "writes": 0}
+TIMELINE {"at_ms": 1580.901, "event": "client_POST", "f5": false}
+TIMELINE {"at_ms": 4470.482, "event": "result_committed"}
+TIMELINE {"at_ms": 4470.64, "event": "client_closed"}
+TIMELINE {"at_ms": 4470.715, "event": "write", "status": 200}
+TIMELINE {"at_ms": 4470.907, "event": "delivery_error", "winerror": 10053}
+TIMELINE {"at_ms": 4470.949, "event": "write", "status": 500}
+TIMELINE {"at_ms": 4471.017, "event": "delivery_error", "winerror": 10053}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53859)
+Traceback (most recent call last):
+  File "<scratch>\checked\web_alarm\server.py", line 1618, in _run_inner
+    self._ultra_chat_request(path)
+  File "<scratch>\checked\web_alarm\server.py", line 1374, in _ultra_chat_request
+    self._ultra_chat_write(path, query, body, body_problem)
+  File "<scratch>\checked\web_alarm\server.py", line 1421, in _ultra_chat_write
+    self._send_json(status, payload)
+  File "../../../ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/evidence/tests/loopback_fin.py", line 50, in write_json
+    return send(self,status,payload)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\checked\web_alarm\server.py", line 1278, in _send_json
+    self.wfile.write(raw)
+  File "<python>\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<python>\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "<python>\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "<python>\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "<python>\Lib\http\server.py", line 436, in handle
+    self.handle_one_request()
+  File "<python>\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "<scratch>\checked\web_alarm\server.py", line 1674, in do_POST
+    self._run()
+  File "../../../ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/evidence/tests/loopback_fin.py", line 39, in track
+    try:return serve(self)
+               ^^^^^^^^^^^
+  File "<scratch>\checked\web_alarm\server.py", line 1583, in _run
+    self._run_inner()
+  File "<scratch>\checked\web_alarm\server.py", line 1658, in _run_inner
+    self._send_json(
+  File "../../../ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/evidence/tests/loopback_fin.py", line 50, in write_json
+    return send(self,status,payload)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\checked\web_alarm\server.py", line 1277, in _send_json
+    self.end_headers()
+  File "<python>\Lib\http\server.py", line 538, in end_headers
+    self.flush_headers()
+  File "<python>\Lib\http\server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "<python>\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
+----------------------------------------
+TIMELINE {"at_ms": 4555.466, "event": "verified", "status": 200, "rows": 2, "attempts": 1, "calls": 1}
+TIMELINE {"at_ms": 4555.5, "event": "server_cleanup"}
+TIMELINE {"at_ms": 4991.888, "event": "server_stopped"}

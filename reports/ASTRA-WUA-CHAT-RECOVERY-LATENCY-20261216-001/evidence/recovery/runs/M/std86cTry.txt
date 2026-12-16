@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "<scratch>\rec\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\rec\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "../../../ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/evidence/recovery/std86c.py", line 103, in <module>
+    for stage in ['ok','pre','post']:check(stage)
+                                     ^^^^^^^^^^^^
+  File "../../../ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/evidence/recovery/std86c.py", line 66, in check
+    assert res.returncode==47,(res.returncode,res.stderr[-800:])
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: (1, b'in\r\n    runpy.run_path(script, run_name="__main__")\r\n  File "<frozen runpy>", line 287, in run_path\r\n  File "<frozen runpy>", line 98, in _run_module_code\r\n  File "<frozen runpy>", line 88, in _run_code\r\n  File "<repo>\\reports\\ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001\\evidence\\recovery\\std86c.py", line 100, in <module>\r\n    if len(sys.argv)>1:sender(sys.argv[1])\r\n                       ^^^^^^^^^^^^^^^^^^^\r\n  File "<repo>\\reports\\ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001\\evidence\\recovery\\std86c.py", line 60, in sender\r\n    assert label==\'ok\' and status==200 and result[\'state\']==\'SUCCEEDED\',(status,result.get(\'state\'),result.get(\'error\',{}).get(\'code\'))\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: (200, \'FAILED\', None)\r\n')
