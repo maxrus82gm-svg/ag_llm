@@ -1,0 +1,20 @@
+test_per_chat_target_choice_and_ordered_context (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_per_chat_target_choice_and_ordered_context) ... TRACE {"ms": 1594.0, "what": "CLIENT_BEGIN", "method": "POST"}
+TRACE {"ms": 1641.0, "what": "WRITE", "status": 403, "state": null}
+TRACE {"ms": 1641.0, "what": "CLIENT_END", "status": 403, "state": null, "count": 0}
+TRACE {"ms": 1641.0, "what": "CLIENT_BEGIN", "method": "POST"}
+TRACE {"ms": 5907.0, "what": "WRITE", "status": 200, "state": "SUCCEEDED"}
+TRACE {"ms": 5907.0, "what": "CLIENT_END", "status": 200, "state": "SUCCEEDED", "count": 1}
+TRACE {"ms": 5907.0, "what": "CLIENT_BEGIN", "method": "POST"}
+TRACE {"ms": 5922.0, "what": "WRITE", "status": 403, "state": null}
+TRACE {"ms": 5922.0, "what": "CLIENT_END", "status": 403, "state": null, "count": 1}
+TRACE {"ms": 5922.0, "what": "CLIENT_BEGIN", "method": "POST"}
+TRACE {"ms": 10235.0, "what": "WRITE", "status": 200, "state": "SUCCEEDED"}
+TRACE {"ms": 10235.0, "what": "CLIENT_END", "status": 200, "state": "SUCCEEDED", "count": 2}
+TRACE {"ms": 10297.0, "what": "CLEANUP_BEGINS"}
+TRACE {"ms": 10782.0, "what": "SERVER_CLOSED"}
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 10.799s
+
+OK

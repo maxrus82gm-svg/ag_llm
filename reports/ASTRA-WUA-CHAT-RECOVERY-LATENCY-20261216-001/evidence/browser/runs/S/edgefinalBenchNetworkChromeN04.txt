@@ -1,0 +1,73 @@
+NO_ORIGIN 403
+seeded 222 legacy user rows + 1 verified pair
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797396454048, "end_ms": 1797396454068}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797396454072, "end_ms": 1797396454085}
+LOOPBACK {"method": "GET", "kind": "chats", "start_ms": 1797396454112, "end_ms": 1797396454126}
+LOOPBACK {"method": "GET", "kind": "model", "start_ms": 1797396454130, "end_ms": 1797396454145}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797396454148, "end_ms": 1797396454203}
+LOOPBACK {"method": "GET", "kind": "settings", "start_ms": 1797396454215, "end_ms": 1797396454221}
+LOOPBACK {"method": "GET", "kind": "latest", "start_ms": 1797396454224, "end_ms": 1797396454266}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797396454269, "end_ms": 1797396454326}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797396454369, "end_ms": 1797396454369}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396454534, "end_ms": 1797396454539}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797396454660, "end_ms": 1797396454676}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797396454678, "end_ms": 1797396454694}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396454692, "end_ms": 1797396454700}
+LOOPBACK {"method": "GET", "kind": "chats", "start_ms": 1797396454721, "end_ms": 1797396454736}
+LOOPBACK {"method": "GET", "kind": "model", "start_ms": 1797396454741, "end_ms": 1797396454756}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797396454757, "end_ms": 1797396454810}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396454813, "end_ms": 1797396454818}
+LOOPBACK {"method": "GET", "kind": "settings", "start_ms": 1797396454830, "end_ms": 1797396454834}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396454837, "end_ms": 1797396454845}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396454854, "end_ms": 1797396454860}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797396455031, "end_ms": 1797396455049}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797396455051, "end_ms": 1797396455064}
+LOOPBACK {"method": "GET", "kind": "chats", "start_ms": 1797396455069, "end_ms": 1797396455083}
+LOOPBACK {"method": "GET", "kind": "model", "start_ms": 1797396455086, "end_ms": 1797396455100}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797396455104, "end_ms": 1797396455159}
+LOOPBACK {"method": "GET", "kind": "settings", "start_ms": 1797396455167, "end_ms": 1797396455173}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396455176, "end_ms": 1797396455182}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396455354, "end_ms": 1797396455361}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396455396, "end_ms": 1797396455401}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396455574, "end_ms": 1797396455581}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396455619, "end_ms": 1797396455627}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797396455609, "end_ms": 1797396455671}
+LOOPBACK {"method": "GET", "kind": "model", "start_ms": 1797396455828, "end_ms": 1797396455850}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797396455829, "end_ms": 1797396455855}
+LOOPBACK {"method": "GET", "kind": "chats", "start_ms": 1797396455859, "end_ms": 1797396455878}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797396455882, "end_ms": 1797396455972}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396455984, "end_ms": 1797396455995}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797396456168, "end_ms": 1797396456175}
+BROWSER Chrome/159.0.8154.59
+F5 command ms 1797396455000
+CDP fail {"reason":"ConnectionClosed","failed":1,"continued":1,"newDocument":true,"requests":1,"protocolError":true,"method":"GET","at":1797396455161}
+after_reload {"top":31451,"height":31821,"viewport":370,"model":"Модель: GigaChat 4","oldVisible":4,"inViewport":true,"rows":5,"copies":1,"older":true,"title":"Чат 2","status":"Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.","error":"","draft":true,"locked":true,"pending":true,"accepted":false,"localPosts":0,"lookups":[[null,"TypeError"],[404,"turn_not_found"]],"elapsed":334.90000000596046,"first50Match":true,"realTitle":true,"correct":true}
+after_status {"top":31451,"height":31821,"viewport":370,"model":"Модель: GigaChat 4","oldVisible":4,"inViewport":true,"rows":5,"copies":1,"older":true,"title":"Чат 2","status":"Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.","error":"","draft":true,"locked":true,"pending":true,"accepted":false,"localPosts":0,"lookups":[[null,"TypeError"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"]],"elapsed":554,"first50Match":true,"realTitle":true,"correct":true}
+after_older {"top":31201,"height":31821,"viewport":370,"model":"Модель: GigaChat 4","oldVisible":5,"inViewport":true,"rows":6,"copies":1,"older":true,"title":"Чат 2","status":"Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.","error":"","draft":true,"locked":true,"pending":true,"accepted":false,"localPosts":0,"lookups":[[null,"TypeError"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"]],"elapsed":770.1999999880791,"first50Match":true,"realTitle":true,"correct":true,"allTextsMatch":true,"shift":0}
+after_refresh {"top":31451,"height":31821,"viewport":370,"model":"Модель: GigaChat 4","oldVisible":4,"inViewport":true,"rows":5,"copies":1,"older":true,"title":"Чат 2","status":"Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.","error":"","draft":true,"locked":true,"pending":true,"accepted":false,"localPosts":0,"lookups":[[null,"TypeError"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"],[404,"turn_not_found"]],"elapsed":1146.2999999821186,"first50Match":true,"realTitle":true,"correct":true}
+Transport {"cdp":{"reason":"ConnectionClosed","failed":1,"continued":7,"newDocument":true,"requests":7,"protocolError":true,"method":"GET","at":1797396455161},"navigation":{"from":1797396454586.7,"to":1797396455005.4},"error":{"name":"TypeError","message":"Failed to fetch","at":1797396455162,"historyCount":1},"firstHttp":[404,"turn_not_found"]}
+failed at 50 original messages confirms 0 undefined fault control 20
+Close command ms 1797396456217
+
+SERVER {"case": {"name": "large-cold", "accept": 10, "gap": 4}, "ms": {"http_in": 0, "accept_hold": 0.006}, "locks": [], "saves": []}
+NODE_FAILURE 1 [50144:20992:1216/094736.274:ERROR:chrome\browser\web_applications\externally_managed_app_manager.cc
+SERVER_STOPPED 1797396456691
+RAW reservation behind published history, advancing from verified maximum
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001\evidence\browser\launch.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\final\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\final\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001\evidence\browser\browser.py", line 312, in <module>
+    assert job.returncode==0
+           ^^^^^^^^^^^^^^^^^
+AssertionError

@@ -299,10 +299,71 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 self._colibri_enabled=api.ultra_connections.enabled_local_targets
         self._http_fixture = factory._fixture
         from .chat_recovery_writer import Backlog
-        self._drafts = Backlog()
+        self._drafts = Backlog(validate=self._can_resume_draft)
         self._owners = {}
         self._owner_lock = threading.Lock()
         self._registered_standard = lambda: False
+
+    def _can_resume_draft(self, key):
+        from .chat_recovery_writer import identity
+        from .turn_service import TurnService
+        from .workspace_registry import WorkspaceRegistryError
+        root, wid, cid, tid = key[:4]
+        try:
+            record = self.registry.find_by_root(root)
+            if not record:
+                return False
+            actual, current = self._writable_workspace(_core(), record.workspace_id)
+            if current != wid or Path(actual) != Path(root):
+                return False
+            reader = TurnService(test_roots=[actual])
+            with reader._read_session(actual, wid, cid):
+                turn = reader._load(actual, wid, cid, tid)
+                reader._view(actual, turn)
+                return (turn['state'] in ('UNKNOWN','FAILED','ATTEMPTING')
+                        and identity(actual, turn) == key)
+        except (WorkspaceRegistryError, UltraChatError, OSError, TypeError, KeyError, ValueError):
+            return False
+
+    def resume_standard(self):
+        """One bounded index pass at registration, no RAW walk or sender construction."""
+        from .turn_service import TURN, TurnService
+        from .ultra_chat import _run_index, MAX_WORKSPACES
+        from .workspace_registry import WorkspaceRegistryError
+        from ultra_budget_ledger import LedgerDenied
+        if self._factory._fixture is not None or not self._registered_standard():
+            return
+        try:
+            workspaces = self.registry.list()
+        except (WorkspaceRegistryError, OSError):
+            return
+        if len(workspaces) > MAX_WORKSPACES:
+            return
+        core = _core()
+        for record in workspaces:
+            try:
+                root, wid = self._writable_workspace(core, record.workspace_id)
+                if Path(root).resolve(strict=True) != Path(root):
+                    continue
+                entries, _, source = _run_index(core, root)
+                if source != 'run_index':
+                    continue
+                reader = TurnService(test_roots=[root])
+            except (UltraChatError, WorkspaceRegistryError, OSError, ValueError):
+                continue
+            for tid, entry in entries.items():
+                if not TURN.fullmatch(tid) or entry.get('run_status') != 'RUNNING':
+                    continue
+                try:
+                    def registered():
+                        return (self._registered_standard()
+                                and self._writable_workspace(core, record.workspace_id) == (root, wid))
+                    reader.resume_ordinary(root, wid, entry['chat_id'], tid, registered)
+                except (UltraChatError, WorkspaceRegistryError, LedgerDenied, OSError, ValueError,
+                        TypeError, KeyError, core.StorageReadError, core.StorageWriteError):
+                    # Preserve damaged/uncertain attempts. Never guess a success,
+                    # retry inference, or prevent unrelated chats from opening.
+                    continue
 
     def _cloudru_ready(self, model_id=CLOUDRU_MODEL_ID, *, probe=False):
         from .model_cards import ModelCardsError
@@ -1214,6 +1275,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
 
         root, wid = self._writable_workspace(_core(), wa_workspace_id)
         reader = TurnService(test_roots=[root])
+        reader.drafts = self._drafts
         session = self._factory._session
         provider_mode = 'PROTOCOL_TEST' if session is not None and session.synthetic else 'REAL'
         replay = reader.recover_existing_ordinary(root, wid, chat_id, body, provider_mode=provider_mode)

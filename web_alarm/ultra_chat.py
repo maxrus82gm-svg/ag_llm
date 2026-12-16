@@ -966,7 +966,10 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
                                   empty_history=page["history_state"] == "empty")
         metrics = summary.pop("message_metrics", {})
         limited = summary.pop("limited_messages", {})
+        drafts = summary.pop("drafts", {})
         for item in page["messages"]:
+            if item["role"] == "user" and item["message_id"] in drafts:
+                item.update(drafts[item["message_id"]])
             if item["role"] == "user" and item["message_id"] in limited:
                 item["diagnostic_code"] = limited[item["message_id"]]
             if item["message_id"] in metrics:
@@ -986,6 +989,7 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         incomplete_local_usage = False
         message_metrics = {}
         limited_messages = {}
+        drafts = {}
         with turns._read_session(root, workspace_id, chat_id), core._reuse_history_payloads(self._history_cache):
             runs, _, source = _run_index(core, root)
             if source != "run_index" and not (source == "no_run_index" and empty_history):
@@ -1011,6 +1015,11 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
                 if (message_ids is not None and view["state"] == "FAILED"
                         and view.get("diagnostic_code") in {"provider_http_429", "provider_http_503"}):
                     limited_messages[view["user_message_id"]] = view["diagnostic_code"]
+                if message_ids is not None and view.get("draft_answer") and view["state"] in ("UNKNOWN","FAILED"):
+                    # Attach a locator to the verified user RAW. Do not copy
+                    # draft text to history or include it in model context.
+                    drafts[view["user_message_id"]] = dict(draft_turn_id=run_id,
+                        recovery_status=view["recovery_status"])
                 attempt = view["attempt_id"]
                 if attempt in seen:
                     raise ValueError("Duplicate attempt identity")
@@ -1078,6 +1087,7 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
                 "known": known, "missing": missing, "complete": missing["total_tokens"] == 0 and not incomplete_local_usage,
                 "last": last, 'cached_input': cached_input,
                 **({"limited_messages": limited_messages} if limited_messages else {}),
+                **({"drafts": drafts} if drafts else {}),
                 **({"message_metrics": message_metrics} if message_ids is not None else {})}
 
     def _context(self, root, workspace_id, chat_id, turns):

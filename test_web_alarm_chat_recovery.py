@@ -5,12 +5,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import unittest
+import httpx
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -118,6 +120,58 @@ class Recovery(unittest.TestCase):
         self.assertFalse(rw.discard(self.key))
         self.assertEqual(other.read_bytes(), b'constant')
         self.assertEqual(rw.recover(self.key), ('', 'unavailable'))
+
+    def test_retains_15_16_17_and_refuses_before_eviction(self):
+        first = self.draft()
+        first.publish('first 98')
+        self.assertTrue(first.drain())
+        pending = rw.Backlog(slots=17, capacity=4096)
+        pending.remember(SimpleNamespace(key=self.key, parts=['first 98', ' next 2'], confirmed=8))
+        for i in range(1,17):
+            key = (*self.key[:-1], format(i, '064x'))
+            pending.remember(SimpleNamespace(key=key,parts=['другой'],confirmed=0))
+            if i>=14:
+                self.assertEqual(pending.read(self.key), dict(draft_answer='first 98 next 2',
+                                 confirmed_bytes=8,recovery_status='unsaved'))
+                self.assertEqual(len(pending.items), i+1)
+        with self.assertRaises(BufferError), pending.reserve(('new',), 1):
+            self.fail('accepted without a slot')
+        self.assertFalse(pending.evicted)
+        pending.validate = lambda key: key == self.key
+        pending.retry()
+        self.assertEqual(rw.recover(self.key), ('first 98 next 2','ok'))
+        self.assertEqual(pending.read(self.key)['confirmed_bytes'],15)
+        self.assertEqual(len(pending.items),16)
+        with pending.reserve(('new',), 16):
+            with self.assertRaises(BufferError), pending.reserve(('other',), 2):
+                self.fail('overbooked')
+
+    def test_byte_budget_and_lost_receipt_after_fsync(self):
+        b = rw.Backlog(capacity=10,slots=4)
+        with b.reserve(self.key[:4],8):
+            b.remember(SimpleNamespace(key=self.key,parts=['🌱','🌱'],confirmed=0))
+            with self.assertRaises(BufferError), b.reserve(('large',),3):
+                self.fail('overcommitted')
+            with b.reserve(('small',),2):
+                self.assertEqual(len(b.reserved),1)
+        writer=self.draft(interval_ms=1)
+        read=writer._receipt
+        lost=[]
+        def drop():
+            number, proof=read()
+            if number and not lost:
+                lost.append(number)
+                raise OSError('receipt lost')
+            return number,proof
+        with patch.object(writer,'_receipt',drop):
+            writer.publish('🌱')
+            writer.publish('🌱')
+            self.assertTrue(writer.drain())
+        self.assertEqual(len(lost),1)
+        self.assertEqual(writer.metrics['restarts'],1)
+        b.retry()
+        self.assertFalse(b.unsaved())
+        self.assertEqual(rw.recover(self.key),('🌱🌱','ok'))
 
 
 @unittest.skipUnless(os.name=='nt', 'Windows synthetic profile')
@@ -241,6 +295,87 @@ class HttpRecovery(unittest.TestCase):
         self.assertFalse(server.web_alarm_shutdown_tracker['stopping'])
         self.assertEqual(self.f.http(server,'GET',by_key,headers=read)[1]['draft_answer'],'Привет')
 
+    def test_bounded_admission_retains_confirmed_prefix_and_retries_only_disk(self):
+        self.original = self.f.factory._cloudru_fixture
+        server, read, write, base, root, wid, cid = self.fixture()
+        f=self.f
+        service=server.web_alarm_ultra_chat
+        backlog=service._drafts
+        backlog.slots=1
+        gate=threading.Event()
+        calls=[]
+        def packet(value):
+            obj=dict(model=WIRE_MODEL,choices=[dict(index=0,delta=dict(content=value))])
+            return ('data: '+json.dumps(obj)+'\n\n').encode()
+        async def chunks():
+            yield packet('first 98')
+            for _ in range(500):
+                if gate.is_set():break
+                await asyncio.sleep(.01)
+            yield packet(' next 2')
+            raise TimeoutError
+        async def exchange(req):
+            calls.append(req.method)
+            return FakeReply(200,'text/event-stream',chunks())
+        f.factory._cloudru_fixture=CloudRuFixture(f.key,exchange)
+        body=f.body()
+        by_key=base+'/turns/by-key/'+body['idempotency_key']
+        with ThreadPoolExecutor(1) as pool:
+            flight=pool.submit(f.http,server,'POST',base+'/turns',body,write,timeout=24)
+            until(lambda:f.http(server,'GET',by_key,headers=read)[1].get('confirmed_bytes')==8,12)
+            with service._owner_lock:
+                owner=service._owners[(wid,cid)][1]
+                writer=next(iter(owner._cloud_progress.values()))._draft
+            with patch.object(rw.Draft,'_open',side_effect=OSError(28,'disk full')):
+                writer.process.kill()
+                gate.set()
+                status,end=flight.result(12)
+                self.assertEqual((status,end.get('state')), (200,'UNKNOWN'))
+                self.assertEqual(rw.recover(writer.key),('first 98','ok'))
+                self.assertEqual(end['draft_answer'],'first 98 next 2')
+                self.assertTrue(backlog.unsaved())
+                page=f.http(server,'GET',base+'/messages',headers=read)[1]
+                row=page['messages'][0]
+                self.assertEqual((row['draft_turn_id'],row['recovery_status']),(end['turn_id'],'unsaved'))
+                self.assertNotIn('draft_answer',row)
+                refused=f.http(server,'POST',base+'/turns',f.body(),write)
+                self.assertEqual((refused[0],refused[1]['error']['code']), (409,'recovery_buffer_full'))
+                self.assertEqual(f.http(server,'GET',by_key,headers=read)[1]['draft_answer'],'first 98 next 2')
+            until(lambda:not backlog.unsaved(),12)
+        self.assertEqual(calls,['POST'])
+        self.assertEqual(len(BudgetLedger(root,wid).recover().attempts),1)
+        self.assertEqual(rw.recover(writer.key),('first 98 next 2','ok'))
+        self.assertEqual(len(core.read_chat_history_bounded(root,cid)['messages']),1)
+        saved=f.http(server,'GET',by_key,headers=read)[1]
+        self.assertEqual((saved['state'],saved['confirmed_bytes']),('UNKNOWN',15))
+
+    def test_seventeen_failed_writes_over_http_then_disk_only_replay(self):
+        self.original = self.f.factory._cloudru_fixture
+        server, read, write, base, root, wid, cid = self.fixture()
+        f=self.f
+        f.truncate=True
+        queue=server.web_alarm_ultra_chat._drafts
+        keys=[]
+        with patch.object(rw.Draft,'_open',side_effect=OSError(28,'disk full')):
+            for count in range(1,18):
+                body=f.body()
+                code,turn=f.http(server,'POST',base+'/turns',body,write,timeout=30)
+                self.assertEqual((code,turn.get('state')), (200,'UNKNOWN'))
+                keys.append(body['idempotency_key'])
+                if count>=15:
+                    first=f.http(server,'GET',base+'/turns/by-key/'+keys[0],headers=read)[1]
+                    self.assertEqual((first['draft_answer'],first['recovery_status']), ('Привет','unsaved'))
+                    self.assertEqual(len(queue.items),count)
+                    print('PRESSURE',count,'intact',first['confirmed_bytes'],flush=True)
+        queue.retry()
+        self.assertFalse(queue.unsaved())
+        for key in keys:
+            turn=f.http(server,'GET',base+'/turns/by-key/'+key,headers=read)[1]
+            self.assertEqual((turn['draft_answer'],turn['confirmed_bytes'],turn['state']),('Привет',12,'UNKNOWN'))
+        self.assertEqual(len([c for c in f.calls if c[0]=='POST']),17)
+        self.assertEqual(len(BudgetLedger(root,wid).recover().attempts),17)
+        self.assertEqual([m['role'] for m in core.read_chat_history_bounded(root,cid)['messages']], ['user']*17)
+
     def test_studio_waits_for_last_ack(self):
         self.original = self.f.factory._cloudru_fixture
         server, read, write, base, root, wid, cid = self.fixture()
@@ -339,3 +474,159 @@ class CrashOwner(unittest.TestCase):
                         else:
                             self.assertFalse(view.get('draft_answer'))
                 print('CRASH',point,recovered['state'],attempts[0].state,'posts=1','rows',len(rows),flush=True)
+
+
+def register_standard(server):
+    from web_alarm.server import UI_VERSION
+    server.web_alarm_instance={'profile':'standard','ui_version':UI_VERSION}
+    server.web_alarm_launch=SimpleNamespace(standard=True)
+
+
+def crash_standard(folder, phase):
+    """Crash once at the assistant publication boundary. Reuse the same registry on restart."""
+    folder=Path(folder)
+    tempfile.tempdir=str(folder)
+    f=ordinary.CloudRuApplicationTests('test_standard_uses_configured_cloudru_through_shared_turn')
+    f.setUp()
+    def exchange(request):
+        if request.method=='GET':
+            return httpx.Response(200,json={'data':[{'id':WIRE_MODEL}]})
+        assert request.method=='POST'
+        with (folder/'calls').open('ab') as out:
+            out.write(b'1')
+        data=[dict(model=WIRE_MODEL,choices=[dict(index=0,delta=dict(content='Ответ 🌱'),finish_reason='stop')]),
+              dict(choices=[],usage=dict(prompt_tokens=5,completion_tokens=7,total_tokens=12))]
+        return httpx.Response(200,headers={'Content-Type':'text/event-stream'},
+            text=''.join('data: '+json.dumps(x,ensure_ascii=False)+'\n\n' for x in data)+'data: [DONE]\n\n')
+    with patch('web_alarm.cloudru_transport.httpx.AsyncHTTPTransport',side_effect=lambda **kw:httpx.MockTransport(exchange)):
+        if phase=='again':
+            reg,*_=json.loads((folder/'case').read_bytes())
+            f.api=ordinary.WebAlarmApi(Path(reg))
+            server=f.serve()
+            with patch.object(TurnService,'_save',side_effect=lambda *a:os._exit(47)):
+                register_standard(server)
+            raise AssertionError('no repeat crash')
+        server,_,write,base,ws,cid=f.app(factory=False)
+        register_standard(server)
+        f.api.model_cards.save_external_api(dict(base_revision=f.api.model_cards.external_api()['revision'],
+            title='Synthetic STANDARD',api_key='SYNTHETIC-only-87',timeout_seconds=30))
+        f.select(server,write,base)
+        root,wid=server.web_alarm_ultra_chat._writable_workspace(core,ws)
+        assert Path(root).resolve().is_relative_to(folder)
+        body=f.body()
+        (folder/'case').write_text(json.dumps([str(f.api.registry.storage_root),str(root),wid,cid,base,body]),'utf8')
+        commit=TurnService._commit
+        drafts=[]
+        publish=rw.Draft.publish
+        def capture(draft,text):
+            publish(draft,text)
+            drafts.append(draft)
+        def crash(root,turn,role,text):
+            if role!='assistant':
+                return commit(root,turn,role,text)
+            until(lambda:drafts and drafts[-1].confirmed==15)
+            if phase=='post':
+                commit(root,turn,role,text)
+            os._exit(47)
+        with patch.object(TurnService,'_commit',staticmethod(crash)),patch.object(rw.Draft,'publish',capture):
+            f.http(server,'POST',base+'/turns',body,write,timeout=30)
+        raise AssertionError('no publication')
+
+
+@unittest.skipUnless(os.name=='nt','Windows STANDARD mock')
+class StandardRestart(unittest.TestCase):
+    def setUp(self):
+        temp=tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder=Path(temp.name).resolve()
+        self.f=ordinary.CloudRuApplicationTests('test_standard_uses_configured_cloudru_through_shared_turn')
+        self.addCleanup(self.f.doCleanups)
+        self.f.setUp()
+        guard=patch('web_alarm.cloudru_transport.httpx.AsyncHTTPTransport',side_effect=AssertionError('transport on restore'))
+        self.no_sender=guard.start()
+        self.addCleanup(guard.stop)
+
+    def interrupt(self,phase):
+        script='import sys;from test_web_alarm_chat_recovery import crash_standard;crash_standard(*sys.argv[1:])'
+        result=subprocess.run([sys.executable,'-B','-c',script,str(self.folder),phase],timeout=45,capture_output=True)
+        self.assertEqual(result.returncode,47,result.stderr[-700:])
+        reg,root,self.wid,self.cid,self.base,self.body=json.loads((self.folder/'case').read_bytes())
+        self.root=Path(root)
+        self.assertTrue(self.root.is_relative_to(self.folder) and Path(reg).is_relative_to(self.folder))
+        self.tid=identities(self.wid,self.cid,self.body['idempotency_key'])['turn_id']
+        self.f.api=ordinary.WebAlarmApi(Path(reg))
+        self.ledger=BudgetLedger(root,self.wid)
+        self.assertEqual(self.ledger.recover().attempts[0].state,'KNOWN_TERMINAL')
+
+    def start(self):
+        server=self.f.serve()
+        register_standard(server)
+        return server
+
+    def verify(self,server):
+        def snapshot():
+            return {f.relative_to(self.root):hashlib.sha256(f.read_bytes()).digest()
+                    for f in self.root.rglob('*') if f.is_file()}
+        state=snapshot()
+        _,read,write=self.f.tokens(server)
+        for path in ('/turns/by-key/'+self.body['idempotency_key'],'/turns/latest','/messages'):
+            status,view=self.f.http(server,'GET',self.base+path,headers=read)
+            self.assertEqual(status,200)
+            if path=='/messages':
+                self.assertEqual([x['text'] for x in view['messages']],[self.body['text'],'Ответ 🌱'])
+                self.assertEqual(view['usage_summary']['attempts'],1)
+                self.assertEqual(view['messages'][1]['outcome'],'completed')
+            else:
+                v=view.get('turn',view)
+                self.assertEqual((v['state'],v['answer'],v['turn_id']),('SUCCEEDED','Ответ 🌱',self.tid))
+                self.assertNotIn('draft_answer',v)
+        self.assertEqual(snapshot(),state)
+        result=self.f.http(server,'POST',self.base+'/turns',self.body,write)[1]
+        self.assertEqual(result['state'],'SUCCEEDED')
+        self.assertEqual((self.folder/'calls').read_bytes(),b'1')
+        self.assertEqual(len(self.ledger.recover().attempts),1)
+        self.no_sender.assert_not_called()
+
+    def test_pre_raw_second_crash_dual_restart_and_late_stop(self):
+        self.interrupt('pre')
+        self.assertEqual(len(core.read_chat_history_bounded(self.root,self.cid)['messages']),1)
+        self.interrupt('again')
+        before=self.ledger.recover()
+        with ThreadPoolExecutor(2) as pool:
+            servers=list(pool.map(lambda _:self.start(),range(2)))
+        for server in servers:
+            self.verify(server)
+        self.verify(self.start())
+        ts=TurnService(test_roots=[self.root])
+        self.assertEqual(ts.cancel(self.root,self.wid,self.cid,self.tid,{})['state'],'SUCCEEDED')
+        self.assertEqual(self.ledger.recover().attempts,before.attempts)
+
+    def test_foreign_owner_and_bad_accounting_never_repair(self):
+        from web_alarm.colibri_owner_lease import claim
+        self.interrupt('post')
+        def summary():return runs.load_run_summary(self.root,self.tid,self.cid)['turn']
+        with claim(self.root,self.tid):
+            self.start()
+            self.assertEqual(summary()['state'],'ATTEMPTING')
+            ts=TurnService(test_roots=[self.root])
+            self.assertEqual(ts.cancel(self.root,self.wid,self.cid,self.tid,{})['state'],'UNKNOWN')
+            self.assertFalse(summary()['cancel_requested'])
+        receipt,envelope=self.ledger.reservation(summary()['attempt_id'])
+        envelope['wire_utf8']+=' '
+        with patch.object(BudgetLedger,'reservation',return_value=(receipt,envelope)):
+            self.start()
+            self.assertEqual(summary()['state'],'ATTEMPTING')
+        self.verify(self.start())
+
+    def test_corrupt_raw_never_overwritten(self):
+        self.interrupt('post')
+        mid=runs.load_run_summary(self.root,self.tid,self.cid)['turn']['assistant_message_id']
+        target=self.root/'.ultra'/'chats'/self.cid/'messages'/(mid+'.json')
+        raw=json.loads(target.read_bytes())
+        raw['original_text']='changed'
+        bad=json.dumps(raw).encode()
+        target.write_bytes(bad)
+        self.start()
+        self.assertEqual(target.read_bytes(),bad)
+        self.assertEqual(runs.load_run_summary(self.root,self.tid,self.cid)['turn']['state'],'ATTEMPTING')
+        self.no_sender.assert_not_called()
