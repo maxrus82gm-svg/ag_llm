@@ -15,3 +15,9 @@ Client читает поток Manager, см. [общий контракт](../0
 ## Что передать
 
 Для 05A выясни, что можно определить в чистой поставке без старых профилей и служебных файлов. Сравни требования к Qwen3.6 и KAT-Coder отдельно. Проверь готовность по версии, модели и слоту. Для будущего теста нужны один ответ через Client, остановка, повторный старт и отсутствие старых показателей у нового экземпляра. Живой запуск требует решения владельца.
+
+<a name="e03"></a>
+### E03 · повторная сверка 16.12.2026 17:59 ЕКБ
+Readiness удостоверяет процесс и API ID, не применённые CPU-потоки и CUDA Chain. №24 фиксирует старый экземпляр KAT (2 потока после сохранения 26 и рестарта Manager). Runner готовит окружение до старта. 05A не найден; контроль одного слота после явной замены экземпляра открыт.
+
+**Доказательства.** [№24: семантика и effective](<https://github.com/maxrus82gm-svg/local_LLM/blob/8a05f1ae67f6fc28ea73795100bbd324830a1695/Documents/24_Настройка%20и%20оптимизация%20запуска%20LLM.md#L7-L31>), [runner: параметры](https://github.com/maxrus82gm-svg/local_LLM/blob/8a05f1ae67f6fc28ea73795100bbd324830a1695/Manager_Ultra_LLM/colibri2_runner.py#L518-L559), [runner: readiness](https://github.com/maxrus82gm-svg/local_LLM/blob/8a05f1ae67f6fc28ea73795100bbd324830a1695/Manager_Ultra_LLM/colibri2_runner.py#L632-L639), [явный restart](https://github.com/maxrus82gm-svg/local_LLM/blob/8a05f1ae67f6fc28ea73795100bbd324830a1695/Manager_Ultra_LLM/restart_runtime.py#L1-L5), [upstream Chain v2.1.0](https://github.com/JustVugg/colibri/blob/v2.1.0/docs/qwen36-cuda-tier.md). Документ 05A в целевом срезе не идентифицирован; полную матрицу не утверждаем.
