@@ -6,7 +6,7 @@ TASK GIPIK-UE-KNOWLEDGE-20261216-001 v2.0 · 16.12.2026 · пилот, не пр
 - Контрольный пример: [5.8 — Transform (JSONL)](UE_5.8/transform.jsonl) · [5.9 — Transform (JSONL)](UE_5.9/transform.jsonl).
 - [Источники и правила хранения](Sources/README.md) · [карта охвата](Research/COVERAGE.md) · [изменения версий](Changelog/README.md) · [пакет на проверку](Handoff/README.md).
 - [Как вызвать Actor, Pawn и MCP-инструменты](Research/CALLS.md).
-- [BP-03 · исходники экспортёра и запуск для Астры](Research/RegistryExporter/README.md) · [два реальных прогона и пределы охвата](Research/RegistryExporter/LIVE-20261216.md).
+- [BP-03 · исходники экспортёра и запуск для Астры](Research/RegistryExporter/README.md) · [два реальных прогона](Research/RegistryExporter/LIVE-20261216.md) · [реальная проба пинов и фильтра](Research/RegistryExporter/CONTEXT-20261216.md).
 - [Самостоятельная очередь UE](Research/QUEUE.md) · [черновики UE](Research/DRAFTS.md) · [чистовые итоги UE](Research/SUMMARY.md).
 
 Ключ записи — `(id, version)`. `id` не зависит от версии, страницы или отображаемого имени. В поиск не включать `unverified` как подсказку к вызову. `source_draft` означает сверку по указанной поверхности документации, не факт запуска. `null` означает «не сверено», а не «нет». Пустой список входов означает отсутствие входов кроме контекста вызова; сам целевой объект хранится в `owner`. Ссылки без явной версии дополнительно сверять по заголовку источника перед обновлением. Плагин, если появится, хранить отдельным полем. Не объединять пространства `world`, `component_local`, `parent_relative` и `same_input_space`.

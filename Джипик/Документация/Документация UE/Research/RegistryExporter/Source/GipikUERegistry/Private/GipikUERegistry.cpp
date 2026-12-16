@@ -28,6 +28,8 @@
 #include "UObject/Class.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogGipikUERegistry, Log, All);
+void RegisterGipikContextProbe();
+void UnregisterGipikContextProbe();
 
 namespace
 {
@@ -300,9 +302,11 @@ public:
         Command = IConsoleManager::Get().RegisterConsoleCommand(TEXT("Gipik.Registry.Dump"),
             TEXT("Local Blueprint registry snapshot. Optional: Templates=N Graph=/Game/GipikFixture/... NodeClass=substring"),
             FConsoleCommandWithArgsDelegate::CreateStatic(&Dump), ECVF_Default);
+        RegisterGipikContextProbe();
     }
     void ShutdownModule() override
     {
+        UnregisterGipikContextProbe();
         if (Command) IConsoleManager::Get().UnregisterConsoleObject(Command);
     }
 private:
