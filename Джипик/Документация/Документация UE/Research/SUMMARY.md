@@ -73,3 +73,9 @@
 - Сверены [Add и Add Unique](COVERAGE.md#bp-03-array-add), [Append Array](COVERAGE.md#bp-03-array-append) и [Remove Item и Remove Index](COVERAGE.md#bp-03-array-remove). У Append в обеих версиях нет выхода массива; Remove Item возвращает признак удаления, Remove Index — только ход исполнения.
 - Для части паспортов 5.8 ссылки теперь показывают 5.9. Подтверждённые версии деклараций и содержание индексированных копий разделены; результат Add Unique на дубликате ещё не проверен запуском.
 - Счётчики выгрузок без изменений. UE и MCP не запускались. Первая живая проба после отдельного решения — [Possess](DRAFTS.md#bp-03-selected-pin).
+
+## Цикл 18:30–21:30 ЕКБ, 17.12.2026 · BP-03
+
+- Сверены [Insert и Resize](COVERAGE.md#bp-03-array-insert-resize): позиция вставки и новая длина разные; значения новых слотов пока не проверены.
+- [Contains Item / Find Item](COVERAGE.md#bp-03-array-contains-find): Bool против первого индекса; -1 задокументирован для отсутствия. [Length / Last Index / Is Empty](COVERAGE.md#bp-03-array-length-last-empty): у пустого массива нет валидной позиции; точное число Last Index не установлено.
+- Счётчики выгрузок без изменений. UE и MCP не запускались. Первая живая проба после отдельного решения — [Possess](DRAFTS.md#bp-03-selected-pin).
