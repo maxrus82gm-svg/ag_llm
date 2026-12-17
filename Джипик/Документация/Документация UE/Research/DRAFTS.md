@@ -169,3 +169,10 @@ _Перенесено после сверки 18.12.2026: [Clear и Reverse: м�
 
 <a id="bp-03-array-identical"></a>
 _Перенесено после сверки 18.12.2026: [Identical: сравнение двух массивов](COVERAGE.md#bp-03-array-identical)._
+
+<a id="bp-03-array-swap"></a>
+**BP-03 · Swap Array Elements · 18.12.2026 01:28 ЕКБ · Джипик · UE 5.8 / 5.9 · на сверке**<br>
+**Результат.** `UKismetArrayLibrary::Array_Swap` в API обеих версий: `TargetArray` по изменяемой ссылке, два индекса `FirstIndex` и `SecondIndex` (`int32`), возврат `void`, `BlueprintCallable` / `CustomThunk`, `Utilities|Array`, метка `SWAP`. Меняет два элемента в том же массиве, а не создаёт выходной массив. Для одинаковых допустимых позиций обе справки описывают отсутствие изменений. Индексированный паспорт Blueprint 5.8 называет входы `Target Array`, `First Index`, `Second Index`; тип массива в Blueprint не выводить из нативного заполнителя `TArray<int32>`.<br>
+**Источники.** [Epic C++ 5.8](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UKismetArrayLibrary?application_version=5.8) · [Epic C++ 5.9, версия в заголовке](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UKismetArrayLibrary?lang=en-US) · [Epic Blueprint 5.8, индекс](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Utilities/Array/SwapArrayElements?lang=en-US). Прямой паспорт Blueprint с читаемым телом 5.8 или отдельным подтверждённым заголовком 5.9 не открыт.<br>
+**Самопроверка.** Не выводить из `GenericArray_Swap` или `TArray` поведение Blueprint за пределами массива; предупреждение, изменения массива и переход по Exec при недопустимом индексе не проверены. Для практического вызова сначала проверять обе позиции через `Is Valid Index`. Разница между версиями по видимой декларации не обнаружена; живых запусков и новых строк реестра нет.<br>
+**Дальше.** После отдельного согласования в изолированных проектах проверить два допустимых разных индекса, одинаковые, `-1`, индекс равный длине и пустой массив. Следующий документальный вопрос: `Shuffle` и `Shuffle from Stream`, различие источников случайности и состояния потока. Первая живая проба остаётся `Possess`.
