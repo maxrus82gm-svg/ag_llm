@@ -160,3 +160,12 @@ _Перенесено в [карту охвата](COVERAGE.md#bp-03-implicit-ta
 
 <a id="bp-03-array-length-last-empty"></a>
 [Length, Last Index и Is Empty](COVERAGE.md#bp-03-array-length-last-empty) перенесены в карту охвата после повторной сверки 17.12.2026.
+
+<a id="bp-03-array-filter-class"></a>
+### BP-03 · Filter Array: выход зависит от класса · 17.12.2026 · 21:30 ЕКБ
+
+**UE 5.8.** [Декларация UKismetArrayLibrary](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UKismetArrayLibrary?application_version=5.8) показывает BlueprintCallable `FilterArray`: const массив ссылок на Actor, `FilterClass` как `TSubclassOf<AActor>`, `FilteredArray` по ссылке, возвращаемое значение void. Метаданные: `DeterminesOutputType="FilterClass"`, `DynamicOutputParam="FilteredArray"`. [Паспорт](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Utilities/Array/FilterArray?lang=en-US) сначала открылся с заголовком 5.8, затем тот же адрес показал 5.9; стабильный прямой паспорт 5.8 не подтверждён.
+
+**UE 5.9.** [Декларация](https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Engine/UKismetArrayLibrary) показывает те же поля. [Blueprint Filter Array](https://dev.epicgames.com/documentation/en-us/unreal-engine/BlueprintAPI/Utilities/Array/FilterArray) с заголовком 5.9: Kismet Array Library → Utilities → Array, Exec In/Out, входы Target Array (object) и Filter Class (class), отдельный выход Filtered Array (object). Это отбор экземпляров по классу Actor, не произвольное условие для массива чисел или структур и не Editor Scripting Filter. Параметр Filter Class задаёт критерий и участвует в определении типа пина; не считать подпись в документации доказательством фактического типа пина в каждом контексте.
+
+**Для выгрузки.** Хранить базовую декларацию и отдельно наблюдаемый тип выхода экземпляра. После отдельного решения и пробы Possess в каждой сборке взять массив Actor с обычным Actor, Pawn и потомком Pawn; выбрать Actor, затем Pawn и отдельно подать переменную класса. Записать тип выхода до/после выбора и меню от выходного пина, ответ схемы и результат раздельно. Поведение пустого класса, пустых ссылок и порядок элементов не проверены. Редактор и MCP не запускались; счётчики не менялись.
