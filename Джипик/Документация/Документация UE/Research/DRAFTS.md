@@ -142,3 +142,12 @@ _Перенесено в [карту охвата](COVERAGE.md#bp-03-implicit-ta
 
 <a id="bp-03-make-array"></a>
 Сверено 17.12.2026 в 15:30 ЕКБ → [Make Array](COVERAGE.md#bp-03-make-array).
+
+<a name="bp-03-array-add"></a>
+### BP-03 · Add и Add Unique: дубликат и возвращаемый индекс · 17.12.2026 · 15:30 ЕКБ
+
+**UE 5.8 / 5.9, декларации.** [UKismetArrayLibrary 5.8](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UKismetArrayLibrary?application_version=5.8) и [5.9](https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Engine/UKismetArrayLibrary) отдельно показывают `Array_Add` и `Array_AddUnique` как BlueprintCallable CustomThunk категории Utilities → Array. Оба принимают изменяемый `TargetArray` и `NewItem` зависимого типа и возвращают `int32`. Это разные действия; показанный C++ тип массива не доказывает ограничение Blueprint целыми числами. Точная Blueprint-страница 5.8 при прямой повторной проверке недоступна, декларация 5.8 не подтверждает значение результата на дубликате.
+
+**UE 5.9, Blueprint.** [Add](https://dev.epicgames.com/documentation/en-us/unreal-engine/BlueprintAPI/Utilities/Array/Add) документирует добавление элемента и индекс новой позиции. [Add Unique](https://dev.epicgames.com/documentation/en-us/unreal-engine/BlueprintAPI/Utilities/Array/AddUnique) документирует добавление только нового элемента, индекс добавленной позиции либо `INDEX_NONE`, если элемент уже был. Оба имеют Exec In/Out, wildcard-входы массива и элемента, целочисленный результат. Exec Out не говорит, что размер вырос. Значение для дубликата пока только документировано: не подменять поведение узла справочником [C++ TArray](https://dev.epicgames.com/documentation/en-us/unreal-engine/array-containers-in-unreal-engine), который объясняет сравнение элементов по равенству для контейнера, а не семантику возвращаемого пина K2.
+
+**Следующая проверка.** После отдельного разрешения и Possess в каждой сборке взять одинаковый начальный массив с одним целым значением, добавить его же каждым узлом в отдельной копии и затем добавить новое значение. Сравнить длину, содержимое и возвращаемый индекс после каждого шага. При расхождении сохранить версию, источник и фактический результат отдельно; не маркировать изменение версии заранее. Без запуска, счётчики не менялись.
