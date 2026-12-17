@@ -79,3 +79,9 @@
 - Сверены [Insert и Resize](COVERAGE.md#bp-03-array-insert-resize): позиция вставки и новая длина разные; значения новых слотов пока не проверены.
 - [Contains Item / Find Item](COVERAGE.md#bp-03-array-contains-find): Bool против первого индекса; -1 задокументирован для отсутствия. [Length / Last Index / Is Empty](COVERAGE.md#bp-03-array-length-last-empty): у пустого массива нет валидной позиции; точное число Last Index не установлено.
 - Счётчики выгрузок без изменений. UE и MCP не запускались. Первая живая проба после отдельного решения — [Possess](DRAFTS.md#bp-03-selected-pin).
+
+## Цикл 21:30–00:30 ЕКБ, 17–18.12.2026 · BP-03
+
+- [Filter Array](COVERAGE.md#bp-03-array-filter-class) возвращает отдельный массив, тип его экземпляра ещё не проверен. [Clear и Reverse](COVERAGE.md#bp-03-array-clear-reverse) меняют входной массив. Для трёх узлов есть индексированные паспорта 5.8 и прямые 5.9, декларации C++ подтверждены в обеих версиях.
+- [Identical](COVERAGE.md#bp-03-array-identical) возвращает Boolean. Пины подтверждены паспортом 5.8, декларация C++ обеих версий совпадает. Отдельный паспорт Blueprint 5.9 и влияние порядка в самом узле пока не подтверждены.
+- Новых запусков и изменений счётчиков нет. Первая живая проба после отдельного решения — [Possess](DRAFTS.md#bp-03-selected-pin).
