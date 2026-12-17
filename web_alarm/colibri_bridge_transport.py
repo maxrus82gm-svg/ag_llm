@@ -493,7 +493,7 @@ class OfflineColibriTransport(_ColibriCatalog):
         self._health()  # authenticate before any catalog/Turn traffic
 
     def prepare(self, *, request_id, target_id, messages, conversation_id, turn_id,
-                enabled_targets, options=None, expected_instance_id=None):
+                enabled_targets, options=None, expected_instance_id=None, chat_settings=None):
         """For a NEW deliberate Turn; re-read READY catalog and actual instance."""
         if target_id not in enabled_targets:
             raise BridgeFault("model_disabled")
@@ -505,6 +505,19 @@ class OfflineColibriTransport(_ColibriCatalog):
             raise BridgeFault("target_not_ready")
         if expected_instance_id is not None and expected_instance_id != t["instance_id"]:
             raise BridgeFault("stale_instance")
+        if chat_settings is not None:
+            from . import chat_context_limits as cc
+            limits = t['limits']
+            options = cc.local_options(chat_settings,t)
+            output = min(chat_settings['answer_tokens'],limits.get('max_output_tokens') or cc.MAX_SAFE)
+            kept,info = cc.select(messages[:-1],messages[-1]['content'],chat_settings,
+                                  window=limits.get('context_tokens'),output=output)
+            cc.ensure(info)
+            messages = kept + messages[-1:]
+            if (limits.get('history_messages') and len(kept)>limits['history_messages']
+                    or limits.get('history_chars') and sum(len(m['content']) for m in kept)>limits['history_chars']
+                    or limits.get('message_chars') and any(len(m['content'])>limits['message_chars'] for m in messages)):
+                raise BridgeFault('context_limit')
         req = dict(request_id=request_id, target_id=target_id, instance_id=t["instance_id"],
                    conversation_id=conversation_id, turn_id=turn_id,
                    catalog_revision=cat["catalog_revision"], messages=copy.deepcopy(messages))
@@ -525,7 +538,7 @@ class OfflineColibriTransport(_ColibriCatalog):
             if v != "auto" and t["capabilities"][k] != "supported":
                 raise BridgeFault("unsupported_capability")
         wire = canonical(req)
-        if len(wire) > MAX_BODY:
+        if len(wire) > min(MAX_BODY, t["limits"].get("request_bytes") or MAX_BODY):
             raise BridgeFault("request_too_large")
         timeout = t["limits"]["idle_timeout_seconds"] or self.idle_timeout
         return FrozenBridgeRequest(wire, hashlib.sha256(wire).hexdigest(), request_id,

@@ -80,7 +80,7 @@ class StandardWiringTests(s5.Fixture):
             capabilities=target['capabilities'],launch_configuration=target['launch_configuration'])
         usage=dict(status='reported',prompt_tokens=3,completion_tokens=2,total_tokens=5,
                    reasoning_tokens=0,cached_prompt_tokens=0,source='provider',prompt_basis='excludes_cached')
-        delta=dict(type='delta',sequence=1,**common,text='Synthetic local answer')
+        delta=dict(type='delta',sequence=1,**common,text=getattr(self,'local_answer','Synthetic local answer'))
         done=dict(type='done',sequence=2,**common,state='SUCCEEDED',finish_reason='stop',
                   usage=usage,error=None)
         if self.stream_mode.startswith('blocked'):
@@ -185,6 +185,82 @@ class StandardWiringTests(s5.Fixture):
                     [body['text'],prefix] if state=='SUCCEEDED' else [body['text']])
                 self.assertEqual(self.http(reopened,'POST',base+'/turns',body,write2)[1]['state'],state)
                 self.assertEqual(len(self.posts),dispatched+1)
+
+    def test_api_local_api_round_trip_preserves_identity_settings_and_usage(self):
+        from web_alarm.cloudru_transport import BASE_URL, MODEL_ID, WIRE_MODEL
+        from web_alarm.standard_live import prepare_personal_chat
+        from ultra_budget_ledger import BudgetLedger
+        from web_alarm.server import UI_VERSION
+        calls=[]
+        async def cloud(req):
+            self.assertEqual((req.method,str(req.url)),('POST',BASE_URL+'/chat/completions'))
+            calls.append(json.loads(req.content))
+            data={'model':WIRE_MODEL,'choices':[dict(index=0,delta={'content':'remote '+str(len(calls))},finish_reason='stop')]}
+            data['usage']=dict(prompt_tokens=5,completion_tokens=3,total_tokens=8)
+            return httpx.Response(200,headers={'content-type':'text/event-stream'},
+                                  content=('data: '+json.dumps(data)+'\n\ndata: [DONE]\n\n').encode())
+        self.local_answer='Qwen'+'я'*1899+'!'
+        self.assertEqual(len(self.local_answer.encode()),3803)
+        target=self.bridge.targets[0]
+        target['execution_mode']='CUDA'
+        target['limits'].update(context_tokens=200000,max_output_tokens=4096)
+        target['capabilities']['max_output_tokens']='supported'
+        target['capabilities']['thinking']='supported'
+        local=target['target_id']
+        personal,root,wid=prepare_personal_chat(self.api)
+        ws=personal.workspace_id
+        self.api.model_cards.save_external_api(dict(base_revision=self.api.model_cards.external_api()['revision'],
+            title='Synthetic standard',api_key='SYNTHETIC-ROUTE-ONLY',timeout_seconds=30))
+        def start():
+            server=self.serve()
+            server.web_alarm_instance={'profile':'standard','ui_version':UI_VERSION}
+            server.web_alarm_launch=SimpleNamespace(standard=True)
+            _,read,write=self.tokens(server)
+            return server,read,write
+        server,read,write=start()
+        base=f'/ultra/chat/workspaces/{ws}/chats'
+        cid='chat_'+uuid4().hex
+        self.assertEqual(self.http(server,'POST',base,dict(chat_id=cid,initialize_workspace=True),write)[0],201)
+        base+='/'+cid
+        def get(path):
+            status,response=self.http(server,'GET',base+path,headers=read)
+            self.assertEqual(status,200,str(response)[:95])
+            return response
+        def post(path,body):
+            status,response=self.http(server,'POST',base+path,body,write,timeout=40)
+            self.assertEqual(status,200,str(response)[:120])
+            return response
+        settings=dict(answer_tokens=2048,compression_threshold_tokens=250000,context_tokens=200000,
+                      show_statistics=True,history_messages=None,context_policy='all',thinking='on')
+        self.assertEqual(post('/settings',settings)['settings'],settings)
+        results=[]
+        with patch('web_alarm.cloudru_transport.httpx.AsyncHTTPTransport', side_effect=lambda **opts:httpx.MockTransport(cloud)):
+            for mid,text in [(MODEL_ID,'cloud first'),(local,'local'),(MODEL_ID,'я'*6)]:
+                post('/model',dict(model_ref=mid))
+                settings_seen=get('/settings?limits=1')
+                self.assertEqual(settings_seen['settings'],settings)
+                result=post('/turns',dict(idempotency_key=uuid4().hex,model_ref=mid,text=text))
+                self.assertEqual(result.get('state'),'SUCCEEDED',str(result.get('diagnostic_code')))
+                results.append(result)
+            self.assertEqual(len(self.posts),1)
+            self.assertEqual(self.posts[0].get('options'),dict(thinking='on',max_output_tokens=2048))
+            self.assertEqual([x['content'] for x in self.posts[0]['messages']],['cloud first','remote 1','local'])
+            self.assertEqual([x['content'] for x in calls[-1]['messages'][-5:]],
+                ['cloud first','remote 1','local',self.local_answer,'я'*6])
+            page=get('/messages?limit=50')
+            server,read,write=start()
+            other=get('/messages?limit=50')
+            self.assertEqual(page['messages'],other['messages'])
+            self.assertEqual(len({x['message_id'] for x in other['messages']}),6)
+            self.assertEqual(get('/settings')['settings'],settings)
+            self.assertEqual(get('/model')['model_ref'],MODEL_ID)
+            for _ in range(2):
+                counts=get('/messages?limit=50')['usage_summary']
+                self.assertEqual(counts['attempts'],3)
+                self.assertEqual(counts['known']['total_tokens'],21)
+            self.assertEqual(len(BudgetLedger(root,wid).recover().attempts),2)
+            self.assertEqual(len({r['turn_id'] for r in results}),3)
+            self.assertEqual((len(calls),len(self.posts)),(2,1))
 
     def test_default_standard_send_uses_managed_trust(self):
         _,record=self.service.create_workspace({'title':'STANDARD managed'})

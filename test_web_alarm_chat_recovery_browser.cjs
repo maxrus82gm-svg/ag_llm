@@ -219,7 +219,7 @@ async function test(){
        rows:rows.length,copies:rows.filter(n=>n.querySelector('.msg-text')?.textContent===input).length,
        older:shown(el('#chatOlder'))&&!el('#chatOlder').disabled,title:el('#chatTitle').innerText,
        status:el('#chatTurnCheckResult').innerText,error:el('#chatError').innerText,
-       draft:f.value===input&&localStorage.getItem(scope+'.draft')===input,locked:f.readOnly,
+       draft:!f.value&&saved?.text===input&&saved.detached===true&&!localStorage.getItem(scope+'.draft'),locked:f.readOnly,
        pending:!!saved?.key,accepted:!!saved?.accepted,localPosts:q.posts,lookups:q.lookups.slice(),elapsed:performance.now()};
    }.toString()+')()');
    const expected=tag==='after_older'?100:50;
@@ -236,7 +236,7 @@ async function test(){
    delete record.texts;
    const {ids:omit,...summary}=record;
    console.log(tag,JSON.stringify(summary));after[tag]=record;
-   if(!record.draft||record.accepted||!record.pending||record.localPosts||!record.locked)throw Error('invalid pending state '+tag);
+   if(!record.draft||record.accepted||!record.pending||record.localPosts||record.locked)throw Error('invalid pending state '+tag);
    await shot(tag);
  }
  await save('after_reload');
@@ -302,6 +302,9 @@ async function test(){
     if(terminal.length&&JSON.stringify(fact.ids.slice(-2))!==JSON.stringify(terminal[0].ids.slice(-2)))throw Error('window identities differ');
     fact.fresh=windowId===b?await dom('return localStorage.getItem(draftKey)==="draft after connection"'):true;
     terminal.push(fact);
+    console.log("WINDOW_FINAL",JSON.stringify({window:windowId===a?'A':'B',userCopies:fact.copies,
+      answerCopies:fact.answer,fresh:fact.fresh,localDraftOk:fact.draft===(windowId===a?"":"draft after connection"),
+      cleared:fact.cleared,posts:fact.posts,ordered:true,waitForIdsMs:fact.waitForIdsMs}));
     if(fact.copies!==1||fact.answer!==1||!fact.fresh||fact.draft!==(windowId===a?"":"draft after connection")||!fact.cleared||fact.posts!==(windowId===a?1:0))throw Error('terminal state');
  }
  await shot("final");

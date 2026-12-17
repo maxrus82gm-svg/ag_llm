@@ -1,0 +1,25 @@
+READY_MS 9.643099998356774
+BROWSER Chrome/159.0.8154.60
+cold {"origin":1797453534856,"ms":2555.6999999955297,"dom":13,"count":50,"tail":true}
+reload {"origin":1797453537479,"ms":314.8999999985099,"dom":13,"count":50,"tail":true}
+failed at thumb confirms 0 undefined thumb 20
+Close command ms 1797453553398
+
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-EVM-CONTEXT-20261217-001\evidence\performance\launch_open.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\ready\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\ready\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-EVM-CONTEXT-20261217-001\evidence\performance\open.py", line 42, in <module>
+    assert result.returncode==0
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError

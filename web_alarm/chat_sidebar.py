@@ -30,7 +30,7 @@ class ChatSidebar:
 
     @staticmethod
     def is_write_path(path):
-        return path in {BASE + suffix for suffix in ("/workspace", "/personal", "/chat", "/archive", "/folder", "/storage")}
+        return path in {BASE + suffix for suffix in ("/workspace", "/personal", "/chat", "/archive", "/folder", "/storage", "/link")}
 
     @property
     def test(self):
@@ -90,7 +90,7 @@ class ChatSidebar:
                 raise ValueError()
             s = json.loads(self.path.read_bytes())
             required = {"folders", "hidden_workspaces", "hidden_chats"}
-            if type(s) is not dict or set(s) - {"storage_root", "personal_workspaces"} != required:
+            if type(s) is not dict or set(s) - {"storage_root", "personal_workspaces", "chat_links"} != required:
                 raise ValueError()
             if "storage_root" in s:
                 root = s["storage_root"]
@@ -100,6 +100,17 @@ class ChatSidebar:
                     or type(s["hidden_chats"]) is not dict):
                 raise ValueError()
             valid_id = lambda x: type(x) is str and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", x)
+            links = s.get("chat_links", {})
+            if type(links) is not dict:
+                raise ValueError()
+            for owner, chats in links.items():
+                if not valid_id(owner) or type(chats) is not dict:
+                    raise ValueError()
+                for cid, projects in chats.items():
+                    if (type(cid) is not str or not _CHAT_ID_RE.fullmatch(cid) or type(projects) is not dict
+                            or any(not valid_id(pid) or type(mark) is not str or not re.fullmatch('[a-f0-9]{64}',mark)
+                                   for pid,mark in projects.items())):
+                        raise ValueError()
             personal = s.get("personal_workspaces", [])
             if (type(personal) is not list or not all(valid_id(x) for x in personal)
                     or not all(valid_id(x) and type(y) is str and len(y) <= 4096 for x,y in s["folders"].items())
@@ -211,6 +222,14 @@ class ChatSidebar:
         root.mkdir()
         return self.registry.register(title, root, workspace_id=ws)
 
+    @staticmethod
+    def _identity(record, state):
+        # Display-only relation. A moved or rebound folder needs explicit relinking.
+        import hashlib
+        ws = record.workspace_id
+        body = [ws,record.created_at,str(record.workspace_root),state["folders"].get(ws)]
+        return hashlib.sha256(json.dumps(body,ensure_ascii=False).encode()).hexdigest()
+
     def view(self):
         s = self._state()
         data = self.service.workspaces()
@@ -238,6 +257,19 @@ class ChatSidebar:
             items.append({**w, "folder": project, "personal": is_personal, "managed": managed,
                           "created_at": record.created_at,
                           "chats": chats, "hidden_chats": list(hidden), "chat_state": listing["state"]})
+        by_id = {w["wa_workspace_id"]:w for w in items if not w["personal"]}
+        for owner in items:
+            if owner['personal']:
+                links=s.get('chat_links',{}).get(owner['wa_workspace_id'],{})
+                for row in owner['chats']:
+                    if row['status']!='ok':
+                        continue
+                    linked=[]
+                    for target,mark in links.get(row['chat_id'],{}).items():
+                        if target in by_id and self._identity(self.service._registration(target),s)==mark:
+                            linked.append(target)
+                    if linked:
+                        row['linked_workspaces']=linked
         items.sort(key=lambda w: (w["created_at"], w["wa_workspace_id"]))
         return {**data, "workspaces": items, "personal_workspace_id": personal}
 
@@ -262,7 +294,7 @@ class ChatSidebar:
 
     def _mutate(self, path, body, s):
         action = path.removeprefix(BASE + "/")
-        allowed = {"workspace": {"workspace_id"}, "personal": {"chat_id"}, "chat": {"workspace_id", "chat_id"},
+        allowed = {"link":{"workspace_id","chat_id","project_id","attach"}, "workspace": {"workspace_id"}, "personal": {"chat_id"}, "chat": {"workspace_id", "chat_id"},
                    "archive": {"workspace_id"}, "folder": {"workspace_id", "folder"}, "storage": {"folder"}}
         keys = set(body)
         if action not in allowed or (keys != allowed[action] and not (action == "archive" and keys == {"workspace_id", "chat_id"})):
@@ -270,7 +302,7 @@ class ChatSidebar:
         if action == "storage":
             return self._save_storage(body["folder"], s)
         ws, cid = body.get("workspace_id"), body.get("chat_id")
-        if "chat_id" in body and (type(cid) is not str or not (_CHAT_ID_RE if action == "archive" else _NEW_CHAT_ID_RE).fullmatch(cid)):
+        if "chat_id" in body and (type(cid) is not str or not (_CHAT_ID_RE if action in ("archive","link") else _NEW_CHAT_ID_RE).fullmatch(cid)):
             raise UltraChatError(400, "invalid_chat_id", "Invalid Chat ID")
         if action == "personal":
             if self.test:
@@ -306,6 +338,23 @@ class ChatSidebar:
             if workspace_archived or cid in s["hidden_chats"].get(ws, []):
                 raise UltraChatError(409, "workspace_archived", "Archived entry")
             return self._new_chat(ws, cid)
+        if action == "link":
+            target = body["project_id"]
+            if not is_personal or type(body["attach"]) is not bool or type(target) is not str or not WS.fullmatch(target):
+                raise UltraChatError(400,"invalid_project_link","Select a registered project and personal chat")
+            if cid in s["hidden_chats"].get(ws,[]) or not any(
+                    x["chat_id"]==cid and x["status"]=="ok" for x in self.service.chats(ws)["chats"]):
+                raise UltraChatError(404,"chat_not_found","Chat not found")
+            projects=s.setdefault("chat_links",{}).setdefault(ws,{}).setdefault(cid,{})
+            if body["attach"]:
+                project=self.service._registration(target)
+                if self._is_personal(project,s) or target in s["hidden_workspaces"]:
+                    raise UltraChatError(409,"workspace_unavailable","Project unavailable")
+                projects[target]=self._identity(project,s)
+            else:
+                projects.pop(target,None)
+            self._save(s)
+            return 200,dict(wa_workspace_id=ws,chat_id=cid,project_id=target,attached=body["attach"])
         if action == "archive":
             if cid is None:
                 if is_personal:

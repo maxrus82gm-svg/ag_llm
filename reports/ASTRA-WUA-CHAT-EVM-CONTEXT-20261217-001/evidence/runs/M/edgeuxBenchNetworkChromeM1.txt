@@ -1,0 +1,59 @@
+NO_ORIGIN 403
+seeded 222 legacy user rows + 1 verified pair
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797450756320, "end_ms": 1797450756344}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797450756347, "end_ms": 1797450756362}
+LOOPBACK {"method": "GET", "kind": "chats", "start_ms": 1797450756392, "end_ms": 1797450756404}
+LOOPBACK {"method": "GET", "kind": "model", "start_ms": 1797450756408, "end_ms": 1797450756423}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797450756425, "end_ms": 1797450756476}
+LOOPBACK {"method": "GET", "kind": "settings", "start_ms": 1797450756485, "end_ms": 1797450756491}
+LOOPBACK {"method": "GET", "kind": "latest", "start_ms": 1797450756494, "end_ms": 1797450756534}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797450756536, "end_ms": 1797450756591}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797450756640, "end_ms": 1797450756640}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797450756805, "end_ms": 1797450756811}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797450756923, "end_ms": 1797450756939}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797450756942, "end_ms": 1797450756954}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797450756971, "end_ms": 1797450756977}
+LOOPBACK {"method": "GET", "kind": "chats", "start_ms": 1797450756986, "end_ms": 1797450756999}
+LOOPBACK {"method": "GET", "kind": "model", "start_ms": 1797450757003, "end_ms": 1797450757018}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797450757020, "end_ms": 1797450757076}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797450757078, "end_ms": 1797450757083}
+LOOPBACK {"method": "GET", "kind": "settings", "start_ms": 1797450757093, "end_ms": 1797450757099}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797450757101, "end_ms": 1797450757109}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797450757130, "end_ms": 1797450757136}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797450757312, "end_ms": 1797450757320}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797450757339, "end_ms": 1797450757354}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797450757356, "end_ms": 1797450757368}
+LOOPBACK {"method": "GET", "kind": "chats", "start_ms": 1797450757373, "end_ms": 1797450757384}
+LOOPBACK {"method": "GET", "kind": "model", "start_ms": 1797450757389, "end_ms": 1797450757402}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797450757404, "end_ms": 1797450757453}
+LOOPBACK {"method": "GET", "kind": "settings", "start_ms": 1797450757499, "end_ms": 1797450757504}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797450757509, "end_ms": 1797450757513}
+BROWSER Chrome/159.0.8154.60
+F5 command ms 1797450757311
+CDP fail {"reason":"ConnectionClosed","failed":1,"continued":0,"newDocument":true,"requests":1,"method":"GET","at":1797450757493}
+after_reload {"top":31414,"height":31866,"viewport":452,"model":"Модель: GigaChat 4","oldVisible":5,"inViewport":true,"rows":6,"copies":1,"older":true,"title":"Чат 2","status":"Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.","error":"","draft":false,"locked":false,"pending":true,"accepted":false,"localPosts":0,"lookups":[[null,"TypeError"],[404,"turn_not_found"]],"elapsed":334,"first50Match":true,"realTitle":true,"correct":true}
+failed at after F5 confirms 0 undefined invalid pending state after_reload 19
+Close command ms 1797450757651
+
+SERVER {"case": {"name": "large-cold", "accept": 10, "gap": 4}, "ms": {"http_in": 0, "accept_hold": 0.005}, "locks": [], "saves": []}
+NODE_FAILURE 1 DevTools listening on ws://127.0.0.1:62993/devtools/browser/21137a91-73e0-4086-95e5-7ba2409848fc
+SERVER_STOPPED 1797450759090
+RAW reservation behind published history, advancing from verified maximum
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-EVM-CONTEXT-20261217-001\evidence\browser\launch.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\ux\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\ux\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-EVM-CONTEXT-20261217-001\evidence\browser\browser.py", line 312, in <module>
+    assert job.returncode==0
+           ^^^^^^^^^^^^^^^^^
+AssertionError

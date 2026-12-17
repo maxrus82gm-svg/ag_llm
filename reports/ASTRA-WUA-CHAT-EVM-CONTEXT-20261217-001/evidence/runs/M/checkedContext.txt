@@ -1,0 +1,26 @@
+test_boundaries_not_utf8 (test_web_alarm_chat_context_limits.Projection.test_boundaries_not_utf8) ... ok
+test_pairs_and_sizes (test_web_alarm_chat_context_limits.Projection.test_pairs_and_sizes) ... ok
+test_settings_and_recent (test_web_alarm_chat_context_limits.Projection.test_settings_and_recent) ... ok
+test_catalog_values_are_bound_to_this_profile_only (test_web_alarm_chat_context_limits.StandardWindow.test_catalog_values_are_bound_to_this_profile_only) ... ok
+test_qwen_3803_and_large_system (test_web_alarm_chat_context_limits.StandardWindow.test_qwen_3803_and_large_system) ... ok
+test_window_1000000_0 (test_web_alarm_chat_context_limits.StandardWindow.test_window_1000000_0) ... ok
+test_window_1000000_1 (test_web_alarm_chat_context_limits.StandardWindow.test_window_1000000_1) ... ok
+test_window_1000000_2 (test_web_alarm_chat_context_limits.StandardWindow.test_window_1000000_2) ... ok
+test_window_128000_0 (test_web_alarm_chat_context_limits.StandardWindow.test_window_128000_0) ... ok
+test_window_128000_1 (test_web_alarm_chat_context_limits.StandardWindow.test_window_128000_1) ... ok
+test_window_128000_2 (test_web_alarm_chat_context_limits.StandardWindow.test_window_128000_2) ... ok
+test_window_200000_0 (test_web_alarm_chat_context_limits.StandardWindow.test_window_200000_0) ... ok
+test_window_200000_1 (test_web_alarm_chat_context_limits.StandardWindow.test_window_200000_1) ... ok
+test_window_200000_2 (test_web_alarm_chat_context_limits.StandardWindow.test_window_200000_2) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 167.838s
+
+OK
+WINDOW 1000000 -1 2333111 ce0fd65a50e98a9a316f35e73a5d63090580cf238135f803e04b1990ae601967 a25ce345567830ae6765c84b6eae20c52d6014d5d9f9041cb3caea2eb83bd804 ['msg_7d94fcb06d81be26a4e2c71dfefc6a96', 'msg_77e68d3225390d36697d9662609df4b8', 'msg_cc732caa510a6e1e1150a2bf38b62e43', 'msg_77e353a4ccdc4201f738e1cf94326314']
+WINDOW 1000000 0 2333113 c20cc3261ab55b92df848258c8ff11891d90f77cf67e0faf5923a3fc6c25340a dbbc2756ba753e7904adb099311cd335b65e548c82e4a5a502001ac5a0457c30 ['msg_6a602df896138993916f7912c871dd7f', 'msg_9941e8784387f4d33a0b7516683e0352', 'msg_4b44d952ebc3ab4211af041a1d1e223e', 'msg_04e9a606d4e97b0202edcc9ff895e008']
+WINDOW 128000 -1 298445 83af0bcc0f076a9466f33e67541148812865ab24d487b9b282b6e249c168672a 1ec7f57c7a858689fa44708ca01145a7cd03dcb2941e08940bae1b73b0f32478 ['msg_372d2bca97105d4f3215ea789762d4f2', 'msg_64df98f43e04d1ebc7d24adbc61e4e62', 'msg_7f2492baaf5c4c3d08f9cda996f62229', 'msg_836baf6cca0e9e6de75aeb82519eb2eb']
+WINDOW 128000 0 298447 35448ba0e4c6be283bfa2777ca988c44d0bc9d846bf260fa26588eceb96edd95 ef03246f10df0f3cb050ad3192b068cbfddb8f15e2cb36580d92fcc1aad1f30e ['msg_701eb65ac2be69598ca10287d5498562', 'msg_9dcca679ece4b44da051f3fa5d377512', 'msg_a29166957dcac57cbf39cb3db8560f75', 'msg_84843151062bb919e46a127b8c88a7c6']
+WINDOW 200000 -1 466445 757f6f97831636a3bd690f8aaa906f92bb943067339e0cf8121806f7d812babf b16e35e4a512da15096565c45353ff3b2b1f08660a01c7c0e9310a901a80ec02 ['msg_0fd482a28472f7a99161d774faf72ff1', 'msg_df67a5f78882d3056abadb0fb6799329', 'msg_285a9ae5c4242f1795b9dce74c08a3e3', 'msg_48f2d9c9ef7a1fe450f64351063a6e59']
+WINDOW 200000 0 466447 5084af06eb2605d04a82b98dbf26808d84fe15969369c0b247e8b149d5d51b6c dce0dc9334d74f4d564f89c9dedeca8c61d5b41821e5003ecd3e77d13a274560 ['msg_737296bfef32e0b62be555d7d8e6b112', 'msg_46b0bfc8dc856bf5ec022347cb8c730e', 'msg_ba6a5bf670cfe7b0ec1438cd0b8f226d', 'msg_ccbcd5924f1ce96a1f915e2a5dc0dbd1']
+OFFLINE_NETWORK_DENIALS=0

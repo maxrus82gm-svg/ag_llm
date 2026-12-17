@@ -1,0 +1,14 @@
+{
+  "web_alarm.ordinary_provider": {
+    "old": "b67bf5e80c4ecaac6b5b3352ce9c0c8fcf8fbf808e110de6401e277345df8e45",
+    "new": "167063d1ca4bf6358f754f6a56af1e0fb14ccff89a44ca0d96067b62372e7a0b",
+    "section": "policy_gates",
+    "reason": "Same user context and settings projection for preview, model choice, and submission."
+  },
+  "web_alarm.ultra_chat": {
+    "old": "72589bb16471f8454d12c11bf5d73fd78349e0728e342f2557c7ef192d57148a",
+    "new": "790559bbbd1a83bdd2321414eea2568eea73f238844ec3610f1981ff1112142d",
+    "section": "policy_gates",
+    "reason": "Scoped chat settings, authenticated preview, larger bounded reads and projections."
+  }
+}

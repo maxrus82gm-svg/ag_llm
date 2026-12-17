@@ -638,6 +638,77 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 @container(min-width:535px){.cexp .mcard:has(.api-quick) .roles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #evmApiCol .model-play:disabled{opacity:.42}
 #apiTabs[hidden],#externalApiPanel[hidden],.branch-items[hidden]{display:none}
+/* Chat: preserve a single reading column and keep the composer in view. */
+#chatView .chat-main{position:relative;min-width:0}
+#chatView .chat-scroll,#chatView .chat-composer,#chatView .chat-history-nav,#chatView .chat-request-status,#chatView #chatUsage{
+ width:min(100%,940px);margin-inline:auto;min-width:0}
+#chatView .msg{min-width:0;width:fit-content;max-width:min(94%,880px);border:1px solid #354153}
+#chatView .msg[data-role=user]{color:white;background:#373565;border-color:#514f81}
+#chatView .msg-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+#chatView .msg-meta{min-width:0;overflow-wrap:anywhere}
+#chatView .chat-composer{position:relative}
+#chatView #chatLatest{position:absolute;right:6px;bottom:calc(100% + 6px);z-index:4;border-radius:20px;background:#373565;color:white;padding:6px 12px}
+#chatView .chat-history-nav input{flex:1;max-width:320px}
+#chatView #chatPosition:empty{display:none}
+#chatView #chatPreferences:not([open]){display:none}
+#chatView #chatPreferences[open]{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:15;width:min(620px,96%);max-height:min(80dvh,92%);background:#191f2c;border-radius:16px;padding:18px;box-shadow:0 12px 48px #0009}
+#chatPreferences>summary{display:none}
+.chat-prefs-title{display:flex;align-items:center;justify-content:space-between}
+.chat-pref-grid:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:12px}
+#chatWindowFields input:not([type=checkbox]),#chatWindowFields select{width:100%;margin-top:4px}
+#chatWindowFields input[type=checkbox]{width:auto}
+#chatContextInfo{white-space:pre-line;font-size:13px;line-height:1.55;color:#d9defc;padding-block:10px}
+#chatView #chatSend,#chatView #chatPersonalNew,#chatPreferencesSave{border-color:#817cf2;background:#615bc6;color:#fff}
+#chatView #chatPersonalNew{width:auto;min-width:max-content;border-radius:10px;padding:4px 9px;font-size:12px}
+#chatView .chat-gear{font-size:19px;padding:1px 6px;line-height:1.4;color:#fff;border-radius:9px}
+#chatView .composer-actions{gap:6px}
+#chatTokensHint,#chatToolLabel{font-size:11px}
+#chatView #chatMic:disabled,#chatView .chat-composer .row>label,#chatShowSide{display:none}
+#chatView .chat-main #chatUsage{font-size:11px;line-height:1.4}
+#chatView #chatTurnControls:has(#chatTurnStatus:empty):has(#chatTurnCheckResult:empty) #chatTurnCheck{display:none}
+#chatView #chatInput:focus-visible,#chatView button:focus-visible{outline:2px solid #817cf2}
+#instanceResult:not([hidden]){position:relative;z-index:16;flex:none;overflow-wrap:anywhere}
+#evmSettingsWindow [aria-invalid=true]{border-color:#ed8793}
+@media(min-width:1250px){
+ body:has(#chatView:not([hidden])) #studioChatSettings{position:fixed;left:12px;bottom:16px;width:150px;z-index:15;font-size:13px}
+ body:has(#chatView:not([hidden])) #studioChatSettingsPanel{left:100%;top:auto;bottom:0}
+ body:has(#chatView:not([hidden])) #instanceResult{margin-left:174px}
+}
+@media(max-width:850px){
+ body:has(#chatView:not([hidden])){display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+ #chatView{flex:1;min-height:0}
+ #chatView .chat-layout{display:flex;height:100%;position:relative;min-height:0}
+ #chatView .chat-main{height:100%;min-height:0;overflow-y:auto}
+ #chatView .chat-side{display:none}
+ #chatView .chat-side[data-open=true]{display:block;position:absolute;z-index:18;inset:0 auto 0 0;width:min(340px,88%);max-height:none;overflow:auto;background:#151b25}
+ #chatView .chat-scroll{min-height:80px}
+ #chatShowSide{display:inline-block}
+}
+#chatView .compact-dialog{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+#chatView .compact-dialog .chat-pick{flex:1;min-width:65px;flex-direction:column;align-items:start;gap:3px}
+#chatView .chat-side .compact-heading.chat-personal-heading{grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto 16px}
+#chatView .compact-heading #chatPersonalNew{width:auto;height:auto;min-width:max-content;white-space:nowrap;line-height:1.4;padding:6px 9px;background:#817cf2}
+#chatView .compact-dialog .chat-pick{height:auto;min-height:44px;min-width:0;gap:3px;padding:6px}
+#chatView .compact-dialog .chat-pick strong{width:100%;max-width:100%;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatView .chat-side{overflow-x:hidden}
+#chatView .compact-dialog .chat-pick .activity-stamp{font-size:10px}
+#chatView #chatTurnCancel:disabled{display:none}
+#chatView .chat-request-status:not(:has(p:not(:empty))):not(:has(button:not(:disabled):not([hidden]))){display:none}
+#chatView .chat-main #chatUsage{color:#c6cce1;margin-block:8px;line-height:1.5}
+#chatView .chat-prefs-title{padding-bottom:8px}
+#chatView #chatPreferences label{margin-bottom:8px}
+#chatView #chatContextInfo{background:#121923;border-radius:10px;margin-bottom:12px;padding:10px 12px}
+#chatView #chatContextInfo:empty{display:none}
+#chatView #chatPreferences #chatLimitSource{font-size:12px}
+#chatView .chat-composer .composer-actions{margin-left:0;justify-content:flex-start}
+#chatView #chatTurnControls p:empty{display:none}
+#chatView .chat-composer .chat-think-quick{width:auto;font-size:12px;padding:5px}
+#chatView #chatModelPick{max-width:min(420px,65vw);white-space:normal}
+#chatView #chatToolLabel:empty{display:none}
+#chatView .compact-dialog .activity-stamp{display:inline-block}
+#chatView .dialog-info{width:100%;border-radius:8px;padding:8px 10px;background:#1a2130;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55;color:#ccd4e6;font-size:12px}
+#chatView .dialog-path{margin-top:5px;border-top:1px solid #344057;padding-top:5px}
+#chatView .dialog-path button{margin-left:4px}
 </style>
 </head>
 <body>
@@ -672,7 +743,8 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div id="instanceResult" class="notice info" role="status" hidden></div>
 <section id="chatView" class="chat-view" aria-labelledby="chatHeading">
 <div class="chat-layout">
-<nav class="chat-side" aria-label="Workspace и диалоги Ultra">
+<nav id="chatDialogSide" class="chat-side" aria-label="Workspace и диалоги Ultra">
+<button type="button" class="mobile-toggle" id="chatHideSide">Вернуться к переписке</button>
 <div class="section-head"><div><p class="side-title">ЧАТ НЕЙРОПОЛИС</p><h2 id="chatHeading" tabindex="-1">Диалоги</h2></div><button type="button" id="chatRefresh" title="Перечитать Workspace, диалоги и модель">↻</button></div>
 <p id="chatAccess" class="live" role="status">Проверяем доступ к истории…</p>
 <div id="chatError" class="notice error" role="alert" hidden></div>
@@ -708,39 +780,50 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <p id="chatSidebarNote" class="muted spaced">Нажмите на Workspace, чтобы раскрыть чаты. «+» создаёт диалог, карандаш меняет название. История остаётся в исходной папке. Отправка сообщений пока отключена.</p>
 </nav>
 <div id="chatMain" class="chat-main" tabindex="-1" role="region" aria-labelledby="chatTitle">
-<div class="chat-head"><div><span class="eyebrow" id="chatWorkspaceName">Чат Нейрополис</span><h2 id="chatTitle">Выберите диалог</h2></div><span id="chatModel" class="tag" title="Модель, выбранная в EVM">Модель: —</span></div>
+<div class="chat-head"><button type="button" id="chatShowSide" aria-controls="chatDialogSide" aria-expanded="false">Диалоги</button><div><span class="eyebrow" id="chatWorkspaceName">Чат Нейрополис</span><h2 id="chatTitle">Выберите диалог</h2></div><span id="chatModel" class="tag" title="Модель, выбранная в EVM">Модель: —</span></div>
 <div id="chatNotice" class="notice" role="status" hidden></div>
 <div class="chat-history-nav" id="chatHistoryNav" hidden>
 <button type="button" id="chatOlder" hidden>Показать ранее</button>
 <input type="search" id="chatFind" aria-label="Поиск по истории чата" placeholder="Поиск по истории" hidden>
 <button type="button" id="chatFindNext" hidden>Найти далее</button>
 <span class="muted" id="chatPosition" role="status"></span>
-<button type="button" id="chatLatest" hidden>↓ К последнему</button>
+
 </div>
 <div id="chatScroll" class="chat-scroll" tabindex="0" aria-label="Сообщения и поток генерации"><ol id="chatHistory" class="chat-history" aria-label="История диалога"></ol>
 <div id="chatColibriProgress" class="msg" hidden><details id="chatColibriDetails" open><summary>Рассуждения локальной модели</summary><div id="chatColibriReasoning" class="msg-text"></div></details><p id="chatColibriPartialLabel" hidden>Незавершённый ответ (не сохранён как итоговый)</p><div id="chatColibriPartial" class="msg-text" hidden></div><div id="chatFirstVisible" class="msg-metrics" hidden></div>
 <div class="msg-footer" id="chatPartialFooter" hidden><button type="button" class="msg-copy" id="chatCopyPartial" title="Копировать текущий текст" aria-label="Копировать текущий текст">Копировать</button><span id="chatPartialCopyStatus" role="status"></span></div></div></div>
 <div id="chatRecovery" role="status" hidden></div>
-<p id="chatUsage" class="muted" role="status" aria-live="polite" hidden></p>
 <details id="chatPreferences" hidden><summary>Настройки этого чата</summary>
+<div class="chat-prefs-title"><strong>Настройки этого чата</strong><button type="button" id="chatPrefsClose" aria-label="Закрыть настройки">×</button></div>
+<div id="chatWindowFields" class="chat-pref-grid" hidden>
+<label>Контекст, токенов<input id="chatWindowTokens" type="number" step="1" min="1" list="chatWindows" placeholder="По модели"></label>
+<datalist id="chatWindows"><option value="128000"></option><option value="200000"></option><option value="1000000"></option></datalist>
+<label>Предыдущих сообщений<input id="chatHistoryLimit" type="number" min="0" step="1" placeholder="Без ограничения"></label>
+<label>Если места недостаточно<select id="chatHistoryPolicy"><option value="all">Предупредить без сокращения</option><option value="recent">Последние целые пары</option></select></label>
+<label><input id="chatShowStats" type="checkbox" checked> Показывать статистику</label>
+<label id="chatThinkingLine" hidden>Размышление<select id="chatThinking"><option value="auto">Авто</option><option value="on">Да</option><option value="off">Нет</option></select></label>
+<label id="chatEffortLine" hidden>Глубина<select id="chatEffort"><option value="auto">Авто</option><option value="minimal">Минимальная</option><option value="low">Низкая</option><option value="medium">Средняя</option><option value="high">Высокая</option><option value="xhigh">Максимальная</option></select></label>
+</div><div id="chatContextInfo" role="status" aria-live="polite"></div>
 <label>Порог предложения сжатия, токенов <input id="chatContextTokens" type="number" min="1" step="1"></label>
 <label>Предпочтительный максимум ответа, токенов <input id="chatAnswerTokens" type="number" min="1" step="1"></label>
 <button id="chatAnswerExtended" type="button">20 000 (расширенный)</button> <button id="chatPreferencesSave" type="button">Сохранить</button>
 <p class="muted">Автосжатие выключено. Порог относится к предложению сжатия. Фактический максимум ответа зависит от модели и сессии.</p>
-<details id="chatLimits"><summary>Лимиты</summary>
-<p id="chatLimitSource" role="status"></p><div id="chatLimitRows"></div>
+<details id="chatLimits"><summary>Лимиты и расход</summary>
+<p id="chatUsage" class="muted" role="status" aria-live="polite" hidden></p>
+<p id="chatLimitSource" role="status"></p><details id="chatTransport"><summary>Подробности передачи и хранения</summary><div id="chatLimitRows"></div></details>
 <button id="chatLimitRefresh" type="button">Обновить расход</button>
 </details>
 <p id="chatPreferencesStatus" role="status" aria-live="polite"></p></details>
 <div id="chatTurnControls" class="chat-request-status" hidden><p id="chatTurnStatus" role="status" aria-live="polite"></p><button type="button" id="chatTurnCheck" title="Если ответ не появился или связь прервалась, проверьте состояние отправленного запроса.">Проверить состояние запроса</button> <button type="button" id="chatTurnCancel">Отменить</button> <button type="button" id="chatTurnNew" hidden>Новый отдельный запрос</button><p id="chatTurnCheckResult" class="muted" role="status" aria-live="polite"></p></div>
 <form id="chatComposer" class="chat-composer" aria-label="Новое сообщение">
-<div class="row"><label for="chatInput">Сообщение</label><span class="composer-actions"><span id="chatModelError" class="chat-model-error" role="alert" hidden></span><span class="chat-model-picker"><button type="button" id="chatModelPick" aria-haspopup="listbox" aria-expanded="false" aria-controls="chatModelMenu" title="Выбрать модель для следующего сообщения">Выбрать модель ▾</button><div id="chatModelMenu" class="chat-model-menu" role="listbox" aria-label="Модель Чата Нейрополис" hidden></div></span><button type="button" id="chatMic" disabled data-extension="voice-input" aria-label="Голосовой ввод — появится позже" title="Голосовой ввод появится позже">🎤</button></span></div>
+<button type="button" id="chatLatest" hidden>↓ К последнему</button>
+<div class="row"><label for="chatInput">Сообщение</label><span class="composer-actions"><span id="chatModelError" class="chat-model-error" role="alert" hidden></span><span id="chatModelSaving" class="muted" role="status" hidden></span><span id="chatToolLabel" class="muted"></span><button hidden type="button" class="chat-think-quick" id="chatThinkQuick" title="Режим размышления"></button><span id="chatTokensHint" class="muted"></span><button type="button" class="chat-gear" id="chatGear" hidden title="Настройки этого чата" aria-label="Настройки этого чата" aria-controls="chatPreferences" aria-expanded="false">⚙</button><span class="chat-model-picker"><button type="button" id="chatModelPick" aria-haspopup="listbox" aria-expanded="false" aria-controls="chatModelMenu" title="Выбрать модель для следующего сообщения">Выбрать модель ▾</button><div id="chatModelMenu" class="chat-model-menu" role="listbox" aria-label="Модель Чата Нейрополис" hidden></div></span><button type="button" id="chatMic" disabled data-extension="voice-input" aria-label="Голосовой ввод — появится позже" title="Голосовой ввод появится позже">🎤</button></span></div>
 <p id="chatComposerNote" class="muted">Отправка сообщений появится на следующем этапе. Сейчас Чат Нейрополис читает сохранённую историю, создаёт и переименовывает диалоги.</p>
 <button type="button" id="chatComposerGrip" class="chat-resize" role="separator" aria-label="Высота поля сообщения" aria-orientation="horizontal" aria-valuemin="72" aria-valuemax="420" aria-valuenow="140" title="Потяните вверх или вниз; стрелки клавиатуры меняют высоту"></button>
 <button type="button" id="chatAgentMode" aria-pressed="false" title="Только разрешённые READ-инструменты">Обычный чат</button><pre id="chatAgentTools" class="msg-text" hidden></pre>
 <div class="chat-input-wrap"><textarea id="chatInput" disabled aria-describedby="chatComposerNote" placeholder="Отправка появится на следующем этапе"></textarea><button type="button" id="chatSend" disabled data-recover="false" title="Отправить (Enter)">Отправить</button></div>
 <div id="chatByteCount" hidden></div>
-<div id="chatDraftActions" hidden><button type="button" id="chatCopyDraft">Копировать черновик</button> <button type="button" id="chatContinueNew">Открыть новый чат…</button> <span id="chatCopyStatus" role="status"></span></div>
+<div id="chatDraftActions" hidden><button type="button" id="chatRecoverQuestion" hidden>Вернуть вопрос в черновик</button><button type="button" id="chatCopyDraft">Копировать черновик</button> <button type="button" id="chatContinueNew">Открыть новый чат…</button> <span id="chatCopyStatus" role="status"></span></div>
 </form>
 </div>
 </div>
@@ -1008,7 +1091,7 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <div id="apiModelFields" hidden><div class="api-row"><strong id="evmSetModel"></strong><button type="button" id="apiCollapseModel" class="api-link">Свернуть</button></div>
 <div class="api-grid">
 <div><label for="apiModelLabel">Отображаемое название модели</label><input id="apiModelLabel" maxlength="80" autocomplete="off"></div>
-<div><label for="evmSetParams">Количество параметров, млрд</label><input id="evmSetParams" inputmode="decimal" placeholder="Неизвестно"><span id="evmSetParamsSource" class="api-note"></span></div>
+<div><label for="evmSetParams">Количество параметров, млрд</label><input id="evmSetParams" inputmode="decimal" placeholder="Нет данных"><span id="evmSetParamsSource" class="api-note"></span></div>
 <div class="api-wide"><label for="evmSetDescription">Сильные стороны модели</label><textarea id="evmSetDescription" maxlength="500" aria-describedby="evmSetDescCount"></textarea><span id="evmSetDescCount" class="api-note"></span></div>
 </div></div>
 </div>
@@ -1710,7 +1793,7 @@ function roleItem(def,state,c){
   if(c)item.append(personalSwitch(c,'ratings','Хорошо справляется · '+def.label,def.role));
   item.append(name);return item
 }
-function paramsText(v){return (typeof v==='number'?String(v).replace('.',','):'—')+' млрд'}
+function paramsText(v){return typeof v==='number'?String(v).replace('.',',')+' млрд':'Нет данных'}
 function fmtTime(iso){const d=new Date(iso);return isNaN(d.getTime())?String(iso):d.toLocaleString('ru-RU')}
 function activityLabel(iso, empty){
   const date=iso?new Date(iso):null;
@@ -1737,7 +1820,7 @@ function fk(el,inst,name){const key=inst+':'+name;el.setAttribute('data-fk',key)
 function modelCard(c,data,section,inst){
   const card=element('article',null,'mcard');card.setAttribute('data-connection',c.connection_id);card.setAttribute('data-model',c.model_id);card.setAttribute('aria-label','Модель '+c.display_name);
   const head=element('div',null,'mcard-head');
-  const params=element('span',paramsText(c.params_billion),'params');params.setAttribute('title',c.params_billion==null?'Количество параметров не указано':'Количество параметров, указано пользователем');
+  const params=element('span',paramsText(c.params_billion),'params');params.setAttribute('title',c.params_billion==null?'Провайдер не сообщил число параметров':c.params_source==='catalog'?'По каталогу провайдера':'Количество параметров, указано пользователем');
   const provider=data.providers.find(p=>p.provider_id===c.provider_id);
   const source=c.is_local&&c.local_target?
     'Менеджер Нейрополис · '+c.local_target.manager_name+' / '+c.local_target.slot_id:
@@ -2569,7 +2652,7 @@ async function loadEvm(){
     notice('evmError','Не удалось получить подключения: '+e.message);text('evmState','Список не обновлён')
   }finally{$('evmRefresh').disabled=false}
 }
-const GIGACHAT_CONNECT_PROMPT='Разрешить GigaChat использовать настроенный API? Разрешение сохраняется между запусками до отключения в EVM или изменения условий допуска. Подключение проверяет доступный каталог. Генерация может тарифицироваться и запускается только по вашему действию.';
+const GIGACHAT_CONNECT_PROMPT='Разрешить GigaChat использовать настроенный API? Разрешение сохраняется между запусками до отключения в EVM или изменения условий допуска. Подключение проверяет доступный каталог. Будут учитываться объявленное окно модели и выбранная история чата. Генерация может тарифицироваться и запускается только по вашему действию.';
 async function evmLiveControl(start){
   const live=evm.live;
   if(stage5Offline||evm.liveBusy||chatTurn.liveBusy||live?.mode!=='ORDINARY'||live.execution_mode==='PROTOCOL_TEST'||
@@ -2786,6 +2869,14 @@ function apiOwnerOptions(){
     ['+','＋ Создать профиль…']],apiSession.owner);
 }
 function profileKey(){return 'webAlarm.apiProfile.'+apiSession.session}
+function savedProfileKey(){return 'webAlarm.lastProfile.'+(stage5Offline?'TEST':'STANDARD')}
+function rememberedProfile(){
+  try{
+    const p=JSON.parse(localStorage.getItem(savedProfileKey())||'null');
+    if(typeof p?.owner==='string'&&typeof p.connection==='string')return p;
+  }catch(_){}
+  return null
+}
 function currentSelection(){
   try{return JSON.parse(localStorage.getItem(profileKey())||'null')}catch(_){return null}
 }
@@ -2826,7 +2917,10 @@ function refreshApiChoices(){
 }
 function publishApiSelection(){
   const next={owner:apiSession.owner,connection:apiSession.connection,revision:editor.revision,stamp:Date.now()+'-'+Math.random()};
-  try{localStorage.setItem(profileKey(),JSON.stringify(next))}catch(_){}
+  try{
+    localStorage.setItem(profileKey(),JSON.stringify(next));
+    localStorage.setItem(savedProfileKey(),JSON.stringify({owner:next.owner,connection:next.connection}));
+  }catch(_){}
   evmChannel?.postMessage({kind:'api_profile',session:apiSession.session,...next});
   refreshApiChoices();
 }
@@ -2957,7 +3051,7 @@ function useProvider(provider,protocol){
   const d=currentDefinition();
   editor.protocol=protocol||d?.default_protocol||'';
   options('apiProtocol',Object.keys(d?.protocols||{}).map(k=>[k,protocolName(k)]),editor.protocol);
-  if(changed){editor.rejected=false;editor.isRejected=null;$('externalApiKey').value='';concealKey();editor.rows.clear();editor.active='';$('apiModelFields').hidden=true}
+  if(changed){editor.rejected=false;$('externalApiKey').value='';concealKey();editor.rows.clear();editor.active='';$('apiModelFields').hidden=true}
 }
 function selectTemplate(){
   const id=$('externalApiTemplate').value,d=apiDirectory(),t=d.templates?.[id]?.values;
@@ -3078,7 +3172,8 @@ function checkedLimits(){
   for(const [field,id] of PROFILE_FIELDS){
     const value=Number($(id).value);
     const [low,high]=apiDirectory().limits[field];
-    if(!Number.isInteger(value)||value<low||value>high)throw Error(field);
+    if(!Number.isInteger(value)||value<low||value>high){$(id).setAttribute('aria-invalid','true');throw Error(field)}
+    $(id).removeAttribute?.('aria-invalid');
     values[field]=value
   }
   return values
@@ -3207,12 +3302,15 @@ async function syncApiSession(event){
     const state=await readDirectory();
     if(seq!==apiSession.sequence||!validDirectory(state))return;
     acceptDirectory(state);
-    const saved=event?.kind==='api_profile'?event:currentSelection();
+    const saved=event?.kind==='api_profile'?event:currentSelection()||rememberedProfile();
     const owner=saved?.owner??apiSession.owner,connection=saved?.connection??apiSession.connection;
     if(owner&&Object.hasOwn(state.constructor.api_profiles,owner)){
       await chooseApiProfile(owner,connection,false)
-    }else if(active&&evm.window?.kind==='settings')showSession(state,'','',null,false);
-    else{apiSession.owner='';apiSession.connection='';refreshApiChoices()}
+    }else{
+      if(active&&evm.window?.kind==='settings')showSession(state,'','',null,false);
+      else{apiSession.owner='';apiSession.connection='';refreshApiChoices()}
+      if(owner)notice('chatModelError','Сохранённый профиль API недоступен. Выберите профиль в EVM.');
+    }
   }catch(_){/* other providers remain usable if this directory is unavailable */}
 }
 function notifyApiWrite(revision){
@@ -3261,7 +3359,7 @@ async function openConstructor(id=null,tab='conn',check=false,pid=null){
     if(epoch!==externalApiEpoch||seq!==apiSession.sequence)return;
     stage='schema';if(!validDirectory(state))throw Error();
     stage='render';acceptDirectory(state);
-    const dir=state.constructor,selection=currentSelection(),model=dir.models[id];
+    const dir=state.constructor,selection=currentSelection()||rememberedProfile(),model=dir.models[id];
     if(!Object.values(dir.providers).every(p=>p.protocols&&p.protocols[p.default_protocol]))throw Error();
     const selected=selection?.owner??apiSession.owner;
     const owner=Object.hasOwn(dir.api_profiles,selected)?selected:'';
@@ -3286,6 +3384,9 @@ async function saveConstructor(action='save'){
     if(action==='delete'&&!window.confirm('Удалить подключение «'+p.title+'», его привязки и защищённый ключ? История диалогов сохранится.'))return false;
     data=action==='delete'?{api_profile:apiSession.owner,delete_profile:editor.profile}:{api_profile:apiSession.owner,edit:{profile_id:editor.profile,provider_id:editor.provider,protocol:editor.protocol,profile_enabled:!p.enabled}}
   }else{
+    if(editor.rejected||editor.isRejected?.(secret.value)){
+      apiStatus('Провайдер отклонил ключ. Измените его или очистите поле.',true);return false;
+    }
     if($('externalApiSave').disabled){apiStatus('Проверьте название, адрес, доступность ключа и версию настроек.',true);return false}
     try{
       const connection={...apiConnection(),profile_id:editor.profile||null,title:$('externalApiName').value.trim()};
@@ -3420,6 +3521,20 @@ $('apiEye').onclick=()=>{
 };
 for(const id of ['externalApiName','evmSetDiagLimit','apiTestMessage'])$(id).oninput=()=>markApiEdit();
 $('externalApiTimeout').oninput=()=>markApiEdit(true);
+for(const [field,id] of PROFILE_FIELDS){
+  const input=$(id);
+  function validateField(){
+    const range=apiDirectory()?.limits?.[field];if(!range)return;
+    const value=Number(input.value),ok=Number.isInteger(value)&&value>=range[0]&&value<=range[1];
+    input.setAttribute('aria-invalid',String(!ok));
+    const message=id==='externalApiTimeout'?'Тайм-аут, секунд':'Лимит диагностики, символов';
+    if(!ok){editor.invalidField=id;apiStatus(message+' — целое число от '+range[0]+' до '+range[1]+'.',true)}
+    else if(editor.invalidField===id){editor.invalidField=null;markApiEdit()}
+    return ok;
+  }
+  input.onblur=validateField;
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();validateField()}};
+}
 $('resetTestMessage').onclick=()=>{$('apiTestMessage').value=defaultTestMessage();markApiEdit()};
 for(const id of ['apiModelLabel','evmSetParams','evmSetDescription'])$(id).oninput=rowFieldChanged;
 $('apiSearch').oninput=renderApiRows;
@@ -3473,6 +3588,8 @@ $('evmClientBrowse').onclick=browseClientProfile;
 $('evmCheckWindow').onclick=e=>{if(e?.target===$('evmCheckWindow'))closeWindow()};
 function escapeKey(e){
   if(e?.key!=='Escape')return;
+  if($('chatPreferences').open&&!$('chatView').hidden){$('chatPrefsClose').click();return}
+  if($('chatDialogSide').getAttribute('data-open')==='true'&&!$('chatView').hidden){$('chatHideSide').click();return}
   if(picker.open){closePicker(true);return}
   if(evm.drag){cancelDrag();return}
   if(evm.winDrag){pinCancel();return}
@@ -3651,13 +3768,15 @@ function acceptChatDraft(result,scope){
   if(pending.accepted)return;
   localStorage.setItem(scope,JSON.stringify({...pending,accepted:true,userId:result.user_message_id}));
   const draftKey=scope+'.draft';
-  if(localStorage.getItem(draftKey)===pending.text)localStorage.removeItem(draftKey);
-  if(scope===turnScope()&&$('chatInput').value===pending.text)$('chatInput').value='';
+  if(!pending.detached){
+    if(localStorage.getItem(draftKey)===pending.text)localStorage.removeItem(draftKey);
+    if(scope===turnScope()&&$('chatInput').value===pending.text)$('chatInput').value='';
+  }
 }
 function testChatSelection(){try{return JSON.parse(localStorage.getItem(chatTurn.ordinary?'webAlarm.ordinaryChatSelection':'webAlarm.testChatSelection')||'null')}catch(_){return null}}
 function turnBase(){return '/ultra/chat/workspaces/'+encodeURIComponent(chat.workspace)+'/chats/'+encodeURIComponent(chat.chat)+'/turns'}
 function renderChatUsage(summary){
-  const target=$('chatUsage');target.hidden=!modelChat()||!chat.workspace||!chat.chat;
+  const target=$('chatUsage');target.hidden=!modelChat()||!chat.workspace||!chat.chat||$('chatShowStats').checked===false&&!$('chatWindowFields').hidden;
   const fields=[['prompt_tokens','Вход'],['completion_tokens','Выход'],['reasoning_tokens','Рассуждения (внутри выхода)'],['total_tokens','Всего']];
   const count=n=>Number.isSafeInteger(n)&&n>=0?String(n):'UNKNOWN';
   const prefix=summary?.synthetic===false?'Токены':'TEST · синтетические токены';
@@ -3682,8 +3801,11 @@ const LIMIT_REASONS={
   limit_previous_question:'Предыдущий вопрос слишком длинный для контекста. Начните новый чат.',
   limit_system:'Системный текст превышает лимит. Проверьте контекст проекта в Workspace.',
   limit_messages:'Слишком много сообщений вместе с системным текстом и новым вопросом. Продолжите в новом чате.',
-  limit_request:'Запрос JSON вместе с историей превышает лимит. Сократите вопрос или начните новый чат.',
-  limit_window:'Запрос с резервом ответа превышает окно модели. Уменьшите максимум ответа или начните новый чат.',
+  limit_request:'Превышен размер пакета подключения. Уменьшите число предыдущих сообщений или выберите другое подключение.',
+  limit_window:'Контекст и резерв превышают выбранное окно или доступный предел модели (токены). Уменьшите резерв, выберите последние пары или модель с большим окном.',
+  limit_raw:'Текст с экранированием превышает размер одной записи RAW. Разделите его на части.',
+  context_limit:'Размер истории превышает подтверждённый предел Client. Настройте число предыдущих сообщений.',
+  unsupported_capability:'Подключение не поддерживает запрошенную роль или настройку.',
   limit_context_files:'Слишком много файлов для контекста. Историю можно читать. Продолжите в новом чате.',
   limit_context_total:'Объём файлов контекста превышает лимит. Продолжите в новом чате.',
   limit_context_file:'Файл сообщения слишком велик для контекста. Продолжите в новом чате.',
@@ -3693,20 +3815,34 @@ const LIMIT_REASONS={
   test_chat_busy:'В этом чате уже выполняется запрос. Дождитесь его завершения.',
   recovery_buffer_full:'Часть ответа пока не сохранена. Проверьте свободное место и дождитесь записи черновиков.'
 };
-let limitState=null,limitRevision=0;
+let limitState=null,limitRevision=0,preferencesSnapshot=null;
 function utf8Size(value){
   if(typeof TextEncoder==='function')return new TextEncoder().encode(value).length;
   let bytes=0;
   for(const char of value){const n=char.codePointAt(0);bytes+=n<128?1:n<2048?2:n<65536?3:4}
   return bytes
 }
+// Keep measurements of the current draft. Progress, resize and model
+// updates can redraw the composer repeatedly while its text is unchanged.
+let measuredDraft=null;
+function draftTextSize(value){
+  if(measuredDraft?.text===value)return measuredDraft;
+  let characters=value.length;
+  const pairs=/[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
+  while(pairs.test(value))characters--;
+  measuredDraft={text:value,characters,bytes:utf8Size(value),escapedBytes:null};
+  return measuredDraft;
+}
 function draftMeasure(value,limits){
-  const used=utf8Size(value),max=limits?.question_bytes;
+  const size=draftTextSize(value),used=size.bytes,max=limits?.question_bytes;
   if(!limits||used>max)return {used,problem:used>max?'limit_question':null};
-  // The actual browser POST uses JSON.stringify and a 36-character randomUUID.
-  const http=utf8Size(JSON.stringify({idempotency_key:'0'.repeat(36),text:value,model_ref:chatTurn.model}));
+  // Reuse the exact JSON size of the draft without its two enclosing quotes.
+  // Build only the envelope again so a model change still updates its size.
+  const textBytes=size.escapedBytes??=(utf8Size(JSON.stringify(value))-2);
+  const empty=JSON.stringify({idempotency_key:'0'.repeat(36),text:'',model_ref:chatTurn.model});
+  const http=utf8Size(empty)+textBytes;
   const u=limits.usage,r=limits.request;
-  const request=u?.envelope==null?null:u.envelope+utf8Size(JSON.stringify(value))-2;
+  const request=u?.envelope==null?null:u.envelope+textBytes;
   let problem=null;
   if(http>limits.http_bytes)problem='request_too_large';
   else if(u?.issue)problem=u.issue;
@@ -3715,7 +3851,7 @@ function draftMeasure(value,limits){
     else if(u.assistant>r.max_message_bytes)problem='limit_assistant';
     else if(u.user>r.max_message_bytes)problem='limit_previous_question';
     else if(request>r.max_request_bytes)problem='limit_request';
-    else if(request!=null&&request-1+r.max_output_tokens>limits.window)problem='limit_window';
+    else if(limits.projection?.remaining<0)problem='limit_window';
   }
   return {used,http,request,problem}
 }
@@ -3739,14 +3875,15 @@ function showLimitRows(caps,draft){
   if(r){
     bytes('Самый длинный ответ в контексте',r.max_message_bytes,u?.assistant);
     bytes('Самый длинный прошлый вопрос',r.max_message_bytes,u?.user);
-    add('Контекст с новым вопросом',r.max_messages,'сообщений',u?.messages);
-    bytes(caps.source==='Cloud.ru'?'JSON Cloud.ru со stream_options':'JSON модели до потоковой выдачи',r.max_request_bytes,draft.request);
-    add('Окно · байты передачи + резерв ответа',caps.window,'единиц',draft.request==null?null:draft.request-1+r.max_output_tokens);
+    if(!caps.standard)add('Контекст с новым вопросом',r.max_messages,'сообщений',u?.messages);
+    bytes(caps.source==='Cloud.ru'?'JSON Cloud.ru со stream_options':'JSON модели',r.max_request_bytes,u?.wire??draft.request);
+    const p=caps.projection;
+    add('Рабочее окно · прогноз с ответом',p?.window??caps.window,'токенов',p?p.input+p.reserve:null);
     add('Резерв ответа · фактический',r.max_output_tokens,'токенов');
     add('Максимум ответа · сессия',caps.session_answer,'токенов');
     add('Максимум ответа · профиль модели',caps.model_answer,'токенов');
     add('Максимум ответа · провайдер',caps.provider_answer,'токенов');
-    bytes('Ответ · HTTP и разбор',r.max_response_bytes);
+    bytes('Ответ · сохранение и разбор',r.max_response_bytes);
     add('Ожидание ответа · транспорт',r.timeout_seconds,'с');
     add('Вызовы сессии',caps.inference?.maximum,'вызовов',caps.inference?.used);
     add('Резерв сессии',caps.liability?.maximum,'единиц',caps.liability?.used);
@@ -3778,17 +3915,47 @@ function updateDraftMeter(){
   const meter=$('chatByteCount'),actions=$('chatDraftActions');
   meter.hidden=!chatTurn.ordinary||!turnScope()||agentReadSelected();
   $('chatInput').setAttribute('aria-describedby',meter.hidden?'chatComposerNote':'chatComposerNote chatByteCount');
-  if(meter.hidden){actions.hidden=true;return}
+  if(meter.hidden){measuredDraft=null;actions.hidden=true;return}
   const caps=limitState?.scope===turnScope()&&limitState.model===chatTurn.model?limitState.caps:null;
   const value=$('chatInput').value,draft=draftMeasure(value,caps);
   const warning=LIMIT_REASONS[draft.problem];
   meter.setAttribute('data-warning',String(!!warning));
-  meter.textContent=draft.used+(caps?' / '+caps.question_bytes:'')+' байт UTF-8'+
+  meter.textContent=caps?.standard||!caps?draftTextSize(value).characters+' симв.'+(warning?' · '+warning:''):draft.used+(caps?' / '+caps.question_bytes:'')+' байт UTF-8'+
     (caps?' · осталось '+Math.max(0,caps.question_bytes-draft.used):'')+(warning?' · '+warning:'');
-  actions.hidden=!warning&&!actions.refused;
+  const recover=$('chatRecoverQuestion');
+  try{recover.hidden=!localStorage.getItem(turnScope()+'.refused')}catch(_){recover.hidden=true}
+  actions.hidden=!warning&&!actions.refused&&recover.hidden;
   $('chatCopyDraft').disabled=!value;
   if(caps&&$('chatLimits').open)showLimitRows(caps,draft);
   return draft
+}
+function explainWindow(caps){
+  const info=$('chatContextInfo'),sel=$('chatWindowTokens').value;
+  const show=n=>Number.isSafeInteger(n)?n.toLocaleString('ru-RU'):'нет данных';
+  const p=caps?.projection;
+  $('chatWindowFields').hidden=!caps?.standard;
+  $('chatThinkingLine').hidden=caps?.capabilities?.thinking!=='supported';
+  $('chatEffortLine').hidden=caps?.capabilities?.reasoning_effort!=='supported';
+  const size=p?.window||(caps?.window&&Number(sel)?Math.min(caps.window,Number(sel)):Number(sel)||caps?.window);
+  text('chatTokensHint',caps?.standard?'Потоковый ответ · '+(size?show(size)+' ток.':'окно неизвестно'):'');
+  const quick=$('chatThinkQuick');
+  quick.hidden=$('chatThinkingLine').hidden&&$('chatEffortLine').hidden;
+  quick.textContent='Размышление · '+({auto:'авто',on:'вкл.',off:'выкл.'}[$('chatThinking').value]||'авто');
+  if(!caps?.standard){info.textContent='';return}
+  const out=['Окно чата — '+(p?.selected_window?show(p.selected_window):sel||'по модели')+' · '+caps.source+(caps.window?' — '+show(caps.window)+' ток.':' — окно неизвестно')];
+  if(p){
+    out.push('Оценка входа ≈ '+show(p.input)+' ток. · резерв '+show(p.reserve)+' · свободно '+show(p.remaining));
+    out.push('Система '+show(p.system)+' · история '+show(p.history)+' · вопрос '+show(p.question)+' · разметка '+show(p.overhead)+' · инструменты '+p.tools);
+    out.push('Предыдущих сообщений '+p.included+' из '+p.available+'. Вне контекста по числу '+p.excluded_by_count+', по окну '+p.excluded_by_window+', без подтверждения '+p.unconfirmed+'. История сохранена.');
+    if(p.issue)out.push(LIMIT_REASONS[p.issue]||'Проверьте ограничения подключения.');
+    if(p.wire_bytes!=null)caps.usage.wire=p.wire_bytes;
+  }
+  if(caps.confirmed_window)out.push('По данным подключения — '+show(caps.confirmed_window)+' ток.');
+  else out.push('Провайдер не сообщил ёмкость. Окно из настроек или профиля — ориентир.');
+  if(p&&p.reserve!==Number($('chatAnswerTokens').value))
+    out.push('Резерв ограничен условиями подключения. Проверьте предел в подробностях.');
+  if(caps.source==='Client'&&caps.capabilities?.max_output_tokens!=='supported')out.push('Резерв учтён в прогнозе. Длину ответа задаёт Client.');
+  info.textContent=out.join('\n');
 }
 function displayLimits(caps){
   if(!chatTurn.ordinary)return;
@@ -3803,6 +3970,7 @@ function displayLimits(caps){
       '. Служебные пределы Студии и транспорта. Неизвестные квоты провайдера не учитываются.'+
       (issue?' '+(LIMIT_REASONS[issue]||'Расход контекста недоступен.'):''));
   }else text('chatLimitSource','Пределы не подтверждены. Обновите данные для выбранной модели.');
+  explainWindow(limitState?.caps);
   updateDraftMeter();
 }
 async function refreshLimits(){
@@ -3812,7 +3980,10 @@ async function refreshLimits(){
   try{
     const measure=$('chatLimits').open&&$('chatPreferences').open;
     if(measure)text('chatLimitSource','Проверяем расход…');
-    const result=await chatGet(preferencesBase()+(measure?'?limits=1':''));
+    const preview=measure&&limitState?.caps?.standard;
+    const value=$('chatInput').value;
+    const result=preview?await chatPost(preferencesBase()+'?preview=1',{text:value}):await chatGet(preferencesBase()+(measure?'?limits=1':''));
+    if(preview&&value!==$('chatInput').value)return;
     if(current()){
       displayLimits(result.limits);
       if(chatPreferencesLoadedFor===turnScope()&&result.limits?.model===model){
@@ -3825,6 +3996,10 @@ async function refreshLimits(){
   }catch(_){if(current())displayLimits(null)}
 }
 function settingsStatus(result,saved){
+  if(result.limits?.standard){
+    const ceiling=result.limits.request?.max_output_tokens||result.limits.reserve;
+    return (saved?'Настройки сохранены. ':'Настройки чата. ')+(ceiling?'Резерв для ответа — '+ceiling+' токенов.':'Предел ответа не подтверждён.');
+  }
   return (saved?'Предпочтения сохранены. ':'Предпочтения загружены. ')+
     (result.applied_to_provider?'Действующий резерв ответа — '+result.effective_answer_tokens+' токенов.':
       'К провайдеру не применены.');
@@ -3832,6 +4007,7 @@ function settingsStatus(result,saved){
 function preferencesBusy(value){for(const id of ['chatContextTokens','chatAnswerTokens','chatAnswerExtended','chatPreferencesSave'])$(id).disabled=value}
 async function loadChatPreferences(){
   $('chatPreferences').hidden=!chatTurn.preferencesEnabled||!chat.workspace||!chat.chat;
+  $('chatGear').hidden=$('chatPreferences').hidden;
   if($('chatPreferences').hidden)return;
   const epoch=chat.epoch,revision=++chatPreferencesRevision;preferencesBusy(true);
   try{
@@ -3839,7 +4015,15 @@ async function loadChatPreferences(){
     if(epoch!==chat.epoch||revision!==chatPreferencesRevision)return;
     $('chatContextTokens').value=String(result.settings.compression_threshold_tokens);
     $('chatAnswerTokens').value=String(result.settings.answer_tokens);
+    const s=result.settings;
+    $('chatWindowTokens').value=s.context_tokens==null?'':String(s.context_tokens);
+    $('chatHistoryLimit').value=s.history_messages==null?'':String(s.history_messages);
+    $('chatHistoryPolicy').value=s.context_policy||'all';
+    $('chatShowStats').checked=s.show_statistics!==false;
+    $('chatThinking').value=s.thinking||'auto';$('chatEffort').value=s.reasoning_effort||'auto';
+    $('chatUsage').hidden=!$('chatShowStats').checked;
     chatPreferencesLoadedFor=turnScope();
+    preferencesSnapshot={scope:turnScope(),caps:result.limits};
     text('chatPreferencesStatus',settingsStatus(result,false));
     displayLimits(result.limits);
     if($('chatLimits').open&&$('chatPreferences').open)refreshLimits();
@@ -3855,8 +4039,21 @@ async function saveChatPreferences(){
   }
   const epoch=chat.epoch,revision=++chatPreferencesRevision;preferencesBusy(true);
   try{
-    const result=await chatPost(preferencesBase(),{compression_threshold_tokens:Number(values[0]),answer_tokens:Number(values[1])});
+    const body={compression_threshold_tokens:Number(values[0]),answer_tokens:Number(values[1])};
+    if(!$('chatWindowFields').hidden&&limitState?.caps?.standard){
+      for(const [field,id,min] of [['context_tokens','chatWindowTokens',1],['history_messages','chatHistoryLimit',0]]){
+        const value=$(id).value;
+        if($(id).validity?.badInput||value!==''&&(!Number.isSafeInteger(+value)||+value<min)){
+          text('chatPreferencesStatus','Введите целое число от '+min+' или оставьте поле пустым.');$(id).focus();return
+        }
+        body[field]=value===''?null:Number(value);
+      }
+      Object.assign(body,{context_policy:$('chatHistoryPolicy').value,show_statistics:$('chatShowStats').checked,
+        thinking:$('chatThinking').value,reasoning_effort:$('chatThinking').value==='off'?'auto':$('chatEffort').value});
+    }
+    const result=await chatPost(preferencesBase(),body);
     if(epoch===chat.epoch&&revision===chatPreferencesRevision){
+      $('chatUsage').hidden=result.settings?.show_statistics===false;
       text('chatPreferencesStatus',settingsStatus(result,true));
       limitRevision++;displayLimits(result.limits);
       if($('chatLimits').open&&$('chatPreferences').open)refreshLimits();
@@ -3870,7 +4067,10 @@ function renderAgentMode(){
   if(chatTurn.agentToolScope!==turnScope())renderAgentTools(null);
   const on=agentReadSelected(),pending=turnPending();
   $('chatAgentMode').hidden=!chatTurn.ordinary;
-  $('chatAgentMode').textContent=on?'Агент · READ':'Обычный чат';
+  const supported=chatTurn.provider?.agent_read?.available&&chatTurn.provider?.agent_read?.models?.includes(chatTurn.model);
+  $('chatAgentMode').textContent=on?'Агент · READ':supported?'Инструменты проверены':chatTurn.model?'Только чат':'Не проверено';
+  $('chatAgentMode').hidden=!chatTurn.ordinary||!supported&&!on;
+  text('chatToolLabel',supported?'':chatTurn.model?'Только чат':'Не проверено');
   $('chatAgentMode').setAttribute('aria-pressed',String(on));
   $('chatAgentMode').disabled=chatTurn.busy||!!pending||!chat.workspace||!chat.chat;
   $('chatAgentMode').title=chatTurn.provider?.agent_read?.available?
@@ -3886,6 +4086,12 @@ function renderAgentTools(result){
 function renderTurnComposer(){
   renderAgentMode();
   updateDraftMeter();
+  if(chatTurn.compact&&chat.workspace&&chat.chat){
+    for(const row of document.querySelectorAll('.dialog-connection')){
+      if(row.getAttribute('data-dialog')===chat.workspace+'#'+chat.chat)
+        row.textContent=chatCardInfo(chat.workspace,{chat_id:chat.chat});
+    }
+  }
   const liveVisible=chatTurn.ordinary&&!stage5Offline;
   const enabled=chatTurn.available&&!!chat.workspace&&!!chat.chat;
   const pending=turnPending();
@@ -3898,7 +4104,7 @@ function renderTurnComposer(){
   if(modelChat()){
     const selected=chatTurn.models.find(m=>m.model_id===chatTurn.model);
     const pendingSelected=typeof pending?.model==='string'?chatTurn.models.find(m=>m.model_id===pending.model):null;
-    $('chatInput').readOnly=typeof pending?.text==='string'&&(!chatTurn.ordinary||!pending.accepted);
+    $('chatInput').readOnly=typeof pending?.text==='string'&&(!chatTurn.ordinary||!pending.accepted&&!pending.detached);
     $('chatSend').disabled=!enabled||chatTurn.busy||!selected;
     $('chatInput').placeholder='Сообщение TEST-имитатору';
     $('chatTurnNew').disabled=chatTurn.busy;
@@ -3941,12 +4147,13 @@ function renderTurnComposer(){
       if(selected?.availability==='UNAVAILABLE'){
         $('chatSend').disabled=true;
         text('chatComposerNote',selected.is_local?
-          (selected.local_status==='BUSY'?'Выбранный слот занят.':
+          (pending?.model===selected.model_id&&chatTurn.busy?'Ответ в процессе. Занятость слота относится к следующему запросу.':
+           selected.local_status==='BUSY'?'Выбранный слот занят.':
            selected.local_status==='NOT_READY'?'Выбранная модель остановлена или ещё не готова.':
            'Client или состояние выбранной локальной модели не подтверждены.'):
           'Эта модель недоступна в подтверждённом каталоге аккаунта. Выберите другую модель.');
       }
-      if(chatTurn.executionMode==='REAL'){
+      if(chatTurn.executionMode==='REAL'&&!(pendingSelected||selected)?.is_local){
         const effective=pendingSelected||selected;
         if(effective?.availability!=='AVAILABLE'){
           $('chatSend').disabled=true;
@@ -3998,7 +4205,7 @@ function chatAtBottom(box){
   // scrolling to the tail. A delayed scroll event for our own position
   // must not be interpreted as the reader leaving the tail.
   const v=chat.viewport;
-  return (box.scrollHeight||0)-(box.scrollTop||0)-(box.clientHeight||0)<=32||
+  return (box.scrollHeight||0)-(box.scrollTop||0)-(box.clientHeight||0)<0.7||
     Boolean(v?.anchor?.follow&&v.paintedTop===box.scrollTop);
 }
 function clearColibriProgressTimer(){
@@ -4135,7 +4342,9 @@ function showTurn(result,polling=false){
   if(isColibriTurn(result)&&result.remote_state==='CANCELLED')labels.CANCELLED='Локальная модель подтвердила отмену.';
   if(isColibriTurn(result)&&result.state==='UNKNOWN'&&result.cancel_requested)
     labels.UNKNOWN='Остановка не подтверждена. Исход неизвестен, повторного исполнения нет.';
-  const detail=modelChat()?' · '+result.references.model_ref+(result.usage?.total_tokens==null?'':' · usage '+result.usage.total_tokens):'';
+  const sourceModel=chatTurn.models?.find(m=>m.model_id===result.references?.model_ref);
+  const detail=!modelChat()?'':chatTurn.ordinary?(sourceModel?.display_name?' · '+sourceModel.display_name:''):
+    ' · '+result.references.model_ref+(result.usage?.total_tokens==null?'':' · usage '+result.usage.total_tokens);
   const cloudErrors={cloudru_model_mismatch:'Cloud.ru вернул неподтверждённый идентификатор модели. Ответ отклонён.',
     provider_http_429:'Cloud.ru вернул HTTP 429. Проверьте лимиты и доступность модели. Автоматического повтора нет.',
     provider_http_401:'Cloud.ru отклонил ключ. Проверьте подключение.',
@@ -4204,10 +4413,13 @@ function syncChatPending(event){
   if(!chatTurn.ordinary||!turnScope()||event.key!==turnScope()||event.newValue!==localStorage.getItem(event.key))return;
   if(event.newValue){
     const pending=turnPending();
-    if(pending?.accepted&&$('chatInput').value===pending.text)$('chatInput').value='';
+    if(pending?.accepted&&!pending.detached&&$('chatInput').value===pending.text)$('chatInput').value='';
     checkTurn();
   }else if(!turnPending()){
-    chat.liveUser=null;clearColibriProgressTimer();renderColibriProgress(null);chatEcho(null);
+    chat.liveUser=null;clearColibriProgressTimer();renderColibriProgress(null);
+    // Peer completion clears the shared key before the committed page arrives.
+    // Keep an acknowledged question until that page replaces it in one paint.
+    if(!chat.echo?.accepted)chatEcho(null);
     // The peer may have consumed the draft and removed the key between storage events.
     if($('chatInput').readOnly)$('chatInput').value=readChatDraft();
     text('chatTurnCheckResult','');text('chatTurnStatus','');renderTurnComposer();loadChatHistory(false);
@@ -4303,8 +4515,15 @@ async function sendTurn(){
     pending=JSON.parse(localStorage.getItem(scope)||'null');
     if(!pending){
       pending=modelChat()?{key:crypto.randomUUID(),text:value,model:chatTurn.model,...(agentRequest?{agent:true}:{})}:{key:crypto.randomUUID()};
-      localStorage.setItem(scope,JSON.stringify(pending));
       if(ordinary&&!agentRequest){
+        pending.detached=true;
+        // Move only our draft. The immutable request and its retry key survive F5.
+        if(localStorage.getItem(scope+'.draft')===value)localStorage.removeItem(scope+'.draft');
+      }
+      try{localStorage.setItem(scope,JSON.stringify(pending))}
+      catch(storageError){saveChatDraft(value);throw storageError}
+      if(ordinary&&!agentRequest){
+        $('chatInput').value='';
         clearColibriProgressTimer();renderColibriProgress(null);
         chat.clock=Number.isFinite(start)?{start,key:pending.key}:null;
         chatEcho(pending);
@@ -4343,6 +4562,11 @@ async function sendTurn(){
     const denied=ordinary&&(e.chatWriteUnavailable||['cloudru_hold','cloudru_turn_changed','ordinary_model_not_allowed','ultra_chat_write_token_invalid','ultra_chat_forbidden'].includes(e.code));
     const saved=pending&&JSON.parse(localStorage.getItem(scope)||'null');
     if((invalid||preflight||providerHold||agentDenied||denied)&&saved&&saved.key===pending.key&&!saved.accepted){
+      if(saved.detached){
+        const draft=localStorage.getItem(scope+'.draft');
+        if(!draft)localStorage.setItem(scope+'.draft',saved.text);
+        else if(draft!==saved.text)localStorage.setItem(scope+'.refused',saved.text);
+      }
       localStorage.removeItem(scope);
       if(ordinary&&scope===turnScope()){
         clearColibriProgressTimer();chatEcho(null);
@@ -4585,6 +4809,35 @@ async function saveCompactName(e){
     if(compactNameEdit===e)$('compactInlineName')?.focus()
   }
 }
+const chatCardOpen=new Set();
+function chatCardInfo(ws,c){
+  const current=ws===chat.workspace&&c.chat_id===chat.chat;
+  const mid=current?chatTurn.model:c.model_ref;
+  const model=chatTurn.models.find(m=>m.model_id===mid);
+  const items=[model?.display_name||mid||'Модель не выбрана'];
+  if(model?.is_local){
+    items.push([model.manager_name,model.slot_id,model.execution_mode].filter(Boolean).join(' · '));
+    if(model.instance_id)items.push('Экземпляр '+model.instance_id);
+    if(Number.isFinite(model.decode_tokens_per_second))items.push(model.decode_tokens_per_second+' ток/с');
+  }
+  if(current&&turnPending())items.push('Запрос · '+(chatTurn.state||'отправляется'));
+  else if(model)items.push(model.local_status==='BUSY'?'Слот занят':model.availability==='AVAILABLE'?'Доступна':'Доступность не подтверждена');
+  return items.filter(Boolean).join('\n');
+}
+async function changeChatLink(ws,c,target,enable){
+  try{
+    const reply=await chatPost('/ultra/chat/sidebar/link',{workspace_id:ws,chat_id:c.chat_id,project_id:target,attach:enable});
+    if(reply?.chat_id!==c.chat_id||reply?.wa_workspace_id!==ws||reply?.project_id!==target||reply.attached!==enable)
+      throw Error('unconfirmed');
+    const ids=new Set(c.linked_workspaces||[]);if(enable)ids.add(target);else ids.delete(target);
+    c.linked_workspaces=[...ids];
+    const w=chat.workspaces.find(w=>w.wa_workspace_id===ws);
+    for(const rows of [w?.chats,ws===chat.workspace?chat.chats:null]){
+      const row=rows?.find(r=>r.chat_id===c.chat_id);if(row)row.linked_workspaces=c.linked_workspaces;
+    }
+    renderCompactWorkspaces();
+  }catch(_){notice('chatError','Привязка проекта не подтверждена. Проверьте проект и доступ.')}
+}
 function compactDialogRow(w,c){
   const ws=w.wa_workspace_id,ok=c.status==='ok',row=element('div',null,'chat-dialog-row compact-dialog');
   const label=ok?c.title:'Диалог недоступен';
@@ -4595,6 +4848,40 @@ function compactDialogRow(w,c){
   b.title=label;b.disabled=!ok;b.setAttribute('data-status',c.status);b.setAttribute('aria-label',label);
   if(ok&&Object.hasOwn(c,'last_activity_at'))b.append(activityStamp(c.last_activity_at,'Нет сообщений'));
   row.append(compactNameControl(b,ws,c.chat_id),compactIcon('✎','Переименовать чат «'+label+'»',()=>beginCompactName(ws,c.chat_id,label),ok&&!chatEdit.busy,'edit'),compactIcon('×','Убрать чат «'+label+'» в архив',()=>archiveCompact(ws,c.chat_id),ok&&!chatEdit.busy,'trash'));
+  if(ok){
+    const key=ws+'#'+c.chat_id,personal=w.personal||ws===chatTurn.personalWorkspaceId;
+    const toggle=compactIcon('⌄','Сведения о диалоге «'+label+'»',()=>{
+      if(chatCardOpen.has(key))chatCardOpen.delete(key);else chatCardOpen.add(key);
+      renderCompactWorkspaces()
+    });
+    toggle.setAttribute('aria-expanded',String(chatCardOpen.has(key)));
+    row.append(toggle);
+    if(personal){
+      row.append(compactIcon('Папка','Связать проекты с чатом «'+label+'»',()=>{
+        chatCardOpen.add(key);chat.folderKey=chat.folderKey===key?null:key;renderCompactWorkspaces()
+      },!chatEdit.busy,'folder-icon'));
+    }
+    if(chatCardOpen.has(key)){
+      const detail=element('div',null,'dialog-info');
+      const info=element('span',chatCardInfo(ws,c),'dialog-connection');
+      info.setAttribute('data-dialog',key);detail.append(info);
+      if(personal){
+        const projects=chat.workspaces.filter(x=>!x.personal&&x.wa_workspace_id!==ws);
+        for(const p of projects){
+          const id=p.wa_workspace_id,attached=(c.linked_workspaces||[]).includes(id);
+          if(attached||chat.folderKey===key){
+            const name=p.folder||p.display_name;
+            const line=element('div',name,'dialog-path');
+            if(chat.folderKey===key)line.append(compactIcon(attached?'−':'+',(attached?'Отвязать ':'Связать ')+name,
+              ()=>changeChatLink(ws,c,id,!attached)));
+            detail.append(line)
+          }
+        }
+        if(chat.folderKey===key)detail.append(element('small',projects.length?'Ссылки на проекты не дают доступа к файлам.':'Сначала добавьте Workspace.'));
+      }
+      row.append(detail)
+    }
+  }
   return row
 }
 function renderCompactWorkspaces(){
@@ -4606,7 +4893,7 @@ function renderCompactWorkspaces(){
   workspaceForm.hidden=true;nameForm.hidden=true;
   const personal=$('chatPersonalList');personal.className='chat-picks compact-personal-list';
   const plus=$('chatPersonalNew');plus.hidden=false;plus.disabled=chatEdit.busy||chat.creatingWorkspace;
-  plus.textContent='+';plus.title='Новый личный чат';plus.setAttribute('aria-label','Новый личный чат');
+  plus.textContent='+ Новый чат';plus.title='Новый личный чат';plus.setAttribute('aria-label','Новый личный чат');
   if(plus.parentNode)plus.parentNode.className='chat-personal-heading compact-heading';
   const wsPlus=$('chatRegisterWorkspace');wsPlus.title='Создать пустой Workspace';wsPlus.textContent='+';
   wsPlus.setAttribute('aria-label','Создать Workspace');wsPlus.disabled=chatEdit.busy||chat.creatingWorkspace;
@@ -4737,6 +5024,7 @@ async function pickStudioChatStorage(){
     if(typeof saved?.folder!=='string')throw Error('save unconfirmed');
     text('studioChatStoragePath',saved.folder);
     text('studioChatStorageStatus','Папка для новых личных чатов и новых Workspace сохранена.');
+    $('studioChatSettings').open=false;
     await loadChatAccess();
     await loadChatWorkspaces();
   }catch(_){text('studioChatStorageStatus','Не удалось подтвердить папку. Проверьте доступ и текущий путь.')}
@@ -4747,6 +5035,13 @@ $('studioChatSettings').ontoggle=()=>{
     return loadStudioChatStorage().catch(()=>text('studioChatStorageStatus','Путь хранения недоступен.'));
 };
 $('studioChatStoragePick').onclick=pickStudioChatStorage;
+document.addEventListener?.('pointerdown',e=>{
+  const panel=$('studioChatSettings');
+  if(panel.open&&!panel.contains(e.target))panel.open=false;
+});
+$('evmSettingsWindow').onclick=e=>{
+  if(e.target===$('evmSettingsWindow')){e.preventDefault?.();e.stopPropagation?.()}
+};
 function openWorkspaceName(id){
   if(chat.renamingWorkspace?.busy||chatEdit.busy)return;
   closeWorkspaceName();
@@ -4805,10 +5100,13 @@ function chatNotices(list){
   notice('chatNotice',list.map(item=>item[1]).join('\n'))
 }
 function clearChatHistory(title){
+  measuredDraft=null;
   limitRevision++;limitState=null;$('chatDraftActions').refused=false;
   text('chatCopyStatus','');text('chatLimitSource','');$('chatLimitRows').replaceChildren();
   chat.historyRevision++;
   clearChatViewport();
+  $('chatShowSide').setAttribute('aria-expanded','false');$('chatDialogSide').setAttribute('data-open','false');
+  $('chatGear').hidden=true;$('chatPreferences').open=false;
   chat.openingHistory=true;chat.historyRefresh=null;
   chat.clock=null;chat.echo=null;chat.liveUser=null;
   chatTurn.busy=chatTurn.sending.has(turnScope());
@@ -4819,9 +5117,10 @@ function clearChatHistory(title){
     chatTurn.state=null;chatTurn.cancellationPending=false;
     $('chatTurnNew').hidden=true;
     const pending=turnPending();
-    $('chatInput').value=chatTurn.ordinary&&pending?.accepted?readChatDraft():pending?.text??readChatDraft();
+    $('chatInput').value=chatTurn.ordinary&&(pending?.accepted||pending?.detached)?readChatDraft():pending?.text??readChatDraft();
   }
   text('chatTitle',title);chatNotices([]);$('chatHistory').replaceChildren();$('chatOlder').hidden=true;text('chatTurnStatus','');renderChatUsage(null);
+  limitRevision++;preferencesSnapshot=null;limitState=null;explainWindow(null);
   chatPreferencesRevision++;chatPreferencesLoadedFor=null;$('chatPreferences').hidden=true;preferencesBusy(true);text('chatPreferencesStatus','');renderTurnComposer()
 }
 const EMPTY_CHAT='В этом диалоге нет сообщений.';
@@ -5117,7 +5416,7 @@ function paintChatRows(v,anchor=null){
     }
   }
   $('chatLatest').hidden=chatAtBottom(box);
-  if(!v.searching)text('chatPosition',(target+1)+' из '+v.total);
+  if(!v.searching&&!$('chatFind').value)text('chatPosition','');
   rememberChatAnchor(v);
   v.paintedTop=box.scrollTop;
   if(last<upper&&!v.rows.has(last+1))requestChatRows(v,last+1);
@@ -5131,11 +5430,20 @@ function queueChatPaint(v,resize=false){
     v.queued=false;
     const box=$('chatScroll');
     if(v!==chat.viewport||!box.clientWidth)return;
+    if(v.match?.pin&&v.paintedTop===box.scrollTop)v.match.top=box.scrollTop;
     const widthChanged=box.clientWidth!==v.width;
     if(widthChanged){
       v.width=box.clientWidth;v.heights.fill(0);chatOffsets(v);
     }
-    const anchor=(v.resize||widthChanged)&&!v.scrolling&&!v.saved?v.anchor:null;
+    // A thumb jump can occur after ResizeObserver queued this frame but
+    // before the scroll event. Never replay a stale tail anchor over it.
+    const leftTail=v.anchor?.follow&&box.scrollTop<v.paintedTop&&!chatAtBottom(box);
+    if(leftTail){v.pendingAnchor=null;v.scrolling=true}
+    let anchor=(v.resize||widthChanged)&&!v.scrolling&&!v.saved?v.anchor:null;
+    if((v.resize||widthChanged)&&v.match?.pin&&$('chatFind').value===v.match.term){
+      const m=v.match;
+      anchor={index:m.index,id:m.id,offset:0,follow:false,character:m.pos,line:box.clientHeight/3};
+    }
     v.resize=v.scrolling=false;
     paintChatRows(v,anchor);
   });
@@ -5180,37 +5488,47 @@ function startChatViewport(data,older,pending,follow){
 }
 async function findChatText(){
   const v=chat.viewport,field=$('chatFind'),button=$('chatFindNext'),term=field.value;
-  if(!v||!term){field.focus();return}
+  if(!v||!term){text('chatPosition','');field.focus();return}
   if(v.searching){v.searching=null;button.textContent='Найти далее';text('chatPosition','');return}
   const ticket=v.searching={};
   const current=()=>v===chat.viewport&&v.searching===ticket&&field.value===term;
   button.textContent='Остановить поиск';
   const previous=v.match?.term===term?v.match:null;
-  let index=previous?.index||0,skipped=false;
+  // Keep offsets and counts only. Pages can be evicted during a complete scan.
+  let first=null,next=null,count=0,skipped=false;
   try{
-    for(let n=0;n<v.total+(previous?1:0);n++,index=(index+1)%v.total){
+    for(let i=0;i<v.total;i++){
       if(!current())return;
-      if(!v.rows.has(index)){
-        text('chatPosition','Поиск… '+(index+1)+' из '+v.total);
-        if(!await loadChatRange(v,index)||!current())return;
+      if(!v.rows.has(i)){
+        text('chatPosition','Поиск… '+(i+1)+' / '+v.total);
+        if(!await loadChatRange(v,i)||!current())return;
       }
-      const m=v.rows.get(index);
-      if(m.too_large_for_page){skipped=true;continue}
-      const pos=m.text.indexOf(term,!n&&previous?previous.pos+term.length:0);
-      if(pos<0)continue;
-      v.match={index,pos,term};v.pendingAnchor=null;
-      paintChatRows(v,{index,id:m.message_id,offset:0,follow:false});
-      const range=chatTextPoint(chatNode(m.message_id),pos,term.length);
-      if(range){
-        const selection=window.getSelection();
-        selection.removeAllRanges();selection.addRange(range);
-        const box=$('chatScroll');
-        box.scrollTop+=range.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/3;
+      const m=v.rows.get(i);
+      if(!m||m.too_large_for_page){skipped=true;continue}
+      for(let pos=m.text.indexOf(term);pos!==-1;pos=m.text.indexOf(term,pos+term.length)){
+        count++;
+        if(!first)first={index:i,id:m.message_id,pos,ordinal:count};
+        if(!next&&previous&&(i>previous.index||i===previous.index&&pos>previous.pos))
+          next={index:i,id:m.message_id,pos,ordinal:count};
+        if(count%8192===0){await new Promise(r=>setTimeout(r,0));if(!current())return}
       }
-      text('chatPosition',(index+1)+' из '+v.total);
-      return;
     }
-    text('chatPosition',skipped?'Нет в доступном тексте':'Не найдено');
+    const match=next||first;
+    if(!match){text('chatPosition',skipped?'Нет в доступном тексте':'Не найдено');return}
+    if(!v.rows.has(match.index)&&!await loadChatRange(v,match.index))return;
+    if(!current()||v.rows.get(match.index)?.message_id!==match.id)return;
+    const box=$('chatScroll');
+    v.pendingAnchor=null;v.scrolling=false;
+    v.match={...match,term,pin:true};
+    paintChatRows(v,{index:match.index,id:match.id,offset:0,follow:false,character:match.pos,line:box.clientHeight/3});
+    const range=chatTextPoint(chatNode(match.id),match.pos,term.length);
+    if(range){
+      const selection=window.getSelection();
+      selection.removeAllRanges();selection.addRange(range);
+      box.scrollTop+=range.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/3;
+      v.paintedTop=v.match.top=box.scrollTop;rememberChatAnchor(v)
+    }
+    text('chatPosition',match.ordinal+' из '+count+(skipped?' · доступный текст':''));
   }finally{
     if(v===chat.viewport&&v.searching===ticket){v.searching=null;button.textContent='Найти далее'}
   }
@@ -5287,6 +5605,8 @@ async function loadChatModel(){
       try{const selected=await chatGet(turnBase().replace(/\/turns$/,'/model'));
         if(epoch===chat.epoch&&revision===ordinaryModelRevision){
           chatTurn.model=typeof selected.model_ref==='string'?selected.model_ref:null;
+          if(preferencesSnapshot?.scope===turnScope()&&preferencesSnapshot.caps?.model===chatTurn.model&&
+             (limitState?.scope!==turnScope()||limitState?.model!==chatTurn.model))displayLimits(preferencesSnapshot.caps);
           notice('chatModelError','');
         }
       }catch(_){if(epoch===chat.epoch&&revision===ordinaryModelRevision)text('chatModelError','Выбор модели не подтверждён.');}
@@ -5350,12 +5670,14 @@ function renderModelOptions(focus=true){
       picker.busy=true;
       try{
         if(chatTurn.ordinary){
+          $('chatModelPick').setAttribute('aria-busy','true');
+          notice('chatModelSaving','Сохраняем выбор модели…');
           const saved=await chatPost(turnBase().replace(/\/turns$/,'/model'),{model_ref:m.model_id});
           if(saved?.model_ref!==m.model_id||saved?.persisted!==true||saved?.enrolled===false)
             throw Error('model_not_confirmed');
         }
         if(epoch===chat.epoch&&scope===turnScope()&&(!chatTurn.ordinary||revision===ordinaryModelRevision)){
-          chatTurn.model=m.model_id;notice('chatModelError','');closePicker(true);renderTurnComposer();
+          chatTurn.model=m.model_id;notice('chatModelError','');closePicker(true);
           if(chatTurn.ordinary){displayLimits(null);refreshLimits()}
         }
       }catch(e){if(epoch===chat.epoch&&revision===ordinaryModelRevision)
@@ -5365,7 +5687,12 @@ function renderModelOptions(focus=true){
           e?.code==='provider_workspace_scope'?
           'Workspace не зарегистрирован для этого подключения GigaChat. Выбор модели не сохранён.':
           'Выбор модели не сохранён. Повторите выбор.');}
-      finally{picker.busy=false;renderTurnComposer()}
+      finally{
+        picker.busy=false;
+        $('chatModelPick').removeAttribute('aria-busy');
+        notice('chatModelSaving','');
+        renderTurnComposer();
+      }
     };return button
   });
   labelModelGroups(options,models);
@@ -5380,6 +5707,8 @@ async function openPicker(){
   $('chatModelMenu').replaceChildren(element('p','Загружаем модели…','muted'));
   if(modelChat()){
     if(chatTurn.colibri){
+      // Display the known catalog immediately. Admission is always rechecked on the server.
+      renderModelOptions();
       try{await loadChatAccess()}catch(_){}
       if(!picker.open||epoch!==picker.epoch)return;
     }
@@ -5429,7 +5758,7 @@ async function loadChatWorkspaces(){
     text('chatWorkspaceName',selected?selected.display_name:'Чат Нейрополис');
     if(chatTurn.compact&&selected)chat.chats=selected.chats||[];
     renderChatWorkspaces();
-    if(chat.workspace){await loadChatList();return true}
+    if(chat.workspace){await loadChatList(selected);return true}
     const saved=modelChat()?testChatSelection():null;
     const savedWorkspace=chat.workspaces.find(w=>w.history==='ok'&&w.wa_workspace_id===saved?.workspace);
     const savedChat=chatTurn.compact&&savedWorkspace?.chats?.some(c=>c.status==='ok'&&c.chat_id===saved.chat);
@@ -5438,11 +5767,11 @@ async function loadChatWorkspaces(){
       savedWorkspace||
       chat.workspaces.find(w=>w.history==='ok'&&w.wa_workspace_id===chatTurn.personalWorkspaceId)||
       chat.workspaces.find(w=>w.history==='ok');
-    if(first)await selectChatWorkspace(first.wa_workspace_id);
+    if(first)await selectChatWorkspace(first.wa_workspace_id,first);
     return true
   }catch(e){if(epoch===chat.epoch){text('chatWorkspaceState','Список Workspace не загружен');chatFailure(e)}return false}
 }
-function selectChatWorkspace(id){
+function selectChatWorkspace(id,fresh=null){
   if(chat.renamingWorkspace?.busy)return Promise.resolve();
   closeWorkspaceName();
   if(chat.workspace===id){if(!chatTurn.compact)chat.expanded=chat.expanded===id?null:id;renderChatWorkspaces();return Promise.resolve()}
@@ -5451,13 +5780,20 @@ function selectChatWorkspace(id){
   chat.epoch++;chat.workspace=id;chat.expanded=id;chat.chat=null;chat.chats=[];chat.messages=[];chat.page=null;chat.olderBusy=false;
   const w=chat.workspaces.find(item=>item.wa_workspace_id===id);if(chatTurn.compact)chat.chats=w?.chats||[];text('chatWorkspaceName',w?w.display_name:'Чат Нейрополис');
   renderChatWorkspaces();renderChatList();clearChatHistory('Выберите диалог');
-  return loadChatList()
+  // Only the sidebar knows the verified project links for a personal chat.
+  // A later click must refresh them, never reuse a prior workspace snapshot.
+  if(!fresh&&chatTurn.ordinary&&chatTurn.compact&&(w?.personal||id===chatTurn.personalWorkspaceId))return loadChatWorkspaces();
+  return loadChatList(fresh)
 }
-async function loadChatList(){
+async function loadChatList(fresh=null){
   if(!chat.workspace)return;
   const epoch=chat.epoch,titleRevision=chat.titleRevision;text('chatListState','Загружаем диалоги…');
   try{
-    const data=await chatGet('/ultra/chat/workspaces/'+encodeURIComponent(chat.workspace)+'/chats');
+    // Consume this response once, in the same epoch. The message page still
+    // requires an independent read with the current capability and file ACLs.
+    const snapshot=chatTurn.ordinary&&chatTurn.compact&&fresh?.wa_workspace_id===chat.workspace&&
+      fresh.chat_state==='ok'&&{state:fresh.chat_state,chats:fresh.chats};
+    const data=validChatList(snapshot)?snapshot:await chatGet('/ultra/chat/workspaces/'+encodeURIComponent(chat.workspace)+'/chats');
     if(epoch!==chat.epoch||titleRevision!==chat.titleRevision)return;
     if(!validChatList(data))throw Error('Некорректный ответ сервера о диалогах');
     notice('chatError','');
@@ -5478,7 +5814,12 @@ function selectChat(id){
   if(chatEdit.mode==='rename'&&chatEdit.chatId!==id)closeChatName();
   chat.epoch++;chat.chat=id;chat.messages=[];chat.page=null;chat.olderBusy=false;
   if(modelChat()){try{localStorage.setItem(chatTurn.ordinary?'webAlarm.ordinaryChatSelection':'webAlarm.testChatSelection',JSON.stringify({workspace:chat.workspace,chat:id}))}catch(_){/* selection is a preference; blocked storage must not block history */}}
-  renderChatList();clearChatHistory('Загружаем историю…');renderTurnComposer();return ((chatTurn.ordinary||chatTurn.testModelPreferences)?loadChatModel():Promise.resolve()).then(()=>loadChatHistory(false)).then(()=>checkTurn())
+  renderChatList();clearChatHistory('Загружаем историю…');renderTurnComposer();
+  const epoch=chat.epoch;
+  const model=chatTurn.ordinary||chatTurn.testModelPreferences?loadChatModel():Promise.resolve();
+  const history=()=>epoch===chat.epoch?loadChatHistory(false):undefined;
+  const reads=chatTurn.ordinary?Promise.all([model,history()]):model.then(history);
+  return reads.then(()=>epoch===chat.epoch?checkTurn():undefined)
 }
 // A click during a tail refresh must use its *new* cursor. It cannot supersede
 // the receipt's snapshot, or append a page based on the old boundary.
@@ -5744,15 +6085,38 @@ $('chatScroll').onscroll=()=>{
     $('chatLatest').hidden=tail;
     return;
   }
-  v.scrolling=true;queueChatPaint(v);
+  const box=$('chatScroll');
+  if(v.paintedTop!==box.scrollTop&&(!v.resize||v.anchor?.follow&&!chatAtBottom(box))){
+    if(v.match&&Math.abs((v.match.top??box.scrollTop)-box.scrollTop)>1)v.match.pin=false;
+    v.pendingAnchor=null;
+    v.scrolling=true;
+    if(!v.queued)rememberChatAnchor(v);
+  }
+  $('chatLatest').hidden=chatAtBottom(box);
+  queueChatPaint(v);
 };
 $('chatLatest').onclick=()=>{
   const v=chat.viewport;
-  if(v){v.pendingAnchor=null;paintChatRows(v,{follow:true})}
+  if(v){v.pendingAnchor=null;if(v.match)v.match.pin=false;v.scrolling=false;paintChatRows(v,{follow:true})}
   else $('chatScroll').scrollTop=$('chatScroll').scrollHeight;
   $('chatScroll').focus({preventScroll:true});
 };
+$('chatHideSide').onclick=()=>{
+  $('chatShowSide').setAttribute('aria-expanded','false');
+  $('chatDialogSide').setAttribute('data-open','false');
+  $('chatShowSide').focus()
+};
+$('chatShowSide').onclick=()=>{
+  const visible=$('chatShowSide').getAttribute('aria-expanded')!=='true';
+  $('chatShowSide').setAttribute('aria-expanded',String(visible));
+  $('chatDialogSide').setAttribute('data-open',String(visible));
+};
 $('chatFindNext').onclick=findChatText;
+$('chatFind').oninput=()=>{
+  const v=chat.viewport;
+  if(v){v.searching=null;v.match=null}
+  text('chatPosition','');text('chatFindNext','Найти далее')
+};
 $('chatFind').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();findChatText()}};
 $('chatCopyPartial').onclick=async()=>{
   const node=$('chatColibriPartial'),epoch=chat.epoch;
@@ -5850,10 +6214,50 @@ async function checkPageInstance(){
     }
   }catch(_){/* Older server: diagnostics unavailable, no automatic action. */}
 }
-$('chatInput').oninput=()=>{saveChatDraft($('chatInput').value);text('chatCopyStatus','');updateDraftMeter()};
-$('chatLimits').ontoggle=()=>{if($('chatLimits').open)refreshLimits()};
-$('chatPreferences').ontoggle=()=>{if($('chatPreferences').open&&$('chatLimits').open)refreshLimits()};
-$('chatLimitRefresh').onclick=refreshLimits;
+$('chatRecoverQuestion').onclick=()=>{
+  const key=turnScope()+'.refused',previous=localStorage.getItem(key),input=$('chatInput');
+  if(!previous||input.readOnly)return;
+  input.value=previous+(input.value?'\n'+input.value:'');saveChatDraft(input.value);
+  if(readChatDraft()===input.value)localStorage.removeItem(key);
+  updateDraftMeter();input.focus()
+};
+let previewTimer;
+$('chatInput').oninput=()=>{
+  saveChatDraft($('chatInput').value);text('chatCopyStatus','');
+  clearTimeout(previewTimer);
+  if(limitState?.caps?.standard){
+    delete limitState.caps.projection;
+    delete limitState.caps.usage;
+    if($('chatPreferences').open){
+      text('chatContextInfo','Пересчитываем контекст…');
+      previewTimer=setTimeout(requestForecast,350)
+    }
+  }
+  updateDraftMeter()
+};
+let activeForecast;
+function requestForecast(){
+  if(!$('chatPreferences').open||!$('chatLimits').open)return;
+  const scope=turnScope(),model=chatTurn.model,draft=$('chatInput').value;
+  if(activeForecast&&activeForecast.scope===scope&&activeForecast.model===model&&activeForecast.draft===draft)
+    return activeForecast.promise;
+  const ticket={scope,model,draft};activeForecast=ticket;
+  ticket.promise=refreshLimits().finally(()=>{if(activeForecast===ticket)activeForecast=null});
+  return ticket.promise;
+}
+$('chatLimits').ontoggle=requestForecast;
+$('chatPreferences').ontoggle=requestForecast;
+$('chatThinkQuick').onclick=()=>{
+  if(!$('chatPreferences').open)$('chatGear').click();
+  ($('chatThinkingLine').hidden?$('chatEffort'):$('chatThinking')).focus();
+};
+$('chatGear').onclick=()=>{
+  const prefs=$('chatPreferences');prefs.open=!prefs.open;
+  if(prefs.open){$('chatLimits').open=true}
+  $('chatGear').setAttribute('aria-expanded',String(prefs.open));
+};
+$('chatPrefsClose').onclick=()=>{$('chatPreferences').open=false;$('chatGear').setAttribute('aria-expanded','false');$('chatGear').focus()};
+$('chatLimitRefresh').onclick=async()=>{await refreshLimits();if(turnScope())await loadChatHistory(false)};
 $('chatCopyDraft').onclick=async()=>{
   const epoch=chat.epoch;
   try{await navigator.clipboard.writeText($('chatInput').value);if(epoch===chat.epoch)text('chatCopyStatus','Скопировано')}

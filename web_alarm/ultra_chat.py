@@ -30,11 +30,18 @@ ULTRA_CHAT_CAPABILITY_PATH = "/ui/ultra-chat/capability"
 ULTRA_CHAT_TOKEN_HEADER = "X-WebAlarm-Ultra-Chat-Token"
 ULTRA_CHAT_WRITE_CAPABILITY_PATH = "/ui/ultra-chat/write-capability"
 ULTRA_CHAT_WRITE_TOKEN_HEADER = "X-WebAlarm-Ultra-Chat-Write-Token"
-MAX_WRITE_BODY_BYTES = 4096
+from . import chat_context_limits as cc
+
+MAX_WRITE_BODY_BYTES = 4096  # metadata, control operations and isolated TEST
 DEFAULT_PAGE_SIZE = 50
 MAX_PAGE_SIZE = 200
-MAX_PAGE_BYTES = 8 * 1024 * 1024
-MAX_RUN_INDEX_BYTES = 8 * 1024 * 1024
+# A normal page targets 8 MiB. A single STANDARD row may use the complete
+# shared RAW JSON envelope, still bounded by the configured page guard.
+PAGE_TARGET_BYTES = 8 * 1024 * 1024
+MAX_PAGE_BYTES = 16 * 1024 * 1024
+# The ledger shares the authoritative RUN index. A valid large reservation
+# must remain visible to the read-only status and usage routes.
+from run_store import _MAX_AUDIT_BYTES as MAX_RUN_INDEX_BYTES
 MAX_INDEX_GENERATIONS = 4096
 MAX_WORKSPACES = 500
 # Exact prefix written by ultra_ui._format_terminal_worker_failure for a failed Tk run (TASK 147B).
@@ -145,7 +152,7 @@ def _storage_limits(core, metadata):
     return dict(history=vars(read).copy(), context=vars(_context_read_limits()).copy(),
                 http_bytes=MAX_WRITE_BODY_BYTES, question_bytes=ORDINARY_LIMITS.max_message_bytes,
                 system_bytes=ORDINARY_LIMITS.max_message_bytes, page_size=MAX_PAGE_SIZE,
-                page_bytes=MAX_PAGE_BYTES, audit_bytes=_MAX_AUDIT_BYTES,
+                page_bytes=min(PAGE_TARGET_BYTES,MAX_PAGE_BYTES), audit_bytes=_MAX_AUDIT_BYTES,
                 workspaces=MAX_WORKSPACES, title_chars=core.MAX_CHAT_TITLE_CHARS,
                 run_index_bytes=MAX_RUN_INDEX_BYTES, index_generations=MAX_INDEX_GENERATIONS,
                 metadata_bytes=len(core._json_bytes(metadata)))
@@ -376,6 +383,8 @@ class UltraChatService:
             return {**base, "state": state, "reason": exc.code, "chats": [], "excluded": {}}
         return {**base, "state": "ok", "chats": listing["chats"], "excluded": listing["excluded"]}
 
+    _standard_chat = False
+
     # --- messages -------------------------------------------------------------------------------------------
 
     def messages(self, wa_workspace_id: str, chat_id: str, before: str | int | None, limit: int) -> dict[str, Any]:
@@ -395,7 +404,8 @@ class UltraChatService:
                     "excluded_ids": [], "page": {"limit": limit, "returned": 0, "has_more": False, "next_before": None}}
         runs, tasks, classification = _run_index(core, record.workspace_root)
         messages = _classify(history["messages"], runs, tasks, history["answered"])
-        page = _page(messages, history["offset"], limit, forward=isinstance(before, int))
+        page = _page(messages, history["offset"], limit, forward=isinstance(before, int),
+                     single_max=min(MAX_PAGE_BYTES,core._MAX_WRITER_JSON_BYTES if self._standard_chat else PAGE_TARGET_BYTES))
         page["page"]["version"] = history["version"]
         if history["excluded"]:
             state = "partial"
@@ -625,7 +635,7 @@ class OfflineUltraChatService(UltraChatService):
                 or type(body["text"]) is not str or not body["text"].strip()):
             raise UltraChatError(400, "invalid_turn_request", "Expected an explicit TEST model, text and retry key")
         try:
-            valid_size = len(body["text"].encode("utf-8")) <= 2048
+            valid_size = len(body["text"].encode("utf-8")) <= (cc.question_bytes() if self._standard_chat else 2048)
         except UnicodeError:
             valid_size = False
         if not valid_size:
@@ -825,6 +835,17 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
             ws, chat = self._settings_route(path, raw_query)
             return lambda body: (200, self.test_chat_model(ws, chat, body))
         if self._settings_path(path):
+            if self._standard_chat and raw_query == 'preview=1':
+                ws, chat = self._settings_route(path, '')
+                def preview(body):
+                    if type(body) is not dict or set(body) != {'text'} or type(body['text']) is not str:
+                        raise UltraChatError(400, 'invalid_chat_settings', 'Expected draft text')
+                    try:
+                        cc.check_raw(body['text'])
+                    except UnicodeError:
+                        raise UltraChatError(400, 'invalid_turn_request', 'Invalid Unicode') from None
+                    return 200, self.chat_preferences(ws, chat, measure=body)
+                return preview
             ws, chat = self._settings_route(path, raw_query)
             return lambda body: (200, self.chat_preferences(ws, chat, body))
         return super().write_route(path, raw_query)
@@ -870,6 +891,10 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         from .model_cards import ModelCardsError
         limits = _storage_limits(core, metadata)
         limits.update(source="OFFLINE", request=vars(ORDINARY_LIMITS).copy())
+        if self._standard_chat:
+            limits.update(history=vars(cc.history_limits()), context=vars(cc.history_limits()),
+                          http_bytes=cc.transport_bytes(), question_bytes=cc.question_bytes(),
+                          system_bytes=core._MAX_PROJECT_CONTEXT_READ_BYTES, standard=True)
         try:
             spec = self._limit_profile(metadata, limits)
         except (ModelCardsError, KeyError, ValueError, OSError, TypeError):
@@ -885,6 +910,34 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
                 for role in ("assistant", "user"):
                     usage[role] = max((len(item["content"].encode("utf-8"))
                                       for item in context if item["role"] == role), default=0)
+                if self._standard_chat:
+                    settings = cc.preferences(metadata)
+                    request = limits.get("request") or {}
+                    question = measure['text'] if type(measure) is dict else ""
+                    if limits["source"] == "Client" and context and context[0] == {
+                            "role":"system","content":core.PROJECT_CONTEXT_TEMPLATE}:
+                        context = context[1:]
+                    context, info = cc.select(context,question,settings,window=limits.get('window'),
+                        output=request.get("max_output_tokens") or limits.get('reserve'),
+                        transport=request.get("max_request_bytes") or limits.get('wire_limit'))
+                    info.update(unconfirmed=usage.get('unconfirmed',0))
+                    limits['projection'] = info
+                    if limits['source'] == 'Client' and context and context[0]['role']=='system':
+                        info['issue'] = 'unsupported_capability'
+                    if spec is not None and request:
+                        import ordinary_chat_service as chat
+                        from ultra_budget_policy import serialize_request_body
+                        messages = tuple(chat.Message(**item) for item in context)+(chat.Message("user",question),)
+                        preview = chat.PreparedRequest(spec,messages,"",chat.RequestLimits(**request),"")
+                        if spec.provider == "cloudru":
+                            from .cloudru_transport import payload
+                            wire = payload(preview)
+                        else:
+                            wire = {**preview.payload, "stream": True}
+                        info['wire_bytes'] = len(serialize_request_body(wire))
+                        if info['wire_bytes'] > request["max_request_bytes"]:
+                            info.update(issue="limit_request",reason=f"{info['wire_bytes']}/{request['max_request_bytes']}")
+                    return limits
                 if (spec is not None and usage["messages"] <= limits["request"]["max_messages"]
                         and max(usage["assistant"], usage["user"]) <= limits["request"]["max_message_bytes"]):
                     # Measure the exact JSON envelope with an empty final question.
@@ -911,9 +964,8 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         return limits
 
     def chat_preferences(self, wa_workspace_id, chat_id, update=..., *, measure=False):
-        defaults = {"compression_threshold_tokens": 250000, "answer_tokens": 10000}
-        valid = lambda value: (type(value) is dict and set(value) == set(defaults)
-                              and all(type(n) is int and 0 < n <= 9007199254740991 for n in value.values()))
+        defaults = cc.DEFAULTS
+        valid = cc.valid_settings
         if update is not ... and not valid(update):
             raise UltraChatError(400, "invalid_chat_settings", "Use positive integer token preferences")
         core = _core()
@@ -997,8 +1049,8 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
             entries = [(int(entry["display_id"].split("-")[-1]), run_id)
                        for run_id, entry in runs.items()
                        if entry.get("chat_id") == chat_id and TURN.fullmatch(run_id)]
-            if len(entries) > 512:
-                raise ValueError("Usage projection exceeds bounded read")
+            # The verified, size-bounded RUN index is the census. Read each
+            # attempt in order; an arbitrary count may hide the newest usage.
             for _, run_id in sorted(entries):
                 turn = turns._load(root, workspace_id, chat_id, run_id)
                 records = turns._records(root, turn)
@@ -1114,14 +1166,15 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
         # Use the existing bounded/no-follow storage reader for PROJECT CONTEXT.
         anchor, identity = core._open_workspace_bounded(root, core.DEFAULT_READ_LIMITS)
         try:
-            system = core._read_file_bounded(anchor, (core.ULTRA_DIRNAME, core.PROJECT_CONTEXT_NAME), 2048).decode("utf-8")
+            system = core._read_file_bounded(anchor, (core.ULTRA_DIRNAME, core.PROJECT_CONTEXT_NAME),
+                                             core._MAX_PROJECT_CONTEXT_READ_BYTES if self._standard_chat else 2048).decode("utf-8")
         except core.StorageReadError as error:
             if error.code == "too_large":
-                raise UltraChatError(400, "limit_system", "Project context exceeds UTF-8 bytes", reason="2048") from None
+                raise UltraChatError(400, "limit_system", "Project context exceeds UTF-8 bytes", reason=str(core._MAX_PROJECT_CONTEXT_READ_BYTES if self._standard_chat else 2048)) from None
             if error.code != "missing":
                 raise
             system = ""
-        limits = _context_read_limits()
+        limits = cc.history_limits() if self._standard_chat else _context_read_limits()
         if usage is not None:
             usage.update(system=len(system.encode("utf-8")))
         try:
@@ -1153,7 +1206,10 @@ class OrdinaryCoreChatService(OfflineUltraChatService):
             grant = (contextlib.nullcontext() if usage is not None
                      else turns._read_session(root, identity["workspace_id"], chat_id))
             with grant, core._reuse_history_payloads(self._history_cache):
+                prior = len(context)
                 self._verified_context(context, messages, turns, root, identity["workspace_id"], chat_id)
+                if usage is not None:
+                    usage["unconfirmed"] = len(messages) - (len(context)-prior)
         return context
 
     @staticmethod
@@ -1306,16 +1362,16 @@ def _classify(messages: list[dict[str, Any]], runs: Mapping, tasks: Mapping, ans
     return result
 
 
-def _page(messages: list[dict[str, Any]], offset: int, limit: int, *, forward=False) -> dict[str, Any]:
+def _page(messages: list[dict[str, Any]], offset: int, limit: int, *, forward=False, single_max=MAX_PAGE_BYTES) -> dict[str, Any]:
     """Apply the wire cap to a verified range, preserving the requested end of that range."""
     selected: list[dict[str, Any]] = []
     used = 0
     for item in (messages if forward else reversed(messages)):
         size = len(json.dumps(item, ensure_ascii=False).encode("utf-8"))
-        if size > MAX_PAGE_BYTES:
+        if size > single_max:
             placeholder = {key: item[key] for key in ("message_id", "role", "created_at", "outcome")}
             item, size = {**placeholder, "text": None, "too_large_for_page": True, "size_bytes": size}, 256
-        if used + size > MAX_PAGE_BYTES and selected:
+        if used + size > min(MAX_PAGE_BYTES, PAGE_TARGET_BYTES) and selected:
             break
         selected.append(item)
         used += size

@@ -25,15 +25,17 @@ from .workspace_registry import WorkspaceRegistryError
 
 MODEL_ID = "gigachat_2"
 OBSERVED_MODEL = "GigaChat-2:2.0.30.01"
-MAX_WIRE_BYTES = 8192
-MAX_ANSWER_TOKENS = 20000  # user preference ceiling, not a provider output claim
+from . import chat_context_limits as context_limits
+
+MAX_WIRE_BYTES = context_limits.transport_bytes()
+MAX_ANSWER_TOKENS = 20000  # original per-turn operator preference, not a provider claim
 LIFETIME_SECONDS = 86400  # runtime grant only
 PERSONAL_DIRNAME = "personal_chats"
 PERSONAL_LABEL = "Личные чаты"
 _CONSENT = (core.ULTRA_DIRNAME, "provider_sessions", "gigachat_standard_consent.json")
 _SCOPE = "GIGACHAT_API_PERS"
 _ACCOUNT = "existing-windows-gigachat-pers-account"
-_REQUEST_BYTES = 4096
+_REQUEST_BYTES = MAX_WIRE_BYTES
 
 
 def standard_approval():
@@ -43,7 +45,7 @@ def standard_approval():
         ModelContract(m.model_id, 128000 if m.model_id.startswith("gigachat_2") or m.model_id == "gigachat_ultra" else 32768,
                       MAX_ANSWER_TOKENS, (OBSERVED_MODEL,) if m.model_id == MODEL_ID else (),
                       "STANDARD six-model admission and bounded operator output preference",
-                      version_mode="EXACT" if m.model_id == MODEL_ID else "DISCOVER_FAMILY")
+                      version_mode="EXACT" if m.model_id == MODEL_ID else "DISCOVER_FAMILY", use_catalog_window=True)
         for m in list_model_specs() if m.enabled and m.provider == "gigachat" and not m.is_local
     )
     if len(contracts) != 6:

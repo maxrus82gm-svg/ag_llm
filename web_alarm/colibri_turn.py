@@ -20,7 +20,8 @@ STANDARD_CONFIG_REF = "colibri-standard:v1"
 TARGET = re.compile(r"tgt_[0-9a-f]{64}")
 # Existing shared RAW/read projection limits, not model token limits.
 # Oversized replies remain partial UNKNOWN, never silently truncated.
-MAX_RAW_JSON = 1024 * 1024 - 8192  # existing bounded RAW/context JSON reader
+from . import chat_context_limits as cc
+MAX_RAW_JSON = cc.raw_capacity()
 LABELS = {"display_name", "manager_name"}
 FIELDS = set(FrozenBridgeRequest.__dataclass_fields__) - {"wire"} - LABELS
 STATES = {"SUCCEEDED", "FAILED", "CANCELLED", "UNKNOWN"}
@@ -121,11 +122,14 @@ class ColibriTurnAdapter:
             if (type(messages) is list and messages and
                     messages[0] == {"role":"system","content":core.PROJECT_CONTEXT_TEMPLATE}):
                 messages=messages[1:]
+            if self.standard:
+                cc.check_raw(body['text'])
             f=self.transport.prepare(request_id=ids["attempt_id"].removeprefix("attempt_")[:32],
                 target_id=body["model_ref"],
                 messages=[*messages,{"role":"user","content":body["text"]}],
                 conversation_id=chat_id,turn_id=ids["turn_id"],
-                enabled_targets=self.enabled_targets(), expected_instance_id=self.expected_instance)
+                enabled_targets=self.enabled_targets(), expected_instance_id=self.expected_instance,
+                **({'chat_settings':getattr(self,'settings',cc.DEFAULTS)} if self.standard else {}))
             b=asdict(f);b.pop("wire")
             return dict(wire_utf8=f.wire.decode("utf-8"),request_ref="sha256:"+f.sha256,binding=b)
         except BridgeFault as exc:

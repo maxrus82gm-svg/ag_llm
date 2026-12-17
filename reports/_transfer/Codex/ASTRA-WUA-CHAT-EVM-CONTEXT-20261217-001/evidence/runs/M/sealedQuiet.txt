@@ -1,0 +1,14 @@
+test_native_server_credentials_do_not_enter_draft_transport (test_web_alarm_api_profiles.CatalogTests.test_native_server_credentials_do_not_enter_draft_transport) ... ok
+test_diagnostic_result_is_current_across_reopen_chat_and_replay (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_diagnostic_result_is_current_across_reopen_chat_and_replay) ... ok
+test_exact_context_identity_ledger_replay_and_zero_working_history (test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_exact_context_identity_ledger_replay_and_zero_working_history) ... ok
+test_m16_http_only_for_the_local_page_and_no_secret_anywhere (test_web_alarm_model_cards.Http.test_m16_http_only_for_the_local_page_and_no_secret_anywhere) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 29.437s
+
+OK
+MOCK TRANSPORT ONLY One {"model": "GigaChat/GigaChat-4-37B-A3", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+MOCK TRANSPORT ONLY One {"model": "GigaChat/GigaChat-4-708B-A41", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+MOCK TRANSPORT ONLY Two {"model": "GigaChat/GigaChat-4-37B-A3", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+MOCK TRANSPORT ONLY Two {"model": "GigaChat/GigaChat-4-708B-A41", "stream": true, "max_tokens": 128, "messages": [{"role": "user", "content": "  Контроль 🌿\nТолько это сообщение.  "}], "stream_options": {"include_usage": true}} exact_wire=True
+OFFLINE_NETWORK_DENIALS=0

@@ -209,6 +209,31 @@ class CloudRuApplicationTests(s5.Fixture):
             self.assertEqual([m["model_id"] for m in models].count(self.model), 1)
             self.assertEqual(next(m for m in models if m["model_id"] == self.model)["availability"], "NOT_APPROVED")
 
+    def test_model_selection_revalidates_once_without_client_refresh_and_reads_back(self):
+        server, read, write, base, ws, cid = self.app(factory=False)
+        server.web_alarm_launch = SimpleNamespace(standard=True)
+        server.web_alarm_instance = {'profile': 'standard'}
+        self.api.model_cards.save_external_api(dict(base_revision=self.api.model_cards.external_api()['revision'],
+            title='Synthetic external connection', api_key='SYNTHETIC-only-90', timeout_seconds=30))
+        service = server.web_alarm_ultra_chat
+        self.assertEqual(self.http(server, 'POST', base + '/model', {'model_ref': MODEL_ID}, write)[0], 200)
+        root, wid = service._writable_workspace(core, ws)
+        from ultra_budget_ledger import BudgetLedger
+        original_index = BudgetLedger(root, wid).recover()
+        with patch.object(service, '_ensure_standard_transport', wraps=service._ensure_standard_transport) as client:
+            with patch.object(service, '_cloudru_ready', wraps=service._cloudru_ready) as ready:
+                status, saved = self.http(server, 'POST', base + '/model', {'model_ref': self.model}, write)
+                self.assertEqual(status, 200, saved)
+                self.assertTrue(saved['enrolled'] and saved['persisted'] and saved['enabled'])
+                self.assertEqual(saved['model_ref'], self.model)
+                ready.assert_called_once_with(self.model)
+            current = self.http(server, 'GET', base + '/model', headers=read)[1]
+            self.assertEqual(current, saved)
+            client.assert_not_called()
+        self.assertEqual(BudgetLedger(root, wid).recover(), original_index)
+        self.assertEqual(core.load_chat_messages(root, cid), [])
+        self.assertEqual(self.calls, [])
+
     def test_disabled_external_model_keeps_history_and_refuses_new_send(self):
         server, read, write, base, _, _ = self.app()
         self.select(server, write, base)
@@ -1795,14 +1820,18 @@ class CloudFirstTextTests(unittest.TestCase):
             self.seen.append(req.method)
             return httpx.Response(503,text='private error')
         with patch('web_alarm.cloudru_transport.httpx.AsyncHTTPTransport',side_effect=lambda **kw:httpx.MockTransport(unavailable)):
-            for model,maximum in [('gigachat_2_pro',4096),('gigachat_ultra',4096),(self.c.model,8192)]:
+            from web_alarm.chat_context_limits import transport_bytes
+            maximum = transport_bytes()
+            self.assertGreater(maximum,1_000_000)
+            for model in ('gigachat_2_pro','gigachat_ultra',self.c.model):
                 self.assertEqual(self.request('POST','/model',dict(model_ref=model))[0],200)
                 settings=self.request('GET','/settings?limits=1')[1]
                 limits=settings['limits']
                 self.assertEqual((limits['model'],limits['request']['max_request_bytes']),(model,maximum))
                 self.assertNotIn(self.c.key,str(settings))
                 self.assertEqual(self.seen,[])
-            self.assertEqual((limits['request']['max_output_tokens'],limits['request']['timeout_seconds']),(128,30))
+            self.assertEqual((limits['request']['max_output_tokens'],limits['request']['timeout_seconds']),(10000,30))
+            self.assertIsNone(limits['projection']['model_window'])
             result=self.request('POST','/turns',self.c.body())[1]
             self.assertEqual((result['state'],result['diagnostic_code']),('FAILED','provider_http_503'))
             self.assertNotIn('private error',str(result))

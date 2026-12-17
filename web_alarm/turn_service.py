@@ -412,6 +412,9 @@ class TurnService(AgentTurnSupport):
             yield metadata
 
     def _body(self, body):
+        from .chat_context_limits import question_bytes
+        large = (isinstance(body,dict) and (body.get('config_ref')=='colibri-standard:v1'
+                 or (body.get('config_ref')==OFFLINE_REF and getattr(self._offline_adapter,'standard',False))))
         try:
             text_size = len(body['text'].encode('utf-8')) if isinstance(body,dict) and isinstance(body.get('text'),str) else 0
         except UnicodeError:
@@ -419,7 +422,7 @@ class TurnService(AgentTurnSupport):
         if (not isinstance(body, dict) or set(body) != {'idempotency_key', 'text', *REFERENCES}
                 or not isinstance(body['idempotency_key'], str) or not KEY.fullmatch(body['idempotency_key'])
                 or not isinstance(body['text'], str) or not body['text'].strip()
-                or text_size > 2048):
+                or text_size > (question_bytes() if large else 2048)):
             raise UltraChatError(400, 'invalid_turn_request', 'Expected a small message and a stable retry key')
         if body['config_ref'] == OFFLINE_REF and self._offline_adapter is not None:
             if any(type(body[k]) is not str or not body[k].strip() or len(body[k]) > 256
@@ -583,7 +586,7 @@ class TurnService(AgentTurnSupport):
     @staticmethod
     def _raw(root, turn, role):
         message_id = turn[role+'_message_id']
-        value = core.read_ultra_json_bounded(root, ('chats', turn['chat_id'], 'messages', message_id+'.json'), max_bytes=1048576)
+        value = core.read_ultra_json_bounded(root, ('chats', turn['chat_id'], 'messages', message_id+'.json'), max_bytes=core._MAX_WRITER_JSON_BYTES)
         if (not isinstance(value, dict) or value.get('workspace_id') != turn['workspace_id'] or value.get('chat_id') != turn['chat_id']
                 or value.get('message_id') != message_id or value.get('role') != ('user' if role == 'user' else 'assistant')
                 or value.get('producer') != TurnService._producer(turn) or value.get('task_block_id') != turn['task_block_id']
@@ -684,7 +687,7 @@ class TurnService(AgentTurnSupport):
                     raise ValueError('Offline terminal projection mismatch')
                 answer = payload.get('answer')
                 if event == 'turn_result':
-                    if type(answer) is not str or not answer.strip() or len(answer.encode('utf-8')) > 524288:
+                    if type(answer) is not str or not answer.strip() or len(answer.encode('utf-8')) > turn['prepared']['limits']['max_response_bytes']:
                         raise ValueError('Invalid offline answer')
                 elif answer is not None:
                     raise ValueError('Answer on unsuccessful offline result')
@@ -999,7 +1002,8 @@ class TurnService(AgentTurnSupport):
         key = body['idempotency_key']
         raw = body['text']
         try:
-            valid_text = type(raw) is str and raw.strip() and len(raw.encode('utf-8')) <= 2048
+            from .chat_context_limits import question_bytes
+            valid_text = type(raw) is str and raw.strip() and len(raw.encode('utf-8')) <= question_bytes()
         except UnicodeError:
             valid_text = False
         if type(key) is not str or not KEY.fullmatch(key) or not valid_text:
@@ -1038,6 +1042,11 @@ class TurnService(AgentTurnSupport):
                 raise ValueError('Damaged RUN summary')
             snapshot = None
             previous = summary.get('turn') if summary else None
+            if previous is None and offline and self._ordinary():
+                self._offline_adapter.configure(metadata)
+            if previous is None and local and self._colibri_adapter is not None and self._colibri_adapter.standard:
+                from .chat_context_limits import preferences
+                self._colibri_adapter.settings = preferences(metadata)
             if (offline and self._ordinary() and
                     (previous is None or previous.get('state') in ('ACCEPTING','READY'))):
                 # Guarantee space for the entire accepted stream, even if the
@@ -1081,13 +1090,13 @@ class TurnService(AgentTurnSupport):
                 permit = self._agent_binding.check(root, workspace_id, chat_id)
                 snapshot = dict(model=body['model_ref'], scope=permit['scope'], revision=permit['revision'],
                                 context=self._agent_context_loader())
-            if summary is None:
-                # A crash here has accepted no body/RAW yet; a retry can finish the empty reservation.
+            create_with_turn = summary is None and offline and self._ordinary()
+            if summary is None and not create_with_turn:
                 runs.create_run_summary(root, workspace_id, chat_id, ids['task_block_id'], ids['run_id'])
                 summary = runs.load_run_summary(root, ids['run_id'], chat_id)
-            else:
-                if summary.get('workspace_id') != workspace_id: raise ValueError('Foreign RUN')
-            if summary.get('turn') is None:
+            if not create_with_turn and (not isinstance(summary, dict) or summary.get('workspace_id') != workspace_id):
+                raise ValueError('Missing or foreign RUN')
+            if create_with_turn or summary.get('turn') is None:
                 turn = dict(schema_version=1,workspace_id=workspace_id,chat_id=chat_id,**ids,
                             idempotency_key=body['idempotency_key'],request_sha256=_digest(body),
                             references=dict(REFERENCES),state='ACCEPTING',cancel_requested=False)
@@ -1106,7 +1115,13 @@ class TurnService(AgentTurnSupport):
                 elif local:
                     turn.update(schema_version=3, prepared=snapshot, references={k: body[k] for k in REFERENCES})
                     turn['binding_sha256'] = self._binding(turn)
-                self._save(root,turn)
+                if create_with_turn:
+                    # An interrupted index commit can be resumed. RAW is still
+                    # published only after the bound ACCEPTING summary is verified.
+                    runs.create_run_summary(root, workspace_id, chat_id, turn['task_block_id'], turn['run_id'],
+                                            initial_turn=turn)
+                else:
+                    self._save(root,turn)
             turn = self._load(root,workspace_id,chat_id,ids['turn_id'])
             if turn['request_sha256'] != _digest(body):
                 raise UltraChatError(409,'idempotency_conflict','This key already belongs to different content')
@@ -1257,7 +1272,8 @@ class TurnService(AgentTurnSupport):
                     raise chat.PreSendDenied('ordinary_owner_or_cancel')
                 envelope = self._ordinary_envelope(root, turn, prepared, wire)
                 ledger = BudgetLedger(root, workspace_id)
-                ledger.recover()  # no automatic initialize/adoption/reset
+                # reserve validates the enrolled ledger under its write lock
+                # before changing it. It cannot initialize or replace prior facts.
                 receipt = ledger.reserve(turn['attempt_id'], envelope['policy'], 'ordinary_chat', wire,
                     policy.RunContext(**envelope['context']), envelope['binding'])
                 proof, saved = ledger.reservation(turn['attempt_id'])

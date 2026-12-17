@@ -1266,7 +1266,7 @@ class _JsonHandler(BaseHTTPRequestHandler):
 
     def _send_json(self, status: int, payload: Mapping[str, Any]) -> None:
         # Frequent cursor reads do not need indentation on every repeated field.
-        compact = self.command == "GET" and "/turns/by-key/" in self.path
+        compact = self.path.startswith("/ultra/chat/")
         options = {"separators": (",", ":")} if compact else {"indent": 2}
         raw = json.dumps(_jsonable(dict(payload)), ensure_ascii=False, **options).encode("utf-8")
         self.send_response(status)
@@ -1277,13 +1277,16 @@ class _JsonHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(raw)
         except OSError as error:
-            chat_read = self.command == "GET" and self.path.partition("?")[0].startswith("/ultra/chat/")
-            if not ((chat_read or getattr(self.server, "web_alarm_offline_chat", None))
+            route = self.path.partition("?")[0]
+            chat_reply = ((route.startswith("/ultra/chat/") and self.command in ("GET", "POST"))
+                          or (self.command == "GET" and route in
+                              (ULTRA_CHAT_CAPABILITY_PATH, ULTRA_CHAT_WRITE_CAPABILITY_PATH)))
+            if not ((chat_reply or getattr(self.server, "web_alarm_offline_chat", None))
                     and (isinstance(error, (BrokenPipeError, ConnectionAbortedError, ConnectionResetError))
                          or getattr(error, "winerror", None) in (10053, 10054))):
                 raise
-            # F5 may close a pending GET. A second response on this socket
-            # would also fail. Delivery has no authority over the stored Turn.
+            # A refresh or a client timeout may outlive the socket, including after a Turn commit.
+            # No second status line. Delivery has no authority over the stored Turn.
             self.close_connection = True
 
     def _send_html(self, html: str) -> None:
@@ -1347,17 +1350,42 @@ class _JsonHandler(BaseHTTPRequestHandler):
         self._send_json(200, result)
 
     def _ultra_chat_body(self) -> tuple[bytes | None, str | None]:
-        # A small body is read at once, before any refusal, so a refused client still receives its answer.
         lengths = self.headers.get_all('Content-Length', [])
-        if (self.headers.get('Transfer-Encoding') is not None or len(lengths) != 1 or not lengths[0].isdigit()
-                or len(lengths[0]) > 6):
+        if (self.headers.get('Transfer-Encoding') is not None or len(lengths) != 1
+                or not lengths[0].isascii() or not lengths[0].isdigit()):
+            self.close_connection = True
             return None, 'bad_length'
-        length = int(lengths[0])
-        if length > ULTRA_CHAT_MAX_WRITE_BODY_BYTES:
-            if length <= 64 * 1024:
-                self.rfile.read(length)
+        service = self.server.web_alarm_ultra_chat
+        path = urlsplit(self.path)
+        large = (getattr(service, '_standard_chat', False) and
+                 (path.path.endswith('/turns') or
+                  (path.path.endswith('/settings') and path.query == 'preview=1')))
+        from .chat_context_limits import transport_bytes
+        maximum = transport_bytes() if large else ULTRA_CHAT_MAX_WRITE_BODY_BYTES
+        digits = lengths[0].lstrip('0') or '0'
+        if len(digits) > len(str(maximum)) or int(digits) > maximum:
+            self.close_connection = True
+            if len(digits) <= 5 and int(digits) <= 64 * 1024:
+                self.rfile.read(int(digits))
             return None, 'too_large'
-        return self.rfile.read(length), None
+        length = int(digits)
+        if length > ULTRA_CHAT_MAX_WRITE_BODY_BYTES:
+            self.close_connection = True
+            self._require_local_ui_origin('ultra_chat_forbidden','Neuropolis Chat')
+            if len(self.headers.get_all('Origin', [])) != 1:
+                raise ApiError(403,'ultra_chat_forbidden','A same-origin request is required')
+            try:
+                self.server.web_alarm_ultra_chat_write_access.require(self.headers)
+            except UltraChatError as exc:
+                raise ApiError(exc.status, exc.code, exc.message) from None
+        parts = bytearray()
+        while len(parts) < length:
+            block = self.rfile.read(min(length-len(parts), 64 * 1024))
+            if not block:
+                self.close_connection = True
+                return None, 'bad_length'
+            parts.extend(block)
+        return bytes(parts), None
 
     def _ultra_chat_request(self, path: str) -> None:
         # Ultra Chat: read-only history (stage 1) and Chat create/rename (stage 2), each behind its own capability,

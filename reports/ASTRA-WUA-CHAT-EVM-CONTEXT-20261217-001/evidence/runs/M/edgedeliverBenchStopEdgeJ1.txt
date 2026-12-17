@@ -1,0 +1,49 @@
+NO_ORIGIN 403
+seeded 222 legacy user rows + 1 verified pair
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797459839940, "end_ms": 1797459839963}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797459839966, "end_ms": 1797459839981}
+LOOPBACK {"method": "GET", "kind": "model", "start_ms": 1797459840016, "end_ms": 1797459840037}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797459840016, "end_ms": 1797459840079}
+LOOPBACK {"method": "GET", "kind": "settings", "start_ms": 1797459840087, "end_ms": 1797459840094}
+LOOPBACK {"method": "GET", "kind": "latest", "start_ms": 1797459840096, "end_ms": 1797459840140}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797459840143, "end_ms": 1797459840200}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797459840266, "end_ms": 1797459840266}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459840428, "end_ms": 1797459841327}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459841410, "end_ms": 1797459842094}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459842173, "end_ms": 1797459842486}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797459842516, "end_ms": 1797459842526}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459842558, "end_ms": 1797459842604}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459842675, "end_ms": 1797459842721}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459842792, "end_ms": 1797459842839}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459842909, "end_ms": 1797459842949}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459843019, "end_ms": 1797459843056}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459843076, "end_ms": 1797459843120}
+LOOPBACK {"method": "POST", "kind": "other", "start_ms": 1797459843122, "end_ms": 1797459843830}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797459843833, "end_ms": 1797459843946}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459843125, "end_ms": 1797459844402}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797459844384, "end_ms": 1797459844485}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797459844490, "end_ms": 1797459844503}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797459844675, "end_ms": 1797459844690}
+LOOPBACK {"method": "GET", "kind": "other", "start_ms": 1797459844693, "end_ms": 1797459844705}
+LOOPBACK {"method": "GET", "kind": "model", "start_ms": 1797459844710, "end_ms": 1797459844732}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797459844712, "end_ms": 1797459844819}
+LOOPBACK {"method": "GET", "kind": "settings", "start_ms": 1797459844825, "end_ms": 1797459844830}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459844833, "end_ms": 1797459844878}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797459844883, "end_ms": 1797459844976}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797459845045, "end_ms": 1797459845145}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797459845150, "end_ms": 1797459845237}
+LOOPBACK {"method": "GET", "kind": "by-key", "start_ms": 1797459845240, "end_ms": 1797459845281}
+LOOPBACK {"method": "GET", "kind": "messages", "start_ms": 1797459845286, "end_ms": 1797459845379}
+BROWSER Edg/159.0.4402.55
+F5 command ms 1797459844640
+CONTROL denied {"lookups":1,"refusal":true,"accepted":false,"kept":true,"stillSame":true,"foreign":false}
+CONTROL wrong {"lookups":1,"refusal":true,"accepted":false,"kept":true,"stillSame":true,"foreign":false}
+CONTROL broken {"lookups":1,"refusal":true,"accepted":false,"kept":true,"stillSame":true,"foreign":false}
+CONTROL history {"lookups":0,"refusal":true,"accepted":false,"kept":true,"stillSame":true,"foreign":false}
+STOP {"receipt":778.6000000014901,"owner":1562.1000000014901,"posts":1,"result":{"text":"Начало 🌱 large-cold","draft":"новый ввод 🌱","rows":225,"answer":false,"resends":0},"checks":[{"fault":"denied","lookups":1,"refusal":true,"accepted":false,"kept":true,"stillSame":true,"foreign":false},{"fault":"wrong","lookups":1,"refusal":true,"accepted":false,"kept":true,"stillSame":true,"foreign":false},{"fault":"broken","lookups":1,"refusal":true,"accepted":false,"kept":true,"stillSame":true,"foreign":false},{"fault":"history","lookups":0,"refusal":true,"accepted":false,"kept":true,"stillSame":true,"foreign":false}]}
+Close command ms 1797459845384
+
+SERVER {"case": {"name": "large-cold", "accept": 0, "gap": 5}, "ms": {"http_in": 0, "accept_hold": 0.006, "accept_released": 0.021, "dispatch": 0.023, "cloud_check": 0.153, "submit": 56.879, "prepare": 100.825, "context": 102.669, "context_end": 154.192, "prepare_end": 158.322, "saved_ACCEPTING": 612.427, "user_raw": 684.803, "user_raw_end": 916.216, "saved_READY": 1001.477, "saved_ATTEMPTING": 1178.389, "turn_started": 1782.291, "admit": 1838.647, "reserve": 1896.009, "reserve_end": 2047.485, "sent": 2054.063, "sent_end": 2157.981, "admit_end": 2172.776, "api_call": 2245.005, "api_chunk": 2245.16, "api_content": 2245.307, "account": 3731.138, "terminal": 3739.435, "terminal_end": 3803.57, "account_end": 3810.209, "turn_result_discarded": 4036.421, "submit_end": 4068.69, "evm": 4068.699, "evm_end": 4111.441, "cloud_check_end": 4111.453, "http_out": 4111.659}, "locks": [[29.33, 0.31, 3.256], [50.145, 0.439, 6.223], [61.538, 0.01, 7.499], [57.948, 0.594, 15.846], [78.315, 0.009, 5.681], [75.273, 0.522, 8.223], [89.184, 0.015, 5.689], [160.831, 0.018, 103.997], [265.682, 0.009, 3.159], [265.086, 0.01, 103.081], [159.49, 0.017, 360.064], [527.765, 0.02, 84.623], [617.294, 0.018, 37.05], [685.442, 0.01, 230.75], [916.543, 0.011, 84.905], [86.374, 0.311, 914.799], [1066.802, 0.01, 5.15], [1113.111, 0.01, 65.25], [1178.638, 0.011, 603.632], [1021.487, 42.673, 718.138], [1788.074, 42.145, 5.483], [1843.098, 0.02, 8.005], [1889.504, 0.014, 6.476], [1897.502, 0.018, 149.947], [2048.753, 0.01, 5.279], [2055.395, 0.01, 102.556], [2159.744, 0.018, 6.947], [1839.254, 0.325, 333.144], [2222.01, 0.019, 7.439], [2237.357, 0.01, 6.481], [2176.785, 41.814, 25.452], [3582.911, 0.014, 13.078], [3578.04, 0.767, 17.211], [3687.727, 0.018, 7.233], [3732.37, 0.01, 5.738], [3740.736, 0.016, 62.801], [3804.886, 0.01, 5.286], [3810.754, 0.023, 225.634], [3600.362, 83.479, 384.72]], "saves": ["ACCEPTING", "READY", "ATTEMPTING"], "request": "4fda6cc248f51a2a", "peer": {"status": 200, "ms": 11.81, "during_gap": true}, "ids": ["msg_5e8d05258898c65fc8d276601e85c74f", "msg_cd018794b5754af56c8f032d81f5ef34"], "final": "UNKNOWN"}
+PASS single attempt, only user RAW, prior 224 intact
+SERVER_STOPPED 1797459847360
+RAW reservation behind published history, advancing from verified maximum

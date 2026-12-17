@@ -137,7 +137,7 @@ async def chunks(reply, limit, cancelled):
 
 
 async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL, progress=None,
-                          direct_model=None):
+                          direct_model=None, wire_limit=None):
     # Both providers use data frames. Identity, usage and terminal rules
     # differ. The direct validator belongs to the already admitted session.
     allowed = RESPONSE_IDS if expected == WIRE_MODEL else (expected,)
@@ -158,7 +158,8 @@ async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL, 
         while j and key[j] != key[i]:
             j = prefix[j - 1]
         prefix[i] = j + (key[j] == key[i])
-    async for part in chunks(reply, limit, cancelled):
+    content_bytes = 0
+    async for part in chunks(reply, wire_limit or limit, cancelled):
         buffer.extend(part)
         while (line_end := buffer.find(b"\n")) >= 0:
             line = bytes(buffer[:line_end]).removesuffix(b"\r")
@@ -213,7 +214,9 @@ async def stream_response(reply, limit, cancelled, key, *, expected=WIRE_MODEL, 
                 if type(delta["content"]) is not str:
                     raise InvalidStream("invalid response text")
                 try:
-                    delta["content"].encode("utf-8")
+                    content_bytes += len(delta["content"].encode("utf-8"))
+                    if content_bytes > limit:
+                        raise InvalidStream("response limit")
                 except UnicodeError:
                     raise InvalidStream("invalid response text") from None
                 answer.append(delta["content"])
@@ -354,7 +357,9 @@ class CloudRuTransport:
                     return chat.ProviderResponse(200, None, "cloudru_invalid_stream")
                 try:
                     publish = getattr(guard, "publish_content", None)
+                    from .chat_context_limits import transport_bytes
                     return await stream_response(reply, prepared.limits.max_response_bytes, guard.cancelled, key,
+                                                 wire_limit=transport_bytes() if self.fixture is None else None,
                                                  expected=prepared.model.provider_model_id,
                                                  progress=(lambda text: publish(self, text)) if publish else None)
                 except InvalidStream as exc:

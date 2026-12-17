@@ -273,6 +273,10 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             if factory._session is not None:
                 factory._session._model_enabled = api.model_cards.is_enabled
         self._factory = factory
+        self._standard_chat = factory._fixture is None
+        if self._standard_chat:
+            from .chat_context_limits import history_limits
+            self._history_cache.read_limits = history_limits()
         self._cloudru_catalog_pin = None
         self._cloudru_catalog_lock = threading.Lock()
         self._cloudru_check_epoch = 0
@@ -524,12 +528,11 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             personal = personal_chat_registration(self.registry, storage_root=sidebar.configured_root())
         except (UltraChatError, OSError):
             personal = None
-        local_context = self._api.model_cards._context() if self._api is not None else None
-        if self._colibri_standard:
-            catalog=self._standard_catalog()
-            if catalog is not None:
-                local_context=self._api.model_cards._context(
-                    snapshot=self._api.ultra_connections.registry_snapshot(catalog=catalog))
+        catalog = self._standard_catalog() if self._colibri_standard else None
+        local_context = None
+        if self._api is not None:
+            snapshot = self._api.ultra_connections.registry_snapshot(catalog=catalog) if catalog is not None else None
+            local_context = self._api.model_cards._context(snapshot=snapshot)
         state, reason, session, _ = (local_context.get('gigachat_runtime') if local_context is not None else None) or self._connection_state()
         active = state == 'ACTIVE'
         selected_root = self.registry.find_by_root(session.root) if active and not session.synthetic else None
@@ -584,7 +587,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 cloudru = cloudru or ready
                 models.append(dict(model_id=spec.model_id, display_name=spec.display_name, connection_title=p.get("title"),
                     provider_model_id=spec.provider_model_id, provider_id="cloudru", is_local=False,
-                    availability="AVAILABLE" if ready else "NOT_APPROVED"))
+                    availability="AVAILABLE" if ready else "NOT_APPROVED",
+                    api=self._api.model_cards._card(local_context,spec)["api"]))
         real_available = active and not session.synthetic
         if real_available:
             contract.update(real_factory='ACTIVE', release_holds=[], account_availability='VERIFIED')
@@ -840,74 +844,91 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             return session.approval.contracts[0].model_id
         return MODEL_ID
 
-    def chat_model(self, wa_workspace_id, chat_id, update=...):
+    def _selectable_local_models(self):
+        if self._colibri_standard:
+            catalog = self._standard_catalog()
+            return {target['target_id'] for target in catalog['targets']
+                    if target['status'] == 'READY' and target['instance_id']
+                    and 'chat' in target['allowed_operations']} if catalog else set()
         self._ensure_standard_transport()
-        allowed = {m.model_id for m in list_model_specs() if m.enabled and m.provider == 'gigachat' and not m.is_local}
-        def cloud_ready(mid):
-            return type(mid) is str and mid.startswith("cloudru_") and self._cloudru_ready(mid) is not None
-        if type(update) is dict and cloud_ready(update.get("model_ref")):
-            allowed.add(update["model_ref"])
-        local_ids=set()
-        if self._colibri_transport is not None:
-            if self._colibri_standard:
-                catalog=self._standard_catalog()
-                local_ids={t['target_id'] for t in catalog['targets'] if t['status']=='READY'
-                    and t['instance_id'] and 'chat' in t['allowed_operations']} if catalog else set()
-            else:
-                reg,_,_=self._api.ultra_connections.registry_snapshot()
-                local_ids={s.model_id for s in reg.list_model_specs() if s.is_local and s.enabled}
-        if update is not ... and (type(update) is not dict or set(update) != {'model_ref'}
-                or type(update['model_ref']) is not str or update['model_ref'] not in allowed|local_ids
-                or self._api is not None
-                and not self._api.model_cards.is_enabled(update['model_ref'])):
+        if self._colibri_transport is None:
+            return set()
+        registry, _, _ = self._api.ultra_connections.registry_snapshot()
+        return {spec.model_id for spec in registry.list_model_specs() if spec.is_local and spec.enabled}
+
+    def chat_model(self, wa_workspace_id, chat_id, update=...):
+        import re
+        from ultra_budget_ledger import BudgetLedger, LedgerDenied
+        from .turn_service import read_chat_snapshot
+
+        saving = update is not ...
+        if saving and (type(update) is not dict or set(update) != {'model_ref'}
+                       or type(update['model_ref']) is not str):
             raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
         core = _core()
         root, wid = self._writable_workspace(core, wa_workspace_id)
+        allowed = {spec.model_id for spec in list_model_specs()
+                   if spec.enabled and spec.provider == 'gigachat' and not spec.is_local}
 
-        def projection(metadata, enrolled):
-            selected = metadata.get("ordinary_chat_model", self._default_model()) if update is ... else update["model_ref"]
-            import re
-            saved_local = type(selected) is str and re.fullmatch(r"tgt_[a-f0-9]{64}", selected)
-            saved_cloud = type(selected) is str and (selected == CLOUDRU_MODEL_ID or re.fullmatch(r"cloudru_[0-9a-f]{64}", selected))
-            cloudru_ready = cloud_ready(selected) if saved_cloud else False
-            if selected not in allowed and not saved_local and not saved_cloud:
-                raise UltraChatError(409, "ordinary_model_invalid", "Saved model requires review")
-            return {"model_ref": selected, "persisted": "ordinary_chat_model" in metadata or update is not ...,
-                    "enabled": cloudru_ready if saved_cloud else self._api is None or self._api.model_cards.is_enabled(selected),
-                    "enrolled": enrolled,
-                    **({"availability": "AVAILABLE" if selected in local_ids else "UNAVAILABLE"} if saved_local else {}),
-                    **({"availability": "AVAILABLE" if cloudru_ready else "NOT_APPROVED"} if saved_cloud else {})}
+        def ledger_available(*, enroll=False):
+            if self._factory._fixture is not None:
+                return True
+            ledger = BudgetLedger(root, wid)
+            try:
+                try:
+                    ledger._load()  # The caller already holds and verifies this Workspace lock.
+                except FileNotFoundError:
+                    if not enroll:
+                        return False
+                    # Only an explicit user choice can enroll a fresh audit.
+                    # initialize checks the marker and refuses adoption of older facts.
+                    ledger.initialize()
+                return True
+            except (LedgerDenied, OSError, ValueError, TypeError, core.StorageReadError, core.StorageWriteError):
+                return False
 
-        if update is ...:
-            from .turn_service import read_chat_snapshot
+        def is_enabled(model):
+            return self._api is None or self._api.model_cards.is_enabled(model)
+
+        def project(model, persisted, enrolled, enabled, availability=None):
+            view = {'model_ref': model, 'persisted': persisted, 'enabled': enabled, 'enrolled': enrolled}
+            if availability is not None:
+                view['availability'] = availability
+            return view
+
+        if not saving:
             with read_chat_snapshot(root, wid, chat_id) as metadata:
-                enrolled = True
-                if self._factory._fixture is None:
-                    from ultra_budget_ledger import BudgetLedger, LedgerDenied
-                    try:
-                        # Verify existing ledger facts without obtaining its writer lock.
-                        BudgetLedger(root, wid)._load()
-                    except (LedgerDenied, OSError, ValueError, TypeError, core.StorageWriteError):
-                        enrolled = False
-                return projection(metadata, enrolled)
+                model = metadata.get('ordinary_chat_model', self._default_model())
+                persisted = 'ordinary_chat_model' in metadata
+                enrolled = ledger_available()
+            # Catalog discovery is only needed for a local model. It can wait
+            # on Client, so do it after releasing the Workspace read lock.
+            if isinstance(model, str) and re.fullmatch(r'tgt_[a-f0-9]{64}', model):
+                available = 'AVAILABLE' if model in self._selectable_local_models() else 'UNAVAILABLE'
+                return project(model, persisted, enrolled, is_enabled(model), available)
+            if isinstance(model, str) and (model == CLOUDRU_MODEL_ID or re.fullmatch(r'cloudru_[0-9a-f]{64}', model)):
+                ready = self._cloudru_ready(model) is not None
+                return project(model, persisted, enrolled, ready, 'AVAILABLE' if ready else 'NOT_APPROVED')
+            if not isinstance(model, str) or model not in allowed:
+                raise UltraChatError(409, "ordinary_model_invalid", "Saved model requires review")
+            return project(model, persisted, enrolled, is_enabled(model))
+
+        model = update['model_ref']
+        local = model.startswith('tgt_')
+        cloud = model.startswith('cloudru_')
+        local_ready = local and model in self._selectable_local_models()
+        if not (model in allowed or local_ready or cloud):
+            raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
         try:
             with core._existing_workspace_writer(root, wid) as writer:
                 parts, metadata = core._require_chat_for_write(writer, chat_id)
-                enrolled = True
-                if self._factory._fixture is None:
-                    # Explicit model selection is the local consent point to
-                    # initialize an empty audit, preserving existing evidence.
-                    from ultra_budget_ledger import BudgetLedger, LedgerDenied
-                    try:
-                        BudgetLedger(root, wid).initialize()
-                    except LedgerDenied:
-                        enrolled = False
-                view = projection(metadata, enrolled)
-                selected = view["model_ref"]
-                if metadata.get('ordinary_chat_model') != selected:
-                    core._replace_verified(writer.anchor, parts + ("metadata.json",),
-                        _chat_metadata_bytes(core, {**metadata, "ordinary_chat_model": selected}))
-                return view
+                if not is_enabled(model) or (cloud and self._cloudru_ready(model) is None):
+                    raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
+                enrolled = ledger_available(enroll=True)
+                if metadata.get('ordinary_chat_model') != model:
+                    core._replace_verified(writer.anchor, parts + ('metadata.json',),
+                        _chat_metadata_bytes(core, {**metadata, 'ordinary_chat_model': model}))
+                return project(model, True, enrolled, True, 'AVAILABLE' if local or cloud else None)
         except (core.StorageWriteError, core.ChatNotFoundError, OSError, ValueError):
             raise UltraChatError(503, "ordinary_model_unavailable", "Chat model could not be verified") from None
 
@@ -922,7 +943,10 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 used = len(body["text"].encode("utf-8"))
             except UnicodeError:
                 raise UltraChatError(400, "invalid_turn_request", "Expected valid UTF-8") from None
-            if used > ORDINARY_LIMITS.max_message_bytes:
+            if self._standard_chat:
+                from .chat_context_limits import check_raw
+                check_raw(body['text'])
+            elif used > ORDINARY_LIMITS.max_message_bytes:
                 raise UltraChatError(400, "limit_question", "Question exceeds the UTF-8 limit",
                                      reason=f"{used}/{ORDINARY_LIMITS.max_message_bytes}")
         if type(body) is dict and type(body.get("model_ref")) is str and body["model_ref"].startswith("cloudru_"):
@@ -932,7 +956,6 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             active = self._owners.get((wid, chat_id))
             if active is not None and active[3] == 'agent-read-offline:v1':
                 raise UltraChatError(409, 'test_chat_busy', 'Wait for the active agent Turn')
-        local_transport_problem = self._ensure_standard_transport()
         if type(body) is not dict or set(body) != {"idempotency_key", "model_ref", "text"}:
             raise UltraChatError(400, "invalid_turn_request", "Expected model, text and retry key")
         registry_allowed = {m.model_id for m in list_model_specs() if m.enabled and m.provider == 'gigachat' and not m.is_local}
@@ -941,6 +964,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         local=type(ref) is str and re.fullmatch(r"tgt_[a-f0-9]{64}",ref) is not None
         if type(ref) is not str or (ref not in registry_allowed and not local):
             raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
+        local_transport_problem = self._ensure_standard_transport() if local else None
         if local and self._colibri_transport is None:
             # Only a previously accepted local Turn may be replayed read-only.
             from .turn_service import KEY, TurnService, identities
@@ -1038,7 +1062,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             raise UltraChatError(400, "invalid_turn_request", "Expected model, text and retry key")
         root, wid = self._writable_workspace(_core(), wa_workspace_id)
         reader = self._turns_for(root, wid, chat_id)
-        with reader._read_session(root, wid, chat_id):
+        with reader._read_session(root, wid, chat_id) as metadata:
             turn_id = identities(wid, chat_id, body["idempotency_key"])["turn_id"]
             try:
                 previous = reader._load(root, wid, chat_id, turn_id)
@@ -1052,6 +1076,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                         or previous["request_sha256"] != _digest({**body, **refs})):
                     raise UltraChatError(409, "idempotency_conflict", "Retry key belongs to another request")
                 return self._application_view(reader._view(root, previous))
+            selected = metadata.get("ordinary_chat_model", self._default_model())
         pin = self._cloudru_ready(body["model_ref"])
         if pin is None:
             if body["model_ref"] != CLOUDRU_MODEL_ID:
@@ -1062,8 +1087,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             raise UltraChatError(409, "cloudru_turn_changed", "Cloud.ru profile changed")
         if key in body["text"]:
             raise UltraChatError(400, "invalid_turn_request", "The message contains a credential")
-        selected = self.chat_model(wa_workspace_id, chat_id)
-        if selected["model_ref"] != body["model_ref"] or not selected["enabled"]:
+        if selected != body["model_ref"]:
             raise UltraChatError(409, "ordinary_model_selection_changed", "Select the available Cloud.ru model")
         result = super().submit_turn(wa_workspace_id, chat_id, body)
         return self._publish_card_result(body, result, False)
@@ -1270,7 +1294,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                            colibri_scope=scope),STANDARD_CONFIG_REF
 
     def _prepare_standard_turn(self, wa_workspace_id, chat_id, body):
-        from .turn_service import TurnService
+        from .turn_service import TurnService, read_chat_snapshot
         from ultra_budget_ledger import BudgetLedger, LedgerDenied
 
         root, wid = self._writable_workspace(_core(), wa_workspace_id)
@@ -1287,9 +1311,9 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         if connection in ('INACTIVE', 'BLOCKED'):
             reason = reason or 'user_permission_required'
             raise UltraChatError(403, 'ordinary_real_hold', 'GigaChat: ' + reason, reason=reason)
-        selected = self.chat_model(wa_workspace_id, chat_id)
-        if selected['model_ref'] != body['model_ref']:
-            raise UltraChatError(409, 'ordinary_model_selection_changed', 'Chat model changed; reload the saved selection')
+        with read_chat_snapshot(root, wid, chat_id) as metadata:
+            if metadata.get('ordinary_chat_model', self._default_model()) != body['model_ref']:
+                raise UltraChatError(409, 'ordinary_model_selection_changed', 'Chat model changed; reload the saved selection')
         try:
             BudgetLedger(root, wid).initialize()
         except LedgerDenied:
@@ -1335,6 +1359,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             except core.StorageReadError:
                 continue
             item['last_activity_at'] = history['last_activity_at']
+            if 'model_ref' in history:
+                item['model_ref'] = history['model_ref']
         return listing
 
     def messages(self, wa_workspace_id, chat_id, before, limit):
@@ -1371,6 +1397,15 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         if re.fullmatch(r"tgt_[a-f0-9]{64}", model):
             from .colibri_bridge_transport import MAX_BODY, MAX_EVENT, MAX_SSE_BYTES
             from .colibri_turn import MAX_RAW_JSON
+            if self._api is not None:
+                target = self._api.ultra_connections.local_target(model, refresh=False)
+                if target:
+                    config = target.get('limits') or {}
+                    limits.update(window=config.get('context_tokens'), confirmed_window=config.get('context_tokens'), provider_answer=config.get('max_output_tokens'),
+                                  wire_limit=min(MAX_BODY,config.get('request_bytes') or MAX_BODY),
+                                  capabilities=target.get('capabilities',{}),
+                                  reserve=min(metadata.get('ordinary_chat_settings',{}).get('answer_tokens',10000),
+                                              config.get('max_output_tokens') or 9007199254740991))
             limits.update(source="Client", model=model, request=None,
                           local=dict(body=MAX_BODY, event=MAX_EVENT, stream=MAX_SSE_BYTES, raw=MAX_RAW_JSON))
             return None
@@ -1389,7 +1424,7 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             if spec.model_id != model:
                 raise ValueError("Model changed")
             request = cloud_limits(profiles[entry["profile_id"]]["timeout_seconds"],
-                                   fixture=self._factory._cloudru_fixture is not None)
+                                   fixture=self._factory._cloudru_fixture is not None, answer_tokens=answer or 10000)
             limits["source"] = "Cloud.ru"
         else:
             spec = get_model_spec(model)
@@ -1406,19 +1441,23 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 contract = next((c for c in approval.contracts if c.model_id == model), None)
                 if contract is None:
                     raise ValueError("Model not in session")
-                request = provider_limits(approval, contract, answer or approval.max_answer_tokens, timeout)
-                limits.update(source="GigaChat", window=contract.context_tokens,
-                              session_answer=approval.max_answer_tokens, model_answer=contract.output_tokens,
-                              provider_answer=contract.provider_output_cap_tokens)
+                window, maximum = session.model_limits(contract)
+                requested = answer or (10000 if approval.user_turn_mode else approval.max_answer_tokens)
+                request = provider_limits(approval, contract, min(maximum,requested), timeout)
+                facts = session._catalog_limits.get(spec.provider_model_id, {}) if contract.use_catalog_window else {}
+                limits.update(source="GigaChat", window=window, confirmed_window=facts.get('context_tokens'),
+                              session_answer=approval.max_answer_tokens, model_answer=maximum,
+                              provider_answer=facts.get("max_output_tokens", contract.provider_output_cap_tokens))
                 for name, ceiling in (("inference", approval.max_inference), ("liability", approval.max_liability_tokens)):
                     if ceiling is not None:
                         limits[name] = dict(maximum=ceiling, used=session._counts[name])
             elif self._factory._fixture is None:
-                from .standard_live import _REQUEST_BYTES, MAX_ANSWER_TOKENS
-                request = replace(ORDINARY_LIMITS, max_request_bytes=_REQUEST_BYTES,
-                                  max_response_bytes=PROVIDER_RESPONSE_BYTES, timeout_seconds=timeout,
-                                  max_output_tokens=min(answer or MAX_ANSWER_TOKENS, MAX_ANSWER_TOKENS))
-                limits.update(source="STANDARD", session_answer=MAX_ANSWER_TOKENS)
+                from .standard_live import standard_approval
+                approval = standard_approval()
+                contract = next(c for c in approval.contracts if c.model_id == model)
+                request = provider_limits(approval, contract, answer or 10000, timeout)
+                limits.update(source="STANDARD", window=contract.context_tokens,
+                              session_answer=approval.max_answer_tokens, model_answer=contract.output_tokens)
             else:
                 request = ORDINARY_LIMITS
         limits.update(model=model, request=vars(request).copy())
@@ -1523,6 +1562,7 @@ class _OrdinaryTurnChecker:
                 service._factory._session.close()
                 service._factory._session = None
             control = replace(standard_approval(), user_turn_mode=False, contracts=(), max_oauth=1,
+                              max_request_bytes=4096, max_answer_tokens=1,
                               max_inference=0, max_liability_tokens=1, user_go="Explicit provider catalog only")
             session = ProviderSession(root, wid, control)
             try:
@@ -1567,6 +1607,15 @@ class _OrdinaryTurnChecker:
                 profile = cards.execution_snapshot(mid)
                 adapter = OrdinaryCoreAdapter.for_provider(session, context_ref=ref, model_id=mid,
                     context_loader=lambda: (), evm_profile=profile)
+            # The single technical check is not a user conversation. Preserve
+            # the original diagnostic envelope irrespective of chat preferences.
+            from .ordinary_chat_bridge import ORDINARY_LIMITS, PROVIDER_RESPONSE_BYTES
+            from dataclasses import replace
+            adapter.standard = False
+            adapter._limits = replace(ORDINARY_LIMITS, timeout_seconds=adapter._limits.timeout_seconds,
+                max_request_bytes=ORDINARY_LIMITS.max_request_bytes if cloud else min(4096,session.approval.max_request_bytes),
+                max_output_tokens=min(ORDINARY_LIMITS.max_output_tokens,adapter._limits.max_output_tokens),
+                max_response_bytes=min(PROVIDER_RESPONSE_BYTES,adapter._limits.max_response_bytes))
             if adapter._evm_profile["settings_version"] != preview["settings_version"]:
                 raise SettingsConflictError("Diagnostic binding changed")
             current()

@@ -26,8 +26,8 @@ import context_storage as core
 
 INTERVAL_MS = 250
 BATCH_BYTES = 32768
-QUEUE_BYTES = 524288  # largest accepted ordinary answer
-BACKLOG_BYTES = 16 * QUEUE_BYTES
+BACKLOG_BYTES = 8 * 1024 * 1024  # original total RAM budget, including reservations
+QUEUE_BYTES = BACKLOG_BYTES  # per-turn allocation is computed from its selected output
 BACKLOG_SLOTS = 32
 _HEADER = struct.Struct(">II")
 _DIGEST = 32
@@ -131,6 +131,17 @@ def discard(key):
         return False
 
 
+def _read_existing(fd):
+    """The framing ceiling bounds corrupt files, not a startup allocation."""
+    size = os.fstat(fd).st_size
+    if not 0 <= size <= _MAX_FILE:
+        raise ValueError("oversized_draft")
+    data = core._read_up_to(fd, size + 1)
+    if len(data) != size or os.fstat(fd).st_size != size:
+        raise ValueError("draft_changed")
+    return data
+
+
 def _serve(source, sink):
     key = tuple(json.loads(source.readline(8192)))
     anchor, parts = _location(key)
@@ -146,7 +157,7 @@ def _serve(source, sink):
         if not core._try_lock_byte(f):
             raise ValueError("writer_busy")
         f.seek(0)
-        raw = f.read(_MAX_FILE + 1)
+        raw = _read_existing(f.fileno())
         texts, digest, pos, status = _scan(raw, key)
         if status == "corrupt":
             raise ValueError("corrupt_draft")

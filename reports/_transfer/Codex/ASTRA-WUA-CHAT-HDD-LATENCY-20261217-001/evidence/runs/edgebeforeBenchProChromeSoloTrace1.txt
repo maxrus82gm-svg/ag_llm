@@ -1,0 +1,49 @@
+ROUTE Pro selected [('gigachat_2_pro', 'AVAILABLE')]
+
+DevTools listening on ws://127.0.0.1:65351/devtools/browser/e8c6c4db-ed15-497c-9eb0-35fbb1388eb0
+<home>\AppData\Local\Programs\Python\Python312\python.exe: can't open file '<repo>\\reports\\ASTRA-WUA-CHAT-HDD-LATENCY-20261217-001\\evidence\\performance\\rss.py': [Errno 2] No such file or directory
+
+BROWSER Chrome/159.0.8154.60
+driver state [
+  {
+    action: 0.3999999985098839,
+    self: 6,
+    post: 7.200000002980232,
+    accepted: 613.6000000014901,
+    received: 1699.8000000044703,
+    first: 1709.3000000044703,
+    post_receipt: 4296.60000000149,
+    full: 4300.70000000298,
+    history: 4387.10000000149,
+    settled: 4417.30000000447
+  },
+  'SUCCEEDED',
+  '',
+  '',
+  'Модель: GigaChat 2 Pro',
+  'Отправить (Enter)'
+]
+failed at settled 0 confirms 0 undefined Command failed: <repo>\.venv\Scripts\python.exe -I -S -B <repo>\reports\ASTRA-WUA-CHAT-HDD-LATENCY-20261217-001\evidence\performance\rss.py 12660 44900 46060 41368 37992 45732 27804 43240 40876 37504 43916
+<home>\AppData\Local\Programs\Python\Python312\python.exe: can't open file '<repo>\\reports\\ASTRA-WUA-CHAT-HDD-LATENCY-20261217-001\\evidence\\performance\\rss.py': [Errno 2] No such file or directory
+ 20
+Close command ms 1797477226299
+
+SERVER {"case": {"i": 0, "route": "Pro", "area": "personal", "rep": 0, "ws": "ws_e0a4ae8219b14e71a55bcf240b2496a7", "cid": "chat_b0e20fa7cac544ffbe288c71c4448720", "model": "gigachat_2_pro", "filled": false, "long": true, "repeat": false, "gate": false, "input": "\u0418\u0437\u043c\u0435\u0440\u0435\u043d\u0438\u0435 Pro \u21160", "first": "\u041d\u0430\u0447\u0430\u043b\u043e \ud83c\udf31 Pro \u21160 \u00b7"}, "start": 66472.6850055, "ms": {"http_in": 0, "access": 0.265, "access_end": 2.362, "select": 14.764, "select_end": 26.226, "submit": 61.611, "prepare": 77.369, "context": 77.375, "context_end": 78.84, "prepare_end": 79.166, "serialize": 236.343, "serialize_end": 236.367, "saved_ACCEPTING": 301.38, "binding": 305.806, "binding_end": 305.923, "user_raw": 374.238, "user_raw_end": 503.912, "saved_READY": 556.318, "execute": 556.364, "execution_lock": 570.289, "saved_ATTEMPTING": 751.709, "turn_started": 1077.316, "admit": 1081.017, "reserve": 1180.514, "reserve_end": 1246.606, "sent": 1253.972, "sent_end": 1313.095, "admit_end": 1328.547, "auth": 1328.553, "auth_end": 1331.337, "recheck": 1331.344, "recheck_end": 1404.749, "provider_post": 1508.106, "headers": 1569.842, "first_byte": 1570.403, "first_content": 1686.091, "publish": 1686.542, "last_content": 3211.203, "body_end": 3211.281, "account": 3366.376, "terminal": 3380.958, "terminal_end": 3600.118, "account_end": 3626.6, "turn_result": 3888.388, "assistant_raw": 3927.775, "assistant_raw_end": 4094.01, "saved_SUCCEEDED": 4241.679, "execution_lock_end": 4286.449, "execute_end": 4286.562, "submit_end": 4286.587, "evm": 4286.624, "evm_end": 4286.629, "http_out": 4286.818, "history": 4292.164, "history_end": 4377.187}, "locks": [[5.492, 0.435, 6.436], [13.685, 0.46, 0.577], [26.984, 0.307, 5.881], [33.758, 0.337, 0.599], [35.361, 0.346, 0.543], [40.275, 0.32, 3.615], [47.875, 0.621, 1.094], [50.521, 0.5, 0.86], [52.67, 0.329, 0.49], [53.998, 0.315, 0.534], [55.369, 0.347, 0.512], [56.947, 0.32, 0.654], [60.611, 0.342, 0.503], [63.344, 0.008, 0.508], [62.272, 0.338, 5.681], [70.066, 0.014, 0.513], [68.924, 0.331, 1.354], [73.259, 0.008, 0.555], [80.077, 0.01, 49.359], [130.339, 0.01, 4.174], [129.712, 0.012, 60.253], [79.474, 0.013, 150.748], [236.87, 0.013, 64.47], [306.253, 0.013, 33.789], [374.954, 0.011, 128.935], [504.269, 0.013, 52.023], [72.221, 0.306, 483.799], [614.688, 0.011, 0.617], [653.282, 0.011, 98.402], [751.953, 0.011, 325.336], [571.84, 41.514, 463.974], [1079.063, 0.366, 0.615], [1126.474, 0.015, 0.766], [1172.057, 0.025, 8.411], [1182.746, 0.023, 63.823], [1247.924, 0.011, 6.017], [1255.274, 0.011, 57.798], [1314.509, 0.011, 7.71], [1082.918, 42.498, 203.08], [1329.076, 0.353, 0.507], [1330.399, 0.336, 0.557], [1386.275, 0.011, 0.611], [1395.774, 0.012, 8.766], [1332.355, 52.425, 19.886], [1405.488, 0.424, 0.559], [1407.964, 0.391, 0.611], [1411.509, 0.024, 0.985], [1409.627, 0.656, 70.458], [1481.698, 0.567, 1.377], [1487.525, 0.011, 0.679], [1499.832, 0.021, 7.546], [1485.798, 0.504, 21.258], [3214.42, 0.011, 0.692], [3213.001, 0.392, 1.751], [3219.068, 0.016, 0.787], [3369.03, 0.021, 10.037], [3382.513, 0.013, 217.579], [3602.133, 0.018, 24.417], [3627.219, 0.017, 261.136], [3928.499, 0.015, 165.478], [4094.56, 0.021, 147.075], [3217.094, 0.47, 1062.457]], "saves": ["ACCEPTING", "READY", "ATTEMPTING", "SUCCEEDED"], "io_start": [2286, 26, 40094, 18967361, 7584, 3252463], "cpu_start": 1.1875, "peer_ms": [], "cost": {"_read_file_bounded": [418, 208.98900000000017], "_require_chat_for_write": [16, 6.766999999999999], "_read_bytes": [192, 388.9609999999999], "load_workspace_run_index": [98, 369.2480000000001], "load_run_summary": [4, 15.782], "_load": [25, 153.021], "_settings": [6, 4.289], "is_enabled": [2, 1.276], "_engine_id": [15, 3.621], "_replay": [18, 3.6930000000000005], "_identity": [22, 15.942], "_prepare_standard_turn": [1, 33.707], "_external_snapshot": [1, 1.427], "read_chat_history_bounded": [1, 0.817], "_atomic_json": [13, 918.7489999999999], "_records": [6, 298.921], "_view": [6, 135.537], "_replace_verified": [3, 261.718], "_raw": [16, 18.546999999999997], "append_run_record": [2, 587.306], "cancelled": [61, 0.2660000000000002]}, "checks": [["_engine_id", 21.72, 0.179], ["_load", 19.91, 4.849], ["_engine_id", 29.65, 0.192], ["_load", 28.54, 4.613], ["_engine_id", 1175.6, 0.22], ["_load", 1173.72, 6.755], ["_engine_id", 1186.85, 0.201], ["_load", 1184.47, 5.746], ["_engine_id", 1243.05, 0.215], ["_load", 1241.76, 4.82], ["_engine_id", 1250.64, 0.202], ["_load", 1249.09, 4.818], ["_engine_id", 1257.25, 0.171], ["_load", 1256.18, 5.178], ["_engine_id", 1309.63, 0.173], ["_load", 1308.43, 4.636], ["_engine_id", 1317.13, 0.302], ["_load", 1315.36, 6.826], ["_engine_id", 1398.96, 0.219], ["_load", 1397.2, 7.311], ["_engine_id", 1503.4, 0.227], ["_load", 1501.37, 5.96], ["_engine_id", 3373.0, 0.565], ["_load", 3370.77, 8.243], ["_engine_id", 3385.5, 0.273], ["_load", 3383.56, 6.714], ["_engine_id", 3595.09, 0.244], ["_load", 3593.22, 6.867], ["_engine_id", 3605.78, 0.238], ["_load", 3603.8, 22.724]], "cid": "chat_b0e20fa7cac544ffbe288c71c4448720", "request": "9a39f66ab6a1d685", "writes": [["index.json", 86.72, 41.364], ["index.json", 139.54, 47.123], ["summary.json", 191.43, 38.766], ["summary.json", 242.3, 55.333], ["metadata.json", 376.13, 78.357], ["summary.json", 509.78, 42.952], ["summary.json", 658.78, 89.341], ["other", 802.15, 115.606], ["index.json", 1194.59, 46.052], ["index.json", 1263.81, 43.572], ["other", 1412.57, 68.162], ["index.json", 3392.76, 198.861], ["other", 3701.08, 69.205], ["metadata.json", 3930.5, 115.199], ["summary.json", 4102.99, 61.055], ["index.json", 4170.83, 69.519]], "stream": true, "wire_bytes": 732, "wire_sha256": "c4e73352c3e54c67e79adfbdf1e6226d20ae35b5aa6e982f9f84a81fcc931550", "emitted_ms": [115.053, 176.486, 237.35, 298.727, 359.218, 420.571, 481.152, 542.132, 603.188, 664.464, 725.379, 786.1, 847.437, 908.244, 969.495, 1030.12, 1091.348, 1152.412, 1213.232, 1275.133, 1335.623, 1396.207, 1457.556, 1518.404, 1579.492, 1640.513], "child_rss": 4366336, "scheduled_last_ms": 1640, "ids": ["msg_2afb70c87117b09e54279b9beadfe360", "msg_803a248997c891759be70514be30ac93"], "final": "SUCCEEDED", "io_end": [3847, 55, 166733, 20907547, 68085, 16705498], "ram": 57585664, "writer": {"writes": 6, "depth": 6, "lag_bytes": 426, "age_ms": 344.0, "restarts": 0, "process": {"rss": 23490560, "peak": 29138944, "io": [169, 13, 2362, 2020249, 3026, 277600], "cpu_ms": 187.5}, "drain_ms": 0.0}, "cpu_ms": 1734.375}
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-HDD-LATENCY-20261217-001\evidence\performance\launch.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\before\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\before\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-HDD-LATENCY-20261217-001\evidence\performance\measure.py", line 469, in <module>
+    assert job.returncode==0
+           ^^^^^^^^^^^^^^^^^
+AssertionError

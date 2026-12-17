@@ -9,6 +9,7 @@ from unittest.mock import patch
 from model_registry import list_model_specs
 from gigachat_runtime import ModelContract, response_model_allowed
 from web_alarm.server import WebAlarmApi
+from web_alarm import standard_live
 from web_alarm.standard_live import prepare_personal_chat
 from web_alarm.ordinary_provider import OrdinaryApplicationChatService, OrdinaryProviderFactory
 from web_alarm.ultra_chat import UltraChatError
@@ -74,7 +75,8 @@ class InAppTests(unittest.TestCase):
             self.assertIsNone(sessions[0].approval.max_liability_tokens)
             self.assertTrue(sessions[0].approval.user_turn_mode)
             self.assertEqual(sessions[0].approval.max_answer_tokens,20000)
-            self.assertEqual(sessions[0].approval.max_request_bytes,4096)
+            self.assertEqual(sessions[0].approval.max_request_bytes, standard_live.MAX_WIRE_BYTES)
+            self.assertGreater(sessions[0].approval.max_request_bytes, 1_000_000)
             self.assertEqual(payload['limits']['sends'],'PER_USER_TURN')
             self.assertEqual(self.service.capability()['live_workspace_id'], self.record.workspace_id)
             self.assertEqual(self.service.stop_live({}), (200, {'state':'INACTIVE'}))
