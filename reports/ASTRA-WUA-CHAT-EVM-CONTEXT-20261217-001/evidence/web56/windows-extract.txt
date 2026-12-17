@@ -1,0 +1,44 @@
+GitHub Actions Windows OFFLINE · WEB_56 · 17.12.2026
+Run 50012166150 · job 154164235757
+Commit f225b90f7bb2ab6fef6894d69d73602a10c6892d
+Очищенная выборка строк журнала. Полный вывод хранится в GitHub Actions.
+2026-12-17T08:39:29.9423011Z 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)] {'mcp': '2.2.0', 'pywin32': '312', 'pytest': '8.4.2', 'jsonschema': '4.23.0', 'httpx': '0.28.1'}
+2026-12-17T08:39:30.8497792Z v22.23.5
+2026-12-17T08:39:48.8003464Z Ran 18 tests in 16.096s
+2026-12-17T08:39:48.8004012Z OK
+2026-12-17T08:39:48.8004739Z S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0
+2026-12-17T08:40:01.3640434Z     "status": "PASS",
+2026-12-17T08:40:01.3643460Z     "run": 73,
+2026-12-17T08:40:03.4057641Z Ran 1 test in 1.122s
+2026-12-17T08:40:03.4057972Z OK
+2026-12-17T08:41:00.8580937Z Ran 7 tests in 56.787s
+2026-12-17T08:41:00.8581539Z OK
+2026-12-17T08:42:13.2207385Z test_standard_uses_configured_cloudru_through_shared_turn (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_standard_uses_configured_cloudru_through_shared_turn) ... ok
+2026-12-17T08:42:34.3125678Z Ran 88 tests in 92.345s
+2026-12-17T08:42:34.3126049Z OK
+2026-12-17T08:42:34.3126510Z OFFLINE_NETWORK_DENIALS=0
+2026-12-17T08:42:47.5061957Z Ran 13 tests in 12.222s
+2026-12-17T08:42:47.5062420Z OK
+2026-12-17T08:42:49.6704379Z test_bridge_v1_rejects_injected_occupancy_at_wire_boundary (test_web_alarm_colibri_bridge_transport.ReadOnlyCatalogTests.test_bridge_v1_rejects_injected_occupancy_at_wire_boundary) ... ok
+2026-12-17T08:43:09.9344965Z Ran 61 tests in 21.452s
+2026-12-17T08:43:09.9345551Z OK
+2026-12-17T08:43:43.5942807Z Ran 87 tests in 32.616s
+2026-12-17T08:43:43.5943043Z OK
+2026-12-17T08:43:43.5943293Z OFFLINE_NETWORK_DENIALS=0
+2026-12-17T08:43:51.8630115Z # tests 340
+2026-12-17T08:43:51.8631022Z # pass 340
+2026-12-17T08:43:51.8631420Z # fail 0
+2026-12-17T08:43:51.8631861Z # skipped 0
+2026-12-17T08:43:53.4844945Z test_catalog_values_are_bound_to_this_profile_only (test_web_alarm_chat_context_limits.StandardWindow.test_catalog_values_are_bound_to_this_profile_only) ... ok
+2026-12-17T08:43:55.1417040Z test_qwen_3803_and_large_system (test_web_alarm_chat_context_limits.StandardWindow.test_qwen_3803_and_large_system) ... ok
+2026-12-17T08:44:27.2305598Z test_owner_exit_before_batch_after_ack_and_before_cleanup (test_web_alarm_chat_recovery.CrashOwner.test_owner_exit_before_batch_after_ack_and_before_cleanup) ... ok
+2026-12-17T08:44:52.5312052Z test_seventeen_failed_writes_over_http_then_disk_only_replay (test_web_alarm_chat_recovery.HttpRecovery.test_seventeen_failed_writes_over_http_then_disk_only_replay) ... ok
+2026-12-17T08:45:13.9803572Z test_pre_raw_second_crash_dual_restart_and_late_stop (test_web_alarm_chat_recovery.StandardRestart.test_pre_raw_second_crash_dual_restart_and_late_stop) ... ok
+2026-12-17T08:45:47.3940676Z test_default_standard_send_uses_managed_trust (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_default_standard_send_uses_managed_trust) ... ok
+2026-12-17T08:45:49.7933263Z test_degraded_one_ready_manager_keeps_catalog_and_one_addressed_post (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_degraded_one_ready_manager_keeps_catalog_and_one_addressed_post) ... ok
+2026-12-17T08:46:02.0472227Z test_managed_send_rechecks_revoked_trust_after_freeze (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_managed_send_rechecks_revoked_trust_after_freeze) ... ok
+2026-12-17T08:46:08.9467496Z test_producer_slot_busy_rejects_inference_but_requires_one_bridge_post (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_producer_slot_busy_rejects_inference_but_requires_one_bridge_post) ... ok
+2026-12-17T08:46:11.9371977Z Ran 79 tests in 138.877s
+2026-12-17T08:46:11.9372272Z OK
+2026-12-17T08:46:11.9372461Z OFFLINE_NETWORK_DENIALS=0
+2026-12-17T08:46:31.5777973Z ============================= 51 passed in 18.68s =============================

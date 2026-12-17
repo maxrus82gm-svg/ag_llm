@@ -1,0 +1,51 @@
+import os,json,time,statistics,sys,hashlib
+from unittest.mock import patch
+from test_web_alarm_chat_context_limits import StandardWindow, cc, BudgetLedger, OrdinaryApplicationChatService, OrdinaryProviderFactory
+from ultra_budget_ledger import LedgerDenied
+from model_registry import list_model_specs
+import context_storage as core
+def main():
+    f=StandardWindow()
+    try:
+        f.setUp(); f.connect(1_000_000); c=f.c
+        def getapp(): return OrdinaryApplicationChatService(c.registry,OrdinaryProviderFactory.for_session(c.registry,c.session))
+        def model(x):return c.app.chat_model(c.ws,c.cid,{'model_ref':x})
+        a=f.model
+        b=next(m.model_id for m in list_model_specs() if m.enabled and m.provider=='gigachat' and not m.is_local and m.model_id!=a)
+        print('SELECT_BEFORE',a,model(a))
+        for method in ('normal','fsync','audit'):
+            model(a); measure=[]; real=os.fsync
+            def wrap(fd):
+                measure.append(1)
+                if method=='fsync': raise OSError('synthetic disk error')
+                return real(fd)
+            with patch.object(os,'fsync',wrap):
+                try:
+                    if method=='audit':
+                        with patch.object(BudgetLedger,'_load',side_effect=LedgerDenied('TEST OFFLINE')):
+                            result=model(b)
+                    else: result=model(b)
+                except Exception as e: result={'exception':type(e).__name__,'code':getattr(e,'code',None)}
+            after=getapp().chat_model(c.ws,c.cid)
+            print('SELECT',method,'from',a,'to',b,'reply',result,'after',after,'syncs',len(measure),'model_calls',len(c.posts()))
+        model(a)
+        c.app.chat_preferences(c.ws,c.cid,dict(cc.DEFAULTS,answer_tokens=128,context_tokens=1000000,history_messages=None,context_policy='all'))
+        history=[]
+        for n in range(1,20):
+            question={1:'а'*1024+'1',2:'b'*4097,3:'🌱'*2048+'?',4:'Ю'*100000,5:'я'*102400+'!',19:'Привет'}.get(n, 'Вопрос '+str(n))
+            c.answer_text='z'*3803 if n==18 else 'ОК '+str(n)
+            p=c.app.chat_preferences(c.ws,c.cid,measure={'text':question})['limits']['projection']
+            t=c.app.submit_turn(c.ws,c.cid,c.body(question,f.model))
+            assert t['state']=='SUCCEEDED',(n,t['state'],t.get('diagnostic_code'))
+            raw=c.posts()[-1][2]
+            history.extend([question,c.answer_text])
+            assert [m['content'] for m in json.loads(raw)['messages']]==history[:-1]
+            assert p['wire_bytes']==len(raw)
+            print('TURN',n,'bytes',len(question.encode()),'wire',len(raw),'messages',len(history)-1,'prior',p['included'],'estimate',p['estimate'],flush=True)
+        view=getapp().messages(c.ws,c.cid,None,50)['messages']
+        assert [m['text'] for m in view]==history
+        assert len({m['message_id'] for m in view})==38
+        assert len(c.posts())==len(BudgetLedger(c.workspace,c.wid).recover().attempts)==19
+        print('RESTORE_OK',len(view),'unique messages, 19 calls, 19 attempts')
+    finally:f.doCleanups()
+main()

@@ -1,0 +1,22 @@
+request bytes previous -> current 4096 67108864
+previous policy matches RESTORE_REQUIRED
+after update BLOCKED consent_policy_changed
+send stopped 403 ordinary_real_hold consent_policy_changed
+same profile after restart RESTORE_REQUIRED
+synthetic publication UPDATED
+chat 0 GREEN CONFIRMED
+chat 29 ORANGE AGE_ORANGE
+duplicate NO_CHANGE
+chat 29 ORANGE AGE_ORANGE
+chat 30 RED_CLOCK STALE
+new response UPDATED
+chat 0 GREEN CONFIRMED
+chat 18 GREEN CONFIRMED
+simulated local publication None
+chat 18 GREEN CONFIRMED
+test_default_standard_send_uses_managed_trust PASS record_chat_success []
+local replies 2
+local card None None UNKNOWN LOCAL_CATALOG_ONLY
+Cloud Linux mock key store and mock HTTP
+test_standard_uses_configured_cloudru_through_shared_turn PASS record_chat_success [True]
+Cloud card chat 0 GREEN

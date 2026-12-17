@@ -1,0 +1,27 @@
+import os
+from unittest.mock import patch
+from test_web_alarm_gigachat_multimodel import ProtocolTests
+from ultra_budget_ledger import BudgetLedger,LedgerDenied
+from web_alarm.ordinary_provider import OrdinaryApplicationChatService, OrdinaryProviderFactory
+from web_alarm.ultra_chat import UltraChatError
+c=ProtocolTests()
+try:
+    c.setUp(); c.discover()
+    a,b='gigachat_2_pro','gigachat_2_max'
+    def select(m):return c.app.chat_model(c.ws,c.cid,{'model_ref':m})
+    def reload():return OrdinaryApplicationChatService(c.registry,OrdinaryProviderFactory.for_session(c.registry,c.session)).chat_model(c.ws,c.cid)
+    for i in range(3):
+        print('Trial',i+1)
+        select(a)
+        with patch.object(BudgetLedger,'_load',side_effect=LedgerDenied('synthetic read fault')):
+            print('reply',select(b))
+        print('stored selection after reload',reload())
+        try: c.app.submit_turn(c.ws,c.cid,c.body('probe',a))
+        except UltraChatError as e: print('old ID rejected',e.code,e.status)
+        print('model calls',len(c.posts()))
+        select(a)
+        with patch.object(os,'fsync',side_effect=OSError('synthetic write fault')):
+            try: select(b)
+            except UltraChatError as e: print('write rejected',e.code,e.status)
+        print('selection on fsync failure',reload())
+finally:c.doCleanups()

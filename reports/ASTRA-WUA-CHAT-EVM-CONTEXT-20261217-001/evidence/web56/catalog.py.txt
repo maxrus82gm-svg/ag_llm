@@ -1,0 +1,38 @@
+from test_web_alarm_chat_context_limits import StandardWindow, cc, ProviderSession, OrdinaryApplicationChatService,OrdinaryProviderFactory, UltraChatError
+from web_alarm.standard_live import standard_approval
+from dataclasses import replace
+from model_registry import get_model_spec
+from uuid import uuid4
+import httpx,json,asyncio
+from test_web_alarm_gigachat_multimodel import MODELS_URL
+for provider in [None,128000,200000]:
+    f=StandardWindow()
+    try:
+        f.setUp()
+        c=f.c
+        model='gigachat_2_pro'
+        wire=get_model_spec(model).provider_model_id
+        native=replace(standard_approval(),account_id=uuid4().hex)
+        c.session=ProviderSession.offline(c.workspace,c.wid,native,c.transport)
+        f.addCleanup(c.session.close)
+        async def handler(request):
+            if str(request.url)==MODELS_URL:
+                entry={'id':wire}
+                if provider:entry['context_tokens']=provider
+                return httpx.Response(200,json={'data':[entry]})
+            return await c.handle(request)
+        c.session._transport=httpx.MockTransport(handler)
+        c.app=OrdinaryApplicationChatService(c.registry,OrdinaryProviderFactory.for_session(c.registry,c.session))
+        c.discover()
+        c.app.chat_model(c.ws,c.cid,{'model_ref':model})
+        c.app.chat_preferences(c.ws,c.cid,dict(cc.DEFAULTS,answer_tokens=128,context_tokens=200000,history_messages=None,context_policy='all'))
+        text='т'*300000
+        limits=c.app.chat_preferences(c.ws,c.cid,measure={'text':text})['limits']
+        p=limits['projection']
+        print('CATALOG',provider,'confirmed',limits.get('confirmed_window'),'want',p['selected_window'],'effective',p['window'],'estimated+reserve',p['input']+p['reserve'],'issue',p.get('issue'),flush=True)
+        try:
+            t=c.app.submit_turn(c.ws,c.cid,c.body(text,model))
+            print('RESULT',t['state'],t.get('diagnostic_code'),'posts',len(c.posts()),'match',bool(c.posts()) and json.loads(c.posts()[0][2])['messages'][0]['content']==text)
+        except UltraChatError as e:
+            print('REJECTED',e.code,e.status,e.reason,'posts',len(c.posts()))
+    finally:f.doCleanups()

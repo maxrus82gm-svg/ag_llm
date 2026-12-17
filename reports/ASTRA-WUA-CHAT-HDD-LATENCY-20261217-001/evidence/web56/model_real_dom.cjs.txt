@@ -1,0 +1,28 @@
+const fs=require('node:fs');
+const text=fs.readFileSync('test_web_alarm_ultra_chat_ui.js','utf8');
+const source=text.replace("const {test} = require('node:test');","const test=Object.assign(()=>{}, {skip(){}});");
+const probe = `
+(async()=>{
+for (const phase of ['audit','pending']) {
+  let finish, saved='gigachat_2_pro', requests=[];
+  const url='/ultra/chat/workspaces/ws_a/chats/chat_a/model';
+  const routes=ordinaryRoutes(true,{[url]:opts=>opts.method==='POST'?
+    new Promise(resolve=>{finish=()=>{saved=JSON.parse(opts.body).model_ref;resolve({model_ref:saved,persisted:true,enabled:true,enrolled:phase!=='audit'});}}):{model_ref:saved,persisted:true,enabled:true,enrolled:true},
+    [S5_TURN]:opts=>{requests.push(JSON.parse(opts.body).model_ref);return {...offlineTurn(JSON.parse(opts.body),'SUCCEEDED'),mode:'ORDINARY'};}
+  });
+  const access=routes['/ui/ultra-chat/capability'];
+  routes['/ui/ultra-chat/capability']=()=>{const res=access();res.turn_test.execution_mode='REAL';res.turn_test.real_available=true;res.turn_test.models[0].availability='AVAILABLE';res.turn_test.models.push({availability:'AVAILABLE',model_id:'gigachat_2_max',display_name:'GigaChat Max'});return res};
+  const h=harness({routes});await settle();
+  h.el('chatInput').value='next';h.el('chatInput').oninput();
+  await h.el('chatModelPick').onclick();
+  const target=h.el('chatModelMenu').children.find(x=>x.getAttribute('data-model-id')==='gigachat_2_max');
+  const selection=target.onclick();await settle();
+  console.log(phase,'saving status',h.el('chatModelSaving').textContent,'disabled',h.el('chatSend').disabled);
+  if(phase==='pending') {h.el('chatInput').onkeydown({key:'Enter',preventDefault(){}}); await settle()}
+  finish();await selection;await settle();
+  console.log(phase,'UI model',h.run('chatTurn.model'),'stored',saved,'message',h.el('chatModelError').textContent,'POST for',requests);
+  if(phase==='audit'){await h.run('loadChatModel()');console.log('after reload',h.run('chatTurn.model'))}
+}
+})().catch(e=>{console.error(e);process.exitCode=1});
+`;
+new Function('require','__dirname',source+'\n'+probe)(require,process.cwd());

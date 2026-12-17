@@ -1,0 +1,24 @@
+SELECT_BEFORE gigachat_2 {'model_ref': 'gigachat_2', 'persisted': True, 'enabled': True, 'enrolled': True}
+SELECT normal from gigachat_2 to gigachat_2_max reply {'model_ref': 'gigachat_2_max', 'persisted': True, 'enabled': True, 'enrolled': True} after {'model_ref': 'gigachat_2_max', 'persisted': True, 'enabled': True, 'enrolled': True} syncs 1 model_calls 0
+SELECT fsync from gigachat_2 to gigachat_2_max reply {'exception': 'UltraChatError', 'code': 'ordinary_model_unavailable'} after {'model_ref': 'gigachat_2', 'persisted': True, 'enabled': True, 'enrolled': True} syncs 1 model_calls 0
+SELECT audit from gigachat_2 to gigachat_2_max reply {'model_ref': 'gigachat_2_max', 'persisted': True, 'enabled': True, 'enrolled': False} after {'model_ref': 'gigachat_2_max', 'persisted': True, 'enabled': True, 'enrolled': True} syncs 1 model_calls 0
+TURN 1 bytes 2049 wire 2144 messages 1 prior 0 estimate True
+TURN 2 bytes 4097 wire 6310 messages 3 prior 2 estimate True
+TURN 3 bytes 8193 wire 14572 messages 5 prior 4 estimate True
+TURN 4 bytes 200000 wire 214641 messages 7 prior 6 estimate True
+TURN 5 bytes 204801 wire 419511 messages 9 prior 8 estimate True
+TURN 6 bytes 14 wire 419594 messages 11 prior 10 estimate True
+TURN 7 bytes 14 wire 419677 messages 13 prior 12 estimate True
+TURN 8 bytes 14 wire 419760 messages 15 prior 14 estimate True
+TURN 9 bytes 14 wire 419843 messages 17 prior 16 estimate True
+TURN 10 bytes 15 wire 419927 messages 19 prior 18 estimate True
+TURN 11 bytes 15 wire 420012 messages 21 prior 20 estimate True
+TURN 12 bytes 15 wire 420097 messages 23 prior 22 estimate True
+TURN 13 bytes 15 wire 420182 messages 25 prior 24 estimate True
+TURN 14 bytes 15 wire 420267 messages 27 prior 26 estimate True
+TURN 15 bytes 15 wire 420352 messages 29 prior 28 estimate True
+TURN 16 bytes 15 wire 420437 messages 31 prior 30 estimate True
+TURN 17 bytes 15 wire 420522 messages 33 prior 32 estimate True
+TURN 18 bytes 15 wire 420607 messages 35 prior 34 estimate True
+TURN 19 bytes 12 wire 424485 messages 37 prior 36 estimate True
+RESTORE_OK 38 unique messages, 19 calls, 19 attempts

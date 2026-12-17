@@ -1,0 +1,114 @@
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from dataclasses import asdict
+from uuid import uuid4
+import os
+import context_storage as core
+from web_alarm import standard_live as live
+from web_alarm.ordinary_provider import OrdinaryApplicationChatService, OrdinaryProviderFactory
+from web_alarm.server import WebAlarmApi
+from web_alarm.ultra_chat import UltraChatError
+from test_web_alarm_colibri_standard_wiring import StandardWiringTests
+from test_web_alarm_ordinary_application import CloudRuApplicationTests
+
+def previous_fields(approval):
+    data = asdict(approval)
+    data['max_request_bytes'] = 4096
+    for contract in data['contracts']:
+        contract.pop('use_catalog_window')
+    return data
+
+with TemporaryDirectory() as td, patch.dict(os.environ, GIGACHAT_CREDENTIALS="SYNTHETIC"):
+    def reopen():
+        api = WebAlarmApi(Path(td)/'registry')
+        app = OrdinaryApplicationChatService(api.registry,OrdinaryProviderFactory(),api=api)
+        api.model_cards.now = lambda: clock
+        return app,api.model_cards
+    clock = datetime(2026,12,16,12,0,tzinfo=timezone.utc)
+    app,cards = reopen()
+    record,root,wid = live.prepare_personal_chat(app._api)
+    cid = core.list_chats_bounded(root)['chats'][0]['chat_id']
+    mid = 'gigachat_2_pro'
+    body = dict(model_ref=mid, text="test",idempotency_key=uuid4().hex)
+    current=live.standard_approval()
+    print('request bytes previous -> current',4096,current.max_request_bytes)
+    with patch.object(live,'asdict',previous_fields):
+        live.save_standard_consent(root,wid,current,credential='SYNTHETIC')
+        print('previous policy matches',app.capability()['provider_state'])
+    app,cards = reopen()
+    print('after update',app.capability()['provider_state'],app.capability()['provider_reason'])
+    assert app.capability()['provider_reason']=='consent_policy_changed'
+    try:app.submit_turn(record.workspace_id,cid,body)
+    except UltraChatError as e:
+        print('send stopped',e.status,e.code,e.reason)
+        assert e.reason=='consent_policy_changed'
+    else: raise AssertionError
+    live.save_standard_consent(root,wid,current,credential='SYNTHETIC')
+    app,cards=reopen()
+    print('same profile after restart',app.capability()['provider_state'])
+    def success(tid,mode='REAL'):
+        payload=dict(execution_mode=mode,state='SUCCEEDED',turn_id=tid,
+            evm_profile=dict(settings_version=cards.card(mid)['settings_version']))
+        return app._publish_card_result(body,payload,False).get('evm_status_sync')
+    def status():
+        api=cards.card(mid)['api']
+        print(api['last_success_source'],api['age_days'],api['indicator'],api['reason'])
+        return api
+    first='turn_'+uuid4().hex
+    print('synthetic publication',success(first))
+    at=status()['last_success_at']
+    assert at and cards.card('gigachat_2_max')['api']['last_success_at'] is None
+    clock+=timedelta(days=29,hours=23,minutes=59,seconds=59)
+    app,cards=reopen()
+    assert status()['age_days']==29
+    print('duplicate',success(first))
+    assert status()['last_success_at']==at
+    clock+=timedelta(seconds=1)
+    assert status()['reason']=='STALE'
+    print('new response',success('turn_'+uuid4().hex))
+    assert status()['age_days']==0
+    clock+=timedelta(days=15)
+    assert success('turn_'+uuid4().hex)=='UPDATED'
+    clock+=timedelta(days=18)
+    app,cards=reopen()
+    assert status()['age_days']==18
+    print('simulated local publication',success('turn_'+uuid4().hex,'COLIBRI_STANDARD'))
+    assert status()['age_days']==18
+for cls, method in [(StandardWiringTests,'test_default_standard_send_uses_managed_trust'),
+                    (CloudRuApplicationTests,'test_standard_uses_configured_cloudru_through_shared_turn')]:
+    t=cls(method)
+    if cls is CloudRuApplicationTests and os.name!='nt':
+        # Linux only. Synthetic fixture data in memory. No DPAPI or online tests.
+        from web_alarm import external_api_secrets as store
+        secrets={}
+        def save(root,identity,data):
+            secrets[identity]=data
+            return Path('external-api-'+identity+'.mock')
+        mock=patch.multiple(store,protect_secret=lambda dummy:dummy,write_credential=save,
+            read_credential=lambda root,identity:secrets[identity],remove_credential=lambda root,identity:bool(secrets.pop(identity,None)))
+        mock.start()
+        t.addCleanup(mock.stop)
+        print('Cloud Linux mock key store and mock HTTP')
+    try:
+        t.setUp()
+        calls=[]
+        original=t.api.model_cards.record_chat_success
+        def capture(mid,*args,**kwargs):
+            ret=original(mid,*args,**kwargs)
+            calls.append(ret)
+            return ret
+        with patch.object(t.api.model_cards,'record_chat_success',capture):
+            getattr(t,method)()
+        print(method,'PASS','record_chat_success',calls)
+        if cls is CloudRuApplicationTests:
+            api=t.api.model_cards.card(t.model)['api']
+            print('Cloud card',api['last_success_source'],api['age_days'],api['indicator'])
+        else:
+            print('local replies',len(t.posts))
+            try:
+                api=t.api.model_cards.card(t.bridge.targets[0]['target_id'])['api']
+                print('local card',api['last_success_source'],api['age_days'],api['indicator'],api['reason'])
+            except Exception as e:print('local card lookup',type(e).__name__)
+    finally:t.doCleanups()
