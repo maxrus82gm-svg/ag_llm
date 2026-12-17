@@ -62,3 +62,8 @@
 - [Event Dispatcher: свойство, операции и обработчики](COVERAGE.md#bp-03-dispatcher-actions). API класса Call подтверждён для обеих версий.
 - [Переменная: операция Get/Set, объявление и размещённый узел](COVERAGE.md#bp-03-variable-scope). Операции Get/Set и API ссылки подтверждены в обеих версиях.
 - Счётчики выгрузок без изменений. Первая живая проба после отдельного решения — [Possess](DRAFTS.md#bp-03-selected-pin).
+
+## Цикл 12:30–15:30 ЕКБ, 17.12.2026 · BP-03
+
+- Сверены [Array Get](COVERAGE.md#bp-03-array-get), [Is Valid Index / Set Array Elem](COVERAGE.md#bp-03-array-index-write), [Make Array](COVERAGE.md#bp-03-make-array). Класс Array Get подтверждён в API 5.9; для Make Array 5.9 есть пример Blueprint, но точный класс не подтверждён. RigVM и K2 не смешивались.
+- Счётчики выгрузок без изменений. UE и MCP не запускались. Первая живая проба после отдельного решения — [Possess](DRAFTS.md#bp-03-selected-pin).
