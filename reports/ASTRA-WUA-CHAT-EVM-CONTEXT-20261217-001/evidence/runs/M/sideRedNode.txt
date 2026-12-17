@@ -1,0 +1,1109 @@
+TAP version 13
+# Subtest: shutdown requires confirmation and sends one scoped POST
+ok 1 - shutdown requires confirmation and sends one scoped POST
+  ---
+  duration_ms: 45.6006
+  type: 'test'
+  ...
+# Subtest: S5 UX manual check acknowledges pending and repeated unchanged status without POST
+ok 2 - S5 UX manual check acknowledges pending and repeated unchanged status without POST
+  ---
+  duration_ms: 19.9389
+  type: 'test'
+  ...
+# Subtest: S5 UX manual check reports no request and a check error explicitly
+ok 3 - S5 UX manual check reports no request and a check error explicitly
+  ---
+  duration_ms: 15.1051
+  type: 'test'
+  ...
+# Subtest: S5 recovery late check history cannot replace a newer send history
+ok 4 - S5 recovery late check history cannot replace a newer send history
+  ---
+  duration_ms: 19.4166
+  type: 'test'
+  ...
+# Subtest: S5 recovery stale Turn GET cannot overwrite a newer POST result or restore its old key
+ok 5 - S5 recovery stale Turn GET cannot overwrite a newer POST result or restore its old key
+  ---
+  duration_ms: 17.4901
+  type: 'test'
+  ...
+# Subtest: S5 recovery reload retains the selected cancelled Chat instead of silently opening the newest Chat
+ok 6 - S5 recovery reload retains the selected cancelled Chat instead of silently opening the newest Chat
+  ---
+  duration_ms: 42.99
+  type: 'test'
+  ...
+# Subtest: S5 recovery obsolete history errors and older pages cannot damage a fresh same-chat snapshot
+ok 7 - S5 recovery obsolete history errors and older pages cannot damage a fresh same-chat snapshot
+  ---
+  duration_ms: 13.5777
+  type: 'test'
+  ...
+# Subtest: S5 recovery invalid stored selection is ignored and late check error preserves successful send
+ok 8 - S5 recovery invalid stored selection is ignored and late check error preserves successful send
+  ---
+  duration_ms: 17.7283
+  type: 'test'
+  ...
+# Subtest: S5 recovery cancellation refreshes the message badge before the delayed POST returns
+ok 9 - S5 recovery cancellation refreshes the message badge before the delayed POST returns
+  ---
+  duration_ms: 15.8755
+  type: 'test'
+  ...
+# Subtest: Stage 5 model choice applies to new requests and retry keeps the original key, text and model
+ok 10 - Stage 5 model choice applies to new requests and retry keeps the original key, text and model
+  ---
+  duration_ms: 26.2758
+  type: 'test'
+  ...
+# Subtest: Stage 5 reopens durable UNKNOWN from the server without a new send
+ok 11 - Stage 5 reopens durable UNKNOWN from the server without a new send
+  ---
+  duration_ms: 14.4945
+  type: 'test'
+  ...
+# Subtest: Stage 5 Workspace creation sends a title to the TEST route without asking for a filesystem path
+ok 12 - Stage 5 Workspace creation sends a title to the TEST route without asking for a filesystem path
+  ---
+  duration_ms: 9.85
+  type: 'test'
+  ...
+# Subtest: Stage 5 cancel stays accessible during send and late UNKNOWN never appears as success
+ok 13 - Stage 5 cancel stays accessible during send and late UNKNOWN never appears as success
+  ---
+  duration_ms: 14.5491
+  type: 'test'
+  ...
+# Subtest: Workspace create uses native picker in Ultra Chat and registers folder with its name; never opens operator view
+ok 14 - Workspace create uses native picker in Ultra Chat and registers folder with its name; never opens operator view
+  ---
+  duration_ms: 14.0744
+  type: 'test'
+  ...
+# Subtest: cancelled or unavailable folder picker does not register a workspace or reveal secret paths
+ok 15 - cancelled or unavailable folder picker does not register a workspace or reveal secret paths
+  ---
+  duration_ms: 21.1688
+  type: 'test'
+  ...
+# Subtest: Workspace selection nests chats under expanded group; clicking the current Workspace collapses it without clearing selection
+ok 16 - Workspace selection nests chats under expanded group; clicking the current Workspace collapses it without clearing selection
+  ---
+  duration_ms: 14.6181
+  type: 'test'
+  ...
+# Subtest: a failed catalog request hides raw server details and can be retried
+ok 17 - a failed catalog request hides raw server details and can be retried
+  ---
+  duration_ms: 13.0488
+  type: 'test'
+  ...
+# Subtest: U1 Ultra Chat opens by default and reads only: capability, Workspaces, history and the EVM badge
+ok 18 - U1 Ultra Chat opens by default and reads only: capability, Workspaces, history and the EVM badge
+  ---
+  duration_ms: 13.1722
+  type: 'test'
+  ...
+# Subtest: U2 the read token travels only in its own header to /ultra/chat/* and is stored nowhere
+ok 19 - U2 the read token travels only in its own header to /ultra/chat/* and is stored nowhere
+  ---
+  duration_ms: 10.5267
+  type: 'test'
+  ...
+# Subtest: U3 history renders server text as text, labels outcomes and never shows an old failure as an answer
+ok 20 - U3 history renders server text as text, labels outcomes and never shows an old failure as an answer
+  ---
+  duration_ms: 9.6706
+  type: 'test'
+  ...
+# Subtest: U4 every data state is told apart: workspaces, chats and history
+ok 21 - U4 every data state is told apart: workspaces, chats and history
+  ---
+  duration_ms: 63.5857
+  type: 'test'
+  ...
+# Subtest: U5 older pages are fetched with the cursor, prepended once, and the button hides at the start
+ok 22 - U5 older pages are fetched with the cursor, prepended once, and the button hides at the start
+  ---
+  duration_ms: 11.1287
+  type: 'test'
+  ...
+# Subtest: U6 after a server restart the page fetches one new capability and repeats once, then stops honestly
+ok 23 - U6 after a server restart the page fetches one new capability and repeats once, then stops honestly
+  ---
+  duration_ms: 17.6164
+  type: 'test'
+  ...
+# Subtest: U7 an unavailable capability is explained and the other sections keep working
+ok 24 - U7 an unavailable capability is explained and the other sections keep working
+  ---
+  duration_ms: 17.4399
+  type: 'test'
+  ...
+# Subtest: U8 the composer is visibly read-only and nothing is ever posted
+ok 25 - U8 the composer is visibly read-only and nothing is ever posted
+  ---
+  duration_ms: 16.2058
+  type: 'test'
+  ...
+# Subtest: S3 TEST composer sends one stable key on double click and renders a saved reply
+ok 26 - S3 TEST composer sends one stable key on double click and renders a saved reply
+  ---
+  duration_ms: 13.8011
+  type: 'test'
+  ...
+# Subtest: S3 lost reply retains key across reload; GET restores result without POST
+ok 27 - S3 lost reply retains key across reload; GET restores result without POST
+  ---
+  duration_ms: 27.1722
+  type: 'test'
+  ...
+# Subtest: S3 unknown outcome is visible, Enter sends, Shift+Enter and IME do not send
+ok 28 - S3 unknown outcome is visible, Enter sends, Shift+Enter and IME do not send
+  ---
+  duration_ms: 13.9399
+  type: 'test'
+  ...
+# Subtest: U9 sections switch both ways and \#operator / \#evm open a section directly
+ok 29 - U9 sections switch both ways and \#operator / \#evm open a section directly
+  ---
+  duration_ms: 25.0381
+  type: 'test'
+  ...
+# Subtest: U10 a late answer for a Workspace that is no longer selected is ignored
+ok 30 - U10 a late answer for a Workspace that is no longer selected is ignored
+  ---
+  duration_ms: 12.3748
+  type: 'test'
+  ...
+# Subtest: U11 malformed server answers show an error and invent nothing
+ok 31 - U11 malformed server answers show an error and invent nothing
+  ---
+  duration_ms: 42.6061
+  type: 'test'
+  ...
+# Subtest: U12 the EVM model badge tells every saved-choice state
+ok 32 - U12 the EVM model badge tells every saved-choice state
+  ---
+  duration_ms: 59.4015
+  type: 'test'
+  ...
+# Subtest: U13 a dialogue is created only on Save, with a page-made chat_id and the write token alone; the list is re-read
+ok 33 - U13 a dialogue is created only on Save, with a page-made chat_id and the write token alone; the list is re-read
+  ---
+  duration_ms: 15.8971
+  type: 'test'
+  ...
+# Subtest: U14 rename sends the title the user saw; a change made elsewhere is refused, re-read and replaced only on a second Save
+ok 34 - U14 rename sends the title the user saw; a change made elsewhere is refused, re-read and replaced only on a second Save
+  ---
+  duration_ms: 13.2239
+  type: 'test'
+  ...
+# Subtest: U15 a lost answer is repeated with the same chat_id, and Save pressed again while saving sends nothing
+ok 35 - U15 a lost answer is repeated with the same chat_id, and Save pressed again while saving sends nothing
+  ---
+  duration_ms: 11.9833
+  type: 'test'
+  ...
+# Subtest: U16 an unavailable write capability is explained and nothing is posted
+ok 36 - U16 an unavailable write capability is explained and nothing is posted
+  ---
+  duration_ms: 19.5993
+  type: 'test'
+  ...
+# Subtest: U17 after a server restart one new write capability is fetched and the refused request repeated once
+ok 37 - U17 after a server restart one new write capability is fetched and the refused request repeated once
+  ---
+  duration_ms: 24.2041
+  type: 'test'
+  ...
+# Subtest: U18 actions follow the selection: no history, no dialogue, Escape, Cancel and a Workspace switch
+ok 38 - U18 actions follow the selection: no history, no dialogue, Escape, Cancel and a Workspace switch
+  ---
+  duration_ms: 64.9961
+  type: 'test'
+  ...
+# Subtest: U19 a save refused after a Workspace switch closes its form there; a taken chat_id re-reads the list
+ok 39 - U19 a save refused after a Workspace switch closes its form there; a taken chat_id re-reads the list
+  ---
+  duration_ms: 22.7154
+  type: 'test'
+  ...
+# Subtest: Workspace pencil renames registry display name via write token and keeps the Ultra history, never the real path
+ok 40 - Workspace pencil renames registry display name via write token and keeps the Ultra history, never the real path
+  ---
+  duration_ms: 15.2614
+  type: 'test'
+  ...
+# Subtest: LIVE RED: a confirmed registration after collapse must not be reported as creation failure
+ok 41 - LIVE RED: a confirmed registration after collapse must not be reported as creation failure
+  ---
+  duration_ms: 16.2094
+  type: 'test'
+  ...
+# Subtest: LIVE RED: collapse and refresh keep all four nested nodes connected; never append literal null
+ok 42 - LIVE RED: collapse and refresh keep all four nested nodes connected; never append literal null
+  ---
+  duration_ms: 10.2651
+  type: 'test'
+  ...
+# Subtest: LIVE RED: both pencils open connected forms after collapsing and reopening the Workspace
+ok 43 - LIVE RED: both pencils open connected forms after collapsing and reopening the Workspace
+  ---
+  duration_ms: 11.4421
+  type: 'test'
+  ...
+# Subtest: LIVE RED: a dialogue pencil selects its own history before renaming; no stale messages from another dialogue
+ok 44 - LIVE RED: a dialogue pencil selects its own history before renaming; no stale messages from another dialogue
+  ---
+  duration_ms: 13.2511
+  type: 'test'
+  ...
+# Subtest: LIVE registration separates confirmation from catalog/list/history failure, rejection and an unknown POST outcome
+ok 45 - LIVE registration separates confirmation from catalog/list/history failure, rejection and an unknown POST outcome
+  ---
+  duration_ms: 61.4
+  type: 'test'
+  ...
+# Subtest: LIVE empty, single and multiple dialogue trees survive repeated collapse, refresh and Workspace switches
+ok 46 - LIVE empty, single and multiple dialogue trees survive repeated collapse, refresh and Workspace switches
+  ---
+  duration_ms: 80.2384
+  type: 'test'
+  ...
+# Subtest: LIVE Workspace rename conflict refreshes the label and keeps the typed title for an explicit second Save
+ok 47 - LIVE Workspace rename conflict refreshes the label and keeps the typed title for an explicit second Save
+  ---
+  duration_ms: 11.1925
+  type: 'test'
+  ...
+# Subtest: LIVE both rename forms keep server errors as safe text and can be cancelled and reopened
+ok 48 - LIVE both rename forms keep server errors as safe text and can be cancelled and reopened
+  ---
+  duration_ms: 11.7862
+  type: 'test'
+  ...
+# Subtest: LIVE a failed Workspace-conflict readback never claims the list was refreshed
+ok 49 - LIVE a failed Workspace-conflict readback never claims the list was refreshed
+  ---
+  duration_ms: 12.0348
+  type: 'test'
+  ...
+# Subtest: LIVE a late plus-click for another Workspace cannot open an editor in the new selection
+ok 50 - LIVE a late plus-click for another Workspace cannot open an editor in the new selection
+  ---
+  duration_ms: 17.8992
+  type: 'test'
+  ...
+# Subtest: AMENDMENT first chat: missing_history allows plus, asks for explicit create, then refreshes identity and tree
+ok 51 - AMENDMENT first chat: missing_history allows plus, asks for explicit create, then refreshes identity and tree
+  ---
+  duration_ms: 13.8969
+  type: 'test'
+  ...
+# Subtest: AMENDMENT first chat: only ok and missing_history enable creation; unsafe states remain read-only
+ok 52 - AMENDMENT first chat: only ok and missing_history enable creation; unsafe states remain read-only
+  ---
+  duration_ms: 53.1915
+  type: 'test'
+  ...
+# Subtest: AMENDMENT first chat: a lost reply keeps the pending id and consent; retry creates no second dialogue
+ok 53 - AMENDMENT first chat: a lost reply keeps the pending id and consent; retry creates no second dialogue
+  ---
+  duration_ms: 11.2429
+  type: 'test'
+  ...
+# Subtest: per-chat usage: nested reasoning is displayed separately from total and marked synthetic
+ok 54 - per-chat usage: nested reasoning is displayed separately from total and marked synthetic
+  ---
+  duration_ms: 5.4917
+  type: 'test'
+  ...
+# Subtest: per-chat usage: missing stays UNKNOWN and clearing selection removes prior totals
+ok 55 - per-chat usage: missing stays UNKNOWN and clearing selection removes prior totals
+  ---
+  duration_ms: 6.5011
+  type: 'test'
+  ...
+# Subtest: per-chat preferences: save/reopen and model switch retain values without applying provider caps
+ok 56 - per-chat preferences: save/reopen and model switch retain values without applying provider caps
+  ---
+  duration_ms: 16.66
+  type: 'test'
+  ...
+# Subtest: per-chat preferences: delayed response from old chat cannot overwrite new chat inputs
+ok 57 - per-chat preferences: delayed response from old chat cannot overwrite new chat inputs
+  ---
+  duration_ms: 11.7058
+  type: 'test'
+  ...
+# Subtest: per-chat preferences: ordinary history refresh preserves unsaved preference edits
+ok 58 - per-chat preferences: ordinary history refresh preserves unsaved preference edits
+  ---
+  duration_ms: 6.5344
+  type: 'test'
+  ...
+# Subtest: ordinary accepted turn clears only its sent draft and never replays UNKNOWN
+ok 59 - ordinary accepted turn clears only its sent draft and never replays UNKNOWN
+  ---
+  duration_ms: 21.7103
+  type: 'test'
+  ...
+# Subtest: ordinary Turn POST has no browser-wide deadline and another chat can still compose
+ok 60 - ordinary Turn POST has no browser-wide deadline and another chat can still compose
+  ---
+  duration_ms: 17.4307
+  type: 'test'
+  ...
+# Subtest: ordinary progress and final messages share a scroll viewport and preserve a reader position
+ok 61 - ordinary progress and final messages share a scroll viewport and preserve a reader position
+  ---
+  duration_ms: 12.5597
+  type: 'test'
+  ...
+# Subtest: ordinary GigaChat presents the exact safe admission reason and retains an unaccepted draft
+ok 62 - ordinary GigaChat presents the exact safe admission reason and retains an unaccepted draft
+  ---
+  duration_ms: 19.3664
+  type: 'test'
+  ...
+# Subtest: Studio chat folder settings use the existing picker with separate read and write capabilities
+ok 63 - Studio chat folder settings use the existing picker with separate read and write capabilities
+  ---
+  duration_ms: 14.8731
+  type: 'test'
+  ...
+# Subtest: approved REAL labels and unavailable account model remain distinct from TEST
+ok 64 - approved REAL labels and unavailable account model remain distinct from TEST
+  ---
+  duration_ms: 15.2745
+  type: 'test'
+  ...
+# Subtest: STANDARD Ordinary sends selected model without local-test refs through normal page
+ok 65 - STANDARD Ordinary sends selected model without local-test refs through normal page
+  ---
+  duration_ms: 16.6408
+  type: 'test'
+  ...
+# Subtest: STANDARD HOLD keeps per-chat model/preferences but sends nothing
+ok 66 - STANDARD HOLD keeps per-chat model/preferences but sends nothing
+  ---
+  duration_ms: 13.9339
+  type: 'test'
+  ...
+# Subtest: STANDARD model selection saves to this chat and is restored after page recreation
+ok 67 - STANDARD model selection saves to this chat and is restored after page recreation
+  ---
+  duration_ms: 29.0147
+  type: 'test'
+  ...
+# Subtest: STANDARD delayed per-chat model cannot replace the next chat selection
+ok 68 - STANDARD delayed per-chat model cannot replace the next chat selection
+  ---
+  duration_ms: 14.1289
+  type: 'test'
+  ...
+# Subtest: STANDARD local and API choices remain one accessible grouped picker
+ok 69 - STANDARD local and API choices remain one accessible grouped picker
+  ---
+  duration_ms: 14.3682
+  type: 'test'
+  ...
+# Subtest: STANDARD picker follows filtered capability while retaining a disabled saved choice
+ok 70 - STANDARD picker follows filtered capability while retaining a disabled saved choice
+  ---
+  duration_ms: 13.9552
+  type: 'test'
+  ...
+# Subtest: STANDARD picker shows an empty catalog after EVM disables the last model
+ok 71 - STANDARD picker shows an empty catalog after EVM disables the last model
+  ---
+  duration_ms: 28.4444
+  type: 'test'
+  ...
+# Subtest: TEST model choice: two chats restore their own selection after switching and F5
+ok 72 - TEST model choice: two chats restore their own selection after switching and F5
+  ---
+  duration_ms: 43.9414
+  type: 'test'
+  ...
+# Subtest: TEST model choice: F5 alone restores Lightning from durable state
+ok 73 - TEST model choice: F5 alone restores Lightning from durable state
+  ---
+  duration_ms: 30.3954
+  type: 'test'
+  ...
+# Subtest: TEST model errors: failed save never claims the new choice and reselect repairs it
+ok 74 - TEST model errors: failed save never claims the new choice and reselect repairs it
+  ---
+  duration_ms: 19.0861
+  type: 'test'
+  ...
+# Subtest: TEST model errors: corrupt or missing catalog choice is explicit, never a silent default
+ok 75 - TEST model errors: corrupt or missing catalog choice is explicit, never a silent default
+  ---
+  duration_ms: 35.8179
+  type: 'test'
+  ...
+# Subtest: TEST model race: late GET from A cannot replace B and loading blocks a new send
+ok 76 - TEST model race: late GET from A cannot replace B and loading blocks a new send
+  ---
+  duration_ms: 18.6327
+  type: 'test'
+  ...
+# Subtest: TEST model race: late save for A cannot select a model in B
+ok 77 - TEST model race: late save for A cannot select a model in B
+  ---
+  duration_ms: 19.0773
+  type: 'test'
+  ...
+# Subtest: TEST model replay: saved next model does not change pending key text or model
+ok 78 - TEST model replay: saved next model does not change pending key text or model
+  ---
+  duration_ms: 23.6246
+  type: 'test'
+  ...
+# Subtest: TEST model new base: browser selection does not import another server preference
+ok 79 - TEST model new base: browser selection does not import another server preference
+  ---
+  duration_ms: 29.9178
+  type: 'test'
+  ...
+# Subtest: REAL blocked model -> allowed model re-enables send without refreshing
+ok 80 - REAL blocked model -> allowed model re-enables send without refreshing
+  ---
+  duration_ms: 18.2768
+  type: 'test'
+  ...
+# Subtest: REAL old late model GET cannot re-block a newer approved choice
+ok 81 - REAL old late model GET cannot re-block a newer approved choice
+  ---
+  duration_ms: 16.781
+  type: 'test'
+  ...
+# Subtest: REAL shared provider permits registered Workspace with own confirmed model and Turn
+ok 82 - REAL shared provider permits registered Workspace with own confirmed model and Turn
+  ---
+  duration_ms: 23.5454
+  type: 'test'
+  ...
+# Subtest: STANDARD HOLD creates first personal chat without LIVE or Workspace picker
+ok 83 - STANDARD HOLD creates first personal chat without LIVE or Workspace picker
+  ---
+  duration_ms: 23.4568
+  type: 'test'
+  ...
+# Subtest: Personal chat button creates direct chat without a Workspace picker or provider send
+ok 84 - Personal chat button creates direct chat without a Workspace picker or provider send
+  ---
+  duration_ms: 19.4384
+  type: 'test'
+  ...
+# Subtest: REAL starts in personal chats even when previous selection was a technical Workspace
+ok 85 - REAL starts in personal chats even when previous selection was a technical Workspace
+  ---
+  duration_ms: 13.1638
+  type: 'test'
+  ...
+# Subtest: Colibri composer resize and copy are local-only; message metrics reflect saved values
+ok 86 - Colibri composer resize and copy are local-only; message metrics reflect saved values
+  ---
+  duration_ms: 10.3607
+  type: 'test'
+  ...
+# Subtest: Compact sidebar creates personal and empty Workspace directly, renders all nested lists, archives by ID
+ok 87 - Compact sidebar creates personal and empty Workspace directly, renders all nested lists, archives by ID
+  ---
+  duration_ms: 50.9878
+  type: 'test'
+  ...
+# Subtest: Compact sections independently collapse and persist; inline rename Enter/Escape is scoped and never selects another chat
+ok 88 - Compact sections independently collapse and persist; inline rename Enter/Escape is scoped and never selects another chat
+  ---
+  duration_ms: 33.7919
+  type: 'test'
+  ...
+# Subtest: Agent READ mode is explicit, scoped, frozen in retry and renders tool results as text
+ok 89 - Agent READ mode is explicit, scoped, frozen in retry and renders tool results as text
+  ---
+  duration_ms: 35.5798
+  type: 'test'
+  ...
+# Subtest: Agent rejection shows explicit denial and does not grant permissions
+ok 90 - Agent rejection shows explicit denial and does not grant permissions
+  ---
+  duration_ms: 17.8656
+  type: 'test'
+  ...
+# Subtest: Ordinary paints a single provisional bubble before POST, reconciles by RAW id and keeps a newer draft
+ok 91 - Ordinary paints a single provisional bubble before POST, reconciles by RAW id and keeps a newer draft
+  ---
+  duration_ms: 39.852
+  type: 'test'
+  ...
+# Subtest: Ordinary preflight refusal restores original text, no ghost success or pending bubble
+ok 92 - Ordinary preflight refusal restores original text, no ghost success or pending bubble
+  ---
+  duration_ms: 16.1837
+  type: 'test'
+  ...
+# Subtest: Cloud partial belongs only to its active Turn and never survives timeout or cancellation
+ok 93 - Cloud partial belongs only to its active Turn and never survives timeout or cancellation
+  ---
+  duration_ms: 16.5664
+  type: 'test'
+  ...
+# Subtest: Hidden Cloud choice remains selected, distinguishes profile, removal, access and list membership
+ok 94 - Hidden Cloud choice remains selected, distinguishes profile, removal, access and list membership
+  ---
+  duration_ms: 17.1029
+  type: 'test'
+  ...
+# Subtest: Ordinary windows share an accepted key through F5, preserve two equal messages and ignore stale completion
+ok 95 - Ordinary windows share an accepted key through F5, preserve two equal messages and ignore stale completion
+  ---
+  duration_ms: 36.7649
+  type: 'test'
+  ...
+# Subtest: Ordinary model denial removes only matching preview, access and provider changes never assert permission
+ok 96 - Ordinary model denial removes only matching preview, access and provider changes never assert permission
+  ---
+  duration_ms: 49.0876
+  type: 'test'
+  ...
+# A1 {"echo":true,"status":true,"draft":true,"readOnly":false,"posts":1,"ids":["msg_00000000000000000000000000000009","msg_00000000000000000000000000000010","pending"],"scrollTop":113,"durable":2,"accepted":false,"finalCopies":1}
+# Subtest: H82 A1 page before Enter keeps exactly one pending message and reading position until RAW
+ok 97 - H82 A1 page before Enter keeps exactly one pending message and reading position until RAW
+  ---
+  duration_ms: 19.8612
+  type: 'test'
+  ...
+# A2 {"echo":true,"status":true,"draft":true,"readOnly":false,"posts":1,"ids":["msg_00000000000000000000000000000009","msg_00000000000000000000000000000010","pending"],"scrollTop":113,"durable":2,"accepted":false,"finalCopies":1}
+# Subtest: H82 A2 Enter before page keeps exactly one pending message and reading position until RAW
+ok 98 - H82 A2 Enter before page keeps exactly one pending message and reading position until RAW
+  ---
+  duration_ms: 19.9029
+  type: 'test'
+  ...
+# Subtest: H82 button, several pages with equal text and a refresh before admission never persist a preview
+ok 99 - H82 button, several pages with equal text and a refresh before admission never persist a preview
+  ---
+  duration_ms: 21.8779
+  type: 'test'
+  ...
+# Subtest: H82 a fresh history can precede POST receipt and include the actual RAW plus an identical older message
+ok 100 - H82 a fresh history can precede POST receipt and include the actual RAW plus an identical older message
+  ---
+  duration_ms: 21.0446
+  type: 'test'
+  ...
+# Subtest: H82 ACCEPTING exposes identity without clearing the draft or duplicating the RAW even across pagination
+ok 101 - H82 ACCEPTING exposes identity without clearing the draft or duplicating the RAW even across pagination
+  ---
+  duration_ms: 20.8905
+  type: 'test'
+  ...
+# Subtest: H82 equal text from a different Turn never replaces our pending key, even after refresh
+ok 102 - H82 equal text from a different Turn never replaces our pending key, even after refresh
+  ---
+  duration_ms: 19.2212
+  type: 'test'
+  ...
+# Subtest: H82 a terminal POST outruns a delayed page and a stale read of the same key
+ok 103 - H82 a terminal POST outruns a delayed page and a stale read of the same key
+  ---
+  duration_ms: 18.7362
+  type: 'test'
+  ...
+# Subtest: H82 page in flight across chat and Workspace switches cannot leak, return recovers the original key
+ok 104 - H82 page in flight across chat and Workspace switches cannot leak, return recovers the original key
+  ---
+  duration_ms: 39.3936
+  type: 'test'
+  ...
+# Subtest: H82 pre-admission refusal during pagination restores editing and a late page cannot restore a ghost
+ok 105 - H82 pre-admission refusal during pagination restores editing and a late page cannot restore a ghost
+  ---
+  duration_ms: 15.3938
+  type: 'test'
+  ...
+# Subtest: H82 F5 / second window before acceptance, paging, UNKNOWN and dismissal never automatically POST
+ok 106 - H82 F5 / second window before acceptance, paging, UNKNOWN and dismissal never automatically POST
+  ---
+  duration_ms: 38.7118
+  type: 'test'
+  ...
+# Subtest: H82 cancellation with late history and POST retains one RAW and all of the new draft
+ok 107 - H82 cancellation with late history and POST retains one RAW and all of the new draft
+  ---
+  duration_ms: 16.6759
+  type: 'test'
+  ...
+# Subtest: H82 paging requested during terminal refresh uses the new cursor and never discards the receipt
+ok 108 - H82 paging requested during terminal refresh uses the new cursor and never discards the receipt
+  ---
+  duration_ms: 19.7128
+  type: 'test'
+  ...
+# Subtest: H82 late by-key while refreshing must not restore pending or stale data after a terminal revision
+ok 109 - H82 late by-key while refreshing must not restore pending or stale data after a terminal revision
+  ---
+  duration_ms: 18.883
+  type: 'test'
+  ...
+# Subtest: H82 failed or foreign lookup cannot bind a candidate RAW to the pending key
+ok 110 - H82 failed or foreign lookup cannot bind a candidate RAW to the pending key
+  ---
+  duration_ms: 17.8908
+  type: 'test'
+  ...
+# Subtest: H82 accepted state keeps equal older messages and the reader when the final page overlaps
+ok 111 - H82 accepted state keeps equal older messages and the reader when the final page overlaps
+  ---
+  duration_ms: 17.9444
+  type: 'test'
+  ...
+# Subtest: H82 stale not-found cannot reinsert an already joined RAW after another window accepts the same key
+ok 112 - H82 stale not-found cannot reinsert an already joined RAW after another window accepts the same key
+  ---
+  duration_ms: 19.2418
+  type: 'test'
+  ...
+# Subtest: H82 a live status received after pagination corrects only the interrupted label of its own RAW
+ok 113 - H82 a live status received after pagination corrects only the interrupted label of its own RAW
+  ---
+  duration_ms: 20.7467
+  type: 'test'
+  ...
+# Subtest: H82 a broken overlap or partial refresh must discard an unverifiable prefix
+ok 114 - H82 a broken overlap or partial refresh must discard an unverifiable prefix
+  ---
+  duration_ms: 34.9954
+  type: 'test'
+  ...
+# H83 before manual refresh 404 {"oldVisible":50,"older":true,"title":"Первый диалог","draft":true,"locked":false,"pending":true,"posts":1}
+# Subtest: H83 A1 F5 retains the whole page and its cursor during 503 then 404
+ok 115 - H83 A1 F5 retains the whole page and its cursor during 503 then 404
+  ---
+  duration_ms: 36.3749
+  type: 'test'
+  ...
+# H83 before manual refresh 503 {"oldVisible":50,"older":true,"title":"Первый диалог","draft":true,"locked":false,"pending":true,"posts":1}
+# Subtest: H83 A2 F5 retains the whole page and its cursor during 503 then 503
+ok 116 - H83 A2 F5 retains the whole page and its cursor during 503 then 503
+  ---
+  duration_ms: 36.2952
+  type: 'test'
+  ...
+# Subtest: H83 RAW ahead of receipt: two unreadable lookups never duplicate, confirm or assign either twin
+ok 117 - H83 RAW ahead of receipt: two unreadable lookups never duplicate, confirm or assign either twin
+  ---
+  duration_ms: 35.1624
+  type: 'test'
+  ...
+# Subtest: H83 a different Turn with identical text is preserved while status recovers and after acceptance
+ok 118 - H83 a different Turn with identical text is preserved while status recovers and after acceptance
+  ---
+  duration_ms: 35.7536
+  type: 'test'
+  ...
+# Subtest: H83 access, invalid lookup and genuine history failures cannot enter temporary recovery
+ok 119 - H83 access, invalid lookup and genuine history failures cannot enter temporary recovery
+  ---
+  duration_ms: 18.8376
+  type: 'test'
+  ...
+# Subtest: H83 malformed status after temporary lookup cannot clear the draft or impersonate a receipt
+ok 120 - H83 malformed status after temporary lookup cannot clear the draft or impersonate a receipt
+  ---
+  duration_ms: 36.6475
+  type: 'test'
+  ...
+# Subtest: H83 late lookup failure cannot overwrite a newer page or escape a chat switch
+ok 121 - H83 late lookup failure cannot overwrite a newer page or escape a chat switch
+  ---
+  duration_ms: 20.6707
+  type: 'test'
+  ...
+# Subtest: H83 receipt in shared storage outruns 503, retaining the new draft, one RAW and no stale error
+ok 122 - H83 receipt in shared storage outruns 503, retaining the new draft, one RAW and no stale error
+  ---
+  duration_ms: 18.3764
+  type: 'test'
+  ...
+# Subtest: H83 missed intermediate storage event: final removal clears only the consumed draft and stale status
+ok 123 - H83 missed intermediate storage event: final removal clears only the consumed draft and stale status
+  ---
+  duration_ms: 32.4013
+  type: 'test'
+  ...
+# Subtest: H83 late unavailable read during ACCEPTING cannot duplicate an already published user RAW
+ok 124 - H83 late unavailable read during ACCEPTING cannot duplicate an already published user RAW
+  ---
+  duration_ms: 18.7728
+  type: 'test'
+  ...
+# Subtest: H83 genuine history refusal on reopen survives a temporary status error
+ok 125 - H83 genuine history refusal on reopen survives a temporary status error
+  ---
+  duration_ms: 30.9197
+  type: 'test'
+  ...
+# Subtest: H83 a foreign by-key reply may not trigger a cancellation or a second POST
+ok 126 - H83 a foreign by-key reply may not trigger a cancellation or a second POST
+  ---
+  duration_ms: 18.8932
+  type: 'test'
+  ...
+# Subtest: H83 UNKNOWN recovered by a read after temporary failure never causes a new submit
+ok 127 - H83 UNKNOWN recovered by a read after temporary failure never causes a new submit
+  ---
+  duration_ms: 34.5419
+  type: 'test'
+  ...
+# Subtest: H83 a returned user ID cannot designate the assistant or a different user payload in the snapshot
+ok 128 - H83 a returned user ID cannot designate the assistant or a different user payload in the snapshot
+  ---
+  duration_ms: 18.0915
+  type: 'test'
+  ...
+# Subtest: H83 ambiguous oversized RAW and a timed-out lookup keep the real page, pending key and separate immutable pending text
+ok 129 - H83 ambiguous oversized RAW and a timed-out lookup keep the real page, pending key and separate immutable pending text
+  ---
+  duration_ms: 18.5574
+  type: 'test'
+  ...
+# H84 A1 {"initial":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"manual":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"refresh":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"status":"Запрос ещё не найден. Исходный ключ сохранён. Проверьте состояние перед повтором.","error":""}
+# Subtest: H84 A1 connection then 404 retains all 50 messages without refresh
+ok 130 - H84 A1 connection then 404 retains all 50 messages without refresh
+  ---
+  duration_ms: 44.7699
+  type: 'test'
+  ...
+# H84 A2 {"initial":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"manual":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"refresh":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"status":"Состояние запроса временно недоступно. Ключ сохранён. Повторной отправки нет.","error":""}
+# Subtest: H84 A2 consecutive fetch rejections retains all 50 messages without refresh
+ok 131 - H84 A2 consecutive fetch rejections retains all 50 messages without refresh
+  ---
+  duration_ms: 49.0145
+  type: 'test'
+  ...
+# H84 A3 {"initial":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"manual":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"refresh":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"status":"Состояние запроса временно недоступно. Ключ сохранён. Повторной отправки нет.","error":""}
+# Subtest: H84 A3 connection then HTTP 503 retains all 50 messages without refresh
+ok 132 - H84 A3 connection then HTTP 503 retains all 50 messages without refresh
+  ---
+  duration_ms: 43.8246
+  type: 'test'
+  ...
+# H84 A4 {"initial":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"manual":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"refresh":{"old":50,"order":true,"title":"Первый диалог","older":true,"draft":true,"locked":false,"pending":true,"posts":[1,0],"copies":1},"status":"Состояние запроса временно недоступно. Ключ сохранён. Повторной отправки нет.","error":""}
+# Subtest: H84 A4 HTTP 503 then connection retains all 50 messages without refresh
+ok 133 - H84 A4 HTTP 503 then connection retains all 50 messages without refresh
+  ---
+  duration_ms: 42.1202
+  type: 'test'
+  ...
+# Subtest: H84 A5 restored GET confirms the original Turn and preserves a later draft through completion
+ok 134 - H84 A5 restored GET confirms the original Turn and preserves a later draft through completion
+  ---
+  duration_ms: 41.879
+  type: 'test'
+  ...
+# Subtest: H84 A6 own RAW already saved is never guessed during a connection loss
+ok 135 - H84 A6 own RAW already saved is never guessed during a connection loss
+  ---
+  duration_ms: 36.8603
+  type: 'test'
+  ...
+# Subtest: H84 A7 identical text of another Turn is never guessed during a connection loss
+ok 136 - H84 A7 identical text of another Turn is never guessed during a connection loss
+  ---
+  duration_ms: 37.3767
+  type: 'test'
+  ...
+# Subtest: H84 A8 late network rejection cannot cross the epoch into another chat
+ok 137 - H84 A8 late network rejection cannot cross the epoch into another chat
+  ---
+  duration_ms: 22.1161
+  type: 'test'
+  ...
+# Subtest: H84 A9 a TypeError in application code or a synchronous call failure is not a network rejection
+ok 138 - H84 A9 a TypeError in application code or a synchronous call failure is not a network rejection
+  ---
+  duration_ms: 19.171
+  type: 'test'
+  ...
+# Subtest: H84 A10 failures after headers, including TypeError from json(), never enable temporary fallback
+ok 139 - H84 A10 failures after headers, including TypeError from json(), never enable temporary fallback
+  ---
+  duration_ms: 21.802
+  type: 'test'
+  ...
+# Subtest: H84 expired read capability permits one retry, still scoped to the by-key transport
+ok 140 - H84 expired read capability permits one retry, still scoped to the by-key transport
+  ---
+  duration_ms: 18.9563
+  type: 'test'
+  ...
+# Subtest: H84 failed access renewal must not be mistaken for transport loss on the protected GET
+ok 141 - H84 failed access renewal must not be mistaken for transport loss on the protected GET
+  ---
+  duration_ms: 24.8876
+  type: 'test'
+  ...
+# Subtest: H84 network failure of messages itself remains a history error and does not consult the key
+ok 142 - H84 network failure of messages itself remains a history error and does not consult the key
+  ---
+  duration_ms: 17.461
+  type: 'test'
+  ...
+# Subtest: H84 a late rejected read cannot overwrite a concurrent same-key acceptance and the new draft
+ok 143 - H84 a late rejected read cannot overwrite a concurrent same-key acceptance and the new draft
+  ---
+  duration_ms: 21.1044
+  type: 'test'
+  ...
+# Subtest: H84 a rejected poll is bounded in a reopened window and never schedules a submit
+ok 144 - H84 a rejected poll is bounded in a reopened window and never schedules a submit
+  ---
+  duration_ms: 34.1048
+  type: 'test'
+  ...
+# Subtest: H84 structured HTTP rejection and malformed data cannot impersonate a fetch failure
+ok 145 - H84 structured HTTP rejection and malformed data cannot impersonate a fetch failure
+  ---
+  duration_ms: 21.1276
+  type: 'test'
+  ...
+# Subtest: H84 ordinary explicit recovery cannot submit after transport loss or conflicting HTTP code/status
+ok 146 - H84 ordinary explicit recovery cannot submit after transport loss or conflicting HTTP code/status
+  ---
+  duration_ms: 35.9605
+  type: 'test'
+  ...
+# Subtest: H84 explicit retry still permits a real 409 incomplete acceptance with the original payload
+ok 147 - H84 explicit retry still permits a real 409 incomplete acceptance with the original payload
+  ---
+  duration_ms: 34.3869
+  type: 'test'
+  ...
+# Subtest: H84 general api preserves GET, POST, HTTP errors, rejection identity and pre-fetch serialization failures
+ok 148 - H84 general api preserves GET, POST, HTTP errors, rejection identity and pre-fetch serialization failures
+  ---
+  duration_ms: 14.0152
+  type: 'test'
+  ...
+# Subtest: H84 by-key errors cannot be borrowed from an unsuccessful capability renewal
+ok 149 - H84 by-key errors cannot be borrowed from an unsuccessful capability renewal
+  ---
+  duration_ms: 18.758
+  type: 'test'
+  ...
+# Subtest: H84 invalid renewed header is not a network loss when Fetch rejects its options
+ok 150 - H84 invalid renewed header is not a network loss when Fetch rejects its options
+  ---
+  duration_ms: 32.5053
+  type: 'test'
+  ...
+# Subtest: H84 real 404 still permits deliberate recovery with the same key and payload
+ok 151 - H84 real 404 still permits deliberate recovery with the same key and payload
+  ---
+  duration_ms: 34.0036
+  type: 'test'
+  ...
+# Subtest: H84 DOM network and timeout rejections recover while unrelated fetch errors stay visible
+ok 152 - H84 DOM network and timeout rejections recover while unrelated fetch errors stay visible
+  ---
+  duration_ms: 21.3989
+  type: 'test'
+  ...
+# Subtest: older page delivered before the scroll event keeps the actual reading position
+ok 153 - older page delivered before the scroll event keeps the actual reading position
+  ---
+  duration_ms: 16.8806
+  type: 'test'
+  ...
+# Subtest: virtual history requests a distant slice directly, keeps the tail and discards a late page
+ok 154 - virtual history requests a distant slice directly, keeps the tail and discards a late page
+  ---
+  duration_ms: 15.7108
+  type: 'test'
+  ...
+# Subtest: virtual history rejects a foreign page and never splices a changed version
+ok 155 - virtual history rejects a foreign page and never splices a changed version
+  ---
+  duration_ms: 14.925
+  type: 'test'
+  ...
+# Subtest: virtual history on access denial preserves only the mounted snapshot and cannot expose other pages
+ok 156 - virtual history on access denial preserves only the mounted snapshot and cannot expose other pages
+  ---
+  duration_ms: 13.7981
+  type: 'test'
+  ...
+# Subtest: a recovered draft is distinct from a saved answer, remains copyable, and is scoped to the request
+ok 157 - a recovered draft is distinct from a saved answer, remains copyable, and is scoped to the request
+  ---
+  duration_ms: 20.3164
+  type: 'test'
+  ...
+# Subtest: shutdown explains outstanding writes and leaves recovery controls enabled
+ok 158 - shutdown explains outstanding writes and leaves recovery controls enabled
+  ---
+  duration_ms: 14.0739
+  type: 'test'
+  ...
+# Subtest: H85 PROTOCOL_TEST renders only public content before completion and clears it on a terminal error
+ok 159 - H85 PROTOCOL_TEST renders only public content before completion and clears it on a terminal error
+  ---
+  duration_ms: 19.5199
+  type: 'test'
+  ...
+# Subtest: H85 REAL renders only public content before completion and clears it on a terminal error
+ok 160 - H85 REAL renders only public content before completion and clears it on a terminal error
+  ---
+  duration_ms: 18.5194
+  type: 'test'
+  ...
+# Subtest: H85 CLOUDRU_REAL renders only public content before completion and clears it on a terminal error
+ok 161 - H85 CLOUDRU_REAL renders only public content before completion and clears it on a terminal error
+  ---
+  duration_ms: 19.6264
+  type: 'test'
+  ...
+# Subtest: H85 confirmed 429 belongs only to its own saved user message, also after reload
+ok 162 - H85 confirmed 429 belongs only to its own saved user message, also after reload
+  ---
+  duration_ms: 26.9124
+  type: 'test'
+  ...
+# Subtest: H85 switch after admission preserves the next draft and explains how to check the old model
+ok 163 - H85 switch after admission preserves the next draft and explains how to check the old model
+  ---
+  duration_ms: 22.1546
+  type: 'test'
+  ...
+# Subtest: H85 ordinary single connected model does not require an EVM generation or reuse its result
+ok 164 - H85 ordinary single connected model does not require an EVM generation or reuse its result
+  ---
+  duration_ms: 34.3433
+  type: 'test'
+  ...
+# Subtest: H85 cursor follows only the verified key and appends exactly once after a failed poll
+ok 165 - H85 cursor follows only the verified key and appends exactly once after a failed poll
+  ---
+  duration_ms: 19.537
+  type: 'test'
+  ...
+# Subtest: H85 direct partial requires the active request, its actual direct model and a non-agent Turn
+ok 166 - H85 direct partial requires the active request, its actual direct model and a non-agent Turn
+  ---
+  duration_ms: 19.5702
+  type: 'test'
+  ...
+# Subtest: Limits: UTF-8 bytes and JSON POST are distinct, both guarded before a new key
+ok 167 - Limits: UTF-8 bytes and JSON POST are distinct, both guarded before a new key
+  ---
+  duration_ms: 17.041
+  type: 'test'
+  ...
+# Subtest: Limits: context refusal releases editing and keeps a more recent draft across F5
+ok 168 - Limits: context refusal releases editing and keeps a more recent draft across F5
+  ---
+  duration_ms: 32.5774
+  type: 'test'
+  ...
+# Subtest: Limits: model change discards stale measurement, retaining unsaved preferences
+ok 169 - Limits: model change discards stale measurement, retaining unsaved preferences
+  ---
+  duration_ms: 16.7843
+  type: 'test'
+  ...
+# Subtest: Limits: provider 503 belongs to the confirmed user RAW, not a local status error
+ok 170 - Limits: provider 503 belongs to the confirmed user RAW, not a local status error
+  ---
+  duration_ms: 12.9092
+  type: 'test'
+  ...
+# Subtest: Limits: metadata errors are distinct from transport errors, without reflecting server content
+ok 171 - Limits: metadata errors are distinct from transport errors, without reflecting server content
+  ---
+  duration_ms: 16.2792
+  type: 'test'
+  ...
+# Subtest: Recovery pressure refuses admission without losing the input or replaying on reload
+ok 172 - Recovery pressure refuses admission without losing the input or replaying on reload
+  ---
+  duration_ms: 30.536
+  type: 'test'
+  ...
+# Subtest: Copy an earlier unsaved tail only from its own verified attempt
+ok 173 - Copy an earlier unsaved tail only from its own verified attempt
+  ---
+  duration_ms: 13.5813
+  type: 'test'
+  ...
+# Subtest: WEB56 / active local stream cannot inherit a cloud account warning
+ok 174 - WEB56 / active local stream cannot inherit a cloud account warning
+  ---
+  duration_ms: 34.519
+  type: 'test'
+  ...
+# Subtest: WEB56 / scroll distance of one pixel is manual, no magnetic tail
+ok 175 - WEB56 / scroll distance of one pixel is manual, no magnetic tail
+  ---
+  duration_ms: 22.3392
+  type: 'test'
+  ...
+# Subtest: WEB56 / new draft during rejection survives and previous question can be recovered explicitly
+ok 176 - WEB56 / new draft during rejection survives and previous question can be recovered explicitly
+  ---
+  duration_ms: 19.4008
+  type: 'test'
+  ...
+# Subtest: WEB56 / the technical details show tokens, never the serialized size as input
+ok 177 - WEB56 / the technical details show tokens, never the serialized size as input
+  ---
+  duration_ms: 19.5213
+  type: 'test'
+  ...
+# Subtest: STANDARD opens from the current compact sidebar, keeps project links and rechecks the message page
+not ok 178 - STANDARD opens from the current compact sidebar, keeps project links and rechecks the message page
+  ---
+  duration_ms: 22.9407
+  type: 'test'
+  location: '<scratch>\\sideRed\\test_web_alarm_ultra_chat_ui.js:3470:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'ws_b'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ws_b'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\sideRed\test_web_alarm_ultra_chat_ui.js:3481:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: STANDARD still reads the chat list for an older or incomplete compact response
+ok 179 - STANDARD still reads the chat list for an older or incomplete compact response
+  ---
+  duration_ms: 15.7895
+  type: 'test'
+  ...
+1..179
+# tests 179
+# suites 0
+# pass 178
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4291.3531

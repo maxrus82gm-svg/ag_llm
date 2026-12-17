@@ -1,0 +1,42 @@
+{
+  "os": [
+    "11",
+    "10.0.26300",
+    "SP0",
+    "Multiprocessor Free"
+  ],
+  "arch": "AMD64",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "python_hash": "0b471133e110cfb53a061cad528ce8e517d7b9ac41a0a396c39ad795a487fc14",
+  "modules": {
+    "pywin32": "312",
+    "httpx": "0.28.1",
+    "anyio": "4.15.1",
+    "certifi": "2026.7.22"
+  },
+  "command": "python -B -m pip check",
+  "pip": {
+    "exit": 0,
+    "output": "No broken requirements found."
+  },
+  "node": {
+    "exit": 0,
+    "output": "v22.20.0"
+  },
+  "node_hash": "fdddbf4581e046b8102815d56208d6a248950bb554570b81519a8a5dacfee95d",
+  "browser": {
+    "Chrome": "Chrome/159.0.8154.60",
+    "Edge": "Edg/159.0.4402.55"
+  },
+  "guards": {
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py": "0549ed2a5ea326f8268bd78d71c9b5ecbc885a5391a8ef1e0d7e9b97e03cfa35",
+    "reports/CHATGPT-WUA-COLIBRI-MVP1-CI-S1S2D8-20261123-001/ci_s1_source.py": "20b669e7692a5fd0682ba16647cb80b0c6b91fb669d71c4715ddbda0564d6382",
+    "test_rt002_s2_budget_policy.py": "369e1f30760d46733e446eafe7e1866cb150287d4fc0152490262a2802bc4c84"
+  },
+  "smoke_imports": [
+    "httpx",
+    "win32api",
+    "win32con",
+    "win32security"
+  ]
+}

@@ -146,6 +146,38 @@ class Recovery(unittest.TestCase):
             with self.assertRaises(BufferError), pending.reserve(('other',), 2):
                 self.fail('overbooked')
 
+    def test_writer_allocates_for_actual_file_and_refuses_growth(self):
+        import tempfile
+        with tempfile.TemporaryFile() as f:
+            with patch.object(rw.core,'_read_up_to',wraps=rw.core._read_up_to) as read:
+                self.assertEqual(rw._read_existing(f.fileno()),b'')
+                read.assert_called_once_with(f.fileno(),1)
+            f.write(b'abc')
+            f.seek(0)
+            with patch.object(rw.core,'_read_up_to',wraps=rw.core._read_up_to) as read:
+                self.assertEqual(rw._read_existing(f.fileno()),b'abc')
+                read.assert_called_once_with(f.fileno(),4)
+            with patch.object(rw.core,'_read_up_to',return_value=b'abcd'),self.assertRaisesRegex(ValueError,'draft_changed'):
+                rw._read_existing(f.fileno())
+            with patch.object(rw,'_MAX_FILE',2),self.assertRaisesRegex(ValueError,'oversized_draft'):
+                rw._read_existing(f.fileno())
+
+    def test_production_memory_boundary_never_discards_unconfirmed_tail(self):
+        queue = rw.Backlog()
+        self.assertEqual(queue.capacity, 8 * 1024 * 1024)
+        number = queue.capacity - 1
+        data = 'z' * number
+        with queue.reserve(self.key[:4],number):
+            queue.remember(SimpleNamespace(key=self.key,parts=[data],confirmed=0))
+        with queue.reserve(('one',),1):
+            with self.assertRaises(BufferError), queue.reserve(('another',),1):
+                self.fail('accepted one more byte over memory budget')
+        with self.assertRaises(BufferError),queue.reserve(('too-big',),2):
+            self.fail('overbooked')
+        self.assertEqual(queue.read(self.key)['draft_answer'],data)
+        self.assertTrue(queue.unsaved())
+        self.assertFalse(queue.evicted)
+
     def test_byte_budget_and_lost_receipt_after_fsync(self):
         b = rw.Backlog(capacity=10,slots=4)
         with b.reserve(self.key[:4],8):
@@ -630,3 +662,29 @@ class StandardRestart(unittest.TestCase):
         self.assertEqual(target.read_bytes(),bad)
         self.assertEqual(runs.load_run_summary(self.root,self.tid,self.cid)['turn']['state'],'ATTEMPTING')
         self.no_sender.assert_not_called()
+
+
+class ChatDelivery(unittest.TestCase):
+    def test_disconnect_during_capability_reply_does_not_send_second_status(self):
+        from unittest.mock import Mock
+        from web_alarm.server import _JsonHandler
+        from web_alarm.ultra_chat import ULTRA_CHAT_CAPABILITY_PATH, ULTRA_CHAT_WRITE_CAPABILITY_PATH
+        for path in (ULTRA_CHAT_CAPABILITY_PATH, ULTRA_CHAT_WRITE_CAPABILITY_PATH):
+            for failed in ('body', 'headers'):
+                with self.subTest(path=path, failed=failed):
+                    handler = SimpleNamespace(server=SimpleNamespace(), path=path, command='GET',
+                                              send_response=Mock(), send_header=Mock(),
+                                              end_headers=Mock(), wfile=SimpleNamespace(write=Mock()),
+                                              close_connection=False)
+                    writer = handler.wfile.write if failed == 'body' else handler.end_headers
+                    writer.side_effect = ConnectionAbortedError()
+                    _JsonHandler._send_json(handler, 200, {})
+                    self.assertTrue(handler.close_connection)
+                    handler.send_response.assert_called_once_with(200)
+                    writer.side_effect = OSError('unrelated')
+                    with self.assertRaisesRegex(OSError, 'unrelated'):
+                        _JsonHandler._send_json(handler, 200, {})
+                    handler.path = '/unrelated'
+                    writer.side_effect = ConnectionAbortedError()
+                    with self.assertRaises(ConnectionAbortedError):
+                        _JsonHandler._send_json(handler, 200, {})

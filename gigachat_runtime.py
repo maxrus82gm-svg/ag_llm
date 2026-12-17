@@ -65,6 +65,8 @@ class ModelContract:
     evidence: str
     provider_output_cap_tokens: int | None = None  # UNKNOWN is explicit
     version_mode: str = 'EXACT'
+    # Part of the signed profile. A legacy finite grant never opts into discovery.
+    use_catalog_window: bool = False
 
     def validate(self):
         model = get_model_spec(self.model_id)
@@ -75,6 +77,7 @@ class ModelContract:
                     (type(self.provider_output_cap_tokens) is not int or
                      self.provider_output_cap_tokens < self.output_tokens or
                      self.provider_output_cap_tokens >= self.context_tokens))
+                or type(self.use_catalog_window) is not bool
                 or type(self.response_models) is not tuple or self.version_mode not in ('EXACT', 'DISCOVER_GIGACHAT_2', 'DISCOVER_FAMILY')
                 or (self.version_mode == 'EXACT' and
                     (not self.response_models or any(type(s) is not str or not re.fullmatch(
@@ -83,7 +86,7 @@ class ModelContract:
                 or (self.version_mode == 'DISCOVER_GIGACHAT_2' and
                     (self.model_id != 'gigachat_2' or self.response_models != () or self.output_tokens > 32))
                 or (self.version_mode == 'DISCOVER_FAMILY' and
-                    (self.model_id == 'gigachat_2' or self.response_models != () or self.output_tokens > 20000))):
+                    (self.model_id == 'gigachat_2' or self.response_models != ()))):
             raise PreSendDenied('provider_contract_invalid')
         return model
 
@@ -155,6 +158,7 @@ class ProviderSession:
         return owner
 
     def _setup(self, root, workspace_id, approval, *, tls_context=None, transport=None, credentials=None):
+        from run_store import _MAX_AUDIT_BYTES
         self.root = Path(root).absolute()
         if (type(approval) is not LiveApproval or self.root.resolve() != self.root
                 or not re.fullmatch(r'[A-Za-z0-9_-]{16,80}', approval.grant_id)
@@ -174,10 +178,16 @@ class ProviderSession:
                     or type(approval.max_liability_tokens) is not int or approval.max_liability_tokens <= 0
                     or approval.max_oauth+approval.max_catalog+approval.max_inference == 0))
                 or any(type(n) is not int or n <= 0 for n in (approval.max_request_bytes, approval.max_answer_tokens))
-                or approval.max_request_bytes > 8192 or approval.max_answer_tokens > 20000):
+                or (not approval.user_turn_mode and
+                    (approval.max_request_bytes > 8192 or approval.max_answer_tokens > 20000))
+                or (approval.user_turn_mode and
+                    (approval.max_request_bytes > _MAX_AUDIT_BYTES
+                     or approval.max_answer_tokens > max((c.output_tokens for c in approval.contracts), default=0)))):
             raise PreSendDenied('reviewed_live_approval_required')
         for contract in approval.contracts:
             contract.validate()
+            if contract.use_catalog_window and not approval.user_turn_mode:
+                raise PreSendDenied('provider_contract_invalid')
         if len({c.model_id for c in approval.contracts}) != len(approval.contracts):
             raise PreSendDenied('duplicate_model_contract')
         discovering = [c for c in approval.contracts if c.version_mode == 'DISCOVER_GIGACHAT_2']
@@ -208,6 +218,7 @@ class ProviderSession:
         self._check_user_permission = None
         self._model_enabled = None
         self._available = frozenset()
+        self._catalog_limits = {}
         self._confirmed_versions = {}
         self._counts = dict(oauth=0, catalog=0, inference=0, liability=0)
         self._parts = (core.ULTRA_DIRNAME, 'provider_sessions', approval.grant_id+'.json')
@@ -352,18 +363,29 @@ class ProviderSession:
         found[0].validate()
         return found[0]
 
+    def model_limits(self, contract):
+        if contract.use_catalog_window:
+            info = self._catalog_limits.get(get_model_spec(contract.model_id).provider_model_id, {})
+            window = info.get("context_tokens", contract.context_tokens)
+            return window, min(contract.output_tokens, info.get("max_output_tokens", contract.output_tokens))
+        return contract.context_tokens, contract.output_tokens
+
     def validate_wire(self, model_id, wire, *, stream=False):
         c = self.contract(model_id)
         if self._model_enabled is not None and not self._model_enabled(model_id):
             raise PreSendDenied('ordinary_model_disabled')
         body = json.loads(wire)
         output = body.get('max_tokens')
+        window, answer = self.model_limits(c)
+        from web_alarm.chat_context_limits import token_total
         if (get_model_spec(model_id).provider_model_id not in self._available
                 or body.get('model') != get_model_spec(model_id).provider_model_id
                 or type(stream) is not bool or body.get('stream') is not stream or type(output) is not int
-                or not 0 < output <= min(c.output_tokens, self.approval.max_answer_tokens)
+                or not 0 < output <= min(answer, self.approval.max_answer_tokens)
                 or len(wire) > self.approval.max_request_bytes
-                or len(wire)+output > c.context_tokens):
+                or not isinstance(body.get('messages'), list)
+                or any(not isinstance(m,dict) or not isinstance(m.get('content'),str) for m in body['messages'])
+                or token_total(body['messages']) + output > window):
             raise PreSendDenied('model_unavailable_or_caps_exceeded')
         return c
 
@@ -410,7 +432,24 @@ class ProviderSession:
             data = reply.get('data')
             if type(data) is not list or any(type(m) is not dict or type(m.get('id')) is not str for m in data):
                 raise PreSendDenied('catalog_response_invalid')
-            self._available = frozenset(m['id'] for m in data)
+            # Only positive integer token fields of this exact authenticated
+            # account/model. No inference from display names, bytes or UI values.
+            self._catalog_limits = {}
+            seen = set()
+            for item in data:
+                identity = item['id']
+                if identity in seen:
+                    self._catalog_limits.pop(identity, None)
+                    continue
+                seen.add(identity)
+                limits = {}
+                for name in ('context_tokens','max_output_tokens'):
+                    n = item.get(name)
+                    if type(n) is int and 0 < n <= (1 << 53)-1:
+                        limits[name] = n
+                if limits:
+                    self._catalog_limits[identity] = limits
+            self._available = frozenset(seen)
             return self._available
         finally:
             self._mutex.release()
@@ -483,7 +522,12 @@ class RealGigaChatTransport:
                 raise PreSendUncertain('provider_deadline_or_cancel')
             admission.check(wire, self)
             c = session.validate_wire(self.model_id, wire, stream=stream)
-            session._consume('inference', len(wire)+json.loads(wire)['max_tokens'])
+            payload = json.loads(wire)
+            # Finite legacy test grants keep their original conservative spending
+            # envelope. Normal sessions account by message estimate and reserve.
+            from web_alarm.chat_context_limits import token_total
+            bound = token_total(payload["messages"]) if session.approval.user_turn_mode else len(wire)
+            session._consume('inference', bound+payload['max_tokens'])
             async with session.client(timeout_seconds) as client:
                 request = client.build_request('POST', self.endpoint, content=wire, headers={
                     'Authorization': 'Bearer '+token, 'Accept': 'text/event-stream, application/json' if stream else 'application/json',
@@ -501,9 +545,11 @@ class RealGigaChatTransport:
                         def approved(observed):
                             return response_model_allowed(c, observed) and (pinned is None or observed == pinned)
                         try:
+                            from web_alarm.chat_context_limits import transport_bytes
                             decoded = await stream_response(
                                 FakeReply(200, media, response.aiter_bytes()), max_response_bytes,
                                 admission.cancelled, token, expected=get_model_spec(self.model_id).provider_model_id,
+                                wire_limit=transport_bytes() if session.approval.user_turn_mode else None,
                                 direct_model=approved, progress=lambda part: admission.publish_content(self, part))
                         except InvalidStream as error:
                             code = {'cloudru_model_mismatch':'response_model_version_mismatch',

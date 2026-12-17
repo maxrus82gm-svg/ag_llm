@@ -1,0 +1,30 @@
+{
+  "defined": "2026-12-17T03:40:24.553024+05:00",
+  "source": "108516a00126362072d426b6cc9832634522b1c1b3324f92909d6e76c00163ac",
+  "driver": "1f4d99425ed70f71fe76a0ff748a45ff2005e3adc5ed76282ac4606a7782964f",
+  "condition": "serial only after other suites, both browsers with fresh temporary profiles, same source and injected failure, no background tests",
+  "expected": "224 previous RAW IDs unchanged, F5 during one POST, dedicated CDP GET abort, accepted user id and one final pair, fresh draft, 1 model request, 1 accounting",
+  "labels": [
+    "edgeverifiedBenchNetworkChromeT01",
+    "edgeverifiedBenchNetworkChromeT02",
+    "edgeverifiedBenchNetworkChromeT03",
+    "edgeverifiedBenchNetworkChromeT04",
+    "edgeverifiedBenchNetworkChromeT05",
+    "edgeverifiedBenchNetworkChromeT06",
+    "edgeverifiedBenchNetworkChromeT07",
+    "edgeverifiedBenchNetworkChromeT08",
+    "edgeverifiedBenchNetworkChromeT09",
+    "edgeverifiedBenchNetworkChromeT10",
+    "edgeverifiedBenchNetworkEdgeT01",
+    "edgeverifiedBenchNetworkEdgeT02",
+    "edgeverifiedBenchNetworkEdgeT03",
+    "edgeverifiedBenchNetworkEdgeT04",
+    "edgeverifiedBenchNetworkEdgeT05",
+    "edgeverifiedBenchNetworkEdgeT06",
+    "edgeverifiedBenchNetworkEdgeT07",
+    "edgeverifiedBenchNetworkEdgeT08",
+    "edgeverifiedBenchNetworkEdgeT09",
+    "edgeverifiedBenchNetworkEdgeT10"
+  ],
+  "note": "T01–T10 reservations. Same driver, order and labels. Snapshot for new serial series selected after removing the obsolete units row in UI details. No T-series label used yet."
+}

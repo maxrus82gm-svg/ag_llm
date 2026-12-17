@@ -1,0 +1,17 @@
+READY_MS 7.972600003995467
+IO list_chats_bounded 44396 656.9 1.0
+IO _cold_history_reads 44396 664.7 1956.4
+IO read_chat_history_bounded 44396 658.0 2003.2
+IO read_chat_history_bounded 12440 2698.3 83.4
+IO list_chats_bounded 38764 3011.6 0.7
+IO read_chat_history_bounded 38764 3012.4 66.9
+IO read_chat_history_bounded 39972 3085.8 72.7
+IO read_chat_history_bounded 41360 3324.9 64.5
+BROWSER Edg/159.0.4402.55
+RESOURCES cold [["external-api",82,32,7398],["capability",83,41,5829],["status",83,8,1080],["workspaces",83,10,762],["tasks",83,12,353],["instance",83,23,359],["favicon.ico",98,13,412],["sidebar",125,2008,935],["model",2166,19,379],["messages",2167,102,20656],["settings",2275,6,1478],["latest",2283,5,325]]
+cold {"origin":1797462719021.5,"ms":2276,"dom":13,"count":50,"tail":true}
+RESOURCES reload [["external-api",25,6,7398],["status",26,5,1080],["workspaces",26,7,762],["capability",26,8,5829],["tasks",26,7,353],["instance",26,6,359],["favicon.ico",36,3,412],["sidebar",37,72,935],["model",112,16,379],["messages",112,82,20656],["settings",198,7,1478],["latest",206,6,325]]
+reload {"origin":1797462721463.4,"ms":198.5,"dom":13,"count":50,"tail":true}
+OPEN {"cold":{"origin":1797462719021.5,"ms":2276,"dom":13,"count":50,"tail":true},"reload":{"origin":1797462721463.4,"ms":198.5,"dom":13,"count":50,"tail":true},"jump":{"ms":78.29999999701977,"index":1240,"dom":13,"requests":1}}
+Close command ms 1797462721968
+

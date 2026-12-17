@@ -1,0 +1,44 @@
+{
+  "label": "releaseHistory",
+  "layout": "release",
+  "kind": "direct",
+  "args": [
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "script",
+    "<repo>\\reports\\ASTRA-WUA-CHAT-EVM-CONTEXT-20261217-001\\evidence\\performance\\history.py",
+    "3",
+    "base",
+    "release"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "script",
+    "<repo>\\reports\\ASTRA-WUA-CHAT-EVM-CONTEXT-20261217-001\\evidence\\performance\\history.py",
+    "3",
+    "base",
+    "release"
+  ],
+  "exit": 0,
+  "seconds": 46.0,
+  "raw_sha256": "c1542d850edcbcbe86c6011bca4badc95e181d8fd0b61d367b90c2b83be0d5a5",
+  "files": {
+    "context_storage.py": "027980d1efa520ae66d9a73c031bf075339d8cb3f537b068525725673f2b78d4",
+    "web_alarm/turn_service.py": "ac0b40efa50127150e3130dc506ddea0521596095439ce3c602592bdf0ea6a6a",
+    "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+    "web_alarm/ordinary_provider.py": "6e0924a9860b89124bc2d422e4eec1f7f8625e06c7e626aaac99820dcb558059",
+    "web_alarm/ultra_chat.py": "a84578a94c521ba31cfe365981312f413f42eeeb5ffef58e3f6d6c0199b9da43",
+    "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "b5baf95738e4062d9093b7f188b7c0a8080c12a65600bcd45e93730744f01134",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+    "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+    "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+    "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378"
+  },
+  "summary": []
+}

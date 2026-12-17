@@ -1,0 +1,37 @@
+{
+  "label": "s2Stale",
+  "layout": "stale",
+  "kind": "direct",
+  "args": [
+    "test_rt002_s2_budget_policy.py"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "test_rt002_s2_budget_policy.py"
+  ],
+  "exit": 1,
+  "seconds": 12.48,
+  "raw_sha256": "6a2358bcffed93c0ef07b6902d45f0809aad900d8adb4b845c260ea2946d80b3",
+  "files": {
+    "context_storage.py": "027980d1efa520ae66d9a73c031bf075339d8cb3f537b068525725673f2b78d4",
+    "web_alarm/turn_service.py": "4e49b482d308f5ec2b13cd58554a385701d6d8d10d346d27908d9abbfec860b1",
+    "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+    "web_alarm/ordinary_provider.py": "3ed679c3615de6041678fd4aaf0f1d0f4153ec5b6037e5ea4ea34b43d79c8fe0",
+    "web_alarm/ultra_chat.py": "a84578a94c521ba31cfe365981312f413f42eeeb5ffef58e3f6d6c0199b9da43",
+    "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "c230daec17454e1e6f781cfbb412340da4a9d553d353a22e13ae319cdd4f3f08",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+    "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+    "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+    "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378"
+  },
+  "summary": [
+    "Ran 73 tests in 12.080s",
+    "FAILED (failures=1)"
+  ]
+}

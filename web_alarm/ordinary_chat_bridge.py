@@ -1,10 +1,5 @@
-"""Ordinary Core bridge; no real provider admission exists in this revision.
-
-The shared request service owns preparation, parsing and cancellation. Turn/RAW/
-Run Store still own persistence. Only exact in-memory or HTTP fixtures execute;
-TurnService additionally requires explicitly isolated TEMP roots.
-Adding a provider requires a separately accepted S3b path, not a config flag.
-"""
+"""Shared provider-neutral Ordinary Chat path. Fixtures keep isolated limits."""
+from . import chat_context_limits as cc
 import asyncio
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
@@ -24,13 +19,18 @@ PROVIDER_RESPONSE_BYTES = 524288
 
 
 def provider_limits(approval, contract, answer_tokens, timeout_seconds):
+    if approval.user_turn_mode:
+        return cc.standard_limits(ORDINARY_LIMITS, min(answer_tokens, approval.max_answer_tokens,
+                                  contract.output_tokens), timeout_seconds, approval.max_request_bytes)
     return replace(ORDINARY_LIMITS, max_request_bytes=approval.max_request_bytes,
                    max_response_bytes=PROVIDER_RESPONSE_BYTES,
                    max_output_tokens=min(answer_tokens, approval.max_answer_tokens, contract.output_tokens),
                    timeout_seconds=timeout_seconds)
 
 
-def cloud_limits(timeout_seconds, *, fixture):
+def cloud_limits(timeout_seconds, *, fixture, answer_tokens=10000):
+    if not fixture:
+        return cc.standard_limits(ORDINARY_LIMITS, answer_tokens, timeout_seconds)
     return replace(ORDINARY_LIMITS, timeout_seconds=timeout_seconds,
                    max_response_bytes=ORDINARY_LIMITS.max_response_bytes if fixture else PROVIDER_RESPONSE_BYTES)
 
@@ -87,6 +87,9 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
         self._evm_profile = None
         self._stream = False
         self._preview_guard = None
+        self.standard = False
+        self.window = None
+        self.settings = cc.DEFAULTS
         if http_fixture is not None:
             self._transport = GigaChatTransport(http_fixture)
 
@@ -103,6 +106,9 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
                     or not 5 <= evm_profile['timeout_seconds'] <= 120):
                 raise chat.PreSendDenied('evm_profile_invalid')
             adapter._evm_profile = dict(evm_profile)
+        adapter.standard = session.approval.user_turn_mode
+        adapter.window,adapter.answer_limit = session.model_limits(contract)
+        answer_tokens = min(answer_tokens, adapter.answer_limit)
         adapter._limits = provider_limits(session.approval, contract, answer_tokens,
             evm_profile['timeout_seconds'] if evm_profile is not None else ORDINARY_LIMITS.timeout_seconds)
         # Keep the canonical request_ref provider-neutral. Bind the physical
@@ -127,7 +133,8 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
                 wire_sha256=hashlib.sha256(wire).hexdigest(), policy=raw,
                 policy_sha256=policy.validate_policy(raw).revision_sha256,
                 **({'stream': True} if self._stream else {}),
-                grant_id=session.approval.grant_id, model_contract={**vars(contract), 'response_models': list(contract.response_models)},
+                grant_id=session.approval.grant_id, model_contract={**vars(contract), 'context_tokens':self.window,
+                    'response_models': list(contract.response_models)},
                 provider_mode='PROTOCOL_TEST' if session.synthetic else 'REAL',
                 **({'evm_profile': self._evm_profile} if self._evm_profile is not None else {}))
         if type(self._transport) is cloudru.CloudRuTransport:
@@ -136,6 +143,9 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
             if self._transport.mode == cloudru.REAL_MODE:
                 # Existing exact-wire per-Turn accounting and output bound.
                 raw['revision_label'] = 'Ordinary Cloud.ru STANDARD'
+                raw['ordinary'].update(max_request_bytes=prepared.limits.max_request_bytes,
+                    max_request_input_tokens_est=prepared.limits.max_request_bytes,
+                    max_scope_liability_tokens=prepared.limits.max_request_bytes+prepared.limits.max_output_tokens)
             return dict(endpoint=cloudru.BASE_URL + "/chat/completions", wire_bytes=len(wire),
                         wire_sha256=hashlib.sha256(wire).hexdigest(), policy=raw,
                         policy_sha256=policy.validate_policy(raw).revision_sha256,
@@ -148,6 +158,7 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
     def for_cloudru(cls, fixture, key_for_pin, pin, *, context_ref, context_loader, workspace=None,
                     profile_id="cloudru-default", wire_model=cloudru.WIRE_MODEL, evm_profile=None):
         adapter = cls(context_ref=context_ref, response=None, context_loader=context_loader)
+        adapter.standard = fixture is None
         adapter._cloud_profile = profile_id
         adapter._cloud_model = cloudru.bound_model(profile_id, wire_model)
         adapter._evm_profile = evm_profile
@@ -167,6 +178,18 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
                     and cloudru.verify(prepared, model=self._cloud_model))
         return chat._model(prepared.model.model_id) == prepared.model
 
+    def configure(self, metadata):
+        if not self.standard:
+            return
+        self.settings = cc.preferences(metadata)
+        answer = self.settings['answer_tokens']
+        if type(self._transport) is cloudru.CloudRuTransport:
+            self._limits = cloud_limits(self._limits.timeout_seconds, fixture=False, answer_tokens=answer)
+        else:
+            session = self._transport.session
+            contract = next(c for c in session.approval.contracts if c.model_id == self._transport.model_id)
+            self._limits = provider_limits(session.approval, contract, min(answer,self.answer_limit), self._limits.timeout_seconds)
+
     def freeze(self, body):
         try:
             return self._freeze(body)
@@ -182,6 +205,11 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
             raise chat.PreparationError("invalid_context_ref")
         if self._context_loader is not None:
             self._context = self._context_loader()
+        if self.standard:
+            cc.check_raw(body['text'])
+            self._context, self.projection = cc.select(self._context, body['text'], self.settings,
+                window=self.window, output=self._limits.max_output_tokens, transport=self._limits.max_request_bytes)
+            cc.ensure(self.projection)
         if type(self._transport) is cloudru.CloudRuTransport:
             key = self._transport.key()
             if key in body["text"] or any(key in item["content"] for item in self._context):
@@ -196,11 +224,9 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
         if type(self._transport) is RealGigaChatTransport:
             contract = next(c for c in self._transport.session.approval.contracts
                             if c.model_id == body["model_ref"])
-            if contract.context_tokens < self._limits.max_request_bytes + self._limits.max_output_tokens:
-                # The provider validates the physical wire plus the output reserve.
-                prepared = self.restore(snapshot, body, body["text"])
-                chat.check_limit("window", len(self.wire(prepared)) + self._limits.max_output_tokens,
-                                 contract.context_tokens)
+            prepared = self.restore(snapshot, body, body["text"])
+            chat.check_limit("window", cc.token_total(prepared.payload['messages']) + self._limits.max_output_tokens,
+                             self.window)
         return snapshot
 
     def _execute_cloudru(self, prepared, guard):

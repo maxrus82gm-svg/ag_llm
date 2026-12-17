@@ -75,6 +75,80 @@ class AdmissionTests(s5.Fixture):
         self.assertEqual(page['usage_summary']['known']['reasoning_tokens'], 3)
         self.assertEqual(ledger.recover().attempts[0].state, policy.KNOWN_TERMINAL)
 
+    def test_initial_turn_publishes_task_and_run_once(self):
+        wa, cid, root, wid, ledger = self.project()
+        body = self.body('single index revision')
+        from web_alarm.turn_service import identities
+        ids = identities(wid, cid, body['idempotency_key'])
+        writes = []
+        atomic_json = runs._atomic_json
+
+        def observe(path, value, **kw):
+            if path.name == 'index.json' and not any(kind == 'summary' for kind, _ in writes):
+                entry = value['runs'].get(ids['run_id'])
+                task = value['tasks'].get(ids['task_block_id'])
+                self.assertIsNotNone(entry)
+                self.assertEqual(task['runs'], [ids['run_id']])
+                writes.append(('index', value['revision']))
+            if path.name == 'summary.json' and not any(kind == 'summary' for kind, _ in writes):
+                writes.append(('summary', value.get('turn', {}).get('state')))
+            return atomic_json(path, value, **kw)
+
+        with patch.object(runs, '_atomic_json', observe):
+            turn = self.service.submit_turn(wa, cid, body)
+        self.assertEqual(turn['state'], 'SUCCEEDED')
+        self.assertEqual([kind for kind, _ in writes], ['index', 'summary'])
+        self.assertEqual(writes[-1][1], 'ACCEPTING')
+        self.assertEqual(len(ledger.recover().attempts), 1)
+
+    def test_retry_after_interrupted_initial_index_or_summary_has_one_send(self):
+        from web_alarm.turn_service import identities
+        for kind in ('index.json', 'summary.json'):
+            for after_write in (False, True):
+                with self.subTest(kind=kind, after_write=after_write):
+                    wa, cid, root, wid, ledger = self.project()
+                    body = self.body('initial publication crash')
+                    ids = identities(wid, cid, body['idempotency_key'])
+                    atomic_json = runs._atomic_json
+                    interrupted = False
+
+                    def crash(path, value, **kw):
+                        nonlocal interrupted
+                        intended = (ids['run_id'] in value.get('runs', {}) if kind == 'index.json'
+                                    else value.get('turn', {}).get('state') == 'ACCEPTING')
+                        if path.name == kind and intended and not interrupted:
+                            interrupted = True
+                            if after_write:
+                                atomic_json(path, value, **kw)
+                            raise PowerLoss()
+                        return atomic_json(path, value, **kw)
+
+                    with patch.object(_FixtureTransport, 'send_bytes') as send:
+                        with patch.object(runs, '_atomic_json', crash):
+                            with self.assertRaises(PowerLoss):
+                                self.service.submit_turn(wa, cid, body)
+                        send.assert_not_called()
+                    self.assertTrue(interrupted)
+                    self.assertEqual(ledger.recover().attempts, ())
+                    self.assertEqual(core.load_chat_messages(root, cid), [])
+                    index = runs.load_workspace_run_index(root)
+                    task = index['tasks'].get(ids['task_block_id'])
+                    entry = index['runs'].get(ids['run_id'])
+                    self.assertEqual(task is None, entry is None)
+                    if task is not None:
+                        self.assertEqual(task['runs'], [ids['run_id']])
+                    if kind == 'summary.json' and after_write:
+                        with self.assertRaises(UltraChatError) as refused:
+                            self.service.submit_turn(wa, cid, {**body, 'text': 'different input'})
+                        self.assertEqual(refused.exception.code, 'idempotency_conflict')
+                    result = self.service.submit_turn(wa, cid, body)
+                    self.assertEqual(result['state'], 'SUCCEEDED')
+                    with patch.object(_FixtureTransport, 'send_bytes') as send:
+                        self.assertEqual(self.service.submit_turn(wa, cid, body), result)
+                        send.assert_not_called()
+                    self.assertEqual(len(ledger.recover().attempts), 1)
+                    self.assertEqual(len(core.load_chat_messages(root, cid)), 2)
+
     def test_s2_deny_is_zero_send_failed_zero_usage_attempts(self):
         wa, cid, _, _, ledger = self.project()
         raw = bridge.offline_policy(); raw['ordinary'] = {'mode': 'DENY'}

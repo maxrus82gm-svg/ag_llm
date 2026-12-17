@@ -88,6 +88,56 @@ class CompactSidebarTests(s5.Fixture):
         self.assertNotIn(ws,[w["wa_workspace_id"] for w in self.http(second,"GET",BASE,headers=r2)[1]["workspaces"]])
         self.assertTrue(sentinel.exists())
 
+    def test_personal_workspace_links_preserve_identity_and_grant_no_rights(self):
+        server = self.serve()
+        _, read, write = self.tokens(server)
+        def post(path, **body):
+            return self.http(server,"POST",BASE+path,body,write)
+        cid = fresh("chat")
+        status, owner = post("/personal",chat_id=cid)
+        self.assertIn(status,(200,201))
+        pid = owner["wa_workspace_id"]
+        a,b = fresh("ws"),fresh("ws")
+        paths = {}
+        for ws,report in ((a,"original"),(b,"target")):
+            self.assertEqual(post("/workspace",workspace_id=ws)[0],201)
+            paths[ws] = Path(self.api.registry.get(ws).workspace_root)/"report.txt"
+            paths[ws].write_text(report,encoding="utf-8")
+        def link(ws,attach=True):
+            return post("/link",workspace_id=pid,chat_id=cid,project_id=ws,attach=attach)
+        def links():
+            listing = self.http(server,"GET",BASE,headers=read)[1]["workspaces"]
+            rows = [c for w in listing if w["wa_workspace_id"]==pid for c in w["chats"]]
+            self.assertEqual([x["chat_id"] for x in rows],[cid])
+            return set(rows[0].get("linked_workspaces",[]))
+        for ws in (a,b,a):
+            self.assertEqual(link(ws)[0],200)
+        self.assertEqual(links(),{a,b})
+        self.assertEqual(link(pid)[0],409)
+        self.assertEqual(link("../escape")[0],400)
+        self.assertEqual(post("/link",workspace_id=pid,chat_id=cid,project_id=a,attach=True,write=True)[0],400)
+        self.assertEqual(self.http(server,"POST",BASE+"/link",
+            dict(workspace_id=pid,chat_id=cid,project_id=a,attach=False),read)[0],403)
+        # Test-only authority. The sidebar carries no grant and never calls this mock.
+        grants=set()
+        def mock(ws,operation,value=None):
+            if ws not in links() or (ws,operation) not in grants:
+                raise PermissionError
+            if operation=="read":
+                return paths[ws].read_text(encoding="utf-8")
+            paths[ws].write_text(value,encoding="utf-8")
+        with self.assertRaises(PermissionError):mock(a,"read")
+        grants.update([(a,"read"),(b,"write")])
+        mock(b,"write",mock(a,"read")+" copied")
+        self.assertEqual(paths[a].read_text(encoding="utf-8"),"original")
+        self.assertEqual(paths[b].read_text(encoding="utf-8"),"original copied")
+        with self.assertRaises(PermissionError):mock(a,"write","no")
+        grants.remove((b,"write"))
+        with self.assertRaises(PermissionError):mock(b,"write","revoked")
+        self.assertEqual(link(a,False)[0],200)
+        self.assertEqual(links(),{b})
+        with self.assertRaises(PermissionError):mock(a,"read")
+
     def test_test_offline(self):
         self.compact_flow(True)
 

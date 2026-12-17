@@ -1896,7 +1896,12 @@ test('Compact sidebar creates personal and empty Workspace directly, renders all
   // Keep the old scenario's single visible row for its subsequent archive checks.
   await h.el('chatList').children[0].children[2].onclick();await settle();
   assert.equal(h.el('chatList').children.length,1);
-  assert.equal(h.el('chatList').children[0].children.length,3);
+  assert.equal(h.el('chatList').children[0].children.length,4);
+  const expanded=h.el('chatList').children[0].children[3];
+  assert.equal(expanded.getAttribute('aria-expanded'),'false');
+  expanded.onclick();await settle();
+  assert.equal(h.el('chatList').children[0].children[3].getAttribute('aria-expanded'),'true');
+  h.el('chatList').children[0].children[3].onclick();await settle();
   assert.equal(h.el('chatPersonalList').children.length,1);
   await h.el('chatList').children[0].children[2].onclick();await settle();
   assert.equal(h.el('chatList').children.length,0);
@@ -1959,7 +1964,7 @@ test('Compact sections independently collapse and persist; inline rename Enter/E
   h.el('chatPersonalToggle').onclick();h.el('chatWorkspaceToggle').onclick();
   assert.equal(cardRows.hidden,true,'section disclosure does not expand its cards');
   cardToggle.onclick();assert.equal(cardRows.hidden,false);
-  assert.equal(h.el('chatPersonalNew').textContent,'+');assert.equal(h.el('chatRegisterWorkspace').textContent,'+');
+  assert.equal(h.el('chatPersonalNew').textContent,'+ Новый чат');assert.equal(h.el('chatRegisterWorkspace').textContent,'+');
   // Rename an inactive Workspace without changing active chat.
   await group().children[0].children[1].onclick();
   assert.equal(input().value,'Проект');assert.equal(h.el('chatWorkspaceNameForm').hidden,true);
@@ -2208,7 +2213,7 @@ for(const olderFirst of [true,false]){
     box.scrollTop=13;
     more(page([old]));await loaded;
     const state={echo:h.items().some(n=>n.textContent.includes(user.text)),status:h.el('chatHistory').textContent.includes('Отправляется…'),
-      draft:field.value===user.text,readOnly:field.readOnly,posts:echoPosts(h),ids:echoIds(h),scrollTop:box.scrollTop,
+      draft:field.value===''&&h.run('turnPending().text')===user.text,readOnly:field.readOnly,posts:echoPosts(h),ids:echoIds(h),scrollTop:box.scrollTop,
       durable:h.run('chat.messages.length'),accepted:!!h.run('turnPending().accepted')};
     await complete();
     const final=echoIds(h);
@@ -2217,7 +2222,7 @@ for(const olderFirst of [true,false]){
     assert.equal(h.run('turnPending()'),null);
     assert.doesNotMatch(h.el('chatHistory').textContent,/Отправляется/);
     console.log(olderFirst?'A1':'A2',JSON.stringify({...state,ids:state.ids.map(x=>x===tmp?'pending':x),finalCopies:final.filter(x=>x===user.message_id).length}));
-    assert.deepEqual(state,{echo:true,status:true,draft:true,readOnly:true,posts:1,ids:[old.message_id,item.message_id,tmp],
+    assert.deepEqual(state,{echo:true,status:true,draft:true,readOnly:false,posts:1,ids:[old.message_id,item.message_id,tmp],
       scrollTop:113,durable:2,accepted:false});
   });
 }
@@ -2237,7 +2242,7 @@ test('H82 button, several pages with equal text and a refresh before admission n
   await h.el('chatRefresh').onclick();
   assert.deepEqual(echoIds(h),[item.message_id,tmp]);
   assert.match(h.items().at(-1).textContent,/Отправляется/);
-  assert.equal(field.readOnly,true);
+  assert.equal(field.readOnly,false);
   await complete();assert.equal(echoPosts(h),1);
 });
 
@@ -2271,7 +2276,7 @@ test('H82 ACCEPTING exposes identity without clearing the draft or duplicating t
   more(page([]));await loaded;
   h.run('showTurn('+JSON.stringify(turn('ACCEPTING'))+',true)');
   assert.deepEqual(echoIds(h),[user.message_id]);
-  assert.equal(field.readOnly,true);assert.equal(field.value,user.text);
+  assert.equal(field.readOnly,false);assert.equal(field.value,'');assert.equal(h.run('turnPending().text'),user.text);
   assert.equal(!!h.run('turnPending().accepted'),false);
   await complete();assert.equal(field.value,'');
 });
@@ -2411,7 +2416,7 @@ test('H82 failed or foreign lookup cannot bind a candidate RAW to the pending ke
     h.routes.set(lookup,()=>reply);
     await h.run('loadChatHistory(false)');
     assert.deepEqual(echoIds(h),[item.message_id,'pending-'+body.idempotency_key]);
-    assert.equal(field.readOnly,true);
+    assert.equal(field.readOnly,false);
     assert.ok(h.el('chatError').textContent);
   }
   more(page([]));await loaded;await complete();assert.equal(echoPosts(h),1);
@@ -2498,10 +2503,10 @@ for(const second of [404,503]){
     const rawIds=history.map(m=>m.message_id);
     const fact={oldVisible:echoIds(h).filter(id=>rawIds.includes(id)).length,
       older:!h.el('chatOlder').hidden&&!h.el('chatOlder').disabled,title:h.el('chatTitle').textContent,
-      draft:input.value===a.user.text&&a.storage.get(scope+'.draft')===a.user.text,locked:input.readOnly,
+      draft:input.value===''&&JSON.parse(a.storage.get(scope)).text===a.user.text&&!a.storage.get(scope+'.draft'),locked:input.readOnly,
       pending:h.run('turnPending().key')===key&&!h.run('turnPending().accepted'),posts:echoPosts(a.h)+echoPosts(h)};
     console.log('H83 before manual refresh',second,JSON.stringify(fact));
-    assert.deepEqual(fact,{oldVisible:50,older:true,title:'Первый диалог',draft:true,locked:true,pending:true,posts:1});
+    assert.deepEqual(fact,{oldVisible:50,older:true,title:'Первый диалог',draft:true,locked:false,pending:true,posts:1});
     assert.deepEqual(echoIds(h),[...rawIds,'pending-'+key]);
     assert.ok(history.every((m,i)=>h.items()[i].textContent.includes(m.text)));
     assert.equal(h.run('chat.page.next_before'),'msg_cursor');
@@ -2527,8 +2532,8 @@ test('H83 RAW ahead of receipt: two unreadable lookups never duplicate, confirm 
   assert.deepEqual(echoIds(h),ids);
   assert.equal(h.run('chat.liveUser'),null);
   assert.equal(h.run('turnPending().userId'),undefined);
-  assert.equal(h.el('chatInput').value,a.user.text);
-  assert.equal(h.el('chatInput').readOnly,true);
+  assert.equal(h.el('chatInput').value,'');assert.equal(h.run('turnPending().text'),a.user.text);
+  assert.equal(h.el('chatInput').readOnly,false);
   assert.ok(h.items().every(n=>n.textContent.includes('Прервано')));
   h.routes.set(a.lookup,()=>a.turn('ATTEMPTING',{partial_answer:'stream'}));
   await h.el('chatTurnCheck').onclick();
@@ -2555,7 +2560,7 @@ test('H83 a different Turn with identical text is preserved while status recover
   h.routes.set(a.lookup,()=>rejectedTurn('turn_not_found'));
   await h.el('chatTurnCheck').onclick();
   assert.deepEqual(echoIds(h),[twin.message_id,'pending-'+a.body.idempotency_key]);
-  assert.equal(h.el('chatInput').readOnly,true);
+  assert.equal(h.el('chatInput').readOnly,false);
   h.routes.set(a.lookup,()=>a.turn('ATTEMPTING'));
   h.routes.set(MESSAGES_A,()=>page([twin,a.user]));
   await h.el('chatTurnCheck').onclick();
@@ -2598,10 +2603,10 @@ test('H83 malformed status after temporary lookup cannot clear the draft or impe
   for(const result of [a.turn('ATTEMPTING',{references:null}),a.turn('READY',{idempotency_key:'other'}),
     a.turn('READY',{references:{model_ref:'other'}}),a.turn('SUCCEEDED',{user_message_id:a.answer.message_id})]){
     assert.equal(h.run('turnPending()?.userId'),undefined);
-    assert.equal(h.el('chatInput').readOnly,true);
+    assert.equal(h.el('chatInput').readOnly,false);
     h.routes.set(a.lookup,()=>result);
     await h.el('chatTurnCheck').onclick();
-    assert.equal(h.el('chatInput').value,a.user.text);
+    assert.equal(h.el('chatInput').value,'');assert.equal(h.run('turnPending().text'),a.user.text);
     assert.equal(h.run('turnPending()?.key'),a.body.idempotency_key);
     assert.equal(h.run('turnPending().accepted'),undefined);
     assert.match(h.el('chatTurnCheckResult').textContent,/Не удалось/);
@@ -2671,8 +2676,8 @@ test('H83 late unavailable read during ACCEPTING cannot duplicate an already pub
   h.run('showTurn('+JSON.stringify(a.turn('ACCEPTING'))+',true)');
   release(lookupFailure());await load;
   assert.deepEqual(echoIds(h),[user.message_id]);
-  assert.equal(field.readOnly,true);
-  assert.equal(field.value,user.text);
+  assert.equal(field.readOnly,false);
+  assert.equal(field.value,'');assert.equal(h.run('turnPending().text'),user.text);
   assert.equal(h.run('turnPending().accepted'),undefined);
   assert.equal(h.el('chatError').textContent,'');
   a.more(page([]));await a.loaded;await a.complete();
@@ -2687,8 +2692,8 @@ test('H83 genuine history refusal on reopen survives a temporary status error',a
   assert.match(h.el('chatError').textContent,/не разрешил/);
   assert.deepEqual(echoIds(h),[]);
   assert.equal(h.el('chatOlder').hidden,true);
-  assert.equal(h.el('chatInput').value,a.user.text);
-  assert.equal(h.el('chatInput').readOnly,true);
+  assert.equal(h.el('chatInput').value,'');assert.equal(h.run('turnPending().text'),a.user.text);
+  assert.equal(h.el('chatInput').readOnly,false);
   assert.equal(echoPosts(h),0);
   a.more(page([]));await a.loaded;await a.complete();assert.equal(echoPosts(a.h),1);
 });
@@ -2699,7 +2704,7 @@ test('H83 a foreign by-key reply may not trigger a cancellation or a second POST
   await h.run('cancelTurn()');
   assert.equal(h.calls.filter(c=>c.method==='POST'&&c.url.endsWith('/cancel')).length,0);
   assert.equal(h.run('turnPending().key'),a.body.idempotency_key);
-  assert.equal(h.el('chatInput').value,a.user.text);
+  assert.equal(h.el('chatInput').value,'');assert.equal(h.run('turnPending().text'),a.user.text);
   a.more(page([]));await a.loaded;await a.complete();assert.equal(echoPosts(h),1);
 });
 
@@ -2732,7 +2737,7 @@ test('H83 a returned user ID cannot designate the assistant or a different user 
   a.more(page([]));await a.loaded;await a.complete();assert.equal(echoPosts(h),1);
 });
 
-test('H83 ambiguous oversized RAW and a timed-out lookup keep the real page, pending key and locked draft',async()=>{
+test('H83 ambiguous oversized RAW and a timed-out lookup keep the real page, pending key and separate immutable pending text',async()=>{
   const a=await pendingPage(),{h,user,lookup}=a;
   h.routes.set(lookup,()=>{throw Object.assign(Error('aborted'),{name:'AbortError'})});
   h.routes.set(MESSAGES_A,()=>withCursor([{...user,text:null,too_large_for_page:true,size_bytes:900000}]));
@@ -2742,7 +2747,7 @@ test('H83 ambiguous oversized RAW and a timed-out lookup keep the real page, pen
   assert.equal(h.el('chatError').textContent,'');
   assert.match(h.el('chatTurnCheckResult').textContent,/временно недоступно/);
   assert.equal(h.run('turnPending().userId'),undefined);
-  assert.equal(h.el('chatInput').readOnly,true);
+  assert.equal(h.el('chatInput').readOnly,false);
   a.more(page([]));await a.loaded;await a.complete();assert.equal(echoPosts(h),1);
 });
 
@@ -2765,7 +2770,7 @@ function snapshot84(h,a,rows){
   const ids=echoIds(h).filter(id=>id!=='pending-'+key);
   return {old:ids.length,order:ids.length===rows.length&&rows.every((m,i)=>m.message_id===ids[i]&&h.items()[i].textContent.includes(m.text)),
     title:h.el('chatTitle').textContent,older:!h.el('chatOlder').hidden&&!h.el('chatOlder').disabled&&h.run('chat.page?.next_before')==='msg_cursor',
-    draft:input.value===a.user.text&&a.storage.get(scope+'.draft')===a.user.text,locked:input.readOnly,
+    draft:input.value===''&&JSON.parse(a.storage.get(scope)).text===a.user.text&&!a.storage.get(scope+'.draft'),locked:input.readOnly,
     pending:h.run('turnPending().key')===key&&!h.run('turnPending().accepted')&&!h.run('turnPending().userId'),
     posts:[echoPosts(a.h),echoPosts(h)],copies:echoIds(h).filter(id=>id==='pending-'+key).length};
 }
@@ -2790,7 +2795,7 @@ for(const [id,pair] of [
     await h.el('chatRefresh').onclick();
     const refresh=snapshot84(h,a,rows);
     console.log('H84 '+id.slice(0,2),JSON.stringify({initial,manual,refresh,status,error}));
-    const expected={old:50,order:true,title:'Первый диалог',older:true,draft:true,locked:true,pending:true,posts:[1,0],copies:1};
+    const expected={old:50,order:true,title:'Первый диалог',older:true,draft:true,locked:false,pending:true,posts:[1,0],copies:1};
     assert.deepEqual(refresh,expected);
     assert.deepEqual(initial,expected);
     assert.deepEqual(manual,expected);
@@ -2827,7 +2832,7 @@ for(const ahead of [true,false]){
     assert.deepEqual(echoIds(h),pageRows.map(m=>m.message_id));
     assert.equal(h.run('turnPending().userId'),undefined);
     assert.equal(h.run('chat.liveUser'),null);
-    assert.equal(h.el('chatInput').readOnly,true);
+    assert.equal(h.el('chatInput').readOnly,false);
     assert.match(h.el('chatTurnCheckResult').textContent,/временно недоступно/);
     if(!ahead){
       await h.el('chatTurnCheck').onclick();
@@ -2867,8 +2872,8 @@ async function failedProjection84(a){
   assert.ok(h.el('chatError').textContent);
   assert.doesNotMatch(h.el('chatTurnCheckResult').textContent,/временно недоступно/);
   assert.equal(h.run('turnPending().accepted'),undefined);
-  assert.equal(h.el('chatInput').value,user.text);
-  assert.equal(h.el('chatInput').readOnly,true);
+  assert.equal(h.el('chatInput').value,'');assert.equal(h.run('turnPending().text'),user.text);
+  assert.equal(h.el('chatInput').readOnly,false);
   assert.equal(echoPosts(h),1);
 }
 
@@ -2978,7 +2983,7 @@ test('H84 a rejected poll is bounded in a reopened window and never schedules a 
   }
   assert.equal(reads,9);
   assert.equal(pending.size,0);
-  assert.equal(h.el('chatInput').readOnly,true);
+  assert.equal(h.el('chatInput').readOnly,false);
   assert.equal(h.run('turnPending().key'),a.body.idempotency_key);
   assert.equal(echoPosts(h),0);
   await finish84(a,h);
@@ -3024,7 +3029,7 @@ test('H84 explicit retry still permits a real 409 incomplete acceptance with the
   await h.el('chatSend').onclick();
   assert.equal(echoPosts(h),1);
   assert.deepEqual(JSON.parse(h.calls.find(c=>c.method==='POST'&&c.url===S5_TURN).body),a.body);
-  assert.equal(h.el('chatInput').readOnly,true);
+  assert.equal(h.el('chatInput').readOnly,false);
   a.more(page([]));await a.loaded;await a.complete();
 });
 
@@ -3408,4 +3413,174 @@ test('Copy an earlier unsaved tail only from its own verified attempt',async()=>
   await copy.onclick();assert.equal(copied,'first 98 next 2');
   copied='';owner=msg(2).message_id;
   await copy.onclick();assert.equal(copied,'');assert.equal(echoPosts(h),0);
+});
+
+
+test('WEB56 / active local stream cannot inherit a cloud account warning',async()=>{
+  for(const mode of ['CPU','CUDA']){
+    const h=harness({routes:ordinaryRoutes()});await settle();
+    const id='tgt_'+'a'.repeat(64);
+    h.run("chatTurn.executionMode='REAL';chatTurn.colibri=true;chatTurn.colibriStandard=true;chatTurn.available=true;chatTurn.model='"+id+"';chatTurn.models=[{model_id:chatTurn.model,is_local:true,manager_name:'A',slot_id:'2',execution_mode:'"+mode+"',availability:'AVAILABLE',display_name:'Qwen'}];renderTurnComposer()");
+    assert.match(h.el('chatModelPick').textContent,new RegExp('A / 2 · '+mode+' · — tok/s'));
+    assert.equal(h.el('chatSend').disabled,false);
+    h.run("localStorage.setItem(turnScope(),JSON.stringify({key:'k',model:chatTurn.model,text:'q',detached:true}));chatTurn.busy=true;Object.assign(chatTurn.models[0],{local_status:'BUSY',availability:'UNAVAILABLE'});renderTurnComposer()");
+    assert.match(h.el('chatComposerNote').textContent,/следующему запросу/);
+    assert.doesNotMatch(h.el('chatComposerNote').textContent,/каталоге аккаунта/);
+    h.run("localStorage.removeItem(turnScope());chatTurn.busy=false;renderTurnComposer()");
+    assert.equal(h.el('chatSend').disabled,true);
+    assert.match(h.el('chatComposerNote').textContent,/слот занят/);
+    h.run("Object.assign(chatTurn.models[0],{availability:'AVAILABLE',local_status:'READY'});renderTurnComposer()");
+    assert.equal(h.el('chatSend').disabled,false);
+  }
+});
+test('WEB56 / scroll distance of one pixel is manual, no magnetic tail',async()=>{
+  const h=harness({routes:ordinaryRoutes()});await settle();
+  for(const distance of [0,1,12,32,33,85])
+    assert.equal(h.run('chatAtBottom({clientHeight:100,scrollHeight:1000,scrollTop:'+(900-distance)+'})'),distance===0);
+});
+test('WEB56 / new draft during rejection survives and previous question can be recovered explicitly',async()=>{
+  let end;
+  const h=harness({routes:ordinaryRoutes(true,{[S5_TURN]:()=>new Promise(resolve=>{end=resolve})})});
+  await settle();
+  const field=h.el('chatInput');
+  field.value='one';field.oninput();
+  const flight=h.el('chatSend').onclick();await settle();
+  assert.equal(field.value,'');assert.equal(field.readOnly,false);
+  assert.equal(h.run('turnPending().text'),'one');
+  field.value='new draft';field.oninput();
+  end({httpError:true,status:400,data:{error:{code:'limit_window',details:{reason:'129/128'}}}});
+  await flight;await settle();
+  assert.equal(field.value,'new draft');assert.equal(h.run('turnPending()'),null);
+  assert.equal(h.el('chatRecoverQuestion').hidden,false);
+  h.el('chatRecoverQuestion').onclick();
+  assert.equal(field.value,'one\nnew draft');
+  assert.equal(h.run('readChatDraft()'),field.value);
+  assert.equal(echoPosts(h),1);
+});
+
+test('WEB56 / the technical details show tokens, never the serialized size as input',async()=>{
+  const h=harness({routes:ordinaryRoutes()});await settle();
+  h.run("showLimitRows({standard:true,request:{max_request_bytes:5000000,max_output_tokens:128},projection:{input:400,reserve:128,window:1000},usage:{wire:4500000}}, {request:4500000})");
+  const rows=h.el('chatLimitRows').textContent;
+  assert.match(rows,/1000 токенов.*занято 528.*осталось 472/);
+  assert.match(rows,/5000000 байт.*занято 4500000/);
+  assert.doesNotMatch(rows,/байты передачи|4500127/);
+});
+
+test('STANDARD opens from the current compact sidebar, keeps project links and rechecks the message page',async()=>{
+  let linked=true,ordinaryList=0;
+  const routes=ordinaryRoutes(), access=routes['/ui/ultra-chat/capability'];
+  routes['/ui/ultra-chat/capability']=()=>{const info=access();info.turn_test.compact_sidebar=true;return info};
+  routes['/ultra/chat/sidebar']=()=>({state:'ok',personal_workspace_id:'ws_a',workspaces:[
+    {...ws('ws_a','Личные чаты'),personal:true,chat_state:'ok',hidden_chats:['hidden'],
+      chats:[{...chatItem('chat_a','Личный'),linked_workspaces:linked?['ws_b']:[]}]},
+    {...ws('ws_b','Проект'),chat_state:'ok',chats:[],hidden_chats:[]}]});
+  routes['/ultra/chat/workspaces/ws_a/chats']=()=>{ordinaryList++;return {state:'ok',chats:[chatItem('chat_a','Личный')],excluded:{}}};
+  const h=harness({routes});await settle();
+  assert.equal(h.run('chat.chat'),'chat_a');
+  assert.equal(h.run('chat.chats[0].linked_workspaces?.[0]'),'ws_b');
+  assert.equal(ordinaryList,0);
+  assert.equal(h.calls.filter(c=>c.url===MESSAGES_A).length,1);
+  linked=false;
+  await h.run('loadChatWorkspaces()');
+  assert.equal(h.run('chat.chats[0].linked_workspaces?.length'),0);
+  assert.equal(ordinaryList,0);
+  assert.equal(h.calls.filter(c=>c.url===MESSAGES_A).length,2);
+  assert.equal(h.calls.filter(c=>c.method==='POST').length,0);
+});
+test('STANDARD still reads the chat list for an older or incomplete compact response',async()=>{
+  const routes=ordinaryRoutes(), access=routes['/ui/ultra-chat/capability'];
+  routes['/ui/ultra-chat/capability']=()=>{const info=access();info.turn_test.compact_sidebar=true;return info};
+  routes['/ultra/chat/sidebar']=()=>({state:'ok',personal_workspace_id:'ws_a',workspaces:[
+    {...ws('ws_a','Личные чаты'),personal:true,chats:[],hidden_chats:[]}]});
+  const h=harness({routes});await settle();
+  assert.equal(h.calls.filter(c=>c.url==='/ultra/chat/workspaces/ws_a/chats').length,1);
+  assert.equal(h.run('chat.chat'),'chat_a');
+  assert.equal(h.calls.filter(c=>c.url===MESSAGES_A).length,1);
+});
+
+test('STANDARD peer completion keeps the accepted question visible until the committed history arrives',async()=>{
+  const a=await pendingPage(),{h,item,user,answer,storage,field}=a;
+  a.more(page([]));await a.loaded;
+  h.run('showTurn('+JSON.stringify(a.turn('ATTEMPTING',{partial_answer:'stream'}))+',true)');
+  const scope=h.run('turnScope()');
+  field.value='subsequent draft';field.oninput();
+  assert.equal(h.run('turnPending().accepted'),true);
+  assert.deepEqual(echoIds(h),[item.message_id,user.message_id]);
+  let release;
+  h.routes.set(MESSAGES_A,()=>new Promise(resolve=>{release=resolve}));
+  storage.delete(scope);
+  h.run('syncChatPending({key:turnScope(),newValue:null})');
+  await settle();
+  assert.ok(release);
+  const during=echoIds(h);
+  release(page([item,user,answer]));
+  await settle();
+  await a.complete();
+  assert.deepEqual(during,[item.message_id,user.message_id]);
+  assert.deepEqual(echoIds(h),[item.message_id,user.message_id,answer.message_id]);
+  assert.equal(echoPosts(h),1);
+  assert.equal(field.value,'subsequent draft');
+  assert.equal(storage.get(scope+'.draft'),'subsequent draft');
+});
+
+test('STANDARD shows the pending model save and waits for durable confirmation before changing the selected model',async()=>{
+  let finish;
+  const url='/ultra/chat/workspaces/ws_a/chats/chat_a/model';
+  const routes=ordinaryRoutes(true,{[url]:opts=>opts.method==='POST'?
+    new Promise(resolve=>{finish=resolve}):{model_ref:'gigachat_2_pro',persisted:true}});
+  const access=routes['/ui/ultra-chat/capability'];
+  routes['/ui/ultra-chat/capability']=()=>{
+    const result=access();
+    result.turn_test.models.push({model_id:'gigachat_ultra',display_name:'GigaChat Ultra'});
+    return result;
+  };
+  const h=harness({routes});await settle();
+  h.el('chatInput').value='следующий вопрос';h.el('chatInput').oninput();
+  await h.el('chatModelPick').onclick();
+  const link=h.el('chatModelMenu').children.find(x=>x.getAttribute('data-model-id')==='gigachat_ultra');
+  const save=link.onclick();await settle();
+  assert.equal(h.run('chatTurn.model'),'gigachat_2_pro');
+  assert.equal(h.el('chatModelPick').getAttribute('aria-busy'),'true');
+  assert.match(h.el('chatModelSaving').textContent,/Сохраняем выбор/);
+  finish({model_ref:'gigachat_ultra',persisted:true,enrolled:true});await save;
+  assert.equal(h.run('chatTurn.model'),'gigachat_ultra');
+  assert.equal(h.el('chatModelPick').getAttribute('aria-busy'),null);
+  assert.equal(h.el('chatModelSaving').textContent,'');
+  assert.equal(h.el('chatModelError').textContent,'');
+  assert.equal(h.el('chatInput').value,'следующий вопрос');
+});
+
+test('Repainting a long draft or switching models reuses its UTF-8 and JSON sizes',async()=>{
+  const h=harness({routes:ordinaryRoutes()});await settle();
+  const draft=('Aя🌱"\\\n').repeat(20000)+'\ud800';
+  const limit={standard:true,question_bytes:2e6,http_bytes:3e6,usage:{envelope:13}};
+  const field=h.el('chatInput');
+  field.value=draft;
+  h.context.syntheticDraft=draft;
+  h.context.syntheticLimits=limit;
+  let largeEncodes=0;
+  h.context.TextEncoder=class {
+    encode(value){
+      if(value.length>100000)largeEncodes++;
+      return Buffer.from(value,'utf8');
+    }
+  };
+  const expected=model=>Buffer.byteLength(JSON.stringify({idempotency_key:'0'.repeat(36),text:draft,model_ref:model}),'utf8');
+  for(const model of ['gigachat_2_pro','gigachat_ultra','cloudru_other_for_size']){
+    h.run('chatTurn.model='+JSON.stringify(model));
+    for(let i=0;i<4;i++){
+      const stats=h.run('draftMeasure(syntheticDraft,syntheticLimits)');
+      assert.equal(stats.used,Buffer.byteLength(draft,'utf8'));
+      assert.equal(stats.http,expected(model));
+      assert.equal(stats.request,13+Buffer.byteLength(JSON.stringify(draft),'utf8')-2);
+      assert.equal(stats.problem,null);
+      h.run('updateDraftMeter()');
+    }
+  }
+  assert.equal(largeEncodes,2);
+  assert.match(h.el('chatByteCount').textContent,new RegExp('^'+Array.from(draft).length+' симв[.]'));
+  h.context.syntheticDraft=draft+'я';
+  assert.equal(h.run('draftMeasure(syntheticDraft,syntheticLimits).used'),Buffer.byteLength(draft,'utf8')+2);
+  assert.equal(largeEncodes,4);
 });

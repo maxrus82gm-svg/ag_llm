@@ -1,0 +1,20 @@
+test_real_http_root_serves_html_ui (test_web_alarm_ui.WebAlarmUiTests.test_real_http_root_serves_html_ui) ... ok
+test_real_http_ui_aggregate_is_json (test_web_alarm_ui.WebAlarmUiTests.test_real_http_ui_aggregate_is_json) ... ok
+test_static_ui_contains_required_sections_and_safe_text_rendering (test_web_alarm_ui.WebAlarmUiTests.test_static_ui_contains_required_sections_and_safe_text_rendering) ... ok
+test_ui_task_view_aggregates_required_state_without_project_mutation (test_web_alarm_ui.WebAlarmUiTests.test_ui_task_view_aggregates_required_state_without_project_mutation) ... ok
+test_ui_task_view_without_checkpoint_or_manifest_is_read_only (test_web_alarm_ui.WebAlarmUiTests.test_ui_task_view_without_checkpoint_or_manifest_is_read_only) ... ok
+test_archiving_former_personal_container_is_refused_without_hiding_its_chats (test_web_alarm_chat_sidebar.CompactSidebarTests.test_archiving_former_personal_container_is_refused_without_hiding_its_chats) ... ok
+test_chat_storage_setting_reopens_and_keeps_old_history_and_authority (test_web_alarm_chat_sidebar.CompactSidebarTests.test_chat_storage_setting_reopens_and_keeps_old_history_and_authority) ... ok
+test_personal_containers_stay_personal_across_storage_changes_and_restart (test_web_alarm_chat_sidebar.CompactSidebarTests.test_personal_containers_stay_personal_across_storage_changes_and_restart) ... ok
+test_personal_workspace_links_preserve_identity_and_grant_no_rights (test_web_alarm_chat_sidebar.CompactSidebarTests.test_personal_workspace_links_preserve_identity_and_grant_no_rights) ... ok
+test_real_http_offline_turn_and_title (test_web_alarm_chat_sidebar.CompactSidebarTests.test_real_http_offline_turn_and_title) ... ok
+test_sidebar_recovers_h64_personal_group_hidden_before_upgrade (test_web_alarm_chat_sidebar.CompactSidebarTests.test_sidebar_recovers_h64_personal_group_hidden_before_upgrade) ... ok
+test_standard_hold (test_web_alarm_chat_sidebar.CompactSidebarTests.test_standard_hold) ... ok
+test_test_offline (test_web_alarm_chat_sidebar.CompactSidebarTests.test_test_offline) ... ok
+test_title_cap_and_manual_override (test_web_alarm_chat_sidebar.CompactSidebarTests.test_title_cap_and_manual_override) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 26.239s
+
+OK
+OFFLINE_NETWORK_DENIALS=0

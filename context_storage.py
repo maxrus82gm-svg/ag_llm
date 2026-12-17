@@ -711,10 +711,13 @@ def _validated_raw_fields(
     if not isinstance(original_text, str) or not original_text.strip():
         raise ValueError("RAW MESSAGE не может быть пустым.")
     encoded = original_text.encode("utf-8")
-    if len(encoded) > MAX_MESSAGE_BYTES:
+    ordinary = (isinstance(producer, dict) and producer.get('kind') in
+                ('ordinary_chat_provider', 'offline_chat_fixture') and 'binding_sha256' in producer)
+    maximum = _MAX_WRITER_JSON_BYTES if ordinary else MAX_MESSAGE_BYTES
+    if len(encoded) > maximum:
         raise ValueError(
             f"RAW MESSAGE слишком большой: {len(encoded)} байт. "
-            f"Лимит: {MAX_MESSAGE_BYTES} байт."
+            f"Лимит: {maximum} байт."
         )
     fields: dict[str, Any] = {"role": clean_role, "original_text": original_text}
     if producer is not None:
@@ -735,7 +738,7 @@ def _web_first_title(writer, chat_parts, metadata, chat_id):
         first = next((m for m in history["messages"] if m["role"] == "user"), None)
         if first is None:
             return
-        title = " ".join(first["text"].split()[:4])[:40].rstrip()
+        title = " ".join(first["text"].split(None, 4)[:4])[:40].rstrip()
         if not title:
             return
         updated = {**metadata, "title": title}
@@ -812,7 +815,10 @@ def commit_raw_message(
                 if key in fields:
                     message[key] = fields[key]
             try:
-                _publish_new_file(writer.anchor, target_parts, _json_bytes(message))
+                encoded = _json_bytes(message)
+                if len(encoded) > _MAX_WRITER_JSON_BYTES:
+                    raise StorageWriteError("message_too_large", "RAW JSON exceeds bounded reader capacity")
+                _publish_new_file(writer.anchor, target_parts, encoded)
                 if fields["role"] == "user":
                     _web_first_title(writer, chat_parts, metadata, chat_id)
                 return {**message, "path": str(target_path), "created": True}
@@ -1420,6 +1426,18 @@ if os.name == "nt":
                          times.creation, times.write, times.change, size)
                 if prior is not None and prior.stamp == stamp and size <= limit:
                     return None, stamp
+                # The verified data handle excludes writers. For a small cold RAW,
+                # avoid a second stat and CRT handle conversion. Check type, final
+                # path, ownership stamp, byte count and growth on that same handle.
+                if (size <= min(limit, 1024*1024)
+                        and not (identity.attributes | times.attributes) & (_FILE_ATTRIBUTE_REPARSE_POINT | 0x10)
+                        and _winapi.GetFileType(handle) == _winapi.FILE_TYPE_DISK):
+                    if os.path.normcase(_final_path_of_handle(handle)) != anchor.expected(parts):
+                        raise StorageReadError('unsafe_storage_link')
+                    data, code = _winapi.ReadFile(handle,size+1)
+                    if code or len(data)!=size:
+                        raise StorageReadError('history_changed')
+                    return data, stamp
             fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
             handle = None  # The descriptor owns the same handle from here on.
             try:
@@ -1841,8 +1859,13 @@ def _cold_history_reads(anchor, parts, sizes):
             except StorageReadError as error:
                 return error.code, None
 
+        # A future per file consumed considerably more RAM on large conversations.
+        # Keep a bounded set of workers. Merge in listing order in the caller.
+        names = tuple(sizes)
+        def batch(offset):
+            return [(mid,read(mid)) for mid in names[offset::6]]
         with ThreadPoolExecutor(max_workers=6, thread_name_prefix="chat-raw") as pool:
-            return dict(zip(sizes, pool.map(read, sizes)))
+            return dict(item for rows in pool.map(batch, range(6)) for item in rows)
     finally:
         _cold_history_slot.release()
 
@@ -1851,7 +1874,7 @@ def read_chat_history_bounded(
     workspace_root: str | Path,
     chat_id: str,
     *,
-    limits: ReadLimits = DEFAULT_READ_LIMITS,
+    limits: ReadLimits | None = None,
     cache=None,
     page: tuple[str | int | None, int] | None = None,
     summary: bool = False,
@@ -1863,6 +1886,8 @@ def read_chat_history_bounded(
     grow after they were listed. With an optional cache, even hits are charged exactly the RAW file size.
     The page and activity projections use that verified index. Context always requests the full history.
     """
+    if limits is None:
+        limits = getattr(cache, 'read_limits', DEFAULT_READ_LIMITS)
     if cache is None and (page is not None or summary):
         raise ValueError("A projection requires an index")
     if not isinstance(chat_id, str) or not _CHAT_ID_RE.fullmatch(chat_id):
@@ -1991,6 +2016,9 @@ def read_chat_history_bounded(
         ids, duplicates = index.order, index.duplicates
         if summary:
             projection = {"last_activity_at": index.last_activity}
+            model_ref=metadata.get("ordinary_chat_model")
+            if type(model_ref) is str and re.fullmatch(r"[a-z0-9_-]{1,256}", model_ref):
+                projection["model_ref"]=model_ref
             ids = ()
         elif page is not None:
             cursor, count = page

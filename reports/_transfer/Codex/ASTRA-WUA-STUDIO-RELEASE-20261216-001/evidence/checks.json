@@ -1,0 +1,36 @@
+{
+  "startup": "OFFLINE · isolated temporary directory · tools only",
+  "tested_files": {
+    "task_history.py": "54029dc5b034d41c8902d3a7a0e874ba325de60cab3e90135afde6ac08bb7f38",
+    "task_slot_monitor.py": "4e51facaab8ba0908304f441b9669991d904f794f57235d664abd74cb92565d3",
+    "task_slot_rotate.py": "7f1fcc451e2461a58230bee26194121fbd20a7aad41d2abf06731f4a4c23eb44",
+    "test_studio_release.py": "b74d67c1455cdb0d3060e7cbf1cf49e80a504e3634296adf47a0d6fa3caab807",
+    "test_task_history.py": "2ae512891693e706d29e6b9432ab2c7e2b60f8e67e0f8bb87d7cfa3524a9c89e",
+    "test_task_slot_rotate.py": "2dbbfa1c00b3df04cc6c3ff7142970f5b4ca8bf91088790176d3f67d78ec6138"
+  },
+  "test_command": "python -B -X utf8 -m unittest -v tools.test_studio_release tools.test_task_history tools.test_task_slot_rotate",
+  "tests": {
+    "total": 127,
+    "pass": 126,
+    "skipped": 1,
+    "failed": 0,
+    "skipped_reason": "Actual cards intentionally absent from synthetic environment"
+  },
+  "first_attempt": {
+    "failures": 35,
+    "errors": 16,
+    "skip": 1,
+    "causes": [
+      "Missing monitor in fixture",
+      "Windows denied creating archive hard links",
+      "Separator row |---|---| missed by initial parser in the new-feature test"
+    ],
+    "rerun": "Copied original monitor and configuration, corrected row parser, reran same command on synthetic data with local hard links supported."
+  },
+  "second_markdown_parser": "ConvertFrom-Markdown / 24 local links / no missing or duplicate destinations",
+  "historical_validation": {
+    "old": "Source changed: reports/CHATGPT-WUA-CHAT-REVIEW-20261216-001/assignment.md",
+    "new": "Source changed: reports/CHATGPT-WUA-CHAT-REVIEW-20261216-001/assignment.md",
+    "detail": "history-check.json (before this registration)"
+  }
+}

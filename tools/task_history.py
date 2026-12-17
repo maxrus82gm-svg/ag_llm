@@ -172,6 +172,96 @@ def register(root, task, agent, title, date, sources, status="SUBMITTED / REVIEW
         return value
 
 
+STUDIO_PLANS = {
+    '37': '37_Старт перехода - Web Alarm Ultra.md',
+    '24': '24_План реализации Web Alarm Workspace.md',
+}
+STUDIO_REGISTRY = '46_Реализованные возможности Студии.md'
+
+
+def studio_release(root, record, released):
+    """Prepare a scoped, explicitly shipped PASS under the history writer lock."""
+    item, feature, publication, result = released
+    if not record['review'].startswith('PASS / '):
+        raise ValueError("A shipped feature needs PASS for the entire named plan item")
+    if not re.fullmatch(r'(?:37|24)\.\d{3}', item) or not re.fullmatch(r'PR-\d{3}', feature):
+        raise ValueError("Expected one plan item and one feature ID")
+    if not re.fullmatch(r'(?:[#№]\d+|[a-fA-F0-9]{7,64}|v?\d+(?:\.\d+){1,3}(?:[-+][\w.-]+)?)', publication):
+        raise ValueError("Expected an explicit publication number, version or revision")
+    if (not result.strip() or len(result) > 400 or not result.isprintable()
+            or any(c in result for c in '<>[]|`\\*_~') or '://' in result):
+        raise ValueError("Expected a single short plain-text capability")
+    refs = record['sources']
+    evidence = source_text(root, refs['review'])
+    hid = record['history_id']
+    if (not any(re.search(r'(?<![\w-])' + re.escape(k) + r'(?![\w-])', evidence)
+                for k in (hid, record['id']))
+            or not re.search(r'(?<![\w.])' + re.escape(item) + r'(?![\w-]|\.\d)', evidence)):
+        raise ValueError("Review must identify the task and the complete plan item")
+    for ref in refs.values():
+        source_text(root, ref)
+    base = Path('Документация')
+    plan = safe_path(root, base / STUDIO_PLANS[item[:2]])
+    registry = safe_path(root, base / STUDIO_REGISTRY)
+    before, catalog = bounded_bytes(plan), bounded_bytes(registry)
+    lines = before.decode('utf-8').splitlines(keepends=True)
+    matches = [line for line in lines if line.startswith(f'- **{item}** ')]
+    text = catalog.decode('utf-8')
+    nl = '\r\n' if '\r\n' in text else '\n'
+    key = f'<!-- STUDIO-RELEASE {item} '
+    marker = key + hid + ' -->'
+    old = record.get('releases', {}).get(item)
+    entry = dict(feature=feature, publication=publication, result=result.strip(),
+                 review=refs['review'], item_text=matches[0].rstrip('\r\n') if matches else (old or {}).get('item_text'))
+    if len(matches) > 1 or (old and old != entry):
+        raise ValueError("Plan item repeated, changed or previously released with other details")
+    if not matches and not old:
+        raise ValueError("Unknown or already closed plan item")
+    headings = list(re.finditer(r'^## (PR-\d{3})\r?$', text, re.M))
+    ids = [m.group(1) for m in headings]
+    if not ids or len(ids) != len(set(ids)) or text.count('## Start') != 1:
+        raise ValueError("Invalid feature register")
+    line = f"{entry['result']} · {hid} · {publication} {marker}"
+    if key in text:
+        if not old or text.count(key) != 1 or feature not in ids:
+            raise ValueError("Conflicting publication ID")
+        i = ids.index(feature)
+        section = text[headings[i].start():headings[i+1].start() if i+1 < len(ids) else None]
+        if line not in section.splitlines():
+            raise ValueError("Published capability is missing or changed")
+    else:
+        if not matches:
+            raise ValueError("Missing source and release marker")
+        if feature in ids:
+            i = ids.index(feature)
+            end = headings[i+1].start() if i+1 < len(ids) else len(text)
+            part = text[headings[i].end():end]
+            pos = part.find('[↑ Оглавление]')
+            cut = headings[i].end() + (pos if pos >= 0 else len(part))
+            text = text[:cut].rstrip() + nl*2 + line + nl*2 + text[cut:]
+        else:
+            rows = list(re.finditer(r'^\|[^\r\n]*\|\r?$', text[:headings[0].start()], re.M))
+            if len(rows) < 3 or f'](#{feature.lower()})' in text:
+                raise ValueError("Invalid feature index")
+            cut = rows[-1].end() + 1
+            label = entry['result'] if len(entry['result']) <= 65 else entry['result'][:62] + '…'
+            text = text[:cut] + f'| Студия | [{feature[3:]} · {label}](#{feature.lower()}) |' + nl + text[cut:]
+            text = text.rstrip() + nl*2 + '## ' + feature + nl*2 + line + nl*2 + '[↑ Оглавление](#start)' + nl
+    record['releases'] = {**record.get('releases', {}), item: entry}
+    # Keep the exact old row in history. A crash before the last write can
+    # leave a duplicate in the plan, never the loss of the only copy.
+    remaining = ''.join(l for l in lines if l not in matches).encode('utf-8')
+    return [(registry, catalog, text.encode('utf-8')), (plan, before, remaining)]
+
+
+def apply_studio_release(changes):
+    for path, before, after in changes:
+        if bounded_bytes(path) != before:
+            raise ValueError("Concurrent documentation edit; original plan row retained")
+        if after != before:
+            atomic(path, after)
+
+
 def card_agent(card_path):
     agent_name = Path(card_path).stem.removeprefix("000_Задачи ").strip()
     agent = next((key for key, value in AGENTS.items() if value == agent_name), agent_name.lower().replace(' ','_'))
@@ -325,6 +415,8 @@ def main(argv=None):
     review.add_argument("--verdict", required=True, choices=["PASS", "PARTIAL", "REVISE", "FAIL", "BLOCKED"])
     review.add_argument("--evidence", required=True)
     review.add_argument("--scope", required=True)
+    review.add_argument("--released", nargs=4, metavar=("ITEM","FEATURE","VERSION","RESULT"),
+                        help="Attest publication after full PASS; move one complete item from plan 37/24 into register 46")
     review.add_argument("--apply", action="store_true")
     render = sub.add_parser("render")
     render.add_argument("--apply", action="store_true")
@@ -364,11 +456,19 @@ def main(argv=None):
                 previous = dict(value)
                 old_history = previous.pop("previous", [])
                 value.update(review=args.verdict + " / " + args.scope, sources={**value['sources'], 'review':ref})
+                changes = studio_release(root, value, args.released) if args.released else []
                 if value != {**previous, 'previous':old_history}:
                     value['previous'] = old_history + [previous]
                 if args.apply:
                     save_record(root, value)
-            output = json.dumps({'id':args.id,'review':value['review'],'applied':args.apply},ensure_ascii=False)+"\n"
+                    if changes:
+                        apply_studio_release(changes)
+            result = {'id':args.id,'review':value['review'],'applied':args.apply}
+            if changes:
+                result['release'] = {'item':args.released[0], 'feature':args.released[1],
+                                     'publication':args.released[2], 'capability':args.released[3],
+                                     'planned_changes':[p.name for p,old,new in changes if old != new]}
+            output = json.dumps(result,ensure_ascii=False)+"\n"
         elif args.command == "render":
             output = json.dumps({'updated':render_indexes(root) if args.apply else [],'apply':args.apply},ensure_ascii=False)+"\n"
         else:

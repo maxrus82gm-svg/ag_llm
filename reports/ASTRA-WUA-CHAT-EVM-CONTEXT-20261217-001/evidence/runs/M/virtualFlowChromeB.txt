@@ -1,0 +1,9 @@
+MOCK CYPHER 56b2b1b593241435fa957643ce2d1cdad4a8656b5c49de1e29bb07ef2b57608c 770
+MOCK CYPHER 273b892da90a6dcb2cee3c8966b570b8c7d142c22288b4245ceb4102cf9199cc 6794
+PASS localStatus
+PASS anchor
+PASS draft
+RESULT {"browser":"chrome","version":"Chrome/159.0.8154.60","toLocal":{"elapsed":478.69999999552965,"requests":[341.1000000014901]},"localStatus":["Qwen Synthetic · Manager 1 / slot-1 · CUDA · — tok/s ▾","Клиент Нейрополис · запрос отправляется выбранной локальной модели.",520,0,2685],"anchor":[2685,2685],"toAPI":{"elapsed":324,"requests":[278.6000000014901]},"draft":true,"ids":["msg_9013315a9c022c3e15baa1455c9df638","msg_901bb22d4030b04ebb87f2813215aa46","msg_cdc7e733c75672feb8d602f3eef05fb2","msg_b9f709ac9cd4b7c43d707004a7a33151","msg_fb6f117c0ac821d91b23d3540dc7ae89","msg_70c967dc70825673981d0b78a1efa593"]}
+
+POST COUNTS 2 1
+PASS 6 unique RAW, 3 attempts, 21 synthetic tokens, restart, other chat empty

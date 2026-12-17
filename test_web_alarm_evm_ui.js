@@ -531,7 +531,7 @@ test('E12 full card: parameter count as given, description box editable by a vis
     const box = h.find(first, e => (e.className || '').startsWith('strengths'));
     assert.deepEqual([box.className, box.textContent], ['strengths editable', 'Сильная сторона.']);
     const second = await h.full(h.cards()[1], mode);
-    assert.equal(h.find(second, e => e.className === 'params').textContent, '— млрд');
+    assert.equal(h.find(second, e => e.className === 'params').textContent, 'Нет данных');
     const empty = h.find(second, e => (e.className || '').startsWith('strengths'));
     assert.equal(empty.className, 'strengths editable placeholder', 'not the operator panel .empty block');
     assert.match(empty.textContent, /Нажмите «Изменить описание»/);
@@ -2155,4 +2155,38 @@ test('H79 a late POST and a cached result never mask a later card outcome in eit
   await b.el('evmCheckSend').onclick(); await settle();
   assert.equal(b.posts('/ultra/model-cards/alpha/check').length, 1);
   assert.match(b.el('evmCheckOutput').textContent, /Answer B/);
+});
+
+test('WEB56 / explicit owner survives restart but a deleted owner stays unavailable',async()=>{
+  const h=await cloudEditor();
+  h.run("globalThis.pref=new Map();localStorage.getItem=k=>pref.get(k)??null;localStorage.setItem=(k,v)=>pref.set(k,v);apiSession.owner='main';publishApiSelection()");
+  h.apiEditor.profile_session='afterRestart';
+  await h.run('syncApiSession()');await settle();
+  assert.equal(h.run('apiSession.owner'),'main');
+  h.run("localStorage.setItem(savedProfileKey(),JSON.stringify({owner:'retired',connection:'old'}))");
+  h.apiEditor.profile_session='nextRestart';
+  await h.run('syncApiSession()');await settle();
+  assert.equal(h.run('apiSession.owner'),'');
+  assert.equal(h.writes().length,0);
+});
+test('WEB56 / dirty state is reversible and independent from another edit',async()=>{
+  const h=await cloudEditor();
+  const initial=h.el('externalApiTimeout').value;
+  typeApi(h,'externalApiTimeout','31');assert.equal(h.run('editor.dirty'),true);
+  typeApi(h,'externalApiTimeout',initial);assert.equal(h.run('editor.dirty'),false);
+  typeApi(h,'externalApiName','Changed name');
+  typeApi(h,'externalApiTimeout','31');
+  typeApi(h,'externalApiTimeout',initial);assert.equal(h.run('editor.dirty'),true);
+  assert.equal(h.writes().length,0);
+});
+test('WEB56 / denied key cannot leave through template and save-on-close',async()=>{
+  const h=await cloudEditor();
+  typeApi(h,'externalApiKey','SYNTHETIC-DENIED');
+  h.onEditorPost=()=>({outcome:'CATALOG_DENIED',models:[],generation_confirmed:false});
+  await h.el('apiCheck').onclick();
+  h.el('externalApiTemplate').value='cloudru';h.el('externalApiTemplate').onchange();
+  assert.equal(h.el('externalApiSave').disabled,true);
+  const leaving=h.run("changeContext(()=>{throw Error('must stay')})");await settle();
+  h.run("editor.decision('save')");assert.equal(await leaving,false);
+  assert.equal(h.writes().length,1);
 });

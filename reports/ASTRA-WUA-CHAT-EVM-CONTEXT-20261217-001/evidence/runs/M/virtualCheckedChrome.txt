@@ -1,0 +1,76 @@
+VERIFIED WIRE 1024648 33acb7c94195dd7fe5edf298c24129c2106b3d0df95a67b93d2a3c5d861bfcdc
+PASS gear
+PASS instant
+PASS settings F5
+PASS drag outside
+PASS backdrop
+PASS externalApiTimeout 4 Enter
+PASS externalApiTimeout 4 Tab
+PASS externalApiTimeout 4 blur
+PASS externalApiTimeout 5 Enter
+PASS externalApiTimeout 5 Tab
+PASS externalApiTimeout 5 blur
+PASS externalApiTimeout 120 Enter
+PASS externalApiTimeout 120 Tab
+PASS externalApiTimeout 120 blur
+PASS externalApiTimeout 121 Enter
+PASS externalApiTimeout 121 Tab
+PASS externalApiTimeout 121 blur
+PASS evmSetDiagLimit 199 Enter
+PASS evmSetDiagLimit 199 Tab
+PASS evmSetDiagLimit 199 blur
+PASS evmSetDiagLimit 200 Enter
+PASS evmSetDiagLimit 200 Tab
+PASS evmSetDiagLimit 200 blur
+PASS evmSetDiagLimit 4000 Enter
+PASS evmSetDiagLimit 4000 Tab
+PASS evmSetDiagLimit 4000 blur
+PASS evmSetDiagLimit 4001 Enter
+PASS evmSetDiagLimit 4001 Tab
+PASS evmSetDiagLimit 4001 blur
+ACCEPT SETTINGS
+
+chrome synthetic_model_post_count 3
+PASS 2 chats / 3 synthetic provider posts / 3 attempts / 5 saved messages
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 61009)
+Traceback (most recent call last):
+  File "<scratch>\checked\web_alarm\server.py", line 1644, in _run_inner
+    self._ultra_chat_request(path)
+  File "<scratch>\checked\web_alarm\server.py", line 1414, in _ultra_chat_request
+    self._send_json(200, {'ultra_chat': access.capability(), 'turn_test': turn_test})
+  File "<scratch>\checked\web_alarm\server.py", line 1278, in _send_json
+    self.wfile.write(raw)
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 436, in handle
+    self.handle_one_request()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "<scratch>\checked\web_alarm\server.py", line 1697, in do_GET
+    self._run()
+  File "<scratch>\checked\web_alarm\server.py", line 1609, in _run
+    self._run_inner()
+  File "<scratch>\checked\web_alarm\server.py", line 1684, in _run_inner
+    self._send_json(
+  File "<scratch>\checked\web_alarm\server.py", line 1277, in _send_json
+    self.end_headers()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 538, in end_headers
+    self.flush_headers()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
+----------------------------------------

@@ -1,0 +1,30 @@
+{
+  "defined": "2026-12-17T02:07:23.749652+05:00",
+  "source": "dd1e3526d6ff4f541c37e023d21d5455f0dd6a5c052efb690e7657d7da0fe4c0",
+  "driver": "60763ac352a5d45c517d0adc5a1ba6b3173c835163deb937f9229b198ac4270e",
+  "condition": "serial only after other suites, both browsers with fresh temporary profiles, same source and injected failure, no background tests",
+  "expected": "224 previous RAW IDs unchanged, F5 during one POST, dedicated CDP GET abort, accepted user id and one final pair, fresh draft, 1 model request, 1 accounting",
+  "labels": [
+    "edgereleaseBenchNetworkChromeT01",
+    "edgereleaseBenchNetworkChromeT02",
+    "edgereleaseBenchNetworkChromeT03",
+    "edgereleaseBenchNetworkChromeT04",
+    "edgereleaseBenchNetworkChromeT05",
+    "edgereleaseBenchNetworkChromeT06",
+    "edgereleaseBenchNetworkChromeT07",
+    "edgereleaseBenchNetworkChromeT08",
+    "edgereleaseBenchNetworkChromeT09",
+    "edgereleaseBenchNetworkChromeT10",
+    "edgereleaseBenchNetworkEdgeT01",
+    "edgereleaseBenchNetworkEdgeT02",
+    "edgereleaseBenchNetworkEdgeT03",
+    "edgereleaseBenchNetworkEdgeT04",
+    "edgereleaseBenchNetworkEdgeT05",
+    "edgereleaseBenchNetworkEdgeT06",
+    "edgereleaseBenchNetworkEdgeT07",
+    "edgereleaseBenchNetworkEdgeT08",
+    "edgereleaseBenchNetworkEdgeT09",
+    "edgereleaseBenchNetworkEdgeT10"
+  ],
+  "note": "T01–T10 reservations after bounded writer read fix. Original labels and order retained, no T-series run yet."
+}

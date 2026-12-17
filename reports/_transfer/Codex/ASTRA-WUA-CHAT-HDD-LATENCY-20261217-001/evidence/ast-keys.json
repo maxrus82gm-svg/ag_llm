@@ -1,0 +1,14 @@
+{
+  "web_alarm.turn_service": {
+    "old": "e0d651be834650eb157eb700287a2cf8fcdfacea09a95721d3e9ee020b8972ee",
+    "new": "62116d934978710d19ded3ef221c2847e20ae282858c20db472a5062897886e2",
+    "reason": "Одна начальная запись ACCEPTING и одна проверка журнала перед резервом. Проверки SENT и запись ответа сохранены.",
+    "section": "policy_gates"
+  },
+  "web_alarm.ordinary_provider": {
+    "old": "69dac75eab99254b0b4812892af60dd3f3480ebf3c3df7b762a62b6f1a60f867",
+    "new": "c7265047fa1555eba80c456f85c57564cc0ebe5bc8ecd157e665349d576128c7",
+    "reason": "Выбор модели проверяет профиль один раз, сохраняет его атомарно и обращается к Client для локальной модели.",
+    "section": "policy_gates"
+  }
+}

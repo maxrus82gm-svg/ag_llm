@@ -1,0 +1,715 @@
+--- a/rt002_multimodel_reconciliation.json
++++ b/rt002_multimodel_reconciliation.json
+@@ -68,9 +68,9 @@
+     "turn_service.py": "3c313d23ed9187e6121a00e1070611830ec37eee3e49095ece1abb96af0c9368"
+   },
+   "policy_gates": {
+-    "web_alarm.ordinary_provider": "69dac75eab99254b0b4812892af60dd3f3480ebf3c3df7b762a62b6f1a60f867",
++    "web_alarm.ordinary_provider": "c7265047fa1555eba80c456f85c57564cc0ebe5bc8ecd157e665349d576128c7",
+     "web_alarm.ordinary_chat_bridge": "32273d4d32fe2104cd9045f1e655e26bf5d1a8b43ab4ad1f9cf23575996d3512",
+-    "web_alarm.turn_service": "e0d651be834650eb157eb700287a2cf8fcdfacea09a95721d3e9ee020b8972ee",
++    "web_alarm.turn_service": "62116d934978710d19ded3ef221c2847e20ae282858c20db472a5062897886e2",
+     "web_alarm.ultra_chat": "0edeaedcd0c767824271d065232c3410416eb3a82fab95e26ecc454e25f271ab",
+     "gigachat_admission": "c902f1faf5e810117284d92d0861fdfd44f131d19cb5fcc72599f085650428ce",
+     "gigachat_runtime": "2c59e7eafab91e441b16e88669e4f6989a5d1f13efe558250b95e44687dfc6b6",
+--- a/run_store.py
++++ b/run_store.py
+@@ -262,56 +262,69 @@
+     index["revision"] = revision
+ 
+ 
++def _ensure_task_entry(index: dict, task_block_id: str, chat_id: str | None) -> tuple[dict, bool]:
++    entry = index["tasks"].get(task_block_id)
++    if entry is not None:
++        if entry.get("chat_id") != chat_id:
++            raise ValueError("Task index identity mismatch")
++        return entry, False
++    number = int(index["next_task_number"])
++    entry = {"display_id": f"T-{number:03d}", "task_block_id": task_block_id,
++             "chat_id": chat_id, "runs": []}
++    index["tasks"][task_block_id] = entry
++    index["next_task_number"] = number + 1
++    return entry, True
++
++
+ def ensure_task_index_entry(workspace_root: str | Path, task_block_id: str,
+                             chat_id: str | None) -> dict:
+     _safe(task_block_id)
+-    safe_chat = _safe(chat_id)
+-    with _index_lock(workspace_root):  # read, number and publish as one step (P9)
++    _safe(chat_id)
++    with _index_lock(workspace_root):
+         index = load_workspace_run_index(workspace_root)
+-        entry = index["tasks"].get(task_block_id)
+-        if entry is None:
+-            number = int(index["next_task_number"])
+-            entry = {"display_id": f"T-{number:03d}", "task_block_id": task_block_id,
+-                     "chat_id": chat_id, "runs": []}
+-            index["tasks"][task_block_id] = entry
+-            index["next_task_number"] = number + 1
++        entry, created = _ensure_task_entry(index, task_block_id, chat_id)
++        if created:
+             _save_index(workspace_root, index)
+-        elif entry.get("chat_id") != chat_id:
+-            raise ValueError("Task index identity mismatch")
+     return copy.deepcopy(entry)
+ 
+ 
+ def run_storage_dir(workspace_root: str | Path, chat_id: str | None,
+                     run_id: str) -> Path:
+     return _checked_path(audit_root(workspace_root) / _safe(chat_id) / _safe(run_id), directory=True)
++
++
++def _ensure_run_entry(index: dict, run_id: str, task_block_id: str,
++                      chat_id: str | None) -> tuple[dict, bool]:
++    entry = index["runs"].get(run_id)
++    if entry is not None:
++        if entry.get("task_block_id") != task_block_id or entry.get("chat_id") != chat_id:
++            raise ValueError("Run index identity mismatch")
++        return entry, False
++    number = int(index["next_run_number"])
++    summary = (Path(_safe(chat_id)) / _safe(run_id) / "summary.json").as_posix()
++    entry = {"display_id": f"R-{number:03d}", "run_id": run_id,
++             "task_block_id": task_block_id, "chat_id": chat_id,
++             "run_status": "RUNNING", "final_audit": "PENDING",
++             "storage_version": 2, "summary_path": summary}
++    index["runs"][run_id] = entry
++    index["next_run_number"] = number + 1
++    task = index["tasks"][task_block_id]
++    if run_id not in task["runs"]:
++        task["runs"].append(run_id)
++    return entry, True
+ 
+ 
+ def ensure_run_index_entry(workspace_root: str | Path, run_id: str,
+                            task_block_id: str, chat_id: str | None) -> dict:
+     _safe(run_id)
+     _safe(chat_id)
+-    with _index_lock(workspace_root):  # the task and its run in one step; the nested task call re-enters (P9)
+-        task = ensure_task_index_entry(workspace_root, task_block_id, chat_id)
++    with _index_lock(workspace_root):
++        ensure_task_index_entry(workspace_root, task_block_id, chat_id)
+         index = load_workspace_run_index(workspace_root)
+-        entry = index["runs"].get(run_id)
+-        if entry is None:
+-            number = int(index["next_run_number"])
+-            summary = (Path(_safe(chat_id)) / _safe(run_id) / "summary.json").as_posix()
+-            entry = {"display_id": f"R-{number:03d}", "run_id": run_id,
+-                     "task_block_id": task_block_id, "chat_id": chat_id,
+-                     "run_status": "RUNNING", "final_audit": "PENDING",
+-                     "storage_version": 2, "summary_path": summary}
+-            index["runs"][run_id] = entry
+-            index["next_run_number"] = number + 1
+-            task_entry = index["tasks"][task_block_id]
+-            if run_id not in task_entry["runs"]:
+-                task_entry["runs"].append(run_id)
++        entry, created = _ensure_run_entry(index, run_id, task_block_id, chat_id)
++        if created:
+             _save_index(workspace_root, index)
+-        elif (entry.get("task_block_id") != task_block_id
+-              or entry.get("chat_id") != chat_id):
+-            raise ValueError("Run index identity mismatch")
+-        directory = run_storage_dir(workspace_root, chat_id, run_id)
+-        _checked_path(directory, directory=True, create=True)
++        _checked_path(run_storage_dir(workspace_root, chat_id, run_id), directory=True, create=True)
+     return copy.deepcopy(entry)
+ 
+ 
+@@ -408,10 +421,30 @@
+ 
+ 
+ def create_run_summary(workspace_root: str | Path, workspace_id: str,
+-                       chat_id: str | None, task_block_id: str, run_id: str) -> dict:
+-    with _index_lock(workspace_root):  # index entries and the summary they point to as one step (P9)
+-        task = ensure_task_index_entry(workspace_root, task_block_id, chat_id)
+-        run = ensure_run_index_entry(workspace_root, run_id, task_block_id, chat_id)
++                       chat_id: str | None, task_block_id: str, run_id: str,
++                       *, initial_turn: dict | None = None) -> dict:
++    if initial_turn is not None and (
++            type(initial_turn) is not dict or initial_turn.get("state") != "ACCEPTING"
++            or initial_turn.get("workspace_id") != workspace_id or initial_turn.get("chat_id") != chat_id
++            or initial_turn.get("task_block_id") != task_block_id or initial_turn.get("run_id") != run_id):
++        raise ValueError("Invalid initial Turn")
++    with _index_lock(workspace_root):
++        if initial_turn is None:
++            task = ensure_task_index_entry(workspace_root, task_block_id, chat_id)
++            run = ensure_run_index_entry(workspace_root, run_id, task_block_id, chat_id)
++        else:
++            _safe(task_block_id)
++            _safe(chat_id)
++            _safe(run_id)
++            index = load_workspace_run_index(workspace_root)
++            task, task_created = _ensure_task_entry(index, task_block_id, chat_id)
++            run, run_created = _ensure_run_entry(index, run_id, task_block_id, chat_id)
++            if task_created and not run_created:
++                raise ValueError("Existing Run is missing its task")
++            if run_created:
++                # One committed revision names both parts of the new Turn.
++                _save_index(workspace_root, index)
++            _checked_path(run_storage_dir(workspace_root, chat_id, run_id), directory=True, create=True)
+         summary = {"schema_version": 2, "workspace_id": workspace_id,
+                    "chat_id": chat_id, "task_block_id": task_block_id,
+                    "task_display_id": task["display_id"], "run_id": run_id,
+@@ -419,7 +452,12 @@
+                    "final_audit": "PENDING", "api_requests": 0, "tool_calls": 0,
+                    "usage": empty_usage_summary(),
+                    "provider_accounting": empty_provider_accounting_summary()}
+-        _atomic_json(run_storage_dir(workspace_root, chat_id, run_id) / "summary.json", summary)
++        path = run_storage_dir(workspace_root, chat_id, run_id) / "summary.json"
++        if initial_turn is not None:
++            if os.path.lexists(path):
++                raise FileExistsError("Initial Turn already has a summary")
++            summary["turn"] = copy.deepcopy(initial_turn)
++        _atomic_json(path, summary)
+     return summary
+ 
+ 
+--- a/test_web_alarm_ordinary_admission.py
++++ b/test_web_alarm_ordinary_admission.py
+@@ -75,6 +75,80 @@
+         self.assertEqual(page['usage_summary']['known']['reasoning_tokens'], 3)
+         self.assertEqual(ledger.recover().attempts[0].state, policy.KNOWN_TERMINAL)
+ 
++    def test_initial_turn_publishes_task_and_run_once(self):
++        wa, cid, root, wid, ledger = self.project()
++        body = self.body('single index revision')
++        from web_alarm.turn_service import identities
++        ids = identities(wid, cid, body['idempotency_key'])
++        writes = []
++        atomic_json = runs._atomic_json
++
++        def observe(path, value, **kw):
++            if path.name == 'index.json' and not any(kind == 'summary' for kind, _ in writes):
++                entry = value['runs'].get(ids['run_id'])
++                task = value['tasks'].get(ids['task_block_id'])
++                self.assertIsNotNone(entry)
++                self.assertEqual(task['runs'], [ids['run_id']])
++                writes.append(('index', value['revision']))
++            if path.name == 'summary.json' and not any(kind == 'summary' for kind, _ in writes):
++                writes.append(('summary', value.get('turn', {}).get('state')))
++            return atomic_json(path, value, **kw)
++
++        with patch.object(runs, '_atomic_json', observe):
++            turn = self.service.submit_turn(wa, cid, body)
++        self.assertEqual(turn['state'], 'SUCCEEDED')
++        self.assertEqual([kind for kind, _ in writes], ['index', 'summary'])
++        self.assertEqual(writes[-1][1], 'ACCEPTING')
++        self.assertEqual(len(ledger.recover().attempts), 1)
++
++    def test_retry_after_interrupted_initial_index_or_summary_has_one_send(self):
++        from web_alarm.turn_service import identities
++        for kind in ('index.json', 'summary.json'):
++            for after_write in (False, True):
++                with self.subTest(kind=kind, after_write=after_write):
++                    wa, cid, root, wid, ledger = self.project()
++                    body = self.body('initial publication crash')
++                    ids = identities(wid, cid, body['idempotency_key'])
++                    atomic_json = runs._atomic_json
++                    interrupted = False
++
++                    def crash(path, value, **kw):
++                        nonlocal interrupted
++                        intended = (ids['run_id'] in value.get('runs', {}) if kind == 'index.json'
++                                    else value.get('turn', {}).get('state') == 'ACCEPTING')
++                        if path.name == kind and intended and not interrupted:
++                            interrupted = True
++                            if after_write:
++                                atomic_json(path, value, **kw)
++                            raise PowerLoss()
++                        return atomic_json(path, value, **kw)
++
++                    with patch.object(_FixtureTransport, 'send_bytes') as send:
++                        with patch.object(runs, '_atomic_json', crash):
++                            with self.assertRaises(PowerLoss):
++                                self.service.submit_turn(wa, cid, body)
++                        send.assert_not_called()
++                    self.assertTrue(interrupted)
++                    self.assertEqual(ledger.recover().attempts, ())
++                    self.assertEqual(core.load_chat_messages(root, cid), [])
++                    index = runs.load_workspace_run_index(root)
++                    task = index['tasks'].get(ids['task_block_id'])
++                    entry = index['runs'].get(ids['run_id'])
++                    self.assertEqual(task is None, entry is None)
++                    if task is not None:
++                        self.assertEqual(task['runs'], [ids['run_id']])
++                    if kind == 'summary.json' and after_write:
++                        with self.assertRaises(UltraChatError) as refused:
++                            self.service.submit_turn(wa, cid, {**body, 'text': 'different input'})
++                        self.assertEqual(refused.exception.code, 'idempotency_conflict')
++                    result = self.service.submit_turn(wa, cid, body)
++                    self.assertEqual(result['state'], 'SUCCEEDED')
++                    with patch.object(_FixtureTransport, 'send_bytes') as send:
++                        self.assertEqual(self.service.submit_turn(wa, cid, body), result)
++                        send.assert_not_called()
++                    self.assertEqual(len(ledger.recover().attempts), 1)
++                    self.assertEqual(len(core.load_chat_messages(root, cid)), 2)
++
+     def test_s2_deny_is_zero_send_failed_zero_usage_attempts(self):
+         wa, cid, _, _, ledger = self.project()
+         raw = bridge.offline_policy(); raw['ordinary'] = {'mode': 'DENY'}
+--- a/test_web_alarm_ordinary_application.py
++++ b/test_web_alarm_ordinary_application.py
+@@ -208,6 +208,31 @@
+             models = service.capability()["models"]
+             self.assertEqual([m["model_id"] for m in models].count(self.model), 1)
+             self.assertEqual(next(m for m in models if m["model_id"] == self.model)["availability"], "NOT_APPROVED")
++
++    def test_model_selection_revalidates_once_without_client_refresh_and_reads_back(self):
++        server, read, write, base, ws, cid = self.app(factory=False)
++        server.web_alarm_launch = SimpleNamespace(standard=True)
++        server.web_alarm_instance = {'profile': 'standard'}
++        self.api.model_cards.save_external_api(dict(base_revision=self.api.model_cards.external_api()['revision'],
++            title='Synthetic external connection', api_key='SYNTHETIC-only-90', timeout_seconds=30))
++        service = server.web_alarm_ultra_chat
++        self.assertEqual(self.http(server, 'POST', base + '/model', {'model_ref': MODEL_ID}, write)[0], 200)
++        root, wid = service._writable_workspace(core, ws)
++        from ultra_budget_ledger import BudgetLedger
++        original_index = BudgetLedger(root, wid).recover()
++        with patch.object(service, '_ensure_standard_transport', wraps=service._ensure_standard_transport) as client:
++            with patch.object(service, '_cloudru_ready', wraps=service._cloudru_ready) as ready:
++                status, saved = self.http(server, 'POST', base + '/model', {'model_ref': self.model}, write)
++                self.assertEqual(status, 200, saved)
++                self.assertTrue(saved['enrolled'] and saved['persisted'] and saved['enabled'])
++                self.assertEqual(saved['model_ref'], self.model)
++                ready.assert_called_once_with(self.model)
++            current = self.http(server, 'GET', base + '/model', headers=read)[1]
++            self.assertEqual(current, saved)
++            client.assert_not_called()
++        self.assertEqual(BudgetLedger(root, wid).recover(), original_index)
++        self.assertEqual(core.load_chat_messages(root, cid), [])
++        self.assertEqual(self.calls, [])
+ 
+     def test_disabled_external_model_keeps_history_and_refuses_new_send(self):
+         server, read, write, base, _, _ = self.app()
+--- a/test_web_alarm_ultra_chat_ui.js
++++ b/test_web_alarm_ultra_chat_ui.js
+@@ -3523,3 +3523,64 @@
+   assert.equal(field.value,'subsequent draft');
+   assert.equal(storage.get(scope+'.draft'),'subsequent draft');
+ });
++
++test('STANDARD shows the pending model save and waits for durable confirmation before changing the selected model',async()=>{
++  let finish;
++  const url='/ultra/chat/workspaces/ws_a/chats/chat_a/model';
++  const routes=ordinaryRoutes(true,{[url]:opts=>opts.method==='POST'?
++    new Promise(resolve=>{finish=resolve}):{model_ref:'gigachat_2_pro',persisted:true}});
++  const access=routes['/ui/ultra-chat/capability'];
++  routes['/ui/ultra-chat/capability']=()=>{
++    const result=access();
++    result.turn_test.models.push({model_id:'gigachat_ultra',display_name:'GigaChat Ultra'});
++    return result;
++  };
++  const h=harness({routes});await settle();
++  h.el('chatInput').value='следующий вопрос';h.el('chatInput').oninput();
++  await h.el('chatModelPick').onclick();
++  const link=h.el('chatModelMenu').children.find(x=>x.getAttribute('data-model-id')==='gigachat_ultra');
++  const save=link.onclick();await settle();
++  assert.equal(h.run('chatTurn.model'),'gigachat_2_pro');
++  assert.equal(h.el('chatModelPick').getAttribute('aria-busy'),'true');
++  assert.match(h.el('chatModelSaving').textContent,/Сохраняем выбор/);
++  finish({model_ref:'gigachat_ultra',persisted:true,enrolled:true});await save;
++  assert.equal(h.run('chatTurn.model'),'gigachat_ultra');
++  assert.equal(h.el('chatModelPick').getAttribute('aria-busy'),null);
++  assert.equal(h.el('chatModelSaving').textContent,'');
++  assert.equal(h.el('chatModelError').textContent,'');
++  assert.equal(h.el('chatInput').value,'следующий вопрос');
++});
++
++test('Repainting a long draft or switching models reuses its UTF-8 and JSON sizes',async()=>{
++  const h=harness({routes:ordinaryRoutes()});await settle();
++  const draft=('Aя🌱"\\\n').repeat(20000)+'\ud800';
++  const limit={standard:true,question_bytes:2e6,http_bytes:3e6,usage:{envelope:13}};
++  const field=h.el('chatInput');
++  field.value=draft;
++  h.context.syntheticDraft=draft;
++  h.context.syntheticLimits=limit;
++  let largeEncodes=0;
++  h.context.TextEncoder=class {
++    encode(value){
++      if(value.length>100000)largeEncodes++;
++      return Buffer.from(value,'utf8');
++    }
++  };
++  const expected=model=>Buffer.byteLength(JSON.stringify({idempotency_key:'0'.repeat(36),text:draft,model_ref:model}),'utf8');
++  for(const model of ['gigachat_2_pro','gigachat_ultra','cloudru_other_for_size']){
++    h.run('chatTurn.model='+JSON.stringify(model));
++    for(let i=0;i<4;i++){
++      const stats=h.run('draftMeasure(syntheticDraft,syntheticLimits)');
++      assert.equal(stats.used,Buffer.byteLength(draft,'utf8'));
++      assert.equal(stats.http,expected(model));
++      assert.equal(stats.request,13+Buffer.byteLength(JSON.stringify(draft),'utf8')-2);
++      assert.equal(stats.problem,null);
++      h.run('updateDraftMeter()');
++    }
++  }
++  assert.equal(largeEncodes,2);
++  assert.match(h.el('chatByteCount').textContent,new RegExp('^'+Array.from(draft).length+' симв[.]'));
++  h.context.syntheticDraft=draft+'я';
++  assert.equal(h.run('draftMeasure(syntheticDraft,syntheticLimits).used'),Buffer.byteLength(draft,'utf8')+2);
++  assert.equal(largeEncodes,4);
++});
+--- a/web_alarm/ordinary_provider.py
++++ b/web_alarm/ordinary_provider.py
+@@ -844,78 +844,91 @@
+             return session.approval.contracts[0].model_id
+         return MODEL_ID
+ 
++    def _selectable_local_models(self):
++        if self._colibri_standard:
++            catalog = self._standard_catalog()
++            return {target['target_id'] for target in catalog['targets']
++                    if target['status'] == 'READY' and target['instance_id']
++                    and 'chat' in target['allowed_operations']} if catalog else set()
++        self._ensure_standard_transport()
++        if self._colibri_transport is None:
++            return set()
++        registry, _, _ = self._api.ultra_connections.registry_snapshot()
++        return {spec.model_id for spec in registry.list_model_specs() if spec.is_local and spec.enabled}
++
+     def chat_model(self, wa_workspace_id, chat_id, update=...):
+-        # A remote Client refresh is only needed when resolving a local selection.
+-        need_local = update is ... or (type(update) is dict and type(update.get('model_ref')) is str
+-                                       and update['model_ref'].startswith('tgt_'))
+-        if need_local:
+-            self._ensure_standard_transport()
+-        allowed = {m.model_id for m in list_model_specs() if m.enabled and m.provider == 'gigachat' and not m.is_local}
+-        def cloud_ready(mid):
+-            return type(mid) is str and mid.startswith("cloudru_") and self._cloudru_ready(mid) is not None
+-        if type(update) is dict and cloud_ready(update.get("model_ref")):
+-            allowed.add(update["model_ref"])
+-        local_ids=set()
+-        if need_local and self._colibri_transport is not None:
+-            if self._colibri_standard:
+-                catalog=self._standard_catalog()
+-                local_ids={t['target_id'] for t in catalog['targets'] if t['status']=='READY'
+-                    and t['instance_id'] and 'chat' in t['allowed_operations']} if catalog else set()
+-            else:
+-                reg,_,_=self._api.ultra_connections.registry_snapshot()
+-                local_ids={s.model_id for s in reg.list_model_specs() if s.is_local and s.enabled}
+-        if update is not ... and (type(update) is not dict or set(update) != {'model_ref'}
+-                or type(update['model_ref']) is not str or update['model_ref'] not in allowed|local_ids
+-                or self._api is not None
+-                and not self._api.model_cards.is_enabled(update['model_ref'])):
++        import re
++        from ultra_budget_ledger import BudgetLedger, LedgerDenied
++        from .turn_service import read_chat_snapshot
++
++        saving = update is not ...
++        if saving and (type(update) is not dict or set(update) != {'model_ref'}
++                       or type(update['model_ref']) is not str):
+             raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
+         core = _core()
+         root, wid = self._writable_workspace(core, wa_workspace_id)
+-
+-        def projection(metadata, enrolled):
+-            selected = metadata.get("ordinary_chat_model", self._default_model()) if update is ... else update["model_ref"]
+-            import re
+-            saved_local = type(selected) is str and re.fullmatch(r"tgt_[a-f0-9]{64}", selected)
+-            saved_cloud = type(selected) is str and (selected == CLOUDRU_MODEL_ID or re.fullmatch(r"cloudru_[0-9a-f]{64}", selected))
+-            cloudru_ready = cloud_ready(selected) if saved_cloud else False
+-            if selected not in allowed and not saved_local and not saved_cloud:
++        allowed = {spec.model_id for spec in list_model_specs()
++                   if spec.enabled and spec.provider == 'gigachat' and not spec.is_local}
++
++        def ledger_available(*, enroll=False):
++            if self._factory._fixture is not None:
++                return True
++            ledger = BudgetLedger(root, wid)
++            try:
++                try:
++                    ledger._load()  # The caller already holds and verifies this Workspace lock.
++                except FileNotFoundError:
++                    if not enroll:
++                        return False
++                    # Only an explicit user choice can enroll a fresh audit.
++                    # initialize checks the marker and refuses adoption of older facts.
++                    ledger.initialize()
++                return True
++            except (LedgerDenied, OSError, ValueError, TypeError, core.StorageReadError, core.StorageWriteError):
++                return False
++
++        def is_enabled(model):
++            return self._api is None or self._api.model_cards.is_enabled(model)
++
++        def project(model, persisted, enrolled, enabled, availability=None):
++            view = {'model_ref': model, 'persisted': persisted, 'enabled': enabled, 'enrolled': enrolled}
++            if availability is not None:
++                view['availability'] = availability
++            return view
++
++        if not saving:
++            with read_chat_snapshot(root, wid, chat_id) as metadata:
++                model = metadata.get('ordinary_chat_model', self._default_model())
++                persisted = 'ordinary_chat_model' in metadata
++                enrolled = ledger_available()
++            # Catalog discovery is only needed for a local model. It can wait
++            # on Client, so do it after releasing the Workspace read lock.
++            if isinstance(model, str) and re.fullmatch(r'tgt_[a-f0-9]{64}', model):
++                available = 'AVAILABLE' if model in self._selectable_local_models() else 'UNAVAILABLE'
++                return project(model, persisted, enrolled, is_enabled(model), available)
++            if isinstance(model, str) and (model == CLOUDRU_MODEL_ID or re.fullmatch(r'cloudru_[0-9a-f]{64}', model)):
++                ready = self._cloudru_ready(model) is not None
++                return project(model, persisted, enrolled, ready, 'AVAILABLE' if ready else 'NOT_APPROVED')
++            if not isinstance(model, str) or model not in allowed:
+                 raise UltraChatError(409, "ordinary_model_invalid", "Saved model requires review")
+-            return {"model_ref": selected, "persisted": "ordinary_chat_model" in metadata or update is not ...,
+-                    "enabled": cloudru_ready if saved_cloud else self._api is None or self._api.model_cards.is_enabled(selected),
+-                    "enrolled": enrolled,
+-                    **({"availability": "AVAILABLE" if selected in local_ids else "UNAVAILABLE"} if saved_local else {}),
+-                    **({"availability": "AVAILABLE" if cloudru_ready else "NOT_APPROVED"} if saved_cloud else {})}
+-
+-        if update is ...:
+-            from .turn_service import read_chat_snapshot
+-            with read_chat_snapshot(root, wid, chat_id) as metadata:
+-                enrolled = True
+-                if self._factory._fixture is None:
+-                    from ultra_budget_ledger import BudgetLedger, LedgerDenied
+-                    try:
+-                        # Verify existing ledger facts without obtaining its writer lock.
+-                        BudgetLedger(root, wid)._load()
+-                    except (LedgerDenied, OSError, ValueError, TypeError, core.StorageWriteError):
+-                        enrolled = False
+-                return projection(metadata, enrolled)
++            return project(model, persisted, enrolled, is_enabled(model))
++
++        model = update['model_ref']
++        local = model.startswith('tgt_')
++        cloud = model.startswith('cloudru_')
++        local_ready = local and model in self._selectable_local_models()
++        if not (model in allowed or local_ready or cloud):
++            raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
+         try:
+             with core._existing_workspace_writer(root, wid) as writer:
+                 parts, metadata = core._require_chat_for_write(writer, chat_id)
+-                enrolled = True
+-                if self._factory._fixture is None:
+-                    # Explicit model selection is the local consent point to
+-                    # initialize an empty audit, preserving existing evidence.
+-                    from ultra_budget_ledger import BudgetLedger, LedgerDenied
+-                    try:
+-                        BudgetLedger(root, wid).initialize()
+-                    except LedgerDenied:
+-                        enrolled = False
+-                view = projection(metadata, enrolled)
+-                selected = view["model_ref"]
+-                if metadata.get('ordinary_chat_model') != selected:
+-                    core._replace_verified(writer.anchor, parts + ("metadata.json",),
+-                        _chat_metadata_bytes(core, {**metadata, "ordinary_chat_model": selected}))
+-                return view
++                if not is_enabled(model) or (cloud and self._cloudru_ready(model) is None):
++                    raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
++                enrolled = ledger_available(enroll=True)
++                if metadata.get('ordinary_chat_model') != model:
++                    core._replace_verified(writer.anchor, parts + ('metadata.json',),
++                        _chat_metadata_bytes(core, {**metadata, 'ordinary_chat_model': model}))
++                return project(model, True, enrolled, True, 'AVAILABLE' if local or cloud else None)
+         except (core.StorageWriteError, core.ChatNotFoundError, OSError, ValueError):
+             raise UltraChatError(503, "ordinary_model_unavailable", "Chat model could not be verified") from None
+ 
+@@ -943,7 +956,6 @@
+             active = self._owners.get((wid, chat_id))
+             if active is not None and active[3] == 'agent-read-offline:v1':
+                 raise UltraChatError(409, 'test_chat_busy', 'Wait for the active agent Turn')
+-        local_transport_problem = self._ensure_standard_transport()
+         if type(body) is not dict or set(body) != {"idempotency_key", "model_ref", "text"}:
+             raise UltraChatError(400, "invalid_turn_request", "Expected model, text and retry key")
+         registry_allowed = {m.model_id for m in list_model_specs() if m.enabled and m.provider == 'gigachat' and not m.is_local}
+@@ -952,6 +964,7 @@
+         local=type(ref) is str and re.fullmatch(r"tgt_[a-f0-9]{64}",ref) is not None
+         if type(ref) is not str or (ref not in registry_allowed and not local):
+             raise UltraChatError(400, "ordinary_model_not_allowed", "Select the admitted model")
++        local_transport_problem = self._ensure_standard_transport() if local else None
+         if local and self._colibri_transport is None:
+             # Only a previously accepted local Turn may be replayed read-only.
+             from .turn_service import KEY, TurnService, identities
+@@ -1049,7 +1062,7 @@
+             raise UltraChatError(400, "invalid_turn_request", "Expected model, text and retry key")
+         root, wid = self._writable_workspace(_core(), wa_workspace_id)
+         reader = self._turns_for(root, wid, chat_id)
+-        with reader._read_session(root, wid, chat_id):
++        with reader._read_session(root, wid, chat_id) as metadata:
+             turn_id = identities(wid, chat_id, body["idempotency_key"])["turn_id"]
+             try:
+                 previous = reader._load(root, wid, chat_id, turn_id)
+@@ -1063,6 +1076,7 @@
+                         or previous["request_sha256"] != _digest({**body, **refs})):
+                     raise UltraChatError(409, "idempotency_conflict", "Retry key belongs to another request")
+                 return self._application_view(reader._view(root, previous))
++            selected = metadata.get("ordinary_chat_model", self._default_model())
+         pin = self._cloudru_ready(body["model_ref"])
+         if pin is None:
+             if body["model_ref"] != CLOUDRU_MODEL_ID:
+@@ -1073,8 +1087,7 @@
+             raise UltraChatError(409, "cloudru_turn_changed", "Cloud.ru profile changed")
+         if key in body["text"]:
+             raise UltraChatError(400, "invalid_turn_request", "The message contains a credential")
+-        selected = self.chat_model(wa_workspace_id, chat_id)
+-        if selected["model_ref"] != body["model_ref"] or not selected["enabled"]:
++        if selected != body["model_ref"]:
+             raise UltraChatError(409, "ordinary_model_selection_changed", "Select the available Cloud.ru model")
+         result = super().submit_turn(wa_workspace_id, chat_id, body)
+         return self._publish_card_result(body, result, False)
+@@ -1281,7 +1294,7 @@
+                            colibri_scope=scope),STANDARD_CONFIG_REF
+ 
+     def _prepare_standard_turn(self, wa_workspace_id, chat_id, body):
+-        from .turn_service import TurnService
++        from .turn_service import TurnService, read_chat_snapshot
+         from ultra_budget_ledger import BudgetLedger, LedgerDenied
+ 
+         root, wid = self._writable_workspace(_core(), wa_workspace_id)
+@@ -1298,9 +1311,9 @@
+         if connection in ('INACTIVE', 'BLOCKED'):
+             reason = reason or 'user_permission_required'
+             raise UltraChatError(403, 'ordinary_real_hold', 'GigaChat: ' + reason, reason=reason)
+-        selected = self.chat_model(wa_workspace_id, chat_id)
+-        if selected['model_ref'] != body['model_ref']:
+-            raise UltraChatError(409, 'ordinary_model_selection_changed', 'Chat model changed; reload the saved selection')
++        with read_chat_snapshot(root, wid, chat_id) as metadata:
++            if metadata.get('ordinary_chat_model', self._default_model()) != body['model_ref']:
++                raise UltraChatError(409, 'ordinary_model_selection_changed', 'Chat model changed; reload the saved selection')
+         try:
+             BudgetLedger(root, wid).initialize()
+         except LedgerDenied:
+--- a/web_alarm/turn_service.py
++++ b/web_alarm/turn_service.py
+@@ -1090,13 +1090,13 @@
+                 permit = self._agent_binding.check(root, workspace_id, chat_id)
+                 snapshot = dict(model=body['model_ref'], scope=permit['scope'], revision=permit['revision'],
+                                 context=self._agent_context_loader())
+-            if summary is None:
+-                # A crash here has accepted no body/RAW yet; a retry can finish the empty reservation.
++            create_with_turn = summary is None and offline and self._ordinary()
++            if summary is None and not create_with_turn:
+                 runs.create_run_summary(root, workspace_id, chat_id, ids['task_block_id'], ids['run_id'])
+                 summary = runs.load_run_summary(root, ids['run_id'], chat_id)
+-            else:
+-                if summary.get('workspace_id') != workspace_id: raise ValueError('Foreign RUN')
+-            if summary.get('turn') is None:
++            if not create_with_turn and (not isinstance(summary, dict) or summary.get('workspace_id') != workspace_id):
++                raise ValueError('Missing or foreign RUN')
++            if create_with_turn or summary.get('turn') is None:
+                 turn = dict(schema_version=1,workspace_id=workspace_id,chat_id=chat_id,**ids,
+                             idempotency_key=body['idempotency_key'],request_sha256=_digest(body),
+                             references=dict(REFERENCES),state='ACCEPTING',cancel_requested=False)
+@@ -1115,7 +1115,13 @@
+                 elif local:
+                     turn.update(schema_version=3, prepared=snapshot, references={k: body[k] for k in REFERENCES})
+                     turn['binding_sha256'] = self._binding(turn)
+-                self._save(root,turn)
++                if create_with_turn:
++                    # An interrupted index commit can be resumed. RAW is still
++                    # published only after the bound ACCEPTING summary is verified.
++                    runs.create_run_summary(root, workspace_id, chat_id, turn['task_block_id'], turn['run_id'],
++                                            initial_turn=turn)
++                else:
++                    self._save(root,turn)
+             turn = self._load(root,workspace_id,chat_id,ids['turn_id'])
+             if turn['request_sha256'] != _digest(body):
+                 raise UltraChatError(409,'idempotency_conflict','This key already belongs to different content')
+@@ -1266,7 +1272,8 @@
+                     raise chat.PreSendDenied('ordinary_owner_or_cancel')
+                 envelope = self._ordinary_envelope(root, turn, prepared, wire)
+                 ledger = BudgetLedger(root, workspace_id)
+-                ledger.recover()  # no automatic initialize/adoption/reset
++                # reserve validates the enrolled ledger under its write lock
++                # before changing it. It cannot initialize or replace prior facts.
+                 receipt = ledger.reserve(turn['attempt_id'], envelope['policy'], 'ordinary_chat', wire,
+                     policy.RunContext(**envelope['context']), envelope['binding'])
+                 proof, saved = ledger.reservation(turn['attempt_id'])
+--- a/web_alarm/ui.py
++++ b/web_alarm/ui.py
+@@ -817,7 +817,7 @@
+ <div id="chatTurnControls" class="chat-request-status" hidden><p id="chatTurnStatus" role="status" aria-live="polite"></p><button type="button" id="chatTurnCheck" title="Если ответ не появился или связь прервалась, проверьте состояние отправленного запроса.">Проверить состояние запроса</button> <button type="button" id="chatTurnCancel">Отменить</button> <button type="button" id="chatTurnNew" hidden>Новый отдельный запрос</button><p id="chatTurnCheckResult" class="muted" role="status" aria-live="polite"></p></div>
+ <form id="chatComposer" class="chat-composer" aria-label="Новое сообщение">
+ <button type="button" id="chatLatest" hidden>↓ К последнему</button>
+-<div class="row"><label for="chatInput">Сообщение</label><span class="composer-actions"><span id="chatModelError" class="chat-model-error" role="alert" hidden></span><span id="chatToolLabel" class="muted"></span><button hidden type="button" class="chat-think-quick" id="chatThinkQuick" title="Режим размышления"></button><span id="chatTokensHint" class="muted"></span><button type="button" class="chat-gear" id="chatGear" hidden title="Настройки этого чата" aria-label="Настройки этого чата" aria-controls="chatPreferences" aria-expanded="false">⚙</button><span class="chat-model-picker"><button type="button" id="chatModelPick" aria-haspopup="listbox" aria-expanded="false" aria-controls="chatModelMenu" title="Выбрать модель для следующего сообщения">Выбрать модель ▾</button><div id="chatModelMenu" class="chat-model-menu" role="listbox" aria-label="Модель Чата Нейрополис" hidden></div></span><button type="button" id="chatMic" disabled data-extension="voice-input" aria-label="Голосовой ввод — появится позже" title="Голосовой ввод появится позже">🎤</button></span></div>
++<div class="row"><label for="chatInput">Сообщение</label><span class="composer-actions"><span id="chatModelError" class="chat-model-error" role="alert" hidden></span><span id="chatModelSaving" class="muted" role="status" hidden></span><span id="chatToolLabel" class="muted"></span><button hidden type="button" class="chat-think-quick" id="chatThinkQuick" title="Режим размышления"></button><span id="chatTokensHint" class="muted"></span><button type="button" class="chat-gear" id="chatGear" hidden title="Настройки этого чата" aria-label="Настройки этого чата" aria-controls="chatPreferences" aria-expanded="false">⚙</button><span class="chat-model-picker"><button type="button" id="chatModelPick" aria-haspopup="listbox" aria-expanded="false" aria-controls="chatModelMenu" title="Выбрать модель для следующего сообщения">Выбрать модель ▾</button><div id="chatModelMenu" class="chat-model-menu" role="listbox" aria-label="Модель Чата Нейрополис" hidden></div></span><button type="button" id="chatMic" disabled data-extension="voice-input" aria-label="Голосовой ввод — появится позже" title="Голосовой ввод появится позже">🎤</button></span></div>
+ <p id="chatComposerNote" class="muted">Отправка сообщений появится на следующем этапе. Сейчас Чат Нейрополис читает сохранённую историю, создаёт и переименовывает диалоги.</p>
+ <button type="button" id="chatComposerGrip" class="chat-resize" role="separator" aria-label="Высота поля сообщения" aria-orientation="horizontal" aria-valuemin="72" aria-valuemax="420" aria-valuenow="140" title="Потяните вверх или вниз; стрелки клавиатуры меняют высоту"></button>
+ <button type="button" id="chatAgentMode" aria-pressed="false" title="Только разрешённые READ-инструменты">Обычный чат</button><pre id="chatAgentTools" class="msg-text" hidden></pre>
+@@ -3822,13 +3822,27 @@
+   for(const char of value){const n=char.codePointAt(0);bytes+=n<128?1:n<2048?2:n<65536?3:4}
+   return bytes
+ }
++// Keep measurements of the current draft. Progress, resize and model
++// updates can redraw the composer repeatedly while its text is unchanged.
++let measuredDraft=null;
++function draftTextSize(value){
++  if(measuredDraft?.text===value)return measuredDraft;
++  let characters=value.length;
++  const pairs=/[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
++  while(pairs.test(value))characters--;
++  measuredDraft={text:value,characters,bytes:utf8Size(value),escapedBytes:null};
++  return measuredDraft;
++}
+ function draftMeasure(value,limits){
+-  const used=utf8Size(value),max=limits?.question_bytes;
++  const size=draftTextSize(value),used=size.bytes,max=limits?.question_bytes;
+   if(!limits||used>max)return {used,problem:used>max?'limit_question':null};
+-  // The actual browser POST uses JSON.stringify and a 36-character randomUUID.
+-  const http=utf8Size(JSON.stringify({idempotency_key:'0'.repeat(36),text:value,model_ref:chatTurn.model}));
++  // Reuse the exact JSON size of the draft without its two enclosing quotes.
++  // Build only the envelope again so a model change still updates its size.
++  const textBytes=size.escapedBytes??=(utf8Size(JSON.stringify(value))-2);
++  const empty=JSON.stringify({idempotency_key:'0'.repeat(36),text:'',model_ref:chatTurn.model});
++  const http=utf8Size(empty)+textBytes;
+   const u=limits.usage,r=limits.request;
+-  const request=u?.envelope==null?null:u.envelope+utf8Size(JSON.stringify(value))-2;
++  const request=u?.envelope==null?null:u.envelope+textBytes;
+   let problem=null;
+   if(http>limits.http_bytes)problem='request_too_large';
+   else if(u?.issue)problem=u.issue;
+@@ -3901,12 +3915,12 @@
+   const meter=$('chatByteCount'),actions=$('chatDraftActions');
+   meter.hidden=!chatTurn.ordinary||!turnScope()||agentReadSelected();
+   $('chatInput').setAttribute('aria-describedby',meter.hidden?'chatComposerNote':'chatComposerNote chatByteCount');
+-  if(meter.hidden){actions.hidden=true;return}
++  if(meter.hidden){measuredDraft=null;actions.hidden=true;return}
+   const caps=limitState?.scope===turnScope()&&limitState.model===chatTurn.model?limitState.caps:null;
+   const value=$('chatInput').value,draft=draftMeasure(value,caps);
+   const warning=LIMIT_REASONS[draft.problem];
+   meter.setAttribute('data-warning',String(!!warning));
+-  meter.textContent=caps?.standard||!caps?Array.from(value).length+' симв.'+(warning?' · '+warning:''):draft.used+(caps?' / '+caps.question_bytes:'')+' байт UTF-8'+
++  meter.textContent=caps?.standard||!caps?draftTextSize(value).characters+' симв.'+(warning?' · '+warning:''):draft.used+(caps?' / '+caps.question_bytes:'')+' байт UTF-8'+
+     (caps?' · осталось '+Math.max(0,caps.question_bytes-draft.used):'')+(warning?' · '+warning:'');
+   const recover=$('chatRecoverQuestion');
+   try{recover.hidden=!localStorage.getItem(turnScope()+'.refused')}catch(_){recover.hidden=true}
+@@ -5086,6 +5100,7 @@
+   notice('chatNotice',list.map(item=>item[1]).join('\n'))
+ }
+ function clearChatHistory(title){
++  measuredDraft=null;
+   limitRevision++;limitState=null;$('chatDraftActions').refused=false;
+   text('chatCopyStatus','');text('chatLimitSource','');$('chatLimitRows').replaceChildren();
+   chat.historyRevision++;
+@@ -5655,12 +5670,14 @@
+       picker.busy=true;
+       try{
+         if(chatTurn.ordinary){
++          $('chatModelPick').setAttribute('aria-busy','true');
++          notice('chatModelSaving','Сохраняем выбор модели…');
+           const saved=await chatPost(turnBase().replace(/\/turns$/,'/model'),{model_ref:m.model_id});
+           if(saved?.model_ref!==m.model_id||saved?.persisted!==true||saved?.enrolled===false)
+             throw Error('model_not_confirmed');
+         }
+         if(epoch===chat.epoch&&scope===turnScope()&&(!chatTurn.ordinary||revision===ordinaryModelRevision)){
+-          chatTurn.model=m.model_id;notice('chatModelError','');closePicker(true);renderTurnComposer();
++          chatTurn.model=m.model_id;notice('chatModelError','');closePicker(true);
+           if(chatTurn.ordinary){displayLimits(null);refreshLimits()}
+         }
+       }catch(e){if(epoch===chat.epoch&&revision===ordinaryModelRevision)
+@@ -5670,7 +5687,12 @@
+           e?.code==='provider_workspace_scope'?
+           'Workspace не зарегистрирован для этого подключения GigaChat. Выбор модели не сохранён.':
+           'Выбор модели не сохранён. Повторите выбор.');}
+-      finally{picker.busy=false;renderTurnComposer()}
++      finally{
++        picker.busy=false;
++        $('chatModelPick').removeAttribute('aria-busy');
++        notice('chatModelSaving','');
++        renderTurnComposer();
++      }
+     };return button
+   });
+   labelModelGroups(options,models);

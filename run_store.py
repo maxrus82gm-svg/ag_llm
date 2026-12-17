@@ -262,22 +262,29 @@ def _save_index(workspace_root: str | Path, index: dict) -> None:
     index["revision"] = revision
 
 
+def _ensure_task_entry(index: dict, task_block_id: str, chat_id: str | None) -> tuple[dict, bool]:
+    entry = index["tasks"].get(task_block_id)
+    if entry is not None:
+        if entry.get("chat_id") != chat_id:
+            raise ValueError("Task index identity mismatch")
+        return entry, False
+    number = int(index["next_task_number"])
+    entry = {"display_id": f"T-{number:03d}", "task_block_id": task_block_id,
+             "chat_id": chat_id, "runs": []}
+    index["tasks"][task_block_id] = entry
+    index["next_task_number"] = number + 1
+    return entry, True
+
+
 def ensure_task_index_entry(workspace_root: str | Path, task_block_id: str,
                             chat_id: str | None) -> dict:
     _safe(task_block_id)
-    safe_chat = _safe(chat_id)
-    with _index_lock(workspace_root):  # read, number and publish as one step (P9)
+    _safe(chat_id)
+    with _index_lock(workspace_root):
         index = load_workspace_run_index(workspace_root)
-        entry = index["tasks"].get(task_block_id)
-        if entry is None:
-            number = int(index["next_task_number"])
-            entry = {"display_id": f"T-{number:03d}", "task_block_id": task_block_id,
-                     "chat_id": chat_id, "runs": []}
-            index["tasks"][task_block_id] = entry
-            index["next_task_number"] = number + 1
+        entry, created = _ensure_task_entry(index, task_block_id, chat_id)
+        if created:
             _save_index(workspace_root, index)
-        elif entry.get("chat_id") != chat_id:
-            raise ValueError("Task index identity mismatch")
     return copy.deepcopy(entry)
 
 
@@ -286,32 +293,38 @@ def run_storage_dir(workspace_root: str | Path, chat_id: str | None,
     return _checked_path(audit_root(workspace_root) / _safe(chat_id) / _safe(run_id), directory=True)
 
 
+def _ensure_run_entry(index: dict, run_id: str, task_block_id: str,
+                      chat_id: str | None) -> tuple[dict, bool]:
+    entry = index["runs"].get(run_id)
+    if entry is not None:
+        if entry.get("task_block_id") != task_block_id or entry.get("chat_id") != chat_id:
+            raise ValueError("Run index identity mismatch")
+        return entry, False
+    number = int(index["next_run_number"])
+    summary = (Path(_safe(chat_id)) / _safe(run_id) / "summary.json").as_posix()
+    entry = {"display_id": f"R-{number:03d}", "run_id": run_id,
+             "task_block_id": task_block_id, "chat_id": chat_id,
+             "run_status": "RUNNING", "final_audit": "PENDING",
+             "storage_version": 2, "summary_path": summary}
+    index["runs"][run_id] = entry
+    index["next_run_number"] = number + 1
+    task = index["tasks"][task_block_id]
+    if run_id not in task["runs"]:
+        task["runs"].append(run_id)
+    return entry, True
+
+
 def ensure_run_index_entry(workspace_root: str | Path, run_id: str,
                            task_block_id: str, chat_id: str | None) -> dict:
     _safe(run_id)
     _safe(chat_id)
-    with _index_lock(workspace_root):  # the task and its run in one step; the nested task call re-enters (P9)
-        task = ensure_task_index_entry(workspace_root, task_block_id, chat_id)
+    with _index_lock(workspace_root):
+        ensure_task_index_entry(workspace_root, task_block_id, chat_id)
         index = load_workspace_run_index(workspace_root)
-        entry = index["runs"].get(run_id)
-        if entry is None:
-            number = int(index["next_run_number"])
-            summary = (Path(_safe(chat_id)) / _safe(run_id) / "summary.json").as_posix()
-            entry = {"display_id": f"R-{number:03d}", "run_id": run_id,
-                     "task_block_id": task_block_id, "chat_id": chat_id,
-                     "run_status": "RUNNING", "final_audit": "PENDING",
-                     "storage_version": 2, "summary_path": summary}
-            index["runs"][run_id] = entry
-            index["next_run_number"] = number + 1
-            task_entry = index["tasks"][task_block_id]
-            if run_id not in task_entry["runs"]:
-                task_entry["runs"].append(run_id)
+        entry, created = _ensure_run_entry(index, run_id, task_block_id, chat_id)
+        if created:
             _save_index(workspace_root, index)
-        elif (entry.get("task_block_id") != task_block_id
-              or entry.get("chat_id") != chat_id):
-            raise ValueError("Run index identity mismatch")
-        directory = run_storage_dir(workspace_root, chat_id, run_id)
-        _checked_path(directory, directory=True, create=True)
+        _checked_path(run_storage_dir(workspace_root, chat_id, run_id), directory=True, create=True)
     return copy.deepcopy(entry)
 
 
@@ -408,10 +421,30 @@ def _refresh_total_usage(summary: dict) -> None:
 
 
 def create_run_summary(workspace_root: str | Path, workspace_id: str,
-                       chat_id: str | None, task_block_id: str, run_id: str) -> dict:
-    with _index_lock(workspace_root):  # index entries and the summary they point to as one step (P9)
-        task = ensure_task_index_entry(workspace_root, task_block_id, chat_id)
-        run = ensure_run_index_entry(workspace_root, run_id, task_block_id, chat_id)
+                       chat_id: str | None, task_block_id: str, run_id: str,
+                       *, initial_turn: dict | None = None) -> dict:
+    if initial_turn is not None and (
+            type(initial_turn) is not dict or initial_turn.get("state") != "ACCEPTING"
+            or initial_turn.get("workspace_id") != workspace_id or initial_turn.get("chat_id") != chat_id
+            or initial_turn.get("task_block_id") != task_block_id or initial_turn.get("run_id") != run_id):
+        raise ValueError("Invalid initial Turn")
+    with _index_lock(workspace_root):
+        if initial_turn is None:
+            task = ensure_task_index_entry(workspace_root, task_block_id, chat_id)
+            run = ensure_run_index_entry(workspace_root, run_id, task_block_id, chat_id)
+        else:
+            _safe(task_block_id)
+            _safe(chat_id)
+            _safe(run_id)
+            index = load_workspace_run_index(workspace_root)
+            task, task_created = _ensure_task_entry(index, task_block_id, chat_id)
+            run, run_created = _ensure_run_entry(index, run_id, task_block_id, chat_id)
+            if task_created and not run_created:
+                raise ValueError("Existing Run is missing its task")
+            if run_created:
+                # One committed revision names both parts of the new Turn.
+                _save_index(workspace_root, index)
+            _checked_path(run_storage_dir(workspace_root, chat_id, run_id), directory=True, create=True)
         summary = {"schema_version": 2, "workspace_id": workspace_id,
                    "chat_id": chat_id, "task_block_id": task_block_id,
                    "task_display_id": task["display_id"], "run_id": run_id,
@@ -419,7 +452,12 @@ def create_run_summary(workspace_root: str | Path, workspace_id: str,
                    "final_audit": "PENDING", "api_requests": 0, "tool_calls": 0,
                    "usage": empty_usage_summary(),
                    "provider_accounting": empty_provider_accounting_summary()}
-        _atomic_json(run_storage_dir(workspace_root, chat_id, run_id) / "summary.json", summary)
+        path = run_storage_dir(workspace_root, chat_id, run_id) / "summary.json"
+        if initial_turn is not None:
+            if os.path.lexists(path):
+                raise FileExistsError("Initial Turn already has a summary")
+            summary["turn"] = copy.deepcopy(initial_turn)
+        _atomic_json(path, summary)
     return summary
 
 
