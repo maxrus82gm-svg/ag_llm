@@ -67,3 +67,9 @@
 
 - Сверены [Array Get](COVERAGE.md#bp-03-array-get), [Is Valid Index / Set Array Elem](COVERAGE.md#bp-03-array-index-write), [Make Array](COVERAGE.md#bp-03-make-array). Класс Array Get подтверждён в API 5.9; для Make Array 5.9 есть пример Blueprint, но точный класс не подтверждён. RigVM и K2 не смешивались.
 - Счётчики выгрузок без изменений. UE и MCP не запускались. Первая живая проба после отдельного решения — [Possess](DRAFTS.md#bp-03-selected-pin).
+
+## Цикл 15:30–18:30 ЕКБ, 17.12.2026 · BP-03
+
+- Сверены [Add и Add Unique](COVERAGE.md#bp-03-array-add), [Append Array](COVERAGE.md#bp-03-array-append) и [Remove Item и Remove Index](COVERAGE.md#bp-03-array-remove). У Append в обеих версиях нет выхода массива; Remove Item возвращает признак удаления, Remove Index — только ход исполнения.
+- Для части паспортов 5.8 ссылки теперь показывают 5.9. Подтверждённые версии деклараций и содержание индексированных копий разделены; результат Add Unique на дубликате ещё не проверен запуском.
+- Счётчики выгрузок без изменений. UE и MCP не запускались. Первая живая проба после отдельного решения — [Possess](DRAFTS.md#bp-03-selected-pin).
