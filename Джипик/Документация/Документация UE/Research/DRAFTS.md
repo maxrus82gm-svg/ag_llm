@@ -219,34 +219,13 @@ _Перенесено после сверки 18.12.2026: [Identical: сравн
 <a id="bp-03-set-remove-items-clear"></a>
 [Повторная сверка 18.12, 18:30 ЕКБ](COVERAGE.md#bp-03-set-remove-items-clear). Ранее сохранённые наблюдения доступны в истории Git.
 
-<a id="bp-03-set-add-items-to-array"></a>
-### BP-03 · Set Add Items и To Array · 18.12.2026, цикл 18:30 ЕКБ · на сверке
+_Сверка 18.12, 21:30 ЕКБ: три черновика Set перенесены в карту охвата. Прогона не было._
 
-- **Add Items — из массива в уже выбранное множество.** [Паспорт Blueprint](https://dev.epicgames.com/documentation/en-us/unreal-engine/BlueprintAPI/Utilities/Set/AddItems) открылся с заголовком 5.9; поисковая копия того же официального адреса показывала 5.8 с теми же пинами, явный URL 5.8 напрямую не открылся. Exec In, wildcard Target Set и New Items → Exec Out. New Items — массив; это не одиночный Add и не объединение двух Set. Примечание к Target Set называет поиск, но основное назначение и [API 5.8](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UBlueprintSetLibrary?application_version=5.8)/[5.9](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UBlueprintSetLibrary) подтверждают Set_AddItems: добавление, вход массива, void. Не обещать выходной Set, индекс или счётчик вставок.
-- **To Array — из множества в новый результат.** [Паспорт Blueprint 5.8](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Utilities/Set/ToArray?lang=en-US): Exec In и wildcard A (Set) → Exec Out и wildcard Result (Array). Обе версии API выше подтверждают Set_ToArray: вход Set, выходной массив копий элементов, BlueprintCallable/CustomThunk. Прямой паспорт Blueprint 5.9 не подтвердился. Не гарантировать порядок вставки/сортировку или глубокое клонирование объектов по слову «копии».
-- **Для поиска.** Общий класс UBlueprintSetLibrary, Utilities → Set. Вызывать от Set<Name>: подключить Array<Name> на New Items для добавления, либо прочитать Result после Out при преобразовании. Это ожидаемая типизация, не наблюдение меню. Формальные int32 и const в CustomThunk не означают ограничение на Integer или отсутствие записи в Target Set.
-- **После Possess:** на Set<Name> {A} подать [A,B,B], проверить количество и наличие по значениям; получить Result, изменить сам массив и снова прочитать Set. Сравнивать содержимое, не порядок, и отдельно снять пины в каждом билде. Документальная сверка без Editor/MCP, новых счётчиков и вывода о различии версий.
+<a id="bp-03-set-add-items-to-array"></a>
+[Повторная сверка и источники](COVERAGE.md#bp-03-set-add-items-to-array).
 
 <a id="bp-03-set-length-empty"></a>
-### BP-03 · Set Length, Is Empty и Is Not Empty · 18.12.2026, цикл 19:30 ЕКБ · на сверке
-
-| Узел / внутреннее имя | Прямой паспорт Blueprint | Вход → выход, назначение |
-|---|---|---|
-| Length / `Set_Length` | [Epic 5.8](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Utilities/Set/Length) | wildcard Target Set → Return Value (Integer), число элементов, не последний допустимый индекс. |
-| Is Empty / `Set_IsEmpty` | [Epic 5.9](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Utilities/Set/IsEmpty) | wildcard Target Set → Return Value (Boolean). Ожидается true для пустого множества. В описании выхода указано Array, но заголовок, назначение, вход и библиотека указывают на Set. |
-| Is Not Empty / `Set_IsNotEmpty` | [Epic 5.8](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Utilities/Set/IsNotEmpty) | wildcard Target Set → Return Value (Boolean). Ожидается true, если есть хотя бы один элемент. Упоминание Array в описании выхода не меняет тип контейнера. |
-
-- **Обе версии по API.** [UBlueprintSetLibrary 5.8](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UBlueprintSetLibrary?application_version=5.8) и [UBlueprintSetLibrary 5.9](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UBlueprintSetLibrary) указывают для всех трёх SetParam=TargetSet, BlueprintPure и CustomThunk (без Exec); только в сигнатуре Length из этой тройки явно указан BlueprintThreadSafe. Формальный `TSet<int32>` не ограничивает тип элемента Blueprint Integer. Обратные версии трёх прямых паспортов не подтверждены; результаты API не считать подменой паспорта.
-- **Применение и проверка.** Искать в Utilities → Set либо от типизированного Set<Name>. Для Branch использовать Is Empty, если нужно обработать отсутствие элементов; для счётчика выбрать Length. После Possess проверить пустое Set<Name> и {A}: ожидаемые пары Length/Is Empty/Is Not Empty — 0/true/false и 1/false/true. Отдельно снять появление узлов от пина и тип Return Value в обоих билдах. Это ожидаемый результат из источников, не запуск; Editor и MCP не использовались, счётчики не изменены.
+[Повторная сверка и источники](COVERAGE.md#bp-03-set-length-empty).
 
 <a id="bp-03-set-algebra"></a>
-### BP-03 · Set Union, Intersection и Difference · 18.12.2026, цикл 20:30 ЕКБ · на сверке
-
-| Узел / внутреннее имя | Наблюдения паспортов Blueprint | Что содержит Result |
-|---|---|---|
-| Union / `Set_Union` | [5.9](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Utilities/Set/Union); отдельный паспорт 5.8 не подтверждён | Элементы A или B, общие значения без дублей. |
-| Intersection / `Set_Intersection` | [5.9 и отдельный снимок 5.8 того же URL](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Utilities/Set/Intersection), оба с явным заголовком версии | Только элементы, присутствующие и в A, и в B. Для пустого результата Epic предлагает Clear; не трактовать это как запрет пустого Set на входе. |
-| Difference / `Set_Difference` | [5.9](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Utilities/Set/Difference?lang=en-US); отдельный паспорт 5.8 не подтверждён | Только элементы A, которых нет в B. При перестановке A/B ответ меняется; это не симметрическая разность. |
-
-- **Сигнатура и вызов.** Во всех открывшихся паспортах: In (Exec), два wildcard Set `A` и `B` → Out (Exec) и wildcard Set `Result`; не чистое выражение, не выход Boolean. [API 5.8](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UBlueprintSetLibrary?application_version=5.8) и [API 5.9](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UBlueprintSetLibrary) подтверждают общий класс и Utilities → Set, BlueprintCallable, CustomThunk, входы A/B по const ref и отдельный выход Result по ref при void. Ищи от пина типизированного Set; второй вход предполагает тот же тип элемента. Читай Result после Out, не принимай его за изменение A/B на месте или дописывание к прежнему Result. Поведение при совпадении областей хранения, типизация и значения неподключённых пинов не проверены.
-- **Проба после Possess.** Для A={Red,Green}, B={Green,Blue}: ожидаются Union={Red,Green,Blue}, Intersection={Green}, Difference(A,B)={Red}, Difference(B,A)={Blue}. Проверить исходные множества после вызова, а для отдельной переменной результата с прежним значением Sentinel проверить, что запись результата не сохраняет Sentinel. Сравнивать членство, не порядок, и снять пины по каждой сборке. Источники, без Editor/MCP и без новых строк выгрузки.
+[Повторная сверка и источники](COVERAGE.md#bp-03-set-algebra).

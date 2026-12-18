@@ -117,3 +117,7 @@
 ## 18.12.2026, 18:30 ЕКБ · BP-03 · Set
 
 Повторно сверены [Make Set, Add и Contains Item](COVERAGE.md#bp-03-set-make-add-contains) и [Remove, Remove Items, Clear](COVERAGE.md#bp-03-set-remove-items-clear). Паспорта Remove и Remove Items открылись с 5.9 вместо прежней 5.8. Boolean удалённого элемента подтверждён только у Remove; пакет и Clear дают Exec Out. Замечание «array» у Make Set не подтверждает тип выходного пина. UE/MCP не запускались, охват не менялся. Первым живым тестом остаётся Possess.
+
+## 18.12.2026, 21:30 ЕКБ · BP-03 · Set
+
+Повторно сверены [вставка и преобразование](COVERAGE.md#bp-03-set-add-items-to-array), [длина и пустота](COVERAGE.md#bp-03-set-length-empty) и [операции над двумя множествами](COVERAGE.md#bp-03-set-algebra). Все восемь прямых паспортов открылись как 5.9. Для 5.8 отдельно сверено API; прежние снимки заголовков не заменены. В пилотных JSONL добавлено по 8 описаний на версию. Никаких новых строк выгрузки, запуска UE или MCP. Дальше внутренние индексы Set; первая живая проба остаётся Possess.
