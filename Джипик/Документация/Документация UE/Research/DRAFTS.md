@@ -218,3 +218,11 @@ _Перенесено после сверки 18.12.2026: [Identical: сравн
 
 <a id="bp-03-set-remove-items-clear"></a>
 [Повторная сверка 18.12, 18:30 ЕКБ](COVERAGE.md#bp-03-set-remove-items-clear). Ранее сохранённые наблюдения доступны в истории Git.
+
+<a id="bp-03-set-add-items-to-array"></a>
+### BP-03 · Set Add Items и To Array · 18.12.2026, цикл 18:30 ЕКБ · на сверке
+
+- **Add Items — из массива в уже выбранное множество.** [Паспорт Blueprint](https://dev.epicgames.com/documentation/en-us/unreal-engine/BlueprintAPI/Utilities/Set/AddItems) открылся с заголовком 5.9; поисковая копия того же официального адреса показывала 5.8 с теми же пинами, явный URL 5.8 напрямую не открылся. Exec In, wildcard Target Set и New Items → Exec Out. New Items — массив; это не одиночный Add и не объединение двух Set. Примечание к Target Set называет поиск, но основное назначение и [API 5.8](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UBlueprintSetLibrary?application_version=5.8)/[5.9](https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/UBlueprintSetLibrary) подтверждают Set_AddItems: добавление, вход массива, void. Не обещать выходной Set, индекс или счётчик вставок.
+- **To Array — из множества в новый результат.** [Паспорт Blueprint 5.8](https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Utilities/Set/ToArray?lang=en-US): Exec In и wildcard A (Set) → Exec Out и wildcard Result (Array). Обе версии API выше подтверждают Set_ToArray: вход Set, выходной массив копий элементов, BlueprintCallable/CustomThunk. Прямой паспорт Blueprint 5.9 не подтвердился. Не гарантировать порядок вставки/сортировку или глубокое клонирование объектов по слову «копии».
+- **Для поиска.** Общий класс UBlueprintSetLibrary, Utilities → Set. Вызывать от Set<Name>: подключить Array<Name> на New Items для добавления, либо прочитать Result после Out при преобразовании. Это ожидаемая типизация, не наблюдение меню. Формальные int32 и const в CustomThunk не означают ограничение на Integer или отсутствие записи в Target Set.
+- **После Possess:** на Set<Name> {A} подать [A,B,B], проверить количество и наличие по значениям; получить Result, изменить сам массив и снова прочитать Set. Сравнивать содержимое, не порядок, и отдельно снять пины в каждом билде. Документальная сверка без Editor/MCP, новых счётчиков и вывода о различии версий.
