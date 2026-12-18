@@ -113,3 +113,7 @@
 ## 18.12.2026, 15:30 ЕКБ · BP-03 · Map
 
 Сведены [Remove/Clear](COVERAGE.md#bp-03-map-remove-clear) и [счётчик и пустота](COVERAGE.md#bp-03-map-length-empty). Повторная сверка восстановила два полных паспорта Blueprint 5.9, но часть прежних ссылок 5.8 теперь открывает 5.9; нативный API 5.8 проверен отдельно. Для Is Empty потребуется контроль Boolean. Это сверка источников, не новый запуск или изменение охвата выгрузки. Следом — Set; первым живым тестом остаётся Possess.
+
+## 18.12.2026, 18:30 ЕКБ · BP-03 · Set
+
+Повторно сверены [Make Set, Add и Contains Item](COVERAGE.md#bp-03-set-make-add-contains) и [Remove, Remove Items, Clear](COVERAGE.md#bp-03-set-remove-items-clear). Паспорта Remove и Remove Items открылись с 5.9 вместо прежней 5.8. Boolean удалённого элемента подтверждён только у Remove; пакет и Clear дают Exec Out. Замечание «array» у Make Set не подтверждает тип выходного пина. UE/MCP не запускались, охват не менялся. Первым живым тестом остаётся Possess.
