@@ -1,4 +1,8 @@
+import hashlib
 import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -6,7 +10,56 @@ import urllib.request
 from pathlib import Path
 
 from web_alarm.server import WebAlarmApi, create_server
-from web_alarm.ui import INDEX_HTML
+from web_alarm.ui import INDEX_HTML, UI_VERSION
+
+
+def _import_page(source, cwd):
+    return subprocess.run(
+        [sys.executable, "-I", "-B", "-X", "utf8", "-c",
+         "import sys; sys.path.insert(0, sys.argv[1]); "
+         "from web_alarm.ui import INDEX_HTML; "
+         "sys.stdout.buffer.write(INDEX_HTML.encode('utf-8'))", str(source)],
+        cwd=cwd,
+        capture_output=True,
+        timeout=30,
+    )
+
+
+class PageAssemblyTests(unittest.TestCase):
+    def test_import_from_another_working_directory(self):
+        source = Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory(prefix="studio assembly ") as cwd:
+            result = _import_page(source, cwd)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8"))
+        self.assertEqual(result.stdout, INDEX_HTML.encode("utf-8"))
+
+    def test_version_covers_page_with_blueprint(self):
+        meta = '<meta id="waUiVersion" name="web-alarm-ui-version" content="{}">'
+        installed = meta.format(UI_VERSION)
+        self.assertEqual(INDEX_HTML.count(installed), 1)
+        self.assertNotIn("__WA_UI_VERSION__", INDEX_HTML)
+        self.assertNotIn("<!-- BLUEPRINT_CONTENT -->", INDEX_HTML)
+        self.assertEqual(INDEX_HTML.count('class="bp-toolbar"'), 1)
+        self.assertEqual(INDEX_HTML.count(".bp-toolbar{min-height:"), 1)
+        self.assertEqual(INDEX_HTML.count("window.UltraBlueprint = {open, refreshModels};"), 1)
+        unversioned = INDEX_HTML.replace(installed, meta.format("__WA_UI_VERSION__"), 1)
+        self.assertEqual(UI_VERSION, hashlib.sha256(unversioned.encode("utf-8")).hexdigest()[:12])
+
+    def test_missing_asset_fails_import_in_isolated_copy(self):
+        source = Path(__file__).resolve().parent / "web_alarm"
+        with tempfile.TemporaryDirectory(prefix="studio missing asset ") as cwd:
+            package = Path(cwd) / "web_alarm"
+            package.mkdir()
+            (package / "__init__.py").touch()
+            for name in ("ui.py", "blueprint_ui.py"):
+                shutil.copyfile(source / name, package / name)
+            shutil.copytree(source / "blueprint_assets", package / "blueprint_assets")
+            shutil.copytree(source / "ui_assets", package / "ui_assets",
+                            ignore=shutil.ignore_patterns("chat.css"))
+            result = _import_page(package.parent, cwd)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertRegex(result.stderr.decode("utf-8"), r"FileNotFoundError: .*chat\.css")
+        self.assertEqual(result.stdout, b"")
 
 
 class WebAlarmUiTests(unittest.TestCase):

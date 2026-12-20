@@ -13,6 +13,7 @@ on:
       - 'test_web_alarm_ultra_chat_ui.js'
       - 'test_web_alarm_external_api.py'
       - 'test_web_alarm_evm_ui.js'
+      - 'test_web_alarm_ui_page.js'
       - '.github/workflows/wua-standard-live-offline.yml'
   workflow_dispatch:
 
@@ -32,6 +33,7 @@ jobs:
             /rt002_multimodel_reconciliation.json
             /test_web_alarm_ultra_chat_ui.js
             /test_web_alarm_evm_ui.js
+            /test_web_alarm_ui_page.js
             /web_alarm/
             /Start_WebAlarm_Standard.cmd
             /Start_WebAlarm_Test.cmd
