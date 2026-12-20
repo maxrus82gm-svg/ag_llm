@@ -1,0 +1,157 @@
+{
+  "task_id": "SOL-WUA-CI-ARCHIVE-20261220-001",
+  "status": "PARTIAL",
+  "base_from_assignment": "18b21a2f758d3686aae9763f36eeb61ae0f1a57f",
+  "checkpoints": [
+    "PASS",
+    "PARTIAL",
+    "PASS"
+  ],
+  "sources": {
+    ".github/workflows/gpt-wua-666-safety-gates.yml": {
+      "sha256": "ef6df9f0e9974cab690e4d7b2cadbab55d0ea3069189443abbab94dc0de9fdd6",
+      "bytes": 7991
+    },
+    "tools/ci/safety/ci_s1_source.py": {
+      "sha256": "2f40a3d5ef9cfc478aba55bead3910d6aa54799762ef1e67e36640a38d6a6337",
+      "bytes": 1552
+    },
+    "tools/ci/offline/offline_runner.py": {
+      "sha256": "0549ed2a5ea326f8268bd78d71c9b5ecbc885a5391a8ef1e0d7e9b97e03cfa35",
+      "bytes": 2322
+    },
+    "tools/ci/offline/test_independent_external_api.py": {
+      "sha256": "8bf1ec4842dc567103483f23b0a0c420263d948d4a0cbd71a6d23cc637ca2e35",
+      "bytes": 12991
+    },
+    "tools/ci/recovery/test_readonly_recovery.py": {
+      "sha256": "b6ab7743ecbeb1462cf30e73cd708163cf916ffcee96d51cf09f14415e8d414f",
+      "bytes": 6640
+    },
+    "tools/ci/recovery/test_d7_negative_controls.py": {
+      "sha256": "010d5836ffcf9f9d431b6bf990c3b862e21e47c18388cf02ab9b0ce797641639",
+      "bytes": 3208
+    }
+  },
+  "local_facts": {
+    "paths.txt": {
+      "path": "reports/_local/SOL-WUA-CI-ARCHIVE-20261220-001/paths.txt",
+      "sha256": "64295ad035ba112972673f82d675022a02da0518babe4788fc2c5a61bcdc9a63"
+    },
+    "cleanup_manifest.json": {
+      "path": "reports/_local/SOL-WUA-CI-ARCHIVE-20261220-001/cleanup_manifest.json",
+      "sha256": "e1c099477999b8c618cc4bc0b65f24066d78c7966a6535280cf39159b3359fc8"
+    },
+    "cleanup_candidates.txt": {
+      "path": "reports/_local/SOL-WUA-CI-ARCHIVE-20261220-001/cleanup_candidates.txt",
+      "sha256": "b1a2b515c546255cb0d8a99561e11bd5d974a6b3543389fb255ae2681370fa50"
+    },
+    "cleanup-simulation.json": {
+      "path": "reports/_local/SOL-WUA-CI-ARCHIVE-20261220-001/cleanup-simulation.json",
+      "sha256": "196b82c93e813c7908d0e668e2b56673c276bd2a98cae790c7a366ca5509377e"
+    },
+    "workflow-inventory-before.json": {
+      "path": "reports/_local/SOL-WUA-CI-ARCHIVE-20261220-001/workflow-inventory-before.json",
+      "sha256": "4dc25852f74f914fbdbff7f9eda19ee60c33f2218fdc40ca46440e74f2f811d1"
+    },
+    "workflow-inventory-after.json": {
+      "path": "reports/_local/SOL-WUA-CI-ARCHIVE-20261220-001/workflow-inventory-after.json",
+      "sha256": "98593e7c51f901c88d80b810718316a16dfc175e949846b00f2108feaea96c08"
+    },
+    "archive-pins.json": {
+      "path": "reports/_local/SOL-WUA-CI-ARCHIVE-20261220-001/archive-pins.json",
+      "sha256": "ec60564b3682140a948eb2edf1522e2bbb87e5b1e06ae404af35c98f2685a327"
+    },
+    "test-receipts.json": {
+      "path": "reports/_local/SOL-WUA-CI-ARCHIVE-20261220-001/test-receipts.json",
+      "sha256": "b011c33d74d789ee83aa2ba470dda5c2736193f65fe2f8b56d411c6e9f8cb5a5"
+    },
+    "test-parity.json": {
+      "path": "reports/_local/SOL-WUA-CI-ARCHIVE-20261220-001/test-parity.json",
+      "sha256": "29232bf61f2397a1ffb1ff70f4a645589162cc71c7a0161eea6067011fcfd60c"
+    },
+    "wa4o-preexisting.json": {
+      "path": "reports/_local/SOL-WUA-CI-ARCHIVE-20261220-001/wa4o-preexisting.json",
+      "sha256": "4e8458ca7304f689a311a96113295d0ba326cf1f28ee2211f9940462c7978114"
+    },
+    "transfer-duplicates-pending.json": {
+      "path": "reports/_local/SOL-WUA-CI-ARCHIVE-20261220-001/transfer-duplicates-pending.json",
+      "sha256": "b95634181ac2048d4a028240106ce0d6146da658f7f921f94ae449313787a02c"
+    }
+  },
+  "report_files": {
+    "report.md": {
+      "sha256": "b6ecda26ff3af6422d18e86c9a5434243fd5142b0f829b4b1ee6af775ec8d18e",
+      "bytes": 20094
+    },
+    "issues/ARCHIVE-PINS-01/evidence.md": {
+      "sha256": "1628403872c3c325abf8aa658616aca11b0a0ebe42adf095f74131f2fa5aacea",
+      "bytes": 1121
+    },
+    "issues/CI-LOOPBACK-01/evidence.md": {
+      "sha256": "7564e5bfb867fafc31fba956256dc0ded06e22bb091d6875a5d4e3108167f71c",
+      "bytes": 1508
+    },
+    "issues/CI-SUMMARY-01/evidence.md": {
+      "sha256": "f61d0925afb6abc2911acb7d6d1bf3ee5c3c44b1afb3d70d9dc2dbaddcfaec01",
+      "bytes": 844
+    },
+    "issues/CI-WA4O-01/evidence.md": {
+      "sha256": "d745bac1d196177f5f986883cb51c37841505a9ba38e7d05525b2f12ce2ba8b6",
+      "bytes": 1569
+    },
+    "issues/TRANSFER-CENSUS-01/evidence.md": {
+      "sha256": "6f1232b5f280d62242bea1078080a0458f5e31f756147cc55615b0520a3f1f84",
+      "bytes": 1095
+    },
+    "finish.json": {
+      "sha256": "898f0bfc5bd4be1236bcd4ecfcc1f1a0971a427de246a1bf81bc1b039c91dc20",
+      "bytes": 1024
+    },
+    "handoff_task.md": {
+      "sha256": "69ad479a9635bfce627bdb4d50a87ca6297a6a1eb1fc7b3af01fd834e801671f",
+      "bytes": 22881
+    },
+    "task_record.json": {
+      "sha256": "d715a8871f26c0c5722cd0d1aa16ade7c281e7d759147c31d13d54bf6a9ee0e3",
+      "bytes": 773
+    }
+  },
+  "verification": {
+    "path_count": 13078,
+    "candidates": 15,
+    "candidate_bytes": 151049,
+    "test_parity": {
+      "base-s1": {
+        "candidate": "s1-other-cwd",
+        "same_ids": true,
+        "count": 18,
+        "both_pass": true
+      },
+      "base-d7": {
+        "candidate": "d7",
+        "same_ids": true,
+        "count": 13,
+        "both_pass": true
+      },
+      "base-api": {
+        "candidate": "external-api",
+        "same_ids": true,
+        "count": 15,
+        "both_pass": true
+      },
+      "base-dns": {
+        "candidate": "canonical-dns",
+        "same_output": true,
+        "both_pass": true
+      },
+      "managed-old": {
+        "candidate": "managed-new",
+        "same_ids": true,
+        "count": 1,
+        "both_pass": true
+      }
+    }
+  },
+  "history_id": "H-CODEX-000094"
+}

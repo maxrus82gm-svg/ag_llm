@@ -1,0 +1,39 @@
+{
+  "task_id": "SOL-WUA-CI-ARCHIVE-20261220-001",
+  "history_id": "H-CODEX-000094",
+  "history_record": "reports/SOL-WUA-CI-ARCHIVE-20261220-001/task_record.json",
+  "result": "ROTATED",
+  "block1": "WAITING",
+  "block1_1": "FILLED",
+  "outside_slots_byte_equal": true,
+  "steps": [
+    {
+      "name": "check",
+      "result": "OK"
+    },
+    {
+      "name": "dry-run",
+      "result": "DRY RUN OK"
+    },
+    {
+      "name": "apply",
+      "result": "ROTATED"
+    },
+    {
+      "name": "readback",
+      "result": "OK"
+    }
+  ],
+  "card_sha256": "0fc0eea65f84a4cbaa52d220e68589a361251a996880d1410d67bcbaaa828311",
+  "sources": {
+    "assignment": {
+      "path": "reports/SOL-WUA-CI-ARCHIVE-20261220-001/handoff_task.md",
+      "sha256": "69ad479a9635bfce627bdb4d50a87ca6297a6a1eb1fc7b3af01fd834e801671f"
+    },
+    "report": {
+      "path": "reports/SOL-WUA-CI-ARCHIVE-20261220-001/report.md",
+      "sha256": "b6ecda26ff3af6422d18e86c9a5434243fd5142b0f829b4b1ee6af775ec8d18e"
+    }
+  },
+  "history_readback_exit": 0
+}
