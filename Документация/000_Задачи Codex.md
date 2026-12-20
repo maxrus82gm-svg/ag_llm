@@ -132,6 +132,8 @@ Windows OFFLINE, Python 3.12, Node. Используй штатные offline_ru
 
 # БЛОК 4 — НЕЗАВИСИМАЯ ПРИЁМКА
 
+**WEB_57 · 20.12.2026 · H-CODEX-000093 · PARTIAL.** [проверка H93](../reports/SOL-WUA-UI-SPLIT-20261220-001/review_web57.md) · №954 5dc9a62b49a8. Обратная сборка совпала, 355 JS, 98 Python UI и 10 журналов браузеров проверены. Stage3 Windows 50623147441 FAIL, нет httpx. FOLLOWUP-WUA-H93-CI-001 OPEN. Новая задача не назначена.
+
 **WEB_53 · 14.12.2026 · H-CODEX-000083 · REVISE.** [проверка H83](../reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/review_web53.md) · №806 `4b475eba9f241064ca9d506558006e0887a60d19` · Windows CI 3/3, Node 284/284. По 06 и 08 PASS OFFLINE. При обрыве GET статуса до ответа после F5 — 0/50 до ↻. [сценарий](../reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/evidence/web53/lookup.md) в Node и Edge. Данные сохранены. FOLLOWUP-WUA-H83-LOOKUP-NETWORK-001 · UNASSIGNED. Пункты 07 и 01 открыты.
 
 **WEB_53 · 14.12.2026 · H-CODEX-000082 · REVISE.** [проверка H82](../reports/ASTRA-WUA-CHAT-ECHO-PAGINATION-20261214-001/review_web53.md) · №804 `8e028d6cd4715f27ece04d6922173c397ee00809`, Windows CI 3/3. Оба порядка подгрузки сохраняют реплику. F5 при 503 проверки статуса скрывает 50 полученных записей. Повторено в Node и Edge. По пункту 08 сдана H83, независимый вердикт отдельно. Пункт 01 остаётся открыт.
