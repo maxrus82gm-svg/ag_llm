@@ -1,0 +1,43 @@
+test_web56_recovered_ordinary_success_uses_original_terminal_time (test_web_alarm_chat_recovery.StandardRestart.test_web56_recovered_ordinary_success_uses_original_terminal_time) ... FAIL
+test_web56_late_success_does_not_replace_a_newer_success_or_another_profile (test_web_alarm_model_cards.ApiStatus.test_web56_late_success_does_not_replace_a_newer_success_or_another_profile) ... ERROR
+test_web56_local_cuda_and_cpu_have_separate_evidence (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_web56_local_cuda_and_cpu_have_separate_evidence) ... ERROR
+test_web56_two_local_successes_refresh_only_the_bound_target (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_web56_two_local_successes_refresh_only_the_bound_target) ... FAIL
+
+======================================================================
+ERROR: test_web56_late_success_does_not_replace_a_newer_success_or_another_profile (test_web_alarm_model_cards.ApiStatus.test_web56_late_success_does_not_replace_a_newer_success_or_another_profile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\retryRed\test_web_alarm_model_cards.py", line 278, in test_web56_late_success_does_not_replace_a_newer_success_or_another_profile
+    cards.record_chat_success(mid,version,turn_id="late",completed_at=T0.timestamp())
+TypeError: ModelCards.record_chat_success() got an unexpected keyword argument 'completed_at'
+
+======================================================================
+ERROR: test_web56_local_cuda_and_cpu_have_separate_evidence (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_web56_local_cuda_and_cpu_have_separate_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\retryRed\test_web_alarm_colibri_standard_wiring.py", line 186, in test_web56_local_cuda_and_cpu_have_separate_evidence
+    self.assertTrue(states[mid]['verified'])
+                    ~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'verified'
+
+======================================================================
+FAIL: test_web56_recovered_ordinary_success_uses_original_terminal_time (test_web_alarm_chat_recovery.StandardRestart.test_web56_recovered_ordinary_success_uses_original_terminal_time)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\retryRed\test_web_alarm_chat_recovery.py", line 631, in test_web56_recovered_ordinary_success_uses_original_terminal_time
+    self.assertEqual(card["api"]["last_success_at"], expected)
+AssertionError: None != '2026-12-20T06:34:58.195099+00:00'
+
+======================================================================
+FAIL: test_web56_two_local_successes_refresh_only_the_bound_target (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_web56_two_local_successes_refresh_only_the_bound_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\retryRed\test_web_alarm_colibri_standard_wiring.py", line 156, in test_web56_two_local_successes_refresh_only_the_bound_target
+    self.assertEqual(mark.call_count,2)
+AssertionError: 0 != 2
+
+----------------------------------------------------------------------
+Ran 4 tests in 48.395s
+
+FAILED (failures=2, errors=2)
+OFFLINE_NETWORK_DENIALS=0

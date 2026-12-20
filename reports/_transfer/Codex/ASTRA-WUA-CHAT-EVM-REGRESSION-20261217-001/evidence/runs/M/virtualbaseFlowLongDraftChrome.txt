@@ -1,0 +1,16 @@
+MOCK CYPHER 56b2b1b593241435fa957643ce2d1cdad4a8656b5c49de1e29bb07ef2b57608c 770
+MOCK CYPHER 273b892da90a6dcb2cee3c8966b570b8c7d142c22288b4245ceb4102cf9199cc 6794
+SWITCH_TIME {"route":"local","total":136.89999997615814,"click":121.10000002384186,"menu":15.799999952316284,"http":[118.39999997615814]}
+PASS localStatus
+PASS anchor
+PASS short status
+SWITCH_TIME {"route":"api","total":117.5,"click":113.5,"menu":4,"http":[111.29999995231628]}
+PASS draft
+SWITCH_TIME {"route":"local","total":135.5999999642372,"click":115.29999995231628,"menu":20.30000001192093,"http":[113.39999997615814]}
+SWITCH_TIME {"route":"api","total":95.90000003576279,"click":92.70000004768372,"menu":3.199999988079071,"http":[91.10000002384186]}
+SWITCH_TIME {"route":"local","total":100.40000003576279,"click":95.60000002384186,"menu":4.800000011920929,"http":[93.80000001192093]}
+SWITCH_TIME {"route":"api","total":91.89999997615814,"click":89.69999998807907,"menu":2.199999988079071,"http":[87.90000003576279]}
+RESULT {"browser":"chrome","version":"Chrome/159.0.8154.108","toLocal":{"total":136.89999997615814,"click":121.10000002384186,"menu":15.799999952316284,"http":[118.39999997615814]},"localStatus":["Qwen Synthetic · Manager 1 / slot-1 · CUDA · — tok/s ▾","Клиент Нейрополис · запрос отправляется выбранной локальной модели.",520,0,2685],"anchor":[2685,2685],"short status":true,"toAPI":{"total":117.5,"click":113.5,"menu":4,"http":[111.29999995231628]},"draft":true,"ids":["msg_0593744a6c4a89ed973ef7373803a60e","msg_645d5e9857958ec9ce9c5005c9fbba32","msg_d9c99febfcc90d950abc33e45da91b9f","msg_7a287b9499dc4efb94cefa3ede7dfafb","msg_0df6a20b12ee7d4e89e5954e04acdae5","msg_12b389c4bd92d803a17efbfdf9745ebf"]}
+
+POST COUNTS 2 1
+PASS 6 unique RAW, 3 attempts, 21 synthetic tokens, restart, other chat empty

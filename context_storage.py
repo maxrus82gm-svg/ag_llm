@@ -1862,10 +1862,14 @@ def _cold_history_reads(anchor, parts, sizes):
         # A future per file consumed considerably more RAM on large conversations.
         # Keep a bounded set of workers. Merge in listing order in the caller.
         names = tuple(sizes)
+        # I/O-bound handle validation. Keep one task per lane, independent
+        # of history length. The single cold-scan slot and byte checks above
+        # still apply to all lanes together.
+        lanes = 12
         def batch(offset):
-            return [(mid,read(mid)) for mid in names[offset::6]]
-        with ThreadPoolExecutor(max_workers=6, thread_name_prefix="chat-raw") as pool:
-            return dict(item for rows in pool.map(batch, range(6)) for item in rows)
+            return [(mid,read(mid)) for mid in names[offset::lanes]]
+        with ThreadPoolExecutor(max_workers=lanes, thread_name_prefix="chat-raw") as pool:
+            return dict(item for rows in pool.map(batch, range(lanes)) for item in rows)
     finally:
         _cold_history_slot.release()
 
@@ -2771,11 +2775,14 @@ def _replace_verified(anchor: _StorageAnchor, parts: tuple[str, ...], payload: b
         finally:
             os.close(fd)
         _replace_with_retry(temp, target)
-    finally:
+    except BaseException:
+        # A successful replace consumed the temporary name. Do not remove
+        # a file another writer might have created there since the rename.
         try:
             os.unlink(temp)
         except FileNotFoundError:
             pass
+        raise
     _verify_published(anchor, parts, payload)
 
 

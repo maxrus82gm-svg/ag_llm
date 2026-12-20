@@ -1,0 +1,36 @@
+VERIFIED WIRE 1024648 33acb7c94195dd7fe5edf298c24129c2106b3d0df95a67b93d2a3c5d861bfcdc
+PASS files tab
+PASS settings tabs are on top
+PASS gear
+PASS instant
+PASS settings F5
+PASS drag outside
+PASS backdrop
+PASS externalApiTimeout 4 Enter
+PASS externalApiTimeout 4 Tab
+PASS externalApiTimeout 4 blur
+PASS externalApiTimeout 5 Enter
+PASS externalApiTimeout 5 Tab
+PASS externalApiTimeout 5 blur
+PASS externalApiTimeout 120 Enter
+PASS externalApiTimeout 120 Tab
+PASS externalApiTimeout 120 blur
+PASS externalApiTimeout 121 Enter
+PASS externalApiTimeout 121 Tab
+PASS externalApiTimeout 121 blur
+PASS evmSetDiagLimit 199 Enter
+PASS evmSetDiagLimit 199 Tab
+PASS evmSetDiagLimit 199 blur
+PASS evmSetDiagLimit 200 Enter
+PASS evmSetDiagLimit 200 Tab
+PASS evmSetDiagLimit 200 blur
+PASS evmSetDiagLimit 4000 Enter
+PASS evmSetDiagLimit 4000 Tab
+PASS evmSetDiagLimit 4000 blur
+PASS evmSetDiagLimit 4001 Enter
+PASS evmSetDiagLimit 4001 Tab
+PASS evmSetDiagLimit 4001 blur
+ACCEPT SETTINGS
+
+chrome synthetic_model_post_count 3
+PASS 2 chats / 3 synthetic provider posts / 3 attempts / 5 saved messages

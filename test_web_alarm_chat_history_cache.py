@@ -22,6 +22,24 @@ def mid(seq):
 
 
 class HistoryTests(unittest.TestCase):
+    @unittest.skipUnless(os.name=='nt','Windows RAW read path')
+    def test_cold_batches_cover_every_raw_once_with_no_extra_futures(self):
+        keys = {mid(i):i+1 for i in range(2051)}
+        visited = []
+        batches = []
+        class Measure(ThreadPoolExecutor):
+            def submit(self, op, *args, **kwargs):
+                batches.append(args[0])
+                return super().submit(op,*args,**kwargs)
+        def read(anchor, parts, limit, prior):
+            visited.append(parts[-1])
+            return (limit,prior)
+        with patch('concurrent.futures.ThreadPoolExecutor',Measure), patch.object(core,'_history_file',read):
+            values = core._cold_history_reads(None,(),keys)
+        self.assertEqual(sorted(visited),sorted(k+'.json' for k in keys))
+        self.assertEqual(values,{k:(length,None) for k,length in keys.items()})
+        self.assertEqual(len(batches),12)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

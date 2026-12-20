@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: H91 sends at the tail even when clearing the composer alters its height
+ok 1 - H91 sends at the tail even when clearing the composer alters its height
+  ---
+  duration_ms: 88.5934
+  type: 'test'
+  ...
+# Subtest: H91 drains new fragments without a polling gap and backs off on an empty delta
+ok 2 - H91 drains new fragments without a polling gap and backs off on an empty delta
+  ---
+  duration_ms: 22.7957
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 183.6271

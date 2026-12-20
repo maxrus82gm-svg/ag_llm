@@ -366,7 +366,7 @@ class ProviderSession:
     def model_limits(self, contract):
         if contract.use_catalog_window:
             info = self._catalog_limits.get(get_model_spec(contract.model_id).provider_model_id, {})
-            window = info.get("context_tokens", contract.context_tokens)
+            window = info.get("context_tokens")  # The STANDARD profile is an estimate, not catalog evidence.
             return window, min(contract.output_tokens, info.get("max_output_tokens", contract.output_tokens))
         return contract.context_tokens, contract.output_tokens
 
@@ -385,7 +385,7 @@ class ProviderSession:
                 or len(wire) > self.approval.max_request_bytes
                 or not isinstance(body.get('messages'), list)
                 or any(not isinstance(m,dict) or not isinstance(m.get('content'),str) for m in body['messages'])
-                or token_total(body['messages']) + output > window):
+                or (window is not None and token_total(body['messages']) + output > window)):
             raise PreSendDenied('model_unavailable_or_caps_exceeded')
         return c
 

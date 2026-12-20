@@ -1,0 +1,22 @@
+test_selection_replaces_once_without_unlinking_the_consumed_temp (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_selection_replaces_once_without_unlinking_the_consumed_temp) ... FAIL
+
+======================================================================
+FAIL: test_selection_replaces_once_without_unlinking_the_consumed_temp (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_selection_replaces_once_without_unlinking_the_consumed_temp)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\oldplus\test_web_alarm_ordinary_application.py", line 253, in test_selection_replaces_once_without_unlinking_the_consumed_temp
+    self.assertEqual(attempts,[])
+AssertionError: Lists differ: [WindowsPath('<repo>/reports/_lo[218 chars]mp')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+WindowsPath('<scratch>/bc0bed/temp/s5_чат_7gu63vfm/projects/ws_fef49b6abda54d28b00d66d8ab0a297b/.ultra/chats/chat_f3c511551eca446abfa959655a788aba/.metadata.json.066b6585698a46eda00347b716eb32f6.tmp')
+
+- [WindowsPath('<scratch>/bc0bed/temp/s5_чат_7gu63vfm/projects/ws_fef49b6abda54d28b00d66d8ab0a297b/.ultra/chats/chat_f3c511551eca446abfa959655a788aba/.metadata.json.066b6585698a46eda00347b716eb32f6.tmp')]
++ []
+
+----------------------------------------------------------------------
+Ran 1 test in 1.779s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

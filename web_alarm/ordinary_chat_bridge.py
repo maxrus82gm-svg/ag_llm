@@ -221,9 +221,7 @@ class OrdinaryCoreAdapter(OfflineTestAdapter):
                     "context": [vars(message) for message in prepared.messages[:-1]],
                     "request_ref": prepared.request_ref}
         snapshot = super().freeze(body)
-        if type(self._transport) is RealGigaChatTransport:
-            contract = next(c for c in self._transport.session.approval.contracts
-                            if c.model_id == body["model_ref"])
+        if type(self._transport) is RealGigaChatTransport and self.window is not None:
             prepared = self.restore(snapshot, body, body["text"])
             chat.check_limit("window", cc.token_total(prepared.payload['messages']) + self._limits.max_output_tokens,
                              self.window)

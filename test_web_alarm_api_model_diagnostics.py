@@ -497,6 +497,51 @@ class NativeDiagnostics(unittest.TestCase):
         self.service.start_live({"confirmation":"GIGACHAT 6"})
         return self.service._connection_state()[3]
 
+    def test_web56_consent_is_bound_to_authority_not_answer_age(self):
+        import hashlib
+        from dataclasses import asdict,replace
+        from web_alarm import standard_live as live
+        from ordinary_chat_service import PreSendDenied
+        from web_alarm.ultra_chat import UltraChatError
+        from model_registry import get_model_spec
+        from gigachat_runtime import MODELS_URL
+        from gigachat_transport import CHAT_URL, OAUTH_URL
+        import context_storage as core
+        import platform
+        current = live.standard_approval()
+        policy = asdict(replace(current,max_request_bytes=4096))
+        for c in policy['contracts']:
+            c.pop('use_catalog_window')
+        for k in ('grant_id','expires_at','user_go','independent_review'):
+            del policy[k]
+        policy['provider_models'] = [get_model_spec(c.model_id).provider_model_id for c in current.contracts]
+        policy['endpoints'] = [OAUTH_URL,MODELS_URL,CHAT_URL]
+        policy['host_installation'] = [platform.node(),str(Path.home())]
+        old = live.save_standard_consent(self.root,self.wid,current,credential=live.standard_credentials())
+        old['policy'] = hashlib.sha256(core._json_bytes(policy)).hexdigest()
+        path = self.root.joinpath(*live._CONSENT)
+        path.write_bytes(core._json_bytes(old))
+        self.assertEqual(self.service._connection_state()[:2],('BLOCKED','consent_policy_changed'))
+        with self.assertRaisesRegex(PreSendDenied,'consent_policy_changed'):
+            self.service._open_standard_session()
+        with patch('context_storage.os.fsync',side_effect=OSError('disk')):
+            with self.assertRaises(UltraChatError):
+                self.service.start_live({'confirmation':'GIGACHAT 6'})
+        self.assertEqual(json.loads(path.read_bytes()),old)
+        self.grant()
+        self.close()
+        consent=live.read_standard_consent(self.root,self.wid,live.standard_approval())
+        self.assertNotEqual(consent['salt'],old['salt'])
+        self.assertEqual(self.service._connection_state()[0],'RESTORE_REQUIRED')
+        with patch.dict(os.environ,{'GIGACHAT_CREDENTIALS':'SYNTHETIC-changed'}):
+            self.assertEqual(self.service._connection_state()[:2],('BLOCKED','consent_credentials_changed'))
+        with patch('platform.node',return_value='another-machine'):
+            self.assertEqual(self.service._connection_state()[:2],('BLOCKED','consent_policy_changed'))
+        live.save_standard_consent(self.root,self.wid)
+        self.assertEqual(self.service._connection_state()[0],'INACTIVE')
+        self.assertFalse(self.posts)
+
+
     def test_native_catalog_never_grants_then_restore_preserves_salt_and_exact_context(self):
         def read():
             return self.api.dispatch("POST",ROUTE,dict(base_revision=1,api_profile="main",catalog_draft=self.connection))[1]

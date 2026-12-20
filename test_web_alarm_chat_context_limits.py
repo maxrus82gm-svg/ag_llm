@@ -82,6 +82,92 @@ class StandardWindow(unittest.TestCase):
         c.discover()
         c.app.chat_model(c.ws,c.cid,{'model_ref':self.model})
 
+    def connect_catalog(self, window):
+        import httpx
+        from model_registry import get_model_spec
+        c = self.c
+        spec = next(x for x in c.approval.contracts if x.model_id == 'gigachat_2_pro')
+        contract = replace(spec, context_tokens=128000, output_tokens=128, use_catalog_window=True)
+        self.model = contract.model_id
+        profile = replace(c.approval, grant_id=uuid4().hex, contracts=(contract,), max_oauth=None,
+                          max_inference=None, max_catalog=1, max_liability_tokens=None,
+                          max_request_bytes=cc.transport_bytes(), user_turn_mode=True)
+        item = {'id': get_model_spec(self.model).provider_model_id}
+        if window is not None:
+            item['context_tokens'] = window
+
+        async def handler(request):
+            if str(request.url) == protocol.MODELS_URL:
+                return httpx.Response(200, json={'data': [item]})
+            return await c.handle(request)
+
+        c.session = ProviderSession.offline(c.workspace, c.wid, profile, httpx.MockTransport(handler))
+        self.addCleanup(c.session.close)
+        c.app = OrdinaryApplicationChatService(c.registry, OrdinaryProviderFactory.for_session(c.registry, c.session))
+        c.discover()
+        c.app.chat_model(c.ws, c.cid, {'model_ref': self.model})
+        c.app.chat_preferences(c.ws, c.cid, {**cc.DEFAULTS, 'answer_tokens': 128, 'context_tokens': 200000})
+
+    def catalog_case(self, window):
+        self.connect_catalog(window)
+        c = self.c
+        question = 'т' * 300000
+        limits = c.app.chat_preferences(c.ws, c.cid, measure={'text': question})['limits']
+        projection = limits['projection']
+        self.assertEqual(projection['input'] + projection['reserve'], 150135)
+        self.assertEqual(limits['confirmed_window'], window)
+        body = c.body(question, self.model)
+        if window is not None and window < 150135:
+            with self.assertRaises(UltraChatError) as err:
+                c.app.submit_turn(c.ws, c.cid, body)
+            self.assertEqual((err.exception.status,err.exception.code),(400,'limit_window'))
+            self.assertEqual(body['text'],question)
+            self.assertEqual(c.posts(),[])
+            self.assertEqual(BudgetLedger(c.workspace,c.wid).recover().attempts,())
+            return
+        result = c.app.submit_turn(c.ws, c.cid, body)
+        self.assertEqual(result['state'],'SUCCEEDED')
+        self.assertEqual((projection['window'],projection['model_window']),(200000,window))
+        self.assertEqual(len(c.posts()),1)
+        raw = c.posts()[0][2]
+        self.assertEqual(projection['wire_bytes'],len(raw))
+        self.assertEqual(json.loads(raw)['messages'],[{'role':'user','content':question}])
+        self.assertEqual(c.app.messages(c.ws,c.cid,None,50)['messages'][0]['text'],question)
+
+    def test_web56_unknown_window(self):
+        self.catalog_case(None)
+
+    def test_web56_smaller_confirmed_window(self):
+        self.catalog_case(128000)
+
+    def test_web56_matching_window(self):
+        self.catalog_case(200000)
+
+    def test_web56_nineteen_pairs_and_restart(self):
+        self.connect_catalog(1000000)
+        c = self.c
+        c.app.chat_preferences(c.ws,c.cid,{**cc.DEFAULTS,'context_tokens':1000000,'answer_tokens':4096})
+        history = []
+        ids = []
+        for i, size in enumerate([2049,4097,8193,200000,204801]+[18]*13+[12]):
+            question = 'я'*(size//2)+'x'*(size%2)
+            c.answer_text = 'a'*3803 if i == 17 else 'answer '+str(i)
+            turn = c.app.submit_turn(c.ws,c.cid,c.body(question,self.model))
+            self.assertEqual(turn['state'],'SUCCEEDED')
+            raw = c.posts()[-1][2]
+            history.append(dict(role='user',content=question))
+            self.assertEqual(json.loads(raw)['messages'],history)
+            self.assertEqual(len(json.loads(raw)['messages']),2*i+1)
+            history.append(dict(role='assistant',content=c.answer_text))
+            ids.extend([turn['user_message_id'],turn['assistant_message_id']])
+            print('PAIR',i+1,size,len(raw),hashlib.sha256(raw).hexdigest(),flush=True)
+        app = OrdinaryApplicationChatService(c.registry,OrdinaryProviderFactory.for_session(c.registry,c.session))
+        rows = app.messages(c.ws,c.cid,None,50)['messages']
+        self.assertEqual([x['message_id'] for x in rows],ids)
+        self.assertEqual([dict(role=x['role'],content=x['text']) for x in rows],history)
+        self.assertEqual((len(set(ids)),len(c.posts()),len(BudgetLedger(c.workspace,c.wid).recover().attempts)),(38,19,19))
+
+
     def run_window(self,n,delta):
         self.connect(n)
         c=self.c
@@ -151,7 +237,9 @@ class StandardWindow(unittest.TestCase):
         self.assertEqual(c.session.model_limits(replace(spec,use_catalog_window=False)),
                          (spec.context_tokens,spec.output_tokens))
         smaller=native.contracts[-1]
-        self.assertEqual(c.session.model_limits(smaller),(smaller.context_tokens,smaller.output_tokens))
+        self.assertEqual(c.session.model_limits(smaller),(None,smaller.output_tokens))
+        self.assertEqual(c.session.model_limits(replace(smaller, use_catalog_window=False)),
+                         (smaller.context_tokens,smaller.output_tokens))
         self.assertEqual(c.posts(),[])
 
     def test_qwen_3803_and_large_system(self):

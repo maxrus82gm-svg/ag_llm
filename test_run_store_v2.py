@@ -112,6 +112,7 @@ def test_gate_disk_error_requires_explicit_recovery_preserving_confirmed_prefix(
     original = run_store._append_file
     class Partial:
         def __init__(self, stream): self.stream = stream
+        def tell(self): return self.stream.tell()
         def write(self, data):
             self.stream.write(data[:len(data)//2]); self.stream.flush(); os.fsync(self.stream.fileno())
             raise OSError('injected partial index')
@@ -810,3 +811,40 @@ def test_p9_a_reader_tolerates_a_generation_compacted_while_it_reads(tmp_path: P
     monkeypatch.setattr(run_store, "_load_index_file", compacted_meanwhile)
     index = load_workspace_run_index(tmp_path)  # a lock-free reader: older but whole, never a crash
     assert index["revision"] == 0 and index["tasks"] == {}
+
+
+def test_web56_one_verified_locator_per_stream_scan(tmp_path, monkeypatch):
+    root = _gate_run(tmp_path)
+    _append_gate(root)
+    original = run_store.load_workspace_run_index
+    loads = []
+    def track(workspace):
+        loads.append(workspace)
+        return original(workspace)
+    monkeypatch.setattr(run_store, 'load_workspace_run_index', track)
+    records = run_store.load_stream_records(root, 'run', 'SERVER')
+    assert [r['event'] for r in records] == ['gate']
+    assert len(loads) == 1
+    # Another revision can never reuse the locator across scans.
+    assert run_store.load_stream_records(root,'run','SERVER') == records
+    assert len(loads) == 2
+
+
+
+def test_append_has_separate_scan_and_readback_but_no_redundant_locators(tmp_path, monkeypatch):
+    root = _gate_run(tmp_path)
+    original = run_store.load_workspace_run_index
+    calls = []
+    def measured(workspace):
+        calls.append(workspace)
+        return original(workspace)
+    monkeypatch.setattr(run_store, 'load_workspace_run_index', measured)
+    _append_gate(root)
+    assert len(calls) == 2  # one locked scan, one independent post-commit readback
+    calls.clear()
+    record = run_store.list_run_records(root, 'run')[0]
+    calls.clear()
+    assert run_store.load_run_record(root, 'run', record['record_id'])['event'] == 'gate'
+    assert len(calls) == 1
+    assert run_store.load_run_record(root, 'run', record['record_id'])['event'] == 'gate'
+    assert len(calls) == 2  # no cache across calls

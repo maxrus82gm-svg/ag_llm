@@ -1,0 +1,15 @@
+test_cold_batches_cover_every_raw_once_with_no_extra_futures (test_web_alarm_chat_history_cache.HistoryTests.test_cold_batches_cover_every_raw_once_with_no_extra_futures) ... FAIL
+
+======================================================================
+FAIL: test_cold_batches_cover_every_raw_once_with_no_extra_futures (test_web_alarm_chat_history_cache.HistoryTests.test_cold_batches_cover_every_raw_once_with_no_extra_futures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\previous\test_web_alarm_chat_history_cache.py", line 41, in test_cold_batches_cover_every_raw_once_with_no_extra_futures
+    self.assertEqual(len(batches),12)
+AssertionError: 6 != 12
+
+----------------------------------------------------------------------
+Ran 1 test in 0.341s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

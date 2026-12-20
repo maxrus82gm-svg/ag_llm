@@ -121,6 +121,76 @@ class StandardWiringTests(s5.Fixture):
             target_id=target['target_id'],instance_id=instance or target['instance_id'],
             ttl_seconds=ttl)
 
+    def test_web56_two_local_successes_refresh_only_the_bound_target(self):
+        from datetime import datetime, timezone, timedelta
+        from unittest.mock import patch
+        ws,cid,server,read,write,base,root,wid=self.application()
+        cards = self.api.model_cards
+        service = server.web_alarm_ultra_chat
+        append_event = run_store.append_run_record
+        def stamp(*args, **kwargs):
+            if kwargs.get('event') == 'turn_bridge_terminal':
+                kwargs['timestamp'] = now.timestamp()
+            return append_event(*args, **kwargs)
+        clock = patch.object(run_store,'append_run_record',stamp)
+        clock.start()
+        self.addCleanup(clock.stop)
+        first, other = self.bridge.targets[:2]
+        mid = first['target_id']
+        now = datetime.now(timezone.utc)
+        cards.now = lambda: now
+        def status(target):
+            items = service.capability()['models']
+            return next(m['api'] for m in items if m['model_id'] == target['target_id'])
+        def send(body):
+            code, result = self.http(server,'POST',base+'/turns',body,write,timeout=45)
+            self.assertEqual((code,result.get('state')),(200,'SUCCEEDED'))
+            self.assertEqual(result['execution_mode'],'COLIBRI_STANDARD')
+        self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':mid},write)[0],200)
+        with patch.object(cards,'record_chat_success',wraps=cards.record_chat_success) as mark:
+            for i in range(2):
+                now += timedelta(days=i)
+                self.grant(wid,cid,first)
+                body = dict(idempotency_key=uuid4().hex,model_ref=mid,text='question '+str(i))
+                send(body)
+            self.assertEqual(mark.call_count,2)
+        self.assertEqual(status(first)['last_success_at'],now.isoformat())
+        self.assertTrue(status(first)['verified'])
+        self.assertIsNone(status(other)['last_success_at'])
+        saved = status(first)['last_success_at']
+        now += timedelta(days=1)
+        send(body)
+        self.assertEqual(len(self.posts),2)
+        self.assertEqual(status(first)['last_success_at'],saved)
+        service = self.serve(ordinary_factory=self.factory).web_alarm_ultra_chat
+        self.assertTrue(status(first)['verified'])
+        now += timedelta(days=29)
+        self.assertFalse(status(first)['verified'])
+
+
+    def test_web56_local_cuda_and_cpu_have_separate_evidence(self):
+        ws,cid,server,read,write,base,root,wid=self.application()
+        first,second=self.bridge.targets[:2]
+        first["execution_mode"]="CUDA"
+        service=server.web_alarm_ultra_chat
+        def snapshot():
+            return {m['model_id']:m['api'] for m in service.capability()['models'] if m.get('is_local')}
+        for index,target in enumerate((first,second)):
+            mid=target['target_id']
+            self.assertEqual(self.http(server,'POST',base+'/model',{'model_ref':mid},write)[0],200)
+            self.grant(wid,cid,target)
+            body=dict(idempotency_key=uuid4().hex,model_ref=mid,text='selected slot')
+            status,result=self.http(server,'POST',base+'/turns',body,write,timeout=45)
+            self.assertEqual((status,result.get('state')),(200,'SUCCEEDED'))
+            states=snapshot()
+            self.assertTrue(states[mid]['verified'])
+            if index==0:
+                stamp=states[mid]['last_success_at']
+                self.assertFalse(states[second['target_id']]['verified'])
+        self.assertEqual(states[first['target_id']]['last_success_at'],stamp)
+        self.assertEqual(len(self.posts),2)
+
+
     def test_one_standard_turn_one_post_one_history_and_reopen(self):
         ws,cid,server,read,write,base,root,wid=self.application()
         target=self.bridge.targets[0]

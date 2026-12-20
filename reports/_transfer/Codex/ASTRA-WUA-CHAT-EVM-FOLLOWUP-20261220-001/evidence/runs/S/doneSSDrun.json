@@ -1,0 +1,38 @@
+{
+  "label": "doneSSDrun",
+  "layout": "done",
+  "kind": "direct",
+  "args": [
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "script",
+    "<repo>\\reports\\ASTRA-WUA-CHAT-EVM-FOLLOWUP-20261220-001\\evidence\\tests\\run_store_tests.py"
+  ],
+  "cmd": [
+    "<repo>\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "reports/CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001/offline_runner.py",
+    "script",
+    "<repo>\\reports\\ASTRA-WUA-CHAT-EVM-FOLLOWUP-20261220-001\\evidence\\tests\\run_store_tests.py"
+  ],
+  "exit": 0,
+  "seconds": 25.34,
+  "raw_sha256": "4fb8d54ae9c78fbb7ac72c81c3398a0c6ce653ff88cc77859a68773476c6597d",
+  "files": {
+    "context_storage.py": "8ba5d375cb7c5017682a1ba5aa5d1bf240a18298ef9b4134b7d9578bef287129",
+    "web_alarm/turn_service.py": "a4f78a69929ab0583ba568fd2e47f4763212ca6ad8db3b8e652412afbbecbd84",
+    "web_alarm/agent_loop.py": "9c37a18693508c7edf9ac6649351e9248e7a813b59f758b3904252022cf1b6fd",
+    "web_alarm/ordinary_provider.py": "6447bbc37ed4afbf5111cf7054179c8dfc048be8986b24519f6e9a9f42bb9f51",
+    "web_alarm/ultra_chat.py": "a84578a94c521ba31cfe365981312f413f42eeeb5ffef58e3f6d6c0199b9da43",
+    "test_ultra_chat_storage.py": "32b68bba023076851e58ef68173a50118aabe0df34fcd8815273e08e5e5bd312",
+    "test_ultra_chat_read.py": "b3916f5f254f58bef66d78640196fb3857fd54abf3e5468f4ddadf9eed1b99dd",
+    "test_web_alarm_ordinary_application.py": "732527df9b7b8e8494fd8fc7477a7b46a6cc129f573728a7e4323581c156e509",
+    "test_web_alarm_ultra_chat.py": "e5ddd968a0945183c60c43b871ced7ab03aa49cd2c23699f80057a52c2dd6bcd",
+    "test_web_alarm_ultra_chat_turn_service.py": "be292c2917f46cb6827718124e504d8e2546dfa6e6d0bc95ccfcba044cf48351",
+    "test_web_alarm_ultra_chat_turn_http.py": "fb4b3ce53b4bfbcbe509f2e7099ab2d0a484547cb8b14257e2cbf375aaf86268",
+    "test_web_alarm_ultra_chat_s5_recovery.py": "5486d334b45951c4ee326f3b3be33db6be3f38f22de9b7d2b537bae1997c5891",
+    "test_web_alarm_agent_chat.py": "a9eb1f8ed90d8fce163db56e360b6e24fd9f56bf517dcd082b665dc4438cb378"
+  },
+  "summary": []
+}

@@ -1,0 +1,334 @@
+TAP version 13
+# Subtest: WEB56 / explicit owner survives restart but a deleted owner stays unavailable
+ok 1 - WEB56 / explicit owner survives restart but a deleted owner stays unavailable
+  ---
+  duration_ms: 53.004
+  type: 'test'
+  ...
+# Subtest: WEB56 / dirty state is reversible and independent from another edit
+ok 2 - WEB56 / dirty state is reversible and independent from another edit
+  ---
+  duration_ms: 11.7668
+  type: 'test'
+  ...
+# Subtest: WEB56 / denied key cannot leave through template and save-on-close
+ok 3 - WEB56 / denied key cannot leave through template and save-on-close
+  ---
+  duration_ms: 11.7636
+  type: 'test'
+  ...
+# Subtest: WEB56 normal chat and diagnostics retain verified status through day 29
+not ok 4 - WEB56 normal chat and diagnostics retain verified status through day 29
+  ---
+  duration_ms: 13.3182
+  type: 'test'
+  location: '<scratch>\\corpusRed\\test_web_alarm_evm_ui.js:2195:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\corpusRed\test_web_alarm_evm_ui.js:2204:14)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WEB56 / active local stream cannot inherit a cloud account warning
+ok 5 - WEB56 / active local stream cannot inherit a cloud account warning
+  ---
+  duration_ms: 102.5683
+  type: 'test'
+  ...
+# Subtest: WEB56 / scroll distance of one pixel is manual, no magnetic tail
+ok 6 - WEB56 / scroll distance of one pixel is manual, no magnetic tail
+  ---
+  duration_ms: 23.8928
+  type: 'test'
+  ...
+# Subtest: WEB56 / new draft during rejection survives and previous question can be recovered explicitly
+ok 7 - WEB56 / new draft during rejection survives and previous question can be recovered explicitly
+  ---
+  duration_ms: 44.8864
+  type: 'test'
+  ...
+# Subtest: WEB56 / the technical details show tokens, never the serialized size as input
+ok 8 - WEB56 / the technical details show tokens, never the serialized size as input
+  ---
+  duration_ms: 25.5676
+  type: 'test'
+  ...
+# Subtest: WEB56 no stale model during a delayed save: Enter
+not ok 9 - WEB56 no stale model during a delayed save: Enter
+  ---
+  duration_ms: 46.3059
+  type: 'test'
+  location: '<scratch>\\corpusRed\\test_web_alarm_ultra_chat_ui.js:3619:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     idempotency_key: '426ba79a-ea5a-45e2-9e7b-b3a994246246',
+    +     model_ref: 'gigachat_2_pro',
+    +     text: 'следующий вопрос 🌱'
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      idempotency_key: '426ba79a-ea5a-45e2-9e7b-b3a994246246'
+      text: 'следующий вопрос 🌱'
+      model_ref: 'gigachat_2_pro'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\corpusRed\test_web_alarm_ultra_chat_ui.js:3628:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WEB56 no stale model during a delayed save: double Enter
+not ok 10 - WEB56 no stale model during a delayed save: double Enter
+  ---
+  duration_ms: 34.0063
+  type: 'test'
+  location: '<scratch>\\corpusRed\\test_web_alarm_ultra_chat_ui.js:3619:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     idempotency_key: '63ff4e85-25eb-424c-a16c-48ed4e4dd25b',
+    +     model_ref: 'gigachat_2_pro',
+    +     text: 'следующий вопрос 🌱'
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      idempotency_key: '63ff4e85-25eb-424c-a16c-48ed4e4dd25b'
+      text: 'следующий вопрос 🌱'
+      model_ref: 'gigachat_2_pro'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\corpusRed\test_web_alarm_ultra_chat_ui.js:3628:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WEB56 no stale model during a delayed save: button
+not ok 11 - WEB56 no stale model during a delayed save: button
+  ---
+  duration_ms: 31.8503
+  type: 'test'
+  location: '<scratch>\\corpusRed\\test_web_alarm_ultra_chat_ui.js:3619:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     idempotency_key: 'cdc68c93-026a-4c30-bcb3-e2cf3ccbc506',
+    +     model_ref: 'gigachat_2_pro',
+    +     text: 'следующий вопрос 🌱'
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      idempotency_key: 'cdc68c93-026a-4c30-bcb3-e2cf3ccbc506'
+      text: 'следующий вопрос 🌱'
+      model_ref: 'gigachat_2_pro'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\corpusRed\test_web_alarm_ultra_chat_ui.js:3628:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WEB56 saved selection with accounting unavailable survives reload and another window
+not ok 12 - WEB56 saved selection with accounting unavailable survives reload and another window
+  ---
+  duration_ms: 66.9296
+  type: 'test'
+  location: '<scratch>\\corpusRed\\test_web_alarm_ultra_chat_ui.js:3638:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'gigachat_2_pro'
+    - 'gigachat_2_max'
+                  ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'gigachat_2_max'
+  actual: 'gigachat_2_pro'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\corpusRed\test_web_alarm_ultra_chat_ui.js:3643:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WEB56 changed consent can be confirmed from chat without sending the draft
+not ok 13 - WEB56 changed consent can be confirmed from chat without sending the draft
+  ---
+  duration_ms: 37.1854
+  type: 'test'
+  location: '<scratch>\\corpusRed\\test_web_alarm_ultra_chat_ui.js:3652:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(action&&!action.hidden)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<scratch>\corpusRed\test_web_alarm_ultra_chat_ui.js:3666:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WEB56 general settings tabs keep folder picker in header
+not ok 14 - WEB56 general settings tabs keep folder picker in header
+  ---
+  duration_ms: 32.1987
+  type: 'test'
+  location: '<scratch>\\corpusRed\\test_web_alarm_ultra_chat_ui.js:3679:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(settings)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<scratch>\corpusRed\test_web_alarm_ultra_chat_ui.js:3682:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WEB56 a late list must not remove the refreshed dialog or its visible messages
+not ok 15 - WEB56 a late list must not remove the refreshed dialog or its visible messages
+  ---
+  duration_ms: 27.3331
+  type: 'test'
+  location: '<scratch>\\corpusRed\\test_web_alarm_ultra_chat_ui.js:3693:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 'chat_a'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'chat_a'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\corpusRed\test_web_alarm_ultra_chat_ui.js:3702:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WEB56 stale workspace snapshots cannot replace the active chat after a new successful refresh
+not ok 16 - WEB56 stale workspace snapshots cannot replace the active chat after a new successful refresh
+  ---
+  duration_ms: 31.3315
+  type: 'test'
+  location: '<scratch>\\corpusRed\\test_web_alarm_ultra_chat_ui.js:3711:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 'chat_a'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'chat_a'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\corpusRed\test_web_alarm_ultra_chat_ui.js:3719:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WEB56 replacing a delayed model GET must not replace the newer selection or the draft
+not ok 17 - WEB56 replacing a delayed model GET must not replace the newer selection or the draft
+  ---
+  duration_ms: 28.8821
+  type: 'test'
+  location: '<scratch>\\corpusRed\\test_web_alarm_ultra_chat_ui.js:3723:1'
+  failureType: 'testCodeFailure'
+  error: 'receiveChatSelection is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    evalmachine.<anonymous>:1:1
+    Script.runInContext (node:vm:149:12)
+    Object.runInContext (node:vm:301:6)
+    h.run (<scratch>\corpusRed\test_web_alarm_ultra_chat_ui.js:98:22)
+    TestContext.<anonymous> (<scratch>\corpusRed\test_web_alarm_ultra_chat_ui.js:3728:15)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WEB56 failed fsync leaves Pro and the next draft in place
+ok 18 - WEB56 failed fsync leaves Pro and the next draft in place
+  ---
+  duration_ms: 19.466
+  type: 'test'
+  ...
+# Subtest: WEB56 a thumb jump into an unloaded page wins over an older non-follow resize anchor
+not ok 19 - WEB56 a thumb jump into an unloaded page wins over an older non-follow resize anchor
+  ---
+  duration_ms: 25.5239
+  type: 'test'
+  location: '<scratch>\\corpusRed\\test_web_alarm_ultra_chat_ui.js:3759:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratch>\corpusRed\test_web_alarm_ultra_chat_ui.js:3771:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 8
+# fail 11
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 702.9421

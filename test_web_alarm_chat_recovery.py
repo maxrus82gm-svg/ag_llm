@@ -619,6 +619,21 @@ class StandardRestart(unittest.TestCase):
         self.assertEqual(len(self.ledger.recover().attempts),1)
         self.no_sender.assert_not_called()
 
+    def test_web56_recovered_ordinary_success_uses_original_terminal_time(self):
+        from datetime import datetime, timezone
+        self.interrupt("post")
+        event = runs.load_stream_records(self.root, self.tid, "SERVER")[-1]
+        self.assertEqual(event["event"], "turn_result")
+        expected = datetime.fromtimestamp(event["timestamp"], timezone.utc).isoformat()
+        server = self.start()
+        self.verify(server)
+        card = self.f.api.model_cards.card(self.body["model_ref"])
+        self.assertEqual(card["api"]["last_success_at"], expected)
+        self.assertTrue(card["api"]["verified"])
+        self.verify(self.start())
+        self.assertEqual(self.f.api.model_cards.card(self.body["model_ref"])["api"]["last_success_at"], expected)
+
+
     def test_pre_raw_second_crash_dual_restart_and_late_stop(self):
         self.interrupt('pre')
         self.assertEqual(len(core.read_chat_history_bounded(self.root,self.cid)['messages']),1)

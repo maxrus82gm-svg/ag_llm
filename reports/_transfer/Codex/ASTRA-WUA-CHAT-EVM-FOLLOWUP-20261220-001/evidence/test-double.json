@@ -1,0 +1,20 @@
+{
+  "before": "5619bb00eaa225a87186b37f4a6d37413b3a7818ace6a2320b8d5960cc72373c",
+  "after": "b66c5b0274f7c7380dba2f4ca6c6c56d1ff2ca93c9967f72e769085d01bef728",
+  "only_files": [
+    "test_run_store_v2.py"
+  ],
+  "diff": [
+    "--- \n",
+    "+++ \n",
+    "@@ -112,6 +112,7 @@\n",
+    "     original = run_store._append_file",
+    "     class Partial:",
+    "         def __init__(self, stream): self.stream = stream",
+    "+        def tell(self): return self.stream.tell()",
+    "         def write(self, data):",
+    "             self.stream.write(data[:len(data)//2]); self.stream.flush(); os.fsync(self.stream.fileno())",
+    "             raise OSError('injected partial index')"
+  ],
+  "application_identical": true
+}

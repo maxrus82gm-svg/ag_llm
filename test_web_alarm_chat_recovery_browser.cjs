@@ -65,12 +65,69 @@ async function dom(expression){
 async function wait(name,expression,n=100){
  step=name;
  for(let i=0;i<n;i++){if(await dom(expression))return;await pause(150)}
+ if(name==='post'){
+   const fact=await dom('const sc=el("#chatScroll"),r=chat.echo?.getBoundingClientRect();return {visibility:document.visibilityState,focus:document.hasFocus(),posts:probe.posts,request:!!probe.request,ms:probe.ms,frames:frameAudit.frames,id:chat.chat,scroll:sc.scrollTop,tail:sc.scrollHeight-sc.clientHeight-sc.scrollTop,echo:r&&[r.top,r.bottom],losses:frameAudit.losses}');
+   console.log('POST_TIMEOUT',JSON.stringify(fact));
+ }
  throw Error(name)
 }
 async function shot(name){
  const image=await call('Page.captureScreenshot',{format:'png'});
  fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(image.data,'base64'),{flag:'wx'})
 }
+// Monitor the selected sidebar row and the message surface independently.
+// A navigation gets a new observer. Do not copy any message or draft text.
+function monitorChatFrames(){
+  const state=window.frameAudit={frames:0,losses:[],observed:{sidebar:0,history:0,stream:0},changes:[]};
+  let active,prior,reason='load',seen=false;
+  const observe=()=>{
+    if(typeof chat==='undefined'||!chat.chat)return;
+    const sc=document.querySelector('#chatScroll');
+    if(!sc||!sc.clientHeight)return;
+    const id=chat.chat;
+    const list=Array.from(document.querySelectorAll('[data-chat-id]'));
+    const row=list.find(n=>n.getAttribute('data-chat-id')===id);
+    const sidebar=!!row&&row.getClientRects().length>0;
+    const bounds=sc.getBoundingClientRect();
+    const rows=Array.from(document.querySelectorAll('#chatHistory [data-message]'));
+    const current=rows.find(n=>{
+      const r=n.getBoundingClientRect();
+      return r.bottom>bounds.top&&r.top<bounds.bottom;
+    });
+    const history=!!current;
+    // The active reply is rendered beside the saved list. Record both;
+    // never suppress the original list/row loss assertion.
+    const stream=['chatColibriPartial','chatColibriReasoning'].some(id=>{
+      const n=document.getElementById(id);
+      if(!n?.textContent)return false;
+      const r=n.getBoundingClientRect();
+      return r.width>0&&r.height>0&&r.bottom>bounds.top&&r.top<bounds.bottom;
+    });
+    if(stream)state.observed.stream++;
+    if(active!==id){active=id;seen=false;prior=null;reason='selection'}
+    const fact={time:Math.round(performance.now()),id,reason,top:sc.scrollTop,
+      first:current?.dataset.message,offset:current?current.getBoundingClientRect().top-bounds.top:null,
+      sidebar,history,stream,epoch:chat.epoch,mounted:rows.length};
+    if(prior!==sidebar+'/'+history+'/'+stream){
+      state.changes.push(fact);
+      prior=sidebar+'/'+history+'/'+stream;
+    }
+    state.frames++;
+    if(sidebar)state.observed.sidebar++;
+    if(history)state.observed.history++;
+    if(seen&&(!sidebar||!history)&&!document.hidden)state.losses.push(fact);
+    if(sidebar&&history)seen=true;
+  };
+  document.addEventListener('DOMContentLoaded',()=>{
+    for(const id of ['chatHistory','chatList','chatPersonalList','chatModelPick','chatColibriPartial']){
+      const node=document.getElementById(id);
+      if(node)new MutationObserver(()=>{reason=id}).observe(node,{childList:true,subtree:true,characterData:true});
+    }
+    function frame(){observe();requestAnimationFrame(frame)}
+    requestAnimationFrame(frame);
+  });
+}
+
 async function test(){
  const f=path.join(profile,'DevToolsActivePort');
  for(let i=0;i<220&&!fs.existsSync(f);i++)await pause(100);
@@ -84,8 +141,10 @@ async function test(){
    const {targetId}=await call('Target.createTarget',{url:'about:blank',newWindow:true});
    sessionId=(await call('Target.attachToTarget',{targetId,flatten:true})).sessionId;
    await call('Page.enable');
+   await call('Page.bringToFront');
    await call('Emulation.setDeviceMetricsOverride',{width:1450,height:1040,deviceScaleFactor:1,mobile:false});
    await call('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.setItem('+JSON.stringify(sel)+','+JSON.stringify(JSON.stringify({workspace:wid,chat:cid}))+')'});
+   await call('Page.addScriptToEvaluateOnNewDocument',{source:'('+monitorChatFrames.toString()+')()'});
    await call('Page.navigate',{url});
    await wait('cloud model','return el("#chatSend")&&el("#chatModel").textContent.includes("GigaChat")',150);
    await wait('history loaded','return chat.viewport?.rows.size===50&&!chat.historyRefresh&&!chatTurn.checking');
@@ -150,6 +209,7 @@ async function test(){
  const ids=()=>dom('return [...chat.viewport.rows].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).map(m=>m.message_id)');
  const initial=await ids(),title=await dom('return el("#chatTitle").innerText');
  const texts=await dom('return [...chat.viewport.rows].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).map(m=>m.text)');
+ await wait('active document','return document.visibilityState==="visible"&&window.frameAudit?.frames>0');
  await dom('('+runProbe.toString()+')('+JSON.stringify(input)+','+JSON.stringify(answer)+',false)');
  await wait("post",'return probe.ms.self!=null&&!!probe.request&&probe.posts===1');
  const request=await dom('return probe.request');
@@ -157,6 +217,7 @@ async function test(){
  await page(large);
  const b=sessionId;
  await wait("peer opened",'return chat.viewport?.rows.size>=50&&!el("#chatOlder").hidden');
+ const beforeNavigation=await dom('return frameAudit');
  const started=await dom("return performance.timeOrigin");
  if(JSON.stringify((await ids()).slice(0,50))!==JSON.stringify(initial))throw Error("peer ids");
  netSession=b;
@@ -301,6 +362,7 @@ async function test(){
     fact.ids=await ids();
     if(terminal.length&&JSON.stringify(fact.ids.slice(-2))!==JSON.stringify(terminal[0].ids.slice(-2)))throw Error('window identities differ');
     fact.fresh=windowId===b?await dom('return localStorage.getItem(draftKey)==="draft after connection"'):true;
+    fact.frames=await dom('return frameAudit');
     terminal.push(fact);
     console.log("WINDOW_FINAL",JSON.stringify({window:windowId===a?'A':'B',userCopies:fact.copies,
       answerCopies:fact.answer,fresh:fact.fresh,localDraftOk:fact.draft===(windowId===a?"":"draft after connection"),
@@ -309,9 +371,13 @@ async function test(){
  }
  await shot("final");
  const final=terminal[0].ids;
- const verdict={initial,title,after,peer,at,terminal,request,navigation,cdp,draft,post_count:terminal[0].posts+terminal[1].posts,
+ const verdict={beforeNavigation,initial,title,after,peer,at,terminal,request,navigation,cdp,draft,post_count:terminal[0].posts+terminal[1].posts,
      final,ids:final.slice(-2),visible:!!(after.after_reload.correct&&after.after_status.correct&&after.after_older?.correct)};
  fs.writeFileSync(path.join(out,'dom.json'),JSON.stringify(verdict,null,2)+'\n',{flag:'wx'});
+ for(const frames of [beforeNavigation,...terminal.map(f=>f.frames)]){
+   console.log('FRAMES',JSON.stringify(frames));
+   if(!frames.observed.sidebar||!frames.observed.history||frames.losses.length)throw Error('chat visibility');
+ }
  console.log('PRE-ADMISSION',JSON.stringify(at),'outcome',verdict.visible?'GREEN':'RED');
 }
 test().catch(err=>{console.log('failed at',step,'confirms',confirms,err?.code,err?.message,fs.existsSync(profile)&&fs.readdirSync(profile).length);process.exitCode=1}).finally(async()=>{

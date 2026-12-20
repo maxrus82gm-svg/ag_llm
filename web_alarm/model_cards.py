@@ -1142,6 +1142,12 @@ class ModelCards:
                                "present": present},
                 "scope": {"value": scope, "label": SCOPE_LABELS.get(scope, "Нестандартное значение" if scope else "—")}}
 
+    @staticmethod
+    def local_version(target_id: str, model_id: str) -> str:
+        # target_id binds the authenticated Bridge, Manager, slot and model key.
+        identity = json.dumps([target_id, model_id], separators=(",", ":"))
+        return hashlib.sha256(identity.encode("ascii")).hexdigest()[:16]
+
     def _settings_version(self, spec: Any, provider: Provider | None, profile: dict[str, Any],
                           facts: dict[str, Any], permission_revision: str | None = None) -> str:
         """Changes when the key, the API profile, an endpoint or the called model changes; card text,
@@ -1154,6 +1160,8 @@ class ModelCards:
             "api_url": provider.api_url if provider else None, "provider_model_id": spec.provider_model_id,
             "timeout_seconds": profile["timeout_seconds"],
         }
+        if spec.is_local:
+            return self.local_version(spec.model_id, spec.provider_model_id)
         if permission_revision is not None:
             material["permission_revision"] = permission_revision
         canonical = json.dumps(material, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
@@ -1177,13 +1185,20 @@ class ModelCards:
                 (record.get("last_success_at") if success_at and record.get("last_success_source") == "diagnostic" else None),
             "last_failure_at": record.get("last_failure_at") if failure_at else None,
             "last_failure": record.get("last_failure") if failure_at else None,
-            "age_days": None,
+            "age_days": None, "verified": False,
         }
 
         def verdict(indicator: str, reason: str) -> dict[str, Any]:
             result.update(indicator=indicator, color=INDICATOR_COLORS[indicator], reason=reason)
             return result
 
+        if record.get("settings_version") != settings_version:
+            for name in ("last_success_at", "last_success_source", "last_generation_at"):
+                result[name] = None
+        elif (success_at is not None and checks_state != "CORRUPT"
+              and -FUTURE_TOLERANCE <= now - success_at < timedelta(days=30)):
+            # Freshness and transport availability are independent, including BUSY.
+            result["verified"] = True
         if not registry_enabled:
             return verdict("GRAY", "REGISTRY_DISABLED")
         if adapter_state != "AVAILABLE":
@@ -1218,7 +1233,7 @@ class ModelCards:
             return verdict("UNKNOWN", "TIMESTAMP_INVALID")
         age = max(now - success_at, timedelta(0))
         result["age_days"] = age.days
-        if age.days >= thresholds["red"]:
+        if age.days >= 30 or age.days >= thresholds["red"]:
             return verdict("RED_CLOCK", "STALE")
         if age.days >= thresholds["orange"]:
             return verdict("ORANGE", "AGE_ORANGE")
@@ -1390,9 +1405,12 @@ class ModelCards:
         record = ctx["checks"]["checks"].get(connection_id)
         entry = settings["models"].get(spec.model_id, {})
         params = entry.get("params_billion")
+        target = ctx.get("targets", {}).get(spec.model_id)
+        adapter = "AVAILABLE" if target is not None else (_adapter_state(provider) if provider else "MISSING")
         status = self.api_status(record, settings_version=version, thresholds=settings["indication"]["thresholds"],
-                                 checks_state=ctx["checks"]["state"], registry_enabled=bool(spec.enabled or spec.provider == "cloudru"),
-                                 adapter_state=_adapter_state(provider) if provider else "MISSING")
+                                 checks_state=ctx["checks"]["state"],
+                                 registry_enabled=bool(spec.enabled or spec.provider == "cloudru" or target is not None),
+                                 adapter_state=adapter)
         enabled = (settings["state"] != "CORRUPT" and spec.model_id not in settings["invalid_enabled"]
                    and bool(entry.get("enabled", True)))
         if spec.provider == "cloudru":
@@ -1414,7 +1432,6 @@ class ModelCards:
         if out is not None:
             last_output = {"kind": out.get("kind"), "at": out.get("at"),
                            "text": safe_text(out.get("text", ""), profile["diagnostic_limit_chars"])}
-        target=ctx.get("targets",{}).get(spec.model_id)
         catalog_only = target is not None and self.connections.colibri_mode == "READ_ONLY"
         indicator, reason = status["indicator"], status["reason"]
         if settings["state"] == "CORRUPT" or spec.model_id in settings["invalid_enabled"]:
@@ -1423,11 +1440,10 @@ class ModelCards:
             indicator, reason = "GRAY", "MODEL_DISABLED"
         elif spec.provider == "cloudru" and reason == "NEVER_CONFIRMED":
             indicator, reason = "UNKNOWN", "EXTERNAL_NOT_VERIFIED"
-        elif catalog_only:
-            indicator, reason = "UNKNOWN", "LOCAL_CATALOG_ONLY"
-        elif spec.enabled and target is not None:
-            # Discovery of a synthetic Manager does not confirm a model response.
-            indicator, reason = "UNKNOWN", "LOCAL_OFFLINE_UNVERIFIED"
+        elif target is not None and status["reason"] == "NEVER_CONFIRMED":
+            # Availability and BUSY are properties of the current slot.
+            indicator = "UNKNOWN"
+            reason = "LOCAL_CATALOG_ONLY" if catalog_only else "LOCAL_OFFLINE_UNVERIFIED"
         elif spec.enabled and availability == "UNAVAILABLE":
             indicator, reason = "RED_CROSS", "MODEL_UNAVAILABLE"
         status.update(indicator=indicator, color=INDICATOR_COLORS[indicator], reason=reason)
@@ -1819,13 +1835,24 @@ class ModelCards:
         return at, [stream, positions[0]]
 
     def _record_chat(self, model_id: str, settings_version: str, turn_id: str | None,
-                     diagnostic: bool, outcome: str, *, reply: str | None = None, code: str = "") -> bool:
-        ctx = self._context()
-        spec = self._spec(ctx["registry"], model_id)
-        card = self._card(ctx, spec)
-        if settings_version != card["settings_version"] or not (card["enabled"] if card["provider_id"] == "cloudru"
-                                                                  else card["registry_enabled"]):
-            return False
+                     diagnostic: bool, outcome: str, *, reply: str | None = None, code: str = "",
+                     completed_at: float | None = None, local_model: str | None = None) -> bool:
+        if local_model is not None:
+            # Use only the committed, verified STANDARD completion. A new
+            # catalog entry or a restarted Manager cannot transfer this proof.
+            if (diagnostic or outcome != "CONFIRMED" or not turn_id or completed_at is None
+                    or not re.fullmatch(r"tgt_[a-f0-9]{64}", model_id)
+                    or settings_version != self.local_version(model_id, local_model)):
+                return False
+            connection = "local:colibri:" + model_id
+        else:
+            ctx = self._context()
+            spec = self._spec(ctx["registry"], model_id)
+            card = self._card(ctx, spec)
+            if (spec.is_local or settings_version != card["settings_version"]
+                    or not (card["enabled"] if spec.provider == "cloudru" else card["registry_enabled"])):
+                return False
+            connection = card["connection_id"]
         order = None
         committed = diagnostic and isinstance(turn_id, str) and turn_id.startswith("turn_")
         if committed:
@@ -1837,8 +1864,9 @@ class ModelCards:
                 return False
             when, order = completion
         else:
-            # Ordinary chat and the legacy checker retain their existing clock.
-            when = self.now()
+            when = self.now() if completed_at is None else datetime.fromtimestamp(completed_at, timezone.utc)
+            if completed_at is not None and when > self.now() + FUTURE_TOLERANCE:
+                return False
         at = when.isoformat()
         source = "diagnostic" if diagnostic else "chat"
         kind = {"CONFIRMED": "success", "FAILED": "failure", "UNKNOWN": "unknown"}[outcome]
@@ -1851,7 +1879,7 @@ class ModelCards:
             entry["code"] = safe_text(code, 60)
 
         def update(record: dict[str, Any]) -> bool:
-            if committed:
+            if local_model is None and (committed or completed_at is not None):
                 # The settings file and the checks file share this lock. Do not
                 # publish across a rebind while reading the completion evidence.
                 current = self._settings()
@@ -1898,8 +1926,8 @@ class ModelCards:
                 if kind == "success" and text is not None and advances("last_reply"):
                     mark("last_reply")
                     record["last_diagnostic_reply"] = text
-            elif kind == "success":
-                record["last_generation_at"] = at
+            elif kind == "success" and advances("last_generation"):
+                mark("last_generation")
 
             history = record.get("history")
             history = history[-50:] if type(history) is list else []
@@ -1914,11 +1942,13 @@ class ModelCards:
             record["history"] = history[-50:]
             return True
 
-        return self._record(card["connection_id"], update)
+        return self._record(connection, update)
 
     def record_chat_success(self, model_id: str, settings_version: str, *, turn_id: str | None = None,
-                            diagnostic: bool = False, reply: str | None = None) -> bool:
-        return self._record_chat(model_id, settings_version, turn_id, diagnostic, "CONFIRMED", reply=reply)
+                            diagnostic: bool = False, reply: str | None = None,
+                            completed_at: float | None = None, local_model: str | None = None) -> bool:
+        return self._record_chat(model_id, settings_version, turn_id, diagnostic, "CONFIRMED",
+                                 reply=reply, completed_at=completed_at, local_model=local_model)
 
     def record_chat_failure(self, model_id: str, settings_version: str, *, code: str, turn_id: str,
                             diagnostic: bool = False) -> bool:

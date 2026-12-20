@@ -1,0 +1,103 @@
+.............F.......................................                    [100%]
+================================== FAILURES ===================================
+_ test_gate_disk_error_requires_explicit_recovery_preserving_confirmed_prefix[True] _
+
+tmp_path = WindowsPath('<scratch>/b704fd/pytest/test_gate_disk_error_requires_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000027D91F65B20>
+partial_index = True
+
+    @pytest.mark.parametrize('partial_index', [False, True])
+    def test_gate_disk_error_requires_explicit_recovery_preserving_confirmed_prefix(tmp_path, monkeypatch, partial_index):
+        root = _gate_run(tmp_path)
+        confirmed = _append_gate(root, 'confirmed')
+        index_path = run_component_path(root, 'run', 'records.idx.jsonl')
+        stream_path = run_component_path(root, 'run', 'server.jsonl')
+        before = (index_path.read_bytes(), stream_path.read_bytes())
+        original = run_store._append_file
+        class Partial:
+            def __init__(self, stream): self.stream = stream
+            def write(self, data):
+                self.stream.write(data[:len(data)//2]); self.stream.flush(); os.fsync(self.stream.fileno())
+                raise OSError('injected partial index')
+        @contextlib.contextmanager
+        def failing(path):
+            if path.name=='records.idx.jsonl':
+                if not partial_index: raise OSError('injected before index')
+                with original(path) as stream: yield Partial(stream)
+            else:
+                with original(path) as stream: yield stream
+        with monkeypatch.context() as scoped:
+            scoped.setattr(run_store, '_append_file', failing)
+>           with pytest.raises(OSError): _append_gate(root, 'unconfirmed')
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_run_store_v2.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+test_run_store_v2.py:44: in _append_gate
+    return append_run_record(root, 'run', source='SERVER', event='gate', payload={'text': text}, timestamp=1.0)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+run_store.py:687: in append_run_record
+    return _append_run_record_locked(workspace_root, run_id, source=source, event=event, payload=payload, timestamp=timestamp)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+workspace_root = WindowsPath('<scratch>/b704fd/pytest/test_gate_disk_error_requires_1/workspace')
+run_id = 'run', source = 'SERVER', event = 'gate'
+payload = {'text': 'unconfirmed'}, timestamp = 1.0
+
+    def _append_run_record_locked(workspace_root: str | Path, run_id: str, *, source: str,
+                                  event: str, payload: dict, timestamp: float) -> dict:
+        if source not in STREAM_BY_SOURCE:
+            raise ValueError("Unknown Run Store source")
+        # Resolve once under the writer lock. The acknowledgement below performs
+        # its own independent lookup and verifies the persisted record checksum.
+        directory = _run_directory(workspace_root, run_id)
+        pending = _checked_path(directory / "append.pending.json")
+        if os.path.lexists(pending):
+            raise RunStoreRecoveryRequired("Pending Run Store append; explicit recovery required")
+        index_path = _checked_path(directory / "records.idx.jsonl")
+        try:
+            old_index = _read_bytes(index_path)
+        except FileNotFoundError:
+            old_index = b""
+        records = _parse_record_index(old_index)
+        _, _, ends, tails = _scan_directory_records(directory, records)
+        if tails:
+            raise RunStoreRecoveryRequired("Unindexed Run Store stream tail; explicit recovery required")
+        sequence = len(records) + 1
+        record_id = "rec_" + uuid.uuid4().hex
+        record = {"record_id": record_id, "sequence": sequence, "timestamp": timestamp,
+                  "source": source, "event": event, "payload": copy.deepcopy(payload)}
+        stream_name = STREAM_BY_SOURCE[source]
+        stream_path = _checked_path(directory / stream_name)
+        encoded = (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+        offset = ends[stream_name]
+        index_record = {"record_id": record_id, "sequence": sequence, "source": source,
+                        "event": event, "stream": stream_name, "offset": offset,
+                        "length": len(encoded), "timestamp": timestamp,
+                        "sha256": hashlib.sha256(encoded).hexdigest()}
+        for key in ("stage_id", "api_request_number", "status", "mode"):
+            if payload.get(key) is not None:
+                index_record[key] = payload[key]
+        index_encoded = _index_bytes(index_record)
+        if (len(old_index) + len(index_encoded) > _MAX_AUDIT_BYTES
+                or sum(ends.values()) + len(encoded) > _MAX_AUDIT_BYTES):
+            raise ValueError("Run Store append read limit exceeded")
+        _atomic_json(pending, {"schema_version": 1, "run_id": run_id, "index_size": len(old_index),
+                               "index_sha256": hashlib.sha256(old_index).hexdigest(), "record": index_record})
+        with _append_file(stream_path) as stream:
+            if stream.tell() != offset:
+                raise ValueError("Run Store stream changed outside the writer lock")
+            if stream.write(encoded) != len(encoded):
+                raise OSError("Partial Run Store outcome append")
+            stream.flush()
+            os.fsync(stream.fileno())
+        with _append_file(index_path) as index_stream:
+>           if index_stream.tell() != len(old_index):
+               ^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Partial' object has no attribute 'tell'
+
+run_store.py:738: AttributeError
+=========================== short test summary info ===========================
+FAILED test_run_store_v2.py::test_gate_disk_error_requires_explicit_recovery_preserving_confirmed_prefix[True]
+1 failed, 52 passed in 24.42s

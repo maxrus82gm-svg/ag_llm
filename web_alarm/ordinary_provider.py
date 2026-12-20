@@ -362,7 +362,9 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                     def registered():
                         return (self._registered_standard()
                                 and self._writable_workspace(core, record.workspace_id) == (root, wid))
-                    reader.resume_ordinary(root, wid, entry['chat_id'], tid, registered)
+                    recovered = reader.resume_ordinary(root, wid, entry['chat_id'], tid, registered)
+                    if recovered and recovered.get('state') == 'SUCCEEDED':
+                        self._publish_card_result(recovered['references'], recovered, False)
                 except (UltraChatError, WorkspaceRegistryError, LedgerDenied, OSError, ValueError,
                         TypeError, KeyError, core.StorageReadError, core.StorageWriteError):
                     # Preserve damaged/uncertain attempts. Never guess a success,
@@ -1030,12 +1032,24 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
         return self._publish_card_result(body, result, diagnostic)
 
     def _publish_card_result(self, body, result, diagnostic):
+        if (self._api is not None and result.get('execution_mode') == 'COLIBRI_STANDARD'
+                and result.get('state') == 'SUCCEEDED' and result.get('target_id') == body.get('model_ref')):
+            try:
+                cards = self._api.model_cards
+                synced = cards.record_chat_success(result['target_id'],
+                    cards.local_version(result['target_id'], result['model_id']),
+                    turn_id=result['turn_id'], completed_at=result['completed_at'],
+                    local_model=result['model_id'])
+                result = {**result, 'evm_status_sync':'UPDATED' if synced else 'NO_CHANGE'}
+            except Exception:
+                result = {**result, 'evm_status_sync':'UNAVAILABLE'}
         if (self._api is not None and result.get('execution_mode') in ('REAL','CLOUDRU_REAL')
                 and type(result.get('evm_profile')) is dict):
             try:
                 if result.get('state') == 'SUCCEEDED':
                     synced = self._api.model_cards.record_chat_success(body['model_ref'],
-                        result['evm_profile']['settings_version'], turn_id=result['turn_id'], diagnostic=diagnostic)
+                        result['evm_profile']['settings_version'], turn_id=result['turn_id'], diagnostic=diagnostic,
+                        completed_at=result.get('completed_at'))
                 elif result.get('state') == 'UNKNOWN':
                     synced = self._api.model_cards.record_chat_unknown(body['model_ref'],
                         result['evm_profile']['settings_version'], turn_id=result['turn_id'], diagnostic=diagnostic)
@@ -1307,13 +1321,13 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
             return replay
         if self._api is not None and not self._api.model_cards.is_enabled(body['model_ref']):
             raise UltraChatError(403, 'ordinary_model_disabled', 'Model is disabled in EVM')
+        with read_chat_snapshot(root, wid, chat_id) as metadata:
+            if metadata.get('ordinary_chat_model', self._default_model()) != body['model_ref']:
+                raise UltraChatError(409, 'ordinary_model_selection_changed', 'Chat model changed; reload the saved selection')
         connection, reason, _, _ = self._connection_state()
         if connection in ('INACTIVE', 'BLOCKED'):
             reason = reason or 'user_permission_required'
             raise UltraChatError(403, 'ordinary_real_hold', 'GigaChat: ' + reason, reason=reason)
-        with read_chat_snapshot(root, wid, chat_id) as metadata:
-            if metadata.get('ordinary_chat_model', self._default_model()) != body['model_ref']:
-                raise UltraChatError(409, 'ordinary_model_selection_changed', 'Chat model changed; reload the saved selection')
         try:
             BudgetLedger(root, wid).initialize()
         except LedgerDenied:
@@ -1445,7 +1459,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 requested = answer or (10000 if approval.user_turn_mode else approval.max_answer_tokens)
                 request = provider_limits(approval, contract, min(maximum,requested), timeout)
                 facts = session._catalog_limits.get(spec.provider_model_id, {}) if contract.use_catalog_window else {}
-                limits.update(source="GigaChat", window=window, confirmed_window=facts.get('context_tokens'),
+                limits.update(source="GigaChat", window=window, confirmed_window=window,
+                              profile_estimate=contract.context_tokens if contract.use_catalog_window else None,
                               session_answer=approval.max_answer_tokens, model_answer=maximum,
                               provider_answer=facts.get("max_output_tokens", contract.provider_output_cap_tokens))
                 for name, ceiling in (("inference", approval.max_inference), ("liability", approval.max_liability_tokens)):
@@ -1456,7 +1471,8 @@ class OrdinaryApplicationChatService(OrdinaryCoreChatService):
                 approval = standard_approval()
                 contract = next(c for c in approval.contracts if c.model_id == model)
                 request = provider_limits(approval, contract, answer or 10000, timeout)
-                limits.update(source="STANDARD", window=contract.context_tokens,
+                limits.update(source="STANDARD", window=None, confirmed_window=None,
+                              profile_estimate=contract.context_tokens,
                               session_answer=approval.max_answer_tokens, model_answer=contract.output_tokens)
             else:
                 request = ORDINARY_LIMITS

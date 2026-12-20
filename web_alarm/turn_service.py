@@ -756,6 +756,8 @@ class TurnService(AgentTurnSupport):
         view = {**{k:turn[k] for k in ('turn_id','run_id','attempt_id','user_message_id','assistant_message_id','idempotency_key')},
                 'state':state,'cancel_requested':turn['cancel_requested'],'references':dict(turn['references']),
                 'answer':answer,'mode':'TEST'}
+        if offline and state == 'SUCCEEDED':
+            view['completed_at'] = next(r['timestamp'] for r in records if r['event'] == 'turn_result')
         if offline:
             discarded = next((r['payload'] for r in records if r['event'] == 'turn_result_discarded'), None)
             view.update(mode='TEST_OFFLINE', request_ref=turn['prepared']['request_ref'],
@@ -843,6 +845,8 @@ class TurnService(AgentTurnSupport):
                 'mode':'ORDINARY' if turn['references']['config_ref']=='colibri-standard:v1' else 'TEST_OFFLINE',
                 'execution_mode':'COLIBRI_STANDARD' if turn['references']['config_ref']=='colibri-standard:v1' else 'COLIBRI_OFFLINE',
                 'provider':'colibri','request_ref':turn['prepared']['request_ref'],
+                **({'completed_at': next(r['timestamp'] for r in records if r['event']=='turn_bridge_terminal')}
+                   if state == 'SUCCEEDED' else {}),
                 'target_id':f.target_id,'instance_id':f.instance_id,
                 'model_id':f.model_id,'manager_id':f.manager_id,'slot_id':f.slot_id,
                 'display_name':f.display_name,'manager_name':f.manager_name,
@@ -929,7 +933,7 @@ class TurnService(AgentTurnSupport):
                 current = self._load(root, workspace_id, chat_id, turn_id)
                 if current != candidate or not registered():
                     return
-                self._settle_offline(root, current, owner_lease=True)
+                return self._settle_offline(root, current, owner_lease=True)
         except (OwnerLeaseBusy, OwnerLeaseUnavailable):
             return
 
@@ -1042,6 +1046,13 @@ class TurnService(AgentTurnSupport):
                 raise ValueError('Damaged RUN summary')
             snapshot = None
             previous = summary.get('turn') if summary else None
+            # Recheck the selection in the same writer transaction as the first
+            # acceptance. The earlier HTTP check cannot fence a second window.
+            native = offline and self._ordinary() and self._offline_adapter.standard
+            bridge = local and self._colibri_adapter is not None and self._colibri_adapter.standard
+            if previous is None and (native or bridge) and body['context_ref'].startswith(('stage5:', 'standard:')):
+                if metadata.get('ordinary_chat_model', body['model_ref']) != body['model_ref']:
+                    raise UltraChatError(409, 'ordinary_model_selection_changed', 'Chat model changed before acceptance')
             if previous is None and offline and self._ordinary():
                 self._offline_adapter.configure(metadata)
             if previous is None and local and self._colibri_adapter is not None and self._colibri_adapter.standard:

@@ -242,6 +242,50 @@ class CatalogAndRoles(Fixture):
 
 
 class ApiStatus(Fixture):
+    def test_web56_chat_success_is_verified_for_thirty_days(self):
+        cards = self.api.model_cards
+        mid = "gigachat_2"
+        version = self.card()["settings_version"]
+        for index, day in enumerate([0, 29, 61]):
+            self.clock.value = T0 + timedelta(days=day)
+            key = "chat-clock-" + str(index)
+            self.assertTrue(cards.record_chat_success(mid,version,turn_id=key))
+            started = self.clock.value
+            for age in [0,20*86400,27*86400,30*86400-1,30*86400]:
+                with self.subTest(index=index, age=age):
+                    self.clock.value = started + timedelta(seconds=age)
+                    self.assertFalse(cards.record_chat_success(mid,version,turn_id=key))
+                    status = self.card(api=self.make())["api"]
+                    self.assertEqual(status["last_success_at"],started.isoformat())
+                    self.assertIs(status.get("verified"),age < 30*86400)
+            self.assertIsNot(self.card("gigachat_2_pro")["api"].get("verified"),True)
+        at = self.card()["api"]["last_success_at"]
+        cards.record_chat_failure(mid,version,turn_id="failed",code="failed")
+        cards.record_chat_unknown(mid,version,turn_id="unknown")
+        self.assertEqual(self.card()["api"]["last_success_at"],at)
+        self.assertFalse(self.card()["api"]["verified"])
+
+
+    def test_web56_late_success_does_not_replace_a_newer_success_or_another_profile(self):
+        cards = self.api.model_cards
+        mid = "gigachat_2"
+        version = self.card()["settings_version"]
+        self.assertTrue(cards.record_chat_success(mid,version,turn_id="one"))
+        self.clock.value += timedelta(days=29, hours=23, minutes=59, seconds=59)
+        self.assertTrue(cards.record_chat_success(mid,version,turn_id="two"))
+        fresh = self.clock.value
+        self.clock.value += timedelta(days=1)
+        cards.record_chat_success(mid,version,turn_id="late",completed_at=T0.timestamp())
+        status = self.card(api=self.make())["api"]
+        self.assertEqual(status["last_generation_at"],fresh.isoformat())
+        self.assertEqual(status["last_success_at"],fresh.isoformat())
+        self.assertTrue(status["verified"])
+        self.save(profile={"timeout_seconds":74,"diagnostic_limit_chars":1000})
+        self.assertFalse(self.card()["api"]["verified"])
+        self.assertFalse(cards.record_chat_success(mid,version,turn_id="old-profile"))
+        self.assertIsNone(self.card()["api"]["last_success_at"])
+
+
     def test_threshold_edges_restart_and_the_same_status_everywhere(self):
         api = self.make(FakeChecker(OK))
         self.assertEqual(self.check(api=api)["outcome"], "CONFIRMED")
