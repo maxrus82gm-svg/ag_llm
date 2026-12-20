@@ -39,6 +39,24 @@ jobs:
             if (!(Test-Path -LiteralPath $f)) { throw "Missing: $f" }
             Get-FileHash -Algorithm SHA256 -LiteralPath $f
           }
+      - name: Install and verify Windows dependencies before Turn
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check httpx==0.28.1 jsonschema==4.23.0 pywin32==312
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          from importlib.metadata import version
+          import httpx, jsonschema, win32api, win32con, win32security
+          from ordinary_chat_service import PreSendDenied
+          from web_alarm.colibri_bridge_transport import Contract
+
+          print("STAGE3_DEPS", {p: version(p) for p in ("httpx", "jsonschema", "pywin32")})
+          Contract()
+          print("Turn imports and pinned Colibri contract OK")
+          '@ | python -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Stage3 Turn HTTP and original prerequisites on Windows
         shell: pwsh
         run: |
