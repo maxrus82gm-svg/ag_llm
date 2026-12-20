@@ -39,6 +39,24 @@ jobs:
             if (!(Test-Path -LiteralPath $f)) { throw "Missing: $f" }
             Get-FileHash -Algorithm SHA256 -LiteralPath $f
           }
+      - name: Use the canonical runner temp path for disposable workspaces
+        shell: pwsh
+        run: |
+          @'
+          import os
+          import tempfile
+          from pathlib import Path
+
+          # read_chat_snapshot rejects aliases, including Windows short paths.
+          default = Path(tempfile.gettempdir())
+          target = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+          print("TEMP_BEFORE", default, "resolved", default.resolve(strict=True))
+          print("STAGE3_TEMP", target)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              for key in ("TEMP", "TMP", "TMPDIR"):
+                  print(f"{key}={target}", file=env)
+          '@ | python -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install and verify Windows dependencies before Turn
         shell: pwsh
         run: |
