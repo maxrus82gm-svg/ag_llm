@@ -6,7 +6,7 @@
   "title": "Перенести постоянные проверки Windows CI в tools/ci и подготовить безопасную очистку архивов",
   "date": "2026-12-20",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PARTIAL / WEB_57 · №963 645acd596e21, Safety 50652908154 PASS. Перенос пяти инструментов подтверждён. WA4-O OPEN, из 1 271 пары готовы 34. Индекс сохранён.",
   "sources": {
     "assignment": {
       "path": "reports/SOL-WUA-CI-ARCHIVE-20261220-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/SOL-WUA-CI-ARCHIVE-20261220-001/report.md",
       "sha256": "b6ecda26ff3af6422d18e86c9a5434243fd5142b0f829b4b1ee6af775ec8d18e"
+    },
+    "review": {
+      "path": "reports/SOL-WUA-CI-ARCHIVE-20261220-001/review_web57.md",
+      "sha256": "242beb42fc7e3568482937a67f376649a1c19a2d6e3be82f6b283db283bd3748"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "SOL-WUA-CI-ARCHIVE-20261220-001",
+      "history_id": "H-CODEX-000094",
+      "agent": "codex",
+      "title": "Перенести постоянные проверки Windows CI в tools/ci и подготовить безопасную очистку архивов",
+      "date": "2026-12-20",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/SOL-WUA-CI-ARCHIVE-20261220-001/handoff_task.md",
+          "sha256": "69ad479a9635bfce627bdb4d50a87ca6297a6a1eb1fc7b3af01fd834e801671f"
+        },
+        "report": {
+          "path": "reports/SOL-WUA-CI-ARCHIVE-20261220-001/report.md",
+          "sha256": "b6ecda26ff3af6422d18e86c9a5434243fd5142b0f829b4b1ee6af775ec8d18e"
+        }
+      }
+    }
+  ]
 }
