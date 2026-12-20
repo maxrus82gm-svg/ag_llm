@@ -1,0 +1,224 @@
+{
+  "task_id": "SOL-WUA-UI-SPLIT-20261220-001",
+  "status": "PASS",
+  "sources": {
+    ".github/workflows/gpt-s3-independent-windows.yml": {
+      "bytes": 3151,
+      "sha256": "5b8f72e4015e6757415d20642aad1cb49440a7c31e79503600517b96c2ee1b9a",
+      "before_sha256": "0076a7d5cbb7a5c825ace89c877d99d1a58bce645fb24be636436829247bb9f8"
+    },
+    ".github/workflows/gpt-s3-js-independent.yml": {
+      "bytes": 1372,
+      "sha256": "5b158681ccd07a72a87eb800849874bb809c2739600dcba568c3c187da6f685f",
+      "before_sha256": "3024c004d60619d0fa3f9af28401d0769d656aa493e71449b941a743d5391115"
+    },
+    ".github/workflows/gpt-wua-666-safety-gates.yml": {
+      "bytes": 8815,
+      "sha256": "2e6e67c5b337e8068bc7162f51a3001e8567226ddbff607bf05f41a60fde8313",
+      "before_sha256": "5a94d2148e7af82bd36f9eb3ffd760e56eeeaf20d952b0eba924179164e87e14"
+    },
+    ".github/workflows/wua-standard-live-offline.yml": {
+      "bytes": 4623,
+      "sha256": "4b900f705719832278dc06be0396e9fb50579d959660e45df46cf3edffa90de3",
+      "before_sha256": "6204cbb8a975c31edbea6d85b570d91fd7403d85ed12775e8bdf605ff17cf9e9"
+    },
+    "test_web_alarm_evm_ui.js": {
+      "bytes": 162692,
+      "sha256": "632b52ab0ffe361574abb9b07a9cbf4f37014e838ac2b2b49233b9bce1e7adb9",
+      "before_sha256": "2535e3b29fdcb20e686b6ce5bffebbafbf5b4f3d7ea58e52f21212d38fb08c50"
+    },
+    "test_web_alarm_operator_ui.js": {
+      "bytes": 50795,
+      "sha256": "78829ff7926e22fa14d95279a8f279dedc1ffa1afc72ea4da454920e2400efe3",
+      "before_sha256": "f8252b165dbfaadc99f1221300c54cda5831e107eb311da3e93729250ec70a41"
+    },
+    "test_web_alarm_ui.py": {
+      "bytes": 8458,
+      "sha256": "52ece29a3a4100f09dd1cb0ce0a933e211e95cede267744fcf6f0b0369059fa4",
+      "before_sha256": "e74b4781958aa69b2df9569ca12481e9c12e79ad9d2b9a891bc071f8a5b73614"
+    },
+    "test_web_alarm_ui_page.js": {
+      "bytes": 397,
+      "sha256": "319dcaef62744b5f4c70d20f2668687a02f9659803a736e3b6cb1bd71034104d",
+      "before_sha256": null
+    },
+    "test_web_alarm_ultra_chat_ui.js": {
+      "bytes": 238424,
+      "sha256": "884bcaef3c38d795941c166fdff4e46308d722fc0d075c865b6d6230b5e59d7a",
+      "before_sha256": "ea94cf863b2c3293d2011af15d1b3245e1b00f4b38d8681712802e4265475d6b"
+    },
+    "web_alarm/ui.py": {
+      "bytes": 2499,
+      "sha256": "f9c2edc1337b44c50ec7eac8c89277e92e28b6e3def8eba020f24e7e357d8d9d",
+      "before_sha256": "e9777541553b210a92ef55c7c4f3399366c0a7279fc14919b6d47b815b0ba2f4"
+    },
+    "web_alarm/ui_assets/chat/composer.js": {
+      "bytes": 14654,
+      "sha256": "2d8040d504ded2c676f282ea570541092817ba43a0aefdc362a959af22929d6c",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/chat/dialogs.js": {
+      "bytes": 48815,
+      "sha256": "22b909f28bb81075880d73828d0959b0123da22c543b0983010ea921a8a55277",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/chat/history.js": {
+      "bytes": 22556,
+      "sha256": "9f766109ac011fc25833ae924e0fdc00815ac580b00809ecb73c13ebd6047eab",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/chat/limits.js": {
+      "bytes": 20400,
+      "sha256": "93ef1434675610c4799306b02ae154c5beb7dbb305abcdbd2bab226ee2e86b13",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/chat/model_picker.js": {
+      "bytes": 10283,
+      "sha256": "09fa08d148fbdafd7699306e37d316746c7cfe896cbfe45f5543cbd84c41fd5d",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/chat/model_selection.js": {
+      "bytes": 2027,
+      "sha256": "2712374aeacd8b5423ff0ca8515ab9b938139db6d3c206dd341871b275290b7d",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/chat/recovery.js": {
+      "bytes": 8956,
+      "sha256": "51251327712a8d74fc7e1173db582440344dcc2d7083d2fef9eceb195ac7d1a1",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/chat/send.js": {
+      "bytes": 13987,
+      "sha256": "6882986986f32e642e415b5d939f18cf9c6ac73891ab816a8771b1b1f34153cf",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/chat/state.js": {
+      "bytes": 2474,
+      "sha256": "90d203908d2d3fa73aee1b92b122e222993d8150ef7b67dd157fda139f571968",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/chat/stream.js": {
+      "bytes": 15941,
+      "sha256": "82462f55e8c58b6feb2c99fd1f6201a3e0da81704360d00931fbe8de56661726",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/chat/viewport.js": {
+      "bytes": 16017,
+      "sha256": "afc94d7afb016f75cd02b154462e2afe580777900895926e6cd17581db34740e",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/evm/api.js": {
+      "bytes": 49222,
+      "sha256": "b6ee01360d4cc6c14d75f00642f175325227f6902a50dcec4566934045232ea7",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/evm/cards.js": {
+      "bytes": 79906,
+      "sha256": "9627a1d7325dedce512bfbbe9a3116e1b447f59e4da1ed57593dc2d4c5bb950f",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/evm/profiles.js": {
+      "bytes": 11291,
+      "sha256": "128516e6583ce70c97671b080dbe7ef14c6e60920dfdf8e222c6a33de0717e8d",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/index.html": {
+      "bytes": 44688,
+      "sha256": "cb1db7e161f392f0f16820bc9114462d12a97195bd22df5fcc63815e6dcb62fd",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/navigation.js": {
+      "bytes": 3961,
+      "sha256": "1db7fca821161966d519456e388d085cc4da81187c29dfabdfbf4ba8951fbdda",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/operator.js": {
+      "bytes": 36776,
+      "sha256": "54effe38f3f8b37d791af47e23d50d03348107e98b6f52d5cd18d4518895115e",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/startup.js": {
+      "bytes": 14682,
+      "sha256": "b62c56779ca8d60e70344c28f41756cc11a9e67f4044981e5f93726f906f6d66",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/styles/base.css": {
+      "bytes": 9517,
+      "sha256": "c3570dba2556857efa4b01576a2bcd7b13be68fc8f48c6ffa347a6304419225f",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/styles/chat.css": {
+      "bytes": 24884,
+      "sha256": "8714e6a9b724e433673cf9b8519e1b04b2398c44374f6e53e87e19c7dbb09e9f",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/styles/evm.css": {
+      "bytes": 28506,
+      "sha256": "268a4862c9af7833f67cd99f4a343f4b591b9588c59e2afdaa9aa1d24d7d70b5",
+      "before_sha256": null
+    },
+    "web_alarm/ui_assets/styles/responsive.css": {
+      "bytes": 1766,
+      "sha256": "33b0eda426b1fb9af3251c8decd7868a495d25206291fcb1f5755edf21105534",
+      "before_sha256": null
+    }
+  },
+  "ci": "LOCAL ONLY",
+  "page": {
+    "status": "PASS",
+    "version": "d1c86312980b",
+    "size": 546870,
+    "sha256": "cbb82cd117e1f34128419955de9e3ebc3258162ed017aa41c3230a1d95808967",
+    "handler_body_identical_ignoring_indent": true,
+    "inverse_diff_byte_equal": true,
+    "diff_sha256": "05d5daa089de5609bd621995a188bfe65e6a46a7e65e077e2f684c88b4dd3226"
+  },
+  "dependency_manifest_sha256": "407f6dc2b9daba3b3309ffe3e0e4bd4dac6b6521f9dd693c331c9106cfa3f2a0",
+  "report_files": {
+    "finish.json": {
+      "sha256": "070688adfcbd9be492996b3f8a8ce420bff8691ce527524bcfe919ee69cb2f39",
+      "bytes": 852
+    },
+    "handoff_task.md": {
+      "sha256": "f8b03481d633eb5f016d9544d637939dc5d33fa88acd6886fa4190efcf87fbd9",
+      "bytes": 8831
+    },
+    "issues/ENV-BROWSER-01/evidence.md": {
+      "sha256": "5f19a68d00a857717eff4effde4003d1a4e4043d4e1eebd73ec85a00f8982fd5",
+      "bytes": 1306
+    },
+    "issues/ENV-CONTRACT-01/evidence.md": {
+      "sha256": "cf56a2c3f9bbdecf568740e5c007b4fca47005d701fbc590041661e7d3a267e7",
+      "bytes": 873
+    },
+    "issues/ENV-FS-01/evidence.md": {
+      "sha256": "2fdf56f77a1ab85c9b65a54fa222698bdf89165147af5c375ba8b45f629801c9",
+      "bytes": 1010
+    },
+    "issues/FINISH-ENV-01/evidence.md": {
+      "sha256": "154ebfe24ad0eafd7e01ec61f6f6a5bbf0e0a3b5bc7732f50d5b2a0536b86f94",
+      "bytes": 1019
+    },
+    "issues/PROCESS-01/evidence.md": {
+      "sha256": "e91b341d02c7bf7431f6dbe004080d405d337a5a3ed42a072ba9eba6e528d521",
+      "bytes": 882
+    },
+    "issues/UI-EVM-01/evidence.md": {
+      "sha256": "bdd3cb842d9d58c90c766718dbc82ec256ef7ed2dcfad5b1460bdb51aaa505bf",
+      "bytes": 1175
+    },
+    "report.md": {
+      "sha256": "7adfc2978f2c039b3bca42d797379b3ee297a37a1c7dc11fcc08c3a4b5b6a666",
+      "bytes": 14640
+    },
+    "task_record.json": {
+      "sha256": "6435d41d22e82050e082640b450cc88692e9ace687c7f01d8ccddda8e4d59da6",
+      "bytes": 753
+    },
+    "verification.json": {
+      "sha256": "a1145fde7ae184985b5c4a621fafe5f5fad080f964334137836a847fd570e542",
+      "bytes": 22506
+    }
+  },
+  "history_id": "H-CODEX-000093"
+}

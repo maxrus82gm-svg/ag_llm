@@ -16,3 +16,18 @@
 Ollama b0741f3: tags — каталог, ps — загруженные модели. Сопоставлять имя и digest; size_vram не метрика запроса. Итоговый done даёт время и счётчики; при обрыве не подставлять нули. Отдельно измерять время до thinking и видимого content. Холодный/тёплый контроль и обрыв ещё впереди.
 
 **Доказательства.** [Каталог](https://docs.ollama.com/api/tags) · [в памяти](https://docs.ollama.com/api/ps) · [парсер и границы метрик](https://github.com/ollama/ollama/blob/b0741f3afda6eb4416849462805206a3937a5589/server/routes.go#L3430-L3453) · [источник ps](https://github.com/ollama/ollama/blob/b0741f3afda6eb4416849462805206a3937a5589/server/routes.go#L2860-L2906) · [формат ответа](https://docs.ollama.com/api/chat). Фактических наблюдений с нашего сервиса нет.
+
+<a id="m01-20261218-review"></a>
+### M01 · разрыв потока Ollama v0.40.23 · 18.12.2026 09:00 ЕКБ
+
+В [коде v0.40.23](https://github.com/ollama/ollama/blob/eaa0a17dfbf61ef062452e45f676c4d8ccc30803/llm/llama_server.go#L1966-L1990) конец внутреннего потока GGUF без финала — ошибка. [Тест совместимого /v1/completions](https://github.com/ollama/ollama/blob/eaa0a17dfbf61ef062452e45f676c4d8ccc30803/server/routes_generate_test.go#L195-L279): отказ до текста даёт HTTP 500, после текста — HTTP 200, частичный текст, ошибка и [DONE]. Маркер завершает передачу, не отменяет ошибку. Для Client сохранять показанный текст и состояние сбоя, не писать нули за отсутствующие метрики. [Client №223](https://github.com/maxrus82gm-svg/local_LLM/blob/8a05f1ae67f6fc28ea73795100bbd324830a1695/Client_Ultra_LLM/chat_client.py#L190-L224) различает NDJSON error/done, но это не проверка входного SSE или других маршрутов Ollama. [#17272](https://github.com/ollama/ollama/issues/17272) относится к ограничению контекста в /api/chat, другой случай. Дешёвый тест после согласования: три фиктивных потока (ошибка до текста, ошибка после текста, штатный финал), без повторного запроса. Запусков нет.
+
+<a id="m01-20261219-review"></a>
+### M01 · Ollama: точные числа схемы инструментов · сверка 19.12.2026
+
+[Ollama v0.40.24](https://github.com/ollama/ollama/releases/tag/v0.40.24) · [#20564](https://github.com/ollama/ollama/pull/20564/files). В `/v1/responses` декодер сохраняет числа схемы до преобразования в native schema. Регрессия содержит default 9007199254740993, maximum и дробный multipleOf, включая namespace. Это не гарантия точности всех JSON-полей, параметров от модели или клиента. [Bridge №223](https://github.com/maxrus82gm-svg/local_LLM/blob/8a05f1ae67f6fc28ea73795100bbd324830a1695/Client_Ultra_LLM/bridge_runtime.py#L141-L152) объявляет tool calling unsupported; используемый маршрут и версия не подтверждены. После согласования сравнить числа до и после адаптера на фиктивной схеме без модели. Если число округлено на клиенте, сервер его не восстановит. Сверка кода, не запуск.
+
+<a id="m01-20261220-headless-reviewed"></a>
+### M01 · Ollama: явный вход на Linux без графики · сверка 20.12.2026
+
+[Релиз v0.40.25](https://github.com/ollama/ollama/releases/tag/v0.40.25) и [изменение #20662](https://github.com/ollama/ollama/pull/20662/files): `ollama signin` на Linux без X11/Wayland по-прежнему выводит инструкцию при наличии URL, но не открывает браузер. В исходниках тест различает безграфический режим, X11 и Wayland. Для read-only подключения Manager этот CLI не нужен: маршрут E04 остаётся каталогом и списком загруженных моделей. Не обновлять рабочий сервер ради этого изменения. Проверка без браузера на фиктивном ответе имеет смысл только если появится отдельный сценарий явного входа; реальных URL, входа или запуска при сверке не было.

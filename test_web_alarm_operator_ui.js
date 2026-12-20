@@ -4,11 +4,8 @@
 'use strict';
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname,'web_alarm/ui.py'),'utf8');
-const script = source.match(/<script>([\s\S]*?)<\/script>/)[1];
+const {page: source, script} = require('./test_web_alarm_ui_page');
 new vm.Script(script);
 
 class Element {

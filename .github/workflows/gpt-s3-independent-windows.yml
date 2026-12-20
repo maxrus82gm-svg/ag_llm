@@ -22,6 +22,7 @@ jobs:
             /test_web_alarm_ultra_chat_ui.js
             /test_web_alarm_operator_ui.js
             /test_web_alarm_evm_ui.js
+            /test_web_alarm_ui_page.js
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-python@v5

@@ -1,0 +1,32 @@
+{
+  "result": "ROTATED",
+  "task_id": "SOL-WUA-UI-SPLIT-20261220-001",
+  "history_id": "H-CODEX-000093",
+  "history_record": "reports/SOL-WUA-UI-SPLIT-20261220-001/task_record.json",
+  "steps": [
+    {
+      "name": "check",
+      "result": "OK"
+    },
+    {
+      "name": "dry-run",
+      "result": "DRY RUN OK"
+    },
+    {
+      "name": "apply",
+      "result": "ROTATED"
+    },
+    {
+      "name": "readback",
+      "result": "OK"
+    }
+  ],
+  "block1": "WAITING",
+  "block1_1": "FILLED",
+  "card_sha256": "d878ff660235f03dbfeb4352534704ae10810d16d7e35695f6674ead2188f954",
+  "assignment_sha256": "f8b03481d633eb5f016d9544d637939dc5d33fa88acd6886fa4190efcf87fbd9",
+  "report_sha256": "7adfc2978f2c039b3bca42d797379b3ee297a37a1c7dc11fcc08c3a4b5b6a666",
+  "outside_slots_byte_equal": true,
+  "previous_slot": "REUSED",
+  "history_readback_exit": 0
+}

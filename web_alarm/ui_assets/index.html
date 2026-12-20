@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta id="waUiVersion" name="web-alarm-ui-version" content="__WA_UI_VERSION__">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Студия Нейрополис</title>
+<style>
+<!-- UI_STYLES -->
+</style>
+</head>
+<body>
+<a class="skip" id="skipLink" href="#chatMain">К истории диалога</a>
+<header class="top">
+<div class="brand">
+<span class="logo" aria-hidden="true">Н</span>
+<div>
+<h1>Студия Нейрополис</h1>
+<div class="live">Постановки · этапы · восстановление</div>
+</div>
+</div>
+<nav class="top-nav" aria-label="Разделы Студии Нейрополис">
+<button type="button" id="viewChat" aria-pressed="true" aria-controls="chatView" title="Сохранённые диалоги">Чат Нейрополис</button>
+<button type="button" id="viewBlueprint" aria-pressed="false" aria-controls="blueprintView">Конструктор Нейрополис</button>
+<button type="button" id="viewOperator" aria-pressed="false" aria-controls="layout">Операторская панель</button>
+<button type="button" id="viewEvm" aria-pressed="false" aria-controls="evmView" title="Подключения моделей">EVM · Подключения</button>
+<details id="studioSettings"><summary>Настройки</summary>
+<div class="general-settings">
+<div role="tablist" aria-label="Настройки Студии">
+<button type="button" id="generalChatsTab" role="tab" aria-controls="generalChats" aria-selected="true">Чаты</button>
+<button type="button" id="generalFilesTab" role="tab" aria-controls="generalFiles" aria-selected="false">Файлы и хранилище</button>
+</div>
+<div id="generalChats" role="tabpanel" aria-labelledby="generalChatsTab"><button id="openGeneralChat" type="button">Настроить текущий диалог</button>
+<p id="generalChatHint" class="muted"></p></div>
+<div id="generalFiles" role="tabpanel" aria-labelledby="generalFilesTab" hidden>
+<p id="generalFolder" class="muted"></p><button id="generalStorage" type="button">Открыть выбор папки в шапке</button>
+</div></div></details>
+</nav>
+<div class="top-actions">
+<span class="connection" id="serverStatus" role="status" data-state="checking">Проверяем соединение…</span>
+<details id="studioChatSettings" hidden><summary>Настройки Studio</summary><div id="studioChatSettingsPanel"><strong>Папка хранения чатов</strong><p id="studioChatStoragePath" class="muted"></p><button id="studioChatStoragePick" type="button">Выбрать папку</button><p id="studioChatStorageStatus" role="status"></p></div></details>
+<button class="mobile-toggle" id="showWorkspaces" aria-controls="workspacesPanel" hidden>Проекты</button>
+<button class="mobile-toggle" id="showTasks" aria-controls="tasksPanel" hidden>Задачи</button>
+<label>
+<input type="checkbox" id="autoRefresh"> Наблюдать · 15 с</label>
+<button id="refresh">↻ Обновить</button>
+<button type="button" id="shutdownWebAlarm">Завершить Студию Нейрополис</button>
+<button type="button" id="cleanupInstances">Очистить лишние экземпляры</button>
+</div>
+</header>
+<div id="shutdownResult" class="notice info" role="status" hidden></div>
+<div id="instanceResult" class="notice info" role="status" hidden></div>
+<section id="chatView" class="chat-view" aria-labelledby="chatHeading">
+<div class="chat-layout">
+<nav id="chatDialogSide" class="chat-side" aria-label="Workspace и диалоги Ultra">
+<button type="button" class="mobile-toggle" id="chatHideSide">Вернуться к переписке</button>
+<div class="section-head"><div><p class="side-title">ЧАТ НЕЙРОПОЛИС</p><h2 id="chatHeading" tabindex="-1">Диалоги</h2></div><button type="button" id="chatRefresh" title="Перечитать Workspace, диалоги и модель">↻</button></div>
+<p id="chatAccess" class="live" role="status">Проверяем доступ к истории…</p>
+<div id="chatError" class="notice error" role="alert" hidden></div>
+<div class="chat-personal-heading"><span class="side-title">ЛИЧНЫЕ ЧАТЫ</span><button type="button" id="chatPersonalNew" hidden>+ Новый чат</button><button type="button" id="chatPersonalToggle" class="compact-section-toggle" aria-expanded="true" aria-controls="chatPersonalList" aria-label="Свернуть личные чаты" hidden>▾</button></div>
+<div id="chatPersonalList" class="chat-picks" aria-label="Личные диалоги"></div>
+<div class="chat-workspace-heading"><span class="side-title">WORKSPACE</span><button type="button" id="chatRegisterWorkspace" title="Выбрать существующую папку или создать новую в окне Windows">+ Создать Workspace</button><button type="button" id="chatWorkspaceToggle" class="compact-section-toggle" aria-expanded="true" aria-controls="chatWorkspaceList" aria-label="Свернуть Workspace" hidden>▾</button></div>
+<div id="chatWorkspaceResult" class="notice info" role="status" hidden></div>
+<p id="chatWorkspaceState" class="muted" role="status"></p>
+<div id="chatWorkspaceList" class="chat-picks" aria-label="Workspace с вложенными диалогами"></div>
+<form id="chatTestWorkspaceForm" class="chat-name-form" hidden>
+<label for="chatTestWorkspaceTitle">Название временного TEST Workspace</label>
+<input id="chatTestWorkspaceTitle" maxlength="120" autocomplete="off" required>
+<div class="chat-actions"><button type="submit" id="chatTestWorkspaceSave">Создать TEST Workspace</button><button type="button" id="chatTestWorkspaceCancel">Отмена</button></div>
+<p id="chatTestWorkspaceError" role="alert" hidden></p>
+</form>
+<form id="chatWorkspaceNameForm" class="chat-name-form" hidden>
+<label for="chatWorkspaceNameInput">Переименовать Workspace</label><input id="chatWorkspaceNameInput" maxlength="120" autocomplete="off">
+<div class="chat-actions"><button type="submit" id="chatWorkspaceNameSave">Сохранить</button><button type="button" id="chatWorkspaceNameCancel">Отмена</button></div>
+<p id="chatWorkspaceNameError" class="chat-model-error" role="alert" hidden></p>
+</form>
+<div id="chatListDock" hidden>
+<p id="chatListState" class="muted" role="status">Выберите Workspace.</p>
+<div id="chatList" class="chat-picks chat-nested" aria-label="Сохранённые диалоги"></div>
+</div>
+<div class="chat-actions" hidden><button type="button" id="chatNew" disabled>+ Новый диалог</button><button type="button" id="chatRename" disabled>✎ Переименовать</button></div>
+<form id="chatNameForm" class="chat-name-form" aria-label="Название диалога" hidden>
+<label for="chatNameInput" id="chatNameLabel">Название диалога</label>
+<input id="chatNameInput" maxlength="200" autocomplete="off">
+<p id="chatInitializeNotice" class="notice info" role="note" hidden></p>
+<div class="chat-actions"><button type="submit" id="chatNameSave" class="primary">Сохранить</button><button type="button" id="chatNameCancel">Отмена</button></div>
+<p id="chatNameError" class="chat-model-error" role="alert" hidden></p>
+</form>
+<p id="chatSidebarNote" class="muted spaced">Нажмите на Workspace, чтобы раскрыть чаты. «+» создаёт диалог, карандаш меняет название. История остаётся в исходной папке. Отправка сообщений пока отключена.</p>
+</nav>
+<div id="chatMain" class="chat-main" tabindex="-1" role="region" aria-labelledby="chatTitle">
+<div class="chat-head"><button type="button" id="chatShowSide" aria-controls="chatDialogSide" aria-expanded="false">Диалоги</button><div><span class="eyebrow" id="chatWorkspaceName">Чат Нейрополис</span><h2 id="chatTitle">Выберите диалог</h2></div><span id="chatModel" class="tag" title="Модель, выбранная в EVM">Модель: —</span></div>
+<div id="chatNotice" class="notice" role="status" hidden></div>
+<div class="chat-history-nav" id="chatHistoryNav" hidden>
+<button type="button" id="chatOlder" hidden>Показать ранее</button>
+<input type="search" id="chatFind" aria-label="Поиск по истории чата" placeholder="Поиск по истории" hidden>
+<button type="button" id="chatFindNext" hidden>Найти далее</button>
+<span class="muted" id="chatPosition" role="status"></span>
+
+</div>
+<div id="chatScroll" class="chat-scroll" tabindex="0" aria-label="Сообщения и поток генерации"><ol id="chatHistory" class="chat-history" aria-label="История диалога"></ol>
+<div id="chatColibriProgress" class="msg" hidden><details id="chatColibriDetails" open><summary>Рассуждения локальной модели</summary><div id="chatColibriReasoning" class="msg-text"></div></details><p id="chatColibriPartialLabel" hidden>Незавершённый ответ (не сохранён как итоговый)</p><div id="chatColibriPartial" class="msg-text" hidden></div><div id="chatFirstVisible" class="msg-metrics" hidden></div>
+<div class="msg-footer" id="chatPartialFooter" hidden><button type="button" class="msg-copy" id="chatCopyPartial" title="Копировать текущий текст" aria-label="Копировать текущий текст">Копировать</button><span id="chatPartialCopyStatus" role="status"></span></div></div></div>
+<div id="chatRecovery" role="status" hidden></div>
+<details id="chatPreferences" hidden><summary>Настройки этого чата</summary>
+<div class="chat-prefs-title"><strong>Настройки этого чата</strong><button type="button" id="chatPrefsClose" aria-label="Закрыть настройки">×</button></div>
+<div id="chatWindowFields" class="chat-pref-grid" hidden>
+<label>Контекст, токенов<input id="chatWindowTokens" type="number" step="1" min="1" list="chatWindows" placeholder="По модели"></label>
+<datalist id="chatWindows"><option value="128000"></option><option value="200000"></option><option value="1000000"></option></datalist>
+<label>Предыдущих сообщений<input id="chatHistoryLimit" type="number" min="0" step="1" placeholder="Без ограничения"></label>
+<label>Если места недостаточно<select id="chatHistoryPolicy"><option value="all">Предупредить без сокращения</option><option value="recent">Последние целые пары</option></select></label>
+<label><input id="chatShowStats" type="checkbox" checked> Показывать статистику</label>
+<label id="chatThinkingLine" hidden>Размышление<select id="chatThinking"><option value="auto">Авто</option><option value="on">Да</option><option value="off">Нет</option></select></label>
+<label id="chatEffortLine" hidden>Глубина<select id="chatEffort"><option value="auto">Авто</option><option value="minimal">Минимальная</option><option value="low">Низкая</option><option value="medium">Средняя</option><option value="high">Высокая</option><option value="xhigh">Максимальная</option></select></label>
+</div><div id="chatContextInfo" role="status" aria-live="polite"></div>
+<label>Порог предложения сжатия, токенов <input id="chatContextTokens" type="number" min="1" step="1"></label>
+<label>Предпочтительный максимум ответа, токенов <input id="chatAnswerTokens" type="number" min="1" step="1"></label>
+<button id="chatAnswerExtended" type="button">20 000 (расширенный)</button> <button id="chatPreferencesSave" type="button">Сохранить</button>
+<p class="muted">Автосжатие выключено. Порог относится к предложению сжатия. Фактический максимум ответа зависит от модели и сессии.</p>
+<details id="chatLimits"><summary>Лимиты и расход</summary>
+<p id="chatUsage" class="muted" role="status" aria-live="polite" hidden></p>
+<p id="chatLimitSource" role="status"></p><details id="chatTransport"><summary>Подробности передачи и хранения</summary><div id="chatLimitRows"></div></details>
+<button id="chatLimitRefresh" type="button">Обновить расход</button>
+</details>
+<p id="chatPreferencesStatus" role="status" aria-live="polite"></p></details>
+<div id="chatTurnControls" class="chat-request-status" hidden><p id="chatTurnStatus" role="status" aria-live="polite"></p><button type="button" id="chatTurnCheck" title="Если ответ не появился или связь прервалась, проверьте состояние отправленного запроса.">Проверить состояние запроса</button> <button type="button" id="chatTurnCancel">Отменить</button> <button type="button" id="chatTurnNew" hidden>Новый отдельный запрос</button><p id="chatTurnCheckResult" class="muted" role="status" aria-live="polite"></p></div>
+<form id="chatComposer" class="chat-composer" aria-label="Новое сообщение">
+<button type="button" id="chatLatest" hidden>↓ К последнему</button>
+<div class="row"><label for="chatInput">Сообщение</label><span class="composer-actions"><span id="chatModelError" class="chat-model-error" role="alert" hidden></span><span id="chatModelSaving" class="muted" role="status" hidden></span><span id="chatToolLabel" class="muted"></span><button hidden type="button" class="chat-think-quick" id="chatThinkQuick" title="Режим размышления"></button><span id="chatTokensHint" class="muted"></span><button type="button" class="chat-gear" id="chatGear" hidden title="Настройки этого чата" aria-label="Настройки этого чата" aria-controls="chatPreferences" aria-expanded="false">⚙</button><span class="chat-model-picker"><button type="button" id="chatModelPick" aria-haspopup="listbox" aria-expanded="false" aria-controls="chatModelMenu" title="Выбрать модель для следующего сообщения">Выбрать модель ▾</button><div id="chatModelMenu" class="chat-model-menu" role="listbox" aria-label="Модель Чата Нейрополис" hidden></div></span><button type="button" id="chatMic" disabled data-extension="voice-input" aria-label="Голосовой ввод — появится позже" title="Голосовой ввод появится позже">🎤</button></span></div>
+<div id="chatPermission" hidden><span id="chatReconnectReason"></span>
+<button type="button" id="chatReconnect" hidden>Проверить и подключить GigaChat</button></div>
+<p id="chatComposerNote" class="muted">Отправка сообщений появится на следующем этапе. Сейчас Чат Нейрополис читает сохранённую историю, создаёт и переименовывает диалоги.</p>
+<button type="button" id="chatComposerGrip" class="chat-resize" role="separator" aria-label="Высота поля сообщения" aria-orientation="horizontal" aria-valuemin="72" aria-valuemax="420" aria-valuenow="140" title="Потяните вверх или вниз; стрелки клавиатуры меняют высоту"></button>
+<button type="button" id="chatAgentMode" aria-pressed="false" title="Только разрешённые READ-инструменты">Обычный чат</button><pre id="chatAgentTools" class="msg-text" hidden></pre>
+<div class="chat-input-wrap"><textarea id="chatInput" disabled aria-describedby="chatComposerNote" placeholder="Отправка появится на следующем этапе"></textarea><button type="button" id="chatSend" disabled data-recover="false" title="Отправить (Enter)">Отправить</button></div>
+<div id="chatByteCount" hidden></div>
+<div id="chatDraftActions" hidden><button type="button" id="chatRecoverQuestion" hidden>Вернуть вопрос в черновик</button><button type="button" id="chatCopyDraft">Копировать черновик</button> <button type="button" id="chatContinueNew">Открыть новый чат…</button> <span id="chatCopyStatus" role="status"></span></div>
+</form>
+</div>
+</div>
+</section>
+<section id="blueprintView" class="bp-view" aria-label="Конструктор Нейрополис" hidden>
+<h2 id="blueprintHeading" class="bp-sr-only" tabindex="-1">Конструктор Нейрополис</h2>
+<!-- BLUEPRINT_CONTENT -->
+</section>
+<div class="layout" id="layout" hidden>
+<aside class="workspaces" id="workspacesPanel" aria-label="Рабочие пространства">
+<div class="section-head"><div><p class="side-title">WORKSPACES</p><h2>Проекты</h2></div><button class="plus" id="addWorkspace" aria-label="Добавить Workspace" title="Зарегистрировать существующую папку">+</button></div>
+<div id="workspaceList" class="side-scroll" aria-label="Список Workspace"></div>
+<details id="workspaceInfo"><summary>О выбранном проекте</summary><p class="id spaced" id="workspacePath"></p><p class="muted">Путь проверяет сервер. Регистрация не разрешает запись в проект.</p></details>
+<div id="workspaceFormPanel" class="form-panel" hidden>
+<h3>Добавить Workspace</h3><form id="workspaceForm">
+<label for="wsName">Название проекта</label><input id="wsName" required maxlength="300">
+<label for="wsRoot">Абсолютный путь к папке</label><div class="path-row"><input id="wsRoot" required placeholder="M:\Projects\project"><button id="browseWorkspace" type="button" disabled>Обзор…</button></div>
+<p id="folderPickerNotice" class="muted spaced" role="status">Можно ввести абсолютный путь вручную. Выбор папки проверяется при открытии формы.</p>
+<div class="row spaced"><button id="createWorkspace" type="submit">Добавить</button><button type="button" id="cancelWorkspace">Закрыть</button></div></form></div>
+</aside>
+<main id="main" tabindex="-1">
+<div class="section-head">
+<span class="eyebrow">Операторская панель</span>
+<span id="readTime" class="live" role="status">Нет выбранной TASK</span>
+</div>
+<div id="formError" class="notice info" role="status" aria-live="polite" aria-label="Результат операции" hidden></div>
+<div id="detailError" class="notice error" role="alert" hidden>
+</div>
+<div id="freshness" class="notice" role="status" hidden>
+</div>
+<div id="emptyDetail" class="empty">
+<h2>Выберите TASK</h2>
+<p>Выберите проект слева и задачу справа.<br>Или нажмите + у списка задач, чтобы ввести новую постановку.</p>
+</div>
+<section id="draftPanel" class="card composer" aria-labelledby="draftHeading" hidden>
+<p class="eyebrow" id="draftWorkspace"></p><h2 id="draftHeading">Новая TASK</h2>
+<p class="muted spaced">Одна постановка целиком. Пустая форма исчезнет при уходе; серверная TASK от нажатия + не создаётся.</p>
+<form id="taskForm"><label for="taskRaw">Что нужно сделать?</label><textarea id="taskRaw" placeholder="Опишите задачу, ограничения и желаемый результат…"></textarea>
+<p id="draftStatus" class="draft-state" role="status"></p><div id="draftError" class="notice error" role="alert" hidden></div>
+<div class="row"><button id="createTask" type="submit" disabled>Зарегистрировать постановку</button><button id="copyDraft" type="button">Копировать текст</button><button id="discardDraft" type="button">Удалить локальный черновик</button></div></form>
+<p class="muted spaced">Черновик хранится только в браузере на этом адресе, не на сервере. Очистка данных браузера удалит его; важный текст сохраните отдельно. Планировщика в API пока нет.</p>
+<details class="spaced"><summary>Что делает регистрация?</summary><p class="muted spaced">Сервер сохранит TASK без плана и без запуска исполнения. В текущем API название берётся из первой строки, цель — из постановки; внешние пробелы API удаляет. Это перенос текста, а не автоматическое планирование. ID и состояние подтверждает сервер.</p></details>
+</section>
+<div id="detail" hidden aria-busy="false">
+<section class="card overview" aria-labelledby="taskHeading">
+<div class="overview-top">
+<div>
+<p class="eyebrow" id="taskLocation">
+</p>
+<h2 id="taskHeading">
+</h2>
+<p class="id muted" id="taskIdentity">
+</p>
+</div>
+<div id="taskBadge">
+</div>
+</div>
+<p class="goal" id="taskGoalText">
+</p>
+<div class="progress-line">
+<strong id="progressText">
+</strong>
+<span class="muted" id="doneText">
+</span>
+</div>
+<div id="progressTrack" class="track" role="progressbar" aria-label="Подтверждённые этапы" aria-valuemin="0">
+<span id="progressFill">
+</span>
+</div>
+<div class="facts">
+<div>
+<small>Текущий этап · RC-5</small>
+<strong id="currentStage">
+</strong>
+</div>
+<div>
+<small>Checkpoint · validation</small>
+<div id="checkpointBadge">
+</div>
+</div>
+<div>
+<small>Restore point · integrity</small>
+<div id="snapshotBadge">
+</div>
+</div>
+</div>
+</section>
+<section class="card source-card" aria-labelledby="sourceHeading"><h2 id="sourceHeading">Исходная постановка</h2><div id="taskDescription" class="source-text"></div></section>
+<section class="card next-card" aria-labelledby="nextHeading">
+<h2 id="nextHeading">Следующий безопасный шаг · NEXT SAFE ACTION</h2>
+<p id="nextSafeAction" class="next-text">
+</p>
+<div class="next-footer">
+<small id="nextSource">
+</small>
+<button id="copyNext">Копировать шаг</button>
+</div>
+<p class="muted spaced">Это серверная рекомендация. Панель не выполняет её автоматически.</p>
+</section>
+<div class="columns">
+<section class="card" aria-labelledby="timelineHeading">
+<div class="section-head">
+<h2 id="timelineHeading">Этапы TASK</h2>
+<span class="muted">По порядку плана</span>
+</div>
+<p class="muted">Выполнено (DONE) — ожидает проверки. Подтверждено (VERIFIED) — проверенный этап.</p>
+<div id="timeline">
+</div>
+</section>
+<div>
+<section class="card" aria-labelledby="operationHeading">
+<div class="section-head">
+<h2 id="operationHeading">Текущая операция</h2>
+<div id="operationBadge">
+</div>
+</div>
+<p class="muted" id="operationReason">
+</p>
+<dl id="operationDetails" class="operation-grid">
+</dl>
+</section>
+<section class="card" aria-labelledby="recoveryHeading">
+<div class="section-head">
+<h2 id="recoveryHeading">Восстановление · Recovery state</h2>
+<div id="recoveryBadge">
+</div>
+</div>
+<p class="muted">Обрыв ответа не означает FAILED. UNKNOWN требует reconciliation; автоматического retry здесь нет.</p>
+<div id="recoveryFacts">
+</div>
+</section>
+</div>
+</div>
+<section class="card evidence" aria-labelledby="evidenceHeading">
+<div class="section-head">
+<h2 id="evidenceHeading">Доказательства и диагностика</h2>
+<button id="copyContext">Копировать контекст</button>
+</div>
+<p class="muted">Исторические события и receipts не заменяют текущую Projection.</p>
+<details>
+<summary>Manifest / Snapshot</summary>
+<pre id="manifest">
+</pre>
+</details>
+<details>
+<summary>Checkpoint и validation</summary>
+<pre id="checkpoint">
+</pre>
+</details>
+<details>
+<summary>Recent events · история</summary>
+<pre id="events">
+</pre>
+</details>
+<details>
+<summary>Operation history / receipt</summary>
+<pre id="operations">
+</pre>
+</details>
+<details>
+<summary>Recovery reports / Resolver</summary>
+<pre id="recovery">
+</pre>
+</details>
+<details>
+<summary>Отчёты этапов</summary>
+<pre id="reports">
+</pre>
+</details>
+<details>
+<summary>RAW TASK</summary>
+<pre id="rawTask">
+</pre>
+</details>
+<details>
+<summary>План и диагностика Projection</summary>
+<pre id="plan">
+</pre>
+</details>
+</section>
+</div>
+<div id="copyStatus" class="live" role="status">
+</div>
+</main>
+<aside class="tasks" id="tasksPanel" aria-label="Задачи выбранного проекта">
+<div class="section-head"><div><p class="side-title">TASKS</p><h2>Задачи</h2></div><button class="plus" id="newTask" aria-label="Новая TASK" title="Открыть пустую постановку">+</button></div>
+<p id="taskWorkspaceName" class="muted"></p><div id="navigationError" class="notice error" role="alert" hidden></div>
+<div class="side-scroll"><div id="draftEntry"></div><h3 class="side-title spaced">Текущие и ожидающие</h3><div id="activeTasks" class="task-list"></div><h3 class="side-title">Завершённые <span id="completedCount"></span></h3><div id="completedTasks" class="task-list"></div></div>
+</aside>
+</div>
+<section id="evmView" class="evm" aria-labelledby="evmHeading" hidden>
+<div class="evm-head">
+<div><span class="eyebrow">EVM · Модели</span><h2 id="evmHeading" tabindex="-1">Подключения</h2>
+<p class="muted">Модели берутся из общего реестра Ultra. Статус API считает сервер по подтверждённым ответам; подключение и проверка выполняются только по вашему действию.</p></div>
+<div class="row"><button type="button" id="apiDirectory">Профили API</button><span id="evmState" class="live" role="status">Реестр ещё не загружен</span><button type="button" id="evmRefresh">↻ Обновить список</button></div>
+</div>
+<div class="evm-toasts"><div id="evmError" class="notice error" role="alert" hidden></div>
+<div id="evmNotice" class="notice success" role="status" hidden></div></div>
+<div class="card spaced evm-info"><div class="evm-info-grid">
+<div><p class="side-title">Модель Чата Нейрополис</p><p id="evmSelection">—</p><p class="muted">Выбирается в Чате Нейрополис, у поля ввода сообщения.</p></div>
+<div><p class="side-title">Статус API</p><p id="evmSummary">—</p><p class="muted">✓ подтверждена · △ жёлтый порог · ! оранжевый порог · ◷ устарела · × ошибка · ○ отключена · ? нет подтверждения</p></div>
+<div><p class="side-title">GigaChat · все модели</p><p id="evmLiveState">Состояние подключения не проверено</p><div class="row"><button type="button" id="evmLiveStart" disabled>Подключить GigaChat</button><button type="button" id="evmLiveStop" disabled>Отключить GigaChat</button></div><p class="muted">Используются те же подключение и история, что в Чате Нейрополис. Подключение может обратиться к API; отправка сообщения выполняется отдельно.</p>
+<form id="evmIndicationForm" class="evm-indication" aria-labelledby="evmIndicationHeading">
+<p id="evmIndicationHeading" class="side-title">Настройки индикации EVM</p>
+<div class="evm-thresholds"><label>Жёлтый, дн.<input id="evmThresholdYellow" type="number" min="1" step="1" required></label><label>Оранжевый, дн.<input id="evmThresholdOrange" type="number" min="1" step="1" required></label><label>Красный, дн.<input id="evmThresholdRed" type="number" min="1" step="1" required></label></div>
+<div class="row"><button id="evmIndicationSave" type="submit" disabled>Сохранить</button><button id="evmIndicationReset" type="button" disabled>По умолчанию</button></div>
+<p id="evmIndicationStatus" role="status" class="muted"></p>
+</form></div>
+<div><p class="side-title">Роли и порядок</p><p id="evmRolesSource" class="muted">—</p><p class="muted">Нажмите на карточку — она раскроется. Ctrl + наведение — просмотр; Ctrl + клик или ⧉ закрепляют панель внутри страницы. ↗ открывает отдельное окно Windows. Карточки можно перетаскивать и добавлять в избранное.</p></div>
+</div></div>
+<div class="evm-columns evm-board">
+<section class="evm-col" aria-labelledby="evmFavTitle" id="evmFavCol"><div class="section-head"><h3 id="evmFavTitle">★ Избранное</h3><span id="evmFavState" class="tag">0</span></div><div id="evmFavList" class="evm-list" aria-label="Избранное"></div><p id="evmFavEmpty" class="muted">Перетащите модель сюда или отметьте её звёздочкой ☆. Здесь хранится ссылка: модель остаётся в своей колонке.</p></section>
+<section class="evm-col" aria-labelledby="evmApiTitle" id="evmApiCol"><div class="section-head"><h3 id="evmApiTitle">Профиль <abbr title="Интерфейс программирования приложений">API</abbr></h3><span id="evmApiState" hidden></span><select id="treeOwner" aria-label="Профиль API"></select></div>
+<button type="button" class="evm-add" id="externalApiOpen">＋ Добавить провайдера</button>
+<div id="evmApiList" class="evm-list" aria-label="Подключения и модели API"></div>
+</section>
+<section class="evm-col" aria-labelledby="evmMcpTitle" id="evmMcpCol"><div class="section-head"><h3 id="evmMcpTitle">MCP / Агенты</h3><span id="evmMcpState" class="tag">—</span></div><div id="evmMcpList" class="evm-list" aria-label="Подключения MCP и агентов"></div><p id="evmMcpEmpty" class="muted">Подключений пока нет: источник MCP и агентов не подключён. Здесь ничего не запускается.</p><p class="evm-add" aria-disabled="true">+ Добавить — следующий этап</p></section>
+<section class="evm-col" aria-labelledby="evmLocalTitle" id="evmLocalCol"><div class="section-head"><h3 id="evmLocalTitle">Локальные LLM</h3><span id="evmLocalState" class="tag">—</span></div><div id="evmClientBinding" class="panel" hidden><p class="side-title">Клиент Нейрополис</p><p id="evmClientState" role="status" class="muted">Не подключён</p><label for="evmClientProfile">Защищённый профиль Client</label><div class="path-row"><input id="evmClientProfile" type="text" maxlength="2048" autocomplete="off" placeholder="Абсолютный путь"><button id="evmClientBrowse" type="button">Обзор…</button></div><label for="evmClientId">Bridge ID (32 символа)</label><input id="evmClientId" type="text" maxlength="32" autocomplete="off" spellcheck="false"><div class="row"><button id="evmClientConnect" type="button" disabled>Подключить</button><button id="evmClientRefresh" type="button" disabled>Обновить каталог</button><button id="evmClientDisconnect" type="button" disabled>Отключить</button><button id="evmClientDelete" type="button" disabled>Удалить подключение</button></div><p id="evmClientError" role="status" class="muted"></p><p class="muted">Каталог обновляется отдельно; отправка идёт через доверенный Client.</p></div><p id="evmLocalCatalogStatus" class="muted" role="status" hidden></p><div id="evmLocalList" class="evm-list" aria-label="Локальные модели"></div><p id="evmLocalEmpty" class="muted">Локальных моделей пока нет: их источник не подключён. Здесь ничего не запускается.</p></section>
+</div>
+<div id="evmPins" class="evm-pins" role="group" aria-label="Закреплённые окна моделей"></div>
+<div id="evmExternal" hidden><div class="evm-external-head"><strong id="evmExternalTitle">Карточка модели</strong><div class="row"><button type="button" id="evmTopmost">Поверх всех окон: ВЫКЛ</button><button type="button" id="evmExternalRefresh">↻ Обновить</button><button type="button" id="evmExternalClose">Закрыть окно ×</button></div></div><p id="evmExternalMove" class="evm-external-move">Перенос на другой монитор: перетаскивайте окно за системный заголовок браузера, а не за карточку. В Windows также работает Win + Shift + ←/→.</p><div id="evmExternalCard" class="evm-external-card"></div></div>
+<div id="evmPeek" class="evm-peek" role="dialog" aria-modal="false" aria-label="Быстрый просмотр" tabindex="-1" hidden></div>
+<div id="evmGhost" class="evm-ghost" aria-hidden="true" hidden></div><div id="evmDropLine" class="evm-drop-line" aria-hidden="true" hidden></div>
+<div id="evmSettingsWindow" class="evm-backdrop" hidden>
+<div class="evm-window api-window" role="dialog" aria-modal="true" aria-labelledby="evmSetTitle">
+<div class="api-bar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 1l5 3v6l-5 3-5-3V4zM7 10l5 3v6l-5 3-5-3v-6zm10 0 5 3v6l-5 3-5-3v-6zM7 4l5 3 5-3m-5 3v6M2 13l5 3 5-3 5 3 5-3M7 16v6m10-6v6"/></svg>Нейрополис <span>/</span> EVM</div>
+<div id="evmBuiltInSettings">
+<div class="api-head">
+<div class="api-row api-heading"><div><h3 id="evmSetTitle" tabindex="-1">Настройки провайдера и моделей</h3><div id="apiCount" class="api-note">Выберите профиль</div></div>
+<select id="apiOwner" aria-label="Профиль API"><option value="">Профиль API: Не выбран</option></select></div>
+<div id="apiTabs" class="api-tabs" role="tablist" aria-label="Разделы настроек"><button type="button" role="tab" id="evmTabConn" aria-selected="true" aria-controls="evmPaneConn">Подключение</button><button type="button" role="tab" id="evmTabModel" aria-selected="false" aria-controls="evmPaneModel" tabindex="-1">Модели</button><button type="button" role="tab" id="evmTabMore" aria-selected="false" aria-controls="evmPaneMore" tabindex="-1">Дополнительно</button></div>
+</div>
+<div id="externalApiPanel" hidden>
+<div id="evmPaneConn" role="tabpanel" aria-labelledby="evmTabConn">
+<div class="api-grid">
+<h4>Подключение к провайдеру</h4>
+<div><label for="externalApiTemplate">Выберите шаблон провайдера</label><select id="externalApiTemplate" disabled></select></div>
+<div><label for="externalApiName">Название подключения</label><input id="externalApiName" maxlength="80" autocomplete="off" disabled></div>
+<div><label for="apiProtocol">Протокол</label><div class="api-protocol"><select id="apiProtocol" disabled></select><span id="apiFixed" aria-hidden="true"></span></div></div>
+<div class="api-wide"><label for="externalApiUrl">Адрес API</label><input id="externalApiUrl" type="url" autocomplete="off" spellcheck="false" disabled></div>
+<div class="api-wide api-secret">
+<div id="apiSecretLabel"><label for="externalApiKey">Ключ API</label><div class="api-key"><input id="externalApiKey" type="text" disabled style="-webkit-text-security:disc" autocomplete="off" autocapitalize="off" data-lpignore="true" data-1p-ignore="true" maxlength="4096" spellcheck="false"><button type="button" id="apiKeyEdit" class="api-icon" aria-label="Заменить ключ" title="Ввести новый ключ"></button><button type="button" id="apiEye" class="api-icon" aria-label="Показать введённый ключ" title="Показать только новый ввод" disabled></button></div></div>
+<div id="apiNativeAuth" class="api-note" hidden></div>
+<button type="button" id="apiCheck" disabled>Проверить подключение</button>
+</div>
+</div>
+<div class="api-row api-verification">
+<span id="apiKeyState" class="api-note"></span><span id="apiAccess" class="api-note"></span><button type="button" class="api-link" id="templateCopy" disabled>Сохранить как шаблон</button></div>
+<div class="api-row api-list-head"><strong id="apiConnectionsTitle">Мои подключения</strong><button type="button" id="apiAddConnection" class="api-link" disabled>＋　Добавить</button></div>
+<div id="apiConnections"></div>
+<details id="apiManage" hidden><summary title="Управление подключением и шаблоном" aria-label="Управление подключением и шаблоном">⋯</summary><div class="api-row">
+<button type="button" id="externalApiToggle" hidden>Отключить подключение</button>
+<button type="button" id="externalApiDelete" hidden>Удалить подключение</button>
+<button type="button" id="templateUpdate" hidden>Обновить шаблон</button>
+<button type="button" id="templateDelete" hidden>Удалить шаблон</button></div></details>
+</div>
+<div id="evmPaneModel" role="tabpanel" aria-labelledby="evmTabModel" hidden>
+<h4>Выбор моделей</h4><div class="api-sub" id="apiModelConnection"></div>
+<div class="api-search"><div><span id="apiFindIcon" aria-hidden="true"></span><input type="search" id="apiSearch" placeholder="Найти модель" aria-label="Найти модель по названию или ID" disabled></div><button type="button" id="apiCatalogRead" disabled>Обновить каталог</button></div>
+<div class="api-table" role="table" aria-label="Модели подключения">
+<div class="api-gridrow" role="row"><span role="columnheader">Модель</span><span role="columnheader">В Нейрополисе</span><span role="columnheader">Показывать в списке чата</span><span role="columnheader">В блюпринты</span><span role="columnheader">В обзор</span><span role="columnheader">Генерация</span></div>
+<div id="apiRows" role="rowgroup"></div></div>
+<div class="api-row api-info"><button type="button" class="api-link" id="apiAddModel" disabled>＋ Ввести ID вручную</button><span id="apiAdded" class="api-note"></span></div>
+<div class="api-search" id="apiManual" hidden><input id="externalApiModel" aria-label="ID модели у провайдера" maxlength="128" placeholder="ID модели у провайдера" autocomplete="off" spellcheck="false"><button type="button" id="apiManualApply">Добавить по ID</button></div>
+<div id="apiModelFields" hidden><div class="api-row"><strong id="evmSetModel"></strong><button type="button" id="apiCollapseModel" class="api-link">Свернуть</button></div>
+<div class="api-grid">
+<div><label for="apiModelLabel">Отображаемое название модели</label><input id="apiModelLabel" maxlength="80" autocomplete="off"></div>
+<div><label for="evmSetParams">Количество параметров, млрд</label><input id="evmSetParams" inputmode="decimal" placeholder="Нет данных"><span id="evmSetParamsSource" class="api-note"></span></div>
+<div class="api-wide"><label for="evmSetDescription">Сильные стороны модели</label><textarea id="evmSetDescription" maxlength="500" aria-describedby="evmSetDescCount"></textarea><span id="evmSetDescCount" class="api-note"></span></div>
+</div></div>
+</div>
+<div id="evmPaneMore" role="tabpanel" aria-labelledby="evmTabMore" hidden>
+<h4>Дополнительные настройки</h4><div class="api-sub" id="apiMoreConnection"></div>
+<div class="api-grid api-limits">
+<div><label for="externalApiTimeout">Тайм-аут запроса, с</label><input id="externalApiTimeout" type="number" min="5" max="120" step="1" disabled><div class="api-note">От 5 до 120 секунд</div></div>
+<div><label for="evmSetDiagLimit">Лимит диагностики, символов</label><input id="evmSetDiagLimit" type="number" min="200" max="4000" step="1" disabled><div class="api-note">От 200 до 4 000 символов</div></div></div>
+<div class="api-message"><label for="apiTestMessage">Проверочное сообщение</label>
+<textarea id="apiTestMessage" rows="3" spellcheck="false" disabled></textarea>
+<div class="api-row"><span class="api-note" id="apiMessageSize"></span><button type="button" id="resetTestMessage">Вернуть исходный текст</button></div></div>
+<strong>Сведения о подключении</strong><dl id="evmSetConnFacts" class="api-facts"></dl>
+<button type="button" id="apiSecurity" disabled><span id="apiShield" aria-hidden="true"></span><strong>Безопасность профиля</strong><span>Вход без PIN-кода</span>›</button>
+<p id="apiSecurityInfo" class="api-note" hidden>Защита профиля пока недоступна. В будущем можно будет ограничить доступ к интерфейсу без остановки выполняющихся запросов. Сейчас PIN-код не задан.</p>
+</div>
+</div>
+<div id="evmSetError" role="alert" hidden></div><div id="externalApiStatus" class="api-note" role="status"></div>
+<div class="api-foot"><span id="evmSetDraft" class="api-note" hidden>Есть несохранённые изменения</span>
+<button type="button" id="evmSetReset" class="api-link" hidden>Отменить изменения</button>
+<button type="button" id="externalApiSave" disabled>Сохранить</button><button type="button" id="externalApiCancel">Закрыть</button></div>
+</div>
+<dialog id="apiDecision" aria-labelledby="apiDecisionTitle"><h4 id="apiDecisionTitle">Сохранить изменения?</h4><p>При отказе от изменений новый ключ и другие несохранённые данные будут удалены из формы.</p>
+<div class="api-row"><button type="button" id="apiDecisionSave">Сохранить</button><button type="button" id="apiDiscard">Отбросить правки</button><button type="button" id="apiStay">Остаться</button></div></dialog>
+</div></div>
+<div id="evmCheckWindow" class="evm-backdrop" hidden><div class="evm-window small" role="dialog" aria-modal="true" aria-labelledby="evmCheckTitle">
+<span class="eyebrow">Диагностика подключения</span>
+<h3 id="evmCheckTitle" tabindex="-1"><span id="evmCheckName">Проверка API</span><span id="evmCheckDot"></span></h3>
+<p id="checkScope"></p><p id="checkSize" class="muted"></p><pre id="checkMessage"></pre>
+<p id="checkPrevious" class="muted"></p><p id="evmCheckLast" class="muted">—</p>
+<div><p class="output-label">ОТВЕТ МОДЕЛИ</p><div id="evmCheckOutput" class="output info" role="status" aria-live="polite">—</div></div>
+<div class="window-actions"><button type="button" id="evmCheckClose">Закрыть</button><button type="button" id="evmCheckConnect">Подключить GigaChat в EVM</button><button type="button" id="evmCheckSend" class="primary">Отправить тестовое сообщение</button></div>
+<p id="evmCheckNote" class="muted">—</p>
+</div></div>
+</section>
+<script>
+<!-- UI_SCRIPT -->
+</script>
+</body></html>
