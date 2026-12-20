@@ -433,6 +433,8 @@ RESULT READY только при выполнении всех трёх конт
 
 # БЛОК 4 — НЕЗАВИСИМАЯ ПРИЁМКА
 
+**WEB_57 · 20.12.2026 · H-CODEX-000094 · PARTIAL.** [проверка H94](../reports/SOL-WUA-CI-ARCHIVE-20261220-001/review_web57.md) · [№963](https://github.com/maxrus82gm-svg/ag_llm/commit/645acd596e21909ae0d50bbe890e53331c019a30) · [Safety 50652908154](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/50652908154/job/156298270602) PASS. WA4-O и фактическая очистка открыты. Техническая сдача сохранена, повторного назначения нет.
+
 **WEB_57 · 20.12.2026 · H-CODEX-000093 · PARTIAL.** [проверка H93](../reports/SOL-WUA-UI-SPLIT-20261220-001/review_web57.md) · №954 5dc9a62b49a8. Обратная сборка совпала, 355 JS, 98 Python UI и 10 журналов браузеров проверены. Первичный 50623147441 FAIL, нет httpx. [Stage3 Windows](../reports/SOL-WUA-UI-SPLIT-20261220-001/issues/CI-ENV-01/evidence.md) №961 [50625550834](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/50625550834) PASS. Отдельная проверка настройки CI остаётся в FOLLOWUP-WUA-H93-CI-001. Новая задача не назначена.
 
 **WEB_53 · 14.12.2026 · H-CODEX-000083 · REVISE.** [проверка H83](../reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/review_web53.md) · №806 `4b475eba9f241064ca9d506558006e0887a60d19` · Windows CI 3/3, Node 284/284. По 06 и 08 PASS OFFLINE. При обрыве GET статуса до ответа после F5 — 0/50 до ↻. [сценарий](../reports/ASTRA-WUA-CHAT-HISTORY-LOOKUP-20261214-001/evidence/web53/lookup.md) в Node и Edge. Данные сохранены. FOLLOWUP-WUA-H83-LOOKUP-NETWORK-001 · UNASSIGNED. Пункты 07 и 01 открыты.
