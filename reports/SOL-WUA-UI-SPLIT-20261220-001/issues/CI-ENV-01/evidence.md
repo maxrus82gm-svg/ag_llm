@@ -1,0 +1,17 @@
+# H-CODEX-000093 · повторная проверка Stage3 Windows
+
+20.12.2026 · FOLLOWUP-WUA-H93-CI-001 · [исходное заключение WEB_57](../../review_web57.md). Сильвер разрешил исправить окружение и повторить проверки. **Stage3 Windows PASS** на [№961](https://github.com/maxrus82gm-svg/ag_llm/commit/2b89497c8121cdc592ddacc103985c86f8457eca) `2b89497c8121cdc592ddacc103985c86f8457eca`. [Run 50625550834, job 156212565097](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/50625550834/job/156212565097) прошёл на Windows Server 2025, Python 3.12.10 и Node 22.24.0 за 2 мин 57 с.
+
+| Версия | Проверка и результат |
+|---|---|
+| [№954](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/50623147441/job/156205109055) | До Turn не устанавливался httpx. В 36 тестах было 29 errors и 9 failures с учётом подслучаев. |
+| [№960](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/50625237742/job/156211625369) | Установка httpx 0.28.1, jsonschema 4.23.0 и pywin32 312, pip check, импорты и закреплённый контракт Colibri прошли. Шесть методов Turn дали 7 ошибок чтения и один отказ проверки числа RAW. |
+| [№961](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/50625550834/job/156212565097) | Turn 36/36, Run Store и аудит 55/55, расширенный Python 197/197, JS 355/355. Все этапы прошли, пропусков нет. Отдельные 196 JS Ultra Chat входят в 355. |
+
+В журнале №961 исходный TEMP содержит `RUNNER~1`, а resolve раскрывает его в `runneradmin`. TurnTests использует TemporaryDirectory. В [read_chat_snapshot](https://github.com/maxrus82gm-svg/ag_llm/blob/2b89497c8121cdc592ddacc103985c86f8457eca/web_alarm/turn_service.py#L64) путь должен совпадать с разрешённым. На синтетическом хранилище замена только формы пути воспроизвела 503, возврат канонической формы восстановил чтение. В CI TMPDIR, TEMP и TMP теперь указывают на разрешённый путь RUNNER_TEMP для последующих шагов. Все шесть методов прошли. Хранилище, проверки ссылок, ACL, тестовые условия и код интерфейса не менялись.
+
+[Сравнение №959 и №961](https://github.com/maxrus82gm-svg/ag_llm/compare/3ea34e36a4b849afdf08d7808d27b862fd48fd6a...2b89497c8121cdc592ddacc103985c86f8457eca) содержит №06.1 и один [workflow](https://github.com/maxrus82gm-svg/ag_llm/blob/2b89497c8121cdc592ddacc103985c86f8457eca/.github/workflows/gpt-s3-independent-windows.yml) (blob `1b040f589552ca8c16860e9f4546fce1391af6d9`). После удаления двух добавленных шагов исходный YAML совпадает побайтно. Все девять исходных шагов, права и триггеры сохранены. Откат касается только этих двух шагов и вернёт исходное окружение без необходимых зависимостей.
+
+На №961 автоматически запускался только Stage3 Windows. Дерево web_alarm `d16b26f0d55ce7778cb1a264b84135b2497fb04a`, исходники и тесты совпадают с [№954](https://github.com/maxrus82gm-svg/ag_llm/commit/5dc9a62b49a81a3ad1dc42e9a018ae61fd47902b). Результаты 666, STANDARD и Stage3 JS с №954 — REUSED EVIDENCE / NOT RERUN. Их входы, зависимости и workflow не менялись. Web Alarm smoke на №961 NOT RUN. Его фильтр не включает эти два пути. [Предыдущий запуск 50611041994](https://github.com/maxrus82gm-svg/ag_llm/actions/runs/50611041994) предшествует разделению UI и не засчитан за новый запуск.
+
+WEB_57 проверил сдачу Сола и сам внес правку CI. Для двух шагов окружения действует AUTHOR TESTED / AWAITING INDEPENDENT VERIFICATION. Другому проверяющему сверить diff, права, пути и результаты по ссылкам выше. Общая приёмка пока PARTIAL. Назначений, изменений main и HOME нет.

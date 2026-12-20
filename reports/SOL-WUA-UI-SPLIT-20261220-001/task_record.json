@@ -6,7 +6,7 @@
   "title": "Разделить интерфейс Студии на модули без изменения поведения и внешнего вида",
   "date": "2026-12-20",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "PARTIAL / WEB_57 · №954 UI и 355 JS, 98 Python UI, 10 журналов браузеров подтверждены. Stage3 Windows 50623147441 FAIL при импорте httpx. FOLLOWUP-WUA-H93-CI-001 OPEN.",
+  "review": "PARTIAL / WEB_57 · H93 UI проверен. Stage3 Windows PASS на №961, run 50625550834. Настройка CI ожидает независимой проверки. Web Alarm smoke NOT RUN.",
   "sources": {
     "assignment": {
       "path": "reports/SOL-WUA-UI-SPLIT-20261220-001/handoff_task.md",
@@ -17,8 +17,8 @@
       "sha256": "7adfc2978f2c039b3bca42d797379b3ee297a37a1c7dc11fcc08c3a4b5b6a666"
     },
     "review": {
-      "path": "reports/SOL-WUA-UI-SPLIT-20261220-001/review_web57.md",
-      "sha256": "a07f753f66ff0f5c753d7efc38f539496bea2214d9106d2b839cd89816337f93"
+      "path": "reports/SOL-WUA-UI-SPLIT-20261220-001/issues/CI-ENV-01/evidence.md",
+      "sha256": "c5b2bf0c905c25944e4f25e5ee271681df6ce32e52b59682d4ae4a3b66a49f82"
     }
   },
   "previous": [
@@ -39,6 +39,30 @@
         "report": {
           "path": "reports/SOL-WUA-UI-SPLIT-20261220-001/report.md",
           "sha256": "7adfc2978f2c039b3bca42d797379b3ee297a37a1c7dc11fcc08c3a4b5b6a666"
+        }
+      }
+    },
+    {
+      "schema": 1,
+      "id": "SOL-WUA-UI-SPLIT-20261220-001",
+      "history_id": "H-CODEX-000093",
+      "agent": "codex",
+      "title": "Разделить интерфейс Студии на модули без изменения поведения и внешнего вида",
+      "date": "2026-12-20",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "PARTIAL / WEB_57 · №954 UI и 355 JS, 98 Python UI, 10 журналов браузеров подтверждены. Stage3 Windows 50623147441 FAIL при импорте httpx. FOLLOWUP-WUA-H93-CI-001 OPEN.",
+      "sources": {
+        "assignment": {
+          "path": "reports/SOL-WUA-UI-SPLIT-20261220-001/handoff_task.md",
+          "sha256": "f8b03481d633eb5f016d9544d637939dc5d33fa88acd6886fa4190efcf87fbd9"
+        },
+        "report": {
+          "path": "reports/SOL-WUA-UI-SPLIT-20261220-001/report.md",
+          "sha256": "7adfc2978f2c039b3bca42d797379b3ee297a37a1c7dc11fcc08c3a4b5b6a666"
+        },
+        "review": {
+          "path": "reports/SOL-WUA-UI-SPLIT-20261220-001/review_web57.md",
+          "sha256": "a07f753f66ff0f5c753d7efc38f539496bea2214d9106d2b839cd89816337f93"
         }
       }
     }
