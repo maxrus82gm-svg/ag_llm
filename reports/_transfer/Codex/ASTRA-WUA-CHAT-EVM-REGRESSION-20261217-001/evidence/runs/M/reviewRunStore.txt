@@ -1,0 +1,46 @@
+............................F................F......                     [100%]
+================================== FAILURES ===================================
+_____________ test_gate_concurrent_run_offsets_hashes_and_restart _____________
+
+tmp_path = WindowsPath('<scratch>/b35ebe/pytest/test_gate_concurrent_run_offse0')
+
+    def test_gate_concurrent_run_offsets_hashes_and_restart(tmp_path):
+        root = _gate_run(tmp_path)
+        code = r'''
+    import sys,json
+    sys.path.insert(0,sys.argv[1]); import run_store as rs
+    for i in range(12):
+        rs.append_run_record(sys.argv[2],'run',source=['SERVER','EXECUTOR','PLANNER'][int(sys.argv[3])],event='parallel',payload={'i':i,'writer':sys.argv[3],'text':'ёж 😀'},timestamp=i)
+    print('done')
+    '''
+        children=[_subprocess.Popen([sys.executable,'-B','-c',code,str(Path(__file__).resolve().parent),str(root),str(n)],stdout=_subprocess.PIPE,stderr=_subprocess.PIPE) for n in range(3)]
+        try:
+            for child in children:
+>               out,err=child.communicate(timeout=60); assert child.returncode==0, err
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError: b'Traceback (most recent call last):\r
+E                   File "<string>", line 5, in <module>\r
+E                   File "<repo>\\reports\...\xd0\x9f\xd0\xbe\xd0\xb2\xd1\x82\xd0\xbe\xd1\x80\xd0\xb8\xd1\x82\xd0\xb5 \xd0\xbf\xd0\xbe\xd0\xb7\xd0\xb6\xd0\xb5.\r
+E                 '
+E               assert 1 == 0
+E                +  where 1 = <Popen: returncode: 1 args: ['<repo>\\.venv\\Scripts\\python.exe...>.returncode
+
+test_run_store_v2.py:305: AssertionError
+_ test_p9_writers_with_a_held_index_use_generations_then_recover_the_canonical_index _
+
+tmp_path = WindowsPath('<scratch>/b35ebe/pytest/test_p9_writers_with_a_held_in0')
+
+    def test_p9_writers_with_a_held_index_use_generations_then_recover_the_canonical_index(tmp_path: Path):
+        root = tmp_path / "w"
+        root.mkdir()
+        ensure_task_index_entry(root, "tb_" + "f" * 32, "chat")
+        answers = _together(root, ["a", "b"], 8, "new", hold_index=True)
+>       assert all(a["errors"] == [] for a in answers)
+E       assert False
+E        +  where False = all(<generator object test_p9_writers_with_a_held_index_use_generations_then_recover_the_canonical_index.<locals>.<genexpr> at 0x0000020F9DB3C040>)
+
+test_run_store_v2.py:720: AssertionError
+=========================== short test summary info ===========================
+FAILED test_run_store_v2.py::test_gate_concurrent_run_offsets_hashes_and_restart
+FAILED test_run_store_v2.py::test_p9_writers_with_a_held_index_use_generations_then_recover_the_canonical_index
+2 failed, 50 passed in 138.74s (0:02:18)

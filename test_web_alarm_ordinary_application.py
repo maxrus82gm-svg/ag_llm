@@ -209,6 +209,84 @@ class CloudRuApplicationTests(s5.Fixture):
             self.assertEqual([m["model_id"] for m in models].count(self.model), 1)
             self.assertEqual(next(m for m in models if m["model_id"] == self.model)["availability"], "NOT_APPROVED")
 
+    def test_web56_selection_disk_failure_and_enrollment_are_distinct(self):
+        from ultra_budget_ledger import LedgerDenied
+        server, read, write, base, ws, cid = self.app(factory=False)
+        service = server.web_alarm_ultra_chat
+        pro, maximum = 'gigachat_2_pro', 'gigachat_2_max'
+        def select(mid):
+            return self.http(server, 'POST', base+'/model', {'model_ref':mid}, write)
+        def selected(instance):
+            return instance.chat_model(ws,cid)['model_ref']
+        self.assertEqual(select(pro)[0],200)
+        with patch('context_storage.os.fsync',side_effect=OSError('synthetic')):
+            self.assertEqual(select(maximum)[0],503)
+        self.assertEqual(selected(service),pro)
+        with patch.object(BudgetLedger,'_load',side_effect=LedgerDenied('synthetic')):
+            status,saved = select(maximum)
+            self.assertEqual(status,200)
+            self.assertTrue(saved['persisted'] and saved['enabled'])
+            self.assertFalse(saved['enrolled'])
+            self.assertEqual(self.http(server,'GET',base+'/model',headers=read)[1]['model_ref'],maximum)
+        self.assertEqual(selected(self.serve().web_alarm_ultra_chat),maximum)
+        stale = {'idempotency_key':uuid4().hex,'model_ref':pro,'text':'draft'}
+        status,reply = self.http(server,'POST',base+'/turns',stale,write)
+        self.assertEqual((status,reply['error']['code']),(409,'ordinary_model_selection_changed'))
+        self.assertFalse(self.calls)
+
+
+    def test_selection_replaces_once_without_unlinking_the_consumed_temp(self):
+        import context_storage as core
+        from web_alarm.ultra_chat import UltraChatError
+        server, _, _, _, ws, cid = self.app(factory=False)
+        chat = server.web_alarm_ultra_chat
+        chat.chat_model(ws,cid,{'model_ref':'gigachat_2_pro'})
+        remove = core.os.unlink
+        attempts = []
+        def observe(path, *args, **kwargs):
+            if '.metadata.json.' in str(path):
+                attempts.append(path)
+            return remove(path,*args,**kwargs)
+        with patch.object(core.os,'unlink',observe):
+            result = chat.chat_model(ws,cid,{'model_ref':'gigachat_2_max'})
+            self.assertTrue(result['persisted'])
+            self.assertEqual(attempts,[])
+            with patch.object(core,'_replace_with_retry',side_effect=OSError('synthetic')):
+                with self.assertRaises(UltraChatError) as caught:
+                    chat.chat_model(ws,cid,{'model_ref':'gigachat_2_pro'})
+            self.assertEqual(caught.exception.status,503)
+            self.assertEqual(len(attempts),1)
+            self.assertFalse(os.path.exists(attempts[0]))
+            self.assertEqual(chat.chat_model(ws,cid)['model_ref'],'gigachat_2_max')
+
+    def test_web56_same_provider_uses_one_durable_commit(self):
+        server, _, write, base, ws, cid = self.app(factory=False)
+        service = server.web_alarm_ultra_chat
+        select = lambda model: service.chat_model(ws,cid,{'model_ref':model})
+        select('gigachat_2_pro')
+        entered, release = threading.Event(), threading.Event()
+        flush = os.fsync
+        events = []
+        def delayed(fd):
+            events.append('write')
+            entered.set()
+            self.assertTrue(release.wait(10))
+            flush(fd)
+            events.append('synced')
+        with patch('context_storage.os.fsync',delayed), ThreadPoolExecutor(1) as pool:
+            future = pool.submit(select,'gigachat_2_max')
+            try:
+                self.assertTrue(entered.wait(10))
+                self.assertFalse(future.done())
+                self.assertEqual(events,['write'])
+            finally:
+                release.set()
+            self.assertTrue(future.result()['persisted'])
+            select('gigachat_2_max')
+            self.assertEqual(events,['write','synced'])
+        self.assertEqual(self.serve().web_alarm_ultra_chat.chat_model(ws,cid)['model_ref'],'gigachat_2_max')
+
+
     def test_model_selection_revalidates_once_without_client_refresh_and_reads_back(self):
         server, read, write, base, ws, cid = self.app(factory=False)
         server.web_alarm_launch = SimpleNamespace(standard=True)

@@ -1,0 +1,75 @@
+WRITE_FAILURE {"method": "GET", "kind": "other", "start_ms": 1797749327391, "write_ms": 1797749327405, "end_ms": 1797749327406, "error": "ConnectionAbortedError", "winerror": 10053, "phase": [["trace_write", 103], ["_send_json", 1278], ["write", 845]]}
+WRITE_FAILURE {"method": "GET", "kind": "other", "start_ms": 1797749327391, "write_ms": 1797749327417, "end_ms": 1797749327417, "error": "ConnectionAbortedError", "winerror": 10053, "phase": [["trace_write", 103], ["_send_json", 1277], ["end_headers", 538], ["flush_headers", 542], ["write", 845]]}
+VERSION Chrome/159.0.8154.108
+PASS fsync failure: Pro and draft
+failed at second reload confirms 0 undefined DOM 19
+Close command ms 1797749327389
+
+SELECTIONS ['gigachat_2_max', 'gigachat_2_max']
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 64085)
+Traceback (most recent call last):
+  File "<scratch>\review\web_alarm\server.py", line 1673, in _run_inner
+    self._send_json(status, payload)
+  File "<repo>\reports\ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001\evidence\browser\choice.py", line 103, in trace_write
+    return send_json(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\review\web_alarm\server.py", line 1278, in _send_json
+    self.wfile.write(raw)
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 436, in handle
+    self.handle_one_request()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "<scratch>\review\web_alarm\server.py", line 1699, in do_GET
+    self._run()
+  File "<repo>\reports\ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001\evidence\browser\choice.py", line 97, in trace_http
+    return run_http(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\review\web_alarm\server.py", line 1611, in _run
+    self._run_inner()
+  File "<scratch>\review\web_alarm\server.py", line 1686, in _run_inner
+    self._send_json(
+  File "<repo>\reports\ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001\evidence\browser\choice.py", line 103, in trace_write
+    return send_json(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\review\web_alarm\server.py", line 1277, in _send_json
+    self.end_headers()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 538, in end_headers
+    self.flush_headers()
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "<home>\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] Программа на вашем хост-компьютере разорвала установленное подключение
+----------------------------------------
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001\evidence\browser\launch_choice.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\review\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\review\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001\evidence\browser\choice.py", line 160, in <module>
+    assert job.returncode==0
+           ^^^^^^^^^^^^^^^^^
+AssertionError

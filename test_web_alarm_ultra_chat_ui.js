@@ -3584,3 +3584,260 @@ test('Repainting a long draft or switching models reuses its UTF-8 and JSON size
   assert.equal(h.run('draftMeasure(syntheticDraft,syntheticLimits).used'),Buffer.byteLength(draft,'utf8')+2);
   assert.equal(largeEncodes,4);
 });
+
+
+async function web56ModelPicker(){
+  const url='/ultra/chat/workspaces/ws_a/chats/chat_a/model';
+  const sent=[];
+  let finish, saved='gigachat_2_pro', enrolled=true;
+  const routes=ordinaryRoutes(true,{
+    [url]:opts=>opts.method==='POST'?new Promise(resolve=>{
+      finish=ready=>{
+        saved=JSON.parse(opts.body).model_ref;enrolled=ready;
+        resolve({model_ref:saved,persisted:true,enabled:true,enrolled});
+      };
+    }):{model_ref:saved,persisted:true,enrolled},
+    [S5_TURN]:opts=>{
+      const body=JSON.parse(opts.body);sent.push(body);
+      return {...offlineTurn(body,'SUCCEEDED'),mode:'ORDINARY'};
+    }
+  });
+  const access=routes['/ui/ultra-chat/capability'];
+  routes['/ui/ultra-chat/capability']=()=>{
+    const r=access();r.turn_test.models.push({model_id:'gigachat_2_max',display_name:'GigaChat Max'});return r;
+  };
+  const h=harness({routes});await settle();
+  const field=h.el('chatInput');
+  field.value='следующий вопрос 🌱';field.oninput();
+  await h.el('chatModelPick').onclick();
+  const button=h.el('chatModelMenu').children.find(e=>e.getAttribute('data-model-id')==='gigachat_2_max');
+  const saving=button.onclick();await settle();
+  return {h,field,sent,saving,button,finish,routes,url};
+}
+
+for(const kind of ['Enter','double Enter','button']){
+  test('WEB56 no stale model during a delayed save: '+kind,async()=>{
+    const {h,sent,field,saving,button,finish,url}=await web56ModelPicker();
+    const enter=()=>field.onkeydown({key:'Enter',preventDefault(){}});
+    assert.match(h.el('chatModelSaving').textContent,/Сохраняем/);
+    await button.onclick();
+    if(kind==='button')await h.el('chatSend').onclick();
+    else {enter();if(kind==='double Enter')enter()}
+    await settle();
+    assert.equal(h.calls.filter(c=>c.method==='POST'&&c.url===url).length,1);
+    assert.deepEqual(sent,[]);
+    assert.equal(field.value,'следующий вопрос 🌱');
+    finish(true);await saving;
+    assert.equal(h.run('chatTurn.model'),'gigachat_2_max');
+    await enter();await settle();
+    assert.deepEqual(sent.map(r=>r.model_ref),['gigachat_2_max']);
+    assert.equal(sent[0].text,'следующий вопрос 🌱');
+  });
+}
+
+test('WEB56 saved selection with accounting unavailable survives reload and another window',async()=>{
+  const {h,field,saving,finish,routes,sent}=await web56ModelPicker();
+  finish(false);await saving;
+  for(const instance of [h,harness({routes}),harness({routes})]){
+    await settle();
+    assert.equal(instance.run('chatTurn.model'),'gigachat_2_max');
+    assert.match(instance.el('chatModelPick').textContent,/Max/);
+    assert.match(instance.el('chatModelError').textContent,/учёт|учета|учёта/i);
+    assert.doesNotMatch(instance.el('chatModelError').textContent,/не сохранён/);
+  }
+  assert.equal(field.value,'следующий вопрос 🌱');
+  assert.deepEqual(sent,[]);
+});
+
+test('WEB56 changed consent can be confirmed from chat without sending the draft',async()=>{
+  const f=approvedPersonalRoutes('gigachat_2');
+  const old=f.routes['/ui/ultra-chat/capability'];
+  let grants=0;
+  f.routes['/ui/ultra-chat/capability']=()=>{
+    const c=old();
+    if(!grants)Object.assign(c.turn_test,{execution_mode:'HOLD',real_available:false,
+      provider_state:'BLOCKED',provider_reason:'consent_policy_changed'});
+    return c;
+  };
+  f.routes['/ultra/chat/live/start']=opts=>{grants++;return {state:'ACTIVE'}};
+  const h=harness({routes:f.routes});await settle();
+  const field=h.el('chatInput');field.value='сохранить';field.oninput();
+  const action=h.el('chatReconnect');
+  assert.ok(action&&!action.hidden);
+  assert.match(h.el('chatReconnectReason').textContent,/услови/);
+  h.context.window.confirm=()=>false;
+  await action.onclick();
+  assert.equal(grants,0);
+  h.context.window.confirm=()=>true;
+  await action.onclick();
+  assert.equal(grants,1);
+  assert.equal(field.value,'сохранить');
+  assert.equal(h.calls.filter(c=>c.method==='POST'&&c.url===S5_TURN).length,0);
+  assert.equal(action.hidden,true);
+});
+
+test('WEB56 general settings tabs keep folder picker in header',async()=>{
+  const h=harness({routes:ordinaryRoutes()});await settle();
+  const settings=h.el('studioSettings');
+  assert.ok(settings);
+  assert.equal(h.el('studioChatStoragePick').parentNode.parentNode,h.el('studioChatSettings'));
+  settings.open=true;settings.ontoggle();
+  assert.equal(h.el('generalChats').hidden,false);
+  h.el('generalFilesTab').onclick();
+  assert.equal(h.el('generalChats').hidden,true);
+  assert.equal(h.el('generalFiles').hidden,false);
+});
+
+
+
+test('WEB56 a late list must not remove the refreshed dialog or its visible messages',async()=>{
+  const h=harness({routes:ordinaryRoutes()});await settle();
+  const url='/ultra/chat/workspaces/ws_a/chats';
+  let release;
+  h.routes.set(url,()=>new Promise(resolve=>{release=resolve}));
+  const slow=h.run('loadChatList()');await settle();
+  h.routes.set(url,()=>({state:'ok',chats:[chatItem('chat_a','Первый диалог')],excluded:{}}));
+  await h.run('loadChatList()');
+  release({state:'ok',chats:[],excluded:{}});await slow;
+  assert.equal(h.run('chat.chat'),'chat_a');
+  assert.equal(h.el('chatList').children.length,1);
+  assert.match(h.el('chatHistory').textContent,/привет/);
+  h.routes.set(url,()=>lookupFailure());
+  await h.run('loadChatList()');
+  assert.equal(h.el('chatList').children.length,1);
+  assert.match(h.el('chatHistory').textContent,/привет/);
+});
+
+test('WEB56 stale workspace snapshots cannot replace the active chat after a new successful refresh',async()=>{
+  const h=harness({routes:ordinaryRoutes()});await settle();
+  let resolve;
+  h.routes.set('/ultra/chat/workspaces',()=>new Promise(r=>{resolve=r}));
+  const flight=h.run('loadChatWorkspaces()');await settle();
+  h.routes.delete('/ultra/chat/workspaces');
+  await h.run('loadChatWorkspaces()');
+  resolve({state:'ok',workspaces:[]});await flight;
+  assert.equal(h.run('chat.chat'),'chat_a');
+  assert.match(h.el('chatHistory').textContent,/ответ/);
+});
+
+test('WEB56 replacing a delayed model GET must not replace the newer selection or the draft',async()=>{
+  const {h,saving,finish,field,routes,url}=await web56ModelPicker();
+  finish(true);await saving;
+  let resolve;
+  h.routes.set(url,()=>new Promise(r=>{resolve=r}));
+  const old=h.run('receiveChatSelection(turnScope())');await settle();
+  h.routes.set(url,()=>({model_ref:'gigachat_2_max',persisted:true,enrolled:true}));
+  await h.run('receiveChatSelection(turnScope())');
+  resolve({model_ref:'gigachat_2_pro',persisted:true,enrolled:true});await old;
+  assert.equal(h.run('chatTurn.model'),'gigachat_2_max');
+  assert.equal(field.value,'следующий вопрос 🌱');
+  assert.equal(h.calls.filter(c=>c.method==='POST'&&c.url===S5_TURN).length,0);
+});
+
+
+
+test('WEB56 failed fsync leaves Pro and the next draft in place',async()=>{
+  const url='/ultra/chat/workspaces/ws_a/chats/chat_a/model';
+  const routes=ordinaryRoutes(true,{[url]:opts=>opts.method==='POST'?
+    lookupFailure(503,'ordinary_model_unavailable'):{model_ref:'gigachat_2_pro',persisted:true,enrolled:true}});
+  const access=routes['/ui/ultra-chat/capability'];
+  routes['/ui/ultra-chat/capability']=()=>{
+    const r=access();r.turn_test.models.push({model_id:'gigachat_2_max',display_name:'Max'});return r;
+  };
+  const h=harness({routes});await settle();
+  h.el('chatInput').value='оставить';h.el('chatInput').oninput();
+  await h.el('chatModelPick').onclick();
+  await h.el('chatModelMenu').children.find(b=>b.getAttribute('data-model-id')==='gigachat_2_max').onclick();
+  assert.equal(h.run('chatTurn.model'),'gigachat_2_pro');
+  assert.match(h.el('chatModelError').textContent,/не сохранён/);
+  assert.equal(h.el('chatInput').value,'оставить');
+  assert.equal(h.calls.filter(c=>c.method==='POST'&&c.url===S5_TURN).length,0);
+});
+
+
+
+test('WEB56 a thumb jump into an unloaded page wins over an older non-follow resize anchor',async()=>{
+  const h=await virtualChat(), box=h.el('chatScroll');
+  let frame;
+  h.context.window.requestAnimationFrame=callback=>{frame=callback};
+  box.scrollTop=h.run('chat.viewport.y[1993]+8');
+  h.run('paintChatRows(chat.viewport);queueChatPaint(chat.viewport,true)');
+  assert.equal(h.run('chat.viewport.anchor.follow'),false);
+  assert.equal(h.run('chat.viewport.anchor.index'),1993);
+  const target=h.run('chat.viewport.y[1240]+3');
+  box.scrollTop=target;
+  h.routes.set(MESSAGES_A+'&offset=1240',()=>virtualPage(1240));
+  frame();await settle();
+  assert.equal(h.run('chat.viewport.rows.has(1240)'),true);
+  assert.equal(h.run('chat.viewport.anchor.index'),1240);
+  assert.equal(box.scrollTop,target);
+  assert.equal(h.calls.filter(c=>c.url.includes('offset=1240')).length,1);
+});
+
+
+test('H91 sends at the tail even when clearing the composer alters its height',async()=>{
+  for(const distance of [0,1,85]){
+    let finish;
+    const h=harness({routes:ordinaryRoutes(true,{[S5_TURN]:opts=>new Promise(resolve=>{
+      finish=()=>resolve({...offlineTurn(JSON.parse(opts.body),'SUCCEEDED'),mode:'ORDINARY'});
+    })})});
+    await settle();
+    const box=h.el('chatScroll'),field=h.el('chatInput');
+    field.value='one';field.oninput();
+    box.scrollHeight=1800;box.scrollTop=1400-distance;
+    Object.defineProperty(box,'clientHeight',{configurable:true,get:()=>field.value?400:350});
+    const request=h.el('chatSend').onclick();
+    await settle();
+    try{
+      assert.equal(h.run('turnPending().text'),'one');
+      assert.equal(field.value,'');
+      assert.equal(box.scrollTop,distance?1400-distance:1800,'retain follow decision made before detaching the question');
+    }finally{
+      h.run('clearColibriProgressTimer()');
+      finish();await request;
+    }
+  }
+});
+
+test('H91 drains new fragments without a polling gap and backs off on an empty delta',async()=>{
+  const {h,lookup,turn}=await pendingPage();
+  const timers=new Map();let sequence=0;
+  h.context.setTimeout=(fn,ms)=>{timers.set(++sequence,{fn,ms});return sequence};
+  h.context.clearTimeout=id=>timers.delete(id);
+  const poll=async()=>{
+    const entry=[...timers].find(([,v])=>v.ms<1000);
+    assert.ok(entry);timers.delete(entry[0]);await entry[1].fn();await settle();
+  };
+  const page=turn('ATTEMPTING',{execution_mode:'REAL',partial_answer:'ответ',progress_cursor:2});
+  h.routes.set(lookup,()=>page);
+  h.routes.set(lookup+'?progress=2',()=>({...page,progress_from:2,partial_answer:''}));
+  h.run('pollColibriProgress(turnBase(),turnScope(),turnPending().key)');
+  await poll();
+  assert.equal(timers.get(h.run('colibriProgressTimer')).ms,0);
+  await poll();
+  assert.ok(timers.get(h.run('colibriProgressTimer')).ms>0);
+  assert.equal(h.el('chatColibriPartial').textContent,'ответ');
+  h.run('clearColibriProgressTimer()');
+});
+
+test('H91 status reflow clamps the tail twice without impersonating a one-pixel manual scroll',async()=>{
+  const h=await virtualChat(), box=h.el('chatScroll');
+  let frame;
+  h.context.window.requestAnimationFrame=cb=>{frame=cb};
+  box.clientHeight=557;box.scrollTop=279443;
+  h.run('Object.assign(chat.viewport,{paintedTop:279443,scrolling:false,queued:false,pendingAnchor:null,anchor:{index:1999,offset:0,follow:true}})');
+  // The browser clamps scrollTop while the composer shrinks, then a late
+  // status expands it again. The delayed scroll arrives after both resizes.
+  box.clientHeight=566;box.scrollTop=279434;
+  h.run('renderTurnComposer()');
+  box.clientHeight=499;
+  assert.equal(h.run('chatAtBottom($("chatScroll"))'),true);
+  h.run('queueChatPaint(chat.viewport,true)');
+  frame();await settle();
+  assert.equal(h.run('chat.viewport.anchor.follow'),true);
+  box.scrollTop=box.scrollHeight-box.clientHeight;
+  h.run('chat.viewport.paintedTop=$("chatScroll").scrollTop');
+  box.scrollTop--;
+  h.run('renderTurnComposer()');
+  assert.equal(h.run('chatAtBottom($("chatScroll"))'),false);
+});

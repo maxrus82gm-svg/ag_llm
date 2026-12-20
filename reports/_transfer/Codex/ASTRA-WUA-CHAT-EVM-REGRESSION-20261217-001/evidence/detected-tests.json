@@ -1,0 +1,73 @@
+{
+  "test_web_alarm_chat_context_limits.py": {
+    "StandardWindow.test_web56_unknown_window": 137,
+    "StandardWindow.test_web56_smaller_confirmed_window": 140,
+    "StandardWindow.test_web56_matching_window": 143,
+    "StandardWindow.test_web56_nineteen_pairs_and_restart": 146
+  },
+  "test_web_alarm_model_cards.py": {
+    "ApiStatus.test_web56_chat_success_is_verified_for_thirty_days": 245,
+    "ApiStatus.test_web56_late_success_does_not_replace_a_newer_success_or_another_profile": 269
+  },
+  "test_web_alarm_ordinary_application.py": {
+    "CloudRuApplicationTests.test_web56_selection_disk_failure_and_enrollment_are_distinct": 212,
+    "CloudRuApplicationTests.test_web56_same_provider_uses_one_durable_commit": 237
+  },
+  "test_web_alarm_colibri_standard_wiring.py": {
+    "StandardWiringTests.test_web56_two_local_successes_refresh_only_the_bound_target": 124,
+    "StandardWiringTests.test_web56_local_cuda_and_cpu_have_separate_evidence": 171
+  },
+  "test_web_alarm_api_model_diagnostics.py": {
+    "NativeDiagnostics.test_web56_consent_is_bound_to_authority_not_answer_age": 500
+  },
+  "test_web_alarm_ultra_chat_ui.js": [
+    [
+      3619,
+      "test('WEB56 no stale model during a delayed save: '+kind,async()=>{"
+    ],
+    [
+      3638,
+      "test('WEB56 saved selection with accounting unavailable survives reload and another window',async()=>{"
+    ],
+    [
+      3652,
+      "test('WEB56 changed consent can be confirmed from chat without sending the draft',async()=>{"
+    ],
+    [
+      3679,
+      "test('WEB56 general settings tabs keep folder picker in header',async()=>{"
+    ],
+    [
+      3693,
+      "test('WEB56 a late list must not remove the refreshed dialog or its visible messages',async()=>{"
+    ],
+    [
+      3711,
+      "test('WEB56 stale workspace snapshots cannot replace the active chat after a new successful refresh',async()=>{"
+    ],
+    [
+      3723,
+      "test('WEB56 replacing a delayed model GET must not replace the newer selection or the draft',async()=>{"
+    ],
+    [
+      3739,
+      "test('WEB56 failed fsync leaves Pro and the next draft in place',async()=>{"
+    ],
+    [
+      3759,
+      "test('WEB56 a thumb jump into an unloaded page wins over an older non-follow resize anchor',async()=>{"
+    ]
+  ],
+  "test_web_alarm_evm_ui.js": [
+    [
+      2195,
+      "test('WEB56 normal chat and diagnostics retain verified status through day 29', async()=>{"
+    ]
+  ],
+  "test_run_store_v2.py": {
+    "test_web56_one_verified_locator_per_stream_scan": 815
+  },
+  "test_web_alarm_chat_recovery.py": {
+    "StandardRestart.test_web56_recovered_ordinary_success_uses_original_terminal_time": 622
+  }
+}

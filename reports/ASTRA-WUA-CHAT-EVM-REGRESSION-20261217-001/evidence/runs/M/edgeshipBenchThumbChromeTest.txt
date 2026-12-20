@@ -1,0 +1,26 @@
+READY_MS 31.93900000769645
+BROWSER Chrome/159.0.8154.108
+cold {"origin":1797748457247.7,"ms":8720,"dom":14,"count":50,"tail":true}
+reload {"origin":1797748466110.4,"ms":249.89999997615814,"dom":14,"count":50,"tail":true}
+THUMB {"requested":1240,"actual":1993,"height":280014,"top":279088,"follow":false,"loaded":false,"offsets":0}
+failed at thumb confirms 0 undefined thumb 19
+Close command ms 1797748473068
+
+Traceback (most recent call last):
+  File "<repo>\reports\ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001\evidence\performance\launch_thumb.py", line 66, in <module>
+    runpy.run_path(str(guard), run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<scratch>\ship\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 59, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<scratch>\ship\reports\CODEX-WUA-EXTERNAL-API-REVIEW-20261130-001\offline_runner.py", line 49, in main
+    runpy.run_path(script, run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>\reports\ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001\evidence\performance\thumb.py", line 42, in <module>
+    assert result.returncode==0
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError

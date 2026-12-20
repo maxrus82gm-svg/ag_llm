@@ -1963,10 +1963,10 @@ test('Draft key denied by provider cannot overwrite a working credential and an 
   typeApi(h,'externalApiUrl','https://invalid.invalid');assert.equal(h.run('editor.catalog'),null);
   await h.el('apiCheck').onclick();assert.equal(h.writes().length,2);
 });
-test('Only a confirmed single diagnostic may label generation checked',async()=>{
+test('Confirmed ordinary and diagnostic replies both verify the model',async()=>{
   const h=harness();await settle();const c=mcard('alpha','Alpha');
   await h.openEvm([conn('alpha','Alpha')],cards([c]));await h.run("openConstructor('alpha','model')");
-  for(const [reason,source,ok] of [['CONFIRMED','chat',false],['SETTINGS_CHANGED','diagnostic',false],['CONFIRMED','diagnostic',true]]){
+  for(const [reason,source,ok] of [['CONFIRMED','chat',true],['SETTINGS_CHANGED','diagnostic',false],['CONFIRMED','diagnostic',true]]){
     h.run("Object.assign(cardData('alpha').api,{reason:'"+reason+"',last_success_source:'"+source+"'});renderApiRows()");
     assert.equal(/✓\s+Проверена/.test(h.el('apiRows').textContent),ok);
   }
@@ -2190,3 +2190,20 @@ test('WEB56 / denied key cannot leave through template and save-on-close',async(
   h.run("editor.decision('save')");assert.equal(await leaving,false);
   assert.equal(h.writes().length,1);
 });
+
+
+test('WEB56 normal chat and diagnostics retain verified status through day 29', async()=>{
+  const h=harness();await settle();
+  const c=mcard('alpha','Alpha');
+  await h.openEvm([conn('alpha','Alpha')],cards([c]));
+  await h.run("openConstructor('alpha','model')");
+  for(const source of ['chat','diagnostic']){
+    for(const [reason,age] of [['CONFIRMED',0],['AGE_YELLOW',20],['AGE_ORANGE',27],['AGE_ORANGE',29],['STALE',30]]){
+      const state={last_success_source:source,reason,age_days:age,verified:age<30};
+      h.run("Object.assign(cardData('alpha').api,"+JSON.stringify(state)+");renderApiRows()");
+      assert.equal(/✓\s+Проверена/.test(h.el('apiRows').textContent),age<30);
+    }
+  }
+  assert.equal(h.writes().length,0);
+});
+

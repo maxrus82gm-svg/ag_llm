@@ -1,0 +1,22 @@
+test_web56_chat_success_is_verified_for_thirty_days (test_web_alarm_model_cards.ApiStatus.test_web56_chat_success_is_verified_for_thirty_days) ... ok
+test_web56_selection_disk_failure_and_enrollment_are_distinct (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_web56_selection_disk_failure_and_enrollment_are_distinct) ... ok
+test_web56_same_provider_uses_one_durable_commit (test_web_alarm_ordinary_application.CloudRuApplicationTests.test_web56_same_provider_uses_one_durable_commit) ... ok
+test_web56_consent_is_bound_to_authority_not_answer_age (test_web_alarm_api_model_diagnostics.NativeDiagnostics.test_web56_consent_is_bound_to_authority_not_answer_age) ... ok
+test_web56_two_local_successes_refresh_only_the_bound_target (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_web56_two_local_successes_refresh_only_the_bound_target) ... FAIL
+test_web56_unknown_window (test_web_alarm_chat_context_limits.StandardWindow.test_web56_unknown_window) ... ok
+test_web56_matching_window (test_web_alarm_chat_context_limits.StandardWindow.test_web56_matching_window) ... ok
+test_web56_smaller_confirmed_window (test_web_alarm_chat_context_limits.StandardWindow.test_web56_smaller_confirmed_window) ... ok
+
+======================================================================
+FAIL: test_web56_two_local_successes_refresh_only_the_bound_target (test_web_alarm_colibri_standard_wiring.StandardWiringTests.test_web56_two_local_successes_refresh_only_the_bound_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\core1\test_web_alarm_colibri_standard_wiring.py", line 146, in test_web56_two_local_successes_refresh_only_the_bound_target
+    self.assertEqual(mark.call_count,2)
+AssertionError: 0 != 2
+
+----------------------------------------------------------------------
+Ran 8 tests in 42.353s
+
+FAILED (failures=1)
+OFFLINE_NETWORK_DENIALS=0

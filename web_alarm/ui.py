@@ -428,6 +428,15 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 @media(max-width:850px){#chatView .chat-main{padding:12px 10px}#chatView .msg{max-width:95%}}
 
 .activity-stamp{color:var(--muted);font-size:11px;font-weight:400;white-space:nowrap}
+#studioSettings{position:relative;font-size:13px}
+#studioSettings summary{cursor:pointer;list-style:none;padding:10px;border-radius:8px}
+#studioSettings[open] summary,#studioSettings summary:hover{background:#29273f}
+#studioSettings .general-settings{position:fixed;z-index:35;top:12vh;right:5vw;width:min(380px,88vw);max-height:80dvh;overflow:auto;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0007}
+#studioSettings [role=tablist]{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+#studioSettings [role=tab][aria-selected=true]{background:#454081;color:#fff}
+#studioSettings [role=tabpanel] p{overflow-wrap:anywhere;white-space:normal}
+#chatReconnectReason{color:#f3c585}
+@media(min-width:1250px){body:has(#chatView:not([hidden])) #studioSettings .general-settings{left:174px;right:auto;top:min(32vh,305px);max-height:64dvh}}
 #studioChatSettings{position:relative}
 #studioChatSettingsPanel{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(23rem,85vw);padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 #studioChatStoragePath{overflow-wrap:anywhere}
@@ -726,6 +735,17 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <button type="button" id="viewBlueprint" aria-pressed="false" aria-controls="blueprintView">Конструктор Нейрополис</button>
 <button type="button" id="viewOperator" aria-pressed="false" aria-controls="layout">Операторская панель</button>
 <button type="button" id="viewEvm" aria-pressed="false" aria-controls="evmView" title="Подключения моделей">EVM · Подключения</button>
+<details id="studioSettings"><summary>Настройки</summary>
+<div class="general-settings">
+<div role="tablist" aria-label="Настройки Студии">
+<button type="button" id="generalChatsTab" role="tab" aria-controls="generalChats" aria-selected="true">Чаты</button>
+<button type="button" id="generalFilesTab" role="tab" aria-controls="generalFiles" aria-selected="false">Файлы и хранилище</button>
+</div>
+<div id="generalChats" role="tabpanel" aria-labelledby="generalChatsTab"><button id="openGeneralChat" type="button">Настроить текущий диалог</button>
+<p id="generalChatHint" class="muted"></p></div>
+<div id="generalFiles" role="tabpanel" aria-labelledby="generalFilesTab" hidden>
+<p id="generalFolder" class="muted"></p><button id="generalStorage" type="button">Открыть выбор папки в шапке</button>
+</div></div></details>
 </nav>
 <div class="top-actions">
 <span class="connection" id="serverStatus" role="status" data-state="checking">Проверяем соединение…</span>
@@ -818,6 +838,8 @@ body.evm-external .evm{height:auto;min-height:100dvh;padding:12px;overflow:auto}
 <form id="chatComposer" class="chat-composer" aria-label="Новое сообщение">
 <button type="button" id="chatLatest" hidden>↓ К последнему</button>
 <div class="row"><label for="chatInput">Сообщение</label><span class="composer-actions"><span id="chatModelError" class="chat-model-error" role="alert" hidden></span><span id="chatModelSaving" class="muted" role="status" hidden></span><span id="chatToolLabel" class="muted"></span><button hidden type="button" class="chat-think-quick" id="chatThinkQuick" title="Режим размышления"></button><span id="chatTokensHint" class="muted"></span><button type="button" class="chat-gear" id="chatGear" hidden title="Настройки этого чата" aria-label="Настройки этого чата" aria-controls="chatPreferences" aria-expanded="false">⚙</button><span class="chat-model-picker"><button type="button" id="chatModelPick" aria-haspopup="listbox" aria-expanded="false" aria-controls="chatModelMenu" title="Выбрать модель для следующего сообщения">Выбрать модель ▾</button><div id="chatModelMenu" class="chat-model-menu" role="listbox" aria-label="Модель Чата Нейрополис" hidden></div></span><button type="button" id="chatMic" disabled data-extension="voice-input" aria-label="Голосовой ввод — появится позже" title="Голосовой ввод появится позже">🎤</button></span></div>
+<div id="chatPermission" hidden><span id="chatReconnectReason"></span>
+<button type="button" id="chatReconnect" hidden>Проверить и подключить GigaChat</button></div>
 <p id="chatComposerNote" class="muted">Отправка сообщений появится на следующем этапе. Сейчас Чат Нейрополис читает сохранённую историю, создаёт и переименовывает диалоги.</p>
 <button type="button" id="chatComposerGrip" class="chat-resize" role="separator" aria-label="Высота поля сообщения" aria-orientation="horizontal" aria-valuemin="72" aria-valuemax="420" aria-valuenow="140" title="Потяните вверх или вниз; стрелки клавиатуры меняют высоту"></button>
 <button type="button" id="chatAgentMode" aria-pressed="false" title="Только разрешённые READ-инструменты">Обычный чат</button><pre id="chatAgentTools" class="msg-text" hidden></pre>
@@ -1623,9 +1645,10 @@ let externalPip=null;
 if(EXTERNAL_MODEL&&document.body?.getAttribute?.('data-stage5-offline')!=='true')document.body.classList.add('evm-external');
 const evmChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('web-alarm-evm-v1'):null;
 if(evmChannel)evmChannel.onmessage=e=>{
+  if(e?.data?.kind==='chat_model')return receiveChatSelection(e.data.scope);
   if(e?.data?.kind==='check_state')delete evm.outputs[e.data.id];
   if(e?.data?.kind==='api_profile'||e?.data?.kind==='model_state')syncApiSession(e.data);
-  if(evm.view==='evm'||EXTERNAL_MODEL)loadEvm();if(chat.started)loadChatAccess()
+  if(evm.view==='evm'||EXTERNAL_MODEL)loadEvm();if(chat.started)loadChatAccess().catch(()=>{})
 };
 const EVM_STATUS={REGISTERED:['В реестре',''],DISABLED:['Отключена в реестре','bad'],NOT_CONNECTED:['Ещё не подключено','unknown'],READ_ONLY:['Только каталог',''],READ_ONLY_UNAVAILABLE:['Каталог недоступен','unknown'],AVAILABLE:['Реестр загружен',''],REGISTRY_UNAVAILABLE:['Реестр недоступен','bad']};
 function evmTag(code){const [label,cls]=EVM_STATUS[code]||[String(code??'Неизвестно'),'unknown'];const t=element('span',label,'tag'+(cls?' '+cls:''));t.setAttribute('title',String(code??''));return t}
@@ -1688,9 +1711,13 @@ function apiIndicator(a){
   if(Object.hasOwn(API_MARK,a.indicator))return a.indicator;
   return {green:'GREEN',yellow:'YELLOW',orange:'ORANGE',red:'RED_CROSS',gray:'GRAY',unknown:'UNKNOWN'}[a.color]
 }
+function isVerified(api){
+  return api?.verified===true||api?.verified==null&&['CONFIRMED','AGE_YELLOW','AGE_ORANGE'].includes(api?.reason);
+}
 function apiText(a){
   const base=API_TEXT[a.reason]||String(a.reason||'Статус неизвестен');
-  return a.age_days==null?base:base+' · '+a.age_days+' дн. назад'
+  const label=isVerified(a)?base+' · Проверена':base;
+  return label+(a.last_success_at?' · '+a.last_success_at:'')+(a.age_days==null?'':' · '+a.age_days+' дн. назад')
 }
 function apiDot(a){
   const indicator=apiIndicator(a)||'UNKNOWN',[color,mark]=API_MARK[indicator];
@@ -3130,9 +3157,9 @@ function renderApiRows(){
     status.textContent=r.id?'Добавлена':r.add?'К добавлению':'В каталоге';
     inChat.append(flag('chat','Показывать в списке чата'));inBlueprints.append(flag('blueprints','В блюпринты'));
     const c=r.id?cardData(r.id):null;
-    const confirmed=!editor.dirty&&!$('externalApiKey').value&&c?.api?.last_success_source==='diagnostic'&&c.api.reason==='CONFIRMED';
+    const confirmed=!editor.dirty&&!$('externalApiKey').value&&isVerified(c?.api);
     const why=!r.id||editor.dirty?'Сначала сохраните изменения':playReason(c);
-    const success=confirmed?'✓ Проверена':c?.api?.reason==='CONFIRMED'?'✓ Есть ответ':'Не проверена';
+    const success=confirmed?'✓ Проверена':'Не проверена';
     test.append(element('span',why&&success!=='Не проверена'?success+' · '+why:why||success,confirmed?'api-ok':''),playButton(c,why));
     overview.append(flag('overview','В обзор'));
     row.append(name,status,inChat,inBlueprints,overview,test);return row
@@ -3550,6 +3577,14 @@ $('externalApiSave').onclick=()=>saveConstructor();$('externalApiDelete').onclic
 $('externalApiToggle').onclick=()=>saveConstructor('toggle');$('externalApiCancel').onclick=()=>closeWindow();
 $('evmSetReset').onclick=()=>{if(externalApiBusy)return;editor.dirty=false;return openConstructor(editor.model||null,evm.tab)};
 window.addEventListener?.('storage',e=>{
+  if(e.key==='webAlarm.chatModelChanged'&&e.newValue){
+    try{receiveChatSelection(JSON.parse(e.newValue).scope)}catch(_){}
+  }
+
+  if(e.key==='webAlarm.chatProof'){
+    if(chat.started)loadChatAccess().catch(()=>{});
+    if(evm.view==='evm')loadEvm();
+  }
   syncChatPending(e);
   if(!evmChannel&&apiSession.session&&e.key===profileKey()+'.check'){evm.outputs={};if(evm.view==='evm')loadEvm()}
   if(!evmChannel&&apiSession.session&&e.key===profileKey()+'.revision'){syncApiSession({kind:'model_state'});if(evm.view==='evm')loadEvm()}
@@ -3696,9 +3731,9 @@ async function readTurnByKey(base,pending,messages=chat.messages,progress=null){
   return turn;
 }
 // One projection of the existing pending key, never inserted into chat.messages.
-function chatEcho(pending){
+function chatEcho(pending,follow=chatAtBottom($('chatScroll'))){
   if(!chatTurn.ordinary||pending?.agent)return;
-  const list=$('chatHistory'),box=$('chatScroll'),follow=chatAtBottom(box);
+  const list=$('chatHistory'),box=$('chatScroll');
   const old=chat.echo;
   const needed=typeof pending?.text==='string'&&!chat.messages.some(m=>m.message_id===pending.userId);
   if($('chatNotice').textContent===EMPTY_CHAT)$('chatNotice').hidden=needed;
@@ -3714,7 +3749,7 @@ function chatEcho(pending){
   const status=element('span',pending.accepted?'Принято':'Отправляется…','tag');
   status.setAttribute('role','status');node.children[0].append(status);
   chat.echo=node;list.append(node);
-  if(follow)box.scrollTop=box.scrollHeight||0;
+  if(follow){box.scrollTop=box.scrollHeight||0;rememberClampedTail()}
 }
 // Only the sending page knows the monotonic start. Clock samples never enter storage.
 const screenTimes=new Map();
@@ -3951,7 +3986,7 @@ function explainWindow(caps){
     if(p.wire_bytes!=null)caps.usage.wire=p.wire_bytes;
   }
   if(caps.confirmed_window)out.push('По данным подключения — '+show(caps.confirmed_window)+' ток.');
-  else out.push('Провайдер не сообщил ёмкость. Окно из настроек или профиля — ориентир.');
+  else out.push('Провайдер не сообщил ёмкость.'+(caps.profile_estimate?' Ориентир профиля ≈ '+show(caps.profile_estimate)+' ток.':'')+' Действует выбранное окно чата.');
   if(p&&p.reserve!==Number($('chatAnswerTokens').value))
     out.push('Резерв ограничен условиями подключения. Проверьте предел в подробностях.');
   if(caps.source==='Client'&&caps.capabilities?.max_output_tokens!=='supported')out.push('Резерв учтён в прогнозе. Длину ответа задаёт Client.');
@@ -4093,6 +4128,12 @@ function renderTurnComposer(){
     }
   }
   const liveVisible=chatTurn.ordinary&&!stage5Offline;
+  const reason=chatTurn.provider?.provider_reason;
+  const renew=liveVisible&&!!turnScope()&&chatTurn.model?.startsWith('gigachat_')&&
+    chatTurn.provider?.provider_state==='BLOCKED'&&['consent_policy_changed','consent_credentials_changed','consent_revoked_or_replaced'].includes(reason);
+  $('chatPermission').hidden=$('chatReconnect').hidden=!renew;
+  $('chatReconnect').disabled=chatTurn.liveBusy;
+  text('chatReconnectReason',renew?'GigaChat · '+providerReason(reason)+'. Проверим доступ к каталогу без отправки сообщения.':'');
   const enabled=chatTurn.available&&!!chat.workspace&&!!chat.chat;
   const pending=turnPending();
   $('chatInput').disabled=chatTurn.ordinary?!(chat.workspace&&chat.chat):!enabled||chatTurn.busy;$('chatSend').disabled=!enabled||chatTurn.busy;
@@ -4114,7 +4155,10 @@ function renderTurnComposer(){
     text('chatSidebarNote','TEST · история хранится общим ядром Ultra.');
     if(chatTurn.ordinary){
       $('chatSend').disabled||=!!pending?.accepted&&!['READY','ACCEPTING'].includes(chatTurn.state);
-      text('chatModel',selected?'Модель: '+chatModelLabel(selected):'Выберите модель');
+      const proof=selected?.api;
+      const verified=isVerified(proof);
+      text('chatModel',selected?'Модель: '+chatModelLabel(selected)+(verified?' · Проверена':''):'Выберите модель');
+      $('chatModel').title=proof?apiText(proof):'Модель, выбранная в EVM';
       $('chatInput').placeholder=chatTurn.executionMode==='OFFLINE_APPLICATION'?'Сообщение TEST-имитатору':'Напишите сообщение';
       text('chatComposerNote',chatTurn.executionMode==='OFFLINE_APPLICATION'?'TEST · проверка штатного чата без обращения к GigaChat.':providerStatus(chatTurn.provider));
       text('chatSidebarNote','История хранится общим ядром Ultra.');
@@ -4191,6 +4235,7 @@ function renderTurnComposer(){
   }
   else if(chatTurn.available){text('chatComposerNote','TEST · локальный имитатор. Выбранная модель не вызывается. Enter — отправить, Shift+Enter — новая строка.');$('chatInput').placeholder='Сообщение TEST-имитатору';text('chatModel','TEST · локальный имитатор');text('chatModelPick','TEST · без LLM');text('chatSidebarNote','TEST: ответы создаёт локальный имитатор. История хранится общим ядром Ultra.')}
   else{text('chatComposerNote','Отправка сообщений появится на следующем этапе. Сейчас Чат Нейрополис читает сохранённую историю, создаёт и переименовывает диалоги.')}
+  if(chatTurn.ordinary&&(picker.saving===turnScope()||chatTurn.accountingHold===turnScope()))$('chatSend').disabled=true;
   $('chatSend').textContent=turnPending()?'Повторить / восстановить':'Отправить';
   $('chatSend').setAttribute('data-recover',String(Boolean(turnPending())));$('chatSend').title=turnPending()?'Повторить / восстановить':'Отправить (Enter)';
   if(chatTurn.testModelPreferences){
@@ -4198,6 +4243,16 @@ function renderTurnComposer(){
     $('chatInput').disabled=$('chatInput').disabled||blocked;
     $('chatSend').disabled=!enabled||chatTurn.busy||blocked||!(pending?.model||chatTurn.model);
   }
+  rememberClampedTail();
+}
+function rememberClampedTail(){
+  // A larger viewport can clamp scrollTop before the next scroll event.
+  // Remember only a verified end position. Never snap a reader back down.
+  const v=chat.viewport;
+  if(!v?.anchor?.follow||v.pendingAnchor||v.scrolling)return;
+  const box=$('chatScroll');
+  if(box.scrollTop!==v.paintedTop&&box.scrollHeight-box.clientHeight-box.scrollTop<0.7)
+    v.paintedTop=box.scrollTop;
 }
 let colibriProgressTicket=0,colibriProgressTimer=null;
 function chatAtBottom(box){
@@ -4253,7 +4308,7 @@ function renderColibriProgress(result){
   label.sample=screenTimes.get(result?.assistant_message_id);
   if(!label.hidden)measureChatText(body,label,label.sample);
   body.hidden=!visible;$('chatColibriPartialLabel').hidden=!visible;
-  if(follow&&!panel.hidden)box.scrollTop=box.scrollHeight||0;
+  if(follow&&!panel.hidden){box.scrollTop=box.scrollHeight||0;rememberClampedTail()}
 }
 function chatStreamReading(result){
   const body=$('chatColibriPartial'),box=$('chatScroll');
@@ -4272,6 +4327,7 @@ function pollColibriProgress(base,scope,key){
   const current=()=>ticket===colibriProgressTicket&&epoch===chat.epoch&&scope===turnScope()&&turnPending()?.key===key;
   const next=async()=>{
     if(!current())return;
+    let advanced=false;
     try{
       const pending=turnPending();
       if(pending?.key!==key)return;
@@ -4282,6 +4338,7 @@ function pollColibriProgress(base,scope,key){
         result.state==='ATTEMPTING'&&!result.cancel_requested;
       if(external&&result.state==='ATTEMPTING'&&!result.cancel_requested&&
          typeof result.partial_answer==='string'&&Number.isSafeInteger(result.progress_cursor)&&result.progress_cursor>0){
+        advanced=!!result.partial_answer&&result.progress_cursor>(progress?.cursor??0);
         progress={id:result.turn_id,assistant:result.assistant_message_id,cursor:result.progress_cursor};
       }else progress=null;
       if((chatTurn.ordinary||isColibriTurn(result)||result.execution_mode==='AGENT_READ_OFFLINE')&&result.idempotency_key===key){
@@ -4298,7 +4355,9 @@ function pollColibriProgress(base,scope,key){
     }
     // Poll promptly until first content. Once text is flowing, ask for
     // new fragments only. A failed read retains the last verified cursor.
-    if(current())colibriProgressTimer=setTimeout(next,external&&!misses?65:
+    // A verified, advancing cursor may already have more content queued.
+    // Yield to the renderer, keep one GET in flight, and pace idle/error polls.
+    if(current())colibriProgressTimer=setTimeout(next,external&&!misses?(advanced?0:65):
       external&&chatTurn.sending.has(scope)&&misses<=2?150:750);
   };
   colibriProgressTimer=setTimeout(next,cloud?160:400);
@@ -4307,6 +4366,7 @@ function showTurn(result,polling=false){
   if(!result||result.mode!==(chatTurn.ordinary?'ORDINARY':modelChat()?'TEST_OFFLINE':'TEST')||typeof result.turn_id!=='string'||!TURN_STATES.includes(result.state))throw Error('Некорректный Turn');
   const pending=turnPending();
   if(chatTurn.ordinary&&pending&&pending.key!==result.idempotency_key)return;
+  rememberClampedTail();
   if(chatTurn.ordinary&&pending&&[CHAT_LOOKUP_WAIT,CHAT_LOOKUP_ABSENT,CHAT_LOOKUP_FAILED].includes($('chatTurnCheckResult').textContent))
     text('chatTurnCheckResult','');
   chatTurn.revision++;
@@ -4426,8 +4486,8 @@ function syncChatPending(event){
   }
 }
 async function startGigaChat(){
-  if(!chatTurn.ordinary||chatTurn.liveBusy||chat.workspace!==chatTurn.personalWorkspaceId)return;
-  if(!window.confirm(GIGACHAT_CONNECT_PROMPT))return;
+  if(!chatTurn.ordinary||chatTurn.liveBusy||stage5Offline||!turnScope()||$('chatReconnect').hidden)return;
+  if(!window.confirm($('chatReconnectReason').textContent+' '+GIGACHAT_CONNECT_PROMPT))return;
   chatTurn.liveBusy=true;renderTurnComposer();
   try{
     await chatPost('/ultra/chat/live/start',{confirmation:'GIGACHAT 6'});
@@ -4488,6 +4548,7 @@ function refusalHint(e){
   return 'Модели не отправлено. '+hint+detail
 }
 async function sendTurn(){
+  if(chatTurn.ordinary&&turnScope()&&(picker.saving===turnScope()||chatTurn.accountingHold===turnScope()))return;
   if(chatTurn.testModelPreferences&&(chatTurn.testModelBusy||(!chatTurn.testModelLoaded&&!turnPending()?.model)))return;
   if($('chatSend').disabled||!chatTurn.available||chatTurn.busy||!chat.workspace||!chat.chat||!($('chatInput').value.trim()||chatTurn.ordinary&&turnPending()?.text)||(modelChat()&&!chatTurn.model&&!(chatTurn.testModelPreferences&&turnPending()?.model)))return;
   if(chatTurn.ordinary&&chatTurn.executionMode==='REAL'&&
@@ -4508,6 +4569,9 @@ async function sendTurn(){
   }
   const localRequest=chatTurn.colibri&&String(turnPending()?.model||chatTurn.model||'').startsWith('tgt_');
   if(localRequest)renderColibriProgress(null);
+  // Snapshot the reader's intent before the busy controls and detached
+  // draft can resize the scrollport. A manual offset must remain manual.
+  const followOnSubmit=ordinary&&!agentRequest&&chatAtBottom($('chatScroll'));
   chatTurn.sending.add(scope);
   chatTurn.busy=true;renderTurnComposer();text('chatTurnStatus',localRequest?'Принимаем запрос к локальной модели…':ordinary?'Принимаем запрос…':'Принимаем TEST-запрос…');
   let pending;
@@ -4526,7 +4590,7 @@ async function sendTurn(){
         $('chatInput').value='';
         clearColibriProgressTimer();renderColibriProgress(null);
         chat.clock=Number.isFinite(start)?{start,key:pending.key}:null;
-        chatEcho(pending);
+        chatEcho(pending,followOnSubmit);
       }
       if(modelChat()){chatTurn.state=null;$('chatTurnNew').hidden=true;renderTurnComposer()}
     }
@@ -4550,7 +4614,12 @@ async function sendTurn(){
     const result=await chatPost(base,request,ordinary?null:undefined);
     acceptChatDraft(result,scope);
     if(epoch===chat.epoch&&(!ordinary||turnPending()?.key===pending.key)){showTurn(result);await loadChatHistory(false)}
-    if(chatTurn.ordinary){evmChannel?.postMessage({kind:'model_state'});await loadChatAccess().catch(()=>{})}
+    if(chatTurn.ordinary){
+      if(evmChannel)evmChannel.postMessage({kind:'model_state'});
+      else try{localStorage.setItem('webAlarm.chatProof',String(Date.now()))}catch(_){}
+      if(evm.view==='evm')loadEvm();
+      await loadChatAccess().catch(()=>{});
+    }
   }catch(e){
     const providerHold=chatTurn.ordinary&&['ordinary_real_hold','ordinary_model_disabled','ordinary_workspace_not_enrolled','live_storage_unavailable','ordinary_model_selection_changed'].includes(e.code);
     const rejection=ordinary&&e.serverRejected&&Object.hasOwn(LIMIT_REASONS,e.code)&&refusalHint(e);
@@ -4577,6 +4646,9 @@ async function sendTurn(){
         if(providerHold)text('chatCopyStatus','Модели не отправлено. Проверьте подключение и разрешения.');
       }
     }
+    if(epoch===chat.epoch&&e.code==='ordinary_model_selection_changed')await loadChatModel(true);
+    if(epoch===chat.epoch&&e.code==='ordinary_real_hold'&&e.details?.reason==='consent_policy_changed')
+      await loadChatAccess().catch(()=>{});
     if(epoch===chat.epoch)text('chatTurnStatus',rejection||(
       denied?'Отправка отклонена. Модели не отправлено. Проверьте подключение и доступ к модели.':
       agentDenied?'Агент: нет разрешения на READ или подтверждённой поддержки Tool Calling. Запрос не выполнен.':
@@ -4607,12 +4679,16 @@ const CHAT_OUTCOME={failed:['Ошибка выполнения (старая з�
 function chatReason(code){return CHAT_REASON[code]||'Недоступно ('+String(code)+')'}
 function chatTime(value){return typeof value==='string'?value.replace('T',' ').slice(0,19):''}
 function chatCount(map){return Object.values(map||{}).reduce((sum,n)=>sum+(Number(n)||0),0)}
+let accessRevision=0;
 async function loadChatAccess(){
+  const revision=++accessRevision;
   const access=await api('/ui/ultra-chat/capability').catch(error=>{
+    if(revision!==accessRevision)return null;
     // A failed capability renewal is not a response from the protected resource.
     if(error?.serverRejected)error.chatAccessFailed=true;
     chatTurn.accessUnconfirmed=true;renderTurnComposer();throw error
   }),c=access?.ultra_chat;
+  if(revision!==accessRevision)return;
   chatTurn.accessUnconfirmed=c?.available!==true;
   chatTurn.ordinary=access?.turn_test?.mode==='ORDINARY';
   chatTurn.compact=access?.turn_test?.compact_sidebar===true;
@@ -4840,6 +4916,7 @@ async function changeChatLink(ws,c,target,enable){
 }
 function compactDialogRow(w,c){
   const ws=w.wa_workspace_id,ok=c.status==='ok',row=element('div',null,'chat-dialog-row compact-dialog');
+  row.setAttribute('data-chat-id',c.chat_id);
   const label=ok?c.title:'Диалог недоступен';
   const b=chatPick(label,'',chat.workspace===ws&&chat.chat===c.chat_id,async()=>{
     if(chat.workspace!==ws)await selectChatWorkspace(ws);
@@ -5035,7 +5112,33 @@ $('studioChatSettings').ontoggle=()=>{
     return loadStudioChatStorage().catch(()=>text('studioChatStorageStatus','Путь хранения недоступен.'));
 };
 $('studioChatStoragePick').onclick=pickStudioChatStorage;
+function generalTab(files){
+  $('generalChats').hidden=files;
+  $('generalFiles').hidden=!files;
+  $('generalChatsTab').setAttribute('aria-selected',String(!files));
+  $('generalFilesTab').setAttribute('aria-selected',String(files));
+  const usable=chatTurn.ordinary&&!!turnScope()&&!$('chatGear').hidden;
+  $('openGeneralChat').disabled=!usable;
+  text('generalChatHint',usable?$('chatTitle').textContent:'Сначала выберите диалог.');
+  $('generalStorage').disabled=$('studioChatSettings').hidden;
+  if(files)text('generalFolder',$('generalStorage').disabled?'Выбор папки недоступен.':
+    $('studioChatStoragePath').textContent||'Папка хранения новых чатов');
+}
+$('studioSettings').ontoggle=()=>{if($('studioSettings').open)generalTab(false)};
+$('generalChatsTab').onclick=()=>generalTab(false);
+$('generalFilesTab').onclick=()=>generalTab(true);
+$('openGeneralChat').onclick=()=>{
+  $('studioSettings').open=false;
+  showView('chat');
+  if(!$('chatPreferences').open)$('chatGear').click();
+};
+$('generalStorage').onclick=()=>{
+  $('studioSettings').open=false;
+  $('studioChatSettings').open=true;
+};
 document.addEventListener?.('pointerdown',e=>{
+  const general=$('studioSettings');
+  if(general.open&&!general.contains(e.target))general.open=false;
   const panel=$('studioChatSettings');
   if(panel.open&&!panel.contains(e.target))panel.open=false;
 });
@@ -5084,6 +5187,7 @@ function renderChatList(){
   const workspace=chat.workspace;
   $('chatList').replaceChildren(...chat.chats.map(c=>{
     const ok=c.status==='ok',row=element('div',null,'chat-dialog-row');
+    row.setAttribute('data-chat-id',c.chat_id);
     const b=chatPick(ok?c.title:c.status==='unsafe_storage_link'?'Ссылка вместо диалога — не читается':'Диалог повреждён',
       ok?(c.created_at?'Создан '+chatTime(c.created_at):''):'ID '+c.chat_id,c.chat_id===chat.chat,()=>selectChat(c.chat_id));
     b.setAttribute('data-status',c.status);if(!ok)b.disabled=true;
@@ -5437,10 +5541,16 @@ function queueChatPaint(v,resize=false){
     }
     // A thumb jump can occur after ResizeObserver queued this frame but
     // before the scroll event. Never replay a stale tail anchor over it.
+    const moved=box.scrollTop!==v.paintedTop;
     const leftTail=v.anchor?.follow&&box.scrollTop<v.paintedTop&&!chatAtBottom(box);
-    if(leftTail){v.pendingAnchor=null;v.scrolling=true}
+    const jumped=moved&&!widthChanged&&!v.pendingAnchor&&!v.rows.has(chatRowAt(v,box.scrollTop));
+    if(leftTail||jumped){
+      v.pendingAnchor=null;
+      v.scrolling=true;
+      if(v.match)v.match.pin=false;
+    }
     let anchor=(v.resize||widthChanged)&&!v.scrolling&&!v.saved?v.anchor:null;
-    if((v.resize||widthChanged)&&v.match?.pin&&$('chatFind').value===v.match.term){
+    if(!v.scrolling&&(v.resize||widthChanged)&&v.match?.pin&&$('chatFind').value===v.match.term){
       const m=v.match;
       anchor={index:m.index,id:m.id,offset:0,follow:false,character:m.pos,line:box.clientHeight/3};
     }
@@ -5468,7 +5578,9 @@ function startChatViewport(data,older,pending,follow){
       v.observer=new window.ResizeObserver(()=>queueChatPaint(v,true));
       v.observer.observe(box);
     }
-    $('chatHistory').replaceChildren();chat.echo=null;$('chatFindNext').textContent='Найти далее';
+    // Keep the mounted rows until the new range is ready to paint.
+    // Clearing them first resets scrollTop and can expose a blank frame.
+    chat.echo=null;$('chatFindNext').textContent='Найти далее';
   }
   const v=chat.viewport;
   addChatRows(v,data);
@@ -5481,7 +5593,7 @@ function startChatViewport(data,older,pending,follow){
     anchor={...anchor,index:known>=0?data.page.offset+known:Math.min(anchor.index,v.total-1),locating:false,located:false};
   }
   if(anchor&&!v.rows.has(anchor.index)){
-    paintChatRows(v,{follow:true});
+    if(!old||old.epoch!==v.epoch||!$('chatHistory').children.length)paintChatRows(v,{follow:true});
     v.anchor=anchor;
   }
   paintChatRows(v,anchor||{follow:true});
@@ -5597,19 +5709,40 @@ async function chooseTestChatModel(model){
   }catch(_){if(current()){chatTurn.model=null;chatTurn.testModelLoaded=false;notice('chatModelError','Выбор модели TEST не подтверждён. Откройте чат повторно или выберите модель ещё раз.');}}
   finally{if(current()){chatTurn.testModelBusy=false;renderTurnComposer()}}
 }
-async function loadChatModel(){
+function applyChatSelection(saved){
+  chatTurn.model=typeof saved.model_ref==='string'?saved.model_ref:null;
+  const unavailable=saved.persisted===true&&saved.enrolled===false;
+  chatTurn.accountingHold=unavailable?turnScope():null;
+  notice('chatModelError',unavailable?'Модель сохранена. Журнал учёта недоступен. Проверьте хранилище и повторите выбор.':'');
+}
+function publishChatSelection(scope){
+  if(evmChannel)evmChannel.postMessage({kind:'chat_model',scope});
+  else try{localStorage.setItem('webAlarm.chatModelChanged',JSON.stringify({scope,at:Date.now()}))}catch(_){}
+}
+function receiveChatSelection(scope){
+  if(!chatTurn.ordinary||scope!==turnScope())return;
+  if(picker.saving===scope){picker.recheck=scope;return}
+  return loadChatModel(true).then(()=>{if(scope===turnScope())return refreshLimits()});
+}
+async function loadChatModel(refresh=false){
   if(chatTurn.testModelPreferences)return loadTestChatModel();
   if(modelChat()){
     if(chatTurn.ordinary&&chat.workspace&&chat.chat){
-      const epoch=chat.epoch,revision=++ordinaryModelRevision;chatTurn.model=null;renderTurnComposer();
+      const epoch=chat.epoch,revision=++ordinaryModelRevision;
+      if(!refresh)chatTurn.model=null;
+      renderTurnComposer();
       try{const selected=await chatGet(turnBase().replace(/\/turns$/,'/model'));
         if(epoch===chat.epoch&&revision===ordinaryModelRevision){
-          chatTurn.model=typeof selected.model_ref==='string'?selected.model_ref:null;
+          applyChatSelection(selected);
           if(preferencesSnapshot?.scope===turnScope()&&preferencesSnapshot.caps?.model===chatTurn.model&&
              (limitState?.scope!==turnScope()||limitState?.model!==chatTurn.model))displayLimits(preferencesSnapshot.caps);
-          notice('chatModelError','');
         }
-      }catch(_){if(epoch===chat.epoch&&revision===ordinaryModelRevision)text('chatModelError','Выбор модели не подтверждён.');}
+      }catch(_){
+        if(epoch===chat.epoch&&revision===ordinaryModelRevision){
+          chatTurn.model=null;
+          notice('chatModelError','Выбор модели не подтверждён.');
+        }
+      }
       if(epoch!==chat.epoch||revision!==ordinaryModelRevision)return;
     }
     renderTurnComposer();return
@@ -5668,16 +5801,22 @@ function renderModelOptions(focus=true){
       if(chatTurn.testModelPreferences)return chooseTestChatModel(m.model_id);
       const scope=turnScope(),epoch=chat.epoch,revision=chatTurn.ordinary?++ordinaryModelRevision:0;
       picker.busy=true;
+      let saved;
       try{
         if(chatTurn.ordinary){
+          picker.saving=scope;
+          $('chatSend').disabled=true;
           $('chatModelPick').setAttribute('aria-busy','true');
           notice('chatModelSaving','Сохраняем выбор модели…');
-          const saved=await chatPost(turnBase().replace(/\/turns$/,'/model'),{model_ref:m.model_id});
-          if(saved?.model_ref!==m.model_id||saved?.persisted!==true||saved?.enrolled===false)
+          saved=await chatPost(turnBase().replace(/\/turns$/,'/model'),{model_ref:m.model_id});
+          if(saved?.model_ref!==m.model_id||saved?.persisted!==true)
             throw Error('model_not_confirmed');
+          publishChatSelection(scope);
         }
         if(epoch===chat.epoch&&scope===turnScope()&&(!chatTurn.ordinary||revision===ordinaryModelRevision)){
-          chatTurn.model=m.model_id;notice('chatModelError','');closePicker(true);
+          if(chatTurn.ordinary)applyChatSelection(saved);
+          else chatTurn.model=m.model_id;
+          closePicker(true);
           if(chatTurn.ordinary){displayLimits(null);refreshLimits()}
         }
       }catch(e){if(epoch===chat.epoch&&revision===ordinaryModelRevision)
@@ -5689,6 +5828,8 @@ function renderModelOptions(focus=true){
           'Выбор модели не сохранён. Повторите выбор.');}
       finally{
         picker.busy=false;
+        picker.saving=null;
+        if(picker.recheck===scope){picker.recheck=null;receiveChatSelection(scope)}
         $('chatModelPick').removeAttribute('aria-busy');
         notice('chatModelSaving','');
         renderTurnComposer();
@@ -5742,12 +5883,15 @@ async function chooseChatModel(id){
   }catch(e){closePicker(true);notice('chatModelError','Модель не сохранена: '+e.message)}
   finally{picker.busy=false;$('chatModelPick').disabled=false;await loadChatModel()}
 }
+let workspaceRead=0,dialogRead=0;
 async function loadChatWorkspaces(){
+  const ticket=++workspaceRead;
+  const listGeneration=++dialogRead;
   const epoch=chat.epoch,titleRevision=chat.titleRevision;text('chatWorkspaceState','Загружаем Workspace…');notice('chatError','');
   try{
     if(!chat.token)await loadChatAccess();
     const data=await chatGet(chatTurn.compact?'/ultra/chat/sidebar':'/ultra/chat/workspaces');
-    if(epoch!==chat.epoch||titleRevision!==chat.titleRevision)return;
+    if(ticket!==workspaceRead||listGeneration!==dialogRead||epoch!==chat.epoch||titleRevision!==chat.titleRevision)return;
     if(chatTurn.compact)chatTurn.personalWorkspaceId=data.personal_workspace_id??null;
     if(!validChatWorkspaces(data))throw Error('Некорректный ответ сервера о Workspace');
     text('chatAccess',chatTurn.ordinary?(chatTurn.available?'Обычный чат · проверьте доступность выбранной модели':'История доступна · модели для отправки недоступны'):
@@ -5769,7 +5913,7 @@ async function loadChatWorkspaces(){
       chat.workspaces.find(w=>w.history==='ok');
     if(first)await selectChatWorkspace(first.wa_workspace_id,first);
     return true
-  }catch(e){if(epoch===chat.epoch){text('chatWorkspaceState','Список Workspace не загружен');chatFailure(e)}return false}
+  }catch(e){if(ticket===workspaceRead&&epoch===chat.epoch){text('chatWorkspaceState','Список Workspace не загружен');chatFailure(e)}return false}
 }
 function selectChatWorkspace(id,fresh=null){
   if(chat.renamingWorkspace?.busy)return Promise.resolve();
@@ -5786,6 +5930,7 @@ function selectChatWorkspace(id,fresh=null){
   return loadChatList(fresh)
 }
 async function loadChatList(fresh=null){
+  const ticket=++dialogRead;
   if(!chat.workspace)return;
   const epoch=chat.epoch,titleRevision=chat.titleRevision;text('chatListState','Загружаем диалоги…');
   try{
@@ -5794,7 +5939,7 @@ async function loadChatList(fresh=null){
     const snapshot=chatTurn.ordinary&&chatTurn.compact&&fresh?.wa_workspace_id===chat.workspace&&
       fresh.chat_state==='ok'&&{state:fresh.chat_state,chats:fresh.chats};
     const data=validChatList(snapshot)?snapshot:await chatGet('/ultra/chat/workspaces/'+encodeURIComponent(chat.workspace)+'/chats');
-    if(epoch!==chat.epoch||titleRevision!==chat.titleRevision)return;
+    if(ticket!==dialogRead||epoch!==chat.epoch||titleRevision!==chat.titleRevision)return;
     if(!validChatList(data))throw Error('Некорректный ответ сервера о диалогах');
     notice('chatError','');
     const entry=chat.workspaces.find(w=>w.wa_workspace_id===chat.workspace);
@@ -5808,7 +5953,7 @@ async function loadChatList(fresh=null){
     const saved=modelChat()?testChatSelection():null;
     const newest=chat.chats.find(c=>c.status==='ok'&&saved?.workspace===chat.workspace&&c.chat_id===saved?.chat)||chat.chats.filter(c=>c.status==='ok').at(-1);
     if(newest)return selectChat(newest.chat_id)
-  }catch(e){if(epoch===chat.epoch){text('chatListState','Список диалогов не загружен');chatFailure(e)}}
+  }catch(e){if(ticket===dialogRead&&epoch===chat.epoch){text('chatListState','Список диалогов не загружен');chatFailure(e)}}
 }
 function selectChat(id){
   if(chatEdit.mode==='rename'&&chatEdit.chatId!==id)closeChatName();
@@ -6087,7 +6232,7 @@ $('chatScroll').onscroll=()=>{
   }
   const box=$('chatScroll');
   if(v.paintedTop!==box.scrollTop&&(!v.resize||v.anchor?.follow&&!chatAtBottom(box))){
-    if(v.match&&Math.abs((v.match.top??box.scrollTop)-box.scrollTop)>1)v.match.pin=false;
+    if(v.match&&v.match.top!==box.scrollTop)v.match.pin=false;
     v.pendingAnchor=null;
     v.scrolling=true;
     if(!v.queued)rememberChatAnchor(v);
@@ -6268,7 +6413,12 @@ $('chatContinueNew').onclick=()=>{
   saveChatDraft($('chatInput').value);
   return chatTurn.compact?createCompactChat(chat.workspace===chatTurn.personalWorkspaceId?null:chat.workspace):openChatName('create')
 };
-$('chatInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!$('chatSend').disabled){e.preventDefault();return sendTurn()}};
+$('chatInput').onkeydown=e=>{
+  if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
+  if(chatTurn.ordinary&&picker.saving===turnScope()){e.preventDefault();return}
+  if(!$('chatSend').disabled){e.preventDefault();return sendTurn()}
+};
+$('chatReconnect').onclick=startGigaChat;
 $('chatTurnCheck').onclick=()=>checkTurn(true);
 $('chatTurnCancel').onclick=cancelTurn;
 $('chatTurnNew').onclick=()=>{if(chatTurn.state==='UNKNOWN'&&(!modelChat()||!chatTurn.busy)){

@@ -1,0 +1,25 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____ test_append_has_separate_scan_and_readback_but_no_redundant_locators _____
+
+tmp_path = WindowsPath('<scratch>/b516ad/pytest/test_append_has_separate_scan_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000029B83312D20>
+
+    def test_append_has_separate_scan_and_readback_but_no_redundant_locators(tmp_path, monkeypatch):
+        root = _gate_run(tmp_path)
+        original = run_store.load_workspace_run_index
+        calls = []
+        def measured(workspace):
+            calls.append(workspace)
+            return original(workspace)
+        monkeypatch.setattr(run_store, 'load_workspace_run_index', measured)
+        _append_gate(root)
+>       assert len(calls) == 2  # one locked scan, one independent post-commit readback
+        ^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 6 == 2
+E        +  where 6 = len([WindowsPath('<scratch>/b516ad/pytest/test_append_has_s..._llm/reports/_local/ASTRA-WUA-CHAT-EVM-FOLLOWUP-20261220-001/b516ad/pytest/test_append_has_separate_scan_0/workspace')])
+
+test_run_store_v2.py:842: AssertionError
+=========================== short test summary info ===========================
+FAILED test_run_store_v2.py::test_append_has_separate_scan_and_readback_but_no_redundant_locators
+1 failed in 0.65s

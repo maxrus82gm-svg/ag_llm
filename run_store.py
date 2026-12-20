@@ -477,14 +477,14 @@ def load_run_summary(workspace_root: str | Path, run_id: str,
 def update_run_summary_index(workspace_root: str | Path, run_id: str,
                              updates: dict) -> dict:
     with _index_lock(workspace_root):  # the summary and the index status read and written as one step (P9)
-        entry = get_run_index_entry(workspace_root, run_id)
+        index = load_workspace_run_index(workspace_root)
+        entry = index["runs"].get(run_id)
         if entry is None:
             raise KeyError(run_id)
         summary_path = _checked_path(audit_root(workspace_root) / entry["summary_path"])
         summary = _read_json(summary_path)
         summary.update(copy.deepcopy(updates))
         _atomic_json(summary_path, summary)
-        index = load_workspace_run_index(workspace_root)
         index_changed = False
         for key in ("run_status", "final_audit"):
             if key in updates and index["runs"][run_id].get(key) != updates[key]:
@@ -515,8 +515,10 @@ def audit_exists(workspace_root: str | Path, chat_id: str | None, run_id: str) -
     return legacy.is_file()
 
 
-def _next_sequence(index_path: Path) -> int:
-    return len(_record_index(index_path)) + 1
+def _next_sequence(index: Path | list[dict]) -> int:
+    # Under the writer lock the append already has the validated index.
+    records = index if isinstance(index, list) else _record_index(index)
+    return len(records) + 1
 
 
 def _record_index(path: Path) -> list[dict]:
@@ -548,13 +550,27 @@ def _parse_record_index(raw: bytes) -> list[dict]:
     return result
 
 
+def _run_directory(workspace_root: str | Path, run_id: str) -> Path:
+    """Resolve the current validated locator. Never cache across operations."""
+    entry = get_run_index_entry(workspace_root, run_id)
+    if entry is None:
+        raise KeyError(run_id)
+    return run_storage_dir(workspace_root, entry.get("chat_id"), run_id)
+
+
 def _scan_run(workspace_root: str | Path, run_id: str, *, records=None):
+    directory = _run_directory(workspace_root, run_id)
     if records is None:
-        records = _record_index(run_component_path(workspace_root, run_id, "records.idx.jsonl"))
+        records = _record_index(directory / "records.idx.jsonl")
+    return _scan_directory_records(directory, records)
+
+
+def _scan_directory_records(directory: Path, records: list[dict]):
+    # _read_bytes validates each individual handle and path, including absent streams.
     streams, ends = {}, {name: 0 for name in STREAM_BY_SOURCE.values()}
     for name in ends:
         try:
-            streams[name] = _read_bytes(run_component_path(workspace_root, run_id, name))
+            streams[name] = _read_bytes(directory / name)
         except FileNotFoundError:
             streams[name] = b""
     if sum(map(len, streams.values())) > _MAX_AUDIT_BYTES:
@@ -681,19 +697,27 @@ def _append_run_record_locked(workspace_root: str | Path, run_id: str, *, source
                               event: str, payload: dict, timestamp: float) -> dict:
     if source not in STREAM_BY_SOURCE:
         raise ValueError("Unknown Run Store source")
-    pending = _pending_path(workspace_root, run_id)
+    # Resolve once under the writer lock. The acknowledgement below performs
+    # its own independent lookup and verifies the persisted record checksum.
+    directory = _run_directory(workspace_root, run_id)
+    pending = _checked_path(directory / "append.pending.json")
     if os.path.lexists(pending):
         raise RunStoreRecoveryRequired("Pending Run Store append; explicit recovery required")
-    _records, _decoded, ends, tails = _scan_run(workspace_root, run_id)
+    index_path = _checked_path(directory / "records.idx.jsonl")
+    try:
+        old_index = _read_bytes(index_path)
+    except FileNotFoundError:
+        old_index = b""
+    records = _parse_record_index(old_index)
+    _, _, ends, tails = _scan_directory_records(directory, records)
     if tails:
         raise RunStoreRecoveryRequired("Unindexed Run Store stream tail; explicit recovery required")
-    index_path = run_component_path(workspace_root, run_id, "records.idx.jsonl")
-    sequence = _next_sequence(index_path)
+    sequence = _next_sequence(records)
     record_id = "rec_" + uuid.uuid4().hex
     record = {"record_id": record_id, "sequence": sequence, "timestamp": timestamp,
               "source": source, "event": event, "payload": copy.deepcopy(payload)}
     stream_name = STREAM_BY_SOURCE[source]
-    stream_path = run_component_path(workspace_root, run_id, stream_name)
+    stream_path = _checked_path(directory / stream_name)
     encoded = (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
     offset = ends[stream_name]
     index_record = {"record_id": record_id, "sequence": sequence, "source": source,
@@ -704,10 +728,6 @@ def _append_run_record_locked(workspace_root: str | Path, run_id: str, *, source
         if payload.get(key) is not None:
             index_record[key] = payload[key]
     index_encoded = _index_bytes(index_record)
-    try:
-        old_index = _read_bytes(index_path)
-    except FileNotFoundError:
-        old_index = b""
     if (len(old_index) + len(index_encoded) > _MAX_AUDIT_BYTES
             or sum(ends.values()) + len(encoded) > _MAX_AUDIT_BYTES):
         raise ValueError("Run Store append read limit exceeded")
@@ -721,6 +741,8 @@ def _append_run_record_locked(workspace_root: str | Path, run_id: str, *, source
         stream.flush()
         os.fsync(stream.fileno())
     with _append_file(index_path) as index_stream:
+        if index_stream.tell() != len(old_index):
+            raise ValueError("Run Store index changed outside the writer lock")
         if index_stream.write(index_encoded) != len(index_encoded):
             raise OSError("Partial Run Store index append")
         index_stream.flush()
@@ -739,7 +761,8 @@ def list_run_records(workspace_root: str | Path, run_id: str) -> list[dict]:
 
 def load_run_record(workspace_root: str | Path, run_id: str,
                     record_id: str, *, expected_sha256: str | None = None) -> dict | None:
-    matches = [value for value in list_run_records(workspace_root, run_id)
+    directory = _run_directory(workspace_root, run_id)
+    matches = [value for value in _record_index(directory / "records.idx.jsonl")
                if value.get("record_id") == record_id]
     if not matches:
         return None
@@ -751,7 +774,7 @@ def load_run_record(workspace_root: str | Path, run_id: str,
             or type(item.get("offset")) is not int or item["offset"] < 0
             or type(item.get("length")) is not int or item["length"] <= 0):
         raise ValueError("Invalid Run Store record locator")
-    path = run_component_path(workspace_root, run_id, item["stream"])
+    path = directory / item["stream"]
     encoded = _read_bytes(path)[item["offset"]:item["offset"]+item["length"]]
     if len(encoded) != item["length"] or not encoded.endswith(b"\n"):
         raise ValueError("Partial Run Store record")

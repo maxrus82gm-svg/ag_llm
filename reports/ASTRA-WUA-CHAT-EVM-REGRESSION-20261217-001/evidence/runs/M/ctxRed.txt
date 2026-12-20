@@ -1,0 +1,39 @@
+test_web56_unknown_window (test_web_alarm_chat_context_limits.StandardWindow.test_web56_unknown_window) ... ERROR
+test_web56_smaller_confirmed_window (test_web_alarm_chat_context_limits.StandardWindow.test_web56_smaller_confirmed_window) ... ok
+test_web56_matching_window (test_web_alarm_chat_context_limits.StandardWindow.test_web56_matching_window) ... ok
+
+======================================================================
+ERROR: test_web56_unknown_window (test_web_alarm_chat_context_limits.StandardWindow.test_web56_unknown_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>\ctxRed\test_web_alarm_chat_context_limits.py", line 138, in test_web56_unknown_window
+    self.catalog_case(None)
+  File "<scratch>\ctxRed\test_web_alarm_chat_context_limits.py", line 128, in catalog_case
+    result = c.app.submit_turn(c.ws, c.cid, body)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\ctxRed\web_alarm\ordinary_provider.py", line 1029, in submit_turn
+    result = replay if replay is not None else super().submit_turn(wa_workspace_id, chat_id, body)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\ctxRed\web_alarm\ultra_chat.py", line 678, in submit_turn
+    return turns.submit(root, workspace_id, chat_id,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\ctxRed\web_alarm\turn_service.py", line 1032, in submit
+    return self._submit(root, workspace_id, chat_id, body, permits)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\ctxRed\web_alarm\turn_service.py", line 1073, in _submit
+    snapshot = self._offline_adapter.freeze(body)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>\ctxRed\web_alarm\ordinary_chat_bridge.py", line 195, in freeze
+    return self._freeze(body)
+           ^^^^^^^^^^^^^^^^^^
+  File "<scratch>\ctxRed\web_alarm\ordinary_chat_bridge.py", line 212, in _freeze
+    cc.ensure(self.projection)
+  File "<scratch>\ctxRed\web_alarm\chat_context_limits.py", line 150, in ensure
+    raise UltraChatError(400,info['issue'],'Выбранный контекст и резерв превышают окно',
+web_alarm.ultra_chat.UltraChatError: Выбранный контекст и резерв превышают окно
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.081s
+
+FAILED (errors=1)
+OFFLINE_NETWORK_DENIALS=0

@@ -1105,7 +1105,7 @@ RECON_REFERENCES.update(_MVP_RECON['references'])
 # Cloud.ru #746 extends this exact adapter with guarded STANDARD execution.
 # Keep the full AST and reference census mandatory for every send path.
 RECON_PINS["ordinary_chat_bridge.py"]["OrdinaryCoreAdapter"] = (
-    "f03bf9be1494b34a8cb27f4e0e3e759f7ae7b9641ecc6edd5e3894cb87dc0c67"
+    "e75bb439a9227af6a3f314005d24f47bcb7d6127d6b6b739a871f2dcfb1b35ab"
 )
 
 
