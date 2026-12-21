@@ -1,0 +1,39 @@
+{
+  "task_id": "SOL-WUA-SERVER-MODEL-ROUTES-20261221-001",
+  "history_id": "H-CODEX-000096",
+  "history_record": "reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/task_record.json",
+  "result": "ROTATED",
+  "block1": "WAITING",
+  "block1_1": "FILLED",
+  "outside_slots_byte_equal": true,
+  "steps": [
+    {
+      "name": "check",
+      "result": "OK"
+    },
+    {
+      "name": "dry-run",
+      "result": "DRY RUN OK"
+    },
+    {
+      "name": "apply",
+      "result": "ROTATED"
+    },
+    {
+      "name": "readback",
+      "result": "OK"
+    }
+  ],
+  "card_sha256": "2d619e66b95ebc8c742d9af3c41c0b312765364d55d77a951b043d48523684ea",
+  "history_readback_exit": 0,
+  "sources": {
+    "assignment": {
+      "path": "reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/handoff_task.md",
+      "sha256": "dbb8f26ee3438522cdcf3036fde94dd54b7853323b32de4b4f5ec6dc4b70434e"
+    },
+    "report": {
+      "path": "reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/report.md",
+      "sha256": "03608bb086c3f30ecf046f9fe4bb08f66d466a7c8740858db19eed9a4b90ee07"
+    }
+  }
+}

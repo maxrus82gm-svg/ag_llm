@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 from urllib.parse import parse_qs, urlsplit, unquote
 
+from .api_request import ApiError, _optional_query_text, _require_object
 from .closeout import CloseoutError, CloseoutService
 from .context_pack import EntryContextPackBuilder
 from .event_checkpoint_store import EventCheckpointStore, EventCheckpointStoreError
@@ -74,6 +75,7 @@ from .model_cards import (
     UnknownModelCardError,
     default_tk_state_path,
 )
+from .model_routes import EXTERNAL_API_ROUTE, dispatch_model_route
 from .ultra_chat import (
     MAX_WRITE_BODY_BYTES as ULTRA_CHAT_MAX_WRITE_BODY_BYTES,
     ULTRA_CHAT_CAPABILITY_PATH,
@@ -103,7 +105,6 @@ from .workspace_registry import (
 API_VERSION = 1
 MAX_REQUEST_BYTES = 1024 * 1024
 EXTERNAL_API_REQUEST_BYTES = 32 * 1024
-EXTERNAL_API_ROUTE = ["ultra", "model-cards", "external-api"]
 
 
 def _api_path_parts(path: str) -> list[str]:
@@ -118,24 +119,6 @@ def _unique_json_object(pairs):
         result[key] = value
     return result
 LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
-
-
-class ApiError(RuntimeError):
-    """Typed API error translated to a JSON HTTP response."""
-
-    def __init__(
-        self,
-        status: int,
-        code: str,
-        message: str,
-        *,
-        details: Mapping[str, Any] | None = None,
-    ) -> None:
-        super().__init__(message)
-        self.status = int(status)
-        self.code = code
-        self.message = message
-        self.details = dict(details or {})
 
 
 def _jsonable(value: Any) -> Any:
@@ -153,12 +136,6 @@ def _jsonable(value: Any) -> Any:
 _TK_STATE_DEFAULT = object()  # WebAlarmApi: "the Tk settings of the standard storage, none for any other root"
 
 
-def _require_object(value: Any) -> dict[str, Any]:
-    if not isinstance(value, dict):
-        raise ApiError(400, "invalid_body", "request body must be a JSON object")
-    return value
-
-
 def _require_text(body: Mapping[str, Any], key: str) -> str:
     value = body.get(key)
     if not isinstance(value, str) or not value.strip():
@@ -173,15 +150,6 @@ def _optional_text(body: Mapping[str, Any], key: str) -> str | None:
     if not isinstance(value, str) or not value.strip():
         raise ApiError(400, "invalid_field", f"{key} must be a non-empty string")
     return value.strip()
-
-
-def _optional_query_text(query: Mapping[str, list[str]], key: str) -> str | None:
-    values = query.get(key)
-    if values is None:
-        return None
-    if len(values) != 1 or not values[0].strip():
-        raise ApiError(400, "invalid_query", f"{key} must appear once and be non-empty")
-    return values[0].strip()
 
 
 def _require_string_list(body: Mapping[str, Any], key: str) -> list[str]:
@@ -417,93 +385,19 @@ class WebAlarmApi:
                     ],
                 }
 
-            # WUA-1 EVM tab: read model over the shared Ultra model registry + the saved web choice.
-            if parts == ["ultra", "connections"]:
-                if method != "GET":
-                    raise ApiError(405, "method_not_allowed", "the connections catalog is read-only")
-                return 200, self.ultra_connections.catalog()
-            if parts == ["ultra", "connections", "selection"]:
-                if method == "GET":
-                    return 200, {"selection": self.ultra_connections.selection(
-                        _optional_query_text(query, "role") or "chat")}
-                if method == "POST":
-                    data = _require_object(body)
-                    return 200, {"selection": self.ultra_connections.select(
-                        data.get("role", "chat"), data.get("connection_id"))}
-                raise ApiError(405, "method_not_allowed", "selection supports GET and POST")
-
-            # EVM model cards: card data, real role assignments and one server-side API status per model.
-            if parts == ["ultra", "model-cards"]:
-                if method != "GET":
-                    raise ApiError(405, "method_not_allowed", "the model cards list is read-only")
-                if query:
-                    raise ApiError(400, "invalid_model_card_request", "Query parameters are not supported")
-                return 200, self.model_cards.catalog()
-            if parts == EXTERNAL_API_ROUTE:
-                from . import api_profiles
-                if query:
-                    raise ApiError(400, "invalid_model_card_request", "Query parameters are not supported")
-                if method == "GET":
-                    return 200, api_profiles.present(self.model_cards, self.model_cards.external_api(), self.profile_session)
-                if method == "POST":
-                    fields = _require_object(body)
-                    if set(fields) == {"base_revision", "catalog_profile"}:
-                        if cloudru_check is None or type(fields["catalog_profile"]) is not str or type(fields["base_revision"]) is not int:
-                            raise ApiError(403, "catalog_unavailable", "Catalog access is unavailable")
-                        return 200, cloudru_check(profile_id=fields["catalog_profile"], revision=fields["base_revision"])
-                    if set(fields) == {"base_revision", "api_profile", "catalog_draft"}:
-                        return 200, api_profiles.catalog(self.model_cards, fields, catalog_access)
-                    if set(fields) == {"select_api_profile"}:
-                        _, _, _, raw = self.model_cards._external_snapshot()
-                        api_profiles.require_access(raw, fields["select_api_profile"])
-                        state = self.model_cards.external_api()
-                    else:
-                        state = self.model_cards.save_external_api(fields)
-                    return 200, api_profiles.present(self.model_cards, state, self.profile_session)
-                raise ApiError(405, "method_not_allowed", "external-api supports GET and POST")
-            if parts == ["ultra", "model-cards", "view"]:  # manual order of the EVM columns and favourites
-                if method != "POST":
-                    raise ApiError(405, "method_not_allowed", "the board arrangement is saved with POST")
-                return 200, {"view": self.model_cards.save_view(_require_object(body))}
-            if parts == ["ultra", "model-cards", "layout"]:  # pinned EVM windows: one per entry, position and stacking
-                if method != "POST":
-                    raise ApiError(405, "method_not_allowed", "the window layout is saved with POST")
-                return 200, {"view": self.model_cards.save_layout(_require_object(body))}
-            if parts == ["ultra", "model-cards", "indication"]:
-                if method != "POST":
-                    raise ApiError(405, "method_not_allowed", "indication settings require POST")
-                if query:
-                    raise ApiError(400, "invalid_model_card_request", "Query parameters are not supported")
-                return 200, {"indication": self.model_cards.save_indication(_require_object(body))}
-            if len(parts) == 4 and parts[:2] == ["ultra", "model-cards"] and parts[3] == "enabled":
-                if method != "POST":
-                    raise ApiError(405, "method_not_allowed", "enabled requires POST")
-                return 200, {"card": self.model_cards.set_enabled(parts[2], _require_object(body))}
-            if len(parts) == 4 and parts[:2] == ["ultra", "model-cards"] and parts[3] in {"settings", "check"}:
-                if method != "POST":
-                    raise ApiError(405, "method_not_allowed", f"{parts[3]} requires POST")
-                data = _require_object(body)
-                if parts[3] == "settings":
-                    return 200, {"card": self.model_cards.save_settings(parts[2], data)}
-                if data:
-                    if set(data) != {"preview"} or type(data["preview"]) is not dict:
-                        raise ApiError(400, "invalid_model_card_request", "Expected one confirmed preview")
-                    checker = self.model_cards.checker
-                    if not hasattr(checker, "confirm"):
-                        raise CheckRefusedError("Provider unavailable")
-                    return 200, checker.confirm(self.model_cards, parts[2], data["preview"])
-                if hasattr(self.model_cards.checker, "confirm") and parts[2] != self.model_cards.EXTERNAL_MODEL_ID:
-                    # Only external preview-based probes have a legacy empty response.
-                    # Local targets must pass through run_check's existing refusal below.
-                    card = self.model_cards.card(parts[2])
-                    if not card["is_local"]:
-                        checker = self.model_cards.checker
-                        return 200, {"outcome": "LIVE_CHECK_NOT_AUTHORIZED", "network_calls": 0,
-                                     "message": checker.reason or "Preview required", "card": card}
-                if parts[2] == self.model_cards.EXTERNAL_MODEL_ID:
-                    if cloudru_check is not None:
-                        return 200, cloudru_check()
-                return 200, self.model_cards.run_check(parts[2])
+            model_response = dispatch_model_route(
+                method,
+                parts,
+                query,
+                body,
+                connections=self.ultra_connections,
+                model_cards=self.model_cards,
+                profile_session=self.profile_session,
+                cloudru_check=cloudru_check,
+                catalog_access=catalog_access,
+            )
+            if model_response is not None:
+                return model_response
 
             if parts == ["transport", "events"]:
                 if method == "GET":

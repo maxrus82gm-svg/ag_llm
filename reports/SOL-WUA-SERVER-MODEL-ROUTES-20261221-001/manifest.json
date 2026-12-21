@@ -1,0 +1,64 @@
+{
+  "task_id": "SOL-WUA-SERVER-MODEL-ROUTES-20261221-001",
+  "status": "PASS",
+  "base_from_assignment": "4c8da88e2ed7ef613a9b4a19659ad03f82fb171b",
+  "sources": {
+    "web_alarm/server.py": {
+      "sha256": "2888efd5eea5ef3f71e8c0a966959ab9aefc7f489cbb1487dbe5e96cffa57015",
+      "bytes": 91325
+    },
+    ".github/workflows/gpt-wua-666-safety-gates.yml": {
+      "sha256": "6616b007339a18f6269517c930b848d22ab8931a517502ff325998f838fe1269",
+      "bytes": 8134
+    },
+    "web_alarm/api_request.py": {
+      "sha256": "74b088c4c876a85f404a4cd2c003a7594862c413c101c394088b62728c2341aa",
+      "bytes": 1080
+    },
+    "web_alarm/model_routes.py": {
+      "sha256": "ab9bd83ad83ab587e53e10890f853b15369089aa0455b639f69746bc8eedf55a",
+      "bytes": 7283
+    },
+    "test_web_alarm_model_routes.py": {
+      "sha256": "7f71d2239432b3f8539b451ebb942ddb0839cb7347692ea28dab8f8a53a35dae",
+      "bytes": 2581
+    }
+  },
+  "report_files": {
+    ".gitattributes": {
+      "sha256": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9",
+      "bytes": 14
+    },
+    "report.md": {
+      "sha256": "03608bb086c3f30ecf046f9fe4bb08f66d466a7c8740858db19eed9a4b90ee07",
+      "bytes": 7896
+    },
+    "handoff_task.md": {
+      "sha256": "dbb8f26ee3438522cdcf3036fde94dd54b7853323b32de4b4f5ec6dc4b70434e",
+      "bytes": 8332
+    },
+    "task_record.json": {
+      "sha256": "59f48279df582dda0dfe0757ba4c2d491e0dceaac0c762a8d665bde07791ca27",
+      "bytes": 812
+    },
+    "finish.json": {
+      "sha256": "f03aad939ad5fbe8c6be299e49959fad7e60ec08b76a32460f5e1b252c3a1e82",
+      "bytes": 1060
+    },
+    "issues/ROUTES-LOOPBACK-01/evidence.md": {
+      "sha256": "f57e4eb16f5ef8466674feb7a60748bce005ecab511330d671b6cc1292e5dff0",
+      "bytes": 1061
+    }
+  },
+  "verification": {
+    "http_cases": 77,
+    "http_matrix_sha256": "48714a56e93efb0211a70462417932673032ba2abc23d9d22f863de4150f7df2",
+    "route_regressions": {
+      "unique": 148,
+      "initial_pass": 147,
+      "initial_error": 1,
+      "repeated_pass": 1
+    }
+  },
+  "history_id": "H-CODEX-000096"
+}
