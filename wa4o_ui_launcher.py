@@ -32,12 +32,17 @@ def find_chrome() -> Path | None:
 def verify_response(url: str) -> None:
     with urlopen(url + "/status", timeout=8) as response:
         status = json.load(response)
-    if status.get("service") != "web_alarm_server":
+    if not isinstance(status, dict) or status.get("service") != "web_alarm_server":
         raise RuntimeError("Unexpected server: Web Alarm signature missing")
+    if status.get("status") != "ok":
+        raise RuntimeError("Unexpected server: Web Alarm status is not ok")
     with urlopen(url + "/ui", timeout=8) as response:
         html = response.read().decode("utf-8")
-    if "<title>Web Alarm Workspace</title>" not in html:
-        raise RuntimeError("Operator panel HTML not served")
+
+    from web_alarm.ui import INDEX_HTML, UI_VERSION
+
+    if html != INDEX_HTML:
+        raise RuntimeError(f"Operator panel HTML does not match Studio UI {UI_VERSION}")
 
 
 def main(argv: list[str] | None = None) -> int:

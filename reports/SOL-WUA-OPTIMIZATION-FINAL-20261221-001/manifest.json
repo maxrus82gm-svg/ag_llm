@@ -1,0 +1,78 @@
+{
+  "task_id": "SOL-WUA-OPTIMIZATION-FINAL-20261221-001",
+  "status": "PARTIAL",
+  "base_from_assignment": "278baf45fc21d95ca6e0eb5bf96c73492fdc0b31",
+  "head": "UNKNOWN",
+  "source_hash_mode": "UTF-8 LF",
+  "sources": {
+    "wa4o_ui_launcher.py": {
+      "sha256": "6621389f3b4e61e7af50933155bee7f3581ca3e083924dee86a6044d3ef54c04",
+      "bytes": 4843
+    },
+    "test_web_alarm_ui_launcher.py": {
+      "sha256": "413e9a631b20da3af853c0ea89e366c99197f1c3270fc1808666ea402910a5c8",
+      "bytes": 2487
+    }
+  },
+  "report_files": {
+    ".gitattributes": {
+      "sha256": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9",
+      "bytes": 14
+    },
+    "report.md": {
+      "sha256": "4d846fc94ad4ee0a1f166bad303774e77fe9156e050096d1877fb5402634568b",
+      "bytes": 14163
+    },
+    "issues/WA4O-TITLE-01/evidence.md": {
+      "sha256": "40f0cce6762512b1cb73df5f2db72fb7f342248476cf98f0b498158330ca8ea1",
+      "bytes": 1529
+    },
+    "issues/CLAUDE-CARD-ID-01/evidence.md": {
+      "sha256": "a54fb70feac962d63869ef372052a799511a533b6755e59aae0d49bf8cef723d",
+      "bytes": 919
+    },
+    "issues/ROUTES-LOOPBACK-01/evidence.md": {
+      "sha256": "95d2fb830a2add9ed0ea73b4cc96dd491d76696b6f98c3c0c4f485e33f806840",
+      "bytes": 1369
+    },
+    "handoff_task.md": {
+      "sha256": "99edc97c75d0bb96a7d6a742e759ba136930630a3a44f28935083bc56e648f43",
+      "bytes": 11803
+    },
+    "task_record.json": {
+      "sha256": "397d220be003b18a56cff513a05cf484b3f752b03847c7c009ed23cbe3e97c27",
+      "bytes": 802
+    },
+    "finish.json": {
+      "sha256": "e1b1146fee77bed61e4eabad8c8429ffa6ae6d81315d1be6609d03dbd6a8f28e",
+      "bytes": 1090
+    }
+  },
+  "verification": {
+    "mode": "Windows OFFLINE",
+    "wa4o": {
+      "original": 29,
+      "added": 5,
+      "passed": 34
+    },
+    "regression": {
+      "tests": 637,
+      "passed": 636,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "archive_h95": {
+      "crc": true,
+      "home_matched": 381,
+      "originals": 88
+    },
+    "hosted_windows_on_published_sha": "NOT RUN",
+    "review": "PENDING"
+  },
+  "open_issues": [
+    "CLAUDE-CARD-ID-01",
+    "ROUTES-LOOPBACK-01"
+  ],
+  "history_id": "H-CODEX-000097"
+}
