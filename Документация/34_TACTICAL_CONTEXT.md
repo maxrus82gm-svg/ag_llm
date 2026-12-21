@@ -2,37 +2,17 @@
 
 **04.12.2026 — OWNER-DEC-TEMP-BLOCK-20261204-001 / TEMP-BLOCK-01:** канон №000, BLOCK-READ at entry/TASK/finish/merge, no new artificial block without explicit consent. Обновление 17.12. LEGACY-LIVE-01 OPEN по №13. LEGACY-CAPACITY-01, LEGACY-H62-DIALOG-01 и LEGACY-WAPI-01 проверены и перенесены в №06. General LIVE HOLD revoked; CAPACITY telemetry-only; auth/identity/idempotency/atomic Manager admission/TEST isolation retained. Full audit OPEN; historical H62 OFFLINE PASS not current gate. See №05/06 and Блокировка.md.
 
-**WEB_57 · 21.12.2026 · STANDARD.** [проверка H95](../reports/SOL-WUA-ARCHIVE-OPTIMIZATION-AUDIT-20261220-001/review_web57.md) · H-CODEX-000095 PARTIAL, анализ архивов завершён. Исключены 1 070 копий №965 и три журнала A. На HOME сохранены. Не повторять массовую очистку. Сдача по №000. Следующий предмет — маршруты подключений и карточек моделей в `web_alarm/server.py`, UNASSIGNED. H89/H90 REVISE, H91/H92 PARTIAL. №02/CASE-04 и №15/CASE-10 отложены. H93 принят в main, перепроверка окружения отложена. H94 PARTIAL, WA4-O открыт отдельно. MVP1 без изменений.
+**WEB_58 · 21.12.2026 · этап 3 оптимизации.** H-CODEX-000096 · `SOL-WUA-SERVER-MODEL-ROUTES-20261221-001` · [проверка H96](../reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/review_web58.md) · №1175 `4c7f2e2ace30331a373d2557a74df83e5ecc2e31`. Перенос проверен OFFLINE. HTTP и доступ остаются в server.py, маршруты подключений и карточек в model_routes.py, ApiError и валидаторы в api_request.py. Карта №01 и №36. Windows 3/3, плановый пропуск WA4-A focused + full. Совпали 77 сценариев Сола, 4 080 пар dispatch и 81 пара HTTP у WEB. Из 148 тестов 115 проверены независимо. FOLLOWUP-WUA-H96-LOOPBACK-001 · WinError 10053 до ответа 403 остаётся без установленной причины. Запись №06 EVT-WUA-H96-ROUTES-20261221. Сверить main после принятия владельцем. Далее по [плану](План%20оптимизации%20кода.md) оценить маршруты задач и восстановления. Назначения нет.
 
-**WEB_56 · 17.12.2026 · STANDARD.** main [№888](https://github.com/maxrus82gm-svg/ag_llm/commit/44da3c23d1ede3e6950995bc0b1a8c15fc606dde), [H89](../reports/ASTRA-WUA-CHAT-EVM-CONTEXT-20261217-001/review_web56.md) и [H90](../reports/ASTRA-WUA-CHAT-HDD-LATENCY-20261217-001/review_web56.md) · REVISE. Windows OFFLINE успешно на GPT №934 и №936, полный WA4-A пропущен. Ведущий №06.1 — WEB_56 в GPT. Авторские 30/31 не закрывают замечания журнала. Сначала №13 (неизвестное окно) и №15 (сохранение и отправка), затем повторные замеры HDD и остатки по №01–31. Новый №32 для всех моделей и подключений — каждый новый успешный ответ начинает 30 суток, подтверждение изменившихся условий доступно из чата. Обнаружены пробелы в локальном маршруте и индикации EVM. №05 хранит продолжения без назначения. Слияние GPT → main и выпуск остаются на ожидании.
+**Предыдущие этапы.** UI H93 в main, открыта сверка подготовки CI. H94 и H-CODEX-000095 PARTIAL. Аудит окончен. Три журнала A сохранены на HOME. Не продолжать массовую очистку. Открыты FOLLOWUP-WUA-H93-CI-001, FOLLOWUP-WUA-WA4O-TITLE-001, FOLLOWUP-WUA-CLAUDE-CARD-ID-001. Новые сдачи — по общему №000.
 
-**Предыдущая сводка.** Дальнейшие действия ниже относятся к дате соответствующей записи.
+**Чат и EVM в STANDARD.** H89/H90 REVISE, H91/H92 PARTIAL. №13 — неизвестное окно. №02/CASE-04 и №15/CASE-10 по скорости отложены. №32 — каждый успешный ответ начинает новые 30 суток, подтверждение изменившихся условий из чата. Открыты индикация EVM и локальный маршрут. По №37 нужны проверки в Chrome и Edge. Сохранять замечания №01–32 и первые отказы, адреса в №05/06 и №36.5.
 
-**WEB_54 · 16.12.2026 · E1 STANDARD · приёмка открыта.** [Общая версия](https://github.com/maxrus82gm-svg/ag_llm/commit/a29ee5a0b81987fa7988ddb5c4fef8d2739ff969) `a29ee5a0b81987fa7988ddb5c4fef8d2739ff969` · [запуски CI](../reports/CHATGPT-WUA-CHAT-REVIEW-20261216-001/evidence/ci.json) 3/3, один job smoke пропущен. Ведущий №06.1 — WEB_54 в GPT. H-CHATGPT-000040 · `CHATGPT-WUA-CHAT-REVIEW-20261216-001` · [отчёт WEB_54](../reports/CHATGPT-WUA-CHAT-REVIEW-20261216-001/report.md).
+- H84–H87 · два окна, F5, статус при сбое, защита остатка 16/17 и скорость полной истории без повторной генерации. FOLLOWUP-WUA-H83-LOOKUP-NETWORK-001, FOLLOWUP-WUA-H81-PROGRESS-SIZE-001, FOLLOWUP-WUA-H86-HISTORY-PERF-001, FOLLOWUP-WUA-H86-FINAL-001 и FOLLOWUP-WUA-H86-BUFFER-001. Отдельно FOLLOWUP-WUA-CLIENT-HISTORY-001.
+- H76–H83 · форма API, отпускание мыши за пределами окна, видимость, задержка вывода и остановка, каталог и учёт. FOLLOWUP-WUA-H80-LEDGER-SCALE-001, FOLLOWUP-WUA-CHAT-LOCAL-ECHO-001, FOLLOWUP-WUA-H66-CLOUD-STREAM-001, FOLLOWUP-WUA-CHAT-VISIBILITY-001. Сохранены результаты владельца EVT-WUA-WEB52-EVM-20261213. Клиентские проверки без повторной оплаты.
+- До поручения сверять AST S1/S2 и №07. WEB ведёт №06.1 в GPT и проверяет сдачи, Сильвер назначает и объединяет. Правила №08/000/18, H-CHATGPT-000035–000037. Открыт FOLLOWUP-WUA-HISTORY-TITLE-001. BP-I004–BP-I008 остаются предложениями H-CHATGPT-000034.
 
-- H-CODEX-000084 · `ASTRA-WUA-CHAT-LOOKUP-NETWORK-20261215-001` · [PARTIAL](../reports/ASTRA-WUA-CHAT-LOOKUP-NETWORK-20261215-001/review_web54.md). Сбой H83 при обрыве чтения статуса после F5 оставлял 0/50. На H84 в данных Edge видны 50, затем 100. На общей версии прошли Node 06/08/09. В Chrome на H86 сверка ID опережала обновление списка. Пункт 09 повторить в двух окнах Chrome и Edge. FOLLOWUP-WUA-H83-LOOKUP-NETWORK-001. Причина всех старых 10053 в пункте 07 не установлена.
-- H-CODEX-000085 · `ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001` · [PARTIAL](../reports/ASTRA-WUA-CHAT-FIRST-TEXT-STREAM-20261215-001/review_web54.md). На трёх маршрутах начало видно раньше, полный длинный ответ на имитаторе завершается позже. Открыты FOLLOWUP-WUA-H81-PROGRESS-SIZE-001, проверка 429 после F5, смена модели и реальные задержки.
-- H-CODEX-000086 · `ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001` · [REVISE](../reports/ASTRA-WUA-CHAT-RAM-RECOVERY-20261215-001/review_web54.md). При повторном открытии 2 000 RAW p95 на S 1 627 → 115 мс, M 1 762 → 136 мс. Первое открытие медленное. На M p95 первого текста в спокойной серии вырос до 5,32 с. FOLLOWUP-WUA-H86-HISTORY-PERF-001.
-
-**Ближайшее действие WEB.** Пункт 10, FOLLOWUP-WUA-H86-FINAL-001 — воспроизвести на изолированной копии остановку при записи RAW и проверить согласование статуса без новой генерации. Затем пункт 11, FOLLOWUP-WUA-H86-BUFFER-001 — проверить защиту неподтверждённого остатка на границе 16/17 записей. Исправления UNASSIGNED. Сильвер продолжает STANDARD в Chrome. Для EVM начать с выделения тайм-аута в «Дополнительно» и отпускания мыши за пределами формы. Для чата сверить длинную ленту, «Лимиты», Stop, F5 и черновик. Платная отправка для воспроизведения не нужна.
-
-**Клиент Нейрополис.** №37 §5 · FOLLOWUP-WUA-CLIENT-HISTORY-001 — обсудить проверку длинной ленты в local_LLM. Решения о реализации и назначения пока нет. [Предыдущий срез и ссылки H81–H84](https://github.com/maxrus82gm-svg/ag_llm/blob/5ff9f2c9d38b90fafff8faa1953082acf8be31e1/Документация/34_TACTICAL_CONTEXT.md).
-
-**WEB_51 · 13.12.2026 · E1, диагностика.** №795 `e56167eb1341a88b80f4506d610b1469bfe21e82` · H-CODEX-000080 · `ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001` · [проверка H80](../reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/review_web51.md) · VERIFIED PASS OFFLINE. При задержке записи A более поздний исход Б сохранён 15/15. Гонка H79 закрыта, регрессии H77/H78 прошли. [Windows CI](../reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/evidence/web51/ci.json) 3/3. Отдельно [Windows и Edge](../reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001/evidence/web51/windows.json) 38/38 и 15/15. Единственная авторская проба Cloud.ru GigaChat 4 708B в H78 дала «Принято». H79–80 только OFFLINE.
-
-**Предыдущая проверка E1.** H-CODEX-000081 · [проверка H81](../reports/ASTRA-WUA-CHAT-ECHO-CLOUD-STREAM-20261213-001/review_web52.md) · REVISE, №801 `52f0532` Windows CI 3/3. Выявленный сбой подгрузки воспроизведён и устранён в H82. Профили и доступ проверять по №36.5 и №45 §5. В №05 остаются охват Windows CI, FOLLOWUP-WUA-H80-LEDGER-SCALE-001, LEGACY-WAPI-01 и совместный MVP1.
-
-**Перед следующей технической TASK · 13.12.2026.** По №000 и №36.1 проверить отпечатки AST в S1/S2 на исходном SHA. В БЛОКЕ 1 по №07 сразу указать затронутые ключи и допустимые изменения либо причину отсутствия пересечений. H-CHATGPT-000036 · `CHATGPT-WUA-TASK-AST-PINS-20261213-001`.
-
-**Порядок работы · 15.12.2026.** WEB сам ведёт документацию. Астра работает локально. С 20.12.2026 при каждой задаче действуют DOC-WORK-EFFICIENCY-01 и «Сдача результатов проверок» (общий №000, все роли) и [правила Астры](000_Задачи%20Codex.md#правила). Уточнение до сдачи передаётся в чат с тем же ID. После публикации владельцем WEB проверяет результат и сам исправляет установленный дефект в границах задачи через GPT. Локальную работу при необходимости выполняет Астра. Свою правку WEB передаёт на независимую проверку. Слияние выполняет владелец. Ведение №06.1 не переходит к Codex из прошлой задачи. См. №18, H-CHATGPT-000035 · `CHATGPT-WUA-ACCEPTANCE-LOCAL-WEB-20261213-001` и [H-CHATGPT-000037 · CHATGPT-WUA-DOC-ROLES-20261215-001](../reports/CHATGPT-WUA-DOC-ROLES-20261215-001/report.md). Открыт FOLLOWUP-WUA-HISTORY-TITLE-001.
-
-**Что уже видел владелец.** Пустой выбор, «Личный», дерево Cloud.ru, каталог из двух моделей до сохранения, одна сохранённая GigaChat 4, избранное, ▶, F5 и автообновление локальных моделей. Два ответа с сохранением истории, цифры обоих есть. Без повторной оплаты. Задержка своего сообщения, вывод ответа по частям и скрытие модели — №05, FOLLOWUP-WUA-CHAT-LOCAL-ECHO-001, FOLLOWUP-WUA-H66-CLOUD-STREAM-001, FOLLOWUP-WUA-CHAT-VISIBILITY-001. Причина реальной задержки неизвестна. В Edge OFFLINE своя реплика через 3,8–7,7 мс, текст выводится по частям, скрытая модель отмечена. Обрыв control79 и объём чтения длинных ответов открыты в №05. Постоянная запись — №06, EVT-WUA-WEB52-EVM-20261213.
-
-**WEB_52 · 13.12.2026 · Идеи Blueprint.** BP-I004, §4.1 в «Blueprint LLM — тактический контекст» — как перенести подготовленный план на другой компьютер и продолжить работу с малыми LLM без сети. BP-I004–BP-I008 остаются предложениями. H-CHATGPT-000034 · `CHATGPT-WUA-BLUEPRINT-OFFLINE-IDEAS-20261213-001`. Приоритет E1 и план №43 сохранены.
-
-**Предыдущий срез WEB50.** [приёмка H76](../reports/ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001/review_web50.md) · `ASTRA-WUA-API-CONSTRUCTOR-INTEGRATION-20261212-001`, №784 `6ac53329afffe58b7189a401ab2393cd56b9198d`. E1/H33/H74 OFFLINE PASS, Windows CI 3/3. STANDARD UX по проекту №45 (H-CHATGPT-000031, CHATGPT-WUA-DESIGN-GUIDE-20261212-001). Проверка черновика реализована в H77. Дополнительные модели Cloud.ru рассматриваются отдельно. Таймаут отмены, symlink, охват CI и старые хеши OPEN в №05. [H-CHATGPT-000030 · предыдущая сверка](../reports/CHATGPT-WUA-DOC-HANDOFF-20261212-001/report.md), H-CODEX-000075 остаётся авторским PARTIAL.
-
-**WEB49 / 11.12.2026 — предыдущий срез.** Owner main merge e886224a9001d5c60269e3133a9bbacdad861a0d; H72 #774 chronology scoped VERIFIED; H73 #776 original PARTIAL/authority RED confirmed by H74; H74 supplement #777 e3a9be06 scoped independent 125/125 PASS, source closure unchanged. [WEB49 review](../reports/H74-publication-authority-fix/review_web49.md). Этап 7 №37 функционально достигнут, формальные 6–7/MVP1 PARTIAL. Context fixture/loopback/TEST mkdir/coverage, hosted/full release на дату среза OPEN. [Прежний срез](https://github.com/maxrus82gm-svg/ag_llm/blob/222b78fd5e071b251d26bdb254862a592080864c/Документация/34_TACTICAL_CONTEXT.md).
+[Срез перед H96 с решениями, ID, замерами, ссылками и предыдущими проверками WEB_49–57](https://github.com/maxrus82gm-svg/ag_llm/blob/4c7f2e2ace30331a373d2557a74df83e5ecc2e31/Документация/34_TACTICAL_CONTEXT.md#L5-L88). Полный реестр и все открытые продолжения — №05. Текущий статус проверять по дате и ID.
 
 ### Цель и ближайший приоритет
 
@@ -40,17 +20,17 @@
 
 ### Текущая задача / разделение ответственности
 
-WEB ведёт документы и независимую проверку. Астра сдала H86 через finish. Не повторять назначение для регистрации. Локальный результат уже опубликован. Отдельное решение о принятии GPT → main остаётся за Сильвером. H72 и исправление H74 подтверждены в ограниченной области, сохраняются замечания к полному охвату. [Исходные проверки H73](../reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/report.md) · [проверка WEB49](../reports/H74-publication-authority-fix/review_web49.md) · [старые итоги H70–H74](https://github.com/maxrus82gm-svg/ag_llm/blob/a29ee5a0b81987fa7988ddb5c4fef8d2739ff969/Документация/34_TACTICAL_CONTEXT.md#L33).
+WEB ведёт документацию и независимую проверку. H72/H74 подтверждены в ограниченной области. [Исходные проверки H73](../reports/CODEX-WUA-RAW-COLD-TURN-LOCK-20261210-001/report.md) · [проверка WEB49](../reports/H74-publication-authority-fix/review_web49.md) · [H70–H74](https://github.com/maxrus82gm-svg/ag_llm/blob/a29ee5a0b81987fa7988ddb5c4fef8d2739ff969/Документация/34_TACTICAL_CONTEXT.md#L33).
 
 ### Colibri / WUA-COLIBRI-BRIDGE-001
 
 Текущая последовательность согласована H-CHATGPT-000029 (Astra ANALYSIS ONLY; product recovery FAIL, CI/GUI/LIVE NOT RUN): Colibri B2/B3 → Studio E2/E3 и B1 + target-specific admission после joint OFFLINE evidence → E1 unified external API constructor. [Review WEB42](../reports/ASTRA-WUA-COLIBRI-EVM-ARCH-20261201-001/review_web42.md). Каждый Manager независим: недоступные исключаются из активного каталога, профили сохраняются, периодические разнесённые проверки и автоматический возврат; DEGRADED не постоянный запрет конкретной READY-цели при соблюдении fresh grant и atomic admission/BUSY. Studio использует только Client, без browser/Manager direct fallback, без копирования credentials. Контракт v1.0.0 не менялся.
 
-Colibri #187 127c9bef3f4d4bf5176a025059b1becd204de9f6: bounded SOURCE/ARTIFACT review и HOSTED CI SUCCESS наблюдались (Manager 471 PASS/1 SKIP, Client 115 PASS/1 SKIP, Chrome success; skips loaded AST и optional full JSON schema). [Evidence](https://github.com/maxrus82gm-svg/local_LLM/tree/127c9bef3f4d4bf5176a025059b1becd204de9f6/_transfer/ChatGPT/CHATGPT-UL-BRIDGE-INDEPENDENT-MANAGERS-20261201-001), [CI](https://github.com/maxrus82gm-svg/local_LLM/actions/runs/46672817048). Физическая/loaded-build/полная продуктовая приёмка не доказаны; фактический новый независимый запуск NOT RUN. OPEN: worker saturation при >16 configured nodes, нет приоритета/резервного admission при полном пуле; проверять перед масштабированием. Не менять Manager/producer без согласованного scope.
+Colibri [№187](https://github.com/maxrus82gm-svg/local_LLM/tree/127c9bef3f4d4bf5176a025059b1becd204de9f6/_transfer/ChatGPT/CHATGPT-UL-BRIDGE-INDEPENDENT-MANAGERS-20261201-001) · [CI](https://github.com/maxrus82gm-svg/local_LLM/actions/runs/46672817048). Manager 471 PASS/1 SKIP, Client 115 PASS/1 SKIP, Chrome PASS. Пропущены loaded AST и optional full JSON schema. Новый независимый прогон, загруженная сборка и полная приёмка не подтверждены. До масштабирования проверить насыщение пула при >16 узлах, приоритет и резерв допуска. Manager и producer требуют согласования.
 
-M1-10 READ_ONLY — ограниченно принят владельцем H49/#703: GUI reconnect/catalog refresh, bounded HOME 9/9 disk pins, 3 Manager/11 targets, exact Qwen slot2 0/0/1, same target/instance, journal 0, neighbor projections unchanged, coherent post-refresh revision. Loaded source attestation NOT AVAILABLE, independent automated GUI trace NOT RUN, не считать их PASS. [H49 evidence](../reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/home_web39_20261129.md). Не повторять уже принятый ручной сценарий без причины; новые recovery races и оба порядка запуска — другой scope. M1-09 (broad CI/package), M1-11 (real inference), M1-12 (joint) OPEN; usage M1-05 PARTIAL. Матрица: reports/CHATGPT-WUA-COLIBRI-MVP1-MATRIX-20261123-001/. FULL S1 RAW hosted, general smoke checkout и packaging не объявлять PASS.
+M1-10 READ_ONLY · [H49 №703](../reports/CODEX-WUA-COLIBRI-M1-10-FINAL-20261129-002/home_web39_20261129.md) ограниченно принят владельцем. HOME 9/9, GUI reconnect/refresh. Нет аттестации сборки и независимой GUI-трассы. Не повторять без причины. Гонки восстановления проверять отдельно. M1-09/11/12 OPEN, M1-05 PARTIAL. Матрица reports/CHATGPT-WUA-COLIBRI-MVP1-MATRIX-20261123-001/. FULL S1 RAW hosted, общий checkout и упаковка не получили полного PASS.
 
-OWNER GUI WEB44 historical bounded PASS: both startup orders, 7 local +7 API, 2 READY, manual/auto recovery as recorded [GUI report](../reports/WEB44-GUI-20261203-001/report.md). WEB46 OWNER bounded CPU/CUDA KAT REAL, history restart/category/archive, per-chat selection and switch during generation PASS; actual decode metrics missing, choppy stream, parallel overlap/stop/reconnect/loaded source/full physical acceptance OPEN. Observations not independent loaded-build proof. Earlier H62 general LIVE HOLD revoked by OWNER 04.12; remaining gates separate. OWNER 11.12: 3 Manager (HOME/Server77 online, WORK VPN offline), 7 слотов; Server77 Qwen CPU slot2 и KAT CUDA slot3 active. После ручного refresh Qwen CPU REAL ответ в том же чате сохранён (16,10 с, TTFT8,85, usage65+31=96, decode tok/s нет). EVM «Только каталог»/«Генерация пока недоступна», индикаторы расходятся; auto-refresh и metrics OPEN. `EVT-WUA-WEB49-OWNER-EVM-ROADMAP-20261211` в №06.
+[WEB44](../reports/WEB44-GUI-20261203-001/report.md) · оба порядка старта, ручное и автоматическое восстановление. WEB46 · владелец проверил CPU/CUDA, историю, категории и переход между чатами во время ответа. 11.12 · Qwen CPU после refresh ответил, история сохранена, EVM расходится с результатом. Метрики, автообновление, плавность потока, параллельность, Stop, reconnect и полная проверка загруженной сборки открыты. Замеры и состав узлов — №06 EVT-WUA-WEB49-OWNER-EVM-ROADMAP-20261211.
 
 ### Облачный чат / H44 и H45
 
@@ -64,7 +44,7 @@ External API E1: H66 shared editor/template CRUD, protected DPAPI/native OAuth, 
 
 ### Shared local plan / coordination gate
 
-34.1_Общий план развития WUA и Colibri — единственный физический канон HOME. PLAN_READ HOME 16.12.2026 00:44 +05 SHA e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954, both MVP1 IN_PROGRESS unchanged. LOCAL-PLAN-01 before TASK/значимый результат/closeout, helper lock/CAS only own row; archive after both ACCEPTED. №34.1/34.1.1 local-only, no publish/copy/force add. GitHub-first GPT/GPT_2_local, owner merge main; no stash/reset/clean on dirty overlap. №08/18.
+34.1_Общий план развития WUA и Colibri — единственный физический канон HOME. PLAN_READ HOME 21.12.2026 22:21 +05 SHA e153cd3519b6f52619485fb08d354f328903baf399337b25b64a22844ccb8954, both MVP1 IN_PROGRESS unchanged. LOCAL-PLAN-01 before TASK/значимый результат/closeout, helper lock/CAS only own row; archive after both ACCEPTED. №34.1/34.1.1 local-only, no publish/copy/force add. GitHub-first GPT/GPT_2_local, owner merge main; no stash/reset/clean on dirty overlap. №08/18.
 
 ### Открытые продолжения, которые нельзя потерять
 
@@ -83,7 +63,7 @@ OWNER GO 12.12.2026: одна рабочая версия, STANDARD — осно
 
 1. H73/H74: исходные RED сохранены, исправление #777 e3a9be06 independent PASS 125/125, owner main merge подтверждён; контроль AST и N08 пройдены. Остаточные context fixture, loopback M16/Origin, TEST GET mkdir, symlink/POSIX и полная приёмка по №05/36.5. CI №784 пройден. Old RAW не мигрировать; не повторять идентичные тесты без причины. [WEB49 review](../reports/H74-publication-authority-fix/review_web49.md).
 2. Сверить E1 в STANDARD (общий конструктор, карточки, имя GigaChat 4, статусы), отдельно local EVM: auto-refresh, Manager/slot/admission и metrics. Basic OWNER cloud/local answers PASS, не повторять ради ответа. Residual identity/terminal/history/usage/status, paid отдельно (H66 2/2 used), UNKNOWN no retry, atomic Manager admission. Stream/reasoning/deployment-ID, queue/stop/reconnect, telemetry — отдельные FOLLOWUP. Затем совместный MVP1; далее №37 §5 и №43.
-3. №08/18/000 — один раз получить 30 задач и дать стартовый доклад по №37/34.1/34. H-CHATGPT-000032 · CHATGPT-WUA-START-TEST-REGISTRY-20261212-001 — в докладе указать строку «Тесты» по №36.4. Вход нового чата, автопополнение и аудит архитектуры OPEN. Число зарегистрированных пар ID сверять в полном реестре №05. Документация №08/40/18/000 обновлена №737–739, №36.1 сокращается без изменения норм, независимая приёмка открыта. Технический PASS по редактуре не присваивать. OWNER 12.12 — STANDARD и тесты (CHATGPT-STANDARD-TEST-POLICY-20261212-001), затем проверка интеграции #781 e2f9db7, итог №784 выше. Лимиты расходов и итераций платных многошаговых задач PLANNED в №20/43.3, простой запрос от них не зависит. Общие локальные правила WUA/Colibri согласуются отдельно.
+3. При входе №08/18/000 — 30 задач, сверка №37/34.1/34, строка «Тесты» по №36.4. H-CHATGPT-000032 · CHATGPT-WUA-START-TEST-REGISTRY-20261212-001. Автопополнение, аудит архитектуры и независимая проверка правил открыты. Контроль пар ID по №05. Редактура не даёт технического PASS. CHATGPT-STANDARD-TEST-POLICY-20261212-001 действует. Лимиты расходов и итераций платных многошаговых задач PLANNED в №20/43.3, простой запрос от них не зависит. Локальные правила WUA/Colibri согласуются отдельно.
 
 **Обслуживание №34:** после значимого результата заменять состояние, завершённое оставлять лишь как зависимость NEXT. Перед вытеснением проверить адрес сохранения уникального факта, активного OPEN и правила; history №05/06/reports по ID, архитектура — профиль. Цель 15–25 тыс. символов, абсолютный предел 50 тыс.; измерить при входе/обновлении/closeout по №18, зафиксировать DOC SIZE HOLD/OPEN при превышении. История: 30 кратких TASK один раз при входе в новый WEB-чат через выборку №08/18; затем только адресно, не читать архивы целиком.
 
@@ -95,100 +75,100 @@ WEB44 prior full snapshot: [#754 / №34](https://github.com/maxrus82gm-svg/ag_l
 
 Полный неизменённый №34 до уплотнения: [GPT@bbb08e3b](https://github.com/maxrus82gm-svg/ag_llm/blob/bbb08e3b9fdb3720c5e051219a628be95edfd39c/Документация/34_TACTICAL_CONTEXT.md), blob a825f6ffca2efe5d14da716f9807b42f507a1145. Все прежние факты, даты, исходные ссылки и формулировки доступны по точной ревизии; не считать их текущими. 10 явных FOLLOWUP-ID проверены по постоянному №05 и сохранены выше. Более ранний снимок 74 051 символ: reports/CHATGPT-WUA-DOC-CONTINUITY-20261117-001/preservation/34_TACTICAL_CONTEXT_before.md, main@70870380fc2828087f785357eeb70c0ac343da9f (#641). Ниже сохранённые прежние адреса для совместимости; обычный вход заканчивается до этого раздела.
 
-Ниже только адреса прежних заголовков; они **не являются текущими указаниями**. Полная неизменённая редакция: [исходный документ](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md), Git blob `f98eef2f0aa649896db6417e7f7e480e2aa66d47`. История и исходные свидетельства остаются доступными по точной ревизии, №05/06 и TASK ID.
+Ниже только адреса прежних заголовков; они **не являются текущими указаниями**. Полная неизменённая редакция: [исходный документ](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md), Git blob `f98eef2f0aa649896db6417e7f7e480e2aa66d47`. История и исходные свидетельства остаются доступными по точной ревизии, №05/06 и TASK ID.
 
 ## CURRENT 26.11.2026 — H44 / #674 OWNER LIVE RESTART BOUNDED PASS
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L3).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L3).
 
 ## CURRENT 24.11.2026 — WORKSPACE-ISOLATION-01 / #673 (LOCAL MIGRATION)
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L7).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L7).
 
 ## CURRENT 24.11.2026 — WUA #671 M1-10 PREPARED / NOT LIVE
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L11).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L11).
 
 ## CURRENT 24.11.2026 — WUA #670 verified scoped GitHub Actions SUCCESS
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L15).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L15).
 
 ## CURRENT 24.11.2026 — WUA #669 S2 SHA-pinned guard file in CI sparse checkout
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L19).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L19).
 
 ## CURRENT 24.11.2026 — WUA #668 hosted CI SDK mcp 2.2.0 requirement
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L23).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L23).
 
 ## CURRENT 24.11.2026 — WUA #667 hosted CI Windows checkout long-path fix
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L27).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L27).
 
 ## CURRENT 24.11.2026 — WUA #666 S1/S2/D8 offline closure; hosted CI awaiting result
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L31).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L31).
 
 ## CURRENT 23.11.2026 — Colibri MVP1 independent acceptance matrix / #665
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L35).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L35).
 
 ## CURRENT 23.11.2026 — Colibri MVP1 interrupted Run Store / manual review
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L39).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L39).
 
 ## CURRENT 23.11.2026 — Colibri MVP1 OS owner lease and recovery
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L43).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L43).
 
 ## CURRENT 23.11.2026 — Colibri MVP1 Windows safety PRE-LIVE
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L47).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L47).
 
 ## CURRENT 23.11.2026 — Colibri MVP1 readiness / 2 fake Manager / stream batching
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L51).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L51).
 
 ## CURRENT 22.11.2026 — Colibri MVP1 dynamic EVM + ordinary Chrome
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L55).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L55).
 
 ## CURRENT 22.11.2026 — Colibri MVP1 unified Turn backend
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L59).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L59).
 
 ## CURRENT 22.11.2026 — Colibri MVP1 transport baseline
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L63).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L63).
 
 ## CURRENT 22.11.2026 — нижние раскрыватели
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L71).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L71).
 
 ## CURRENT 22.11.2026 — sidebar inline / disclosure
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L75).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L75).
 
 ## CURRENT 22.11.2026 — OWNER TEST GUI PASS
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L79).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L79).
 
 ## CURRENT 22.11.2026 — компактный sidebar
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L83).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L83).
 
 ## OWNER GO 22.11.2026 — межпроектная работа
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L88).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L88).
 
 ## CURRENT / 18.11.2026 — REGISTERED WORKSPACE GIGACHAT REPAIR IMPLEMENTED; OWNER GUI / CI OPEN
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L94).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L94).
 
 ## CURRENT / 17.11.2026 — STANDARD OWNER GUI WORKS FOR PERSONAL GIGACHAT; WORKSPACE FAIL; DOC №18
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L102).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L102).
 
 ## CURRENT / 17.11.2026 — H43 PERSONAL ACCOUNT RECOVERED / OWNER GO / REAL MODEL HOLD
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L110).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L110).
 
 ## PREVIOUS / 17.11.2026 — H43 LEGACY RECOVERY: LOCAL REPAIR PARTIAL / REAL HOLD
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L116).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L116).
 
 ## CURRENT / 17.11.2026 — H42 SOURCE REVIEW / БЛОК 1 WAITING
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L126).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L126).
 
 ## Цель и фактическая точка
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L138).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L138).
 
 ## Последние пять задач и доказательная граница
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L144).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L144).
 
 ## Наблюдения владельца 17.11 — не выдавать за инженерную независимую приёмку
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L155).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L155).
 
 ## Что открыто и критерии
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L163).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L163).
 
 ## Ближайшее продолжение
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L175).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L175).
 
 ## Навигация и архив
-[Исторический фрагмент](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F/34_TACTICAL_CONTEXT.md#L181).
+[Архив](https://github.com/maxrus82gm-svg/ag_llm/blob/861c7df4f48704eb9874a0bdaa0f30f6547ce21d/Документация/34_TACTICAL_CONTEXT.md#L181).

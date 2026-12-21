@@ -6,7 +6,7 @@
   "title": "Выделить маршруты подключений и карточек моделей из web_alarm/server.py с сохранением HTTP-контрактов",
   "date": "2026-12-21",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PASS / WEB_58 · №1175, перенос маршрутов OFFLINE. Три Windows workflow успешны, 115/148 ID проверены независимо, 4 080 пар dispatch и 81 пара HTTP совпали. ROUTES-LOOPBACK-01 открыт.",
   "sources": {
     "assignment": {
       "path": "reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/report.md",
       "sha256": "03608bb086c3f30ecf046f9fe4bb08f66d466a7c8740858db19eed9a4b90ee07"
+    },
+    "review": {
+      "path": "reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/review_web58.md",
+      "sha256": "7618552f1785b092c82b01accb2caf62b73c115039e864b4001376c168005454"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "SOL-WUA-SERVER-MODEL-ROUTES-20261221-001",
+      "history_id": "H-CODEX-000096",
+      "agent": "codex",
+      "title": "Выделить маршруты подключений и карточек моделей из web_alarm/server.py с сохранением HTTP-контрактов",
+      "date": "2026-12-21",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/handoff_task.md",
+          "sha256": "dbb8f26ee3438522cdcf3036fde94dd54b7853323b32de4b4f5ec6dc4b70434e"
+        },
+        "report": {
+          "path": "reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/report.md",
+          "sha256": "03608bb086c3f30ecf046f9fe4bb08f66d466a7c8740858db19eed9a4b90ee07"
+        }
+      }
+    }
+  ]
 }
