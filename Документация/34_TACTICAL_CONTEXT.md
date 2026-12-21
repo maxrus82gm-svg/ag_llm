@@ -2,15 +2,15 @@
 
 **04.12.2026 — OWNER-DEC-TEMP-BLOCK-20261204-001 / TEMP-BLOCK-01:** канон №000, BLOCK-READ at entry/TASK/finish/merge, no new artificial block without explicit consent. Обновление 17.12. LEGACY-LIVE-01 OPEN по №13. LEGACY-CAPACITY-01, LEGACY-H62-DIALOG-01 и LEGACY-WAPI-01 проверены и перенесены в №06. General LIVE HOLD revoked; CAPACITY telemetry-only; auth/identity/idempotency/atomic Manager admission/TEST isolation retained. Full audit OPEN; historical H62 OFFLINE PASS not current gate. See №05/06 and Блокировка.md.
 
-**22.12.2026 · WEB_58 · H-CHATGPT-000049.** Ждём сдачу Сола и приёмку. По №37 на шаге 2 проектируем агентскую систему, после шага 3 приступаем к реализации.
+**22.12.2026 · WEB_58 · H-CHATGPT-000049.** После приёмки по №37 проверяем восстановление ответа. На шаге 2 замеряем открытие чатов и проектируем агентов. После шага 3 по профилям и моделям начинаем реализацию.
 
 **WEB_58 · H-CHATGPT-000048.** [Два итога Джипика](../reports/CHATGPT-WUA-GIPIK-SUMMARIES-20261221-001/report.md) на разборе. Фоновые запуски не изменены.
 
 **WEB_58 · 21.12.2026 · H-CHATGPT-000047.** Одна задача — один коммит. №06.1 до итога ведём локально. Джипик публикует обе очереди раз в три часа. Номер определяем по GitHub без HOME. Сверить историю main/GPT/Gipik по DOC-COMMIT-01 до и после отправки. [Проверки](../reports/CHATGPT-WUA-GIT-NUMBER-20261221-001/report.md).
 
-**WEB_58 · 21.12.2026 · этап 3 оптимизации.** H-CODEX-000096 · `SOL-WUA-SERVER-MODEL-ROUTES-20261221-001` · [проверка H96](../reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/review_web58.md) · №1175 `4c7f2e2ace30331a373d2557a74df83e5ecc2e31`. Перенос проверен OFFLINE. HTTP и доступ остаются в server.py, маршруты подключений и карточек в model_routes.py, ApiError и валидаторы в api_request.py. Карта №01 и №36. Windows 3/3, плановый пропуск WA4-A focused + full. Совпали 77 сценариев Сола, 4 080 пар dispatch и 81 пара HTTP у WEB. Из 148 тестов 115 проверены независимо. FOLLOWUP-WUA-H96-LOOPBACK-001 · WinError 10053 до ответа 403 остаётся без установленной причины. Запись №06 EVT-WUA-H96-ROUTES-20261221. В main. [Оценка маршрутов задач и восстановления](План%20оптимизации%20кода.md) не назначена.
+**WEB_58 · этап 3.** H-CODEX-000096 · [проверка H96](../reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/review_web58.md) · №1175 в main, PASS OFFLINE. Карта №01/36. Матрицы 77/77, WEB 4 080 пар dispatch, 81 пара HTTP. FOLLOWUP-WUA-H96-LOOPBACK-001 OPEN. Ответ 403 подтверждён, причина первого 10053 неизвестна.
 
-**Предыдущие этапы.** UI H93 в main, открыта сверка подготовки CI. H94 и H-CODEX-000095 PARTIAL. Аудит окончен. Три журнала A сохранены на HOME. Не продолжать массовую очистку. Открыты FOLLOWUP-WUA-H93-CI-001, FOLLOWUP-WUA-WA4O-TITLE-001, FOLLOWUP-WUA-CLAUDE-CARD-ID-001. Новые сдачи — по общему №000.
+**22.12.2026 · H-CODEX-000097 · PARTIAL.** [проверка H97](../reports/SOL-WUA-OPTIMIZATION-FINAL-20261221-001/review_web58.md) · Сильвер разрешил main → GPT и WAITING Claude. Два №1202 учтены по SHA, счётчики 49/10/97. Подготовка H93 проверена, архивы H94–95 сохранены. Очистку не продолжать. Сверить Windows CI на точном SHA с WA4-O, Safety, RealCards и ModelDiagnostics. №06 EVT-WUA-H97-OPTIMIZATION-20261222. Назначений нет.
 
 **Чат и EVM в STANDARD.** H89/H90 REVISE, H91/H92 PARTIAL. №13 — неизвестное окно. №02/CASE-04 и №15/CASE-10 по скорости отложены. №32 — каждый успешный ответ начинает новые 30 суток, подтверждение изменившихся условий из чата. Открыты индикация EVM и локальный маршрут. По №37 нужны проверки в Chrome и Edge. Сохранять замечания №01–32 и первые отказы, адреса в №05/06 и №36.5.
 

@@ -23,6 +23,8 @@
 
 **Одновременная запись.** Проверка ожидаемого SHA защищает только целевую ветку. Два автора в разных ветках могут выбрать одно число между проверками. Если известно о параллельной отправке, дождитесь её результата и пересчитайте номер. При новом дубле, пропуске или неполных данных сохраните подготовленный пакет и сообщите владельцу, какие ветки, номера и SHA требуют сверки. Не переписывайте опубликованную историю и не выпускайте пустой исправительный коммит.
 
+**Сверенное совпадение №1202 · решение Сильвера 22.12.2026.** В разных ветках от №1201 опубликованы [план №37 в GPT](https://github.com/maxrus82gm-svg/ag_llm/commit/9970adca813e829ee19a57c0eed512b75f4a5ca8) и [H97 в main](https://github.com/maxrus82gm-svg/ag_llm/commit/e8b798ed81b42283083d61c49c06a1adddac2ad0). Оба SHA сохранены [техническим слиянием в GPT](https://github.com/maxrus82gm-svg/ag_llm/commit/6a7988614c2861c08783c2e0f3b701ff39c09390). В ссылке на №1202 всегда указывайте SHA. Только эта пара занимает одну позицию в последовательности. Любой другой SHA с №1202 и любой новый дубль требуют сверки. Проверка по всем родителям трёх веток остаётся обязательной, в том числе когда изменения ещё не приняты в main.
+
 ### Пример проверки через Git
 
 Участник с разрешённым доступом к полной копии Git после Fetch может использовать `next_number(heads)`. Передайте словарь с ключами `main`, `GPT`, `Gipik` и полными SHA, только что полученными с GitHub. Пример читает историю без изменения веток. При недостающих объектах сверьте её напрямую на GitHub. Джипик выполняет шаги выше через GitHub без локального запуска. Число 1199 в расчёте задаёт начало проверяемого диапазона.
@@ -47,6 +49,10 @@ def next_number(heads):
         raise ValueError("Неполная история")
     git("merge-base", "--is-ancestor", base, heads["main"])
     rows = git("log", "--no-merges", "--format=%H %s", *heads.values(), "^" + base)
+    accepted_1202 = {
+        "9970adca813e829ee19a57c0eed512b75f4a5ca8",
+        "e8b798ed81b42283083d61c49c06a1adddac2ad0",
+    }
     numbers = {}
     for row in rows.splitlines():
         sha, _, subject = row.partition(" ")
@@ -54,6 +60,10 @@ def next_number(heads):
         if not match:
             raise ValueError(("Нет рабочего номера", sha))
         number = int(match[1])
+        if number == 1202 and sha not in accepted_1202:
+            raise ValueError(("Неизвестный SHA для №1202", sha))
+        if number == 1202 and number in numbers:
+            continue
         if number <= 1198 or number in numbers:
             raise ValueError(("Повтор номера", number, numbers.get(number), sha))
         numbers[number] = sha
