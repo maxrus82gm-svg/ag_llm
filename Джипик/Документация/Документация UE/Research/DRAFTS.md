@@ -583,3 +583,15 @@ _Черновики 21.12, 04:30 и 05:30 ЕКБ сведены после [по
 
 ### 21.12.2026 · 09:30 ЕКБ · BP-03 · Повторная сверка
 [Чистовой результат](COVERAGE.md#bp-03-k2-context-reviewed) объединяет проходы 07:30 и 08:30. Оба исходных черновика сохранены; ранняя оговорка о недоступности 5.9 уточнена в карте охвата. Живых наблюдений не добавлено.
+
+<a id="bp-03-k2-palette-vs-context"></a>
+### 21.12.2026 · 10:30 ЕКБ · BP-03 · Палитра K2 не заменяет меню от пина
+
+| Версия источника | Палитра | Контекстное меню |
+|---|---|---|
+| 5.8 | [MakePaletteMenu](https://dev.epicgames.com/documentation/unreal-engine/API/Editor/Kismet/FBlueprintActionMenuUtils/MakePaletteMenu?application_version=5.8) | [MakeContextMenu](https://dev.epicgames.com/documentation/unreal-engine/API/Editor/Kismet/FBlueprintActionMenuUtils/MakeContextMenu?application_version=5.8) |
+| 5.9 | [MakePaletteMenu](https://dev.epicgames.com/documentation/unreal-engine/API/Editor/Kismet/FBlueprintActionMenuUtils/MakePaletteMenu?lang=en-US) | [MakeContextMenu](https://dev.epicgames.com/documentation/unreal-engine/API/Editor/Kismet/FBlueprintActionMenuUtils/MakeContextMenu#parameters) |
+
+- В обеих версиях палитра принимает `FBlueprintActionContext`, `UClass* FilterClass` и выходной построитель. Epic описывает контекст палитры через Blueprint, а ненулевой `FilterClass` ограничивает список членами заданного класса. Правила включения унаследованных/добавленных расширениями действий здесь не раскрыты; `nullptr` не обещает полноты реестра или доступности пункта в любом графе.
+- Меню графа принимает тот же тип контекста и построителя, но вместо указателя на класс имеет `bIsContextSensitive` и числовой `ClassTargetMask`. Контекст описан через Blueprint, граф и пин; расшифровки битов нет. Описание с упоминанием `SelectedProperties` не вводит дополнительный параметр: его нет в опубликованных сигнатурах. Не приравнивать фильтр палитры к маске меню, классу Blueprint или типу выбранного пина.
+- **Минимальная матрица, не выполнена:** в одном Actor Event Graph на одной сборке сравнить две ветки наблюдения: палитра с пустым и с одним фиксированным фильтром класса; меню без перетаскивания и меню из типизированного пина при неизменных настройках. Записывать поверхность, условия и наблюдавшийся пункт отдельно; для конкретной пары пинов ответ схемы остаётся отдельным. Переносить результат между 5.8/5.9 нельзя. Сверка по документации, 22/50; запуски и счётчики без изменений.
