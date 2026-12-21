@@ -1,0 +1,40 @@
+{
+  "task_id": "SOL-WUA-OPTIMIZATION-FINAL-20261221-001",
+  "history_id": "H-CODEX-000097",
+  "history_record": "reports/SOL-WUA-OPTIMIZATION-FINAL-20261221-001/task_record.json",
+  "result": "ROTATED",
+  "block1": "WAITING",
+  "block1_1": "FILLED",
+  "outside_slots_byte_equal": true,
+  "claude_card_byte_equal": true,
+  "steps": [
+    {
+      "name": "check",
+      "result": "OK"
+    },
+    {
+      "name": "dry-run",
+      "result": "DRY RUN OK"
+    },
+    {
+      "name": "apply",
+      "result": "ROTATED"
+    },
+    {
+      "name": "readback",
+      "result": "OK"
+    }
+  ],
+  "card_sha256": "60ae27647b461621b3ac5eeb51fe1204f5bd66e30aaa223fccd24f6c07aa7cf4",
+  "history_readback_exit": 0,
+  "sources": {
+    "assignment": {
+      "path": "reports/SOL-WUA-OPTIMIZATION-FINAL-20261221-001/handoff_task.md",
+      "sha256": "99edc97c75d0bb96a7d6a742e759ba136930630a3a44f28935083bc56e648f43"
+    },
+    "report": {
+      "path": "reports/SOL-WUA-OPTIMIZATION-FINAL-20261221-001/report.md",
+      "sha256": "4d846fc94ad4ee0a1f166bad303774e77fe9156e050096d1877fb5402634568b"
+    }
+  }
+}
