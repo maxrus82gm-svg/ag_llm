@@ -1,0 +1,51 @@
+{
+  "task_id": "SOL-WUA-ARCHIVE-OPTIMIZATION-AUDIT-20261220-001",
+  "history_id": "H-CODEX-000095",
+  "status": "PARTIAL",
+  "source": "8f3ab64750345bce713cd52ddb37597afefd2714",
+  "local_audit_manifest_sha256": "fa98c4dee3daf96300ea8ea589a895a4c78f5402c0e11be23c7dc447fa663a84",
+  "files": {
+    ".gitattributes": {
+      "bytes": 63,
+      "sha256": "ec0108f0654e0c64fe7254959ffb6cab88774038d04b3d1f6fafd3b1a1eff718"
+    },
+    "handoff_task.md": {
+      "bytes": 24681,
+      "sha256": "b9382585c056aff86800b34bda50ea3108f16164fabeff21f649380fba31bdc0"
+    },
+    "report.md": {
+      "bytes": 3519,
+      "sha256": "ffee3947585ba941f020557aebd2b2d5c38c32b24ab59ca293dbe4c88c9d2d9a"
+    },
+    "review_web57.md": {
+      "bytes": 5405,
+      "sha256": "9ab83e1e547dc73aeb3bfe5cf671a1d6710656f817f921eb11ee370a01511dea"
+    },
+    "task_record.json": {
+      "bytes": 2176,
+      "sha256": "c91e6bcf428d4bc2ef1c315eae4ceb3e9ae2812776a6c1653118574c27d01e10"
+    }
+  },
+  "checks": {
+    "report_scope": {
+      "passed": 5,
+      "total": 5
+    },
+    "tools_including_scope": {
+      "passed": 124,
+      "total": 125,
+      "failure": "tools.test_task_slot_rotate.RealCards.test_real_cards_are_valid",
+      "baseline": "Claude NO_TASK_ID"
+    },
+    "case_A": {
+      "baseline": 347,
+      "experiment": 344,
+      "retained_local": 3,
+      "sha256": {
+        "reports/CODEX-WUA-STANDARD-GRACEFUL-EXIT-SESSION-RECOVERY-001/evidence/amendment_instances.txt": "248595b86a49a238db68e5d995cfde20ed933cee86c38e1b7ee674498d4f5220",
+        "reports/CODEX-WUA-STANDARD-GRACEFUL-EXIT-SESSION-RECOVERY-001/evidence/amendment_js.txt": "ba184a78b8a87e5b052e5a6272806648c0fabbd6d3b3057bb2ce7024fa8a6590",
+        "reports/CODEX-WUA-STANDARD-GRACEFUL-EXIT-SESSION-RECOVERY-001/evidence/amendment_js_initial.txt": "ef99b185c6c32e304ea2575693420c0dcff284034eb2ddc6370457dac7e02cb8"
+      }
+    }
+  }
+}

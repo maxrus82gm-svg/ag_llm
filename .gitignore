@@ -68,3 +68,17 @@ logs/
 /reports/_transfer/
 /reports/*/evidence/
 # Existing _ultra_agent_test/ ignore also covers local worktrees and scratch.
+
+# Generated per-task runs. Keep permanent tests, inputs, and issues/<ID>/ visible.
+/reports/*/runs/
+/reports/*/screenshots/
+/reports/*/traces/
+/reports/*/raw/
+
+# Preserve visibility of fixtures and sources in the six pre-existing runs trees.
+!/reports/CODEX-WUA-0-MCP-CHATGPT-V2RAY-INTEGRATION-001/runs/
+!/reports/CODEX-WUA-0-MCP-NOTCP-NPFS-001/runs/
+!/reports/CODEX-WUA-0-PROXY-ENGINE-SNAPSHOT-001/runs/
+!/reports/CODEX-WUA-0-SINGBOX-SOURCE-REVIEW-001/runs/
+!/reports/CODEX-WUA-0-STRICT-ADMISSION-CONTRACT-001/runs/
+!/reports/CODEX-WUA-0-V2RAY-BROKER-OFFLINE-001/runs/
