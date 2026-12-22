@@ -3,7 +3,6 @@ import functools
 import http.client
 import http.server
 import io
-import time
 import json
 import os
 from contextlib import contextmanager
@@ -11,19 +10,25 @@ from pathlib import Path
 import struct
 import subprocess
 import sys
+import threading
+import time
 from unittest.mock import patch
 
 import test_web_alarm_chat_recovery as h
 from web_alarm import chat_recovery_writer as rw
 
 
+trace_lock = threading.Lock()
+
+
 def observe(cls, name, side):
     call = getattr(cls, name)
+
     @functools.wraps(call)
     def track(self, *args, **kw):
         def mark(event, status=None):
             port = self.server.server_address[1] if side == 'server' else self.port
-            with open(os.environ["H87_TRACE"], "a", encoding="ascii") as out:
+            with trace_lock, open(os.environ["H87_TRACE"], "a", encoding="ascii") as out:
                 print(time.monotonic_ns(), os.getpid(), side, port, name, event, status, file=out)
         mark("begin", args[0] if args and name in ("request", "send_response") else None)
         try:
@@ -34,6 +39,8 @@ def observe(cls, name, side):
         mark("end", getattr(reply, "status", None))
         return reply
     setattr(cls, name, track)
+
+
 for name in ("request", "getresponse"):
     observe(http.client.HTTPConnection, name, "client")
 for name in ("send_response", "end_headers", "handle_one_request"):

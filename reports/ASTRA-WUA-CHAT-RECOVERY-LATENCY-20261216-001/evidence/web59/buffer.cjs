@@ -13,7 +13,8 @@ const child=spawn(wid==='chrome'?'C:/Program Files/Google/Chrome/Application/chr
  '--window-size=1600,1300','--user-data-dir='+profile,'--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','about:blank'
 ],{windowsHide:true,stdio:['ignore','ignore','pipe']});
 let ws,id=0,sessionId,step='start',posts=0;
-const pending=new Map();
+const pending=new Map(),requests=new Set(),failures=[];
+let ok=0,icons=0;
 const pause=t=>new Promise(r=>setTimeout(r,t));
 const timer=setTimeout(()=>{console.log('deadline',step);child.kill();process.exit(2)},90000);
 function call(method,params={},session=sessionId){
@@ -25,14 +26,24 @@ function call(method,params={},session=sessionId){
 }
 function onmessage({data}){
   const payload=JSON.parse(data);
+  const p=payload.params;
   if(payload.method==='Network.requestWillBeSent'){
-    const {request}=payload.params;
-    if(request.method==='POST'&&new URL(request.url).pathname.endsWith('/turns'))posts++;
+    if(p.request.method==='POST'&&new URL(p.request.url).pathname.endsWith('/turns'))posts++;
+    requests.add(p.requestId);
+    console.log('CLIENT',p.timestamp,p.requestId,p.request.method);
   }
-  if(['Network.requestWillBeSent','Network.responseReceived','Network.loadingFailed'].includes(payload.method)){
-    const p=payload.params;
-    console.log('CLIENT',p.timestamp,p.requestId,p.request?.method||p.response?.status||p.errorText);
+  if(payload.method==='Network.responseReceived'){
+    const {origin,pathname}=new URL(p.response.url);
+    const local=origin===new URL(url).origin;
+    const icon=local&&pathname==='/favicon.ico';
+    const code=p.response.status;
+    console.log('CLIENT',p.timestamp,p.requestId,icon?'favicon.ico':'page',code);
+    if(!requests.delete(p.requestId)||!local)failures.push('unmatched');
+    if(code===200)ok++;
+    else if(icon&&code===404)icons++;
+    else failures.push([code,p.type,pathname.split('/').at(-1).replace(/[a-f0-9]{16,}/gi,'ID')]);
   }
+  if(payload.method==='Network.loadingFailed')failures.push([p.requestId,p.errorText]);
   const task=pending.get(payload.id);
   if(task){pending.delete(payload.id);payload.error?task.fail(new Error('protocol')):task.ok(payload.result)}
 }
@@ -95,7 +106,9 @@ async function test(){
   if(!(await call('Target.closeTarget',{targetId:tab})).success)throw Error('close');
   await open(false);
   await copy('reopen',main);
-  if(posts)throw Error('unexpected generation');
+  for(let i=0;requests.size&&i<30;i++)await pause(100);
+  console.log('HTTP',phase,'200',ok,'favicon.ico 404',icons,'pending',requests.size,'errors',JSON.stringify(failures));
+  if(!ok||requests.size||failures.length||posts)throw Error('unexpected page traffic');
   console.log('VIEW',phase,'POST',posts);
 }
 test().catch(err=>{console.error('failed at',step,err);process.exitCode=1}).finally(async()=>{
