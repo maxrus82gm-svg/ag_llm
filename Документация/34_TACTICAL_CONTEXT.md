@@ -4,20 +4,20 @@
 
 **WEB_59 · H-CHATGPT-000050.** DOC-TASK-LABEL-01 · после сигналов крупная метка с TASK ID, HISTORY ID при наличии и статусом. [Правило](../reports/CHATGPT-WUA-TASK-LABEL-20261222-001/report.md).
 
-**WEB_59 · H-CODEX-000087 · 22.12.2026.** [Источник и №37.301](../reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/review_web59.md) и [№37.302](../reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/review_web59_302.md) PASS OFFLINE · №46 PR-203. CI 51042100069. Тесты WEB ждут независимой проверки. Далее №37.303, два окна, затем 304. По H-CHATGPT-000049 замеры открытия и проектирование агентов параллельно, затем профили и модели, реализация агентов. Chrome основной, Edge контрольный.
+**WEB_59 · 22.12.2026 · [H-CHATGPT-000051](../reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/report.md) PARTIAL.** CHATGPT-WUA-PRE-AGENTS-20261222-001 · код GPT №1220, WUA 666 852/852. №37.301–303, 305–306, 401–402 приняты OFFLINE, №46. По 304 независимо проверить исправление трёх GET и тесты WEB. По 403 открыты развёртывания и расход, по 404 очередь и статистика CPU/CUDA через Client. **СТОП до обсуждения идей Сильвера.** Параллельное проектирование по H-CHATGPT-000049 отменено. №37.801–802 не начинать. Назначений нет. Chrome основной, Edge контрольный.
 
 **WEB_58 · H-CHATGPT-000048.** [Два итога Джипика](../reports/CHATGPT-WUA-GIPIK-SUMMARIES-20261221-001/report.md) на разборе. Фоновые запуски не изменены.
 
 **WEB_58 · 21.12.2026 · H-CHATGPT-000047.** Одна задача — один коммит. №06.1 до итога ведём локально. Джипик публикует обе очереди раз в три часа. Номер определяем по GitHub без HOME. Сверить историю main/GPT/Gipik по DOC-COMMIT-01 до и после отправки. [Проверки](../reports/CHATGPT-WUA-GIT-NUMBER-20261221-001/report.md).
 
-**WEB_58 · этап 3.** H-CODEX-000096 · [проверка H96](../reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/review_web58.md) · №1175 в main, PASS OFFLINE. Карта №01/36. Матрицы 77/77, WEB 4 080 пар dispatch, 81 пара HTTP. FOLLOWUP-WUA-H96-LOOPBACK-001 OPEN. Ответ 403 подтверждён, причина первого 10053 неизвестна.
+**WEB_58 · этап 3.** [H-CODEX-000096](../reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/review_web58.md) · №1175 PASS OFFLINE. Матрицы 77/77, 4 080 пар dispatch, 81 пара HTTP. FOLLOWUP-WUA-H96-LOOPBACK-001 · при повторе сохранить обе стороны, у старого 10053 неполная трасса.
 
 **22.12.2026 · WEB_59 · H-CODEX-000097 PASS OFFLINE.** [H97](../reports/SOL-WUA-OPTIMIZATION-FINAL-20261221-001/review_web59.md) · №1203, Windows 50989201848, 637/637. WA4-O, Safety, RealCards и DPAPI подтверждены. №1204 обе карточки WAITING. Архивы сверены, очистку не продолжать. №06 EVT-WUA-WEB59-H97-20261222. Назначений нет.
 
-**Чат и EVM в STANDARD.** H89/H90 REVISE, H91/H92 PARTIAL. №13 / CASE-11 PASS OFFLINE, Chrome и Edge 6/6. №02/CASE-04 и №15/CASE-10 по скорости отложены. №32 — каждый успешный ответ начинает новые 30 суток, подтверждение изменившихся условий из чата. Открыты индикация EVM и локальный маршрут. По №37 нужны проверки в Chrome и Edge. Сохранять замечания №01–32 и первые отказы, адреса в №05/06 и №36.5.
+**STANDARD.** H89/H90 REVISE, H91/H92 PARTIAL. №13 / CASE-11 PASS OFFLINE, Chrome и Edge 6/6. №32 — каждый успешный ответ начинает новые 30 суток, подтверждение изменившихся условий из чата. Открыты индикация EVM и локальный маршрут. Замечания №01–32, первые отказы, отложенные №02/15 и повторные проверки — №05/06 и №36.5.
 
-- H84–H87 · два окна, F5 и скорость полной истории без повторной генерации. FOLLOWUP-WUA-H83-LOOKUP-NETWORK-001, FOLLOWUP-WUA-H81-PROGRESS-SIZE-001, FOLLOWUP-WUA-H86-HISTORY-PERF-001. Отдельно FOLLOWUP-WUA-CLIENT-HISTORY-001.
-- H76–H83 · форма API, отпускание мыши за пределами окна, видимость, задержка вывода и остановка, каталог и учёт. FOLLOWUP-WUA-H80-LEDGER-SCALE-001, FOLLOWUP-WUA-CHAT-LOCAL-ECHO-001, FOLLOWUP-WUA-H66-CLOUD-STREAM-001, FOLLOWUP-WUA-CHAT-VISIBILITY-001. Сохранены результаты владельца EVT-WUA-WEB52-EVM-20261213. Клиентские проверки без повторной оплаты.
+- H84–H87 · [два окна и ввод](../reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/acceptance.md), [скорость](../reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/performance.md). Состояние FOLLOWUP-WUA-H83-LOOKUP-NETWORK-001, FOLLOWUP-WUA-H81-PROGRESS-SIZE-001, FOLLOWUP-WUA-H86-HISTORY-PERF-001 и FOLLOWUP-WUA-CLIENT-HISTORY-001 — №05.
+- H76–H83 · EVT-WUA-WEB52-EVM-20261213. Открыты масштаб учёта и реальный поток (FOLLOWUP-WUA-H80-LEDGER-SCALE-001, FOLLOWUP-WUA-H66-CLOUD-STREAM-001). Новые платные пробы только по решению Сильвера.
 - До поручения сверять AST S1/S2 и №07. WEB ведёт №06.1 в GPT и проверяет сдачи, Сильвер назначает и объединяет. Правила №08/000/18, H-CHATGPT-000035–000037. Открыт FOLLOWUP-WUA-HISTORY-TITLE-001. BP-I004–BP-I008 остаются предложениями H-CHATGPT-000034.
 
 [Срез перед H96 с решениями, ID, замерами, ссылками и предыдущими проверками WEB_49–57](https://github.com/maxrus82gm-svg/ag_llm/blob/4c7f2e2ace30331a373d2557a74df83e5ecc2e31/Документация/34_TACTICAL_CONTEXT.md#L5-L88). Полный реестр и все открытые продолжения — №05. Текущий статус проверять по дате и ID.

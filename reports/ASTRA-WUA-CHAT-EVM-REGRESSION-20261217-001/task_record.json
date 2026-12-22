@@ -6,7 +6,7 @@
   "title": "Исправить ограничения контекста, смену и проверку моделей, восстановление и прокрутку чата и закрепить все случаи WEB_56 в автотестах",
   "date": "2026-12-20",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "PARTIAL / WEB_59 · №13 / CASE-11 PASS OFFLINE на №1203. Неизвестное окно, границы, допуск и история проверены. Chrome и Edge 6/6. Прочие замечания отдельно.",
+  "review": "PASS / Только №37.306 на №1203 в STANDARD OFFLINE и ранее принятый №13. Сдача H91 в целом PARTIAL, замечания по времени отдельно.",
   "sources": {
     "assignment": {
       "path": "reports/ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001/handoff_task.md",
@@ -17,8 +17,8 @@
       "sha256": "86d41d0a3c815e6b9a1cb16d1177128eb04ef54f585a6ff1284e7f1858947648"
     },
     "review": {
-      "path": "reports/ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001/review_web59.md",
-      "sha256": "ff6e11aaeffb2f9671d1fa13fde5ecbbb103cc7f7a7a64a70d4c1605fb30289c"
+      "path": "reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/acceptance.md",
+      "sha256": "0ac5e1ab86dab02e9250cc3ac19c181c2f1e63c1b5b193edc6e9552189aca1e5"
     }
   },
   "previous": [
@@ -41,6 +41,42 @@
           "sha256": "86d41d0a3c815e6b9a1cb16d1177128eb04ef54f585a6ff1284e7f1858947648"
         }
       }
+    },
+    {
+      "schema": 1,
+      "id": "ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001",
+      "history_id": "H-CODEX-000091",
+      "agent": "codex",
+      "title": "Исправить ограничения контекста, смену и проверку моделей, восстановление и прокрутку чата и закрепить все случаи WEB_56 в автотестах",
+      "date": "2026-12-20",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "PARTIAL / WEB_59 · №13 / CASE-11 PASS OFFLINE на №1203. Неизвестное окно, границы, допуск и история проверены. Chrome и Edge 6/6. Прочие замечания отдельно.",
+      "sources": {
+        "assignment": {
+          "path": "reports/ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001/handoff_task.md",
+          "sha256": "d98150525b1f1e76c6c03353ba880d267f4acaaad3649881aff2eecdbc00e861"
+        },
+        "report": {
+          "path": "reports/ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001/report.md",
+          "sha256": "86d41d0a3c815e6b9a1cb16d1177128eb04ef54f585a6ff1284e7f1858947648"
+        },
+        "review": {
+          "path": "reports/ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001/review_web59.md",
+          "sha256": "ff6e11aaeffb2f9671d1fa13fde5ecbbb103cc7f7a7a64a70d4c1605fb30289c"
+        }
+      }
     }
-  ]
+  ],
+  "releases": {
+    "37.306": {
+      "feature": "PR-201",
+      "publication": "№1203",
+      "result": "Во время ответа можно читать предыдущие сообщения, вернуться к последнему и переключить чат. Сохраняются новый ввод и объяснение отказа 429. При смене модели обновляются лимиты.",
+      "review": {
+        "path": "reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/acceptance.md",
+        "sha256": "0ac5e1ab86dab02e9250cc3ac19c181c2f1e63c1b5b193edc6e9552189aca1e5"
+      },
+      "item_text": "- **37.306** Проверить в STANDARD положение чтения при поиске и потоке, возврат «К последнему», Stop, «Лимиты», смену модели, видимость своей реплики и объяснение 429 у сообщения после F5. Сверить новый черновик при переключении чатов. №06.1, пп. 01–02 · `FOLLOWUP-WUA-CHAT-LOCAL-ECHO-001`."
+    }
+  }
 }

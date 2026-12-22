@@ -1,0 +1,70 @@
+--- a/compat_probe.py
++++ b/compat_probe.py
+@@ -48,7 +48,7 @@
+     assert row["status"]=="BUSY" and row["allowed_operations"]==[]
+     assert catalog["catalog_revision"]==transport._health()["catalog_revision"]
+     try: transport.run(f)
+-    except studio.BridgeFault as e: assert e.code=="stale_target",e.code
++    except studio.BridgeFault as e: assert e.code=="slot_busy",e.code
+     else: raise AssertionError("known BUSY did not refuse dispatch")
+     assert posts==[] and case.calls==[]
+     print("STUDIO KNOWN BUSY: 0 physical POST, 0 synthetic upstream calls")
+@@ -72,6 +72,58 @@
+     assert len(posts)==2 and len(attempts)==1 and len(case.calls)==2
+     print("STUDIO LATE RACE: 1 physical POST, 1 Manager rejection, slot_busy, FAILED journal, 0 retry")
+     print("COMPAT_PASS")
++    import json
++    bridge._stream=case.fake_stream
++    for started in (False,True):
++        fr=prepare()
++        original=len(case.calls)
++        g=bridge.start(json.loads(fr.wire))
++        if started:
++            next(g)
++        state=transport.status(fr)
++        assert state["state"]==("RUNNING" if started else "ACCEPTED")
++        ack=transport.cancel(fr)
++        assert ack["cancel_accepted"] and ack["stop_confirmed"] is (not started)
++        terminal=list(g)[-1]
++        g=None
++        reread=transport.status(fr)
++        assert reread["state"]==terminal["state"]==("SUCCEEDED" if started else "CANCELLED")
++        assert len(case.calls)==original+int(started)
++        print("STOP",state["state"],ack["state"],reread["state"],"ID verified")
++    source=bridge._snapshot
++    def down(profile):
++        if profile["manager_id"]=="m2":
++            raise ChatClientError("manager_connection_failed",503)
++        return source(profile)
++    bridge._snapshot=down
++    bridge.refresh()
++    assert transport._health()["status"]=="DEGRADED"
++    assert transport.admission_target(t["target_id"],t["instance_id"])["status"]=="READY"
++    print("DEGRADED one healthy target")
++    bridge._snapshot=source
++    bridge.refresh()
++    assert transport._health()["status"]=="READY"
++    print("RECONNECTED catalog",len(transport.catalog()["targets"]))
++    for mode in ("cpu","cuda"):
++        case.snapshots["m1"]["control"]["instances"][0]["mode"]=mode
++        bridge.refresh()
++        t=next(x for x in transport.catalog()["targets"] if x["manager_id"]=="m1")
++        assert t["execution_mode"]==mode.upper()
++        def stream(*args,**kw):
++            for ev in case.fake_stream(*args,**kw):
++                if ev["type"]=="meta":
++                    ev["execution_mode"]=mode
++                yield ev
++        bridge._stream=stream
++        q=prepare()
++        result=transport.run(q)
++        assert result.complete and result.state=="SUCCEEDED"
++        assert transport.status(q)["usage"]==result.usage
++        assert result.usage["total_tokens"]==40 and result.usage["status"]=="partial"
++        assert result.telemetry["engine_decode_tokens_per_second"] is None
++        print("STATS",mode,"usage partial 40","telemetry",sorted(result.telemetry))
++    print("PAIR_PASS")
++
+ finally:
+     if g is not None:
+         g.close()

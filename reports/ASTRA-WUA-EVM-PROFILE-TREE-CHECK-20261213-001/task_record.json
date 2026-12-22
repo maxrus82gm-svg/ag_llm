@@ -6,7 +6,7 @@
   "title": "Нейрополис / EVM — дерево провайдеров, профили API, управление видимостью моделей, роли и единая диагностика генерации.",
   "date": "2026-12-13",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "REVISE / WEB_51 №791. H77 OFFLINE исправлено. Windows CI 2/3. Colibri READ_ONLY вернул 200 вместо 409. После отказа и тайм-аута окно повторяет старый ответ. STANDARD UX OPEN.",
+  "review": "PASS / Только №37.401 и №37.402 в №1203 с исправлениями H79, H80 и H91. STANDARD OFFLINE. Исходная H78 REVISE сохранена. Подлинность новых внешних моделей отдельно.",
   "sources": {
     "assignment": {
       "path": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/handoff_task.md",
@@ -17,8 +17,8 @@
       "sha256": "9fef168a32d7fe8961fe0b82b8820245010cc0aab3b86776301dcee3dcea59e7"
     },
     "review": {
-      "path": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/review_web51.md",
-      "sha256": "b059bb8706304c396baa126c48297e1ed7c0e31b0524e2d67b82cb7cd64dca53"
+      "path": "reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/acceptance.md",
+      "sha256": "0ac5e1ab86dab02e9250cc3ac19c181c2f1e63c1b5b193edc6e9552189aca1e5"
     }
   },
   "previous": [
@@ -41,6 +41,88 @@
           "sha256": "9fef168a32d7fe8961fe0b82b8820245010cc0aab3b86776301dcee3dcea59e7"
         }
       }
+    },
+    {
+      "schema": 1,
+      "id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+      "history_id": "H-CODEX-000078",
+      "agent": "codex",
+      "title": "Нейрополис / EVM — дерево провайдеров, профили API, управление видимостью моделей, роли и единая диагностика генерации.",
+      "date": "2026-12-13",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "REVISE / WEB_51 №791. H77 OFFLINE исправлено. Windows CI 2/3. Colibri READ_ONLY вернул 200 вместо 409. После отказа и тайм-аута окно повторяет старый ответ. STANDARD UX OPEN.",
+      "sources": {
+        "assignment": {
+          "path": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/handoff_task.md",
+          "sha256": "781183c2611f8253c700e3051e4a1a9b7d07ba36527f1b59a42ea9fbcf695cd0"
+        },
+        "report": {
+          "path": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/report.md",
+          "sha256": "9fef168a32d7fe8961fe0b82b8820245010cc0aab3b86776301dcee3dcea59e7"
+        },
+        "review": {
+          "path": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/review_web51.md",
+          "sha256": "b059bb8706304c396baa126c48297e1ed7c0e31b0524e2d67b82cb7cd64dca53"
+        }
+      }
+    },
+    {
+      "schema": 1,
+      "id": "ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001",
+      "history_id": "H-CODEX-000078",
+      "agent": "codex",
+      "title": "Нейрополис / EVM — дерево провайдеров, профили API, управление видимостью моделей, роли и единая диагностика генерации.",
+      "date": "2026-12-13",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "PASS / Только №37.401 в опубликованной сборке №1203 с последующими для H78 исправлениями H79, H80 и H91. STANDARD OFFLINE. Исходная H78 REVISE сохранена.",
+      "sources": {
+        "assignment": {
+          "path": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/handoff_task.md",
+          "sha256": "781183c2611f8253c700e3051e4a1a9b7d07ba36527f1b59a42ea9fbcf695cd0"
+        },
+        "report": {
+          "path": "reports/ASTRA-WUA-EVM-PROFILE-TREE-CHECK-20261213-001/report.md",
+          "sha256": "9fef168a32d7fe8961fe0b82b8820245010cc0aab3b86776301dcee3dcea59e7"
+        },
+        "review": {
+          "path": "reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/acceptance.md",
+          "sha256": "0ac5e1ab86dab02e9250cc3ac19c181c2f1e63c1b5b193edc6e9552189aca1e5"
+        }
+      },
+      "releases": {
+        "37.401": {
+          "feature": "PR-301",
+          "publication": "№1203",
+          "result": "При смене профиля в соседнем окне можно сохранить правки в прежнем профиле, отбросить их или остаться. Если запись недоступна, форма сохраняет введённые значения.",
+          "review": {
+            "path": "reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/acceptance.md",
+            "sha256": "0ac5e1ab86dab02e9250cc3ac19c181c2f1e63c1b5b193edc6e9552189aca1e5"
+          },
+          "item_text": "- **37.401** Завершить приёмку редактора API в STANDARD. Проверить уход мыши за форму, тайм-аут, диагностический лимит, отмену и сохранение правок в двух окнах, смену профиля и недоступность записи. Критерии — №06.1 и №45 §5."
+        }
+      }
     }
-  ]
+  ],
+  "releases": {
+    "37.401": {
+      "feature": "PR-301",
+      "publication": "№1203",
+      "result": "При смене профиля в соседнем окне можно сохранить правки в прежнем профиле, отбросить их или остаться. Если запись недоступна, форма сохраняет введённые значения.",
+      "review": {
+        "path": "reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/acceptance.md",
+        "sha256": "0ac5e1ab86dab02e9250cc3ac19c181c2f1e63c1b5b193edc6e9552189aca1e5"
+      },
+      "item_text": "- **37.401** Завершить приёмку редактора API в STANDARD. Проверить уход мыши за форму, тайм-аут, диагностический лимит, отмену и сохранение правок в двух окнах, смену профиля и недоступность записи. Критерии — №06.1 и №45 §5."
+    },
+    "37.402": {
+      "feature": "PR-301",
+      "publication": "№1203",
+      "result": "Отдельно выбирается видимость модели в чате, Blueprint и обзоре. Скрытие сохраняет избранное. Полное отключение видно в карточке. Старая диагностика не заменяет более свежую.",
+      "review": {
+        "path": "reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/acceptance.md",
+        "sha256": "0ac5e1ab86dab02e9250cc3ac19c181c2f1e63c1b5b193edc6e9552189aca1e5"
+      },
+      "item_text": "- **37.402** Согласовать состояние карточки, избранного и списков чата, Blueprint и обзора после изменения видимости, полного отключения и перезапуска. Проверить отказ ключа, каталог до сохранения, смену шаблона и порядок завершения параллельной диагностики. №06.1, пп. 03–05 · `FOLLOWUP-WUA-CHAT-VISIBILITY-001`."
+    }
+  }
 }

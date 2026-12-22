@@ -1,0 +1,11 @@
+STUDIO KNOWN BUSY: 0 physical POST, 0 synthetic upstream calls
+STUDIO READY: 1 physical POST, 1 additional synthetic upstream, validated SSE
+STUDIO LATE RACE: 1 physical POST, 1 Manager rejection, slot_busy, FAILED journal, 0 retry
+COMPAT_PASS
+STOP ACCEPTED CANCELLED CANCELLED ID verified
+STOP RUNNING CANCEL_REQUESTED SUCCEEDED ID verified
+DEGRADED one healthy target
+RECONNECTED catalog 2
+STATS cpu usage partial 40 telemetry ['bridge_elapsed_ms', 'bridge_ttft_ms', 'engine_decode_tokens_per_second', 'engine_elapsed_ms', 'engine_ttft_ms', 'manager_ttft_ms']
+STATS cuda usage partial 40 telemetry ['bridge_elapsed_ms', 'bridge_ttft_ms', 'engine_decode_tokens_per_second', 'engine_elapsed_ms', 'engine_ttft_ms', 'manager_ttft_ms']
+PAIR_PASS
