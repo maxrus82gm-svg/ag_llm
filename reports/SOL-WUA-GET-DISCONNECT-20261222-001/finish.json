@@ -1,0 +1,72 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "41012bddca3c3d703aca7f5688b996043f222c5f07850b7d8aa6745df22228d1",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 66,
+    "b1e": 165,
+    "b11b": 171,
+    "b11e": 387
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "SOL-WUA-GET-DISCONNECT-20261222-001",
+    "problems": [],
+    "title": "Независимо проверить исправление WinError 10053 при обрыве трёх GET и устранить только подтверждённые дефекты этой обработки",
+    "lines": 98
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "SOL-WUA-OPTIMIZATION-FINAL-20261221-001",
+    "copy_sha256": "64ba0c7fb278f0d354fe165fbea91e6ea469220ae9a94d85d0ae353c3ce9ee13",
+    "history_id": "H-CODEX-000097",
+    "history_record": "reports/SOL-WUA-OPTIMIZATION-FINAL-20261221-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "SOL-WUA-GET-DISCONNECT-20261222-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "41012bddca3c3d703aca7f5688b996043f222c5f07850b7d8aa6745df22228d1",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "SOL-WUA-OPTIMIZATION-FINAL-20261221-001",
+    "copy_sha256": "64ba0c7fb278f0d354fe165fbea91e6ea469220ae9a94d85d0ae353c3ce9ee13",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/SOL-WUA-OPTIMIZATION-FINAL-20261221-001/handoff_task.md",
+    "archive_sha256": "99edc97c75d0bb96a7d6a742e759ba136930630a3a44f28935083bc56e648f43"
+   },
+   "history_id": "H-CODEX-000098",
+   "new_card_sha256": "d7894e56557bed5b8c1e4354100563f59b700bd8fc2966e0a0509ff8848ffc71",
+   "copy_sha256_lf": "2c11ace6f5f6f87bbd4f339c83a3b70cc3fa872429163dabaf69352221c56c5f",
+   "copy_lines": 98,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/SOL-WUA-GET-DISCONNECT-20261222-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 1,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  }
+ ],
+ "result": "REFUSED",
+ "problems": [
+  {
+   "code": "ARCHIVE_CREATE_FAILED",
+   "detail": "handoff_task.md: PermissionError"
+  }
+ ],
+ "card_unchanged": true
+}

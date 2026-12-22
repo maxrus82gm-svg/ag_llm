@@ -1,0 +1,211 @@
+{
+  "task_id": "SOL-WUA-GET-DISCONNECT-20261222-001",
+  "status": "PARTIAL",
+  "review": "PENDING",
+  "revision": "6648ac559fcbd302a958fa11c2b3e1dd8a9fd386",
+  "snapshot": "GPT 1224",
+  "input_card_sha256": "41012bddca3c3d703aca7f5688b996043f222c5f07850b7d8aa6745df22228d1",
+  "product_code_changed": false,
+  "block_read": "6648ac559fcbd302a958fa11c2b3e1dd8a9fd386 / 4b66848ec5c9bee1045fc6ff31524d2abc0b173a / NONE",
+  "sources": {
+    "web_alarm/server.py": {
+      "sha256": "8d77daf019fe48167f9fc85fb8cefad4f1b5250dab15c1f4fd9c82627483fcde",
+      "bytes": 89645
+    },
+    "test_web_alarm_chat_recovery.py": {
+      "sha256": "f0afe0f65e2c0bf049a30ef6d4932e7bee17fd76bf78386de4f634c865f0f982",
+      "bytes": 39039
+    }
+  },
+  "report_files": {
+    "finish.json": {
+      "sha256": "5b1d9c6befbc85b753ecf76caae3fc3a2af9fcdc87ae00812b87335c846e7b54",
+      "bytes": 2531
+    },
+    "report.md": {
+      "sha256": "58be62cc8c826c3bb097f6c4cda9edac90f0b62884042097394184ad11968903",
+      "bytes": 18516
+    },
+    "issues/GET-RED-01/evidence.md": {
+      "sha256": "12f0eef07325305594d78d01ba4bd910299a814532323b1077309c76515fd5f2",
+      "bytes": 858
+    },
+    "issues/POST-CLIENT-10053/evidence.md": {
+      "sha256": "01a91f86bf3da83c7144b797c1422c1b59fd1f4a724809b6b0c631ec2f8f6a72",
+      "bytes": 966
+    }
+  },
+  "local_files": {
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/card_recheck.json": {
+      "sha256": "d7432b4d7c280024063e6c399f5940beb52248effdb4c0f6a10a72a54b2f8e57",
+      "bytes": 1001
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/chat_amendment.md": {
+      "sha256": "bd6c47f77b338c40b8bcd5330065cc970eb4c1111f88cc4dbce263a93317aaef",
+      "bytes": 2120
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/control_diff.log": {
+      "sha256": "8860220b9e8af4bc3893ea974f0c9ac351090e8695a649411d69bd95834ced1a",
+      "bytes": 251
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/h51_delayed.log": {
+      "sha256": "ec361aaa909a799673eb8b46f454ba25cc557a0e23fc8ac7f879630f2a929ab2",
+      "bytes": 591
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/h51_delivery.log": {
+      "sha256": "5f1894c8526555d5d1e53d308f38e47abc6191fc939d69d91028987a4f73b0ad",
+      "bytes": 811
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/h51_denied.log": {
+      "sha256": "b4e40368c2346eca2affe5b0659fd9dfba2aa01cb3c7d8d2eec9f312c852df60",
+      "bytes": 2548
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/h51_exits.json": {
+      "sha256": "7439547b035d1f000e05469d672b17c95be51bfdbce669a8f6c9375cf593c935",
+      "bytes": 56
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/independent_delivery.py": {
+      "sha256": "7f8a81eace81ec2e3292acec5214de4f500d45ec5ef1e483651e6a3fc1dd5650",
+      "bytes": 10706
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/independent_green.log": {
+      "sha256": "faec5ae6a831c5fe5496afeddde7a7d9591c393eab1740803bf807b984cb25f3",
+      "bytes": 36374
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/original_chatdelivery.log": {
+      "sha256": "be6a7ef2c7bace3b9dbf9e74fc57fa2cfb13d068e79414cb524edfa0d96fe2ba",
+      "bytes": 490
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/prepare_control.py": {
+      "sha256": "67fd21677d6a9bdce88d6de3f97522c3f418393e1225125f49a1c794dcf412a4",
+      "bytes": 535
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/red.log": {
+      "sha256": "4517b1afc04fdd1a261756714923198d57158d43e5c82c92e129d08321fcf203",
+      "bytes": 108287
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/red_exit.txt": {
+      "sha256": "d68be1aaad6adbe61e981b312884e4e561e016225e1a9ed3a989d64ef7017a9f",
+      "bytes": 12
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-01/source_verification.json": {
+      "sha256": "b091b64cea4991bc83b44fc4a7096debcc2685ad6f1102d99d888d367ffd4b96",
+      "bytes": 3522
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-02/extend_checks.py": {
+      "sha256": "85e5fff7bb855c65df76585d9054fcc6f634583cceec4530742dd7da0c201190",
+      "bytes": 3852
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-02/green_exit.txt": {
+      "sha256": "1a17b2fc6e23e48a3fff6b54ba12b0b8f773aaf9aba242b0a3c0cf213d778360",
+      "bytes": 14
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-02/green_regression.log": {
+      "sha256": "3dacf0056d5111a1ee4bf0fe607be888c1dc28f035e91ec549f06bbc6ee7f810",
+      "bytes": 46407
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-02/independent_delivery.py": {
+      "sha256": "eccc70c1a192d0e7e9b6f1ad6a7b0b6c4f61e6fc4f4d7c61963217268744a471",
+      "bytes": 11187
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-02/red.log": {
+      "sha256": "0432974e70ed99619dd352ec4613c3a00fe4038d5e2c214b6a9fcc275bd2a61b",
+      "bytes": 139129
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-02/red_exit.txt": {
+      "sha256": "d68be1aaad6adbe61e981b312884e4e561e016225e1a9ed3a989d64ef7017a9f",
+      "bytes": 12
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-03/correlated_delayed.log": {
+      "sha256": "001136b10fc86f51042b525e0f3ad6746b66e946cf6329ea3dd556787616c193",
+      "bytes": 2102
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-03/correlated_sockets.py": {
+      "sha256": "dc4078d8db9f4538294d56df4f90d7783a3c561ba23cee43e99e5a2de3f81d4f",
+      "bytes": 8813
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-03/exits.json": {
+      "sha256": "e71e90d8cec39c98c323f1dee8fbc8d1f64d485c66e323512a3133233172c6cd",
+      "bytes": 38
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-03/fin.log": {
+      "sha256": "cdef9be8c0fac21bfece4a70e2da0c8a34cb8c1fc5230dc0f149e624ff461e67",
+      "bytes": 5327
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-03/independent_delivery.py": {
+      "sha256": "d3265a3b36b47a4a98b77931eef9ffed1a8b8d8dddf4766a6772420163766e4b",
+      "bytes": 11424
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-03/prepare_correlation.py": {
+      "sha256": "2a8794745c67beef9accb7b7c980a535b5ac3c146bf2c6c030ee24cd38c2e041",
+      "bytes": 3834
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/card_after_refusal.json": {
+      "sha256": "d7432b4d7c280024063e6c399f5940beb52248effdb4c0f6a10a72a54b2f8e57",
+      "bytes": 1001
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/exit.txt": {
+      "sha256": "cc258d839e50d5e0cf220528399d5c29a6bcc5c3a9ee2616a915627e0363d91d",
+      "bytes": 8
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/finalize_refused.py": {
+      "sha256": "5f994e9a4bc9c4a169b0f2f1eea9416507d1bf78c80aa52191dc927811efd484",
+      "bytes": 1989
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/finish_raw.json": {
+      "sha256": "5b1d9c6befbc85b753ecf76caae3fc3a2af9fcdc87ae00812b87335c846e7b54",
+      "bytes": 2531
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/independent_delivery.py": {
+      "sha256": "7e278a9c7b5408331d9469b9296583849fe332a14a617655b89bb80c77f9dce3",
+      "bytes": 15540
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/link_probe.log": {
+      "sha256": "dd2553e1046384373978e6b69d8809d519c8f33c01e7a09bf646eae72b44866d",
+      "bytes": 323
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/link_probe.py": {
+      "sha256": "82be195cd8a9580279cb11d76aae30545517809bde235663f5853a1d3fab9257",
+      "bytes": 427
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/make_manifest.py": {
+      "sha256": "cdd40b34deacc72e7471320ef1bbe1d65d0f0f580374d2350c7728546d31ca49",
+      "bytes": 1442
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/negative_diagnostic.log": {
+      "sha256": "8c89e31a3a64c6d32fd8bcccca9649523a08387b318e132d449bcc1973e7d03d",
+      "bytes": 108429
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/prepare_diagnostic.py": {
+      "sha256": "0ef3034862321b899a9a2fad3935726b509f4a59468e54b2b0bd6826be61ad8a",
+      "bytes": 4973
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/scope_before_finish.log": {
+      "sha256": "38118f146f877211e3cf1d80897aae56502d6c1f92039b6e3d8d5f2da0992044",
+      "bytes": 283
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/summarize.py": {
+      "sha256": "a577c7b7cdb984fd80a5f4025e6fd2fe5252cecef62c053b42298b1ee4790937",
+      "bytes": 1240
+    },
+    "reports/_local/SOL-WUA-GET-DISCONNECT-20261222-001/run-04/summary.txt": {
+      "sha256": "b747815f9dd99ce6ca78439b4565276ae378f0950050e87960fe9292c5f32ddd",
+      "bytes": 2740
+    }
+  },
+  "counts": {
+    "regression_pass": 42,
+    "regression_error": 1,
+    "regression_skip": 0,
+    "diagnostic_repeat_pass": 1,
+    "controlled": 16,
+    "rst": 6,
+    "fin": 3,
+    "original_h51_delivery": 3,
+    "origin_403_diagnostic": 50,
+    "origin_403_h51": 72,
+    "negative_unit_cases": 112,
+    "new_test_cases": 60,
+    "runner_invocations": 11
+  }
+}

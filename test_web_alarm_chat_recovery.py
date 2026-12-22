@@ -710,3 +710,40 @@ class ChatDelivery(unittest.TestCase):
                     writer.side_effect = ConnectionAbortedError()
                     with self.assertRaises(ConnectionAbortedError):
                         _JsonHandler._send_json(handler, 200, {})
+
+
+    def test_windows_disconnect_codes_are_limited_to_get_routes(self):
+        from unittest.mock import Mock
+        from web_alarm.server import _JsonHandler
+        paths = ('/ultra/connections', '/ultra/model-cards',
+                 '/ultra/model-cards/external-api', '/ultra/model-cards?refresh=1',
+                 '/status')
+        for path in paths:
+            for method in ('GET', 'POST'):
+                # The actual refresh query is rejected with 400 by model_routes.
+                status = 400 if '?' in path else 200
+                for phase in ('headers', 'body'):
+                    for code in (10053, 10054, None):
+                        with self.subTest(path=path, method=method, phase=phase, winerror=code):
+                            handler = SimpleNamespace(
+                                server=SimpleNamespace(web_alarm_offline_chat=None),
+                                path=path, command=method, send_response=Mock(),
+                                send_header=Mock(), end_headers=Mock(),
+                                wfile=SimpleNamespace(write=Mock()), close_connection=False)
+                            error = OSError('synthetic socket write' if code else 'unrelated IO')
+                            if code is not None:
+                                error.winerror = code
+                            writer = handler.end_headers if phase == 'headers' else handler.wfile.write
+                            writer.side_effect = error
+                            if method == 'GET' and path != '/status' and code is not None:
+                                _JsonHandler._send_json(handler, status, {})
+                                self.assertTrue(handler.close_connection)
+                            else:
+                                with self.assertRaises(OSError) as caught:
+                                    _JsonHandler._send_json(handler, status, {})
+                                self.assertIs(caught.exception, error)
+                                self.assertFalse(handler.close_connection)
+                            handler.send_response.assert_called_once_with(status)
+                            writer.assert_called_once()
+                            if phase == 'headers':
+                                handler.wfile.write.assert_not_called()
