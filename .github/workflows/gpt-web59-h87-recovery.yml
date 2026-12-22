@@ -29,7 +29,6 @@ jobs:
           sparse-checkout: |
             web_alarm
             tools
-            reports/CODEX-WUA-CHAT-ORDINARY-CORE-BRIDGE-001/guard
             reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001
             reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001
       - uses: actions/setup-python@v5
@@ -102,12 +101,45 @@ jobs:
           src = work / "src"
           logs = work / "evidence"
           logs.mkdir()
-          guard = src / "reports/CODEX-WUA-CHAT-ORDINARY-CORE-BRIDGE-001/guard"
           probe = src / "tools/ci/offline"
+          # The regular runner protects the parent. Its child processes inherit this loopback guard.
           # Metadata only. Never log paths, headers or payloads.
           trace = r'''
-          import os, runpy
-          runpy.run_path(os.environ["H87_GUARD"])
+          import os, sys, ipaddress
+          from pathlib import Path
+          root = Path.cwd()
+          def deny(event):
+              with open(os.environ["H87_DENIALS"], "a", encoding="ascii") as out:
+                  print(event, file=out)
+              raise PermissionError("H87 OFFLINE: " + event)
+          if any(k.startswith(("GIGACHAT_", "CLOUDRU_")) or "API_KEY" in k for k in os.environ):
+              sys.exit("unexpected provider environment")
+          def audit(event, args):
+              if event in ("socket.connect", "socket.bind", "socket.sendto", "socket.getaddrinfo",
+                           "socket.gethostbyname", "socket.gethostbyaddr"):
+                  addr = args[0] if event.startswith("socket.get") else args[-1]
+                  host = addr[0] if isinstance(addr, tuple) else addr
+                  if isinstance(host, bytes):
+                      host = host.decode("ascii", errors="replace")
+                  if host not in ("localhost", None):
+                      try:
+                          if ipaddress.ip_address(host).is_loopback:
+                              return
+                      except ValueError:
+                          pass
+                      deny(event)
+              elif event == "subprocess.Popen":
+                  exe = args[0] or (args[1][0] if isinstance(args[1], (list, tuple)) else None)
+                  if not exe or Path(exe) != Path(sys.executable):
+                      deny(event)
+              elif event in ("os.system", "os.exec", "os.posix_spawn"):
+                  deny(event)
+              elif event == "open" and isinstance(args[0], (str, bytes, os.PathLike)):
+                  p = Path(os.fsdecode(args[0])).absolute()
+                  if p.name.lower().startswith(".env") or (p.is_relative_to(root) and
+                          {part.lower() for part in p.parts} & {".ultra", ".git", ".obsidian", "чат_pro", "чат_pro_01"}):
+                      deny(event)
+          sys.addaudithook(audit)
           import functools, http.client, http.server, time
           def observe(cls, name, side):
               call = getattr(cls, name)
@@ -149,12 +181,11 @@ jobs:
                   folder.mkdir(exist_ok=True)
                   env[key] = str(folder)
               env["CODEX_REVIEW_SANDBOX"] = str(sandbox)
-              denials = logs / (label + "-guard.jsonl")
+              denials = logs / (label + "-guard.log")
               (sandbox / "sitecustomize.py").write_text(trace, encoding="utf8")
               wire = logs / (label + "-exchange.log")
-              env.update(PYTHONPATH=os.pathsep.join(map(str, (sandbox, src, probe))), ORDINARY_GUARD_ROOT=str(src),
-                         H87_TRACE=str(wire), H87_GUARD=str(guard / "sitecustomize.py"),
-                         ORDINARY_GUARD_LOG=str(denials), ORDINARY_GUARD_NETWORK="loopback")
+              env.update(PYTHONPATH=os.pathsep.join(map(str, (sandbox, src, probe))),
+                         H87_TRACE=str(wire), H87_DENIALS=str(denials))
               print("::group::", label, selector, flush=True)
               try:
                   path = logs / (label + ".log")
