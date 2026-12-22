@@ -2,6 +2,8 @@
 
 **04.12.2026 — OWNER-DEC-TEMP-BLOCK-20261204-001 / TEMP-BLOCK-01:** канон №000, BLOCK-READ at entry/TASK/finish/merge, no new artificial block without explicit consent. Обновление 17.12. LEGACY-LIVE-01 OPEN по №13. LEGACY-CAPACITY-01, LEGACY-H62-DIALOG-01 и LEGACY-WAPI-01 проверены и перенесены в №06. General LIVE HOLD revoked; CAPACITY telemetry-only; auth/identity/idempotency/atomic Manager admission/TEST isolation retained. Full audit OPEN; historical H62 OFFLINE PASS not current gate. See №05/06 and Блокировка.md.
 
+**22.12.2026 · WEB_59 · H-CHATGPT-000050.** Сильвер утвердил DOC-TASK-LABEL-01. В конце ответа после сигналов — крупная метка задачи по №000 с точным TASK ID, HISTORY ID при наличии и статусом. [Правило и сверка](../reports/CHATGPT-WUA-TASK-LABEL-20261222-001/report.md).
+
 **22.12.2026 · WEB_58 · H-CHATGPT-000049.** После приёмки по №37 проверяем восстановление ответа. На шаге 2 замеряем открытие чатов и проектируем агентов. После шага 3 по профилям и моделям начинаем реализацию.
 
 **WEB_58 · H-CHATGPT-000048.** [Два итога Джипика](../reports/CHATGPT-WUA-GIPIK-SUMMARIES-20261221-001/report.md) на разборе. Фоновые запуски не изменены.
