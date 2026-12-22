@@ -680,11 +680,18 @@ class StandardRestart(unittest.TestCase):
 
 
 class ChatDelivery(unittest.TestCase):
+    def test_disconnect_during_evm_read_does_not_send_second_status(self):
+        self._check_disconnect(('/ultra/connections', '/ultra/model-cards?refresh=1',
+                                '/ultra/model-cards/external-api'))
+
     def test_disconnect_during_capability_reply_does_not_send_second_status(self):
+        from web_alarm.ultra_chat import ULTRA_CHAT_CAPABILITY_PATH, ULTRA_CHAT_WRITE_CAPABILITY_PATH
+        self._check_disconnect((ULTRA_CHAT_CAPABILITY_PATH, ULTRA_CHAT_WRITE_CAPABILITY_PATH))
+
+    def _check_disconnect(self, paths):
         from unittest.mock import Mock
         from web_alarm.server import _JsonHandler
-        from web_alarm.ultra_chat import ULTRA_CHAT_CAPABILITY_PATH, ULTRA_CHAT_WRITE_CAPABILITY_PATH
-        for path in (ULTRA_CHAT_CAPABILITY_PATH, ULTRA_CHAT_WRITE_CAPABILITY_PATH):
+        for path in paths:
             for failed in ('body', 'headers'):
                 with self.subTest(path=path, failed=failed):
                     handler = SimpleNamespace(server=SimpleNamespace(), path=path, command='GET',

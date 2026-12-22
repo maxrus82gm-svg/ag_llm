@@ -1172,10 +1172,12 @@ class _JsonHandler(BaseHTTPRequestHandler):
             self.wfile.write(raw)
         except OSError as error:
             route = self.path.partition("?")[0]
-            chat_reply = ((route.startswith("/ultra/chat/") and self.command in ("GET", "POST"))
-                          or (self.command == "GET" and route in
-                              (ULTRA_CHAT_CAPABILITY_PATH, ULTRA_CHAT_WRITE_CAPABILITY_PATH)))
-            if not ((chat_reply or getattr(self.server, "web_alarm_offline_chat", None))
+            chat_reply = route.startswith("/ultra/chat/") and self.command in ("GET", "POST")
+            ui_read = self.command == "GET" and route in (
+                ULTRA_CHAT_CAPABILITY_PATH, ULTRA_CHAT_WRITE_CAPABILITY_PATH,
+                "/ultra/connections", "/ultra/model-cards", "/ultra/model-cards/external-api",
+            )
+            if not ((chat_reply or ui_read or getattr(self.server, "web_alarm_offline_chat", None))
                     and (isinstance(error, (BrokenPipeError, ConnectionAbortedError, ConnectionResetError))
                          or getattr(error, "winerror", None) in (10053, 10054))):
                 raise

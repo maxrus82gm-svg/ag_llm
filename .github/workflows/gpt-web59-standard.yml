@@ -6,6 +6,7 @@ on:
       - '.github/workflows/gpt-web59-standard.yml'
       - 'reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/checks/editor.py'
       - 'reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/checks/editor.cjs'
+      - 'reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/checks/delivery.py'
 permissions:
   contents: read
 jobs:
@@ -79,6 +80,8 @@ jobs:
                     "runpy.run_path(sys.argv[0],run_name='__main__')")
           failed=[]
           cases=[("Editor",driver)]
+          if group=="Chrome":
+              cases.append(("ClosedReads",driver.with_name("delivery.py")))
           for case,script in cases:
               label = "edge59Bench"+case+group
               box, out = work/(label+"-box"), work/label
