@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "task_id": "CHATGPT-WUA-AGENT-TOOLS-CATALOG-20261222-001",
+  "history_id": "H-CHATGPT-000054",
+  "agent": "chatgpt",
+  "date": "2026-12-22",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "NOT VERIFIED",
+  "branch": "GPT",
+  "parent": "dfbd41b443d676d72c51a6d3e9a1b100c260e33e",
+  "source_version": "c9ce66782e94723a0046a10c9b55933217f0979e",
+  "origin": "direct WEB assignment",
+  "evidence": "report.md",
+  "mode": "offline documentation only",
+  "operations": 801,
+  "variants": 941,
+  "inventory": 118,
+  "levels": {
+    "R": 4,
+    "D": 310,
+    "S": 10,
+    "M": 3,
+    "I": 113,
+    "P": 379,
+    "U": 84,
+    "E": 1,
+    "A": 12,
+    "V": 18,
+    "L": 2,
+    "B": 5
+  },
+  "source_counts": {
+    "W": 17,
+    "R": 0,
+    "OC": 463,
+    "OP": 42,
+    "OJ": 0,
+    "B8": 21,
+    "T8": 10,
+    "A8": 6,
+    "B9": 53,
+    "T9": 18,
+    "A9": 6,
+    "ME": 3,
+    "EP": 6,
+    "EP8": 1,
+    "GH": 102,
+    "PW": 72,
+    "FS": 17,
+    "GT": 15,
+    "MM": 9,
+    "TM": 2,
+    "MF": 1,
+    "DC": 25,
+    "PDF": 2,
+    "DOC": 1,
+    "XL": 1,
+    "XW": 1,
+    "PS": 1,
+    "WG": 1,
+    "PC": 1,
+    "AC": 2,
+    "AT": 1,
+    "CC": 5,
+    "OC2": 5,
+    "MCP": 2,
+    "OA": 1,
+    "AN": 1,
+    "GM": 1,
+    "GIG": 1,
+    "OL": 1,
+    "LM": 1,
+    "VL": 1,
+    "LC": 1,
+    "SG": 1,
+    "OT": 1,
+    "OPR": 1,
+    "LM1": 1,
+    "WH": 1,
+    "GA": 2,
+    "VS": 1,
+    "CAS": 1,
+    "GC": 6,
+    "CX": 1,
+    "GS": 0,
+    "BR": 5
+  },
+  "checks": {
+    "catalog_rebuild": "identical",
+    "original_commands": 14,
+    "legacy_mcp": 3,
+    "ui": "NOT RUN",
+    "choice_cases": 22,
+    "gate_fixtures": 10,
+    "graph_files": 2,
+    "matched_notes": 4,
+    "direct_links": 3,
+    "ue_live": "NOT RUN",
+    "real_model": "NOT RUN",
+    "CI": "NOT RUN",
+    "blocking_register": "NONE / broader audit OPEN",
+    "history_rows": 161
+  },
+  "files": {
+    "reports/task_history_sequences.json": {
+      "bytes": 43,
+      "sha256": "db1e315146fda962160a858f507668c801c0b1d3c8d3dbc4116bbdd22718001e"
+    },
+    "Документация/Агентская система Студии Нейрополис.md": {
+      "bytes": 34084,
+      "sha256": "c32d88eb14321fc00cd71d3ec827e6d9366ff393a78b55b7aaa7d452215949f0"
+    },
+    "Документация/Каталог инструментов агентской системы.md": {
+      "bytes": 707942,
+      "sha256": "08c7787d5645543a54a5761c42bb6be7ff6dcfe3c3341a6d25cc237e8211af19"
+    },
+    ".obsidian/graph.json": {
+      "bytes": 4403,
+      "sha256": "adcf22ac3b9804393de27e2e3abfb3ab6a8b0717fa66f509d70adc0223f67196"
+    },
+    "Документация/.obsidian/graph.json": {
+      "bytes": 4482,
+      "sha256": "d365575e368ba3ffc1a78b9c1bb87c28ade5fa974a79b2d2cabd8edf23adb6de"
+    },
+    "catalog/agent_tools.json": {
+      "bytes": 755054,
+      "sha256": "d6111d5699a3b4bf7ead92ac1b4fd873e63b43c6c1b1d75b5f235ccdade0e8f3"
+    },
+    "Документация/05_Реестр задач.md": {
+      "bytes": 246154,
+      "sha256": "954b3a9d33209d3ec1da472713cd2340b63ee7a996bbf656646ef9fbfcb0b4c1"
+    },
+    "Документация/06_Журнал выполнения и отчёты.md": {
+      "bytes": 529003,
+      "sha256": "5303659fc116b1c1bed88873a157f9e05672c2a365e329817c25002c92c1b8d4"
+    },
+    "Документация/34_TACTICAL_CONTEXT.md": {
+      "bytes": 32772,
+      "sha256": "c561a17bd77f869a4d54f1d6fb2042a9cba5e05f04a988e60b511df87e7092a4"
+    },
+    "reports/CHATGPT-WUA-AGENT-TOOLS-CATALOG-20261222-001/.gitattributes": {
+      "bytes": 36,
+      "sha256": "ec2ed5f643c328d87bb0412e636426aa4eaaf4e7100a83ad1394f14abe3193d2"
+    },
+    "reports/CHATGPT-WUA-AGENT-TOOLS-CATALOG-20261222-001/handoff_task.md": {
+      "bytes": 37198,
+      "sha256": "4900d2a184d6ecf730586ca8793d45f82b55ec550bfc8c4032e83110e2b07d1a"
+    },
+    "reports/CHATGPT-WUA-AGENT-TOOLS-CATALOG-20261222-001/report.md": {
+      "bytes": 127056,
+      "sha256": "67034160f0abcc6461097deecd58de67d3df4bdbff8e82a3484813a8eaa8d716"
+    },
+    "reports/CHATGPT-WUA-AGENT-TOOLS-CATALOG-20261222-001/task_record.json": {
+      "bytes": 839,
+      "sha256": "9f1c7f349500fb2e9b96cb0c980bf6ee009eac36d60b9bc5146aed5b7ac6f1fe"
+    }
+  },
+  "excludes": "manifest.json itself",
+  "reference_hashes": {
+    "client/Client_Ultra_LLM/bridge_core.py": {
+      "bytes": 12986,
+      "sha256": "d335d2a1bb644584d6f19814ddd8d1d93d46fe7dedacc3eb59704db3b8fd7f7f"
+    },
+    "client/Client_Ultra_LLM/bridge_runtime.py": {
+      "bytes": 71906,
+      "sha256": "d62741eceafc70e544ce0cf69bb27d8d8d4087d6fb7d7f6304bc3dfc3b31ba2d"
+    },
+    "client/Manager_Ultra_LLM/chat_runtime.py": {
+      "bytes": 15009,
+      "sha256": "e96c00c1bd9074aaef00acd0cfe9828d36a3059d55f52e3b0ce261382c79caa1"
+    },
+    "gp/Джипик/Документация/00_Навигатор.md": {
+      "bytes": 4430,
+      "sha256": "5c9d12ea51568d69523387c183928d2d008e5eeb245168a76bc4c1cdac8e727e"
+    },
+    "gp/Джипик/Документация/01_Реестр перспективных решений.md": {
+      "bytes": 4942,
+      "sha256": "2828b6331720b20bcd89d87e01de05c7fd9ed1cbb6baca570509562890ab9993"
+    },
+    "gp/Джипик/Документация/02_Архитектура коннекторов.md": {
+      "bytes": 73790,
+      "sha256": "738cd2121fe10ec20531d3e66bd9bf13b172000d7dc3ea18b09cab58f110ed99"
+    },
+    "gp/Джипик/Документация/03_Каталог движков.md": {
+      "bytes": 130603,
+      "sha256": "81197690886e1dccf01f5a4c513568292777c740dc046e9ed8fe52bb9caad119"
+    },
+    "gp/Джипик/Документация/04_Матрица параметров и телеметрии.md": {
+      "bytes": 8661,
+      "sha256": "6875194cbcc3740f339fbfee37d1937641d400f483a02df681737cac20a9aadb"
+    },
+    "gp/Джипик/Документация/05_Оптимизация производительности.md": {
+      "bytes": 9906,
+      "sha256": "89ccbcf0785ccf8a7351edcec8ea7ed0d9086bc7b6dbc86bd33b27daed8cef62"
+    },
+    "gp/Джипик/Документация/06_Очередь.md": {
+      "bytes": 28173,
+      "sha256": "72754551d9b5875926b07bef1fa0883b691993b9d77f3c245e1751da0fce064e"
+    },
+    "gp/Джипик/Документация/07_Движки.md": {
+      "bytes": 14802,
+      "sha256": "11cb659e8dd36f4e41d9c5e417e6794818b48fa4ed941f4314ba115a78a8117d"
+    },
+    "gp/Джипик/Документация/08_Команды.md": {
+      "bytes": 31212,
+      "sha256": "5b1db2df3e023409bcd880863c27adbcce2fb6c4f951e6ddeb777aaf14f28d58"
+    },
+    "gp/Джипик/Документация/09_Диктовка.md": {
+      "bytes": 26516,
+      "sha256": "543f4bd8a8462cb7b1abaeec760d30353a202862bea589378aa9715fc6fa3018"
+    },
+    "gp/Джипик/Документация/10_Черновик.md": {
+      "bytes": 195856,
+      "sha256": "a49e3548dd6c97d0b8e8e0392eaeeebafeafc7f36bd1d74fb6827d0636df7f4c"
+    },
+    "gp/Джипик/Документация/11_Сводка.md": {
+      "bytes": 42792,
+      "sha256": "c0ccfb70ffce1f6daac5a12307266e8f43c75e054fd86a7dccd6c8db34a5cd4b"
+    },
+    "gpt/Джипик/Документация/11_Сводка.md": {
+      "bytes": 48106,
+      "sha256": "35556114e4162f5682cdfbf06b1989bab90f9bfff0bacf2de66bac152b7f9ab4"
+    },
+    "library/Orca_Catalog_2026-12-16.html": {
+      "bytes": 296582,
+      "sha256": "db999ce04e46a1e678fa52e6e6a629ca5b3c10a41e9e8eedfe13d6dff33fcb89"
+    },
+    "library/Orca_Neuropolis_2026-12-16.md": {
+      "bytes": 109371,
+      "sha256": "a2a497dad468120d9534cda73e3d88ca2d095994730385d229b021a06cd45794"
+    },
+    "library/Unreal Engine BP-03 — отчёт Джипика 16–22 декабря.md": {
+      "bytes": 15667,
+      "sha256": "b0d49ee924c3c707e4a2855c9fbf1c422089ece12ce1b6147fe208fb6d82e1cf"
+    },
+    "library/Нейрополис — отчёт Джипика 16–22 декабря.md": {
+      "bytes": 18047,
+      "sha256": "4b5ab100a035ea38e4d6ec4a2bcf0bda537e18bfc5462a7792b8d51a81d47182"
+    },
+    "ue/Changelog/README.md": {
+      "bytes": 917,
+      "sha256": "edc9fbda1affe33a4d79557c35bd142a118860dba4eec360297a00595b13d1b6"
+    },
+    "ue/Handoff/README.md": {
+      "bytes": 3934,
+      "sha256": "19786bad6217368c92a65b11018698d181fab140e0c8131bfc9a9b414eea3c3e"
+    },
+    "ue/INDEX.md": {
+      "bytes": 2728,
+      "sha256": "9e042010c7ad967325b2bbf3b443e73791b4bd4faaae3a80cb9d86ba81cc3df5"
+    },
+    "ue/Research/CALLS.md": {
+      "bytes": 7190,
+      "sha256": "72fcc472ce1ba57bf7fa4f515c295ed5fab7237bd49f8ef14254fecef9f3bce1"
+    },
+    "ue/Research/COVERAGE.md": {
+      "bytes": 209190,
+      "sha256": "89a840288ee65fb296c334a1041f7dab7cc84b11c3e86f6279bc8f8bcb391ab5"
+    },
+    "ue/Research/DRAFTS.md": {
+      "bytes": 210550,
+      "sha256": "b30fd7ff6d233f98b806d726699014752d48a635a0a1262abc447285142a0709"
+    },
+    "ue/Research/QUEUE.md": {
+      "bytes": 51416,
+      "sha256": "7becfd578af1e52999f655d2bbfd9ac066976bd61fe0f42dfe93189068554907"
+    },
+    "ue/Research/RegistryExporter/CONTEXT-20261216.md": {
+      "bytes": 3688,
+      "sha256": "81d78487196e38f2a128ca355a2b141d8f7024e8c3c61506a23afb91486c8009"
+    },
+    "ue/Research/RegistryExporter/LIVE-20261216.md": {
+      "bytes": 4906,
+      "sha256": "81d15b6eb57a585ee38b026fdb6596908d3b2e40b34523fabab30b8592f77b87"
+    },
+    "ue/Research/RegistryExporter/README.md": {
+      "bytes": 12274,
+      "sha256": "a28a8182a685b21d1ebe0681e81587e04b205876384878a2526536561b80b73c"
+    },
+    "ue/Research/RegistryExporter/context-results.jsonl": {
+      "bytes": 3716,
+      "sha256": "0d425c36cd9fd3c89e88e5c4f8c93d573980823f43077a943179be0b4a9157cf"
+    },
+    "ue/Research/RegistryExporter/coverage.jsonl": {
+      "bytes": 7140,
+      "sha256": "ab81a5b1b7d8964dfe615fcbc1cf34ed5caafec454e59fdd95974d5278324fde"
+    },
+    "ue/Research/RegistryExporter/live-results.jsonl": {
+      "bytes": 2174,
+      "sha256": "0ff343fd39b11a599eb75e8df3545dcd19c92650542b687ad76a876589f053f4"
+    },
+    "ue/Research/SUMMARY.md": {
+      "bytes": 37592,
+      "sha256": "15d1e26454dd84008b0c86eca0a66952b4daf6da3e6b3251a2f052b99e4cc3e9"
+    },
+    "ue/Sources/README.md": {
+      "bytes": 5947,
+      "sha256": "a20311c3c7a54f86d0d4546d533ae994d7acd411d5871695f6014ab9251ff76e"
+    },
+    "ue/UE_5.8/blueprint.jsonl": {
+      "bytes": 20641,
+      "sha256": "4635e307c936a8815bdc4f15bab5f900f1f6a59b0368ac94bfa7208bca74d358"
+    },
+    "ue/UE_5.8/transform.jsonl": {
+      "bytes": 8552,
+      "sha256": "32443f0ab2d2ab363861e50ca0e8290170a6fc2a4e9705b4915b463bda7e81ff"
+    },
+    "ue/UE_5.9/blueprint.jsonl": {
+      "bytes": 44180,
+      "sha256": "21c87f3a48087d71c650366759d8a76f88948436acd67071c6230c70bcf61e6c"
+    },
+    "ue/UE_5.9/transform.jsonl": {
+      "bytes": 13449,
+      "sha256": "24904542c788392015abd384ad0ca682656d4579b258197779f19546351c92ff"
+    }
+  }
+}
