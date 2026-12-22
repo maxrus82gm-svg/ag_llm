@@ -79,6 +79,15 @@ jobs:
               assert r.returncode == (0 if ok else 2)
               if not ok:
                   assert "Source changed:" in r.stderr and task in r.stderr
+          # Once the history link is repaired, check it too and replay the initial refusal on its saved metadata.
+          if meta["previous"]:
+              assert (src / rel / "report.original.md").read_bytes() == raw
+              for ref in meta["sources"].values():
+                  assert hashlib.sha256((src / ref["path"]).read_bytes()).hexdigest() == ref["sha256"]
+              baseline = dict(meta["previous"][0], previous=[])
+              snapshot = (json.dumps(baseline, ensure_ascii=False, indent=2) + "\n").encode()
+              assert hashlib.sha256(snapshot).hexdigest() == manifest["files"]["task_record.json"]["sha256"]
+              (dest / "task_record.json").write_bytes(snapshot)
           verify(False)
           original = dest / "report.original.md"
           original.write_bytes(raw)
@@ -129,7 +138,11 @@ jobs:
                           pass
                       deny(event)
               elif event == "subprocess.Popen":
-                  exe = args[0] or (args[1][0] if isinstance(args[1], (list, tuple)) else None)
+                  exe, cmd = args[:2]
+                  if exe is None and isinstance(cmd, str):  # Windows audit receives a command line
+                      exe = cmd.split('"', 2)[1] if cmd.startswith('"') else cmd.partition(" ")[0]
+                  elif exe is None and isinstance(cmd, (list, tuple)):
+                      exe = cmd[0]
                   if not exe or Path(exe) != Path(sys.executable):
                       deny(event)
               elif event in ("os.system", "os.exec", "os.posix_spawn"):
@@ -194,7 +207,7 @@ jobs:
                                   stdout=out, stderr=sp.STDOUT, timeout=360).returncode
                   raw = path.read_text("utf8", errors="replace")
                   print(raw, flush=True)
-                  exchange = wire.read_text("ascii")
+                  exchange = wire.read_text("ascii") if wire.exists() else ""
                   assert " server " in exchange and " client " in exchange and " 10053" not in exchange
                   assert "Error in sitecustomize" not in raw
                   assert not denials.exists() and rc == 0 and "WinError 10053" not in raw, rc
