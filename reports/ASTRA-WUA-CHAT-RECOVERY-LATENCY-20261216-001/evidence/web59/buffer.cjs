@@ -14,7 +14,10 @@ const child=spawn(wid==='chrome'?'C:/Program Files/Google/Chrome/Application/chr
 ],{windowsHide:true,stdio:['ignore','ignore','pipe']});
 let ws,id=0,sessionId,step='start',posts=0;
 const pending=new Map(),requests=new Set(),failures=[];
-let ok=0,icons=0;
+// DevTools also reports the inline icons as status 200, with a null origin.
+const css=fs.readFileSync('web_alarm/ui_assets/styles/chat.css','utf8');
+const embedded=new Set([...css.matchAll(/url\("(data:image\/svg\+xml,[^"]+)"\)/g)].map(m=>decodeURIComponent(m[1])));
+let ok=0,icons=0,svg=0;
 const pause=t=>new Promise(r=>setTimeout(r,t));
 const timer=setTimeout(()=>{console.log('deadline',step);child.kill();process.exit(2)},90000);
 function call(method,params={},session=sessionId){
@@ -33,13 +36,16 @@ function onmessage({data}){
     console.log('CLIENT',p.timestamp,p.requestId,p.request.method);
   }
   if(payload.method==='Network.responseReceived'){
-    const {origin,pathname}=new URL(p.response.url);
+    const {origin,pathname,protocol}=new URL(p.response.url);
+    const inline=protocol==='data:'&&embedded.has(decodeURIComponent(p.response.url));
     const local=origin===new URL(url).origin;
     const icon=local&&pathname==='/favicon.ico';
     const code=p.response.status;
-    console.log('CLIENT',p.timestamp,p.requestId,icon?'favicon.ico':'page',code);
-    if(!requests.delete(p.requestId)||!local)failures.push('unmatched');
-    if(code===200)ok++;
+    console.log('CLIENT',p.timestamp,p.requestId,inline?'inline-svg':icon?'favicon.ico':'page',code);
+    if(!requests.delete(p.requestId))failures.push('unmatched');
+    if(inline&&code===200)svg++;
+    else if(!local)failures.push(['origin',protocol,p.type]);
+    else if(code===200)ok++;
     else if(icon&&code===404)icons++;
     else failures.push([code,p.type,pathname.split('/').at(-1).replace(/[a-f0-9]{16,}/gi,'ID')]);
   }
@@ -107,7 +113,7 @@ async function test(){
   await open(false);
   await copy('reopen',main);
   for(let i=0;requests.size&&i<30;i++)await pause(100);
-  console.log('HTTP',phase,'200',ok,'favicon.ico 404',icons,'pending',requests.size,'errors',JSON.stringify(failures));
+  console.log('HTTP',phase,'200',ok,'inline-svg',svg,'favicon.ico 404',icons,'pending',requests.size,'errors',JSON.stringify(failures));
   if(!ok||requests.size||failures.length||posts)throw Error('unexpected page traffic');
   console.log('VIEW',phase,'POST',posts);
 }
