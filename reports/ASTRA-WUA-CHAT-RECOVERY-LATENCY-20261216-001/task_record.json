@@ -6,16 +6,73 @@
   "title": "Надёжное восстановление ответа и ускорение открытия длинного чата, отправки и полной выдачи в Студии",
   "date": "2026-12-16",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PASS / Только источник H87 и №37.301, п. 10. Windows OFFLINE, Chrome и Edge. Общая сдача H87 PARTIAL, 37.302–37.306 отдельно.",
   "sources": {
     "assignment": {
       "path": "reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/handoff_task.md",
       "sha256": "e7700857cd1ce2d1a51d3098345aaea49357313561bd6e4d3a5cc12e24819546"
     },
     "report": {
-      "path": "reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/report.md",
+      "path": "reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/report.original.md",
       "sha256": "0cdab986c56d948146fce52cc6ffaa7f00103bbe729b7ad4bac7aef673cdd8d9"
+    },
+    "review": {
+      "path": "reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/review_web59.md",
+      "sha256": "44d27afc0c3863da99f99937f1cf2a1740198f48a6395c16637bba54a40a2c3d"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001",
+      "history_id": "H-CODEX-000087",
+      "agent": "codex",
+      "title": "Надёжное восстановление ответа и ускорение открытия длинного чата, отправки и полной выдачи в Студии",
+      "date": "2026-12-16",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/handoff_task.md",
+          "sha256": "e7700857cd1ce2d1a51d3098345aaea49357313561bd6e4d3a5cc12e24819546"
+        },
+        "report": {
+          "path": "reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/report.md",
+          "sha256": "0cdab986c56d948146fce52cc6ffaa7f00103bbe729b7ad4bac7aef673cdd8d9"
+        }
+      }
+    },
+    {
+      "schema": 1,
+      "id": "ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001",
+      "history_id": "H-CODEX-000087",
+      "agent": "codex",
+      "title": "Надёжное восстановление ответа и ускорение открытия длинного чата, отправки и полной выдачи в Студии",
+      "date": "2026-12-16",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/handoff_task.md",
+          "sha256": "e7700857cd1ce2d1a51d3098345aaea49357313561bd6e4d3a5cc12e24819546"
+        },
+        "report": {
+          "path": "reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/report.original.md",
+          "sha256": "0cdab986c56d948146fce52cc6ffaa7f00103bbe729b7ad4bac7aef673cdd8d9"
+        }
+      }
+    }
+  ],
+  "releases": {
+    "37.301": {
+      "feature": "PR-203",
+      "publication": "№1203",
+      "result": "После перезапуска Студия восстанавливает подтверждённый ответ без повторной генерации. При недостатке данных исход остаётся неизвестным, сохранённый черновик доступен отдельно.",
+      "review": {
+        "path": "reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/review_web59.md",
+        "sha256": "44d27afc0c3863da99f99937f1cf2a1740198f48a6395c16637bba54a40a2c3d"
+      },
+      "item_text": "- **37.301** Согласовать итог одной отправки после аварии. Независимо проверить H87 до записи ответа, сразу после неё и до очистки черновика. При подтверждённом успехе должны совпасть история, оба способа запроса статуса и учёт. Повторных вызовов модели быть не должно. При нехватке доказательств сохранить UNKNOWN. №06.1, п. 10 · `FOLLOWUP-WUA-H86-FINAL-001`."
+    }
+  }
 }
