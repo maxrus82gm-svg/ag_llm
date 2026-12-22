@@ -1,10 +1,10 @@
 # Оперативная память проекта — №34
 
-**04.12.2026 — OWNER-DEC-TEMP-BLOCK-20261204-001 / TEMP-BLOCK-01:** канон №000, BLOCK-READ at entry/TASK/finish/merge, no new artificial block without explicit consent. Обновление 17.12. LEGACY-LIVE-01 OPEN по №13. LEGACY-CAPACITY-01, LEGACY-H62-DIALOG-01 и LEGACY-WAPI-01 проверены и перенесены в №06. General LIVE HOLD revoked; CAPACITY telemetry-only; auth/identity/idempotency/atomic Manager admission/TEST isolation retained. Full audit OPEN; historical H62 OFFLINE PASS not current gate. See №05/06 and Блокировка.md.
+**TEMP-BLOCK-01 · 04.12.2026.** На входе, перед TASK, сдачей и merge читать №000 и Блокировка.md, указать BLOCK-READ. Запреты только по явному согласию. 22.12 WEB_59 подтвердил снятие LEGACY-LIVE-01 по [№13](../reports/ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001/review_web59.md). Реестр пуст, общий аудит открыт. Общий LIVE HOLD отменён. CAPACITY — телеметрия. Полномочия, идентичность, защита от повторов, допуск Manager и изоляция TEST сохранены.
 
-**22.12.2026 · WEB_59 · H-CHATGPT-000050.** Сильвер утвердил DOC-TASK-LABEL-01. В конце ответа после сигналов — крупная метка задачи по №000 с точным TASK ID, HISTORY ID при наличии и статусом. [Правило и сверка](../reports/CHATGPT-WUA-TASK-LABEL-20261222-001/report.md).
+**WEB_59 · H-CHATGPT-000050.** DOC-TASK-LABEL-01 · после сигналов крупная метка с TASK ID, HISTORY ID при наличии и статусом. [Правило](../reports/CHATGPT-WUA-TASK-LABEL-20261222-001/report.md).
 
-**22.12.2026 · WEB_58 · H-CHATGPT-000049.** После приёмки по №37 проверяем восстановление ответа. На шаге 2 замеряем открытие чатов и проектируем агентов. После шага 3 по профилям и моделям начинаем реализацию.
+**WEB_58 · H-CHATGPT-000049.** По №37.301 проверить восстановление ответа без повторной генерации. Затем замеры открытия чатов и проектирование агентов параллельно. После профилей и моделей — реализация агентов. Chrome основной, Edge контрольный.
 
 **WEB_58 · H-CHATGPT-000048.** [Два итога Джипика](../reports/CHATGPT-WUA-GIPIK-SUMMARIES-20261221-001/report.md) на разборе. Фоновые запуски не изменены.
 
@@ -12,9 +12,9 @@
 
 **WEB_58 · этап 3.** H-CODEX-000096 · [проверка H96](../reports/SOL-WUA-SERVER-MODEL-ROUTES-20261221-001/review_web58.md) · №1175 в main, PASS OFFLINE. Карта №01/36. Матрицы 77/77, WEB 4 080 пар dispatch, 81 пара HTTP. FOLLOWUP-WUA-H96-LOOPBACK-001 OPEN. Ответ 403 подтверждён, причина первого 10053 неизвестна.
 
-**22.12.2026 · H-CODEX-000097 · PARTIAL.** [проверка H97](../reports/SOL-WUA-OPTIMIZATION-FINAL-20261221-001/review_web58.md) · Сильвер разрешил main → GPT и WAITING Claude. Два №1202 учтены по SHA, счётчики 49/10/97. Подготовка H93 проверена, архивы H94–95 сохранены. Очистку не продолжать. Сверить Windows CI на точном SHA с WA4-O, Safety, RealCards и ModelDiagnostics. №06 EVT-WUA-H97-OPTIMIZATION-20261222. Назначений нет.
+**22.12.2026 · WEB_59 · H-CODEX-000097 PASS OFFLINE.** [H97](../reports/SOL-WUA-OPTIMIZATION-FINAL-20261221-001/review_web59.md) · №1203, Windows 50989201848, 637/637. WA4-O, Safety, RealCards и DPAPI подтверждены. №1204 обе карточки WAITING. Архивы сверены, очистку не продолжать. №06 EVT-WUA-WEB59-H97-20261222. Назначений нет.
 
-**Чат и EVM в STANDARD.** H89/H90 REVISE, H91/H92 PARTIAL. №13 — неизвестное окно. №02/CASE-04 и №15/CASE-10 по скорости отложены. №32 — каждый успешный ответ начинает новые 30 суток, подтверждение изменившихся условий из чата. Открыты индикация EVM и локальный маршрут. По №37 нужны проверки в Chrome и Edge. Сохранять замечания №01–32 и первые отказы, адреса в №05/06 и №36.5.
+**Чат и EVM в STANDARD.** H89/H90 REVISE, H91/H92 PARTIAL. №13 / CASE-11 PASS OFFLINE, Chrome и Edge 6/6. №02/CASE-04 и №15/CASE-10 по скорости отложены. №32 — каждый успешный ответ начинает новые 30 суток, подтверждение изменившихся условий из чата. Открыты индикация EVM и локальный маршрут. По №37 нужны проверки в Chrome и Edge. Сохранять замечания №01–32 и первые отказы, адреса в №05/06 и №36.5.
 
 - H84–H87 · два окна, F5, статус при сбое, защита остатка 16/17 и скорость полной истории без повторной генерации. FOLLOWUP-WUA-H83-LOOKUP-NETWORK-001, FOLLOWUP-WUA-H81-PROGRESS-SIZE-001, FOLLOWUP-WUA-H86-HISTORY-PERF-001, FOLLOWUP-WUA-H86-FINAL-001 и FOLLOWUP-WUA-H86-BUFFER-001. Отдельно FOLLOWUP-WUA-CLIENT-HISTORY-001.
 - H76–H83 · форма API, отпускание мыши за пределами окна, видимость, задержка вывода и остановка, каталог и учёт. FOLLOWUP-WUA-H80-LEDGER-SCALE-001, FOLLOWUP-WUA-CHAT-LOCAL-ECHO-001, FOLLOWUP-WUA-H66-CLOUD-STREAM-001, FOLLOWUP-WUA-CHAT-VISIBILITY-001. Сохранены результаты владельца EVT-WUA-WEB52-EVM-20261213. Клиентские проверки без повторной оплаты.
