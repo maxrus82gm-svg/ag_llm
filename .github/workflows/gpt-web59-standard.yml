@@ -1,0 +1,137 @@
+name: WEB59 - STANDARD on Windows
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - '.github/workflows/gpt-web59-standard.yml'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [Chrome, Edge]
+    env:
+      GROUP: ${{ matrix.group }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    timeout-minutes: 35
+    steps:
+      - name: Keep the repository bytes and allow long paths
+        shell: pwsh
+        run: |
+          git config --global core.longpaths true
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/checkout@v4
+        with:
+          path: src
+          persist-credentials: false
+          sparse-checkout: |
+            web_alarm
+            tools
+            reports/CHATGPT-WUA-PRE-AGENTS-20261222-001
+            reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001
+            reports/ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001
+            reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Install and verify test dependencies
+        id: setup
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --no-input httpx==0.28.1 jsonschema==4.23.0 mcp==2.2.0 pywin32==312 pytest==8.4.2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import sys, importlib.metadata as m, httpx, jsonschema, pytest, win32api, win32security, win32con; from mcp.server.mcpserver import MCPServer; print(sys.version, {p:m.version(p) for p in ('mcp','pywin32','pytest','jsonschema','httpx')})"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify offline browser cases on this revision
+        shell: python {0}
+        run: |
+          import json, os, subprocess as sp, sys
+          from pathlib import Path
+          work = Path.cwd()
+          src = work / "src"
+          logs = work / "evidence"
+          logs.mkdir(exist_ok=True)
+          import shutil
+          group = os.environ["GROUP"]
+          actual = sp.check_output(["git", "rev-parse", "HEAD"], cwd=src, text=True).strip()
+          assert actual == os.environ["GITHUB_SHA"]
+          print("REVISION", actual)
+          suite = src / "reports/ASTRA-WUA-CHAT-EVM-REGRESSION-20261217-001/evidence"
+          runner = src / "tools/ci/offline/offline_runner.py"
+          diag = src / "reports/ASTRA-WUA-H79-DIAGNOSTIC-ORDER-20261213-001"
+          browser = group.lower()
+          if group == "Chrome":
+              clone = work / "diagnostic"
+              clone.mkdir()
+              shutil.copyfile(diag/"browser.py",clone/"browser.py")
+              js = (diag/"edge.cjs").read_text(encoding="utf8")
+              edge = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+              assert js.count(edge) == 1
+              (clone/"edge.cjs").write_text(js.replace(edge,"C:/Program Files/Google/Chrome/Application/chrome.exe"),encoding="utf8")
+              diag = clone
+          # The launcher saves Windows shell paths for the browser only.
+          shell = {"USERPROFILE","PROGRAMDATA","APPDATA","LOCALAPPDATA","ALLUSERSPROFILE","USERNAME",
+                   "USERDOMAIN","HOMEDRIVE","HOMEPATH","PUBLIC"}
+          system = {"PATH","SYSTEMROOT","WINDIR","SYSTEMDRIVE","COMSPEC","PATHEXT","NUMBER_OF_PROCESSORS",
+                    "PROCESSOR_ARCHITECTURE","OS","PROGRAMFILES","PROGRAMFILES(X86)","PROGRAMW6432",
+                    "COMMONPROGRAMFILES","COMMONPROGRAMFILES(X86)","LANG"}
+          launch = ("import sys, runpy, os; sys._browser_os_paths={k:os.environ.pop(k) for k in "
+                    + repr(sorted(shell)) + " if k in os.environ}; sys.argv=sys.argv[1:]; "
+                    "runpy.run_path(sys.argv[0],run_name='__main__')")
+          failed = []
+          cases = [("Anchor",suite/"performance/anchor.py"),("Search",suite/"performance/accept.py"),
+                   ("Flow",suite/"browser/flow/browser.py"),("Limits",suite/"browser/limits/browser.py"),
+                   ("Switch",suite/"browser/switch.py"),("Choice",suite/"browser/choice.py"),("Diagnostics",diag/"browser.py")]
+          if group=="Chrome":
+              # A separate boundary trial. The synthetic client starts its body after the peer closed.
+              code = (src/"reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/checks/sockets.py").read_text(encoding="utf8")
+              code = code.replace('("usual", "body_after_decision", "read_control")','("after_close",)')
+              code = code.replace("assert posted.wait(5)", "assert mode == 'after_close'")
+              code = code.replace("h.send(raw)", "assert done.wait(5)\n                                h.send(raw)")
+              code = code.replace("client_sent_after_decision","client_sent_after_close")
+              (work/"late.py").write_text(code,encoding="utf8")
+              cases.append(("Late",work/"late.py"))
+          for case,script in cases:
+              label = "edge59Bench"+case+group
+              box, out = work/(label+"-box"), work/label
+              env = {k:v for k,v in os.environ.items() if k.upper() in shell | system}
+              env.update(CODEX_REVIEW_SANDBOX=str(box), PYTHONNOUSERSITE="1", PYTHONUTF8="1",
+                         PYTHONIOENCODING="utf8", PIP_NO_INDEX="1", PYTHONDONTWRITEBYTECODE="1")
+              arg = browser if case in ("Flow","Limits") else str(out)
+              if case=="Late": arg="denied"
+              cmd = [sys.executable, "-B", "-X", "utf8", "-c", launch, str(runner), "script", str(script), arg]
+              try:
+                  result = sp.run(cmd, cwd=src, env=env, capture_output=True, timeout=370)
+                  raw = (result.stdout+result.stderr).decode("utf8","replace").replace("\r\n","\n")
+                  (logs/(label+".log")).write_text(raw,encoding="utf8")
+                  print(label, result.returncode, *[x[:200] for x in raw.splitlines() if x.startswith((
+                       "PASS","FAIL","failed at","VERIFIED","BROWSER","EDGE_EXIT","ACCEPT"))],sep="\n",flush=True)
+                  if result.returncode:
+                      print(raw[-950:],flush=True)
+                  proof = (box/"result" if arg==browser else out)/"dom.json"
+                  if proof.exists():
+                      shutil.copyfile(proof,logs/(label+".json"))
+                  assert result.returncode == 0
+              except Exception as err:
+                  print(label, repr(err), flush=True)
+                  failed.append(label)
+          print("SUMMARY", group, len(cases), "failures", failed)
+          if failed:
+              raise SystemExit(1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web59-standard-${{ matrix.group }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
