@@ -1,0 +1,214 @@
+name: WEB59 H97 and context window 13 - isolated Windows
+on:
+  push:
+    branches: [GPT]
+    paths: ['.github/workflows/gpt-web59-h97-independent.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      NODE_DISABLE_COLORS: '1'
+    steps:
+      - name: Windows checkout policy for CMD launchers
+        shell: pwsh
+        run: |
+          git config --global core.longpaths true
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $attrs = Join-Path $env:RUNNER_TEMP 'launcher.gitattributes'
+          '*.cmd text eol=crlf' | Set-Content -Encoding ascii $attrs
+          git config --global core.attributesfile "$attrs"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/checkout@v4
+        with:
+          path: src
+          ref: '302d435bfcf5ced076ccece8b795f06b7b1655b9'
+          persist-credentials: false
+          sparse-checkout: |
+            web_alarm
+            tools
+            Документация
+            reports/CLAUDE-WUA-CHAT-S1-READONLY-UI-001/tools
+            reports/CODEX-WUA-CHAT-ORDINARY-CORE-BRIDGE-001/guard
+            reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001
+      - uses: actions/checkout@v4
+        with:
+          path: cards
+          ref: 'e5827a00330c1d64db9db9eec26da6d6f2a5c3b6'
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            Документация
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and verify test dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --no-input httpx==0.28.1 jsonschema==4.23.0 mcp==2.2.0 pywin32==312 pytest==8.4.2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import sys, importlib.metadata as m, httpx, jsonschema, pytest, win32api, win32security, win32con; from mcp.server.mcpserver import MCPServer; print(sys.version, {p:m.version(p) for p in ('mcp','pywin32','pytest','jsonschema','httpx')})"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: H97 exact 637, context 18, both pairs of cards
+        shell: python {0}
+        run: |
+          import json, os, re, shutil, subprocess as sp, sys, traceback
+          from pathlib import Path
+
+          work = Path.cwd()
+          logs = work / "evidence"
+          logs.mkdir()
+          src, cards = work / "src", work / "cards"
+          for root, sha in ((src, "302d435bfcf5ced076ccece8b795f06b7b1655b9"),
+                            (cards, "e5827a00330c1d64db9db9eec26da6d6f2a5c3b6")):
+              head = sp.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+              print(root.name, "HEAD", head, flush=True)
+              assert head == sha and sys.platform == "win32" and __debug__
+              sp.run(["git", "diff", "--exit-code", "--quiet", "HEAD"], cwd=root, check=True)
+
+          # Observe synthetic loopback only, without recording request headers, keys or bodies.
+          monitor = r'''
+          import json, runpy, sys, threading, time
+          def observe(frame, event, arg):
+              name = frame.f_code.co_name
+              file = frame.f_code.co_filename.replace("\\", "/")
+              if name == "_crypt" and file.endswith("/web_alarm/external_api_secrets.py"):
+                  side = "dpapi"
+              elif file.endswith("/http/client.py") and name in ("request","getresponse","read"):
+                  side = "client"
+              elif file.endswith("/http/server.py") and name in ("handle_one_request","send_response","end_headers"):
+                  side = "server"
+              elif file.endswith("/web_alarm/server.py") and name in ("do_GET","do_POST","do_PUT","do_DELETE","do_PATCH"):
+                  side = "server"
+              else:
+                  return None
+              frame.f_trace_lines = False
+              if event in ("call","return","exception"):
+                  fields = frame.f_locals
+                  item = dict(ns=time.monotonic_ns(), thread=threading.get_ident(), side=side, fn=name, event=event)
+                  if event == "exception":
+                      item.update(error=arg[0].__name__, winerror=getattr(arg[1],"winerror",None))
+                  if side == "dpapi":
+                      item.update(protect=fields.get("protect"), ok=isinstance(arg, bytes) and bool(arg))
+                  else:
+                      obj = fields.get("self")
+                      item.update(method=fields.get("method",getattr(obj,"command",None)),
+                                  route=str(fields.get("url",getattr(obj,"path",""))).split("?")[0],
+                                  status=fields.get("code",getattr(arg,"status",None)),
+                                  size=len(arg) if isinstance(arg,bytes) else None)
+                  print("EXCHANGE",json.dumps(item),flush=True)
+              return observe
+          sys.settrace(observe)
+          threading.settrace(observe)
+          sys.argv = sys.argv[1:]
+          runpy.run_path(sys.argv[0], run_name="__main__")
+          '''
+          py = [sys.executable, "-B", "-X", "utf8"]
+          offline = "tools/ci/offline/offline_runner.py"
+          md = "test_web_alarm_api_model_diagnostics.ModelDiagnostics.test_exact_context_identity_ledger_replay_and_zero_working_history"
+          stages = [
+              ("wa4o", 34, ["wa4a_acceptance.py","--task","CODEX-WA4-O-001","--output","OUTPUT","test_web_alarm_operator_ui","test_web_alarm_ui_launcher"]),
+              ("launcher",26,[offline,"tests","test_web_alarm_launcher"]),
+              ("slot",104,[offline,"tests","tools.test_task_slot_rotate"]),
+              ("scope",5,[offline,"tests","tools.test_check_report_scope"]),
+              ("s1",18,[offline,"script","tools/ci/safety/ci_s1_source.py"]),
+              ("s2",73,[offline,"script","test_rt002_s2_budget_policy.py"]),
+              ("negative",7,[offline,"tests","test_wua_666_gates"]),
+              ("d7",13,[offline,"tests","test_readonly_recovery.ReadOnlyRecoveryTests","test_d7_negative_controls.D7NegativeControls"]),
+              ("d8",1,[offline,"tests","test_web_alarm_ultra_chat.DataTests.test_d8_adapter_imports_no_transport_and_core_errors_never_reach_the_browser"]),
+              ("js",355,["node","--test","--test-reporter=tap","test_web_alarm_ultra_chat_ui.js","test_web_alarm_evm_ui.js","test_web_alarm_operator_ui.js"]),
+              ("diagnostic",1,[offline,"tests",md]),
+              ("context",18,[offline,"tests","test_web_alarm_chat_context_limits"]),
+              ("cards1204",1,[offline,"tests","tools.test_task_slot_rotate.RealCards.test_real_cards_are_valid"]),
+          ]
+          for directory in (src, cards):
+              for role in ("Codex","Claude"):
+                  stages.append((directory.name+role,0,[offline,"script","tools/task_slot_rotate.py","check","--card",f"Документация/000_Задачи {role}.md"]))
+
+          failed = []
+          for number,(label,count,args) in enumerate(stages):
+              root = cards if label.startswith("cards") else src
+              sandbox = work / f"t{number}"
+              temp = sandbox / "temp"
+              temp.mkdir(parents=True)
+              env = {k:v for k,v in os.environ.items() if k.upper() in {
+                  "PATH","PATHEXT","SYSTEMROOT","WINDIR","SYSTEMDRIVE","COMSPEC","PROCESSOR_ARCHITECTURE",
+                  "NUMBER_OF_PROCESSORS","COMPUTERNAME","USERNAME","USERDOMAIN","PROGRAMFILES","PROGRAMFILES(X86)",
+                  "PROGRAMDATA","COMMONPROGRAMFILES","PYTHONDONTWRITEBYTECODE","PYTHONUTF8","NODE_DISABLE_COLORS"}}
+              for key in ("TEMP","TMP","TMPDIR","HOME","LOCALAPPDATA","APPDATA","USERPROFILE"):
+                  folder = temp if key in ("TEMP","TMP","TMPDIR") else sandbox/key.lower()
+                  folder.mkdir(exist_ok=True)
+                  env[key] = str(folder)
+              env["CODEX_REVIEW_SANDBOX"] = str(sandbox)
+              if label == "d7":
+                  env["PYTHONPATH"] = os.pathsep.join([str(root),str(root/"tools/ci/recovery")])
+              output = temp / "wa4o-focused"
+              args = [str(output) if arg == "OUTPUT" else arg for arg in args]
+              cmd = ([] if label == "js" else py) + (["-c",monitor] if label == "diagnostic" else []) + args
+              print("::group::",label,root.name,args,flush=True)
+              try:
+                  log = logs / (label + ".log")
+                  with log.open("wb") as stream:
+                      rc = sp.run(cmd,cwd=root,env=env,stdout=stream,stderr=sp.STDOUT,timeout=600).returncode
+                  raw = log.read_text(encoding="utf-8",errors="replace")
+                  print(raw, flush=True)
+                  assert rc == 0 and not re.search(r"(?:WinError |winerror.:\s*)10053",raw), rc
+                  if label == "wa4o":
+                      evidence = output / "results.json"
+                      shutil.copyfile(evidence,logs/"wa4o.json")
+                      w = json.loads(evidence.read_bytes())
+                      assert w["task"] == "CODEX-WA4-O-001" and w["successful"] and not w["isolation_violations"]
+                      assert w["tests_run"] == w["passed"] == len({t["test"] for t in w["tests"] if t["status"]=="PASS"}) == 34
+                      print("WA4O PASS=34 SKIP=0 ISOLATION=0")
+                  if label == "s1":
+                      assert "S1_STATIC_SOURCE_ONLY_RESULT tests=18 ok=True violations=0" in raw
+                  if label == "s2":
+                      s = json.JSONDecoder().raw_decode(raw[raw.index('{\n  "task"'):])[0]
+                      assert s["counts"]["run"] == count and not any(v for k,v in s["counts"].items() if k != "run")
+                      assert not s["isolation_violations"] and not s["problems"] and s["gate"]["exit_code"] == 0
+                      raw = Path(s["log"]).read_text(encoding="utf-8")
+                      (logs/"s2-tests.log").write_text(raw,encoding="utf-8")
+                      print(raw)
+                  if label == "js":
+                      for metric, expected in {"tests":355,"pass":355,"skipped":0,"fail":0,"cancelled":0,"todo":0}.items():
+                          assert re.search(rf"^# {metric} {expected}$",raw,re.M), metric
+                  elif count:
+                      assert re.search(rf"^Ran {count} tests? in ", raw,re.M) and re.search(r"^OK$",raw,re.M)
+                      if "tests" in args:
+                          assert "OFFLINE_NETWORK_DENIALS=0" in raw
+                  else:
+                      card = json.loads(raw)
+                      assert card["result"] == "OK" and not card["problems"]
+                      assert card["block1"]["state"] == "WAITING" and card["block1_1"]["task_id"]
+                  if label == "diagnostic":
+                      events = [json.loads(line.split("EXCHANGE ",1)[1]) for line in raw.splitlines() if "EXCHANGE " in line]
+                      assert {e["protect"] for e in events if e["side"]=="dpapi" and e["ok"]} == {True,False}
+                      for side in ("client","server"):
+                          assert any(e["side"] == side and e.get("status")==403 for e in events)
+                      print("DPAPI protect + unprotect, 403 observed by client and server")
+                  print("WEB59 PASS",label,count,flush=True)
+              except Exception:
+                  traceback.print_exc()
+                  failed.append(label)
+              finally:
+                  print("::endgroup::",flush=True)
+          print("WEB59 FAILURES",failed,flush=True)
+          if failed:
+              raise SystemExit(1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web59-isolated-windows
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
