@@ -711,7 +711,6 @@ class ChatDelivery(unittest.TestCase):
                     with self.assertRaises(ConnectionAbortedError):
                         _JsonHandler._send_json(handler, 200, {})
 
-
     def test_windows_disconnect_codes_are_limited_to_get_routes(self):
         from unittest.mock import Mock
         from web_alarm.server import _JsonHandler
@@ -723,19 +722,20 @@ class ChatDelivery(unittest.TestCase):
                 # The actual refresh query is rejected with 400 by model_routes.
                 status = 400 if '?' in path else 200
                 for phase in ('headers', 'body'):
-                    for code in (10053, 10054, None):
+                    # A numeric winerror alone does not establish a disconnect.
+                    for code in (10053, 10054, 5, None):
                         with self.subTest(path=path, method=method, phase=phase, winerror=code):
                             handler = SimpleNamespace(
                                 server=SimpleNamespace(web_alarm_offline_chat=None),
                                 path=path, command=method, send_response=Mock(),
                                 send_header=Mock(), end_headers=Mock(),
                                 wfile=SimpleNamespace(write=Mock()), close_connection=False)
-                            error = OSError('synthetic socket write' if code else 'unrelated IO')
+                            error = OSError('synthetic socket write' if code in (10053, 10054) else 'unrelated IO')
                             if code is not None:
                                 error.winerror = code
                             writer = handler.end_headers if phase == 'headers' else handler.wfile.write
                             writer.side_effect = error
-                            if method == 'GET' and path != '/status' and code is not None:
+                            if method == 'GET' and path != '/status' and code in (10053, 10054):
                                 _JsonHandler._send_json(handler, status, {})
                                 self.assertTrue(handler.close_connection)
                             else:

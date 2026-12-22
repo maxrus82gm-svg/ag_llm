@@ -4,6 +4,7 @@ on:
     branches: [GPT]
     paths:
       - '.github/workflows/gpt-web59-pre-agents.yml'
+      - 'test_web_alarm_ultra_chat_turn_http.py'
       - 'reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/checks/sockets.py'
 permissions:
   contents: read
@@ -75,7 +76,7 @@ jobs:
           else:
               modules = {"Profiles":["external_api", "api_constructor", "api_profiles", "api_model_diagnostics", "model_cards", "models"],
                          "Client":["colibri_bridge_transport","colibri_standard_wiring"],
-                         "Conversation":["chat_context_limits","ordinary_application","gigachat_multimodel"]}[group]
+                         "Conversation":["ultra_chat_turn_http","chat_context_limits","ordinary_application","gigachat_multimodel"]}[group]
               cases = [(n, ["tests","test_web_alarm_"+n]) for n in modules]
           allowed = {"PATH","SYSTEMROOT","WINDIR","SYSTEMDRIVE","COMSPEC","PATHEXT","NUMBER_OF_PROCESSORS",
                      "PROCESSOR_ARCHITECTURE","OS","PROGRAMFILES","PROGRAMFILES(X86)","PROGRAMW6432",

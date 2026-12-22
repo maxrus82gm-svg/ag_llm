@@ -4,6 +4,8 @@ on:
     branches: [GPT]
     paths:
       - '.github/workflows/gpt-web59-standard.yml'
+      # ChatDelivery is paired with the loopback ClosedReads case below.
+      - 'test_web_alarm_chat_recovery.py'
       - 'reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/checks/editor.py'
       - 'reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/checks/editor.cjs'
       - 'reports/CHATGPT-WUA-PRE-AGENTS-20261222-001/checks/delivery.py'
