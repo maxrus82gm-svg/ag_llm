@@ -1,0 +1,188 @@
+name: WEB59 H87 - Windows STANDARD restart and evidence
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - '.github/workflows/gpt-web59-h87-recovery.yml'
+      - 'tools/ci/offline/h87_restart.py'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - name: Keep the repository bytes and allow long paths
+        shell: pwsh
+        run: |
+          git config --global core.longpaths true
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/checkout@v4
+        with:
+          path: src
+          persist-credentials: false
+          sparse-checkout: |
+            web_alarm
+            tools
+            reports/CODEX-WUA-CHAT-ORDINARY-CORE-BRIDGE-001/guard
+            reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001
+            reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Install and verify test dependencies
+        id: setup
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --no-input httpx==0.28.1 jsonschema==4.23.0 mcp==2.2.0 pywin32==312 pytest==8.4.2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import sys, importlib.metadata as m, httpx, jsonschema, pytest, win32api, win32security, win32con; from mcp.server.mcpserver import MCPServer; print(sys.version, {p:m.version(p) for p in ('mcp','pywin32','pytest','jsonschema','httpx')})"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify H87 history independently on an isolated copy
+        shell: python {0}
+        run: |
+          import hashlib, json, os, shutil, subprocess as sp, sys
+          from pathlib import Path
+          src = Path("src")
+          rev = sp.check_output(["git", "rev-parse", "HEAD"], cwd=src, text=True).strip()
+          print("H87 HEAD", rev)
+          assert rev == os.environ["GITHUB_SHA"]
+          task = "ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001"
+          rel = Path("reports") / task
+          dest = Path("history") / rel
+          dest.mkdir(parents=True)
+          for f in ("report.md", "task_record.json", "handoff_task.md", "manifest.json"):
+              shutil.copyfile(src / rel / f, dest / f)
+          read = lambda f: json.loads((dest / f).read_bytes())
+          meta = read("task_record.json")
+          manifest = read("manifest.json")
+          facts = manifest["files"]["report.md"]
+          lf = (dest / "report.md").read_bytes()
+          assert b"\r" not in lf and lf.endswith(b"\n") and len(lf) + 1 == facts["bytes"]
+          assert hashlib.sha256(lf).hexdigest() == facts["lf_sha256"]
+          raw = lf[:-1] + b"\r\n"
+          sha = hashlib.sha256(raw).hexdigest()
+          assert sha == facts["sha256"] == manifest["report_sha256"] == meta["sources"]["report"]["sha256"]
+          print("H87 LF", len(lf), facts["lf_sha256"], "ORIGINAL", len(raw), sha, flush=True)
+          cmd = [sys.executable, "-B", "-X", "utf8", "src/tools/task_history.py", "--repo", "history"]
+          def verify(ok):
+              r = sp.run(cmd + ["validate"], capture_output=True, text=True)
+              print(r.returncode, r.stdout, r.stderr, flush=True)
+              assert r.returncode == (0 if ok else 2)
+              if not ok:
+                  assert "Source changed:" in r.stderr and task in r.stderr
+          verify(False)
+          original = dest / "report.original.md"
+          original.write_bytes(raw)
+          sp.run(cmd + ["register", "--id", task, "--title", meta["title"], "--date", meta["date"],
+                        "--agent", meta["agent"], "--assignment", str(rel / "handoff_task.md"),
+                        "--report", str(rel / original.name), "--apply"], check=True)
+          assert read("task_record.json")["history_id"] == "H-CODEX-000087"
+          verify(True)
+          original.write_bytes(b"!" + raw[1:])
+          verify(False)
+          original.write_bytes(raw)
+          verify(True)
+      - name: Guarded recovery and HTTP checks on disposable Windows profiles
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        shell: python {0}
+        run: |
+          import os, re, subprocess as sp, sys
+          from pathlib import Path
+          work = Path.cwd()
+          src = work / "src"
+          logs = work / "evidence"
+          logs.mkdir()
+          guard = src / "reports/CODEX-WUA-CHAT-ORDINARY-CORE-BRIDGE-001/guard"
+          probe = src / "tools/ci/offline"
+          # Metadata only. Never log paths, headers or payloads.
+          trace = r'''
+          import os, runpy
+          runpy.run_path(os.environ["H87_GUARD"])
+          import functools, http.client, http.server, time
+          def observe(cls, name, side):
+              call = getattr(cls, name)
+              @functools.wraps(call)
+              def track(self, *args, **kw):
+                  def mark(event, status=None):
+                      port = self.server.server_address[1] if side == 'server' else self.port
+                      with open(os.environ["H87_TRACE"], "a", encoding="ascii") as out:
+                          print(time.monotonic_ns(), os.getpid(), side, port, name, event, status, file=out)
+                  mark("begin", args[0] if args and name in ("request", "send_response") else None)
+                  try:
+                      reply = call(self, *args, **kw)
+                  except OSError as error:
+                      mark(type(error).__name__, getattr(error, "winerror", None))
+                      raise
+                  mark("end", getattr(reply, "status", None))
+                  return reply
+              setattr(cls, name, track)
+          for name in ("request", "getresponse"):
+              observe(http.client.HTTPConnection, name, "client")
+          for name in ("send_response", "end_headers", "handle_one_request"):
+              observe(http.server.BaseHTTPRequestHandler, name, "server")
+          '''
+          py = [sys.executable, "-B", "-X", "utf8"]
+          module = "test_web_alarm_chat_recovery"
+          focus = module + ".HttpRecovery.test_crash_after_final_raw_before_cleanup"
+          failed = []
+          for label, selector, count in [("matrix", "h87_restart.Restart", 4), ("suite", module, 20),
+                                         ("solo1", focus, 1), ("solo2", focus, 1), ("solo3", focus, 1)]:
+              sandbox = work / label
+              temp = sandbox / "temp"
+              temp.mkdir(parents=True)
+              env = {k:v for k,v in os.environ.items() if k.upper() in {
+                  "PATH","PATHEXT","SYSTEMROOT","WINDIR","SYSTEMDRIVE","COMSPEC","PROCESSOR_ARCHITECTURE",
+                  "NUMBER_OF_PROCESSORS","COMPUTERNAME","USERNAME","USERDOMAIN","PROGRAMFILES","PROGRAMFILES(X86)",
+                  "PROGRAMDATA","COMMONPROGRAMFILES","PYTHONDONTWRITEBYTECODE","PYTHONUTF8"}}
+              for key in ("TEMP","TMP","TMPDIR","HOME","LOCALAPPDATA","APPDATA","USERPROFILE"):
+                  folder = temp if key in ("TEMP","TMP","TMPDIR") else sandbox/key.lower()
+                  folder.mkdir(exist_ok=True)
+                  env[key] = str(folder)
+              env["CODEX_REVIEW_SANDBOX"] = str(sandbox)
+              denials = logs / (label + "-guard.jsonl")
+              (sandbox / "sitecustomize.py").write_text(trace, encoding="utf8")
+              wire = logs / (label + "-exchange.log")
+              env.update(PYTHONPATH=os.pathsep.join(map(str, (sandbox, src, probe))), ORDINARY_GUARD_ROOT=str(src),
+                         H87_TRACE=str(wire), H87_GUARD=str(guard / "sitecustomize.py"),
+                         ORDINARY_GUARD_LOG=str(denials), ORDINARY_GUARD_NETWORK="loopback")
+              print("::group::", label, selector, flush=True)
+              try:
+                  path = logs / (label + ".log")
+                  with path.open("wb") as out:
+                      rc = sp.run(py + [str(probe / "offline_runner.py"), "tests", selector], cwd=src, env=env,
+                                  stdout=out, stderr=sp.STDOUT, timeout=360).returncode
+                  raw = path.read_text("utf8", errors="replace")
+                  print(raw, flush=True)
+                  exchange = wire.read_text("ascii")
+                  assert " server " in exchange and " client " in exchange and " 10053" not in exchange
+                  assert "Error in sitecustomize" not in raw
+                  assert not denials.exists() and rc == 0 and "WinError 10053" not in raw, rc
+                  assert re.search(rf"^Ran {count} tests? in ", raw, re.M) and re.search(r"^OK$", raw, re.M)
+                  assert "OFFLINE_NETWORK_DENIALS=0" in raw
+                  if label == "matrix":
+                      assert raw.count("CHECKED ") == 8 and raw.count("REACHED ") == 4
+                  print("PASS", label, count, "skip=0 denials=0", flush=True)
+              except Exception as exc:
+                  print("FAILED", label, repr(exc), flush=True)
+                  failed.append(label)
+              finally:
+                  print("::endgroup::", flush=True)
+          if failed:
+              raise SystemExit(str(failed))
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web59-h87-windows
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
