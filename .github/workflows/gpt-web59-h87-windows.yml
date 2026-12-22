@@ -1,0 +1,138 @@
+name: WEB59 H87 - two windows and interrupted status
+on:
+  push:
+    branches: [GPT]
+    paths:
+      - '.github/workflows/gpt-web59-h87-windows.yml'
+      - 'test_web_alarm_chat_recovery_browser.cjs'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [Chrome, Edge, Controls]
+    env:
+      GROUP: ${{ matrix.group }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    timeout-minutes: 22
+    steps:
+      - name: Keep the repository bytes and allow long paths
+        shell: pwsh
+        run: |
+          git config --global core.longpaths true
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/checkout@v4
+        with:
+          path: src
+          persist-credentials: false
+          sparse-checkout: |
+            web_alarm
+            tools
+            reports/CODEX-WUA-CHAT-S5-OFFLINE-FULL-CHAT-001
+            reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Install and verify test dependencies
+        id: setup
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --no-input httpx==0.28.1 jsonschema==4.23.0 mcp==2.2.0 pywin32==312 pytest==8.4.2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "import sys, importlib.metadata as m, httpx, jsonschema, pytest, win32api, win32security, win32con; from mcp.server.mcpserver import MCPServer; print(sys.version, {p:m.version(p) for p in ('mcp','pywin32','pytest','jsonschema','httpx')})"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify offline browser cases on this revision
+        shell: python {0}
+        run: |
+          import json, os, subprocess as sp, sys
+          from pathlib import Path
+          work = Path.cwd()
+          src = work / "src"
+          logs = work / "evidence"
+          logs.mkdir(exist_ok=True)
+          import shutil
+          group = os.environ["GROUP"]
+          actual = sp.check_output(["git", "rev-parse", "HEAD"], cwd=src, text=True).strip()
+          assert actual == os.environ["GITHUB_SHA"]
+          print("REVISION", actual)
+          folder = src / "reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/evidence/browser/"
+          driver = src / "test_web_alarm_chat_recovery_browser.cjs"
+          sp.run(["node", "--check", driver], check=True)
+          # The submitted Python fixture loads lookup.cjs relative to itself.
+          # In a disposable directory, use the same current driver for 503 and disconnect.
+          probe = work / "lookup"
+          probe.mkdir()
+          shutil.copyfile(folder / "browser.py", probe / "browser.py")
+          shutil.copyfile(driver, probe / "lookup.cjs")
+          script = src / "reports/ASTRA-WUA-CHAT-RECOVERY-LATENCY-20261216-001/evidence/web59/buffer.py"
+          runner = src / "tools/ci/offline/offline_runner.py"
+          # The launcher saves Windows shell paths for the browser only.
+          shell = {"USERPROFILE","PROGRAMDATA","APPDATA","LOCALAPPDATA","ALLUSERSPROFILE","USERNAME",
+                   "USERDOMAIN","HOMEDRIVE","HOMEPATH","PUBLIC"}
+          system = {"PATH","SYSTEMROOT","WINDIR","SYSTEMDRIVE","COMSPEC","PATHEXT","NUMBER_OF_PROCESSORS",
+                    "PROCESSOR_ARCHITECTURE","OS","PROGRAMFILES","PROGRAMFILES(X86)","PROGRAMW6432",
+                    "COMMONPROGRAMFILES","COMMONPROGRAMFILES(X86)","LANG"}
+          launch = ("import sys, runpy, os; sys._browser_os_paths={k:os.environ.pop(k) for k in "
+                    + repr(sorted(shell)) + " if k in os.environ}; sys.argv=sys.argv[1:]; "
+                    "runpy.run_path(sys.argv[0],run_name='__main__')")
+          failed = []
+          if group == "Controls":
+              cases = [(b, case) for b in ("Chrome", "Edge") for case in ("LookupC1", "LookupC2", "Stop")]
+          else:
+              cases = [(group, "Network%02d" % i) for i in range(1, 11)]
+          for browser, case in cases:
+              label = "edge59Bench" + case + browser
+              box, out = work / (label + "-box"), work / label
+              script = probe / "browser.py" if case.startswith("Lookup") else folder / ("stop.py" if case == "Stop" else "browser.py")
+              env = {k:v for k,v in os.environ.items() if k.upper() in shell | system}
+              env.update(CODEX_REVIEW_SANDBOX=str(box), PYTHONNOUSERSITE="1", PYTHONUTF8="1",
+                         PYTHONIOENCODING="utf8", PIP_NO_INDEX="1", PYTHONDONTWRITEBYTECODE="1")
+              cmd = [sys.executable, "-B", "-X", "utf8", "-c", launch, str(runner), "script", str(script), str(out)]
+              try:
+                  result = sp.run(cmd, cwd=src, env=env, capture_output=True, timeout=235)
+                  raw = (result.stdout + result.stderr).decode("utf8", "replace").replace("\r\n","\n")
+                  (logs / (label + ".log")).write_text(raw, encoding="utf8")
+                  print(label, result.returncode, *[x[:270] for x in raw.splitlines() if x.startswith((
+                      "F5 ", "PAGING", "Transport ", "WINDOW_FINAL", "COUNTS", "PASS ", "BROWSER", "failed at", "WRITE_FAILURE"))], sep="\n", flush=True)
+                  if result.returncode:
+                      print(raw[-1400:], flush=True)
+                  assert result.returncode == 0 and "SERVER_STOPPED" in raw and "NO_ORIGIN 403" in raw
+                  data = (out / "dom.json").read_bytes()
+                  v = json.loads(data)
+                  (logs / (label + ".json")).write_text(json.dumps(v, ensure_ascii=False), encoding="utf8")
+                  assert not any(token in raw for token in ("WRITE_FAILURE", "WinError 10053", '"winerror": 10053', "Traceback (most recent call last)"))
+                  if case == "Stop":
+                      assert "PASS single attempt" in raw and [x["fault"] for x in v["checks"]] == ["denied","wrong","broken","history"]
+                      continue
+                  assert "COUNTS POST=1 mock=1 ledger=1 old=224 new=2 unique=226 draft=checked" in raw
+                  assert v["visible"] and v["post_count"] == 1 and v["cdp"]["failed"] == 1
+                  assert [len(v["after"][key]["ids"]) for key in ["after_reload","after_status","after_older","after_refresh"]] == [50,50,100,50]
+                  assert all(v["after"][key]["correct"] for key in v["after"])
+                  assert [w["posts"] for w in v["terminal"]] == [1,0] and all(w["fresh"] for w in v["terminal"])
+                  if case.startswith("Lookup"):
+                      assert v["paging"]["order"] == case[-2:] and v["cdp"]["reason"] == "HTTP503"
+                  else:
+                      assert v["cdp"]["reason"] == "ConnectionClosed" and v["peer"]["failure"]["name"] == "TypeError"
+              except Exception as err:
+                  print(label, repr(err), flush=True)
+                  failed.append(label)
+          print("SUMMARY", group, len(cases), "failures", failed)
+          if failed:
+              raise SystemExit(1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web59-windows-${{ matrix.group }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14

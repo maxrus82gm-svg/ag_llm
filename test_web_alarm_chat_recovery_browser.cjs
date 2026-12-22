@@ -4,7 +4,9 @@ const {spawn}=require('node:child_process'),fs=require('node:fs'),path=require('
 const [profile,url,out,wid,small,large,config,baseline]=process.argv.slice(2);
 if(!/^http:\/\/127\.0\.0\.1:\d+\/#chat$/.test(url))throw Error('loopback required');
 if(!process.env.CODEX_REVIEW_SANDBOX||path.resolve(profile)!==path.resolve(process.env.CODEX_REVIEW_SANDBOX,'edge')||
-   !/^edge[a-z0-9]+BenchNetwork/i.test(path.basename(out))||fs.existsSync(profile))throw Error('fresh fixture required');
+   !/^edge[a-z0-9]+Bench(?:Network|Lookup)/i.test(path.basename(out))||fs.existsSync(profile))throw Error('fresh fixture required');
+const lookup=path.basename(out).includes('BenchLookup');
+const order=path.basename(out).match(/BenchLookup(C[12])/)?.[1];
 const child=spawn(out.includes('Chrome')?'C:/Program Files/Google/Chrome/Application/chrome.exe':'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',[
  '--headless=new','--disable-gpu','--disable-background-networking','--disable-sync',
  '--disable-component-update','--disable-extensions','--no-first-run','--no-default-browser-check',
@@ -22,7 +24,7 @@ function call(method,params={},session=sessionId){
  })
 }
 let ws, netSession;
-const cdp={reason:'ConnectionClosed',failed:0,continued:0,newDocument:false,requests:0}, loadInfo=new Map();
+const cdp={reason:lookup?'HTTP503':'ConnectionClosed',failed:0,continued:0,newDocument:false,requests:0}, loadInfo=new Map();
 let oldLoader, newLoader;
 function onmessage({data}){
  const payload=JSON.parse(data);
@@ -40,7 +42,14 @@ function onmessage({data}){
      if(eligible)cdp.requests++;
      if(eligible&&!cdp.failed){
        cdp.failed++;cdp.newDocument=true;cdp.method=p.request.method;cdp.at=Date.now();
-       params.errorReason=cdp.reason;action='Fetch.failRequest';
+       if(lookup){
+         action='Fetch.fulfillRequest';
+         params.responseCode=503;
+         params.responseHeaders=[{name:'Content-Type',value:'application/json'}];
+         params.body=Buffer.from(JSON.stringify({error:{code:'turn_storage_unavailable',message:'Temporary lookup failure'}})).toString('base64');
+       }else{
+         params.errorReason=cdp.reason;action='Fetch.failRequest';
+       }
        console.log('CDP fail',JSON.stringify(cdp));
      }else cdp.continued++;
      call(action,params,netSession).catch(()=>{cdp.protocolError={action,eligible,time:Date.now()}});
@@ -203,16 +212,48 @@ async function test(){
  }
  await page(large);
  const a=sessionId;
- const input="Проверка 84 · сетевой обрыв",answer='Начало 🌱 large-cold';
+ const input=lookup?"Проверка 83 · восстановить историю":"Проверка 84 · сетевой обрыв",answer='Начало 🌱 large-cold';
  console.log("BROWSER",(await call('Browser.getVersion')).product);
  await wait('initial page','return chat.viewport?.rows.size===50&&!el("#chatOlder").hidden');
  const ids=()=>dom('return [...chat.viewport.rows].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).map(m=>m.message_id)');
  const initial=await ids(),title=await dom('return el("#chatTitle").innerText');
  const texts=await dom('return [...chat.viewport.rows].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).map(m=>m.text)');
  await wait('active document','return document.visibilityState==="visible"&&window.frameAudit?.frames>0');
+ // C1 holds an older page across Enter. C2 starts that GET after the POST.
+ if(order==='C1'){
+   await dom('const native=window.fetch.bind(window);window.fetch=async (...args)=>{const r=await native(...args);if(new URL(args[0],location.href).searchParams.has("before"))await new Promise(resolve=>window.releaseOlder=resolve);return r};el("#chatOlder").click()');
+   await wait('held before Enter','return typeof window.releaseOlder==="function"');
+ }
  await dom('('+runProbe.toString()+')('+JSON.stringify(input)+','+JSON.stringify(answer)+',false)');
  await wait("post",'return probe.ms.self!=null&&!!probe.request&&probe.posts===1');
  const request=await dom('return probe.request');
+ let paging;
+ if(order){
+   const checkEcho=async n=>{
+     await wait('pending '+n,'return ('+function echo(count,text){
+       const row=chat.echo, box=el('#chatScroll').getBoundingClientRect();
+       const saved=JSON.parse(localStorage.getItem(turnScope())||'null');
+       const visible=node=>node&&node.getBoundingClientRect().bottom>box.top&&node.getBoundingClientRect().top<box.bottom;
+       const status=row?.querySelector('[role="status"]');
+       return chat.viewport?.rows.size===count&&saved?.detached&&!saved.accepted&&saved.text===text&&
+         row?.dataset.message==='pending-'+saved.key&&row.querySelector('.msg-text')?.textContent===text&&
+         status?.textContent==='Отправляется…'&&visible(status)&&visible(row.querySelector('.msg-text'))&&
+         el('#chatHistory').querySelectorAll('[data-message^="pending-"]').length===1&&
+         !el('#chatInput').readOnly&&!el('#chatInput').value&&probe.posts===1;
+     }.toString()+')('+n+','+JSON.stringify(input)+')',35);
+   };
+   await checkEcho(50);
+   await dom('const sc=el("#chatScroll");sc.scrollTop-=250;const r=[...el("#chatHistory").children].find(n=>n.getBoundingClientRect().bottom>=sc.getBoundingClientRect().top);window.anchor06=[r.dataset.message,r.getBoundingClientRect().top]');
+   await dom(order==='C1'?'window.releaseOlder()':'el("#chatOlder").click()');
+   await wait('100 in A','return chat.viewport?.rows.size===100&&!chat.olderBusy');
+   const shift=await dom('return chatNode(anchor06[0]).getBoundingClientRect().top-anchor06[1]');
+   paging={order,shift,ids:await ids()};
+   if(!Number.isFinite(shift)||Math.abs(shift)>2)throw Error('position A');
+   await dom('const sc=el("#chatScroll");sc.scrollTop=sc.scrollHeight');
+   await checkEcho(100);
+   console.log('PAGING',order,'50+1 -> 100+1 shift',shift);
+ }
+
  sessionId=undefined;
  await page(large);
  const b=sessionId;
@@ -265,12 +306,11 @@ async function test(){
  await call('Fetch.disable');
  const after={};
  async function save(tag){
-   const record=await dom('return ('+function snapshot(){
+   const record=await dom('return ('+function snapshot(input){
      const q=window.lookup83,h=el('#chatHistory'),sc=el('#chatScroll'),f=el('#chatInput');
      const selection=JSON.parse(localStorage.getItem('webAlarm.ordinaryChatSelection'));
      const scope='webAlarm.ordinaryTurn.'+selection.workspace+'.'+selection.chat;
      const saved=JSON.parse(localStorage.getItem(scope)||'null');
-     const input="Проверка 84 · сетевой обрыв";
      const rows=[...h.children],raw=rows.filter(n=>!n.dataset.message.startsWith('pending-'));
      const shown=n=>n.getClientRects().length>0&&!n.hidden&&getComputedStyle(n).visibility!=='hidden';
      const box=sc.getBoundingClientRect();
@@ -282,7 +322,7 @@ async function test(){
        status:el('#chatTurnCheckResult').innerText,error:el('#chatError').innerText,
        draft:!f.value&&saved?.text===input&&saved.detached===true&&!localStorage.getItem(scope+'.draft'),locked:f.readOnly,
        pending:!!saved?.key,accepted:!!saved?.accepted,localPosts:q.posts,lookups:q.lookups.slice(),elapsed:performance.now()};
-   }.toString()+')()');
+   }.toString()+')('+JSON.stringify(input)+')');
    const expected=tag==='after_older'?100:50;
    record.first50Match=JSON.stringify(record.ids.slice(-50))===JSON.stringify(initial)&&JSON.stringify(record.texts.slice(-50))===JSON.stringify(texts);
    record.realTitle=!!title&&record.title===title&&title!=='Загружаем историю…';
@@ -323,8 +363,11 @@ async function test(){
  const peer=await dom('return lookup83');
  delete peer.prefix;
  console.log("Transport",JSON.stringify({cdp,navigation,error:peer.failure,firstHttp:peer.lookups[1]}));
- if(cdp.failed!==1||cdp.protocolError||!cdp.newDocument||peer.failure?.historyCount!==1||peer.failure.name!=='TypeError'||navigation.from===navigation.to||
-   peer.lookups[0][0]!==null||peer.lookups[1].join('/')!=='404/turn_not_found')throw Error('fault control');
+ const first=lookup?peer.lookups[0].join('/')==='503/turn_storage_unavailable'&&!peer.failure:
+   peer.failure?.historyCount===1&&peer.failure.name==='TypeError'&&peer.lookups[0][0]===null;
+ if(!first||cdp.failed!==1||cdp.protocolError||!cdp.newDocument||navigation.from===navigation.to||
+   peer.lookups[1].join('/')!=='404/turn_not_found')throw Error('fault control');
+ if(paging&&JSON.stringify(paging.ids)!==JSON.stringify(after.after_older?.ids))throw Error('different original pages');
  if(peer.history[0].status!==200||JSON.stringify(peer.history[0].ids)!==JSON.stringify(initial)||!peer.history[0].older||peer.history[0].title!==title)throw Error('history control');
  if(peer.history[0].cursor!==initial[0]||peer.history.find(q=>q.before)?.before!==initial[0]||
     peer.history.find(q=>q.before)?.cursor!==after.after_older.ids[0]||!after.after_reload.status)throw Error('cursor or status');
@@ -343,21 +386,21 @@ async function test(){
     sessionId=windowId;
     await wait('final reply','return el("#chatHistory").innerText.includes("закончено")&&!el("#chatSend").disabled&&!!el("#chatHistory").querySelectorAll(".msg-metrics").length');
     await wait('committed final history','return !!el("#chatHistory").lastElementChild?.querySelector(".msg-metrics")');
-    const fact=await dom('const h=el("#chatHistory");return {copies:h.innerText.split("Проверка 84 · сетевой обрыв").length-1,answer:h.innerText.split("Начало 🌱 large-cold · закончено").length-1,draft:el("#chatInput").value,cleared:!h.innerText.includes("Отправляется"),posts:window.lookup83?.posts??window.probe.posts}');
+    const fact=await dom('const h=el("#chatHistory");return {copies:h.innerText.split('+JSON.stringify(input)+').length-1,answer:h.innerText.split("Начало 🌱 large-cold · закончено").length-1,draft:el("#chatInput").value,cleared:!h.innerText.includes("Отправляется"),posts:window.lookup83?.posts??window.probe.posts}');
     // A provisional DOM row with the answer can precede the messages response.
     // Wait for the committed pair in this window's model, then compare its IDs
     // and order to the actual DOM. browser.py also checks the server and RAW.
     const entered=performance.now();
-    await wait('committed ordered pair in window model','return ('+function ordered(){
+    await wait('committed ordered pair in window model','return ('+function ordered(input){
       const v=chat.viewport;
       if(!v||v.total!==226||chat.historyRefresh)return false;
       const user=v.rows.get(224),reply=v.rows.get(225);
       const nodes=Array.from(el('#chatHistory').children).slice(-2);
-      return user?.role==='user'&&user.text==='Проверка 84 · сетевой обрыв'&&
+      return user?.role==='user'&&user.text===input&&
         reply?.role==='assistant'&&reply.text==='Начало 🌱 large-cold · закончено'&&
         [user,reply].every((r,i)=>/^msg_[0-9a-f]{32}$/.test(r.message_id)&&nodes[i]?.dataset.message===r.message_id&&
           nodes[i].querySelector('.msg-text')?.textContent===r.text);
-    }.toString()+')()',100);
+    }.toString()+')('+JSON.stringify(input)+')',100);
     fact.waitForIdsMs=Math.round(performance.now()-entered);
     fact.ids=await ids();
     if(terminal.length&&JSON.stringify(fact.ids.slice(-2))!==JSON.stringify(terminal[0].ids.slice(-2)))throw Error('window identities differ');
@@ -371,7 +414,7 @@ async function test(){
  }
  await shot("final");
  const final=terminal[0].ids;
- const verdict={beforeNavigation,initial,title,after,peer,at,terminal,request,navigation,cdp,draft,post_count:terminal[0].posts+terminal[1].posts,
+ const verdict={paging,beforeNavigation,initial,title,after,peer,at,terminal,request,navigation,cdp,draft,post_count:terminal[0].posts+terminal[1].posts,
      final,ids:final.slice(-2),visible:!!(after.after_reload.correct&&after.after_status.correct&&after.after_older?.correct)};
  fs.writeFileSync(path.join(out,'dom.json'),JSON.stringify(verdict,null,2)+'\n',{flag:'wx'});
  for(const frames of [beforeNavigation,...terminal.map(f=>f.frames)]){
