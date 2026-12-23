@@ -4,7 +4,7 @@
 
 **23.12 · WEB_61 · H-CHATGPT-000055.** [H98](../reports/SOL-WUA-GET-DISCONNECT-20261222-001/review.md) сдана, GET PASS, PARTIAL. Открыты FOLLOWUP-WUA-H98-POST-001 и FOLLOWUP-WUA-H98-TURN-001. [H54](../reports/CHATGPT-WUA-AGENT-TOOLS-CATALOG-20261222-001/review.md) · каталог проверен. Команда моделей ждёт обсуждения доступа и первого опыта. №37.801–802 не запущены. Назначений нет.
 
-**WEB_61.** №37.001–008 до агентов. [H99](../reports/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/review.md) PARTIAL. H-CHATGPT-000058 ждёт проверки. Владелец публикует main, WEB проверяет и передаёт GPT.
+**WEB_61.** №37.001–008 до агентов. [H99](../reports/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/review.md) PARTIAL. H58 и [H59](../reports/CHATGPT-WUA-WINDOWS-DEFER-20261223-001/report.md) ждут независимой проверки.
 
 **WEB_59 · H-CHATGPT-000050–53.** DOC-TASK-LABEL-01 действует. План оптимизации убран, карта в №01. H51 PARTIAL, №1220 · 852/852. №37.301–303, 305–306, 401–402 приняты OFFLINE, см. №46. №37.403 — развёртывания и расход, 404 — очередь и статистика через Client. Параллельная разработка по H49 отменена. Chrome основной, Edge контрольный.
 

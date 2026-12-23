@@ -377,8 +377,15 @@ class Delivery:
         self.extract(folder, m, free=free, fail=fail)
         # Re-read both authorization and work evidence after potentially slow I/O.
         s = self.state()
-        if s.get("approval") != a or self.allowed(s, scheduler) != "ok":
-            s.update(approval=None, result="permission_changed")
+        same_request = (s.get("approval") == a and s.get("candidate") == a["candidate"]
+                        and s["active"] == m["from"])
+        condition = self.allowed(s, scheduler) if same_request else "permission_changed"
+        if condition != "ok":
+            # A is still running. New work or missing evidence delays the same
+            # request, without extending it or authorizing a switch.
+            if condition not in ("waiting", "unknown"):
+                s["approval"] = None
+            s["result"] = "permission_changed" if condition == "revoked" else condition
             self.save(s)
             return self.status()
         old, target = s["active"], a["release"]

@@ -1,0 +1,119 @@
+{
+  "task_id": "CHATGPT-WUA-WINDOWS-DEFER-20261223-001",
+  "history_id": "H-CHATGPT-000059",
+  "status": "AUTHOR TESTED / AWAITING INDEPENDENT VERIFICATION",
+  "scope": "37.004 / Windows x64 / OFFLINE",
+  "base": "4a4075e0d85cabae2f05b3c10898810a43803b83",
+  "source_task": "CHATGPT-WUA-WINDOWS-REVIEW-20261223-001",
+  "run": "home-01",
+  "portable_inventory_sha256": "04179c9b7c4ec3068adab78438b8b0be1d409dde50331529d4c84ac070a5a410",
+  "sources_sha256": {
+    "build.py": "20189236223a8aabec63695edc4b395813adbae0cbebb5ec99a94995f358e078",
+    "checks.py": "72ef9ca54c953589c4da84fe3c7fcb84b656cb8997d0f983e85ad392690df0ca",
+    "delivery.py": "d3034dda395344b1c1b587a8ee5a2ae6cafa8d22ba49031b44cfc2ba15c1189e",
+    "run_checks.cmd": "57c7524a4b3c62eabc83804e5fedbe5242cb372294f5455318784b9619e1b62e",
+    "Wrapper.cs": "3b5372a5d01320ba1cad71ec49b6afa4789c15fab8aa770bdf329e800522beeb"
+  },
+  "local_build_sha256": {
+    "Setup.exe": "2a26665eee2a5ec9d3f18e0bdd4d6e1b443e5387fc0807bb6d1fee475fdd99eb",
+    "NeuropolisDelivery.exe": "888075555d92ef2302a81110a303be4797a7550bd80e3e6ca8bdd149573a1c72",
+    "packages/A/package.zip": "7042ab22f7ac592db0987cd4ee02bcf83d614df08bb6f6fd73b26ada918263c2",
+    "packages/B/package.zip": "87333a271d4dd2b6cf4b4cb4788931ce9890b837092bbccfc659691bf2c8321f",
+    "packages/A/manifest.json": "cb85314503f2410ad59895a14ac1164facdda3b87acd8bcfaa817feaeb0448be",
+    "packages/B/manifest.json": "38a21ff4bd31dece2ec73fb241d3f70e43a1657530035a65ead3e5d5f8072373"
+  },
+  "headless": {
+    "rc": 0,
+    "where": "Windows x64 HOME OFFLINE",
+    "who": {
+      "elevated": false,
+      "admin": false,
+      "integrity": 8192,
+      "priority": 64,
+      "python": "3.12.10"
+    },
+    "count": 33,
+    "pass": 33,
+    "failed": [],
+    "kind": {
+      "real": 15,
+      "simulation": 18,
+      "mixed": 0
+    },
+    "excluded": [
+      "real Manager A window, isolated NEUROPOLIS_DEV_PROFILE",
+      "A exits while an observer retains its process handle",
+      "real A and B, interrupted after B opens, recover once",
+      "real A to B restart using simulated saved-work authorization"
+    ],
+    "details_sha256": "eb38a5bb7c3f5ee25d4fd4c052329dcf7db4ce2bedec2f63b5e39ffa31ccd720"
+  },
+  "controller_simulation": {
+    "base_busy": "expected RED: permission_changed -> no_approval",
+    "base_missing": "expected RED: permission_changed -> no_approval",
+    "installed_busy": {
+      "deferred": "waiting",
+      "calls": [
+        "stop",
+        "start:B"
+      ],
+      "replayed": false
+    },
+    "installed_missing": {
+      "deferred": "unknown",
+      "calls": [
+        "stop",
+        "start:B"
+      ],
+      "replayed": false
+    },
+    "complete": {
+      "result": "updated",
+      "calls": [
+        "stop",
+        "start:B"
+      ]
+    },
+    "withdraw": {
+      "result": "revoked",
+      "calls": []
+    },
+    "expire": {
+      "result": "expired",
+      "calls": []
+    },
+    "cancel": {
+      "result": "no_approval",
+      "calls": []
+    },
+    "cancelled-in-preparation": {
+      "result": "permission_changed",
+      "calls": []
+    },
+    "change-candidate": {
+      "result": "permission_changed",
+      "calls": []
+    },
+    "fail-B": {
+      "result": "rolled_back_interrupted",
+      "calls": [
+        "stop",
+        "start:B",
+        "stop",
+        "start:A"
+      ]
+    },
+    "interrupted": {
+      "result": "rolled_back_interrupted",
+      "calls": [
+        "stop",
+        "stop",
+        "start:A"
+      ]
+    }
+  },
+  "independent_review": "PENDING",
+  "real_scheduler": "NOT RUN",
+  "clean_windows": "DEFERRED",
+  "original_startup_error": "OPEN"
+}

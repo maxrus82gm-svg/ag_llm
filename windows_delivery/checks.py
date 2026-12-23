@@ -75,6 +75,27 @@ IDLE = lambda: {"permission": True, "jobs": ["saved", "saved"]}
 ACTIVE = lambda: {"permission": True, "jobs": ["running", "saved"]}
 
 
+def check_deferred_after_extract(d, evidence, expected):
+    """Work can resume while the verified release is being prepared."""
+    manager = FixtureManager()
+    ident = uuid.uuid4().hex
+    before = d.approve(ident)
+    steps = iter([IDLE(), evidence])
+    first = d.tick(lambda: next(steps), manager)
+    must(first["result"] == expected and first["active"] == "A"
+         and not first["pending"] and not manager.calls, first)
+    persisted = Delivery(d.root).state()
+    must(persisted["approval"] == before["approval"] and
+         persisted["restarts"] == before["restarts"], persisted)
+    saved = d.tick(IDLE, manager)
+    must(saved["active"] == "B" and saved["result"] == "updated", saved)
+    again = d.tick(IDLE, manager)
+    must(again["active"] == "B" and again["restarts"] == before["restarts"] + 1
+         and again["approval"] is None and again["used"].count(ident) == 1
+         and manager.calls == ["stop", "start:B"], again)
+    return {"deferred": expected, "calls": manager.calls, "replayed": False}
+
+
 def main():
     REPORT.mkdir(parents=True, exist_ok=True)
     (RUN / "temp").mkdir(exist_ok=True)
@@ -306,6 +327,13 @@ def main():
         must(s["active"]=="A" and s["result"]=="permission_changed" and not f.calls,s)
         return s["result"]
     case("permission recheck immediately before replacement", "simulation", recheck)
+    def defer(evidence, expected):
+        reset()
+        return check_deferred_after_extract(d, evidence, expected)
+    case("new work during preparation keeps approval until saved", "simulation",
+         lambda: defer(ACTIVE(), "waiting"))
+    case("missing work evidence during preparation keeps approval without stopping A", "simulation",
+         lambda: defer(None, "unknown"))
     def during_stop():
         reset()
         ident = approve()
