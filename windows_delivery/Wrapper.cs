@@ -106,6 +106,7 @@ internal static class Wrapper {
         TextBox feed = new TextBox(), details = new TextBox();
         Label summary = new Label();
         FlowLayoutPanel buttons = new FlowLayoutPanel();
+        string summaryPrefix = "";
         bool busy;
         public ControlForm() {
             Text = "Neuropolis Manager — installation and updates";
@@ -130,12 +131,25 @@ internal static class Wrapper {
         async void Action(string cmd, string val) {
             if (busy) return; busy=true; buttons.Enabled=false;
             try {
-                string raw=await System.Threading.Tasks.Task.Run(()=>{int code; return Run(Root,cmd,val,out code);});
+                int code = -1;
+                string raw = await System.Threading.Tasks.Task.Run(() => Run(Root, cmd, val, out code));
                 details.Text=raw;
                 var data=Json.Deserialize<Dictionary<string,object>>(raw);
-                if(data.ContainsKey("app_version")) summary.Text="Application: "+data["app_version"]+"   |   Delivery: "+data["kit_version"]+"\r\nLast successful check (UTC): "+(data["last_success"] ?? "not checked")+"   |   "+data["result"];
-                else if(data.ContainsKey("reason")) details.Text="Rejected: "+data["reason"]+"\r\n"+raw;
-            } catch(Exception e) { details.Text=e.Message; }
+                if (code != 0 || data.ContainsKey("reason")) {
+                    summary.Text = summaryPrefix + "rejected";
+                    if (data.ContainsKey("reason")) details.Text = "Rejected: " + data["reason"] + "\r\n" + raw;
+                    return;
+                }
+                // Stop returns just the result. Retain the last versions and check time.
+                if (data.ContainsKey("app_version")) {
+                    summaryPrefix = "Application: " + data["app_version"] + "   |   Delivery: " + data["kit_version"]
+                        + "\r\nLast successful check (UTC): " + (data["last_success"] ?? "not checked") + "   |   ";
+                }
+                summary.Text = summaryPrefix + data["result"];
+            } catch(Exception e) {
+                summary.Text = summaryPrefix + "error";
+                details.Text = e.Message;
+            }
             finally {busy=false; buttons.Enabled=true;}
         }
     }

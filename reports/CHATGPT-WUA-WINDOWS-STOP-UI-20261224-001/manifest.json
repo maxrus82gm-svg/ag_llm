@@ -1,0 +1,61 @@
+{
+  "task_id": "CHATGPT-WUA-WINDOWS-STOP-UI-20261224-001",
+  "followup": "FOLLOWUP-WUA-H59-STOP-UI-001",
+  "scope": "37.005 / Windows x64 / OFFLINE",
+  "base": "e9a9fcad2939a262dcba8505defafc60a63f20df",
+  "author": "WEB_61",
+  "verification": "AUTHOR TESTED / AWAITING INDEPENDENT VERIFICATION",
+  "sources_sha256": {
+    "Wrapper.cs": "0f7290542e362268895c93a9f0e640526cdcdebf080bfba0d56205ee21773c46",
+    "build.py": "20189236223a8aabec63695edc4b395813adbae0cbebb5ec99a94995f358e078",
+    "checks.py": "fc061ccddb9187be390406d44a8da9da2d8ef3c1302d95a9fed8e98c05871ce8",
+    "delivery.py": "d3034dda395344b1c1b587a8ee5a2ae6cafa8d22ba49031b44cfc2ba15c1189e",
+    "panel_check.py": "3acc4e506de83a139014fe919eeb8c4ce3294c73f5270738dbf840fcc7e2807a",
+    "run_checks.cmd": "57c7524a4b3c62eabc83804e5fedbe5242cb372294f5455318784b9619e1b62e"
+  },
+  "portable_inventory_sha256": "04179c9b7c4ec3068adab78438b8b0be1d409dde50331529d4c84ac070a5a410",
+  "local_build_sha256": {
+    "Setup.exe": "2c2253a66104eedb802870e0539d4fe0d60b3e26f58eab287b2396c115fd9cf5",
+    "NeuropolisDelivery.exe": "fb9ba0517d28dc833c976b84473ce8b516a5064ba05a7dfab9666e663b119ea4",
+    "packages/A/manifest.json": "32f5ab79b58c20d0a5056f829c1dfbe1903e3b343101be979fdc27c89bd92b27",
+    "packages/B/manifest.json": "8cc4e8f01e6eeb61c493efc2bad1e25c6f02a50d0e188c5a9496306be37c8dee",
+    "packages/A/package.zip": "f3feec49d5f899d8d2656e855c3c65b5829f6809ece3884af26933bafefc2c56",
+    "packages/B/package.zip": "96aa067c260393565597314c28e790149af2f87c9da594b4279eda87c7db0e80"
+  },
+  "setup_bytes": 209611776,
+  "baseline": {
+    "panel_sha256": "888075555d92ef2302a81110a303be4797a7550bd80e3e6ca8bdd149573a1c72",
+    "details": "stopped",
+    "summary": "launched",
+    "test": "RED",
+    "evidence_sha256": "5b0ba89c545cbeb351b5f26731d94f496fec3b5eb33e8f8e18e203eb7ea184cd"
+  },
+  "suite": {
+    "exit_code": 0,
+    "total": 38,
+    "passed": 38,
+    "kinds": {
+      "real": 18,
+      "simulation": 18,
+      "mixed": 2
+    },
+    "results_sha256": "19a18120e55a2eafd49d00449cf831d6ce13fe7cbe94affb9695ffe6ba4622f4",
+    "integrity": 8192,
+    "elevated": false
+  },
+  "panel": {
+    "test": "PASS",
+    "observed": [
+      "launched",
+      "stopped",
+      "rejected"
+    ],
+    "reason": "delivery_busy",
+    "versions_preserved": true,
+    "last_success_preserved": true,
+    "exit_and_session_checked": true
+  },
+  "existing_home_installation_unchanged": true,
+  "independent_review": "PENDING",
+  "real_scheduler": "NOT RUN"
+}

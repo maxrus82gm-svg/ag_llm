@@ -14,6 +14,7 @@ import time
 import uuid
 
 from delivery import Delivery, ManagedApp, Rejected, atomic, read_json, sha, verify, FILES
+from panel_check import check_stop_panel
 
 R = Path(__file__).resolve().parent.parent
 RUN = R / "_ultra_agent_test" / "W61AB" / "run"
@@ -142,6 +143,9 @@ def main():
                         "settings.json": {"theme":"dark"}, "rights.json":{"update":True}, "generation.json":{"count":1}}.items():
         atomic(fixture / name, value)
         expected[name] = sha(fixture/name)
+    case("Stop Manager updates the panel on success and rejection", "real",
+         lambda: check_stop_panel(d, manager))
+
     def real_launch():
         s = command([launcher,"launch"],"launch-A")
         must(s["active"] == "A", s)
