@@ -248,18 +248,21 @@ class Delivery:
                                   s.get("active_package", "missing")), self.support))
                 return {**self.status(), "result": "already_installed"}
         self.extract(folder, m)
-        # Retain signed A evidence, and check it immediately after installation.
+        # Verifying the bundled A is not a check of an update source.
         a = self.cache / "A"
         if not a.exists():
             shutil.copytree(folder, a)
         verify(a, self.support)
-        self.save({"active": "A", "last_success": stamp(), "candidate": None,
+        self.save({"active": "A", "last_success": None, "candidate": None,
                    "approval": None, "used": s.get("used", []), "pending": None, "restarts": s.get("restarts", 0),
                    "result": "installed"})
         return self.status()
 
     def check(self, feed):
         s = self.state()
+        if s.get("pending"):
+            raise Rejected("recovery_required")
+        feed = os.fspath(feed)
         tmp = self.cache / (".download-" + uuid.uuid4().hex)
         tmp.mkdir()
         try:
@@ -268,8 +271,8 @@ class Delivery:
                             MAX_PACKAGE if name == "package.zip" else MAX_MANIFEST, self.support)
             m = verify(tmp, self.support)
             if m["release"] == s["active"]:
-                s["last_success"] = stamp()
-                s["result"] = "up_to_date"
+                # A successful check supersedes the offer from a previous source.
+                s.update(last_success=stamp(), result="up_to_date", candidate=None, approval=None)
                 self.save(s)
                 return self.status()
             if m["from"] != s["active"]:
@@ -331,20 +334,26 @@ class Delivery:
             return "waiting" if evidence.get("jobs") in (["running", "saved"], ["saved", "running"], ["running", "running"]) else "unknown"
         return "ok"
 
-    def recover(self, manager):
+    def recover(self, manager, result="rolled_back_interrupted"):
         s = self.state()
         if s["pending"]:
             # A pending transaction never authorizes another B start. It is
             # rolled back, even if a candidate had already reached readiness.
-            if not manager.stop():
-                raise Rejected("candidate_stop_unconfirmed")
             old = s["pending"]["old"]
-            s.update(active=old, pending=None, approval=None, result="rolled_back_interrupted")
-            self.save(s)
-            if not manager.start(old):
-                s["result"] = "rollback_start_failed"
+            # The transaction may have stopped before the first quit request,
+            # or after A was restored but before the final state write.
+            running = getattr(manager, "ready", lambda release: False)
+            if not running(old):
+                if not manager.stop():
+                    raise Rejected("candidate_stop_unconfirmed")
+                s.update(approval=None, result="restoring")
                 self.save(s)
-                raise Rejected("rollback_start_failed")
+                if not manager.start(old):
+                    s["result"] = "rollback_start_failed"
+                    self.save(s)
+                    raise Rejected("rollback_start_failed")
+            s.update(active=old, pending=None, approval=None, result=result)
+            self.save(s)
         return self.status()
 
     def tick(self, scheduler, manager, *, free=None, fail=None):
@@ -373,14 +382,16 @@ class Delivery:
             self.save(s)
             return self.status()
         old, target = s["active"], a["release"]
+        # There must be a durable recovery record before A can exit.
+        s["pending"] = {"id": a["id"], "old": old, "target": target}
+        s["result"] = "stopping"
+        self.save(s)
         if not manager.stop():
             raise Rejected("stop_unconfirmed")
-        if self.allowed(self.state(), scheduler) != "ok":
-            s.update(approval=None, result="permission_changed")
-            self.save(s)
-            manager.start(old)
-            return self.status()
-        s["pending"] = {"id": a["id"], "old": old, "target": target}
+        current = self.state()
+        if current.get("approval") != a or self.allowed(current, scheduler) != "ok":
+            return self.recover(manager, "permission_changed")
+        s["result"] = "starting"
         s["restarts"] += 1
         self.save(s)
         if fail == "after_journal":
@@ -389,7 +400,8 @@ class Delivery:
             return self.recover(manager)
         if fail == "after_start":
             raise Rejected("interrupted_after_start")
-        if self.allowed(self.state(), scheduler) != "ok":
+        current = self.state()
+        if current.get("approval") != a or self.allowed(current, scheduler) != "ok":
             return self.recover(manager)
         s.update(active=target, active_package=a["candidate"], pending=None, approval=None, candidate=None, result="updated")
         self.save(s)
@@ -421,10 +433,19 @@ class ManagedApp:
         k.OpenProcess.restype = w.HANDLE
         k.QueryFullProcessImageNameW.argtypes = [w.HANDLE, w.DWORD, w.LPWSTR, c.POINTER(w.DWORD)]
         k.CloseHandle.argtypes = [w.HANDLE]
-        h = k.OpenProcess(0x1000, False, pid)
+        k.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]
+        k.WaitForSingleObject.restype = w.DWORD
+        # SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION. A terminated
+        # process can still have an open handle and no queryable image.
+        h = k.OpenProcess(0x00100000 | 0x1000, False, pid)
         if not h:
             return False if c.get_last_error() == 87 else None
         try:
+            status = k.WaitForSingleObject(h, 0)
+            if status == 0:  # WAIT_OBJECT_0
+                return False
+            if status != 258:  # only WAIT_TIMEOUT means still running
+                return None
             buff = c.create_unicode_buffer(32768)
             size = w.DWORD(len(buff))
             if not k.QueryFullProcessImageNameW(h, 0, buff, c.byref(size)):
@@ -432,6 +453,21 @@ class ManagedApp:
             return os.path.normcase(buff.value) == os.path.normcase(str(path))
         finally:
             k.CloseHandle(h)
+
+    def ready(self, release):
+        if not self.session.exists():
+            return False
+        s = read_json(self.session)
+        exe = self.d.releases / release / "NeuropolisManager.exe"
+        if (release not in KIT or Path(s["exe"]) != exe or
+                not re.fullmatch(r"[0-9a-f]{32}", s["nonce"])):
+            return False
+        slot = self.d.control / s["nonce"]
+        marker = slot / "ready.json"
+        return (not (slot / "quit.json").exists() and marker.is_file() and
+                read_json(marker) == {"pid": s["pid"], "nonce": s["nonce"],
+                                      "release": release, "window": True} and
+                self._live(s["pid"], exe) is True)
 
     def start(self, release):
         if self.session.exists():

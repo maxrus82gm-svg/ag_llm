@@ -1,0 +1,261 @@
+{
+  "scope": "Windows x64 HOME OFFLINE",
+  "base": "c98f26e94e0a0e128cad7975eb5e654a7de1910b",
+  "input_sha256": "0e0295a5e0db2bd5271a3daa34321188ea757689eefdf4ca999ef03ce0534eed",
+  "portable_files": 151,
+  "build_local": {
+    "Setup.exe": {
+      "size": 209610752,
+      "sha256": "cb73e2a74d71f5cf0663ad78a6a27b0e13169deb2c3b64a80c8c4bdcac3a31b6"
+    },
+    "NeuropolisDelivery.exe": {
+      "size": 11264,
+      "sha256": "86c48556b0859c7635aa096528844410510a3fb2a0c28286a70018af0da7a892"
+    },
+    "packages/A/package.zip": {
+      "size": 186893286,
+      "sha256": "a61f987f7fe80474fb8b37f379155d1c73f01e659002385adbbf96197c2270aa"
+    },
+    "packages/B/package.zip": {
+      "size": 186893287,
+      "sha256": "bcb8d345165ba8db5fb06dea8c134c95d84c4be38425de9e346081151bb4d10d"
+    },
+    "packages/A/manifest.json": {
+      "size": 18228,
+      "sha256": "f1527c45837d3f0f607a0ac3e09f1d62b1a884d0cd945282a8e9818092933bb3"
+    },
+    "packages/B/manifest.json": {
+      "size": 18227,
+      "sha256": "22a9a9c4fbd9c722279a39b660ca98a0776fd85efb92e6d1b1ef92566e21d978"
+    }
+  },
+  "runs": {
+    "r1": {
+      "results_sha256": "c444f7bd9d9a85872d304366877bce18c40d95feecb0e41015c17ae0e31c28d7",
+      "groups": {
+        "real": 14,
+        "simulation": 14,
+        "mixed": 1
+      },
+      "cases": 29
+    },
+    "r2": {
+      "results_sha256": "be23cbef60d45d728ffde28235b49971f963408d020e468b7ffd0670bb30ee70",
+      "groups": {
+        "real": 16,
+        "simulation": 16,
+        "mixed": 2
+      },
+      "cases": 34
+    },
+    "r3": {
+      "results_sha256": "4c3320a4a1a61ad6570c3a6319f16d0665b2434ac0f44f2869a4183e62c1060c",
+      "groups": {
+        "real": 17,
+        "simulation": 16,
+        "mixed": 2
+      },
+      "cases": [
+        {
+          "name": "Setup.exe x64, Unicode/spaces, embedded runtime",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "repeat Setup",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "installed launcher status and date",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "standalone A reports no update check when a source is absent",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "real Manager A window, isolated NEUROPOLIS_DEV_PROFILE",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "A exits while an observer retains its process handle",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "current release replaces previous offer and approval",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "file source check does not install",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "real test HTTPS loopback with private CA",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "HTTPS response interrupted, no candidate change",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "two work streams, persisted waiting",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "cancel and repeated approval ID",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "permission revoked",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "approval expired",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "unknown activity fails closed",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "lost confirmation",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "insufficient disk space fault injection",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "interruption during extraction",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "truncated/damaged local package",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "untrusted manifest signature",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "same-size package corruption",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "wrong package signature with correct digest",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "interruption after durable journal",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "B startup failure, automatic rollback A",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "interruption after B starts: no B replay",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "permission recheck immediately before replacement",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "recovery journal exists before stopping A",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "revoked after stop, failed A restore remains recoverable",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "real A and B, interrupted after B opens, recover once",
+          "kind": "mixed",
+          "status": "PASS"
+        },
+        {
+          "name": "real A to B restart using simulated saved-work authorization",
+          "kind": "mixed",
+          "status": "PASS"
+        },
+        {
+          "name": "durable two-stream save event triggers exactly one simulated A to B",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "profile/history/settings/rights/generation fixture unchanged",
+          "kind": "simulation",
+          "status": "PASS"
+        },
+        {
+          "name": "uninstall releases, preserve profile",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "reinstall retains data and replay ledger",
+          "kind": "real",
+          "status": "PASS"
+        },
+        {
+          "name": "final remove releases",
+          "kind": "real",
+          "status": "PASS"
+        }
+      ]
+    }
+  },
+  "sources": {
+    "build.py": "20189236223a8aabec63695edc4b395813adbae0cbebb5ec99a94995f358e078",
+    "checks.py": "774e4a05239367551f85d4541795903a8f85ea77497f584827021a5578851312",
+    "delivery.py": "821b1e28d774a2edcb55280dd3258495ed8c2e8c3f593ec54b567f32ad9123f8",
+    "run_checks.cmd": "57c7524a4b3c62eabc83804e5fedbe5242cb372294f5455318784b9619e1b62e",
+    "Wrapper.cs": "3b5372a5d01320ba1cad71ec49b6afa4789c15fab8aa770bdf329e800522beeb"
+  },
+  "evidence_sha256": {
+    "redexit.out": "87a0a7ce7cc3196150bd65ceb5582fde1e2e00558e84941e6f5d00f862cbb3fe",
+    "gui.out": "e28eb3fd6fdb723f7b590adeb4a1075bf44cc5278ea580c97f04e3f9e8a71eb5",
+    "pure.out": "88aacabab62e0311111dfb3c5065728b6ed6632e8c6838d62240c91c35b20523",
+    "recovery2.out": "4036b4de94aa28b72cf4a44c6ace9ba3a8431f5a34c466fa8791a7f92395bf50",
+    "cmdreal.out": "55d447d8a0a1c435ed0bc34bb6578529f99e9e637bb6506c23fe841766ba9800",
+    "finish.json": "11d133fa50f9466eb064e9e0818cdcd828dd3e6f55db5b3dd677c06b512be58f",
+    "check.json": "74f86e47047337447a778be28b6d9a8a1557354886f2c062206ed90dd175614a"
+  },
+  "task_id": "CHATGPT-WUA-WINDOWS-REVIEW-20261223-001",
+  "source_task": "SOL-WUA-WINDOWS-SETUP-AB-20261223-001",
+  "status": "PARTIAL",
+  "independent_review": "PENDING",
+  "local_build": "_ultra_agent_test/W61AB/web61/r2",
+  "clean_windows": "NOT RUN",
+  "real_scheduler": "NOT RUN",
+  "original_startup_error": "OPEN"
+}

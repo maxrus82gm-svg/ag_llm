@@ -29,6 +29,10 @@ internal static class Wrapper {
         }
     }
 #if SETUP
+    static string SetupResult(Dictionary<string,object> result) {
+        return System.Text.RegularExpressions.Regex.Replace(Json.Serialize(result),
+            @"[^\x00-\x7f]", m => "\\u" + ((int)m.Value[0]).ToString("x4"));
+    }
     static string Install(string root, out int exit) {
         root = Path.GetFullPath(root);
         Directory.CreateDirectory(root);
@@ -56,7 +60,25 @@ internal static class Wrapper {
                 Directory.Move(Path.Combine(bootstrap,"support"), Path.Combine(root,"support"));
                 File.Move(Path.Combine(bootstrap,"NeuropolisDelivery.exe"), Path.Combine(root,"NeuropolisDelivery.exe"));
             }
-            return Run(root, "install", Path.Combine(bootstrap,"A"), out exit);
+            string reply = Run(root, "install", Path.Combine(bootstrap,"A"), out exit);
+            if (exit != 0) return reply;
+            // The offline test channel is optional. Never install B here.
+            var installed = Json.Deserialize<Dictionary<string,object>>(reply);
+            string feed = Path.Combine(Root, "packages", "B");
+            installed["initial_check"] = "no_local_source";
+            if (!new Uri(feed).IsUnc && Directory.Exists(feed)) {
+                int checkedCode;
+                string response = Run(root, "check", feed, out checkedCode);
+                var check = Json.Deserialize<Dictionary<string,object>>(response);
+                if (checkedCode == 0) {
+                    check["initial_check"] = check["result"];
+                    check["result"] = installed["result"];
+                    return SetupResult(check);
+                }
+                installed["initial_check"] = "rejected";
+                installed["check_reason"] = check.ContainsKey("reason") ? check["reason"] : "check_failed";
+            }
+            return SetupResult(installed);
         } finally { Directory.Delete(bootstrap, true); }
     }
 #endif
@@ -111,7 +133,7 @@ internal static class Wrapper {
                 string raw=await System.Threading.Tasks.Task.Run(()=>{int code; return Run(Root,cmd,val,out code);});
                 details.Text=raw;
                 var data=Json.Deserialize<Dictionary<string,object>>(raw);
-                if(data.ContainsKey("app_version")) summary.Text="Application: "+data["app_version"]+"   |   Delivery: "+data["kit_version"]+"\r\nLast successful check (UTC): "+data["last_success"]+"   |   "+data["result"];
+                if(data.ContainsKey("app_version")) summary.Text="Application: "+data["app_version"]+"   |   Delivery: "+data["kit_version"]+"\r\nLast successful check (UTC): "+(data["last_success"] ?? "not checked")+"   |   "+data["result"];
                 else if(data.ContainsKey("reason")) details.Text="Rejected: "+data["reason"]+"\r\n"+raw;
             } catch(Exception e) { details.Text=e.Message; }
             finally {busy=false; buttons.Enabled=true;}

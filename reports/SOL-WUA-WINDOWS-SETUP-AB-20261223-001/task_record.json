@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "SOL-WUA-WINDOWS-SETUP-AB-20261223-001",
+  "history_id": "H-CODEX-000099",
+  "agent": "codex",
+  "title": "Собрать Setup.exe для Менеджера x64 и проверить обновление А → Б с откатом",
+  "date": "2026-12-23",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "PARTIAL / На HOME повтор 29/29. Обнаружен сбой подтверждения остановки. Код 0x80000003 остаётся OPEN. Исправления WEB проверять отдельно.",
+  "sources": {
+    "assignment": {
+      "path": "reports/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/handoff_task.md",
+      "sha256": "33724bae630cd674dc136a3e20d3f35eb1260322f461af8564fcb4b1e8b06de0"
+    },
+    "report": {
+      "path": "reports/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/report.md",
+      "sha256": "51623f2bdb9482cff5c229bcd71a45092358ccc4dd67d974f46c89e3c764924a"
+    },
+    "review": {
+      "path": "reports/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/review.md",
+      "sha256": "62dbf0e68e39bce7e6e0443db7c5537f4ccec5bd272e877e9725b598afcd0faf"
+    }
+  },
+  "previous": [
+    {
+      "schema": 1,
+      "id": "SOL-WUA-WINDOWS-SETUP-AB-20261223-001",
+      "history_id": "H-CODEX-000099",
+      "agent": "codex",
+      "title": "Собрать Setup.exe для Менеджера x64 и проверить обновление А → Б с откатом",
+      "date": "2026-12-23",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/handoff_task.md",
+          "sha256": "33724bae630cd674dc136a3e20d3f35eb1260322f461af8564fcb4b1e8b06de0"
+        },
+        "report": {
+          "path": "reports/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/report.md",
+          "sha256": "51623f2bdb9482cff5c229bcd71a45092358ccc4dd67d974f46c89e3c764924a"
+        }
+      }
+    }
+  ]
+}

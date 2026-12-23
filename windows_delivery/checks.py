@@ -76,13 +76,21 @@ ACTIVE = lambda: {"permission": True, "jobs": ["running", "saved"]}
 
 
 def main():
+    REPORT.mkdir(parents=True, exist_ok=True)
+    (RUN / "temp").mkdir(exist_ok=True)
     root = RUN / ("Установка Менеджера " + uuid.uuid4().hex[:8])
     setup = RUN / "Setup.exe"
     pkg = RUN / "packages"
     d = Delivery(root)
     manager = ManagedApp(d)
     atomic(REPORT / "installation.json", {"root": str(root), "setup": str(setup)})
-    if not case("Setup.exe x64, Unicode/spaces, embedded runtime", "real", lambda: command([setup,"--root",root],"setup")):
+    def install():
+        s = command([setup, "--root", root], "setup")
+        must(s["active"] == "A" and s["result"] == "installed", s)
+        must(s.get("initial_check") == "available" and s["candidate"] and s["last_success"], s)
+        must(s["approval"] is None and s["restarts"] == 0, s)
+        return s
+    if not case("Setup.exe x64, Unicode/spaces, embedded runtime", "real", install):
         return 1
     launcher = root / "NeuropolisDelivery.exe"
     def repeat():
@@ -91,6 +99,20 @@ def main():
         return s
     case("repeat Setup", "real", repeat)
     case("installed launcher status and date", "real", lambda: command([launcher,"status"],"status"))
+    def no_source():
+        folder = RUN / ("standalone-" + uuid.uuid4().hex[:8])
+        folder.mkdir()
+        solo = folder / setup.name
+        shutil.copyfile(setup, solo)
+        location = folder / "Manager"
+        s = command([solo, "--root", location], "no-feed")
+        must(s["initial_check"] == "no_local_source" and s["active"] == "A", s)
+        must(s["last_success"] is None and s["candidate"] is None, s)
+        removed = command([location / "NeuropolisDelivery.exe", "uninstall"], "no-feed-remove")
+        must(removed["active"] is None and not (location / "releases").exists(), removed)
+        solo.unlink()
+        return {"source": s["initial_check"], "last_success": s["last_success"]}
+    case("standalone A reports no update check when a source is absent", "real", no_source)
     # Keep a clean private profile and deterministic fixture records. No model calls.
     fixture = d.profile / "acceptance-fixture"
     fixture.mkdir()
@@ -107,6 +129,35 @@ def main():
         must(marker["release"] == "A" and marker["window"] is True, marker)
         return marker
     case("real Manager A window, isolated NEUROPOLIS_DEV_PROFILE", "real", real_launch)
+    def held_handle():
+        import ctypes as ct
+        from ctypes import wintypes as wt
+        kernel = ct.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
+        kernel.OpenProcess.restype = wt.HANDLE
+        kernel.WaitForSingleObject.argtypes = [wt.HANDLE, wt.DWORD]
+        kernel.CloseHandle.argtypes = [wt.HANDLE]
+        pid = read_json(manager.session)["pid"]
+        handle = kernel.OpenProcess(0x00100000, False, pid)
+        must(handle, "A handle unavailable")
+        try:
+            must(kernel.WaitForSingleObject(handle, 0) == 258, "A not running")
+            must(manager.stop(), "clean stop with open handle not confirmed")
+            must(kernel.WaitForSingleObject(handle, 0) == 0 and not manager.session.exists(),
+                 "stop claimed while A still running")
+        finally:
+            kernel.CloseHandle(handle)
+        must(manager.start("A") and manager.ready("A"), "A restart failed")
+        return {"exited": pid, "active": read_json(manager.session)["pid"]}
+    case("A exits while an observer retains its process handle", "real", held_handle)
+    def current_feed():
+        ident = uuid.uuid4().hex
+        d.approve(ident)
+        s = d.check(str(pkg / "A"))
+        must(s["active"] == "A" and s["result"] == "up_to_date", s)
+        must(s["approval"] is None and s["candidate"] is None and ident in s["used"], s)
+        return s["result"]
+    case("current release replaces previous offer and approval", "real", current_feed)
     def file_check():
         s = command([launcher,"check",pkg/"B"],"check-file")
         must(s["active"] == "A" and s["candidate"] and s["last_success"], s)
@@ -255,6 +306,53 @@ def main():
         must(s["active"]=="A" and s["result"]=="permission_changed" and not f.calls,s)
         return s["result"]
     case("permission recheck immediately before replacement", "simulation", recheck)
+    def during_stop():
+        reset()
+        ident = approve()
+        class Interrupted(FixtureManager):
+            def stop(self):
+                journal = d.state()["pending"]
+                must(journal and journal["old"] == "A" and journal["id"] == ident, journal)
+                raise Rejected("interrupted_during_stop")
+        reject(lambda: d.tick(IDLE, Interrupted()), "interrupted_during_stop")
+        f = FixtureManager()
+        s = Delivery(root).recover(f)
+        must(s["active"] == "A" and not s["pending"] and not s["approval"], s)
+        must(f.calls == ["stop", "start:A"], f.calls)
+        return f.calls
+    case("recovery journal exists before stopping A", "simulation", during_stop)
+    def failed_restore():
+        reset()
+        ident = approve()
+        class NoRestart(FixtureManager):
+            def start(self, release):
+                must(release == "A", release)
+                return False
+        steps = iter([IDLE(), IDLE(), {"permission": False, "jobs": ["saved", "saved"]}])
+        reject(lambda: d.tick(lambda: next(steps), NoRestart()), "rollback_start_failed")
+        s = d.state()
+        must(s["pending"]["id"] == ident and not s["approval"] and
+             s["result"] == "rollback_start_failed", s)
+        f = FixtureManager()
+        s = Delivery(root).recover(f)
+        must(s["active"] == "A" and not s["pending"] and f.calls == ["stop", "start:A"], s)
+        reject(lambda: d.approve(ident), "repeated_id")
+        return f.calls
+    case("revoked after stop, failed A restore remains recoverable", "simulation", failed_restore)
+    def live_recovery():
+        reset()
+        ident = approve()
+        must(manager.ready("A"), "A not running before interruption")
+        reject(lambda: d.tick(IDLE, manager, fail="after_start"), "interrupted_after_start")
+        must(manager.ready("B") and d.state()["pending"]["id"] == ident, "B was not ready")
+        s = command([launcher, "launch"], "recover-live")
+        must(s["result"] == "rolled_back_interrupted" and s["active"] == "A", s)
+        must(manager.ready("A") and not s["pending"] and not s["approval"], s)
+        pid = read_json(manager.session)["pid"]
+        must(d.tick(IDLE, manager)["result"] == "no_approval", "approval replay")
+        must(read_json(manager.session)["pid"] == pid, "duplicate restart")
+        return {"restored_A": pid, "result": s["result"]}
+    case("real A and B, interrupted after B opens, recover once", "mixed", live_recovery)
     def actual_update():
         reset(); ident=approve(); before=d.state()["restarts"]
         s=d.tick(ACTIVE,manager); must(s["active"]=="A" and s["result"]=="waiting",s)

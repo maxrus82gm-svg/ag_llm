@@ -26,6 +26,8 @@
 
 **Сверенное совпадение №1202 · решение Сильвера 22.12.2026.** В разных ветках от №1201 опубликованы [план №37 в GPT](https://github.com/maxrus82gm-svg/ag_llm/commit/9970adca813e829ee19a57c0eed512b75f4a5ca8) и [H97 в main](https://github.com/maxrus82gm-svg/ag_llm/commit/e8b798ed81b42283083d61c49c06a1adddac2ad0). Оба SHA сохранены [техническим слиянием в GPT](https://github.com/maxrus82gm-svg/ag_llm/commit/6a7988614c2861c08783c2e0f3b701ff39c09390). В ссылке на №1202 всегда указывайте SHA. Только эта пара занимает одну позицию в последовательности. Любой другой SHA с №1202 и любой новый дубль требуют сверки. Проверка по всем родителям трёх веток остаётся обязательной, в том числе когда изменения ещё не приняты в main.
 
+**Сверенное совпадение №1227 · WEB_61 · 23.12.2026.** [План Windows в GPT](https://github.com/maxrus82gm-svg/ag_llm/commit/27efff1a126d9b4a4f161091c44adb092534e4d9) и [пакет Сола в main](https://github.com/maxrus82gm-svg/ag_llm/commit/5ea749b2050d916f27ab7eb3bcc893bce0841e1f) вышли от одной базы. Вершина [main](https://github.com/maxrus82gm-svg/ag_llm/commit/c98f26e94e0a0e128cad7975eb5e654a7de1910b) содержит оба SHA и №1228. Проверены все родители main, GPT и Gipik после №1198. Пропусков нет. Только эти два SHA учитываются как одна позиция №1227. Различать их по SHA. Обе линии сохраняются без перенумерации. Перед Commit в main сверять также опубликованные номера GPT и Gipik, даже если изменения ещё не приняты в main.
+
 ### Пример проверки через Git
 
 Участник с разрешённым доступом к полной копии Git после Fetch может использовать `next_number(heads)`. Передайте словарь с ключами `main`, `GPT`, `Gipik` и полными SHA, только что полученными с GitHub. Пример читает историю без изменения веток. При недостающих объектах сверьте её напрямую на GitHub. Джипик выполняет шаги выше через GitHub без локального запуска. Число 1199 в расчёте задаёт начало проверяемого диапазона.
@@ -54,6 +56,10 @@ def next_number(heads):
         "9970adca813e829ee19a57c0eed512b75f4a5ca8",
         "e8b798ed81b42283083d61c49c06a1adddac2ad0",
     }
+    accepted = {
+        1202: accepted_1202,
+        1227: {"27efff1a126d9b4a4f161091c44adb092534e4d9", "5ea749b2050d916f27ab7eb3bcc893bce0841e1f"},
+    }
     numbers = {}
     for row in rows.splitlines():
         sha, _, subject = row.partition(" ")
@@ -61,9 +67,9 @@ def next_number(heads):
         if not match:
             raise ValueError(("Нет рабочего номера", sha))
         number = int(match[1])
-        if number == 1202 and sha not in accepted_1202:
-            raise ValueError(("Неизвестный SHA для №1202", sha))
-        if number == 1202 and number in numbers:
+        if number in accepted and sha not in accepted[number]:
+            raise ValueError(("Неизвестный SHA для номера", number, sha))
+        if number in accepted and number in numbers:
             continue
         if number <= 1198 or number in numbers:
             raise ValueError(("Повтор номера", number, numbers.get(number), sha))
