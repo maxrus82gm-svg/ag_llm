@@ -1,0 +1,426 @@
+{
+  "task_id": "SOL-WUA-WINDOWS-SETUP-AB-20261223-001",
+  "status": "PARTIAL",
+  "review": "PENDING",
+  "ready_for_publication_main": false,
+  "card_sha256": "6651ac06733451b0640d60599cd7942de5ab5a65d2e7eef3c0cf24eb891c19e2",
+  "source_revision": "f56648d869575342744431ad6a3d59c05113bebf",
+  "source_files_verified": 63,
+  "portable_files_verified": 151,
+  "portable_sums_sha256": "04179c9b7c4ec3068adab78438b8b0be1d409dde50331529d4c84ac070a5a410",
+  "block_read": "d7fe7ca263147d1a88f82e2495b5bc4dcc7600c6 / 4b66848ec5c9bee1045fc6ff31524d2abc0b173a / NONE",
+  "app_version": "0.3.0",
+  "kits": {
+    "A": "1.0.0-test.A",
+    "B": "1.0.0-test.B"
+  },
+  "artifacts_local_only": {
+    "_ultra_agent_test/W61AB/run/Setup.exe": {
+      "sha256": "fed6f4847c1489460e497a6f115fbba36bd9605f6bfe50eef7dda6d34cb27d2e",
+      "bytes": 209607680
+    },
+    "_ultra_agent_test/W61AB/run/NeuropolisDelivery.exe": {
+      "sha256": "fd2eacdfc6c0a27f4be973b4d63311d42e11d616b3998a8ff7e7684cf76b445d",
+      "bytes": 11264
+    },
+    "_ultra_agent_test/W61AB/run/packages/A/package.zip": {
+      "sha256": "2e5bc437150a74a0748ec51197f4942073304306b9e8e2d097c9f772cd51235e",
+      "bytes": 186893286
+    },
+    "_ultra_agent_test/W61AB/run/packages/A/manifest.json": {
+      "sha256": "4ef8434187ae0fff09e34fa5d928d1b5e27e7fd095f88a20343eff1bb2c369a3",
+      "bytes": 18228
+    },
+    "_ultra_agent_test/W61AB/run/packages/A/manifest.sig": {
+      "sha256": "64dc841564f90824f219560f215aaa7ea6b6c9171dacb3127daad83a1be526c9",
+      "bytes": 384
+    },
+    "_ultra_agent_test/W61AB/run/packages/A/package.sig": {
+      "sha256": "c4aa12f3456978b00dd58ceb1fdbaa9d01bc600b02ff0d859769e8636703b0f2",
+      "bytes": 384
+    },
+    "_ultra_agent_test/W61AB/run/packages/B/package.zip": {
+      "sha256": "bb94d6d43a82d4d9cad587768284394c0028e96b806c19e6bb65dd9d30385f36",
+      "bytes": 186893287
+    },
+    "_ultra_agent_test/W61AB/run/packages/B/manifest.json": {
+      "sha256": "ff5cc7d40bb79951cb5490cce00d96e0340ecca3efe9116a07f8066c1e1e849b",
+      "bytes": 18227
+    },
+    "_ultra_agent_test/W61AB/run/packages/B/manifest.sig": {
+      "sha256": "00d00ebae3bb10789559d3b7abf48926a4d3a70b11b9470bff029a7414dbb65c",
+      "bytes": 384
+    },
+    "_ultra_agent_test/W61AB/run/packages/B/package.sig": {
+      "sha256": "3ce9412e6ed2f2a719eca2caee353252b0c52c2994853e1a6c9a612888d08d19",
+      "bytes": 384
+    }
+  },
+  "sources": {
+    "windows_delivery/build.py": {
+      "sha256": "20189236223a8aabec63695edc4b395813adbae0cbebb5ec99a94995f358e078",
+      "bytes": 7605
+    },
+    "windows_delivery/checks.py": {
+      "sha256": "292a95dfceacd6be801d04190fb77f9f288d2819bbfabfd1a3e60fd83b9d3e67",
+      "bytes": 15204
+    },
+    "windows_delivery/delivery.py": {
+      "sha256": "62612d59f536c418364ed21b139bf24163ac71f72b93398ece19ff1e27b0c595",
+      "bytes": 22437
+    },
+    "windows_delivery/README.md": {
+      "sha256": "139008a6c1a44272cce68bf8143e9ee16831857105f91ecef6b1987a3f7cd09c",
+      "bytes": 3851
+    },
+    "windows_delivery/run_checks.cmd": {
+      "sha256": "57c7524a4b3c62eabc83804e5fedbe5242cb372294f5455318784b9619e1b62e",
+      "bytes": 243
+    },
+    "windows_delivery/Wrapper.cs": {
+      "sha256": "faf5eaca79c64416eb7fe2aa983dde8fb7641b177318bbcefa410b17bae2453e",
+      "bytes": 8093
+    }
+  },
+  "run_checks": {
+    "initial": {
+      "count": 23,
+      "exit": 1
+    },
+    "r2": {
+      "count": 26,
+      "exit": 1
+    },
+    "r3": {
+      "count": 29,
+      "exit": 1,
+      "counts": {
+        "real:PASS": 13,
+        "real:FAIL": 1,
+        "simulation:PASS": 14,
+        "mixed:FAIL": 1
+      },
+      "seconds": 80.94
+    }
+  },
+  "results": [
+    {
+      "name": "Setup.exe x64, Unicode/spaces, embedded runtime",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 19.328
+    },
+    {
+      "name": "repeat Setup",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 0.859
+    },
+    {
+      "name": "installed launcher status and date",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 0.203
+    },
+    {
+      "name": "real Manager A window, isolated NEUROPOLIS_DEV_PROFILE",
+      "kind": "real",
+      "status": "FAIL",
+      "seconds": 0.813
+    },
+    {
+      "name": "file source check does not install",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 2.406
+    },
+    {
+      "name": "real test HTTPS loopback with private CA",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 3.953
+    },
+    {
+      "name": "HTTPS response interrupted, no candidate change",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 0.516
+    },
+    {
+      "name": "two work streams, persisted waiting",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 0.297
+    },
+    {
+      "name": "cancel and repeated approval ID",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 0.406
+    },
+    {
+      "name": "permission revoked",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 0.328
+    },
+    {
+      "name": "approval expired",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 0.39
+    },
+    {
+      "name": "unknown activity fails closed",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 0.421
+    },
+    {
+      "name": "lost confirmation",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 0.438
+    },
+    {
+      "name": "insufficient disk space fault injection",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 0.343
+    },
+    {
+      "name": "interruption during extraction",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 0.484
+    },
+    {
+      "name": "truncated/damaged local package",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 0.265
+    },
+    {
+      "name": "untrusted manifest signature",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 0.204
+    },
+    {
+      "name": "same-size package corruption",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 0.172
+    },
+    {
+      "name": "wrong package signature with correct digest",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 1.469
+    },
+    {
+      "name": "interruption after durable journal",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 21.203
+    },
+    {
+      "name": "B startup failure, automatic rollback A",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 1.296
+    },
+    {
+      "name": "interruption after B starts: no B replay",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 1.156
+    },
+    {
+      "name": "permission recheck immediately before replacement",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 1.328
+    },
+    {
+      "name": "real A to B restart using simulated saved-work authorization",
+      "kind": "mixed",
+      "status": "FAIL",
+      "seconds": 2.187
+    },
+    {
+      "name": "durable two-stream save event triggers exactly one simulated A to B",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 1.079
+    },
+    {
+      "name": "profile/history/settings/rights/generation fixture unchanged",
+      "kind": "simulation",
+      "status": "PASS",
+      "seconds": 0.0
+    },
+    {
+      "name": "uninstall releases, preserve profile",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 0.407
+    },
+    {
+      "name": "reinstall retains data and replay ledger",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 18.312
+    },
+    {
+      "name": "final remove releases",
+      "kind": "real",
+      "status": "PASS",
+      "seconds": 0.672
+    }
+  ],
+  "open": [
+    "Manager startup exit 0x80000003 original & A/B",
+    "real rollback restart",
+    "real scheduler/profile integration",
+    "clean Windows and GUI",
+    "missing local plan and 37.002-005"
+  ],
+  "report_files": {
+    "report.md": {
+      "sha256": "51623f2bdb9482cff5c229bcd71a45092358ccc4dd67d974f46c89e3c764924a",
+      "bytes": 17014
+    },
+    "finish.json": {
+      "sha256": "d6753f6a3a70de96c3fd6021da5571cc3ccbd4b4131832bf4202b3ef4f4d2c1a",
+      "bytes": 2637
+    }
+  },
+  "local_evidence": {
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/baseline-probe.log": {
+      "sha256": "7937455d73248731c966754c86c034cf7e9490ffafd3ae3c1d195a4b573aaf33",
+      "bytes": 335
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/build-r2.log": {
+      "sha256": "24cda949ba8f1eb5338eac9f7d48db09cb9fab84f57caa6b1d0afe1579498a6f",
+      "bytes": 273
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/build-r3.log": {
+      "sha256": "d23ab44044a3c3ba86b2bc221ef706ffc7c9b5c80852faa5523fce91edeec2af",
+      "bytes": 273
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/build.log": {
+      "sha256": "091e1aa4d70754fe808d9cd9b22be028d2e9e3ede76112d59dfe7c78062932cf",
+      "bytes": 261
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/card-after-finish.json": {
+      "sha256": "549f4c3dbcac3b0124ba5a992c898797c4628f1646514a18746eda8e6e8d8a77",
+      "bytes": 902
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/chat_amendment.md": {
+      "sha256": "a9c27b977aec771fed0d9c406f56cf5a3ffbd54b6739faf864fa194d082222aa",
+      "bytes": 943
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/check-file.log": {
+      "sha256": "759c699523402a949c4f31c7d38995550a435a3b3e97283169485035ae0675b9",
+      "bytes": 499
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/finish_raw.json": {
+      "sha256": "c3522ec3a38e7fdc8296b06ec9e22ff501fcc7ee67f0b18b5684926567ad3e26",
+      "bytes": 2428
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/https.log": {
+      "sha256": "d5ad96c7692e7c646219123174a3075f4c5717ab889fed8e99ef1ae541dd1e24",
+      "bytes": 429
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/installation-initial.json": {
+      "sha256": "1348c7078eda91d108f30a3ca46b288f21184b9889cb46c4f8f3fd93a5b1aa34",
+      "bytes": 182
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/installation-r2.json": {
+      "sha256": "897acbc18b5f852d2e2eaa6ccfc642460aa9641c0a7e23f01697f0901a0c8686",
+      "bytes": 182
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/installation.json": {
+      "sha256": "e15305b28e40b9e1d919035b6c925c02f97cc2861e5bccc342d0889ef49eef2f",
+      "bytes": 182
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/launch-A.log": {
+      "sha256": "fb88206fafa5ce8a104a0ddbff9b586b263515e070f9d133a3b41dd983ef3b1f",
+      "bytes": 81
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/manager_exit_records.json": {
+      "sha256": "9aa2f1d98ba74b2a9ab68bb35e04f10540989ab8f4e51614c561541ca8666c69",
+      "bytes": 996
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/pe-machine.log": {
+      "sha256": "551d3b7a61ec1516020ef75901272da0c7f6a809cfea5b24df0a846ad92339d9",
+      "bytes": 105
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/reinstall.log": {
+      "sha256": "1a67c8db2553c7e4573bf7b968ac5a8e72ab454a8f7ccc2562197b832cbae790",
+      "bytes": 930
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/results-initial.json": {
+      "sha256": "a7ccac33480b6f90bb6d48690a8869a30624bbe2122a0c90294b5aa52b618332",
+      "bytes": 9618
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/results-r2.json": {
+      "sha256": "a212d17d0284ae94d01cc73c5d27257ca0f98bf58e24ba6e3dc5485346f7937e",
+      "bytes": 9996
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/results.json": {
+      "sha256": "8199e06fba0bc8c37bf47153abfa8c11ecea1e67ba67ffecebe04c626d2a1861",
+      "bytes": 13245
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/run_checks-initial.log": {
+      "sha256": "02a411261aaf842dc18d7db29bf5e3a345adbf4784bc81e593af09667e13a2c4",
+      "bytes": 10410
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/run_checks-r2.log": {
+      "sha256": "6cc624ffe5399e2beca03f8a295b28c55bd131857d1728539b772408b006efde",
+      "bytes": 10788
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/run_checks-r3.log": {
+      "sha256": "c3a2259166095912abfab739cd7409a918d5cc7ebb0e19e2bd7ab5daf225a296",
+      "bytes": 14253
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/scope-before-finish.log": {
+      "sha256": "31e6eb42092727ba34c76bb4b4694429f22134458cabb5b659f5d31af94406d6",
+      "bytes": 37
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/setup-repeat.log": {
+      "sha256": "ae0f1c75c625ab35deae711d1e9db406f89eca397187daf1dc4660cc2d6a5563",
+      "bytes": 436
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/setup.log": {
+      "sha256": "97764abfeb697f96a66be4c2b8c72e9880c4a4b0c18dfe835fbbb1983af08b97",
+      "bytes": 428
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/source_verification.json": {
+      "sha256": "8486d818d2819cf84df6ff60bd187e48bd5e62f7c6a048c899544ef0797aacdc",
+      "bytes": 13161
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/status.log": {
+      "sha256": "97764abfeb697f96a66be4c2b8c72e9880c4a4b0c18dfe835fbbb1983af08b97",
+      "bytes": 428
+    },
+    "reports/_local/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/uninstall.log": {
+      "sha256": "a1ff061ad23fa68aea74d3736ec0207849dacde8cc18fa0ed0fbe61b0cad56fc",
+      "bytes": 937
+    }
+  },
+  "doc_impact": [
+    "windows_delivery/README.md",
+    "WEB_61: 06.1, plan, test registry after review"
+  ],
+  "finish": {
+    "status": "REFUSED",
+    "exit_code": 3,
+    "planned_history_id": "H-CODEX-000099",
+    "assigned_history_id": null,
+    "card_state": "TASK",
+    "card_unchanged": true,
+    "error": "ARCHIVE_CREATE_FAILED: handoff_task.md: PermissionError"
+  }
+}

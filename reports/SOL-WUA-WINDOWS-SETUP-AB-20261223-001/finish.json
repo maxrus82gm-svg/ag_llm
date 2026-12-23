@@ -1,0 +1,72 @@
+{
+  "command": "finish",
+  "card": "Документация/000_Задачи Codex.md",
+  "steps": [
+    {
+      "command": "check",
+      "card_sha256": "6651ac06733451b0640d60599cd7942de5ab5a65d2e7eef3c0cf24eb891c19e2",
+      "eol": "CRLF",
+      "marker_lines": {
+        "b1b": 68,
+        "b1e": 98,
+        "b11b": 104,
+        "b11e": 205
+      },
+      "block1": {
+        "state": "TASK",
+        "task_id": "SOL-WUA-WINDOWS-SETUP-AB-20261223-001",
+        "problems": [],
+        "title": "Собрать Setup.exe для Менеджера x64 и проверить обновление А → Б с откатом",
+        "lines": 29
+      },
+      "block1_1": {
+        "state": "FILLED",
+        "task_id": "SOL-WUA-GET-DISCONNECT-20261222-001",
+        "copy_sha256": "2c11ace6f5f6f87bbd4f339c83a3b70cc3fa872429163dabaf69352221c56c5f",
+        "history_id": "H-CODEX-000098",
+        "history_record": "reports/SOL-WUA-GET-DISCONNECT-20261222-001/task_record.json",
+        "problems": []
+      },
+      "problems": [],
+      "result": "OK"
+    },
+    {
+      "command": "dry-run",
+      "mode": "dry-run",
+      "task_id": "SOL-WUA-WINDOWS-SETUP-AB-20261223-001",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "old_card_sha256": "6651ac06733451b0640d60599cd7942de5ab5a65d2e7eef3c0cf24eb891c19e2",
+      "previous_slot": {
+        "state": "FILLED",
+        "task_id": "SOL-WUA-GET-DISCONNECT-20261222-001",
+        "copy_sha256": "2c11ace6f5f6f87bbd4f339c83a3b70cc3fa872429163dabaf69352221c56c5f",
+        "publication": "NOT VERIFIED",
+        "archived": "IN_SNAPSHOT",
+        "action": "REUSED",
+        "locator": "reports/SOL-WUA-GET-DISCONNECT-20261222-001/handoff_task.md",
+        "archive_sha256": "39298a3c45fab584e59358d8fcef53f260168a5c94ce0abc3f6db15050380f0c"
+      },
+      "history_id": "H-CODEX-000099",
+      "new_card_sha256": "87b76c93159bc8600505f3c6f6b49df381c1f58e8975fddb57ae722a0b743e07",
+      "copy_sha256_lf": "7ed76f5edce52f7b1c6bba39e48090b8774e0e1897607573b3ea465c4af64167",
+      "copy_lines": 29,
+      "copied_exact": true,
+      "outside_slots_unchanged": true,
+      "block1_after": "WAITING",
+      "eol": "CRLF",
+      "snapshot": "reports/SOL-WUA-WINDOWS-SETUP-AB-20261223-001/handoff_task.md",
+      "snapshot_state": "NEW",
+      "chat_amendments": 1,
+      "result": "DRY RUN OK",
+      "planned_action": "ROTATED"
+    }
+  ],
+  "result": "REFUSED",
+  "problems": [
+    {
+      "code": "ARCHIVE_CREATE_FAILED",
+      "detail": "handoff_task.md: PermissionError"
+    }
+  ],
+  "card_unchanged": true
+}
