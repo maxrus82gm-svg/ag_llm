@@ -6,7 +6,7 @@
   "title": "Показать результат остановки Менеджера и сохранить версии и дату проверки в панели",
   "date": "2026-12-24",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PASS / WEB, №1232. Статус остановки и отказ в тестовой сборке HOME. Личный осмотр и выпуск отдельно.",
   "sources": {
     "assignment": {
       "path": "reports/CHATGPT-WUA-WINDOWS-STOP-UI-20261224-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/CHATGPT-WUA-WINDOWS-STOP-UI-20261224-001/report.md",
       "sha256": "5f9dd5d9819640f13ee75521bede26072b20f7a01ad678cfd08567b154bafd78"
+    },
+    "review": {
+      "path": "reports/CHATGPT-WUA-WINDOWS-STOP-UI-20261224-001/review_web61.md",
+      "sha256": "c70425d6d03454fe635f40bb2e8e9eadee30fed18ceeb0cc108fccd3d1e3ec2b"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "CHATGPT-WUA-WINDOWS-STOP-UI-20261224-001",
+      "history_id": "H-CHATGPT-000060",
+      "agent": "chatgpt",
+      "title": "Показать результат остановки Менеджера и сохранить версии и дату проверки в панели",
+      "date": "2026-12-24",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/CHATGPT-WUA-WINDOWS-STOP-UI-20261224-001/handoff_task.md",
+          "sha256": "ddf09e9686dafc0d606a1ec79ce7108867db130fbf875668d80171ff0287ec3e"
+        },
+        "report": {
+          "path": "reports/CHATGPT-WUA-WINDOWS-STOP-UI-20261224-001/report.md",
+          "sha256": "5f9dd5d9819640f13ee75521bede26072b20f7a01ad678cfd08567b154bafd78"
+        }
+      }
+    }
+  ]
 }

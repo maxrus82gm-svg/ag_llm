@@ -6,7 +6,7 @@
   "title": "Сохранить отложенное обновление при новой работе и временной потере данных планировщика",
   "date": "2026-12-23",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PASS / WEB, №1232. Сохранение запроса и отзыв подтверждены на стенде. Реальный планировщик открыт.",
   "sources": {
     "assignment": {
       "path": "reports/CHATGPT-WUA-WINDOWS-DEFER-20261223-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/CHATGPT-WUA-WINDOWS-DEFER-20261223-001/report.md",
       "sha256": "1eabfa3b5e37393d04935ba46be19975ee90e2d69f281f08c4f5383703cc35e8"
+    },
+    "review": {
+      "path": "reports/CHATGPT-WUA-WINDOWS-STOP-UI-20261224-001/review_web61.md",
+      "sha256": "c70425d6d03454fe635f40bb2e8e9eadee30fed18ceeb0cc108fccd3d1e3ec2b"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "CHATGPT-WUA-WINDOWS-DEFER-20261223-001",
+      "history_id": "H-CHATGPT-000059",
+      "agent": "chatgpt",
+      "title": "Сохранить отложенное обновление при новой работе и временной потере данных планировщика",
+      "date": "2026-12-23",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/CHATGPT-WUA-WINDOWS-DEFER-20261223-001/handoff_task.md",
+          "sha256": "563d37ba7c40b197792b849a0fe1068eac50a03c2bc149e3c69ca7bf413e1bde"
+        },
+        "report": {
+          "path": "reports/CHATGPT-WUA-WINDOWS-DEFER-20261223-001/report.md",
+          "sha256": "1eabfa3b5e37393d04935ba46be19975ee90e2d69f281f08c4f5383703cc35e8"
+        }
+      }
+    }
+  ]
 }
