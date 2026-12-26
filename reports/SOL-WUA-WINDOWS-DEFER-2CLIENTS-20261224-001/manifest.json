@@ -1,0 +1,1214 @@
+{
+  "task_id": "SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001",
+  "status": "PARTIAL",
+  "review": "PENDING",
+  "ready_for_publication_main": false,
+  "card_sha256": "2b89b3efcc733656ff2a465a31bfd656e639de7a6dfb8f7b812fd7dec504ea1a",
+  "host": "DESKTOP-SC96D3U",
+  "base": "main 1233 per WEB_61; no Git readback",
+  "colibri_revision": 225,
+  "source_files_verified": 154,
+  "archives_verified": 2,
+  "portable_files": 151,
+  "check_base_before_edits": "PASS twice",
+  "block_read": "e66f3eedcd1f758086906e9740af6e19df8f2261 / 4b66848ec5c9bee1045fc6ff31524d2abc0b173a / NONE",
+  "colibri_block_read": "181ac8ff6e7bd8c16c4c92e4767acbb42dd37ac4 / 4c0524ef78029ac439837665d91bc3fe6aca3b2c / LEGACY-LIVE-01 and LEGACY-CAPACITY-01 REMOVE PENDING",
+  "artifacts_local_only": {
+    "_ultra_agent_test/W61D/run/rebuild-03/Setup.exe": {
+      "sha256": "41d37be07361a4bb75e5e5683adbee8f80e666a1ed3f2e4e21628456075cf6d8",
+      "bytes": 247126528
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/NeuropolisDelivery.exe": {
+      "sha256": "2c816aba8d4b7cdcb0c4349f96ff8344207688040390cac572142469192c48c2",
+      "bytes": 11776
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/packages/A/package.zip": {
+      "sha256": "823fa0b6d655197b0b7c7864f67d48cd248d91afe25bd112d6a58e7b257df2a1",
+      "bytes": 186894624
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/packages/A/manifest.json": {
+      "sha256": "4d8749f8d9a22238b0e7aa9b90b2bdd124204faee8e99d9bbd3f987518bdc936",
+      "bytes": 18255
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/packages/A/manifest.sig": {
+      "sha256": "6bb8954428c1a1ae116d3eacad65b0ddb3a51712f6f96a078373eb1b882654f7",
+      "bytes": 384
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/packages/A/package.sig": {
+      "sha256": "d7e2c89319017c555930ceb12ad93e52de2a7055cb75e8b98b7a007e7d4b05be",
+      "bytes": 384
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/packages/B/package.zip": {
+      "sha256": "67de74d6df2ef6151be59c352bded4818e9e5eef20296d767b5290fca1f89616",
+      "bytes": 186894625
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/packages/B/manifest.json": {
+      "sha256": "cf9b8d306cbb9ea45995b2fbe92cbdf932a65cf053a81f3a6def49ee26602c8e",
+      "bytes": 18254
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/packages/B/manifest.sig": {
+      "sha256": "47b643647fdf17eace6c04a06a451cf806acffc282c8e8b9fa64595d821ecc88",
+      "bytes": 384
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/packages/B/package.sig": {
+      "sha256": "ea0ceef88e57ede363e150c6f7c9d7fe70457f604904a83f9660b1883697da30",
+      "bytes": 384
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/role-packages/Client/package.zip": {
+      "sha256": "e04db0ba4057be0635458045a03b5e156a324fb871495f98615b5f2a180dc79a",
+      "bytes": 12161756
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/role-packages/Client/manifest.json": {
+      "sha256": "1b928c15636c23da51dfc8c504c9d014ebe81f8263b43c9b369221602dc4a5a7",
+      "bytes": 5774
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/role-packages/Client/manifest.sig": {
+      "sha256": "38c14bc39455e6a3fabef85fae82c39c37dd507a45fb634659a875f490de41ef",
+      "bytes": 384
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/role-packages/Client/package.sig": {
+      "sha256": "5079e04f1208292ce46fd0ddb9e3294b54cbf845159dd3c1693bd1b9bc3d2c85",
+      "bytes": 384
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/role-packages/Studio/package.zip": {
+      "sha256": "8f9fbcd48d1d430080db8250598bc466476815ccd15894a3711b392dc2e618f2",
+      "bytes": 25063714
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/role-packages/Studio/manifest.json": {
+      "sha256": "8e5fc2241adb05e9dff5e830e3da5857d90799b0e81a39455dd1ec2bfdf04914",
+      "bytes": 255729
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/role-packages/Studio/manifest.sig": {
+      "sha256": "3b87d288e8458bec9b2e87a28abd8155ab1ced16f55a240291774e87a4ebf481",
+      "bytes": 384
+    },
+    "_ultra_agent_test/W61D/run/rebuild-03/role-packages/Studio/package.sig": {
+      "sha256": "1c3527305c2ea3c83deb1d2f0c6d73e5b051780ee53e30d25bea7231e30088e4",
+      "bytes": 384
+    },
+    "_ultra_agent_test/W61D/run/Setup.exe": {
+      "sha256": "f5f19618112f41a7ccb55b8017547f01a72e73ddd6916aa601497f429d0632c6",
+      "bytes": 247125504
+    },
+    "_ultra_agent_test/W61D/run/packages/A/package.zip": {
+      "sha256": "a944ba7e466086fe75b3bf1abba477e43405810931efbd21ccc013a2e4065e84",
+      "bytes": 186894147
+    },
+    "_ultra_agent_test/W61D/run/packages/B/package.zip": {
+      "sha256": "36a5eb4c99dc9315809a766450aa6693c8e581d15d58bf7089ddc01ed8c0e289",
+      "bytes": 186894148
+    }
+  },
+  "sources": {
+    "windows_delivery/build.py": {
+      "sha256": "ff738de3d36eb28daebfcc8dbdb61876a0060035a026332463c1279399fc255c",
+      "bytes": 9654
+    },
+    "windows_delivery/checks.py": {
+      "sha256": "766c80266d73ff2d0e83301712cefb5f591b976bf4eb7f606c19b36a144123f4",
+      "bytes": 22743
+    },
+    "windows_delivery/colibri/client_maintenance.py": {
+      "sha256": "266869684ff9a9b225e20301a1e3250b1bf8247e2c3fcc4258e3453d42164b71",
+      "bytes": 2236
+    },
+    "windows_delivery/colibri/core_process.py": {
+      "sha256": "22136a085dc156333e967f1e935af579582699398fcb955569e8c414608b2a5b",
+      "bytes": 1747
+    },
+    "windows_delivery/colibri/maintenance-ui.js": {
+      "sha256": "150c6ef66240a9659ec21b8a4c15634dcec2d09d766e09d1a44038decdcbdadd",
+      "bytes": 2591
+    },
+    "windows_delivery/colibri/maintenance.py": {
+      "sha256": "eb94446a120e5d568bc748d9556e07ccdd5cf1db28423b8f95c1d201a98b9347",
+      "bytes": 8962
+    },
+    "windows_delivery/colibri/prepare.py": {
+      "sha256": "3c04bca31adc5f3606ad10008fbdf26d222c6fb6a8785840eded1f8433642c30",
+      "bytes": 11981
+    },
+    "windows_delivery/core_supervisor.py": {
+      "sha256": "dcd1d8c9a77bd0bcc5ecce0ef05179f74847230f5a6071ac044430a464d9b47e",
+      "bytes": 8378
+    },
+    "windows_delivery/deferred_checks.py": {
+      "sha256": "eae119cd743ec1e66d86a2b3c236814e3180c8d192d725ab438cc7ae1cbf9b31",
+      "bytes": 23964
+    },
+    "windows_delivery/delivery.py": {
+      "sha256": "b19b26ff57f87ca68836ea2c40873be56e60b1f0f4ed342f122ce58f64155feb",
+      "bytes": 26034
+    },
+    "windows_delivery/panel_check.py": {
+      "sha256": "a6137c3af2896471d8c34b9e359a20d1d3807589ee51267b05bca6f446e5a3e6",
+      "bytes": 4547
+    },
+    "windows_delivery/README.md": {
+      "sha256": "c0b86a01dfbc09dbf0cdf6b4e70b84015d9044e2f25bb1887d7528dcac013b42",
+      "bytes": 7356
+    },
+    "windows_delivery/role_build.py": {
+      "sha256": "407c401216f6473d610227566d18fb035f0598491d44e8a3f8b6314ed3774186",
+      "bytes": 5724
+    },
+    "windows_delivery/run_checks.cmd": {
+      "sha256": "3c30ded9a5ca0849ab67de52a7e5e0573209b2177802c677191d4b9dd5bb1a99",
+      "bytes": 487
+    },
+    "windows_delivery/unified.py": {
+      "sha256": "627f9a355c9d28ce5c92ce6a90f4f19cea50c4bdaf31435d7f8e3252000974a0",
+      "bytes": 2914
+    },
+    "windows_delivery/Wrapper.cs": {
+      "sha256": "7927802cc64c1e626949162903184d1d3fba2fe8d09afc53beab9e7e5c124856",
+      "bytes": 20480
+    }
+  },
+  "results": {
+    "r1_legacy": {
+      "counts": {
+        "REAL:PASS": 15,
+        "REAL:FAIL": 3,
+        "SIM:PASS": 18,
+        "MIXED:FAIL": 2
+      },
+      "cases": [
+        {
+          "name": "Setup.exe x64, Unicode/spaces, embedded runtime",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 28.453
+        },
+        {
+          "name": "repeat Setup",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 1.11
+        },
+        {
+          "name": "installed launcher status and date",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.297
+        },
+        {
+          "name": "standalone A reports no update check when a source is absent",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 24.969
+        },
+        {
+          "name": "Stop Manager updates the panel on success and rejection",
+          "kind": "real",
+          "status": "FAIL",
+          "seconds": 45.703
+        },
+        {
+          "name": "real Manager A window, isolated NEUROPOLIS_DEV_PROFILE",
+          "kind": "real",
+          "status": "FAIL",
+          "seconds": 0.922
+        },
+        {
+          "name": "A exits while an observer retains its process handle",
+          "kind": "real",
+          "status": "FAIL",
+          "seconds": 0.0
+        },
+        {
+          "name": "current release replaces previous offer and approval",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 2.594
+        },
+        {
+          "name": "file source check does not install",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 2.672
+        },
+        {
+          "name": "real test HTTPS loopback with private CA",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 2.625
+        },
+        {
+          "name": "HTTPS response interrupted, no candidate change",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.531
+        },
+        {
+          "name": "two work streams, persisted waiting",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.328
+        },
+        {
+          "name": "cancel and repeated approval ID",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.406
+        },
+        {
+          "name": "permission revoked",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.375
+        },
+        {
+          "name": "approval expired",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.469
+        },
+        {
+          "name": "unknown activity fails closed",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.359
+        },
+        {
+          "name": "lost confirmation",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.391
+        },
+        {
+          "name": "insufficient disk space fault injection",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.422
+        },
+        {
+          "name": "interruption during extraction",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.515
+        },
+        {
+          "name": "truncated/damaged local package",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.234
+        },
+        {
+          "name": "untrusted manifest signature",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.141
+        },
+        {
+          "name": "same-size package corruption",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.235
+        },
+        {
+          "name": "wrong package signature with correct digest",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.219
+        },
+        {
+          "name": "interruption after durable journal",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 18.468
+        },
+        {
+          "name": "B startup failure, automatic rollback A",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.015
+        },
+        {
+          "name": "interruption after B starts: no B replay",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.953
+        },
+        {
+          "name": "permission recheck immediately before replacement",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.891
+        },
+        {
+          "name": "new work during preparation keeps approval until saved",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.719
+        },
+        {
+          "name": "missing work evidence during preparation keeps approval without stopping A",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.531
+        },
+        {
+          "name": "recovery journal exists before stopping A",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.968
+        },
+        {
+          "name": "revoked after stop, failed A restore remains recoverable",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.031
+        },
+        {
+          "name": "real A and B, interrupted after B opens, recover once",
+          "kind": "mixed",
+          "status": "FAIL",
+          "seconds": 0.235
+        },
+        {
+          "name": "real A to B restart using simulated saved-work authorization",
+          "kind": "mixed",
+          "status": "FAIL",
+          "seconds": 2.469
+        },
+        {
+          "name": "durable two-stream save event triggers exactly one simulated A to B",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.172
+        },
+        {
+          "name": "profile/history/settings/rights/generation fixture unchanged",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.0
+        },
+        {
+          "name": "uninstall releases, preserve profile",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.5
+        },
+        {
+          "name": "reinstall retains data and replay ledger",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 22.953
+        },
+        {
+          "name": "final remove releases",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.438
+        }
+      ]
+    },
+    "r2_legacy": {
+      "counts": {
+        "REAL:PASS": 15,
+        "REAL:FAIL": 3,
+        "SIM:PASS": 18,
+        "MIXED:FAIL": 2
+      },
+      "cases": [
+        {
+          "name": "Setup.exe x64, Unicode/spaces, embedded runtime",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 44.563
+        },
+        {
+          "name": "repeat Setup",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 1.235
+        },
+        {
+          "name": "installed launcher status and date",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.281
+        },
+        {
+          "name": "standalone A reports no update check when a source is absent",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 39.516
+        },
+        {
+          "name": "Stop Manager updates the panel on success and rejection",
+          "kind": "real",
+          "status": "FAIL",
+          "seconds": 45.438
+        },
+        {
+          "name": "real Manager A window, isolated NEUROPOLIS_DEV_PROFILE",
+          "kind": "real",
+          "status": "FAIL",
+          "seconds": 1.0
+        },
+        {
+          "name": "A exits while an observer retains its process handle",
+          "kind": "real",
+          "status": "FAIL",
+          "seconds": 0.0
+        },
+        {
+          "name": "current release replaces previous offer and approval",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 7.532
+        },
+        {
+          "name": "file source check does not install",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 6.563
+        },
+        {
+          "name": "real test HTTPS loopback with private CA",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 7.344
+        },
+        {
+          "name": "HTTPS response interrupted, no candidate change",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.531
+        },
+        {
+          "name": "two work streams, persisted waiting",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.75
+        },
+        {
+          "name": "cancel and repeated approval ID",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.719
+        },
+        {
+          "name": "permission revoked",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.469
+        },
+        {
+          "name": "approval expired",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.609
+        },
+        {
+          "name": "unknown activity fails closed",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.515
+        },
+        {
+          "name": "lost confirmation",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.547
+        },
+        {
+          "name": "insufficient disk space fault injection",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.5
+        },
+        {
+          "name": "interruption during extraction",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.609
+        },
+        {
+          "name": "truncated/damaged local package",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.36
+        },
+        {
+          "name": "untrusted manifest signature",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.219
+        },
+        {
+          "name": "same-size package corruption",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.234
+        },
+        {
+          "name": "wrong package signature with correct digest",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.234
+        },
+        {
+          "name": "interruption after durable journal",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 35.11
+        },
+        {
+          "name": "B startup failure, automatic rollback A",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.391
+        },
+        {
+          "name": "interruption after B starts: no B replay",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.375
+        },
+        {
+          "name": "permission recheck immediately before replacement",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.907
+        },
+        {
+          "name": "new work during preparation keeps approval until saved",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.766
+        },
+        {
+          "name": "missing work evidence during preparation keeps approval without stopping A",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.765
+        },
+        {
+          "name": "recovery journal exists before stopping A",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.078
+        },
+        {
+          "name": "revoked after stop, failed A restore remains recoverable",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.234
+        },
+        {
+          "name": "real A and B, interrupted after B opens, recover once",
+          "kind": "mixed",
+          "status": "FAIL",
+          "seconds": 0.265
+        },
+        {
+          "name": "real A to B restart using simulated saved-work authorization",
+          "kind": "mixed",
+          "status": "FAIL",
+          "seconds": 2.718
+        },
+        {
+          "name": "durable two-stream save event triggers exactly one simulated A to B",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.797
+        },
+        {
+          "name": "profile/history/settings/rights/generation fixture unchanged",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.0
+        },
+        {
+          "name": "uninstall releases, preserve profile",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.562
+        },
+        {
+          "name": "reinstall retains data and replay ledger",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 45.438
+        },
+        {
+          "name": "final remove releases",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.453
+        }
+      ]
+    },
+    "r2_matrix": {
+      "counts": {
+        "SIM:PASS": 1,
+        "REAL:PASS": 8,
+        "MIXED:FAIL": 1,
+        "REAL:FAIL": 2
+      },
+      "cases": [
+        {
+          "name": "durable gate early, duplicate, revoke and monitor",
+          "kind": "SIM",
+          "status": "PASS",
+          "seconds": 0.95
+        },
+        {
+          "name": "install Manager,Client",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 48.52
+        },
+        {
+          "name": "install Client",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 7.91
+        },
+        {
+          "name": "install Studio",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 142.78
+        },
+        {
+          "name": "two real Client commits, no early/double core launch",
+          "kind": "MIXED",
+          "status": "FAIL",
+          "seconds": 0.0
+        },
+        {
+          "name": "repeat restore/add and retention",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 136.2
+        },
+        {
+          "name": "installed Client launch",
+          "kind": "REAL",
+          "status": "FAIL",
+          "seconds": 0.92
+        },
+        {
+          "name": "installed Studio --require-test",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 8.66
+        },
+        {
+          "name": "install Manager",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 22.09
+        },
+        {
+          "name": "install Manager,Studio",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 126.8
+        },
+        {
+          "name": "install Client,Studio",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 126.11
+        },
+        {
+          "name": "install Manager,Client,Studio",
+          "kind": "REAL",
+          "status": "FAIL",
+          "seconds": 197.33
+        }
+      ]
+    },
+    "run-02": {
+      "counts": {
+        "MIXED:FAIL": 1
+      },
+      "cases": [
+        {
+          "name": "two real Client commits, no early/double core launch",
+          "kind": "MIXED",
+          "status": "FAIL",
+          "seconds": 19.39
+        }
+      ]
+    },
+    "run-03": {
+      "counts": {
+        "MIXED:FAIL": 1
+      },
+      "cases": [
+        {
+          "name": "two installed Client handlers, synthetic startup, real SQLite and Core",
+          "kind": "MIXED",
+          "status": "FAIL",
+          "seconds": 37.33
+        }
+      ]
+    },
+    "run-04": {
+      "counts": {
+        "MIXED:FAIL": 1
+      },
+      "cases": [
+        {
+          "name": "real scheduler, SQLite commits, core A/B; simulated engine identity and Client startup",
+          "kind": "MIXED",
+          "status": "FAIL",
+          "seconds": 115.53
+        }
+      ]
+    },
+    "run-05": {
+      "counts": {
+        "SIM:PASS": 1,
+        "REAL:PASS": 1,
+        "MIXED:PASS": 1
+      },
+      "cases": [
+        {
+          "name": "rebuild03 durable gate",
+          "kind": "SIM",
+          "status": "PASS",
+          "seconds": 2.5
+        },
+        {
+          "name": "rebuild03 install Manager,Client",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 51.73
+        },
+        {
+          "name": "rebuild03 real scheduler, SQLite and core A/B; synthetic Client startup and listener identity",
+          "kind": "MIXED",
+          "status": "PASS",
+          "seconds": 47.92
+        }
+      ]
+    },
+    "run-06": {
+      "counts": {
+        "REAL:PASS": 1,
+        "MIXED:PASS": 1
+      },
+      "cases": [
+        {
+          "name": "rebuild03 rollback install Manager,Client",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 49.0
+        },
+        {
+          "name": "rebuild03 injected B refusal, actual A recovery and SQLite; synthetic startup and identity",
+          "kind": "MIXED",
+          "status": "PASS",
+          "seconds": 29.66
+        }
+      ]
+    },
+    "run-07": {
+      "counts": {
+        "REAL:PASS": 1
+      },
+      "cases": [
+        {
+          "name": "rebuild03 install Manager,Client,Studio",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 159.06
+        }
+      ]
+    },
+    "run-08": {
+      "counts": {
+        "REAL:PASS": 2
+      },
+      "cases": [
+        {
+          "name": "rebuild03 rejected nonempty install target and duplicate role",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 0.22
+        },
+        {
+          "name": "r2 actual busy Manager port rejected",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 29.48
+        }
+      ]
+    },
+    "run-09_legacy": {
+      "counts": {
+        "REAL:PASS": 15,
+        "REAL:FAIL": 3,
+        "SIM:PASS": 18,
+        "MIXED:FAIL": 2
+      },
+      "cases": [
+        {
+          "name": "Setup.exe x64, Unicode/spaces, embedded runtime",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 23.266
+        },
+        {
+          "name": "repeat Setup",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 1.171
+        },
+        {
+          "name": "installed launcher status and date",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.328
+        },
+        {
+          "name": "standalone A reports no update check when a source is absent",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 21.515
+        },
+        {
+          "name": "Stop Manager updates the panel on success and rejection",
+          "kind": "real",
+          "status": "FAIL",
+          "seconds": 45.578
+        },
+        {
+          "name": "real Manager A window, isolated NEUROPOLIS_DEV_PROFILE",
+          "kind": "real",
+          "status": "FAIL",
+          "seconds": 0.953
+        },
+        {
+          "name": "A exits while an observer retains its process handle",
+          "kind": "real",
+          "status": "FAIL",
+          "seconds": 0.0
+        },
+        {
+          "name": "current release replaces previous offer and approval",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 2.39
+        },
+        {
+          "name": "file source check does not install",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 2.36
+        },
+        {
+          "name": "real test HTTPS loopback with private CA",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 3.079
+        },
+        {
+          "name": "HTTPS response interrupted, no candidate change",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.531
+        },
+        {
+          "name": "two work streams, persisted waiting",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.344
+        },
+        {
+          "name": "cancel and repeated approval ID",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.421
+        },
+        {
+          "name": "permission revoked",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.407
+        },
+        {
+          "name": "approval expired",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.422
+        },
+        {
+          "name": "unknown activity fails closed",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.36
+        },
+        {
+          "name": "lost confirmation",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.422
+        },
+        {
+          "name": "insufficient disk space fault injection",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.438
+        },
+        {
+          "name": "interruption during extraction",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.515
+        },
+        {
+          "name": "truncated/damaged local package",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.281
+        },
+        {
+          "name": "untrusted manifest signature",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.375
+        },
+        {
+          "name": "same-size package corruption",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.25
+        },
+        {
+          "name": "wrong package signature with correct digest",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.25
+        },
+        {
+          "name": "interruption after durable journal",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 18.359
+        },
+        {
+          "name": "B startup failure, automatic rollback A",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.016
+        },
+        {
+          "name": "interruption after B starts: no B replay",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.031
+        },
+        {
+          "name": "permission recheck immediately before replacement",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.812
+        },
+        {
+          "name": "new work during preparation keeps approval until saved",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.532
+        },
+        {
+          "name": "missing work evidence during preparation keeps approval without stopping A",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.594
+        },
+        {
+          "name": "recovery journal exists before stopping A",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.0
+        },
+        {
+          "name": "revoked after stop, failed A restore remains recoverable",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.968
+        },
+        {
+          "name": "real A and B, interrupted after B opens, recover once",
+          "kind": "mixed",
+          "status": "FAIL",
+          "seconds": 0.25
+        },
+        {
+          "name": "real A to B restart using simulated saved-work authorization",
+          "kind": "mixed",
+          "status": "FAIL",
+          "seconds": 2.515
+        },
+        {
+          "name": "durable two-stream save event triggers exactly one simulated A to B",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 1.172
+        },
+        {
+          "name": "profile/history/settings/rights/generation fixture unchanged",
+          "kind": "simulation",
+          "status": "PASS",
+          "seconds": 0.0
+        },
+        {
+          "name": "uninstall releases, preserve profile",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.469
+        },
+        {
+          "name": "reinstall retains data and replay ledger",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 22.203
+        },
+        {
+          "name": "final remove releases",
+          "kind": "real",
+          "status": "PASS",
+          "seconds": 0.406
+        }
+      ]
+    },
+    "run-10": {
+      "counts": {
+        "REAL:PASS": 2
+      },
+      "cases": [
+        {
+          "name": "rebuild03 installed Studio --require-test",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 9.11
+        },
+        {
+          "name": "rebuild03 actual busy Manager port rejected",
+          "kind": "REAL",
+          "status": "PASS",
+          "seconds": 1.83
+        }
+      ]
+    }
+  },
+  "points": {
+    "01": "PARTIAL",
+    "02": "PARTIAL",
+    "03": "PARTIAL"
+  },
+  "not_run": [
+    "all final r3 matrix on final binaries",
+    "protected two-client startup with native listener verification",
+    "K1 window close",
+    "GUI keyboard and 150%",
+    "full fault matrix",
+    "2/5 node scenario",
+    "clean Windows and distribution"
+  ],
+  "local_evidence": "reports/_local/SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001",
+  "doc_impact": "WEB_61 / 37.007 / independent review / 06.1; no general docs changed",
+  "next": "Resolve native Windows and GUI integration blockers; final mandatory matrix and independent review.",
+  "focused_process_evidence": {
+    "run-05": {
+      "before": {
+        "event": "ready",
+        "manager_id": "qa-node",
+        "nonce": "5677f3060798412bb0a6209b2340a5eb",
+        "pid": 43860,
+        "port": 50074,
+        "release": "A",
+        "started": 1798306980.9539485,
+        "time": 1798306981.1363711
+      },
+      "after": {
+        "event": "ready",
+        "manager_id": "qa-node",
+        "nonce": "d0aa0f229d8142d2a2e6b9bd6f57f0fb",
+        "pid": 12560,
+        "port": 50074,
+        "release": "B",
+        "started": 1798307016.8892782,
+        "time": 1798307017.0226583
+      },
+      "before_commits": 0,
+      "after_one": 0,
+      "after_two": 1,
+      "engine_requests": [
+        1,
+        1
+      ],
+      "reply_sha256": [
+        "91cd89993c7d5b418e4b3d59f7eb6ad3179323a5437f1d9777b70cd613aafa41",
+        "1044447ffc7d77dd4bfcb45804eb93c717b17cdf96b6f0a2a864692122a8b292"
+      ],
+      "sqlite_sha256": [
+        "346d5082addf9200a0146b423484f3581b169c3e1acae06897ee47c6153c5a55",
+        "b266864afac066f770e32dbf5f0e7e6585a3a01af59d4698f014d9cc35d2822e"
+      ],
+      "duplicate_supervisor_denied": true,
+      "protected_client_startup": false,
+      "native_listener_identity": false
+    },
+    "run-06": {
+      "before": {
+        "event": "ready",
+        "manager_id": "qa-node",
+        "nonce": "e733a8ea95eb44c397f176dce1f777d8",
+        "pid": 18556,
+        "port": 54517,
+        "release": "A",
+        "started": 1798307113.9857945,
+        "time": 1798307114.1420982
+      },
+      "after": {
+        "event": "ready",
+        "manager_id": "qa-node",
+        "nonce": "a36460ed0b7647728ecc4fd7ccacc59d",
+        "pid": 42156,
+        "port": 54517,
+        "release": "A",
+        "started": 1798307135.3712304,
+        "time": 1798307135.5185587
+      },
+      "before_commits": 0,
+      "after_one": 0,
+      "after_two": 1,
+      "engine_requests": [
+        1,
+        1
+      ],
+      "reply_sha256": [
+        "91cd89993c7d5b418e4b3d59f7eb6ad3179323a5437f1d9777b70cd613aafa41",
+        "1044447ffc7d77dd4bfcb45804eb93c717b17cdf96b6f0a2a864692122a8b292"
+      ],
+      "sqlite_sha256": [
+        "d25b174f411c5f23a295ce156492e7f7915432b1680afd1952dc97c6328030f9",
+        "1e9d43935530a455dfe53b0693d7c9a82877ddb602e139bed2f0f4e86eeebafd"
+      ],
+      "duplicate_supervisor_denied": false,
+      "protected_client_startup": false,
+      "native_listener_identity": false
+    }
+  },
+  "finish": {
+    "status": "BLOCKED",
+    "exit_code": 3,
+    "dry_run": "DRY RUN OK",
+    "planned_history_id": "H-CODEX-000100",
+    "assigned_history_id": null,
+    "problem": "ARCHIVE_CREATE_FAILED / handoff_task.md: PermissionError",
+    "card_unchanged": true,
+    "block1_after": "TASK",
+    "block1_1_history_id": "H-CODEX-000099",
+    "evidence": "reports/_local/SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001/run-09/finish-apply.json"
+  }
+}

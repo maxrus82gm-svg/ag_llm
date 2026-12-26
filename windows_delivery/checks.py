@@ -1,4 +1,4 @@
-"""HOME acceptance. All writes stay in W61AB/run and local report directory."""
+"""HOME acceptance. All writes stay in W61D/run and local report directory."""
 import copy
 import hashlib
 import http.server
@@ -17,8 +17,11 @@ from delivery import Delivery, ManagedApp, Rejected, atomic, read_json, sha, ver
 from panel_check import check_stop_panel
 
 R = Path(__file__).resolve().parent.parent
-RUN = R / "_ultra_agent_test" / "W61AB" / "run"
-REPORT = R / "reports" / "_local" / "SOL-WUA-WINDOWS-SETUP-AB-20261223-001"
+RUN_BASE = R / "_ultra_agent_test" / "W61D" / "run"
+RUN = Path(os.environ.get("W61D_BUILD_DIR",str(RUN_BASE))).resolve()
+REPORT_BASE=R / "reports" / "_local" / "SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001"
+REPORT = Path(os.environ.get("W61D_TEST_REPORT_DIR",str(REPORT_BASE/"run-01"))).resolve()
+if not RUN.is_relative_to(RUN_BASE.resolve()) or not REPORT.is_relative_to(REPORT_BASE.resolve()):raise ValueError("test paths outside W61D scope")
 RESULTS = []
 
 

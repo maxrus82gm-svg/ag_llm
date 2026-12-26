@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -49,6 +49,7 @@ internal static class Wrapper {
             using (Stream raw = Assembly.GetExecutingAssembly().GetManifestResourceStream("bundle.zip")) {
                 using (ZipArchive z = new ZipArchive(raw, ZipArchiveMode.Read)) {
                     foreach (ZipArchiveEntry entry in z.Entries) {
+                        if (entry.FullName.StartsWith("roles/",StringComparison.Ordinal)) continue;
                         string dest = Path.GetFullPath(Path.Combine(bootstrap, entry.FullName));
                         if (!dest.StartsWith(bootstrap + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new IOException("Invalid embedded entry");
                         Directory.CreateDirectory(Path.GetDirectoryName(dest));
@@ -81,21 +82,80 @@ internal static class Wrapper {
             return SetupResult(installed);
         } finally { Directory.Delete(bootstrap, true); }
     }
+    static string InstallRoles(string root, string chosen, out int exit) {
+        root=Path.GetFullPath(root); Directory.CreateDirectory(root);
+        if((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0) throw new IOException("Каталог-ссылка запрещён");
+        var roles=new HashSet<string>(chosen.Split(','),StringComparer.Ordinal);
+        if(roles.Count==0 || !roles.IsSubsetOf(new[]{"Manager","Client","Studio"}) || roles.Count!=chosen.Split(',').Length) throw new IOException("Неверный состав");
+        string mark=Path.Combine(root,"neuropolis-components.json");
+        if(!File.Exists(mark) && Directory.GetFileSystemEntries(root).Length!=0) throw new IOException("Выберите пустой или ранее созданный каталог Нейрополиса");
+        if(!File.Exists(mark)) File.WriteAllText(mark,"{\"product\":\"Neuropolis\"}");
+        else if((string)Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(mark))["product"]!="Neuropolis")throw new IOException("Неизвестный каталог");
+        var versions=new Dictionary<string,object>();
+        if(roles.Contains("Manager")){
+            string r=Install(Path.Combine(root,"Manager"),out exit);if(exit!=0)return r;
+            versions["Manager"]=Json.Deserialize<Dictionary<string,object>>(r);
+        }
+        var other=new List<string>();foreach(string role in new[]{"Client","Studio"})if(roles.Contains(role))other.Add(role);
+        if(other.Count>0){
+            string stage=Path.Combine(root,".roles-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(stage);
+            try{
+                using(Stream raw=Assembly.GetExecutingAssembly().GetManifestResourceStream("bundle.zip"))
+                using(ZipArchive z=new ZipArchive(raw,ZipArchiveMode.Read)){
+                    foreach(var entry in z.Entries){
+                        bool take=entry.FullName.StartsWith("support/",StringComparison.Ordinal);
+                        foreach(string role in other)take|=entry.FullName.StartsWith("roles/"+role+"/",StringComparison.Ordinal);
+                        if(!take)continue;
+                        string dest=Path.GetFullPath(Path.Combine(stage,entry.FullName));
+                        if(!dest.StartsWith(stage+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new IOException("Неверный архив");
+                        Directory.CreateDirectory(Path.GetDirectoryName(dest));using(var a=entry.Open())using(var b=new FileStream(dest,FileMode.CreateNew))a.CopyTo(b);
+                    }
+                }
+                string support=Path.Combine(stage,"support");var psi=new ProcessStartInfo(Path.Combine(support,"python.exe"),"-B "+Quote(Path.Combine(support,"unified.py"))+" --root "+Quote(root)+" --stage "+Quote(stage)+" --roles "+Quote(String.Join(",",other.ToArray())));
+                psi.WorkingDirectory=support;psi.UseShellExecute=false;psi.CreateNoWindow=true;psi.RedirectStandardOutput=true;psi.RedirectStandardError=true;
+                psi.EnvironmentVariables["TEMP"]=stage;psi.EnvironmentVariables["TMP"]=stage;
+                using(var p=Process.Start(psi)){string output=p.StandardOutput.ReadToEnd();string err=p.StandardError.ReadToEnd();p.WaitForExit();exit=p.ExitCode;if(exit!=0)return output.Length>0?output:err;
+                    var result=Json.Deserialize<Dictionary<string,object>>(output);foreach(var row in (Dictionary<string,object>)result["roles"])versions[row.Key]=row.Value;
+                }
+            }finally{Directory.Delete(stage,true);}
+        }
+        exit=0;return SetupResult(new Dictionary<string,object>{{"result","installed"},{"roles",versions}});
+    }
+    class SetupWizard : Form {
+        CheckBox manager=new CheckBox{Text="Менеджер — вычисления и модели",AutoSize=true},client=new CheckBox{Text="Клиент — подключение и чаты",AutoSize=true},studio=new CheckBox{Text="Студия — рабочее пространство (OFFLINE TEST)",AutoSize=true};
+        TextBox destination=new TextBox(),engine=new TextBox(),models=new TextBox(),port=new TextBox{Text="0"};
+        Label details=new Label{AutoSize=true,MaximumSize=new Size(650,0)};Button next=new Button{Text="Далее",AutoSize=true},back=new Button{Text="Назад",AutoSize=true};
+        FlowLayoutPanel content=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true,Padding=new Padding(16)};
+        int step=0;bool busy=false;int result=2;
+        public int Result {get{return result;}}
+        public SetupWizard(){Text="Установка Нейрополиса x64";Width=780;Height=570;MinimumSize=new Size(620,430);AutoScaleMode=AutoScaleMode.Dpi;manager.Checked=client.Checked=studio.Checked=true;
+            var footer=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=55,Padding=new Padding(8)};var cancel=new Button{Text="Отмена",AutoSize=true};footer.Controls.AddRange(new Control[]{back,next,cancel});Controls.Add(content);Controls.Add(footer);
+            back.Click+=(s,e)=>{if(!busy&&step>0){step--;Draw();}};next.Click+=(s,e)=>Advance();cancel.Click+=(s,e)=>{if(!busy)Close();};FormClosing+=(s,e)=>{if(busy)e.Cancel=true;};Draw();}
+        void Button(string text,Action f){var b=new Button{Text=text,AutoSize=true};b.Click+=(s,e)=>f();content.Controls.Add(b);}
+        void Label(string text){content.Controls.Add(new Label{Text=text,AutoSize=true,MaximumSize=new Size(650,0)});}
+        void Field(string text,TextBox box){Label(text);box.Width=600;content.Controls.Add(box);}
+        string Chosen(){var v=new List<string>();if(manager.Checked)v.Add("Manager");if(client.Checked)v.Add("Client");if(studio.Checked)v.Add("Studio");return String.Join(",",v.ToArray());}
+        void Draw(){content.Controls.Clear();back.Enabled=step>0&&!busy;next.Enabled=!busy;next.Text=step==3?"Установить":step==4?"Готово":"Далее";
+            if(step==0){Label("Как будете использовать этот компьютер?");Button("Всё на одном ПК",()=>{manager.Checked=client.Checked=studio.Checked=true;});Button("Рабочее место",()=>{manager.Checked=false;client.Checked=studio.Checked=true;});Button("Для вычислений",()=>{manager.Checked=true;client.Checked=studio.Checked=false;});content.Controls.AddRange(new Control[]{manager,client,studio});Label("Для связи Студии с Менеджером выберите также Клиент. Состав можно менять независимо.");}
+            else if(step==1){Label("Каталог установки");Field("Путь",destination);Button("Выбрать папку…",()=>{using(var f=new FolderBrowserDialog()){if(f.ShowDialog()==DialogResult.OK)destination.Text=f.SelectedPath;}});Label("Сеть не открывается автоматически. Подключение можно настроить позже.");}
+            else if(step==2){if(manager.Checked){Label("Менеджер: необязательные дополнительные настройки");Field("Папка ядра (Colibri)",engine);Field("Папка моделей",models);Field("Порт loopback (0 — выбрать автоматически)",port);Button("Проверить папки и порт",()=>{int p;try{if(!Int32.TryParse(port.Text,out p)||p<0||p>65535||(p!=0&&p<1024))throw new IOException("Неверный порт");if(engine.Text.Length>0&&!Directory.Exists(engine.Text)||models.Text.Length>0&&!Directory.Exists(models.Text))throw new IOException("Папка не найдена");var l=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,p);l.Start();l.Stop();details.Text="Пути и доступность порта проверены; ядро и модель не запущены.";}catch(Exception ex){details.Text="Проверка: "+ex.Message;}});content.Controls.Add(details);}else Label("Подключение менеджеров можно настроить позже в Клиенте.");}
+            else if(step==3){Label("Будет установлено или восстановлено: "+Chosen());Label("Каталог: "+destination.Text);Label("Данные отдельных программ сохраняются; внешняя сеть не открывается. Студия — только OFFLINE TEST.");Label("Размер полного установщика: "+(new FileInfo(Assembly.GetExecutingAssembly().Location).Length/1048576)+" МиБ; отмеченные компоненты распаковываются отдельно.");}
+            else{Label("Установлены выбранные компоненты. Связь с моделью не подтверждена; доступ Windows — от текущего пользователя.");if(manager.Checked)Button("Открыть Менеджер",()=>Process.Start(Path.Combine(destination.Text,"Manager","NeuropolisDelivery.exe")));if(client.Checked)Button("Открыть Клиент",()=>Process.Start(Path.Combine(destination.Text,"Client","Program","Open.cmd")));if(studio.Checked)Button("Открыть Студию (TEST)",()=>Process.Start(Path.Combine(destination.Text,"Studio","Program","Open.cmd")));}
+        }
+        async void Advance(){if(busy)return;if(step==0&&Chosen().Length==0){MessageBox.Show("Выберите хотя бы одну программу");return;}if(step==1&&String.IsNullOrWhiteSpace(destination.Text)){MessageBox.Show("Выберите каталог");return;}if(step<3){step++;Draw();return;}if(step==4){Close();return;}
+            busy=true;next.Enabled=back.Enabled=false;Label("Установка…");try{string dest=destination.Text, roles=Chosen();string reply=await System.Threading.Tasks.Task.Run(()=>{int code;string r=InstallRoles(dest,roles,out code);if(code!=0)throw new IOException(r);return r;});
+                if(manager.Checked&&(engine.Text.Length>0||models.Text.Length>0||port.Text!="0"))File.WriteAllText(Path.Combine(destination.Text,"Manager","Data","setup-wizard.json"),Json.Serialize(new Dictionary<string,object>{{"engine",engine.Text},{"models",models.Text},{"port",port.Text},{"status","draft_not_applied"}}));
+                result=0;step=4;}catch(Exception e){MessageBox.Show("Не удалось установить. Выберите доступную папку или повторите шаг.\n"+e.Message,Text);}finally{busy=false;Draw();}}
+    }
 #endif
     [STAThread] static int Main(string[] args) {
         try {
             int code;
 #if SETUP
             if (args.Length == 2 && args[0] == "--root") { Console.WriteLine(Install(args[1], out code)); return code; }
+            if (args.Length==4 && args[0]=="--root" && args[2]=="--roles") {Console.WriteLine(InstallRoles(args[1],args[3],out code));return code;}
             Application.EnableVisualStyles();
-            using (FolderBrowserDialog folder = new FolderBrowserDialog()) {
-                folder.Description = "Install Neuropolis Manager x64 into an empty folder";
-                if (folder.ShowDialog() != DialogResult.OK) return 2;
-                string result = Install(folder.SelectedPath, out code);
-                MessageBox.Show(result, "Neuropolis Manager Setup", MessageBoxButtons.OK, code == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Error);
-                if (code == 0) Process.Start(Path.Combine(folder.SelectedPath,"NeuropolisDelivery.exe"));
-                return code;
-            }
+            using (var wizard=new SetupWizard()){Application.Run(wizard);return wizard.Result;}
 #else
             if (args.Length > 0) { string r = Run(Root,args[0],args.Length > 1 ? args[1] : null,out code); Console.WriteLine(r); return code; }
             Application.EnableVisualStyles(); Application.Run(new ControlForm()); return 0;

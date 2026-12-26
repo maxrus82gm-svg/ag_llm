@@ -1,4 +1,47 @@
-# Neuropolis Manager — Windows x64, A/B offline test delivery
+# Neuropolis - Windows x64, unified Setup and A/B offline test delivery
+
+## W61D, task SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001
+
+This revision is an experimental, isolated build, not a production distribution.
+It uses the verified W61D input (Colibri 225 and the two W61AB runtime archives),
+leaves the original inputs and existing installation read-only, and writes all
+build/runtime output to `_ultra_agent_test/W61D/work` and `W61D/run`.
+
+```powershell
+.venv\Scripts\python.exe -B windows_delivery\build.py
+windows_delivery\run_checks.cmd
+```
+
+The unified `W61D/run/Setup.exe` contains separately signed Manager A, Client,
+and Studio role payloads; the B Manager package remains in the local test feed.
+The final r3 validation uses `W61D/run/rebuild-03/Setup.exe` instead; set
+`W61D_BUILD_DIR` to that directory for the build/checks and
+`W61D_TEST_REPORT_DIR` to a new run directory under the task's local reports.
+Never mix test trust files or signed packages from different build directories.
+For isolated automated install use `Setup.exe --root <empty-test-directory>
+--roles Manager,Client,Studio` (any nonempty subset). Data directories are
+separate. Manager-only legacy command `--root <empty-test-directory>` remains
+for the regression suite. The Studio role intentionally uses the approved
+`ordinary-core-offline` profile and `--require-test`; it is not the standard
+live Studio deployment. No system trust settings or services are installed.
+
+`colibri/prepare.py` applies exact-anchor overlays to the verified Colibri
+copy. `core_supervisor.py` runs the actual Manager service only for a separately
+provisioned loopback test node (`Data/manager.json`), uses the signed local
+offer, and observes its durable maintenance gate. It is not yet a production
+replacement for the Electron desktop host. Client ACKs follow the real
+`append_exchange` transaction; missing/unknown evidence must not authorize a
+switch. Do not combine a manually running supervisor with the legacy GUI
+launch/tick workflow in the same profile. Do not use any working profile.
+
+See the W61D task report for the exact build hashes, executed and open tests,
+and publication readiness. Test keys, generated payloads and local logs must
+not be published. `--legacy-only` / `--deferred-only` run the two acceptance
+groups independently for diagnosis; default runs both.
+
+---
+
+## Previous W61AB baseline (historical)
 
 Task `SOL-WUA-WINDOWS-SETUP-AB-20261223-001` (HOME). This is an isolated test kit, **not a production distribution**. Application version remains `0.3.0`; kit versions are `1.0.0-test.A` and `1.0.0-test.B`.
 

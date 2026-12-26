@@ -51,7 +51,11 @@ def atomic(path, value):
             json.dump(value, f, ensure_ascii=False, sort_keys=True)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, path)
+        for attempt in range(40):
+            try:os.replace(tmp, path);break
+            except PermissionError:
+                if attempt==39:raise
+                time.sleep(.025)
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -330,6 +334,12 @@ class Delivery:
         evidence = scheduler()
         if not isinstance(evidence, dict) or evidence.get("permission") is not True:
             return "revoked" if isinstance(evidence, dict) and evidence.get("permission") is False else "unknown"
+        # Node gate owns the same admission lock as Manager chat/restart.
+        # The token is bound to the persisted request and signed candidate.
+        if "quiescent" in evidence:
+            if evidence.get("id") != a["id"] or evidence.get("candidate") != a["candidate"]:
+                return "revoked"
+            return "ok" if evidence["quiescent"] is True else "waiting" if evidence["quiescent"] is False else "unknown"
         if evidence.get("jobs") != ["saved", "saved"]:
             return "waiting" if evidence.get("jobs") in (["running", "saved"], ["saved", "running"], ["running", "running"]) else "unknown"
         return "ok"

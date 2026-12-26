@@ -3,6 +3,7 @@ import datetime as dt
 import hashlib
 import ipaddress
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -18,10 +19,11 @@ from delivery import APP, KIT, PRODUCT, sha
 
 HERE = Path(__file__).resolve().parent
 R = HERE.parent
-D = R / "_ultra_agent_test" / "W61AB"
-RUN = D / "run"
-PORTABLE = D / "portable" / "NeuropolisManager-win-x64"
-EXPECTED = "04179c9b7c4ec3068adab78438b8b0be1d409dde50331529d4c84ac070a5a410"
+D = R / "_ultra_agent_test" / "W61D"
+RUN = Path(os.environ.get('W61D_BUILD_DIR',str(D/'run'))).resolve()
+if not RUN.is_relative_to((D/'run').resolve()):raise ValueError('build output outside W61D/run')
+PORTABLE = D / "work" / "portable"
+ASSETS=R / "_ultra_agent_test" / "W61AB" / "assets"
 CSC = Path(r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe")
 
 
@@ -34,21 +36,36 @@ def keyfile(path):
 
 
 def verify_input():
-    sums = PORTABLE / "SHA256SUMS.txt"
-    assert sha(sums) == EXPECTED
-    count = 0
-    names = set()
-    for line in sums.read_text(encoding="utf-8-sig").splitlines():
-        if not line.strip():
-            continue
-        digest, name = line.split(maxsplit=1)
-        name = name.lstrip("*").replace("\\", "/")
-        assert sha(PORTABLE / name) == digest.lower(), name
-        count += 1
-        names.add(name)
-    assert count == 151
-    assert names == {p.relative_to(PORTABLE).as_posix() for p in PORTABLE.rglob("*") if p.is_file()} - {"SHA256SUMS.txt"}
-    print("Portable verified", count, flush=True)
+    # check_base includes the original controller digest and is intentionally
+    # run before the first edit. Rebuilds independently recheck the read-only
+    # snapshot, archive digests and complete source inventory.
+    import runpy
+    source=json.loads((D/'input'/'source.json').read_text(encoding='utf-8'))
+    assert sha(D/'input'/'source.json')=='301de9f7b9e379c39587a7a9a4c62012745155e88279b04c98c1e293de418d09'
+    for row in source['files']:
+        p=D/'input'/row['path'];assert sha(p)==row['sha256'] and p.stat().st_size==row['bytes'],p
+    assert sha(ASSETS/'electron.zip')=='20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd'
+    assert sha(ASSETS/'python-amd64.zip')=='9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38'
+    from colibri.prepare import prepare
+    work=prepare();desktop=work/'Manager_Ultra_LLM'/'Desktop'
+    PORTABLE.mkdir(parents=True,exist_ok=True)
+    if not (PORTABLE/'NeuropolisManager.exe').exists():
+        with zipfile.ZipFile(ASSETS/'electron.zip') as z:z.extractall(PORTABLE)
+        (PORTABLE/'electron.exe').rename(PORTABLE/'NeuropolisManager.exe')
+    app=PORTABLE/'resources'/'app';app.mkdir(exist_ok=True)
+    for name in ('package.json','main.cjs','window.cjs','tray.cjs','core-worker.cjs','observation.cjs','snapshot-transport.cjs','setup-draft.cjs','setup-folders.cjs','preload.cjs','neuropolis.ico'):
+        shutil.copyfile(desktop/name,app/name)
+    shutil.copytree(desktop/'ui',app/'ui',dirs_exist_ok=True)
+    runtime=PORTABLE/'resources'/'python';runtime.mkdir(exist_ok=True)
+    if not (runtime/'python.exe').exists():
+        with zipfile.ZipFile(ASSETS/'python-amd64.zip') as z:z.extractall(runtime)
+    if (runtime/'core').exists():
+        # Only the controlled build copy; no user data in this directory.
+        assert (runtime/'core').resolve().is_relative_to(D/'work')
+        shutil.rmtree(runtime/'core')
+    runpy.run_path(str(desktop/'bundle_core.py'))['bundle'](runtime)
+    shutil.copyfile(HERE/'colibri'/'core_process.py',runtime/'core'/'core_process.py')
+    print('W61D input reverified',len(source['files']),'portable files',sum(p.is_file() for p in PORTABLE.rglob('*')),flush=True)
 
 
 def compile_wrapper(output, bundle=None):
@@ -127,6 +144,8 @@ def main():
             shutil.copyfile(p, support / p.name)
     (support / "python313._pth").write_text("python313.zip\n.\n", encoding="ascii")
     shutil.copyfile(HERE / "delivery.py", support / "delivery.py")
+    shutil.copyfile(HERE / "core_supervisor.py",support/"core_supervisor.py")
+    shutil.copyfile(HERE / "unified.py",support/"unified.py")
     pub = key.public_key().public_numbers()
     (support / "trust.json").write_text(json.dumps({"n": format(pub.n, "x"), "e": pub.e}), encoding="ascii")
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Neuropolis test loopback only")])
@@ -146,6 +165,8 @@ def main():
             print("Reused verified",release,m["sha256"],flush=True)
     launcher = RUN / "NeuropolisDelivery.exe"
     compile_wrapper(launcher)
+    from role_build import build_roles
+    role_packages=build_roles(R,D,RUN,key)
     bundle = RUN / "bundle.zip"
     with zipfile.ZipFile(bundle, "w", zipfile.ZIP_STORED) as z:
         for p in support.iterdir():
@@ -155,6 +176,9 @@ def main():
         for p in (RUN / "packages" / "A").iterdir():
             if p.is_file():
                 z.write(p, "A/" + p.name)
+        for role,folder in role_packages.items():
+            for p in folder.iterdir():
+                z.write(p,"roles/"+role+"/"+p.name)
     setup = RUN / "Setup.exe"
     compile_wrapper(setup, bundle)
     print("Setup", setup.stat().st_size, sha(setup), flush=True)
