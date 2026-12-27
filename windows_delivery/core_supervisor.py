@@ -4,7 +4,6 @@ No remote command/address is accepted. Owns only child processes it creates.
 """
 import argparse
 import json
-import msvcrt
 import os
 from pathlib import Path
 import socket
@@ -14,8 +13,7 @@ import sys
 import time
 import uuid
 
-from delivery import Delivery, Rejected, atomic, read_json, verify, sha
-from contextlib import contextmanager
+from delivery import Delivery, Rejected, atomic, read_json, verify, sha, owner_lock
 
 
 def rev(config):
@@ -94,25 +92,17 @@ def evidence(config,req):
         if not current or current['id']!=req['id']:return {'permission':False}
         granted=any(x.get('client_id')==req['initiator'] and x.get('sha256')==req['credential'] and x.get('update_programs') is True for x in c['clients'])
         if not granted or time.time()>=req['expires'] or rev(c)!=req['configuration']:return {'permission':False}
-        idle=g['phase']=='ready' and all(j['finished'] and j['saved'] for j in g['jobs'].values())
+        idle=g['phase']=='ready' and all(
+            j.get('finished') is True and j.get('saved') is True and j.get('expected')
+            and j['expected']==j.get('reply_sha256') for j in g['jobs'].values())
         return {'permission':True,'id':req['id'],'candidate':req['candidate'],'quiescent':idle}
     except (OSError,ValueError,KeyError,TypeError):return None
 
 
-@contextmanager
-def owner_lock(path):
-    with path.open('a+b') as f:
-        if f.tell()==0:f.write(b'0');f.flush()
-        f.seek(0)
-        try:msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
-        except OSError as e:raise Rejected('supervisor_already_running') from e
-        try:yield
-        finally:
-            f.seek(0);msvcrt.locking(f.fileno(),msvcrt.LK_UNLCK,1)
-
-
 def run(d,config,feed=None,fail=None):
     with owner_lock(d.profile/'supervisor-owner.lock'):
+        if (d.control/'session.json').exists():
+            raise Rejected('standalone_session_present')
         return run_owned(d,config,feed,fail)
 
 

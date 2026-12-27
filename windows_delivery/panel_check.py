@@ -63,6 +63,8 @@ def check_stop_panel(delivery, manager):
             for raw in snapshot():
                 if raw.startswith(("{", "Rejected:")):
                     data = json.loads(raw[raw.index("{"):])
+                    if expected == "launched" and data.get("result") == "rejected":
+                        raise AssertionError("Manager launch rejected: " + str(data.get("reason")))
                     if data.get("result") == expected:
                         return data
         data = wait_for(read, expected)

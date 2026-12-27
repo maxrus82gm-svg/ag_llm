@@ -17,8 +17,8 @@ def install(root,stage,role):
     if m['role']!=role or m['architecture']!='win-x64' or pkg.stat().st_size!=m['size'] or sha(pkg)!=m['sha256']:raise Rejected('role_package')
     signature(bytes.fromhex(m['sha256']),(source/'package.sig').read_bytes(),trust)
     path=root/role;path.mkdir(exist_ok=True);(path/'Data').mkdir(exist_ok=True)
-    dest=path/'Program';tmp=path/('.incoming-'+uuid.uuid4().hex);tmp.mkdir()
     if shutil.disk_usage(root).free<sum(v['size'] for v in m['files'].values())+64*1024*1024:raise Rejected('insufficient_space')
+    dest=path/'Program';tmp=path/('.incoming-'+uuid.uuid4().hex);tmp.mkdir()
     try:
         with zipfile.ZipFile(pkg) as z:
             seen=set()
@@ -31,12 +31,14 @@ def install(root,stage,role):
             if len(seen)!=len(m['files']):raise Rejected('role_inventory')
         old=path/('.previous-'+uuid.uuid4().hex)
         if dest.exists():dest.rename(old)
-        try:tmp.rename(dest)
+        try:
+            tmp.rename(dest)
+            atomic(path/'version.json',{'role':role,'version':m['version'],'manifest_sha256':hashlib.sha256(raw).hexdigest()})
         except Exception:
+            if not tmp.exists():dest.rename(tmp)
             if old.exists():old.rename(dest)
             raise
         if old.exists():shutil.rmtree(old)
-        atomic(path/'version.json',{'role':role,'version':m['version'],'manifest_sha256':hashlib.sha256(raw).hexdigest()})
         return m['version']
     finally:
         if tmp.exists():shutil.rmtree(tmp)

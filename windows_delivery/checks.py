@@ -20,7 +20,7 @@ R = Path(__file__).resolve().parent.parent
 RUN_BASE = R / "_ultra_agent_test" / "W61D" / "run"
 RUN = Path(os.environ.get("W61D_BUILD_DIR",str(RUN_BASE))).resolve()
 REPORT_BASE=R / "reports" / "_local" / "SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001"
-REPORT = Path(os.environ.get("W61D_TEST_REPORT_DIR",str(REPORT_BASE/"run-01"))).resolve()
+REPORT = Path(os.environ.get("W61D_TEST_REPORT_DIR",str(REPORT_BASE/("run-"+uuid.uuid4().hex[:12])))).resolve()
 if not RUN.is_relative_to(RUN_BASE.resolve()) or not REPORT.is_relative_to(REPORT_BASE.resolve()):raise ValueError("test paths outside W61D scope")
 RESULTS = []
 
@@ -158,6 +158,8 @@ def main():
         return marker
     case("real Manager A window, isolated NEUROPOLIS_DEV_PROFILE", "real", real_launch)
     def held_handle():
+        if not manager.session.exists():
+            real_launch()
         import ctypes as ct
         from ctypes import wintypes as wt
         kernel = ct.WinDLL("kernel32", use_last_error=True)
@@ -376,6 +378,8 @@ def main():
     case("revoked after stop, failed A restore remains recoverable", "simulation", failed_restore)
     def live_recovery():
         reset()
+        if not manager.session.exists():
+            real_launch()
         ident = approve()
         must(manager.ready("A"), "A not running before interruption")
         reject(lambda: d.tick(IDLE, manager, fail="after_start"), "interrupted_after_start")

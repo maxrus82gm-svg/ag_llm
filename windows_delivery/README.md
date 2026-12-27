@@ -39,6 +39,42 @@ and publication readiness. Test keys, generated payloads and local logs must
 not be published. `--legacy-only` / `--deferred-only` run the two acceptance
 groups independently for diagnosis; default runs both.
 
+### Repeating the WEB_62 review on HOME
+
+Use a disposable checkout with the pinned W61D inputs. Choose a new
+`W61D_BUILD_DIR` below `_ultra_agent_test/W61D/run` **before** building.
+Keep the previous installation and trust material in their own directory.
+The checks use protected profiles, signed test releases, loopback TLS and
+a synthetic engine. Run them from an interactive desktop. If native access
+fails, preserve the failure and collect the private logs in the test directory.
+Never relax the sandbox or the ACL to make an assertion pass.
+
+The full command above includes the legacy scenarios, maintenance regressions,
+seven role selections, duplicate owner, occupied port and unsafe path checks.
+Without an explicit report path the command chooses a new run directory.
+For each additional test set a fresh `W61D_TEST_REPORT_DIR` under
+`reports/_local/SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001/`.
+
+| Entry point under windows_delivery | Independent checks |
+| --- | --- |
+| `review_checks.py` | Offline gate transitions and storage faults |
+| `review_windows.py faults` | Early exit diagnostics, launch ownership, failed replacement and lost ACK |
+| `review_windows.py rollback` | Refused B start after two actual SQLite commits |
+| `review_windows.py reverse` | Denied and authorized cancellation, new approval, K2 saved first, refused B |
+| `review_windows.py nodes` | Five loopback nodes, two Clients, offline, denied, busy and selected update |
+| `review_stream.py` | Disconnect the first HTTP view after metadata, check both stored replies and one restart |
+| `wizard_check.py` | Three presets, summary, invalid port, back and cancel on the test process |
+| `WizardKeys.cs` | Compile separately with Framework64 csc and references System.Windows.Forms and System.Drawing. Pass the build directory. Exercises WinForms dialog keys and a simulated 1.5× resize |
+
+Run Python checks with the project virtual environment and `-B`. For an early
+Manager exit, correlate the launcher's reason with `control/<nonce>/exit.json`,
+`app.log` and, if Chromium initialized, `chromium.log`. The reported restricted
+token describes the launcher. It cannot establish the cause of a past crash.
+Keep diagnostic files private. A committed reply with `maintenance_ack=pending`
+is retried on status refresh. With `storage_error` preserve the database,
+inspect storage access and reconcile the outstanding receipt before switching.
+Do not repeat the chat request to acknowledge an existing answer.
+
 ---
 
 ## Previous W61AB baseline (historical)

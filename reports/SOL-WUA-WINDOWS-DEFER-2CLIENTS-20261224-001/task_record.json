@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001",
+  "history_id": "H-CODEX-000100",
+  "agent": "codex",
+  "title": "Собрать единый Setup.exe для трёх программ и проверить отложенное обновление Менеджера с двумя Клиентами",
+  "date": "2026-12-27",
+  "status": "SUBMITTED / REVIEW PENDING",
+  "review": "PARTIAL / WEB_62, main №1234 d9408d55. HOME 38/38 и 7 составов из r3. В исправленной сборке закрытие потока К1 сохраняет оба ответа. Пять узлов и откат на отдельном стенде. Открыты причина 0x80000003, штатный GUI и чистая Windows.",
+  "sources": {
+    "assignment": {
+      "path": "reports/SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001/handoff_task.md",
+      "sha256": "6ae436d29c292febe4f7d963b3cb21cc39432cdeba748aca34da7078ce205382"
+    },
+    "report": {
+      "path": "reports/SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001/report.md",
+      "sha256": "d6a0c12409d24fdda4dfe37e295ad7c2de66ddba8e80baf792fe5d0b3c7987ab"
+    },
+    "review": {
+      "path": "reports/SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001/review_web62.md",
+      "sha256": "d6abaff379fc3c8c1032c38ae5402247453acfabce3f10990545e2f9a4e2a3a5"
+    }
+  },
+  "previous": [
+    {
+      "schema": 1,
+      "id": "SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001",
+      "history_id": "H-CODEX-000100",
+      "agent": "codex",
+      "title": "Собрать единый Setup.exe для трёх программ и проверить отложенное обновление Менеджера с двумя Клиентами",
+      "date": "2026-12-27",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001/handoff_task.md",
+          "sha256": "6ae436d29c292febe4f7d963b3cb21cc39432cdeba748aca34da7078ce205382"
+        },
+        "report": {
+          "path": "reports/SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001/report.md",
+          "sha256": "d6a0c12409d24fdda4dfe37e295ad7c2de66ddba8e80baf792fe5d0b3c7987ab"
+        }
+      }
+    }
+  ]
+}

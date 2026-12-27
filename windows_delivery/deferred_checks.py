@@ -22,9 +22,9 @@ from delivery import Delivery, atomic, read_json, sha
 
 R=Path(__file__).resolve().parent.parent
 D=R/'_ultra_agent_test'/'W61D'; RUN_BASE=D/'run'; RUN=Path(os.environ.get('W61D_BUILD_DIR',str(RUN_BASE))).resolve()
-REPORT_BASE=R/'reports'/'_local'/'SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001';REPORT=Path(os.environ.get('W61D_TEST_REPORT_DIR',str(REPORT_BASE/'run-01'))).resolve()
+REPORT_BASE=R/'reports'/'_local'/'SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001';REPORT=Path(os.environ.get('W61D_TEST_REPORT_DIR',str(REPORT_BASE/('run-'+uuid.uuid4().hex[:12])))).resolve()
 if not RUN.is_relative_to(RUN_BASE.resolve()) or not REPORT.is_relative_to(REPORT_BASE.resolve()):raise ValueError('test paths outside W61D scope')
-(RUN/'temp').mkdir(exist_ok=True);REPORT.mkdir(exist_ok=True)
+(RUN/'temp').mkdir(exist_ok=True);REPORT.mkdir(exist_ok=True,parents=True)
 BASE=RUN/('matrix-'+uuid.uuid4().hex[:8]); BASE.mkdir()
 ROWS=[]; ROOTS={}
 ENV={**os.environ,'TEMP':str(RUN/'temp'),'TMP':str(RUN/'temp'),'PYTHONDONTWRITEBYTECODE':'1','PYTHONUTF8':'1'}
@@ -193,7 +193,7 @@ def free_port():
     with socket.socket() as s:s.bind(('127.0.0.1',0));return s.getsockname()[1]
 
 
-def real_case(fixture=False,identity_fixture=False,check_duplicate=False,fail_release=False):
+def real_case(fixture=False,identity_fixture=False,check_duplicate=False,fail_release=False,reverse=False):
     root=ROOTS['Manager-Client']/'Manager';d=Delivery(root);config=d.profile/'manager.json';engines=[Engine('one'),Engine('two')]
     port=free_port();tokens=[uuid.uuid4().hex+uuid.uuid4().hex for _ in range(2)];slots=['slot1','slot2'];clients=[];proc=None;pool=concurrent.futures.ThreadPoolExecutor(2)
     c={'manager_id':'qa-node','display_name':'W61D isolated','bind_host':'127.0.0.1','listen_port':port,'colibri_root':str(root/'Data'),'models_root':str(root/'Data'),'cert_file':str(RUN/'support'/'loopback-ca.pem'),'key_file':str(RUN/'private-test-keys'/'tls-key.pem'),'allowed_client_ips':['127.0.0.1'],'slots':[{'slot_id':s,'api_port':e.port,'protected':True} for s,e in zip(slots,engines)],'clients':[{'client_id':'K'+str(i+1),'sha256':hashlib.sha256(t.encode()).hexdigest(),'allowed_slots':slots,'update_programs':i==0,'control_models':False} for i,t in enumerate(tokens)]}
@@ -222,6 +222,8 @@ def real_case(fixture=False,identity_fixture=False,check_duplicate=False,fail_re
         if check_duplicate:
             repeated=cmd([root/'support'/'python.exe','-I','-B',root/'support'/'core_supervisor.py','--root',root],'duplicate-supervisor')
             must(repeated.returncode!=0 and b'supervisor_already_running' in repeated.stderr,'duplicate supervisor not rejected')
+            gui=cmd([root/'NeuropolisDelivery.exe','launch'],'duplicate-gui')
+            must(gui.returncode!=0 and b'supervisor_already_running' in gui.stdout,'standalone launch not rejected')
         program=root.parent/'Client'/'Program'
         for i,t in enumerate(tokens):clients.append(Client(program,root.parent/'Client'/'Data'/('K'+str(i+1)+('-fixture-'+uuid.uuid4().hex[:8] if fixture else '')),'K'+str(i+1),[('qa-node',port,t)],pause=True,fixture=fixture))
         k1,k2=clients;status=k1.get('/api/maintenance')[1]['managers'][0];must(status['can_update'] is True,status);must(k2.get('/api/maintenance')[1]['managers'][0]['can_update'] is False,'K2 grant')
@@ -232,10 +234,24 @@ def real_case(fixture=False,identity_fixture=False,check_duplicate=False,fail_re
         deny=k2.post('/api/maintenance',body);must(deny[0]==403,deny)
         accepted=k1.post('/api/maintenance',body);must(accepted[0]==200,accepted)
         retry=k1.post('/api/maintenance',body);must(retry[0]==200,retry);must(k1.post('/api/maintenance',{**body,'manifest_sha256':'0'*64})[0]==409,'conflict')
+        if reverse:
+            cancel={'manager_id':'qa-node','operation':'cancel','id':body['id']}
+            must(k2.post('/api/maintenance',cancel)[0]==403,'K2 cancelled K1 approval')
+            must(k1.post('/api/maintenance',cancel)[0]==200,'cancel refused')
+            must(read_json(d.profile/'maintenance.json')['phase']=='cancelled','not cancelled')
+            body=dict(body,id=uuid.uuid4().hex)
+            must(k1.post('/api/maintenance',body)[0]==200,'second request refused')
         for e in engines:e.reply.set()
         wait(lambda:all((k.profile/'before-commit').exists() for k in clients),25)
-        must(d.state()['restarts']==0,'early restart before commits');k1.release();a=calls[0].result(timeout=30);must(a[0]==200,a)
-        time.sleep(1);must(d.state()['restarts']==0,'early restart with one commit');k2.release();b=calls[1].result(timeout=30);must(b[0]==200,b)
+        order=(1,0) if reverse else (0,1)
+        responses=[None,None]
+        for pos,i in enumerate(order):
+            if pos:time.sleep(1)
+            must(d.state()['restarts']==0,'early restart with '+str(pos)+' commits')
+            clients[i].release()
+            responses[i]=calls[i].result(timeout=30)
+            must(responses[i][0]==200,responses[i])
+        a,b=responses
         expected_release='A' if fail_release else 'B';expected_result='rolled_back_interrupted' if fail_release else 'updated'
         wait(lambda:d.state()['active']==expected_release and d.state()['result']==expected_result,100)
         after=ev();must(d.state()['restarts']==1,'restart count');must([e.count for e in engines]==[1,1],'repeated generation')
@@ -252,7 +268,13 @@ def real_case(fixture=False,identity_fixture=False,check_duplicate=False,fail_re
                 replies=db.execute("SELECT content FROM messages WHERE role='assistant'").fetchall()
                 must(len(replies)==1 and hashlib.sha256(replies[0][0].encode()).hexdigest()==h,'SQLite reply mismatch')
             histories.append(sha(dbpath))
-        time.sleep(.7);must(d.state()['restarts']==1,'double restart');return {'protected_client_startup':not fixture,'native_listener_identity':not identity_fixture,'duplicate_supervisor_denied':check_duplicate,'injected_B_failure':fail_release,'before':before,'after':bready,'before_commits':0,'after_one':0,'after_two':1,'reply_sha256':hashes,'sqlite_sha256':histories,'engine_requests':[e.count for e in engines],'events':after}
+        time.sleep(.7);must(d.state()['restarts']==1,'double restart')
+        return {'protected_client_startup':not fixture,'native_listener_identity':not identity_fixture,
+                'duplicate_supervisor_denied':check_duplicate,'injected_B_failure':fail_release,
+                'commit_order':[clients[i].name for i in order],'cancel_and_resubmit':reverse,
+                'before':before,'after':bready,'before_commits':0,'after_one':0,'after_two':1,
+                'reply_sha256':hashes,'sqlite_sha256':histories,
+                'engine_requests':[e.count for e in engines],'events':after}
     finally:
         for e in engines:e.reply.set()
         for k in clients:k.close()
@@ -279,7 +301,9 @@ def gate_case():
     req={'id':uuid.uuid4().hex,'release':'B','manifest_sha256':'3'*64}
     try:g.request(k2,req);raise AssertionError('K2 accepted')
     except GateError as e:must(e.status==403,e.reason)
-    g.request(k1,req);g.request(k1,req);g.complete(a,True);g.complete(b,True)
+    g.request(k1,req);g.request(k1,req)
+    g.expect_reply(a,'5'*64);g.expect_reply(b,'4'*64)
+    g.complete(a,True);g.complete(b,True)
     g.ack(k2,{'request_id':two,'slot_id':'s2','reply_sha256':'4'*64});must(g.s['phase']=='waiting_saved_results',g.s['phase'])
     g.ack(k1,{'request_id':one,'slot_id':'s1','reply_sha256':'5'*64});must(g.s['phase']=='waiting_scheduler',g.s['phase'])
     idle[0]=True;g.advance();must(g.s['phase']=='ready','not ready')
@@ -318,13 +342,15 @@ def main():
     case('durable gate early, duplicate, revoke and monitor','SIM',gate_case)
     first=[('Manager','Client'),('Client',),('Studio',)]
     for roles in first:case('install '+','.join(roles),'REAL',lambda roles=roles:matrix(roles))
-    case('two real Client commits, no early/double core launch','MIXED',real_case)
+    case('two real Client commits, no early/double core launch','MIXED',lambda:real_case(check_duplicate=True))
     case('repeat restore/add and retention','REAL',repeat)
     case('installed Client launch','REAL',client_launch)
     case('installed Studio --require-test','REAL',studio_launch)
     for count in (1,2,3):
         for roles in itertools.combinations(('Manager','Client','Studio'),count):
             if roles not in first:case('install '+','.join(roles),'REAL',lambda roles=roles:matrix(roles))
+    case('nonempty path and duplicate role refused','REAL',negative_setup)
+    case('occupied port preserves A','REAL',lambda:occupied_port(ROOTS['Manager']/'Manager'))
     return int(any(r['status']!='PASS' for r in ROWS))
 
 

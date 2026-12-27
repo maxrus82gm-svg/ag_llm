@@ -107,6 +107,20 @@ def prepare():
                             issued=True
                         if self.path.endswith("/stream"):
                             stream_key'''),
+        ('                        return self._reply(200, {\n                            "schema": "ultra.manager.chat.v1",', '''                        if gate:
+                            with streams_guard:
+                                gate.expect_reply(job, hashlib.sha256(response["reply"].encode()).hexdigest())
+                        return self._reply(200, {
+                            "schema": "ultra.manager.chat.v1",'''),
+        ('return self._stream_chat(port, model_id, messages, current, slot_id, cancelled,', 'return self._stream_chat(port, model_id, messages, current, slot_id, cancelled, job=job,'),
+        ('policy, timing, engine_limits, execution_mode=None):', 'policy, timing, engine_limits, execution_mode=None, job=None):'),
+        ('            def emit(event):', '''            reply_digest = hashlib.sha256()
+            def emit(event):
+                if gate and event.get("type") == "delta":
+                    reply_digest.update(event.get("text", "").encode())
+                if gate and event.get("type") == "done":
+                    with streams_guard:
+                        gate.expect_reply(job, reply_digest.hexdigest())'''),
         ('                    finally:\n                        lock.release()\n                except ChatError as error:', '''                    finally:
                         with streams_guard:
                             lock.release()
@@ -130,10 +144,32 @@ def prepare():
         ('def send_chat(profile, slot_id, model_id, messages, *, timeout=3630, instance_id=None, options=None):','def send_chat(profile, slot_id, model_id, messages, *, timeout=3630, instance_id=None, options=None, request_id=None):'),
         ('    body={"slot_id":slot_id,"model_id":model_id,"messages":messages}\n    if instance_id is not None:body["instance_id"]=instance_id','    body={"slot_id":slot_id,"model_id":model_id,"messages":messages}\n    if request_id is not None:body["request_id"]=request_id\n    if instance_id is not None:body["instance_id"]=instance_id')])
     update(C/'web_client.py',[
+        # The view can go away after the Manager accepted the job. Keep
+        # consuming the same upstream iterator until SQLite commit or explicit
+        # cancellation. Never retry a model request after a socket failure.
+        ('''                self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                self._headers(200, "application/x-ndjson; charset=utf-8", None)
+                self.close_connection = True
+                def emit(event):''','''                self.close_connection = True
+                connected = True
+                try:
+                    self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                    self._headers(200, "application/x-ndjson; charset=utf-8", None)
+                except OSError:
+                    connected = False
+                def emit(event):
+                    nonlocal connected
+                    if not connected:
+                        return
+                    try:
+                        write_event(event)
+                    except OSError:
+                        connected = False
+                def write_event(event):'''),
         ('from live_client import fetch_all, load_profiles','from live_client import fetch_all, load_profiles\nfrom client_maintenance import commit_ack, maintenance_status, maintenance_request'),
-        ('                event["metrics"] = metrics','                commit_ack(folder,profile,key[1],request_id,reply)\n                event["metrics"] = metrics'),
+        ('                event["metrics"] = metrics','                event["maintenance_ack"] = commit_ack(folder,profile,key[1],request_id,reply)\n                event["metrics"] = metrics'),
         ('response = send_chat(profile, key[1], key[2], messages, instance_id=identity, options=payload.get("options"))','response = send_chat(profile, key[1], key[2], messages, instance_id=identity, options=payload.get("options"), request_id=request_id)'),
-        ('        claimed = False\n        return {"reply": response["reply"]','        if request_id:commit_ack(folder,profile,key[1],request_id,response["reply"])\n        claimed = False\n        return {"reply": response["reply"]'),
+        ('        claimed = False\n        return {"reply": response["reply"]','        ack = commit_ack(folder,profile,key[1],request_id,response["reply"]) if request_id else None\n        claimed = False\n        return {"maintenance_ack":ack,"reply": response["reply"]'),
         ('            if path == "/api/config":','''            if path == "/api/maintenance":
                 try:
                     profiles=load_profiles(folder/"managers.json")

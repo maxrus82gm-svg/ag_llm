@@ -34,6 +34,45 @@ class Rejected(Exception):
     pass
 
 
+@contextlib.contextmanager
+def owner_lock(path):
+    """Serialize standalone commands and the long-lived supervisor."""
+    with path.open("a+b") as f:
+        if f.tell() == 0:
+            f.write(b"0")
+            f.flush()
+        f.seek(0)
+        try:
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as e:
+            raise Rejected("supervisor_already_running") from e
+        try:
+            yield
+        finally:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def restricted_token():
+    """Diagnostic only. Never change permissions or log the user's identity."""
+    import ctypes as c
+    from ctypes import wintypes as wt
+    try:
+        api = c.WinDLL("advapi32", use_last_error=True)
+        kernel = c.WinDLL("kernel32", use_last_error=True)
+        token = wt.HANDLE()
+        if not api.OpenProcessToken(wt.HANDLE(-1), 0x0008, c.byref(token)):
+            return None
+        try:
+            c.set_last_error(0)
+            restricted = api.IsTokenRestricted(token)
+            return bool(restricted) if restricted or not c.get_last_error() else None
+        finally:
+            kernel.CloseHandle(token)
+    except (AttributeError, OSError):
+        return None
+
+
 def sha(path):
     with open(path, "rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
@@ -441,6 +480,16 @@ class ManagedApp:
     def __init__(self, delivery):
         self.d = delivery
         self.session = delivery.control / "session.json"
+        self.last_failure = None
+
+    def failed(self, slot, release, reason, **fields):
+        record = dict(release=release, stage="before_ready", reason=reason,
+                      launcher_restricted=restricted_token(), **fields)
+        if "exit_code" in fields:
+            record["exit_hex"] = "0x%08X" % (fields["exit_code"] & 0xffffffff)
+        self.last_failure = reason + " " + record.get("exit_hex", "") + " control/" + slot.name
+        atomic(slot / "exit.json", record)
+        return False
 
     def _live(self, pid, path):
         import ctypes as c
@@ -487,6 +536,7 @@ class ManagedApp:
                 self._live(s["pid"], exe) is True)
 
     def start(self, release):
+        self.last_failure = None
         if self.session.exists():
             s = read_json(self.session)
             existing = self._live(s["pid"], Path(s["exe"]))
@@ -517,6 +567,8 @@ class ManagedApp:
             env[key] = str(private)
         env.update(NEUROPOLIS_DEV_PROFILE=str(self.d.profile), NEUROPOLIS_DELIVERY_CONTROL=str(slot),
                    NEUROPOLIS_DELIVERY_NONCE=nonce)
+        # Log Chromium errors before Electron has initialized the app profile.
+        env.update(ELECTRON_ENABLE_LOGGING="1", ELECTRON_LOG_FILE=str(slot / "chromium.log"))
         try:
             with (slot / "app.log").open("wb") as out:
                 proc = subprocess.Popen([str(exe)], cwd=exe.parent, env=env, stdout=out, stderr=out,
@@ -526,9 +578,9 @@ class ManagedApp:
             deadline = time.monotonic() + 35
             while time.monotonic() < deadline:
                 if proc.poll() is not None:
-                    atomic(slot / "exit.json", {"exit_code": proc.returncode, "exe": str(exe)})
                     self.session.unlink(missing_ok=True)
-                    return False
+                    return self.failed(slot, release, "electron_exited", pid=proc.pid,
+                                       exit_code=proc.returncode, exe=str(exe))
                 if ready.exists():
                     try:
                         r = read_json(ready)
@@ -537,11 +589,9 @@ class ManagedApp:
                     except (OSError, ValueError):
                         pass
                 time.sleep(.15)
-            atomic(slot / "exit.json", {"reason": "readiness_timeout", "pid": proc.pid})
-            return False
+            return self.failed(slot, release, "readiness_timeout", pid=proc.pid)
         except OSError as e:
-            atomic(slot / "exit.json", {"reason": repr(e), "exe": str(exe)})
-            return False
+            return self.failed(slot, release, "launch_io_error", error=repr(e), exe=str(exe))
 
     def stop(self):
         if not self.session.exists():
@@ -576,7 +626,10 @@ def main():
     a = p.parse_args()
     d = Delivery(a.root)
     try:
-        with d.lock():
+        with d.lock(), contextlib.ExitStack() as stack:
+            if a.command != "status" and d.profile.is_dir():
+                stack.enter_context(owner_lock(d.profile / "supervisor-owner.lock"))
+                stack.enter_context(owner_lock(d.profile / "core-owner.lock"))
             manager = ManagedApp(d)
             if a.command == "install":
                 result = d.install(Path(a.value))
@@ -593,7 +646,7 @@ def main():
                 if d.state()["pending"]:
                     result = d.recover(manager)
                 elif not manager.start(d.state()["active"]):
-                    raise Rejected("launch_failed")
+                    raise Rejected(manager.last_failure or "launch_failed")
                 else:
                     result = {"result": "launched", **{k: v for k, v in d.status().items() if k != "result"}}
             elif a.command == "stop":

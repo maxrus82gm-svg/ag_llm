@@ -69,7 +69,12 @@ class Gate:
             self.s = {"node": config["manager_id"], "request": None, "records": {}, "jobs": {}, "phase": "idle"}
             self.save()
 
+    def require_known(self):
+        if self.uncertain:
+            raise GateError("maintenance_state_unknown", 503)
+
     def save(self):
+        self.require_known()
         try:
             write(self.path, self.s)
         except OSError:
@@ -103,14 +108,24 @@ class Gate:
             self.uncertain = True
 
     def advance(self):
+        if self.uncertain:
+            return
         self.refresh()
         req = self.s["request"]
-        if not req or self.uncertain or self.s["phase"] == "ready":
+        if not req or self.uncertain:
             return
-        if any(not (job["finished"] and job["saved"]) for job in self.s["jobs"].values()):
+        if any(not committed(job) for job in self.s["jobs"].values()):
             phase = "waiting_saved_results"
         else:
-            phase = "ready" if self.idle() else "waiting_scheduler"
+            # Idle is a sample, not a lease. Keep admission closed once
+            # draining starts even if the scheduler becomes unknown again.
+            try:
+                idle = self.idle() is True
+            except Exception:
+                idle = False
+            phase = "ready" if idle else "waiting_scheduler"
+            if idle or self.s["phase"] == "ready":
+                req["draining"] = True
         if self.s["phase"] != phase:
             self.s["phase"] = phase
             self.s["records"][req["id"]]["phase"] = phase
@@ -120,7 +135,7 @@ class Gate:
         self.refresh()
         if self.uncertain:
             raise GateError("maintenance_state_unknown", 503)
-        if self.s["phase"] == "ready":
+        if self.s["phase"] == "ready" or (self.s["request"] or {}).get("draining"):
             raise GateError("maintenance_waiting_restart", 409)
 
     def begin(self, principal, slot, request_id):
@@ -131,6 +146,14 @@ class Gate:
         self.s["jobs"][key] = {"slot":slot, "finished":False, "saved":False, "reply_sha256":None}
         self.save()
         return key
+
+    def expect_reply(self, key, digest):
+        # Persist before sending the terminal event to avoid an ACK race.
+        job = self.s["jobs"][key]
+        if not re.fullmatch(r"[a-f0-9]{64}", digest) or job.get("expected") not in (None, digest):
+            raise GateError("reply_conflict")
+        job["expected"] = digest
+        self.save()
 
     def complete(self, key, issued):
         if key is not None:
@@ -148,15 +171,36 @@ class Gate:
         job = self.s["jobs"].get(key)
         if job is None or job["slot"] != body["slot_id"] or body["slot_id"] not in principal["allowed_slots"]:
             raise GateError("ack_not_authorized", 403)
+        if job.get("expected") != body["reply_sha256"]:
+            raise GateError("reply_not_confirmed")
         if job["saved"] and job["reply_sha256"] != body["reply_sha256"]:
             raise GateError("ack_conflict")
         job.update(saved=True, reply_sha256=body["reply_sha256"])
         self.save(); self.advance()
         return {"accepted":True, "request_id":body["request_id"], "manager_id":self.s["node"]}
 
+    def current_offer(self):
+        try:
+            offer = read(self.offer)
+        except (OSError, ValueError):
+            return None
+        if not isinstance(offer, dict) or offer.get("node") != self.s["node"]:
+            return None
+        if any(old["phase"] == "updated" and old["manifest_sha256"] == offer.get("manifest_sha256")
+               for old in self.s["records"].values()):
+            return None
+        return offer
+
     def request(self, principal, body):
+        self.require_known()
         self.refresh()
-        if principal.get("update_programs") is not True:
+        self.require_known()
+        try:
+            current = read(self.config_file)
+            granted = permission(current, {"initiator":principal["client_id"], "credential":principal["sha256"]})
+        except (OSError, ValueError, KeyError, TypeError):
+            raise GateError("maintenance_configuration_unavailable", 503) from None
+        if principal.get("update_programs") is not True or not granted:
             raise GateError("update_permission_required", 403)
         if set(body) != {"id", "release", "manifest_sha256"} or not re.fullmatch(r"[a-f0-9]{32}", str(body.get("id"))) or body.get("release") not in ("A", "B") or not re.fullmatch(r"[a-f0-9]{64}", str(body.get("manifest_sha256"))):
             raise GateError("invalid_maintenance_request", 400)
@@ -167,15 +211,14 @@ class Gate:
             return self.public(principal, previous)
         if self.s["request"] or self.uncertain:
             raise GateError("maintenance_busy")
-        try:
-            offer=read(self.offer)
-        except (OSError, ValueError):
+        offer = self.current_offer()
+        if not offer:
             raise GateError("no_verified_offer") from None
         if offer.get("node") != self.s["node"] or any(offer.get(k)!=body[k] for k in ("release","manifest_sha256")):
             raise GateError("offer_changed")
         req = {**body, "node":self.s["node"], "initiator":principal["client_id"], "credential":principal["sha256"],
                "from":offer["from"], "candidate":offer["candidate"], "expires":time.time()+3600,
-               "configuration":static_revision(read(self.config_file)), "phase":"accepted"}
+               "configuration":static_revision(current), "phase":"accepted"}
         self.s["request"] = dict(req)
         self.s["records"][req["id"]] = dict(req)
         self.s["phase"] = "accepted"
@@ -191,11 +234,17 @@ class Gate:
         return self.public(principal)
 
     def public(self, principal, req=None):
+        self.require_known()
         self.refresh()
+        self.require_known()
         if req is None: req=self.s["request"]
-        try: offer=read(self.offer)
-        except (OSError,ValueError): offer=None
+        offer = self.current_offer()
         return {"manager_id":self.s["node"],"phase":self.s["phase"],"can_update":principal.get("update_programs") is True,
                 "offer":offer if principal.get("update_programs") is True else None,
-                "request":{k:v for k,v in req.items() if k not in ("credential","configuration","candidate")} if req else None,
-                "pending_results":sum(not (j["finished"] and j["saved"]) for j in self.s["jobs"].values())}
+                "request":{k:v for k,v in req.items() if k not in ("credential","configuration","candidate","draining")} if req else None,
+                "pending_results":sum(not committed(j) for j in self.s["jobs"].values())}
+
+
+def committed(job):
+    return bool(job.get("finished") is True and job.get("saved") is True and
+                job.get("expected") and job["expected"] == job.get("reply_sha256"))
