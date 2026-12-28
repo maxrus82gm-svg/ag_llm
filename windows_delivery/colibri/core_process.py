@@ -16,10 +16,17 @@ def main():
     if not config.is_absolute() or not ctl.is_absolute() or len(nonce)!=32:
         return 2
     c=live_manager.load_config(config)
+    native=config.parent.name=='manager-core-v1'
+    if native:
+        from private_profile import Profile
+        profile=Profile(str(config.parent.parent));profile.verify(config)
     if c['bind_host']!='127.0.0.1' or (c.get('vpn_listener') or {}).get('enabled'):
         return 3
     os.environ['NEUROPOLIS_MAINTENANCE_ROOT']=str(config.parent)
+    if native:os.environ['NEUROPOLIS_CORE_NONCE']=nonce
     def ready(server):
+        if native:
+            profile.write('owner.json',dict(phase='running',identity=profile.identity,host=c['bind_host'],port=c['listen_port'],instance=nonce,release=release))
         write(ctl/'ready.json',{'pid':os.getpid(),'nonce':nonce,'release':release,'manager_id':c['manager_id'],'port':c['listen_port'],'started':time.time()})
         def watch():
             while True:
@@ -31,7 +38,7 @@ def main():
         threading.Thread(target=watch,daemon=True).start()
     # Stable lock outside version directories, held by the core itself. If
     # the supervisor exits unexpectedly, a second core does not acquire it.
-    with (config.parent/'core-owner.lock').open('a+b') as f:
+    with ((config.parent.parent if native else config.parent)/'core-owner.lock').open('a+b') as f:
         if f.tell()==0:f.write(b'0');f.flush()
         f.seek(0)
         try:msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)

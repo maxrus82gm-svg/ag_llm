@@ -61,6 +61,8 @@ class Gate:
         self.offer = self.root / "maintenance-offer.json"
         self.outcome = self.root / "maintenance-outcome.json"
         self.uncertain = False
+        self.local_stop = False
+        self.local_nonce = os.environ.get("NEUROPOLIS_CORE_NONCE")
         if self.path.is_file():
             self.s = read(self.path)
             if self.s.get("node") != config["manager_id"]:
@@ -112,6 +114,15 @@ class Gate:
             return
         self.refresh()
         req = self.s["request"]
+        if not req and self.local_nonce:
+            try:
+                request=read(self.root/'manual-stop.json')
+                if request=={'nonce':self.local_nonce}:
+                    self.local_stop=True
+                    if all(committed(j) for j in self.s['jobs'].values()) and self.idle() is True:
+                        write(self.root/'manual-stop-ready.json',request)
+            except FileNotFoundError:pass
+            except (OSError,ValueError,TypeError):self.local_stop=True
         if not req or self.uncertain:
             return
         if any(not committed(job) for job in self.s["jobs"].values()):
@@ -135,6 +146,7 @@ class Gate:
         self.refresh()
         if self.uncertain:
             raise GateError("maintenance_state_unknown", 503)
+        if self.local_stop:raise GateError("manual_stop_draining",409)
         if self.s["phase"] == "ready" or (self.s["request"] or {}).get("draining"):
             raise GateError("maintenance_waiting_restart", 409)
 
@@ -195,6 +207,7 @@ class Gate:
         self.require_known()
         self.refresh()
         self.require_known()
+        if self.local_stop:raise GateError("manual_stop_draining",409)
         try:
             current = read(self.config_file)
             granted = permission(current, {"initiator":principal["client_id"], "credential":principal["sha256"]})

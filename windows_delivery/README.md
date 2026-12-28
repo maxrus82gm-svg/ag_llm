@@ -1,6 +1,73 @@
 # Neuropolis - Windows x64, unified Setup and A/B offline test delivery
 
-## W61D, task SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001
+## Current isolated delivery: SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001
+
+This task uses the pinned W61D input (154 files, Colibri №225) and W61AB runtime
+archives from the accepted GPT №1235 base. Build and test in fresh **direct
+child** directories of `W61D/run/w62gui`; the overlay is created at
+`W61D/work/w62gui/<build-name>`. Do not reuse the H100 output, old trust files,
+working Manager/Client profiles or production models.
+
+```powershell
+$env:W61D_BUILD_DIR = Join-Path (Get-Location) '_ultra_agent_test\W61D\run\w62gui\build-NEW'
+New-Item -ItemType Directory -Force $env:W61D_BUILD_DIR, (Join-Path $env:W61D_BUILD_DIR 'temp')
+$env:TEMP = Join-Path $env:W61D_BUILD_DIR 'temp'
+$env:TMP = $env:TEMP
+$env:PYTHONDONTWRITEBYTECODE = '1'
+.venv\Scripts\python.exe -B windows_delivery\build.py
+$env:W61D_TEST_REPORT_DIR = Join-Path (Get-Location) 'reports\_local\SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001\full-NEW'
+windows_delivery\run_checks.cmd
+```
+
+The wizard uses the installed Manager's private setup worker instead of writing
+`draft_not_applied`. A selected engine/models directory, loopback HTTPS port
+(0 chooses a concrete port), and slots are validated through that worker;
+configuration save is not proof of a running core/model. The user can defer
+configuration and open the installed roles. The Studio remains OFFLINE TEST.
+
+`NeuropolisDelivery.exe open-gui` opens/reopens the installed ordinary Electron
+shell. The GUI uses the protected `Data/manager-core-v1/manager.json` and one
+stable `core_supervisor.py` owner. The earlier unconfigured diagnostic panel
+and its legacy `Data/manager.json` test profile remain for regression tests;
+legacy check/approval/tick mutations are denied for configured GUI profiles.
+The GUI's existing native identity, TLS and ACL checks are required. The local
+protected observer can request only maintenance operations through the same gate;
+Client update grants are explicit, and the gate revalidates the request and its
+rights. A manual stop closes admission and waits for durable saved replies and
+an idle scheduler, with a nonce bound to the owned core. Shell minimize/close
+must never stop the service. Existing work/permissions are not inferred from a
+PID, cached display or unauthenticated status. An inaccessible native TCP
+owner inventory produces unknown state, not a bypass.
+
+The Client profile creation now installs its owner and protected DACL together
+on the new directory, with the same user/SYSTEM/Administrators principals as
+`Prepare-ClientPrivate.ps1`. The existing independent ACL check is retained;
+existing unsafe directories are rejected without changing their ACLs.
+
+Additional permanent checks (use a **fresh** `W61D_TEST_REPORT_DIR` under the
+current task's local report directory for each):
+
+- `gui_checks.py manual`: simulated manual drain/nonce, delivery-lock contention,
+  and ready-shell reopening. No claim of native GUI or TCP evidence.
+- `gui_checks.py client`: actual installed Client, atomic protected profile
+  creation, existing unsafe profile rejection and HTTP startup.
+- `gui_checks.py installed`: real shell and protected setup worker; preserve the
+  exact native failures rather than faking readiness.
+- `wizard_check.py --apply-config`: real wizard, synthetic engine layout,
+  installed worker, Unicode paths, persisted configuration and actual auto port.
+- `wizard_check.py`, `WizardKeys.cs`, `review_windows.py faults|rollback|reverse|nodes`,
+  and `review_stream.py`: prior regression/acceptance entry points.
+
+Use the report/manifest for the actual verified version and results. Neither a
+failed native check nor an unavailable Windows event log authorizes disabling
+Electron sandboxing, weakening ACLs, bypassing process-identity checks, or
+claiming the end-to-end GUI flow passed. Build keys and raw diagnostics remain
+private; publish only source changes, permanent tests, and minimal sanitized
+issue evidence after independent review.
+
+---
+
+## W61D, task SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001 (historical)
 
 This revision is an experimental, isolated build, not a production distribution.
 It uses the verified W61D input (Colibri 225 and the two W61AB runtime archives),

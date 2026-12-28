@@ -6,7 +6,7 @@ HERE=Path(__file__).resolve().parent
 R=HERE.parents[1]
 D=R/'_ultra_agent_test'/'W61D'
 I=D/'input'
-WORK=D/'work'/'colibri'
+WORK=D/'work'/'w62gui'/'standalone'/'colibri'
 
 
 def replace(txt, old, new):
@@ -22,13 +22,17 @@ def update(path, edits):
     path.write_text(txt,encoding='utf-8',newline='\n')
 
 
-def prepare():
+def prepare(work=WORK):
+    WORK=Path(work).resolve()
+    if not WORK.is_relative_to((D/"work"/"w62gui").resolve()):raise ValueError("unsafe work directory")
     WORK.mkdir(parents=True,exist_ok=True)
     for folder in ('Manager_Ultra_LLM','Client_Ultra_LLM'):
         shutil.copytree(I/folder,WORK/folder,dirs_exist_ok=True)
     M=WORK/'Manager_Ultra_LLM'; C=WORK/'Client_Ultra_LLM'
     shutil.copyfile(HERE/'maintenance.py',M/'maintenance.py')
     shutil.copyfile(HERE/'client_maintenance.py',C/'client_maintenance.py')
+    shutil.copyfile(HERE/'client_private.py',C/'client_private.py')
+    shutil.copyfile(M/'windows_process.py',C/'windows_process.py')
     update(M/'manager_release.py', [('"live_manager.py", "chat_runtime.py",','"live_manager.py", "maintenance.py", "chat_runtime.py",')])
     update(M/'live_manager.py',[
         ('import argparse\n','import argparse\nimport os\nfrom maintenance import Gate, GateError\n'),
@@ -144,6 +148,7 @@ def prepare():
         ('def send_chat(profile, slot_id, model_id, messages, *, timeout=3630, instance_id=None, options=None):','def send_chat(profile, slot_id, model_id, messages, *, timeout=3630, instance_id=None, options=None, request_id=None):'),
         ('    body={"slot_id":slot_id,"model_id":model_id,"messages":messages}\n    if instance_id is not None:body["instance_id"]=instance_id','    body={"slot_id":slot_id,"model_id":model_id,"messages":messages}\n    if request_id is not None:body["request_id"]=request_id\n    if instance_id is not None:body["instance_id"]=instance_id')])
     update(C/'web_client.py',[
+        ("            installer = HERE / \"Prepare-ClientPrivate.ps1\"\n            result = _run_windows_powershell(\n                [\"-ExecutionPolicy\", \"Bypass\", \"-File\", str(installer), \"-TargetDirectory\", str(folder)], timeout=25)\n            if result.returncode:\n                raise PermissionError(\"Unable to create protected Client directory\")", "            from client_private import create_private_directory\n            create_private_directory(folder)"),
         # The view can go away after the Manager accepted the job. Keep
         # consuming the same upstream iterator until SQLite commit or explicit
         # cancellation. Never retry a model request after a socket failure.
@@ -185,6 +190,60 @@ def prepare():
     html=C/'web_assets'/'index.html'; js=C/'web_assets'/'client.js'
     update(html,[('</body>','<section id="delivery-maintenance" aria-label="Обновления Менеджеров"><h2>Обновления Менеджеров</h2><button id="maintenance-refresh" type="button">Проверить обновления</button><div id="maintenance-nodes" aria-live="polite"></div></section>\n</body>')])
     with js.open('a',encoding='utf-8') as f:f.write('\n'+(HERE/'maintenance-ui.js').read_text(encoding='utf-8'))
+    # The protected native setup/observer remains canonical. The installed GUI
+    # delegates lifetime and maintenance to the stable delivery supervisor.
+    desk=M/'Desktop'; runtime=desk/'core'
+    shutil.copyfile(HERE/'desktop_delivery.py',runtime/'desktop_delivery.py')
+    update(desk/'bundle_core.py',[("'desktop_host.py')", "'desktop_host.py', 'desktop_delivery.py')")])
+    update(runtime/'desktop_host.py',[("if __name__ == '__main__':\n", "if __name__ == '__main__':\n    import desktop_delivery\n    desktop_delivery.bind(sys.modules[__name__])\n")])
+    update(runtime/'desktop_setup.py',[
+        ("    if (type(fields) is not dict or set(fields) != set(FIELDS + OPTIONS)", """    if isinstance(fields,dict):
+        fields=dict(fields)
+        client_chat=fields.pop('client_chat',False);client_update=fields.pop('client_update',False)
+        if type(client_chat) is not bool or type(client_update) is not bool:raise Rejected('invalid_fields')
+    if (type(fields) is not dict or set(fields) != set(FIELDS + OPTIONS)"""),
+        ("    desired = {k: fields[k] for k in FIELDS}", """    if os.environ.get('NEUROPOLIS_GUI_DELIVERY') and host != '127.0.0.1':
+        raise Rejected('isolated_profile_required')
+    desired = {k: fields[k] for k in FIELDS}
+    if os.environ.get('NEUROPOLIS_GUI_DELIVERY') and old and desired['manager_id']!=old['manager_id']:
+        raise Rejected('manager_id_immutable')
+    if desired['listen_port']==0:
+        with socket.socket() as sock:
+            sock.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+            sock.bind((host,0));desired['listen_port']=sock.getsockname()[1]"""),
+        ("    for grant in grants:\n        grant['snapshot_only'] = True", """    for grant in grants:
+        grant['snapshot_only'] = True
+        if os.environ.get('NEUROPOLIS_GUI_DELIVERY') and grant['client_id']!=VIEWER:
+            grant['snapshot_only']=not client_chat
+            grant['update_programs']=client_update
+        if os.environ.get('NEUROPOLIS_GUI_DELIVERY') and grant['client_id']==VIEWER:
+            # The locally protected observer can explicitly approve/cancel only
+            # maintenance. Preserve a previously revoked role.
+            previous_viewer=next((x for x in (old or {}).get('clients',[]) if x['client_id']==VIEWER),None)
+            grant['update_programs']=previous_viewer.get('update_programs',False) if previous_viewer else True""")])
+    update(runtime/'desktop_setup.py',[(
+        "    candidate = merge(cfg, pending) if pending else cfg",
+        """    if pending and os.environ.get('NEUROPOLIS_GUI_DELIVERY'):
+        pending=copy.deepcopy(pending)
+        current_viewer=next((x for x in cfg['clients'] if x['client_id']==VIEWER),None)
+        for grant in pending['clients']:
+            if grant['client_id']==VIEWER:
+                grant['update_programs']=bool(current_viewer and current_viewer.get('update_programs') is True)
+    candidate = merge(cfg, pending) if pending else cfg""")])
+    update(M/'live_manager.py',[(
+        'self.command != "GET" or self.path not in ("/v1/snapshot","/v1/snapshot/hardware")):',
+        '''(self.command != "GET" or self.path not in ("/v1/snapshot","/v1/snapshot/hardware")) and
+                    not (gate and principal.get("update_programs") is True and
+                         self.client_address[0]=="127.0.0.1" and self.path in
+                         ("/v1/maintenance","/v1/maintenance/request","/v1/maintenance/cancel"))):''')])
+    update(desk/'core-worker.cjs', [('"fields","certificate","proof","error","transportError"', '"fields","certificate","proof","error","transportError","delivery"'),
+        ('"start","stop","restart"].includes(input.op)', '"start","stop","restart","update-check","update-approve","update-cancel"].includes(input.op)')])
+    update(desk/'ui'/'index.html', [('id="listen_port" type="number" value="8443" min="1024"','id="listen_port" type="number" value="8443" min="0"'),
+        ('Порт HTTPS · 1024–65535','Порт HTTPS · 0 (авто) или 1024–65535'),
+        ('<div class="field-grid"><label class="field">Новый ID Client', '<label class="field"><input type="checkbox" id="client_chat"> Разрешить новому Client чаты</label><label class="field"><input type="checkbox" id="client_update"> Разрешить новому Client обновления</label><div class="field-grid"><label class="field">Новый ID Client'),
+        ('<p id="core-feedback" role="status" class="muted"></p>', '<p id="core-feedback" role="status" class="muted"></p>\n'+(HERE/'delivery-panel.html').read_text(encoding='utf-8'))])
+    update(desk/'ui'/'manager.js', [('  function drawCore(){', '  function drawCore(){\n    window.renderDelivery?.(preview?null:core?.delivery);'),('    fields.listen_port=Number(value("listen_port"));', '    fields.client_chat=$("client_chat").checked;fields.client_update=$("client_update").checked;\n    fields.listen_port=Number(value("listen_port"));'),('    $("renew").checked=false;', '    $("renew").checked=false;$("client_chat").checked=false;$("client_update").checked=false;')])
+    with (desk/'ui'/'manager.js').open('a',encoding='utf-8') as f:f.write('\n'+(HERE/'delivery-panel.js').read_text(encoding='utf-8'))
     print('Colibri overlay prepared',WORK,flush=True)
     return WORK
 

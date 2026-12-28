@@ -21,8 +21,8 @@ import uuid
 from delivery import Delivery, atomic, read_json, sha
 
 R=Path(__file__).resolve().parent.parent
-D=R/'_ultra_agent_test'/'W61D'; RUN_BASE=D/'run'; RUN=Path(os.environ.get('W61D_BUILD_DIR',str(RUN_BASE))).resolve()
-REPORT_BASE=R/'reports'/'_local'/'SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001';REPORT=Path(os.environ.get('W61D_TEST_REPORT_DIR',str(REPORT_BASE/('run-'+uuid.uuid4().hex[:12])))).resolve()
+D=R/'_ultra_agent_test'/'W61D'; RUN_BASE=D/'run'/'w62gui'; RUN=Path(os.environ.get('W61D_BUILD_DIR',str(RUN_BASE))).resolve()
+REPORT_BASE=R/'reports'/'_local'/'SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001';REPORT=Path(os.environ.get('W61D_TEST_REPORT_DIR',str(REPORT_BASE/('run-'+uuid.uuid4().hex[:12])))).resolve()
 if not RUN.is_relative_to(RUN_BASE.resolve()) or not REPORT.is_relative_to(REPORT_BASE.resolve()):raise ValueError('test paths outside W61D scope')
 (RUN/'temp').mkdir(exist_ok=True);REPORT.mkdir(exist_ok=True,parents=True)
 BASE=RUN/('matrix-'+uuid.uuid4().hex[:8]); BASE.mkdir()
@@ -120,7 +120,7 @@ class Client:
         if pause:
             # Delay immediately BEFORE the genuine SQLite transaction in a
             # test-owned host. No change to signed installed Client files.
-            runner=D/'work'/('delayed_fixture_client.py' if fixture else 'delayed_client.py')
+            runner=BASE/('delayed_fixture_client.py' if fixture else 'delayed_client.py')
             tail='''\nimport secrets\nassert 'fixture' in folder.name\nserver=web_client.ExclusiveClientServer(('127.0.0.1',0),None)\nserver.RequestHandlerClass=web_client.make_handler(folder,lambda:server.server_port,secrets.token_urlsafe(32))\n(folder/'.web-client.port').write_text(str(server.server_port),encoding='ascii')\ntry:server.serve_forever()\nfinally:server.server_close()\n''' if fixture else 'web_client.run_server(folder,open_browser=False)\n'
             runner.write_text('''import sys,time\nfrom pathlib import Path\nimport web_client\nfolder=Path(sys.argv[1]); original=web_client.append_exchange\ndef delayed(*a,**k):\n (folder/'before-commit').touch()\n end=time.monotonic()+120\n while not (folder/'allow-commit').exists():\n  if time.monotonic()>end: raise RuntimeError('test_gate_timeout')\n  time.sleep(.05)\n return original(*a,**k)\nweb_client.append_exchange=delayed\n'''+tail,encoding='ascii')
             args=[py,'-I','-B',runner,profile]
@@ -207,7 +207,7 @@ def real_case(fixture=False,identity_fixture=False,check_duplicate=False,fail_re
             # commit, signed switch and real child process lifecycle despite
             # the HOME native TCP inventory API failing even on our own socket.
             # No release files or production native checks are changed.
-            child=D/'work'/'core_identity_fixture.py';runner=D/'work'/'supervisor_identity_fixture.py'
+            child=BASE/'core_identity_fixture.py';runner=BASE/'supervisor_identity_fixture.py'
             child.write_text('''import json,os,sys\nfrom pathlib import Path\nimport live_manager,core_process\nports=json.loads(os.environ['W61D_FIXTURE_ENGINE_PORTS'])\ndef fixture_identity(port):\n if port not in ports: raise RuntimeError('not a fixture engine')\n return os.getpid(),'legacy-fixture-'+str(port)\nlive_manager._chat_listener=fixture_identity\nraise SystemExit(core_process.main())\n''',encoding='ascii')
             runner.write_text('''import os,sys,subprocess\nfrom pathlib import Path\nimport core_supervisor\noriginal=subprocess.Popen\ndef launch(args,*a,**k):\n if len(args)>3 and Path(args[3]).name=='core_process.py':\n  args=list(args);args[3]=os.environ['W61D_FIXTURE_CORE_ENTRY']\n return original(args,*a,**k)\ncore_supervisor.subprocess.Popen=launch\ncore_supervisor.main()\n''',encoding='ascii')
             env.update(W61D_FIXTURE_ENGINE_PORTS=json.dumps([e.port for e in engines]),W61D_FIXTURE_CORE_ENTRY=str(child))

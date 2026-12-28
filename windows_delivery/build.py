@@ -20,9 +20,10 @@ from delivery import APP, KIT, PRODUCT, sha
 HERE = Path(__file__).resolve().parent
 R = HERE.parent
 D = R / "_ultra_agent_test" / "W61D"
-RUN = Path(os.environ.get('W61D_BUILD_DIR',str(D/'run'))).resolve()
-if not RUN.is_relative_to((D/'run').resolve()):raise ValueError('build output outside W61D/run')
-PORTABLE = D / "work" / "portable"
+RUN = Path(os.environ.get('W61D_BUILD_DIR',str(D/'run'/'w62gui'))).resolve()
+if not RUN.is_relative_to((D/'run'/'w62gui').resolve()):raise ValueError('build output outside W61D/run')
+WORK = D / "work" / "w62gui" / RUN.name
+PORTABLE = WORK / "portable"
 ASSETS=R / "_ultra_agent_test" / "W61AB" / "assets"
 CSC = Path(r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe")
 
@@ -47,7 +48,7 @@ def verify_input():
     assert sha(ASSETS/'electron.zip')=='20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd'
     assert sha(ASSETS/'python-amd64.zip')=='9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38'
     from colibri.prepare import prepare
-    work=prepare();desktop=work/'Manager_Ultra_LLM'/'Desktop'
+    work=prepare(WORK/"colibri");desktop=work/'Manager_Ultra_LLM'/'Desktop'
     PORTABLE.mkdir(parents=True,exist_ok=True)
     if not (PORTABLE/'NeuropolisManager.exe').exists():
         with zipfile.ZipFile(ASSETS/'electron.zip') as z:z.extractall(PORTABLE)
@@ -93,6 +94,9 @@ def hook(raw, release):
         try { const q=JSON.parse(fs.readFileSync(p.join(control,"quit.json"),"utf8"));
           if(q.nonce===nonce){ clearInterval(timer); app.quit(); }
         } catch (_) {}
+        try { const file=p.join(control,"show.json"); const q=JSON.parse(fs.readFileSync(file,"utf8"));
+          if(q.nonce===nonce){ fs.unlinkSync(file); deliveryWindow.setSkipTaskbar(false); deliveryWindow.show(); if(deliveryWindow.isMinimized())deliveryWindow.restore(); deliveryWindow.focus(); }
+        } catch (_) {}
       },200);
       app.once("before-quit",()=>clearInterval(timer));
     }'''.replace("RELEASE", release).encode()
@@ -130,7 +134,7 @@ def build_release(release, key):
 
 
 def main():
-    RUN.mkdir(exist_ok=True)
+    RUN.mkdir(parents=True,exist_ok=True)
     verify_input()
     keys = RUN / "private-test-keys"
     keys.mkdir(exist_ok=True)
@@ -166,7 +170,7 @@ def main():
     launcher = RUN / "NeuropolisDelivery.exe"
     compile_wrapper(launcher)
     from role_build import build_roles
-    role_packages=build_roles(R,D,RUN,key)
+    role_packages=build_roles(R,WORK,RUN,key)
     bundle = RUN / "bundle.zip"
     with zipfile.ZipFile(bundle, "w", zipfile.ZIP_STORED) as z:
         for p in support.iterdir():

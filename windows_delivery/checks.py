@@ -17,9 +17,9 @@ from delivery import Delivery, ManagedApp, Rejected, atomic, read_json, sha, ver
 from panel_check import check_stop_panel
 
 R = Path(__file__).resolve().parent.parent
-RUN_BASE = R / "_ultra_agent_test" / "W61D" / "run"
+RUN_BASE = R / "_ultra_agent_test" / "W61D" / "run" / "w62gui"
 RUN = Path(os.environ.get("W61D_BUILD_DIR",str(RUN_BASE))).resolve()
-REPORT_BASE=R / "reports" / "_local" / "SOL-WUA-WINDOWS-DEFER-2CLIENTS-20261224-001"
+REPORT_BASE=R / "reports" / "_local" / "SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001"
 REPORT = Path(os.environ.get("W61D_TEST_REPORT_DIR",str(REPORT_BASE/("run-"+uuid.uuid4().hex[:12])))).resolve()
 if not RUN.is_relative_to(RUN_BASE.resolve()) or not REPORT.is_relative_to(REPORT_BASE.resolve()):raise ValueError("test paths outside W61D scope")
 RESULTS = []

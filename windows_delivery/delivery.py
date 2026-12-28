@@ -535,11 +535,18 @@ class ManagedApp:
                                       "release": release, "window": True} and
                 self._live(s["pid"], exe) is True)
 
-    def start(self, release):
+    def start(self, release, gui=True):
         self.last_failure = None
         if self.session.exists():
             s = read_json(self.session)
             existing = self._live(s["pid"], Path(s["exe"]))
+            if existing is True and gui and s.get("gui"):
+                shell_release = Path(s["exe"]).parent.name
+                if not self.ready(shell_release):
+                    self.last_failure = "existing_gui_not_ready"
+                    return False
+                atomic(self.d.control / s["nonce"] / "show.json", {"nonce": s["nonce"]})
+                return True
             if existing is not False:
                 # Launch is idempotent and must not initiate an unapproved stop.
                 return False
@@ -567,13 +574,15 @@ class ManagedApp:
             env[key] = str(private)
         env.update(NEUROPOLIS_DEV_PROFILE=str(self.d.profile), NEUROPOLIS_DELIVERY_CONTROL=str(slot),
                    NEUROPOLIS_DELIVERY_NONCE=nonce)
+        if gui: env["NEUROPOLIS_GUI_DELIVERY"] = str(self.d.root)
+        else: env.pop("NEUROPOLIS_GUI_DELIVERY", None)
         # Log Chromium errors before Electron has initialized the app profile.
         env.update(ELECTRON_ENABLE_LOGGING="1", ELECTRON_LOG_FILE=str(slot / "chromium.log"))
         try:
             with (slot / "app.log").open("wb") as out:
                 proc = subprocess.Popen([str(exe)], cwd=exe.parent, env=env, stdout=out, stderr=out,
                                         creationflags=subprocess.CREATE_NO_WINDOW)
-            atomic(self.session, {"pid": proc.pid, "exe": str(exe), "nonce": nonce})
+            atomic(self.session, {"pid": proc.pid, "exe": str(exe), "nonce": nonce, "gui": gui})
             ready = slot / "ready.json"
             deadline = time.monotonic() + 35
             while time.monotonic() < deadline:
@@ -618,19 +627,34 @@ class ManagedApp:
         return False
 
 
+def open_gui(d, manager, native_profile):
+    # A configured profile recovers the *core* through its supervisor, never
+    # through the Electron shell. Leave its pending transaction untouched.
+    state = d.state()
+    if state['pending'] and not native_profile:
+        raise Rejected('recovery_required')
+    if not manager.start(state['active'], gui=True):
+        raise Rejected(manager.last_failure or 'launch_failed')
+    return {**d.status(), 'result': 'gui_opened'}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", required=True)
-    p.add_argument("command", choices=("install", "check", "status", "approve", "cancel", "tick", "launch", "stop", "uninstall"))
+    p.add_argument("command", choices=("install", "check", "status", "approve", "cancel", "tick", "launch", "open-gui", "stop", "uninstall"))
     p.add_argument("value", nargs="?")
     a = p.parse_args()
     d = Delivery(a.root)
     try:
         with d.lock(), contextlib.ExitStack() as stack:
-            if a.command != "status" and d.profile.is_dir():
+            native_profile = (d.profile / 'manager-core-v1' / 'manager.json').exists()
+            gui_open = a.command == 'open-gui' or (native_profile and a.command == 'launch')
+            if a.command != 'status' and not gui_open and d.profile.is_dir():
                 stack.enter_context(owner_lock(d.profile / "supervisor-owner.lock"))
                 stack.enter_context(owner_lock(d.profile / "core-owner.lock"))
             manager = ManagedApp(d)
+            if native_profile and a.command in ("approve", "cancel", "tick", "check"):
+                raise Rejected("use_manager_gui")
             if a.command == "install":
                 result = d.install(Path(a.value))
             elif a.command == "check":
@@ -642,6 +666,8 @@ def main():
             elif a.command == "tick":
                 # The real scheduler has not yet supplied a durable adapter.
                 result = d.tick(lambda: None, manager)
+            elif gui_open:
+                result = open_gui(d, manager, native_profile)
             elif a.command == "launch":
                 if d.state()["pending"]:
                     result = d.recover(manager)

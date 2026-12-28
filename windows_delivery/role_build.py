@@ -53,11 +53,11 @@ def studio_copy(R,root):
 
 def client_copy(D,root):
     app=root/'app';app.mkdir(parents=True,exist_ok=True);runtime=root/'runtime';runtime.mkdir(exist_ok=True)
-    base=D/'work'/'portable'/'resources'/'python'
+    base=D/'portable'/'resources'/'python'
     for p in base.iterdir():
         if p.is_file():shutil.copyfile(p,runtime/p.name)
     (runtime/'python313._pth').write_text('python313.zip\n.\n../app\n',encoding='ascii')
-    src=D/'work'/'colibri'/'Client_Ultra_LLM'
+    src=D/'colibri'/'Client_Ultra_LLM'
     for p in src.iterdir():
         if p.is_file() and (p.suffix=='.py' and not p.name.startswith('test_') and p.name!='offline_stream_host.py' or p.name=='Prepare-ClientPrivate.ps1'):
             shutil.copyfile(p,app/p.name)
@@ -68,7 +68,7 @@ def client_copy(D,root):
 def build_roles(R,D,RUN,key):
     result={}
     for role,version in [('Client','225-test'),('Studio','1233-offline-test')]:
-        root=D/'work'/'roles'/role;root.mkdir(parents=True,exist_ok=True)
+        root=D/'roles'/role;root.mkdir(parents=True,exist_ok=True)
         if role=='Client':client_copy(D,root)
         else:studio_copy(R,root)
         folder=RUN/'role-packages'/role;folder.mkdir(parents=True,exist_ok=True)

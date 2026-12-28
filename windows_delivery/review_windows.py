@@ -55,7 +55,7 @@ def faults():
     must(read_json(role/'version.json')=={'version':'original'},'version lost')
     must(all((role/p/'marker').read_bytes()==b'original' for p in ('Data','Program')),'prior install lost')
     must(not list(role.glob('.incoming-*')) and not list(role.glob('.previous-*')),'stale paths')
-    sys.path.insert(0,str(t.D/'work'/'colibri'/'Client_Ultra_LLM'))
+    sys.path.insert(0,str(t.D/'work'/'w62gui'/RUN.name/'colibri'/'Client_Ultra_LLM'))
     import client_maintenance as cm
     profile={'manager_id':'node-1'}
     rid=uuid.uuid4().hex

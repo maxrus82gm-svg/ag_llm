@@ -58,7 +58,7 @@ class Core:
                 if (self.ctl/'ready.json').is_file():
                     r=read_json(self.ctl/'ready.json');c=read_json(self.config)
                     if r['pid']==self.proc.pid and r['nonce']==self.nonce and r['manager_id']==c['manager_id'] and r['release']==release:
-                        ctx=ssl.create_default_context(cafile=c['cert_file'])
+                        ctx=ssl.create_default_context(cafile=c['cert_file']);ctx.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN
                         with socket.create_connection(('127.0.0.1',r['port']),timeout=2) as raw:
                             with ctx.wrap_socket(raw,server_hostname='127.0.0.1'):pass
                         self.log(event='ready',**r);return True
@@ -77,12 +77,15 @@ class Core:
 
 
 def offer(d,config,feed):
-    with d.lock():s=d.check(str(feed))
-    if not s.get('candidate'):raise Rejected('no_candidate')
-    m=verify(d.cache/s['candidate'],d.support)
-    result={'node':read_json(config)['manager_id'],'from':s['active'],'release':m['release'],'candidate':s['candidate'],'manifest_sha256':sha(d.cache/s['candidate']/'manifest.json'),'last_success':s['last_success']}
-    atomic(config.parent/'maintenance-offer.json',result)
-    return result
+    with d.lock():
+        s=d.check(str(feed))
+        if not s.get('candidate'):
+            (config.parent/'maintenance-offer.json').unlink(missing_ok=True)
+            return None
+        m=verify(d.cache/s['candidate'],d.support)
+        result={'node':read_json(config)['manager_id'],'from':s['active'],'release':m['release'],'candidate':s['candidate'],'manifest_sha256':sha(d.cache/s['candidate']/'manifest.json'),'last_success':s['last_success']}
+        atomic(config.parent/'maintenance-offer.json',result)
+        return result
 
 
 def evidence(config,req):
@@ -101,13 +104,13 @@ def evidence(config,req):
 
 def run(d,config,feed=None,fail=None):
     with owner_lock(d.profile/'supervisor-owner.lock'):
-        if (d.control/'session.json').exists():
+        if (d.control/'session.json').exists() and not read_json(d.control/'session.json').get('gui'):
             raise Rejected('standalone_session_present')
         return run_owned(d,config,feed,fail)
 
 
 def run_owned(d,config,feed=None,fail=None):
-    if config.parent!=d.profile or read_json(config)['bind_host']!='127.0.0.1':raise Rejected('isolated_profile_required')
+    if config not in (d.profile/'manager.json',d.profile/'manager-core-v1'/'manager.json') or read_json(config)['bind_host']!='127.0.0.1':raise Rejected('isolated_profile_required')
     core=Core(d,config,fail)
     marker=d.profile/'supervisor-stop.json'
     marker.unlink(missing_ok=True)
@@ -120,38 +123,50 @@ def run_owned(d,config,feed=None,fail=None):
             elif not core.start(s['active']):raise Rejected('core_start_failed')
         while not marker.exists():
             if not core.proc or core.proc.poll() is not None:raise Rejected('core_exited')
+            if config.parent.name=='manager-core-v1':
+                try:
+                    stop_request=read_json(config.parent/'manual-stop.json')
+                    stop_ready=read_json(config.parent/'manual-stop-ready.json')
+                    if stop_request==stop_ready=={'nonce':core.nonce}:break
+                except (OSError,ValueError):pass
             try:
-                g=read_json(d.profile/'maintenance.json');req=g['request']
+                g=read_json(config.parent/'maintenance.json');req=g['request']
             except (OSError,ValueError,KeyError):req=None
             if req and g['phase']=='ready':
-                with d.lock():
-                    s=d.state();id_=req['id'];p=d.profile/'maintenance-outcome.json'
-                    if (evidence(config,req) or {}).get('permission') is not True:
-                        time.sleep(.12);continue
-                    try:
-                        if id_ not in s['used']:
-                            if s['candidate']!=req['candidate'] or s['active']!=req['from']:raise Rejected('offer_changed')
-                            d.approve(id_,max(1,int(req['expires']-time.time())))
-                            s=d.state();s['approval']['expires']=req['expires'];d.save(s)
-                        elif not s['approval'] or s['approval']['id']!=id_:
-                            atomic(p,{'id':id_,'phase':'rejected'});continue
-                        result=d.tick(lambda:evidence(config,req),core)
-                        terminal={'updated':'updated','rolled_back_interrupted':'rolled_back','permission_changed':'cancelled','revoked':'cancelled','expired':'cancelled'}.get(result['result'])
-                        if terminal:atomic(p,{'id':id_,'phase':terminal,'active':result['active']})
-                    except Exception as e:
-                        core.log(event='update_error',error=type(e).__name__,reason=str(e))
-                        if d.state()['pending']:
-                            try:d.recover(core)
-                            except Exception:raise
-                        atomic(p,{'id':id_,'phase':'rejected'})
+                try:
+                    with d.lock():
+                        s=d.state();id_=req['id'];p=config.parent/'maintenance-outcome.json'
+                        if (evidence(config,req) or {}).get('permission') is not True:
+                            time.sleep(.12);continue
+                        try:
+                            if id_ not in s['used']:
+                                if s['candidate']!=req['candidate'] or s['active']!=req['from']:raise Rejected('offer_changed')
+                                d.approve(id_,max(1,int(req['expires']-time.time())))
+                                s=d.state();s['approval']['expires']=req['expires'];d.save(s)
+                            elif not s['approval'] or s['approval']['id']!=id_:
+                                atomic(p,{'id':id_,'phase':'rejected'});continue
+                            result=d.tick(lambda:evidence(config,req),core)
+                            terminal={'updated':'updated','rolled_back_interrupted':'rolled_back','permission_changed':'cancelled','revoked':'cancelled','expired':'cancelled'}.get(result['result'])
+                            if terminal:atomic(p,{'id':id_,'phase':terminal,'active':result['active']})
+                        except Exception as e:
+                            core.log(event='update_error',error=type(e).__name__,reason=str(e))
+                            if d.state()['pending']:
+                                try:d.recover(core)
+                                except Exception:raise
+                            atomic(p,{'id':id_,'phase':'rejected'})
+                except Rejected as error:
+                    if str(error)!="delivery_busy":raise
+                    # A concurrent GUI check or reopen may hold the delivery lock.
+                    # Waiting for the same owner is not a reason to stop the core.
+                    core.log(event="delivery_busy_wait")
             time.sleep(.12)
     finally:
         if not core.stop():raise Rejected('owned_core_stop_unconfirmed')
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--feed');p.add_argument('--fail-release',choices=('B',));a=p.parse_args()
-    d=Delivery(a.root);run(d,d.profile/'manager.json',a.feed,a.fail_release)
+    p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--feed');p.add_argument('--gui',action='store_true');p.add_argument('--fail-release',choices=('B',));a=p.parse_args()
+    d=Delivery(a.root);run(d,d.profile/('manager-core-v1/manager.json' if a.gui else 'manager.json'),a.feed,a.fail_release)
 
 
 if __name__=='__main__':main()
