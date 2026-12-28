@@ -44,6 +44,14 @@ on the new directory, with the same user/SYSTEM/Administrators principals as
 `Prepare-ClientPrivate.ps1`. The existing independent ACL check is retained;
 existing unsafe directories are rejected without changing their ACLs.
 
+The installed startup test sends its first update check immediately. A successful
+start must allow this check to obtain the signed B offer without an extra sleep.
+The supervisor leaves a published outcome in place while the new core consumes
+it. Test both client views after a switch or rollback. The reverse rollback test
+exercises a failed B launch. Verify successful B in both orders separately.
+See the [H101 review](../reports/SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001/review_web62.md) for the Windows test scope.
+The negative signature test needs the same cryptography dependency as the build.
+
 Additional permanent checks (use a **fresh** `W61D_TEST_REPORT_DIR` under the
 current task's local report directory for each):
 

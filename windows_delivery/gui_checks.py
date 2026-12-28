@@ -66,6 +66,39 @@ def lock_contention():
     return {'busy_did_not_stop_owned_core':True,'retried_same_owner':True,'calls':calls}
 
 
+def retained_outcome():
+    """A repeated READY must never change a completed request's verdict."""
+    import contextlib
+    import core_supervisor as supervisor
+    from delivery import atomic
+    home=t.BASE/'outcome';home.mkdir();cfg=home/'manager.json'
+    marker=home/'supervisor-stop.json';out=home/'maintenance-outcome.json'
+    atomic(cfg,{'bind_host':'127.0.0.1'})
+    atomic(home/'maintenance.json',{'phase':'ready','request':{'id':'same'}})
+    class D:
+        profile=home
+        def lock(self):return contextlib.nullcontext()
+        def state(self):return {'active':'A','pending':None,'used':['same'],'approval':None}
+    class Core:
+        def __init__(self,*args):self.proc=self
+        def poll(self):return None
+        def start(self,release):return True
+        def stop(self):return True
+    def finish(*args):
+        atomic(marker,{'stop':True})
+        return {'permission':True}
+    with patch.object(supervisor,'Core',Core), patch.object(supervisor,'evidence',finish), patch.object(supervisor.time,'sleep',finish):
+        for phase in ('updated','rolled_back','cancelled','rejected'):
+            record={'id':'same','phase':phase,'active':'B' if phase=='updated' else 'A'}
+            atomic(out,record)
+            supervisor.run_owned(D(),cfg)
+            t.must(read_json(out)==record,'overwritten outcome: '+phase)
+        atomic(out,{'id':'older','phase':'updated'})
+        supervisor.run_owned(D(),cfg)
+        t.must(read_json(out)=={'id':'same','phase':'rejected'},'unrelated outcome masked a replay')
+    return {'preserved':4,'different_id_checked':True}
+
+
 def reopen_ready_guard():
     from delivery import atomic
     home=t.BASE/'shell-guard';home.mkdir();d=Delivery(home);d.control.mkdir()
@@ -182,7 +215,15 @@ def worker(d):
         legacy=t.cmd([d.root/'NeuropolisDelivery.exe','check',t.RUN/'packages'/'B'],'native-legacy-route-guard')
         t.must(legacy.returncode!=0 and b'use_manager_gui' in legacy.stdout,'legacy delivery mutation was admitted for configured GUI')
         started=act('native-start','start',after);t.must(started.get('state')=='running',started.get('error'))
-        checked=request('native-update-check',{'op':'update-check','source':str(t.RUN/'packages'/'B')});t.must(checked.get('delivery',{}).get('available')=='B',checked.get('error'))
+        # No sleep or retry. Once start succeeds, the first check must be
+        # usable and must prove this feed, not an earlier cached candidate.
+        feed=t.RUN/'packages'/'B'
+        checked=request('native-update-check',{'op':'update-check','source':str(feed)})
+        t.must(not checked.get('error') and checked.get('pid')==started['pid'],checked.get('error') or 'core changed during check')
+        details=checked.get('delivery',{})
+        t.must(details.get('available')=='B' and details.get('offer')=={'release':'B','manifest_sha256':sha(feed/'manifest.json')},'missing signed B offer')
+        stopped=act('native-stop','stop',checked)
+        t.must(stopped.get('state')=='stopped' and stopped.get('pid') is None,stopped.get('error') or 'stop not confirmed')
         return {'auto_port':saved['fields']['listen_port'],'configuration_preserved':True,'core_pid':started['pid'],'signed_offer':True}
     finally:
         # Cleanup only this test's known supervisor. The regular stop request
@@ -200,6 +241,7 @@ if __name__=='__main__':
     if a.type=='manual':
         t.case('local manual drain and nonce binding','SIM',manual_gate)
         t.case('delivery lock contention retains same supervisor','SIM',lock_contention)
+        t.case('completed outcome survives delayed gate consumption','SIM',retained_outcome)
         t.case('reopen requires a ready owned GUI','SIM',reopen_ready_guard)
         t.case('configured shell cannot recover core transaction','SIM',pending_gui_guard)
     elif a.type=='client':t.case('installed Client native protected creation, rejection and startup','REAL',client_profile)

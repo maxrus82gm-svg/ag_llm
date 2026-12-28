@@ -133,6 +133,20 @@ def run_owned(d,config,feed=None,fail=None):
                 g=read_json(config.parent/'maintenance.json');req=g['request']
             except (OSError,ValueError,KeyError):req=None
             if req and g['phase']=='ready':
+                # The new core may not have consumed the durable outcome yet.
+                # Replaying READY in that interval would replace a successful
+                # update or rollback with "rejected" because the ID is used.
+                try:
+                    outcome=read_json(config.parent/'maintenance-outcome.json')
+                except FileNotFoundError:
+                    outcome=None
+                except (OSError,ValueError):
+                    time.sleep(.12)
+                    continue
+                if (isinstance(outcome,dict) and outcome.get('id')==req['id']
+                        and outcome.get('phase') in ('updated','rolled_back','cancelled','rejected')):
+                    time.sleep(.12)
+                    continue
                 try:
                     with d.lock():
                         s=d.state();id_=req['id'];p=config.parent/'maintenance-outcome.json'

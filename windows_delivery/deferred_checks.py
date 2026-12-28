@@ -269,6 +269,15 @@ def real_case(fixture=False,identity_fixture=False,check_duplicate=False,fail_re
                 must(len(replies)==1 and hashlib.sha256(replies[0][0].encode()).hexdigest()==h,'SQLite reply mismatch')
             histories.append(sha(dbpath))
         time.sleep(.7);must(d.state()['restarts']==1,'double restart')
+        expected_phase='rolled_back' if fail_release else 'updated'
+        def visible_outcome():
+            views=[k.get('/api/maintenance')[1]['managers'][0] for k in clients]
+            if any(v.get('phase')=='rejected' for v in views):raise AssertionError('terminal outcome overwritten')
+            if not all(v.get('phase')==expected_phase and not v.get('request') for v in views):return False
+            if not fail_release:must(not any(v.get('offer') for v in views),'stale offer after success')
+            return True
+        wait(visible_outcome,12)
+        must(d.state()['restarts']==1,'second restart during observation')
         return {'protected_client_startup':not fixture,'native_listener_identity':not identity_fixture,
                 'duplicate_supervisor_denied':check_duplicate,'injected_B_failure':fail_release,
                 'commit_order':[clients[i].name for i in order],'cancel_and_resubmit':reverse,

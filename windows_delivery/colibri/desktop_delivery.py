@@ -85,7 +85,18 @@ def bind(host):
                     p.write(setup.CONFIG,cfg_before)
                 raise Rejected('startup_failed')
             try:
-                if observe(p,cfg)[0]=='running':return
+                state, record = observe(p,cfg)
+                if state == 'running':
+                    # The listener appears before the supervisor finishes its
+                    # TLS check. Only probe after observing our live core, or
+                    # we could take the lock before startup itself.
+                    try:
+                        with d.lock():
+                            if child.poll() is None and observe(p,cfg) == ('running',record):
+                                return
+                    except DeliveryRejected as error:
+                        if str(error) != 'delivery_busy':
+                            raise Rejected(str(error)) from None
             except Rejected as error:last_reason=str(error)
             except (OSError,ValueError,RuntimeError):pass
             time.sleep(.12)
