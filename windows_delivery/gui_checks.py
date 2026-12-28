@@ -15,6 +15,71 @@ import deferred_checks as t
 from delivery import Delivery, ManagedApp, read_json, sha
 
 
+def committed_receipt_recovery():
+    """A full or read-only file outbox must not lose a committed ACK."""
+    from unittest.mock import patch
+    import sqlite3
+    client = t.D/'work'/'w62gui'/t.RUN.name/'colibri'/'Client_Ultra_LLM'
+    sys.path.insert(0, str(client))
+    import chat_store as store
+    import client_maintenance as cm
+    root = t.BASE/'receipt-recovery'
+    root.mkdir()
+    key = ('test-node', 's1', 'qa-model')
+    profile = {'manager_id':key[0]}
+    rid = uuid.uuid4().hex
+    reply = 'durable test'
+    t.must(store.claim_request(root,rid,key,'question')=='new','claim')
+    with patch.object(store, '_history', side_effect=sqlite3.OperationalError('rollback')):
+        try:
+            store.append_exchange(root,*key,'question',reply,request_id=rid)
+        except sqlite3.OperationalError:
+            pass
+        else:
+            raise AssertionError('transaction did not roll back')
+    t.must(not cm._receipt_rows(root,key[0]),'ACK before commit')
+    store.append_exchange(root,*key,'question',reply,request_id=rid)
+    out = root/'maintenance-acks'
+    out.write_text('busy',encoding='utf8')
+    with patch.object(cm,'exchange',return_value=profile) as send:
+        t.must(cm.commit_ack(root,profile,key[1],rid,reply)=='storage_error','ignored outbox failure')
+        t.must(not send.called and len(cm._receipt_rows(root,key[0]))==1,'lost transaction')
+        out.rename(root/'preserved-marker')
+        cm.maintenance_status(root,{'manager_id':'test-node-alt'})
+        t.must(send.call_count==1 and len(cm._receipt_rows(root,key[0]))==1,'wrong Manager')
+        send.reset_mock()
+        cm.maintenance_status(root,profile)
+        cm.maintenance_status(root,profile)
+        acks=[c.args[2] for c in send.call_args_list if c.args[1]=='/v1/maintenance/ack']
+        t.must(acks==[dict(request_id=rid,slot_id='s1',reply_sha256=hashlib.sha256(reply.encode()).hexdigest())],
+               'missing, repeated or different ACK')
+        t.must(not cm._receipt_rows(root,key[0]),'unretired receipt')
+    return {'rollback':True,'recovered':len(acks),'wrong_manager':False}
+
+
+def closed_json_view():
+    """A disconnected view cannot cause a second HTTP response."""
+    from unittest.mock import Mock
+    client = t.D/'work'/'w62gui'/t.RUN.name/'colibri'/'Client_Ultra_LLM'
+    sys.path.insert(0, str(client))
+    import web_client as web
+    handler = web.make_handler(t.BASE, lambda: 1, 'test')
+    for failure in (ConnectionAbortedError,ConnectionResetError,BrokenPipeError):
+        for at_headers in (True,False):
+            h=Mock(close_connection=False)
+            (h._headers if at_headers else h.wfile.write).side_effect=failure()
+            handler._send_json(h,200,{'ok':True})
+            t.must(h.close_connection and h._headers.call_count==1 and
+                   h.wfile.write.call_count==int(not at_headers),'disconnect handling')
+    h=Mock(close_connection=False)
+    h.wfile.write.side_effect=PermissionError()
+    try:
+        handler._send_json(h,200,{})
+    except PermissionError:
+        return {'closed_views':6,'other_error_propagated':True}
+    raise AssertionError('unrelated error hidden')
+
+
 def manual_gate():
     sys.path.insert(0,str(t.R/'windows_delivery'/'colibri'))
     from maintenance import Gate,GateError,write
@@ -239,6 +304,8 @@ if __name__=='__main__':
     import argparse
     p=argparse.ArgumentParser();p.add_argument('type',choices=('manual','installed','client'));a=p.parse_args()
     if a.type=='manual':
+        t.case('transactional receipt after file outage','MIXED',committed_receipt_recovery)
+        t.case('closed JSON view cannot report a store error','SIM',closed_json_view)
         t.case('local manual drain and nonce binding','SIM',manual_gate)
         t.case('delivery lock contention retains same supervisor','SIM',lock_contention)
         t.case('completed outcome survives delayed gate consumption','SIM',retained_outcome)

@@ -6,7 +6,7 @@
   "title": "Довести установку, настройку и автоматическое обновление Менеджера Нейрополис до полноценной работы через графический интерфейс",
   "date": "2026-12-28",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "PARTIAL / WEB_62, №1236 a7948440. На HOME №5 72/74. Исправлены раннее running и замена результата на rejected. №7 75/75, два порядка 0/0/1 на синтетических движках. Открыты полный проход по окнам и причина 0x80000003.",
+  "review": "PARTIAL / WEB_62, HOME x64. №1236 проверен независимо. У №1237 отказ квитанции и повторный ответ в закрытый сокет. Правки WEB на №8 прошли 77/77 и видимые окна. Оба порядка 0/0/1, отмена и отзыв проверены. Синтетические движки. Причина прежнего выхода Electron не установлена.",
   "sources": {
     "assignment": {
       "path": "reports/SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001/handoff_task.md",
@@ -17,8 +17,8 @@
       "sha256": "0ad3aa4923ab7372a6d8b1fba51d4921faab64ef32da9fdb86fa86170fc2e005"
     },
     "review": {
-      "path": "reports/SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001/review_web62.md",
-      "sha256": "b177bf19ee34eb29e97618f44eef7dfa2ec91c7117f4c3e009b908e31e9eba95"
+      "path": "reports/CHATGPT-WUA-H101-RECEIPTS-HISTORY-20261228-001/report.md",
+      "sha256": "2cf8adc9ca835f2d0a91208426d1dbd856625c63e177ed36f359041f24ab5263"
     }
   },
   "previous": [
@@ -59,6 +59,30 @@
         "report": {
           "path": "reports/SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001/report.md",
           "sha256": "0ad3aa4923ab7372a6d8b1fba51d4921faab64ef32da9fdb86fa86170fc2e005"
+        }
+      }
+    },
+    {
+      "schema": 1,
+      "id": "SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001",
+      "history_id": "H-CODEX-000101",
+      "agent": "codex",
+      "title": "Довести установку, настройку и автоматическое обновление Менеджера Нейрополис до полноценной работы через графический интерфейс",
+      "date": "2026-12-28",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "PARTIAL / WEB_62, №1236 a7948440. На HOME №5 72/74. Исправлены раннее running и замена результата на rejected. №7 75/75, два порядка 0/0/1 на синтетических движках. Открыты полный проход по окнам и причина 0x80000003.",
+      "sources": {
+        "assignment": {
+          "path": "reports/SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001/handoff_task.md",
+          "sha256": "b5448ce7dc2d3c6c57804586e4b7b418fe2be7bb26edb465ab12e642de669a62"
+        },
+        "report": {
+          "path": "reports/SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001/report.md",
+          "sha256": "0ad3aa4923ab7372a6d8b1fba51d4921faab64ef32da9fdb86fa86170fc2e005"
+        },
+        "review": {
+          "path": "reports/SOL-WUA-WINDOWS-MANAGER-GUI-20261227-001/review_web62.md",
+          "sha256": "b177bf19ee34eb29e97618f44eef7dfa2ec91c7117f4c3e009b908e31e9eba95"
         }
       }
     }

@@ -147,7 +147,26 @@ def prepare(work=WORK):
     update(C/'chat_client.py',[
         ('def send_chat(profile, slot_id, model_id, messages, *, timeout=3630, instance_id=None, options=None):','def send_chat(profile, slot_id, model_id, messages, *, timeout=3630, instance_id=None, options=None, request_id=None):'),
         ('    body={"slot_id":slot_id,"model_id":model_id,"messages":messages}\n    if instance_id is not None:body["instance_id"]=instance_id','    body={"slot_id":slot_id,"model_id":model_id,"messages":messages}\n    if request_id is not None:body["request_id"]=request_id\n    if instance_id is not None:body["instance_id"]=instance_id')])
+    # Store the receipt in the same transaction as the saved answer. An
+    # unavailable file outbox must not erase the only request -> digest link.
+    update(C/'chat_store.py', [
+        ('''            db.execute("UPDATE chat_requests SET state='complete' WHERE request_id=?", (request_id,))''',
+         '''            db.execute("UPDATE chat_requests SET state='complete' WHERE request_id=?", (request_id,))
+            db.execute("""CREATE TABLE IF NOT EXISTS maintenance_receipts (
+                request_id TEXT PRIMARY KEY, manager_id TEXT NOT NULL,
+                slot_id TEXT NOT NULL, reply_sha256 TEXT NOT NULL)""")
+            db.execute("INSERT INTO maintenance_receipts VALUES(?,?,?,?)",
+                       (request_id, manager_id, slot_id, hashlib.sha256(reply.encode()).hexdigest()))''')])
     update(C/'web_client.py',[
+        ('''            self._headers(status, "application/json; charset=utf-8", len(raw))
+            self.wfile.write(raw)''',
+         '''            try:
+                self._headers(status, "application/json; charset=utf-8", len(raw))
+                self.wfile.write(raw)
+            except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+                # The browser can close after SQLite commit. A second HTTP
+                # response would misreport the disconnect as storage failure.
+                self.close_connection = True'''),
         ("            installer = HERE / \"Prepare-ClientPrivate.ps1\"\n            result = _run_windows_powershell(\n                [\"-ExecutionPolicy\", \"Bypass\", \"-File\", str(installer), \"-TargetDirectory\", str(folder)], timeout=25)\n            if result.returncode:\n                raise PermissionError(\"Unable to create protected Client directory\")", "            from client_private import create_private_directory\n            create_private_directory(folder)"),
         # The view can go away after the Manager accepted the job. Keep
         # consuming the same upstream iterator until SQLite commit or explicit
@@ -238,7 +257,9 @@ def prepare(work=WORK):
                          ("/v1/maintenance","/v1/maintenance/request","/v1/maintenance/cancel"))):''')])
     update(desk/'core-worker.cjs', [('"fields","certificate","proof","error","transportError"', '"fields","certificate","proof","error","transportError","delivery"'),
         ('"start","stop","restart"].includes(input.op)', '"start","stop","restart","update-check","update-approve","update-cancel"].includes(input.op)')])
-    update(desk/'ui'/'index.html', [('id="listen_port" type="number" value="8443" min="1024"','id="listen_port" type="number" value="8443" min="0"'),
+    update(desk/'ui'/'index.html', [
+        ('Добавить отдельный доступ Client к снимку состояния','Добавить Клиента и выбрать его права'),
+        ('Доступ только к снимку выбранных слотов, без чата и управления.', 'По умолчанию доступен только снимок выбранных слотов. Чаты и обновления разрешаются отдельно.'),('id="listen_port" type="number" value="8443" min="1024"','id="listen_port" type="number" value="8443" min="0"'),
         ('Порт HTTPS · 1024–65535','Порт HTTPS · 0 (авто) или 1024–65535'),
         ('<div class="field-grid"><label class="field">Новый ID Client', '<label class="field"><input type="checkbox" id="client_chat"> Разрешить новому Client чаты</label><label class="field"><input type="checkbox" id="client_update"> Разрешить новому Client обновления</label><div class="field-grid"><label class="field">Новый ID Client'),
         ('<p id="core-feedback" role="status" class="muted"></p>', '<p id="core-feedback" role="status" class="muted"></p>\n'+(HERE/'delivery-panel.html').read_text(encoding='utf-8'))])

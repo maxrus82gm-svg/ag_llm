@@ -72,9 +72,26 @@ def source_ref(root, path, first=None, last=None):
     return ref
 
 
+def _matches_source(data, expected):
+    """Accept an exact recorded byte stream, including Git's opposite EOL mode."""
+    if digest(data) == expected:
+        return True
+    # Only uniform LF <-> CRLF is reversible. Keep BOM, final newlines,
+    # spaces and every other byte. A mixed stream must match as stored.
+    if b"\x00" in data or b"\n" not in data:
+        return False
+    if b"\r" not in data:
+        other = data.replace(b"\n", b"\r\n")
+    else:
+        other = data.replace(b"\r\n", b"\n")
+        if b"\r" in other or other.replace(b"\n", b"\r\n") != data:
+            return False
+    return digest(other) == expected
+
+
 def source_text(root, ref):
     data = bounded_bytes(safe_path(root, ref["path"]))
-    if digest(data) != ref["sha256"]:
+    if not _matches_source(data, ref.get("sha256")):
         raise ValueError("Source changed: " + ref["path"])
     text = data.decode("utf-8-sig").replace("\r\n", "\n")
     if 'first_line' in ref or 'last_line' in ref:

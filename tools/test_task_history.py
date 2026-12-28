@@ -29,6 +29,29 @@ class History(unittest.TestCase):
             code=h.main(['--repo',str(self.root),*args])
         return code,stdout.getvalue(),stderr.getvalue()
 
+    def test_checkout_eol_is_reversible_and_does_not_change_record(self):
+        path = self.root/'input.md'
+        lf = 'строка 1 \nстрока 2\n\n'.encode()
+        crlf = lf.replace(b'\n', b'\r\n')
+        for source, checkout in ((lf, crlf), (crlf, lf)):
+            path.write_bytes(source)
+            ref = h.source_ref(self.root, 'input.md', 1, 2)
+            path.write_bytes(checkout)
+            self.assertEqual(h.source_text(self.root, ref), 'строка 1 \nстрока 2\n')
+            self.assertEqual(ref['sha256'], h.digest(source))
+            self.assertEqual(path.read_bytes(), checkout)
+
+    def test_eol_recovery_refuses_mixed_or_changed_sources(self):
+        lf = b'a \nb\n'
+        crlf = b'a \r\nb\r\n'
+        for changed in (b'a\nb\n', b'a \nb', b'a \r\nb\n', b'a \rb\n',
+                        b'\xef\xbb\xbfa \nb\n', b'a \nb\n\n', b'a \nB\n'):
+            for expected in (lf, crlf):
+                self.assertFalse(h._matches_source(changed, h.digest(expected)))
+        self.assertFalse(h._matches_source(b'\x00a\n', h.digest(b'\x00a\r\n')))
+        self.assertTrue(h._matches_source(b'a\r\nb\n', h.digest(b'a\r\nb\n')))
+        self.assertFalse(h._matches_source(lf, None))
+
     def test_stable_number_on_repeat_and_increment_for_new_task(self):
         a=self.add();b=self.add();c=self.add('CODEX-TEST-002')
         self.assertEqual(a,b)

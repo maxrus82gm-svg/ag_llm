@@ -44,6 +44,14 @@ on the new directory, with the same user/SYSTEM/Administrators principals as
 `Prepare-ClientPrivate.ps1`. The existing independent ACL check is retained;
 existing unsafe directories are rejected without changing their ACLs.
 
+For [H101 follow-up](../reports/CHATGPT-WUA-H101-RECEIPTS-HISTORY-20261228-001/report.md), the Client writes a
+receipt into SQLite with the answer. If the file outbox is unavailable, the
+next maintenance poll for the same Manager can retry the receipt after the
+directory recovers. A closed JSON response socket does not imply a failed
+database write. Run `python -B windows_delivery/gui_checks.py manual` with
+a fresh report directory to cover transaction rollback, the Manager match,
+HTTP disconnects, and propagation of unrelated errors.
+
 The installed startup test sends its first update check immediately. A successful
 start must allow this check to obtain the signed B offer without an extra sleep.
 The supervisor leaves a published outcome in place while the new core consumes
