@@ -34,6 +34,13 @@ internal static class WizardKeys {
         Require((bool)dialog.Invoke(form,new object[]{key}),"unhandled "+key);
         Application.DoEvents();
     }
+    static void HelpKey(Form form) {
+        var command=form.GetType().GetMethod("ProcessCmdKey",Internal);
+        var msg=Message.Create(form.Handle,0x100,(IntPtr)Keys.F1,IntPtr.Zero);
+        Require((bool)command.Invoke(form,new object[]{msg,Keys.F1}),"unhandled F1");
+        Application.DoEvents();
+        Require(Find<Button>(form,"Закрыть").Focused,"help did not open from field");
+    }
     static void Space(CheckBox c) {
         c.Select();
         Require(c.Focused,"checkbox focus");
@@ -124,6 +131,16 @@ internal static class WizardKeys {
             var dest=Find<TextBox>(form,"Папка установки");
             dest.Text=target;
             dest.Select();
+            HelpKey(form);
+            Key(form,Keys.Escape);
+            Require(dest.Focused && dest.Text==target,"F1/Esc must restore folder focus");
+            HelpKey(form);
+            form.GetType().GetMethod("SetDpi",Internal).Invoke(form,new object[]{
+                96,new Rectangle(form.Location,new Size(780,570))});
+            Application.DoEvents();
+            Require(dest.Focused && dest.Text==target,"widening help must restore folder focus");
+            form.Size=new Size(620,430);
+            Application.DoEvents();
             Key(form,Keys.Enter);
             var defer=Find<CheckBox>(form,"Настроить ядро позже");
             Require(defer.Checked,"defer default");
@@ -135,6 +152,9 @@ internal static class WizardKeys {
             port.Select();
             Key(form,Keys.Enter);
             Require(port.Focused && port.AccessibleDescription.Contains("65535"),"active port rejected");
+            HelpKey(form);
+            Key(form,Keys.Escape);
+            Require(port.Focused && port.Text=="70000","F1/Esc must restore invalid port focus");
             Space(defer);
             Require(!Descendants(form).Contains(port) && port.FindForm()==null && !port.CanFocus && defer.Checked,
                 "deferred fields still attached");
@@ -143,7 +163,7 @@ internal static class WizardKeys {
             Key(form,Keys.Escape);
             Require(!form.Visible && !Directory.Exists(target),"escape left output");
         }
-        Console.WriteLine("PASS accessible names, Tab, Shift+Tab, Space, Enter, Esc, scroll, help, deferred port, 9 layouts");
+        Console.WriteLine("PASS accessible names, Tab, Shift+Tab, Space, Enter, Esc, scroll, help, F1 field return, deferred port, 9 layouts");
         return 0;
     }
 }

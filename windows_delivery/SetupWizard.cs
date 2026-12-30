@@ -225,6 +225,7 @@ internal static partial class Wrapper {
         Copy note, selection, operation, status;
         Page page;
         bool busy, overlay, arranging, started, configFailed;
+        Control helpOrigin;
         string settings = "Настройка ядра отложена.", failure;
         public int Result { get; private set; }
 
@@ -342,7 +343,8 @@ internal static partial class Wrapper {
                 int w=ClientSize.Width, h=ClientSize.Height;
                 bool narrow=w<m.Px(750);
                 int top=m.Px(w<m.Px(900) ? 64 : 77), bottom=m.Px(69);
-                if (!narrow && overlay) overlay=false;
+                bool leavingHelp = !narrow && overlay;
+                if (leavingHelp) overlay=false;
                 header.M=main.M=guide.M=m;
                 back.M=next.M=cancel.M=info.M=m;
                 header.SetBounds(0,0,w-(narrow ? m.Px(110) : 0),top);
@@ -364,13 +366,25 @@ internal static partial class Wrapper {
                 footnote.SetBounds(pad,y,Math.Max(0,next.Left-pad-m.Px(110)),height);
                 footnote.Visible=!back.Visible && (w>=m.Px(650) || page==Page.Programs && Mask()==0);
                 main.Fit(); guide.Fit();
+                if (leavingHelp) ReturnFromHelp();
                 Invalidate(true);
             } finally { arranging=false; }
         }
         void ToggleHelp(bool value) {
+            // F1 can be pressed from an editor, not just from the help button.
+            if (value && !overlay) helpOrigin=ActiveControl;
             overlay=value;
             Arrange();
-            info.Select();
+            if (value) info.Select();
+            else ReturnFromHelp();
+        }
+        void ReturnFromHelp() {
+            var origin=helpOrigin;
+            helpOrigin=null;
+            if (origin!=null && !origin.IsDisposed && origin.FindForm()==this && origin.CanSelect)
+                origin.Select();
+            else if (info.CanSelect) info.Select();
+            else if (next.CanSelect) next.Select();
         }
         protected override bool ProcessDialogKey(Keys key) {
             if (key==Keys.Escape) {
@@ -396,6 +410,7 @@ internal static partial class Wrapper {
         void ShowPage(Page target) {
             page=target;
             overlay=false;
+            helpOrigin=null;
             expanded.Clear();
             foreach (var box in errors.Keys) {
                 box.Parent=null;

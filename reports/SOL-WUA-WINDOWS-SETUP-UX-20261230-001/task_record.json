@@ -6,7 +6,7 @@
   "title": "Переделать мастер установки Нейрополиса в стиле Менеджера и проверить все семь сочетаний программ",
   "date": "2026-12-30",
   "status": "SUBMITTED / REVIEW PENDING",
-  "review": "NOT VERIFIED",
+  "review": "PARTIAL / WEB_62 · HOME OFFLINE. Независимо проверен №1240, ux04. Потеря фокуса после F1 воспроизведена и исправлена WEB в web05. На каждом EXE отдельно 77/77 и 12/12. Системные 125/150% и чистые Windows 10/11 открыты.",
   "sources": {
     "assignment": {
       "path": "reports/SOL-WUA-WINDOWS-SETUP-UX-20261230-001/handoff_task.md",
@@ -15,7 +15,32 @@
     "report": {
       "path": "reports/SOL-WUA-WINDOWS-SETUP-UX-20261230-001/report.md",
       "sha256": "dc8bbdbbfdf8d8eb8ec145ee6df176b63fa477ea47b502cc4204f1926010df2b"
+    },
+    "review": {
+      "path": "reports/SOL-WUA-WINDOWS-SETUP-UX-20261230-001/review_web62.md",
+      "sha256": "c32d541d06f2048ed72085956ace8e7206b2182cac3b78bb4c7aa55ef710f118"
     }
   },
-  "previous": []
+  "previous": [
+    {
+      "schema": 1,
+      "id": "SOL-WUA-WINDOWS-SETUP-UX-20261230-001",
+      "history_id": "H-CODEX-000102",
+      "agent": "codex",
+      "title": "Переделать мастер установки Нейрополиса в стиле Менеджера и проверить все семь сочетаний программ",
+      "date": "2026-12-30",
+      "status": "SUBMITTED / REVIEW PENDING",
+      "review": "NOT VERIFIED",
+      "sources": {
+        "assignment": {
+          "path": "reports/SOL-WUA-WINDOWS-SETUP-UX-20261230-001/handoff_task.md",
+          "sha256": "94aa821e35b3d1064296f60d50d165e5de42d5aa6fd39b240047993f0c321d8f"
+        },
+        "report": {
+          "path": "reports/SOL-WUA-WINDOWS-SETUP-UX-20261230-001/report.md",
+          "sha256": "dc8bbdbbfdf8d8eb8ec145ee6df176b63fa477ea47b502cc4204f1926010df2b"
+        }
+      }
+    }
+  ]
 }
