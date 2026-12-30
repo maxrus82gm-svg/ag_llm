@@ -69,12 +69,37 @@ def verify_input():
     print('W61D input reverified',len(source['files']),'portable files',sum(p.is_file() for p in PORTABLE.rglob('*')),flush=True)
 
 
+def setup_palette():
+    """Use only the verified Manager theme, with a closed set of color tokens."""
+    import re
+    css = D / 'input/Manager_Ultra_LLM/Desktop/ui/manager.css'
+    if sha(css) != 'bf33ec90612acfdaef95d0d1b55035c4c65484a715f355d694778ec3be28a607':
+        raise ValueError('Unverified Manager stylesheet')
+    text = css.read_text(encoding='utf-8-sig')
+    colors = dict(re.findall(r'--(\w+):(#[0-9a-f]{6})', text.split('}', 1)[0]))
+    colors['focus'] = re.search(r':focus-visible\{outline:2px solid (#[0-9a-f]{6})', text)[1]
+    required = dict(bg='#0c1017', sidebar='#111720', panel='#151b25',
+                    accent='#8f8cff', focus='#a7a2ff')
+    if any(colors[k] != v for k, v in required.items()):
+        raise ValueError('Unexpected Manager palette')
+    palette = WORK / 'ManagerPalette.cs'
+    tokens = 'bg sidebar panel panel2 line text muted faint accent green amber focus'.split()
+    fields = ['    internal static readonly Color ' + name.title() +
+              ' = ColorTranslator.FromHtml("' + colors[name] + '");' for name in tokens]
+    palette.write_text('using System.Drawing;\ninternal static partial class SetupTheme {\n'
+                       + '\n'.join(fields) + '\n}\n', encoding='ascii')
+    print('Manager palette verified', sha(css), sha(palette), flush=True)
+    return palette
+
+
 def compile_wrapper(output, bundle=None):
     args = [str(CSC), "/nologo", "/target:winexe", "/platform:x64", "/optimize+", "/out:" + str(output),
             "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll",
             "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.Web.Extensions.dll"]
     if bundle:
-        args += ["/define:SETUP", "/resource:" + str(bundle) + ",bundle.zip"]
+        args += ["/define:SETUP", "/resource:" + str(bundle) + ",bundle.zip",
+                 "/win32manifest:" + str(HERE / "Setup.manifest"), "/codepage:65001",
+                 str(setup_palette()), str(HERE / "SetupTheme.cs"), str(HERE / "SetupWizard.cs")]
     subprocess.run(args + [str(HERE / "Wrapper.cs")], check=True, cwd=RUN)
 
 

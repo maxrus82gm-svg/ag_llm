@@ -1,0 +1,128 @@
+{
+  "task_id": "SOL-WUA-WINDOWS-SETUP-UX-20261230-001",
+  "title": "Переделать мастер установки Нейрополиса в стиле Менеджера и проверить все семь сочетаний программ",
+  "author": "Сол Макс / Codex 007",
+  "date": "2026-12-30",
+  "status": "PARTIAL",
+  "home_offline": "PASS",
+  "review": "PENDING",
+  "release_ready": false,
+  "history_record": "task_record.json",
+  "publication": "SOURCE AND REPORT ONLY AFTER VERIFIED FINISH",
+  "card_sha256": "f95b9fa39eb88054f4b88c1c58e52066612f5950aa93909e1791f292f86eb173",
+  "activation_sha256": "0a47e4a1e80a2ab77185437b11ca50947733338401aecc3ba0bce3b740dd4196",
+  "base": {
+    "declared_main": 1239,
+    "revision": "7648284d8f33533fd9a51224b548596622ba4bef",
+    "verified_by": "WEB_62 per assignment",
+    "git_access": false,
+    "normalized_sha256": {
+      "Документация/000_Задачи для агента.md": "63e5dbf9f968c7cebd99f6d6915672653dce66dee269bac8cffcfff6427e4bc9",
+      "Документация/37_Старт перехода - Web Alarm Ultra.md": "0289b2531fb49e3a7b7c993d0e162bd795f252f09ced51eb0b9aa886b680c798",
+      "windows_delivery/Wrapper.cs": "074cef75f0d90c00ea57c7673e7babfc2a40f97027e207a56bf3dbebc08d263b"
+    }
+  },
+  "files_sha256": {
+    "windows_delivery/build.py": "3889149ff62165f6c94b02084b7e6bc4a0b3ce0755dd1ddfee10130be526f2c9",
+    "windows_delivery/checks.py": "5cdf734c90849853e042ed8171d1f2394410f7f445c9be7d28e8cad1928aaeda",
+    "windows_delivery/deferred_checks.py": "056f7cc6cedf643d924ad8dd6b98dda69b447e1463e43fb501ffd97262046866",
+    "windows_delivery/run_checks.cmd": "2e214488a5395785447aa46dd4999bb9212dc571e4ea0971d1651785128072e7",
+    "windows_delivery/Setup.manifest": "3fca15290bcd45cd67f35f4d83812af26b9251e5d7900730f76c72a6db967de0",
+    "windows_delivery/SetupTheme.cs": "df2662f8ec9b9e7ed0fc7bb8347cbe4dbb724b9b558e844ebc352ffbf82f4f3e",
+    "windows_delivery/SetupWizard.cs": "28b204f25f33affb84a914003ec9c18f57ea6b60e7a842e715c6dfa653d492d4",
+    "windows_delivery/WizardKeys.cs": "ecee4f729176d07e649b25faf33f286fe9219dc1ea1b14dfce374ccd72c8de1d",
+    "windows_delivery/wizard_check.py": "9e5b668aa5afaa63c501016c479036ea12756c3786f70fc445844ab9968f317d",
+    "windows_delivery/wizard_ui_checks.py": "837420d6380a14ccbd19a70bfc50defd045cc6f9b2de4daecd0c8c48b66e1e49",
+    "windows_delivery/Wrapper.cs": "fa54007c67e32bf2dd25d8aa1dc0ec772b419a4255272e783d841e47055db314",
+    "reports/SOL-WUA-WINDOWS-SETUP-UX-20261230-001/report.md": "dc8bbdbbfdf8d8eb8ec145ee6df176b63fa477ea47b502cc4204f1926010df2b",
+    "reports/SOL-WUA-WINDOWS-SETUP-UX-20261230-001/issues/UX-01/evidence.md": "7f12f2a6f0d45912c4908717656ddd761f69653463dd661f9273a7a41f4a3627"
+  },
+  "environment": {
+    "host": "DESKTOP-SC96D3U",
+    "build": "ux04",
+    "system": "Windows 11 x64 10.0.26300",
+    "python": "3.12.10",
+    "cryptography": "50.0.1",
+    "real_dpi": 96,
+    "simulated_dpi": [
+      96,
+      120,
+      144
+    ]
+  },
+  "local_verification": {
+    "checked": "2026-12-30T22:01:47.449033+05:00",
+    "setup_sha256": "2c4e63702ba2f35c999beeb7b5109bef5a8a591058378f50946972c57fc1edc8",
+    "bytes": 247194624,
+    "packages": {
+      "A": {
+        "sha256": "decfcb17f304867e3affe425cc8e8f11b26f4cfecc7b68bf5a64dbd29830b4b0",
+        "count": 153,
+        "bytes": 186902012,
+        "manifest": "bd633306dfb37b4d9628c7eeaf84e739013608086879ac4683629d3c0431ab98"
+      },
+      "B": {
+        "sha256": "ef635f40e674ba29eb04629cb141ba167f2cb56f76ad150797036801c9eba208",
+        "count": 153,
+        "bytes": 186902013,
+        "manifest": "7b6f359a527eaefa20a897c975129bd8fdccf50a698cf9c8fa0febf9c05d574e"
+      },
+      "Client": {
+        "sha256": "d54ead6e2cc716e2717f038617e80ae0b86390ab767d9cadc354cb719456f6d7",
+        "count": 51,
+        "bytes": 12171742,
+        "manifest": "2553845d964ce525359294eb1c2b76f66c2281f3cfccb2e97b92d58b657b2dca"
+      },
+      "Studio": {
+        "sha256": "88da05f0144e25e2e1a79d4217cd95852119e462eba655bedebfadc4886d6a90",
+        "count": 1863,
+        "bytes": 25063714,
+        "manifest": "2268613489e6368b5375e6e3c5858bcb7c11157c060be3dffb932061071ac5d4"
+      }
+    },
+    "verified_files": 2220,
+    "verified_signatures": 8,
+    "shots": 43,
+    "private_index_sha256": "237348295ef7a7904295385ce75902e6ae9633b12685962a22c30cb9fd81f291"
+  },
+  "tests": {
+    "h61": {
+      "pass": 77,
+      "groups": [
+        38,
+        7,
+        14,
+        10,
+        3,
+        4,
+        1
+      ]
+    },
+    "additional": {
+      "pass": 12,
+      "groups": {
+        "visible": 7,
+        "validation": 1,
+        "recovery": 1,
+        "junction": 1,
+        "worker_refusal": 1,
+        "mouse_occlusion": 1
+      }
+    },
+    "launches": {
+      "manager": 4,
+      "client": 4,
+      "studio": 4
+    },
+    "not_run": [
+      "physical DPI 125% / 150%",
+      "clean Windows 10",
+      "clean Windows 11"
+    ],
+    "pending": [
+      "WEB_62",
+      "owner UX"
+    ],
+    "failures_and_retries": "issues/UX-01/evidence.md"
+  }
+}
