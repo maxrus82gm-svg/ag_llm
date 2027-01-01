@@ -1,0 +1,72 @@
+{
+ "command": "finish",
+ "card": "Документация/000_Задачи Codex.md",
+ "steps": [
+  {
+   "command": "check",
+   "card_sha256": "3bae76a1f6c63f57b7b57539009b31ad5a77525c8a71fb8c112924c390b82659",
+   "eol": "CRLF",
+   "marker_lines": {
+    "b1b": 70,
+    "b1e": 217,
+    "b11b": 223,
+    "b11e": 483
+   },
+   "block1": {
+    "state": "TASK",
+    "task_id": "SOL-WUA-WINDOWS-SETUP-DPI-20261231-001",
+    "problems": [],
+    "title": "Проверить установщик Нейрополиса на чистых Windows 10 и 11 при системном масштабе 100, 125 и 150 процентов",
+    "lines": 146
+   },
+   "block1_1": {
+    "state": "FILLED",
+    "task_id": "SOL-WUA-WINDOWS-SETUP-UX-20261230-001",
+    "copy_sha256": "28ea0f0b3d5a4b6599d0ddefdc2ca09048c5850cb3e70894cd8628d3e9b5e74b",
+    "history_id": "H-CODEX-000102",
+    "history_record": "reports/SOL-WUA-WINDOWS-SETUP-UX-20261230-001/task_record.json",
+    "problems": []
+   },
+   "problems": [],
+   "result": "OK"
+  },
+  {
+   "command": "dry-run",
+   "mode": "dry-run",
+   "task_id": "SOL-WUA-WINDOWS-SETUP-DPI-20261231-001",
+   "status": "SUBMITTED / REVIEW PENDING",
+   "old_card_sha256": "3bae76a1f6c63f57b7b57539009b31ad5a77525c8a71fb8c112924c390b82659",
+   "previous_slot": {
+    "state": "FILLED",
+    "task_id": "SOL-WUA-WINDOWS-SETUP-UX-20261230-001",
+    "copy_sha256": "28ea0f0b3d5a4b6599d0ddefdc2ca09048c5850cb3e70894cd8628d3e9b5e74b",
+    "publication": "NOT VERIFIED",
+    "archived": "IN_SNAPSHOT",
+    "action": "REUSED",
+    "locator": "reports/SOL-WUA-WINDOWS-SETUP-UX-20261230-001/handoff_task.md",
+    "archive_sha256": "94aa821e35b3d1064296f60d50d165e5de42d5aa6fd39b240047993f0c321d8f"
+   },
+   "history_id": "H-CODEX-000103",
+   "new_card_sha256": "31f5d2df58333352a34c52bb88a5c3ff99754173284b275abb76a516c144ee8b",
+   "copy_sha256_lf": "dac4e39b43aa8ff9936627fa8640584f329a47ddb0f49006a4cf4381dc2f5436",
+   "copy_lines": 146,
+   "copied_exact": true,
+   "outside_slots_unchanged": true,
+   "block1_after": "WAITING",
+   "eol": "CRLF",
+   "snapshot": "reports/SOL-WUA-WINDOWS-SETUP-DPI-20261231-001/handoff_task.md",
+   "snapshot_state": "NEW",
+   "chat_amendments": 11,
+   "result": "DRY RUN OK",
+   "planned_action": "ROTATED"
+  }
+ ],
+ "result": "REFUSED",
+ "problems": [
+  {
+   "code": "ARCHIVE_CREATE_FAILED",
+   "detail": "handoff_task.md: PermissionError"
+  }
+ ],
+ "card_unchanged": true
+}

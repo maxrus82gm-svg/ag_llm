@@ -1,0 +1,515 @@
+{
+  "task_id": "SOL-WUA-WINDOWS-SETUP-DPI-20261231-001",
+  "title": "Проверить установщик Нейрополиса на чистых Windows 10 и 11 при системном масштабе 100, 125 и 150 процентов",
+  "author": "Сол Макс / Codex 007",
+  "date": "2027-01-01",
+  "status": "PARTIAL",
+  "review": "PENDING",
+  "release_ready": false,
+  "card_sha256": "3bae76a1f6c63f57b7b57539009b31ad5a77525c8a71fb8c112924c390b82659",
+  "base": {
+    "declared_main": 1241,
+    "revision": "80851079971297c92d8ba76926b2ca3650e3014a",
+    "block_blob_sha1": "4b66848ec5c9bee1045fc6ff31524d2abc0b173a",
+    "temp_blocks": [],
+    "normalized_sha256": {
+      "Документация/000_Задачи для агента.md": "63e5dbf9f968c7cebd99f6d6915672653dce66dee269bac8cffcfff6427e4bc9",
+      "Документация/37_Старт перехода - Web Alarm Ultra.md": "a75ce5758e85041913336729800e3be25fe8d6edf7cde08d2a2f8ea7ac61c59f",
+      "windows_delivery/SetupWizard.cs": "57b166ab4e77d8d00e389e7c6ce3ca1d0c0eb4168f2c7ac00eaf1102cdb099ba",
+      "windows_delivery/WizardKeys.cs": "4652512e92fde31dd7d614f3ee1ac1340e174c063e944a610b43bbf4e81fd759"
+    },
+    "early_git_read_only": [
+      "status",
+      "log",
+      "diff card",
+      "worktree list"
+    ],
+    "final_git_check": false
+  },
+  "files_sha256_lf": {
+    "windows_delivery/SetupWizard.cs": "bfb2f0d3bc00d1850bb1beab2f49805217fd128a256db6dc65ed943818790b30",
+    "windows_delivery/WizardKeys.cs": "32131b035a0fe7f9b27b09bb75d9f52ef570331a9814647045bf12cfe8f04efc",
+    "windows_delivery/checks.py": "7438246a5400703adf12ad55ad6b3ef1e522f186445688529e16868c11a1e153",
+    "windows_delivery/deferred_checks.py": "a5efc06bfec0375ca2c198ddab37fb87cad66ef06d19dfcbd182912813724872",
+    "windows_delivery/run_checks.cmd": "80602f3f57b5aab0068b843bbd7ea470b571ff2624005855e59f89268f237563"
+  },
+  "builds": {
+    "web05": {
+      "bytes": 247194624,
+      "sha256": "3dd6e935deec5e59783e24b3e77850cd76c50a21e091cc4896179f6fd93362b3"
+    },
+    "ux04": {
+      "bytes": 247194624,
+      "sha256": "2c4e63702ba2f35c999beeb7b5109bef5a8a591058378f50946972c57fc1edc8"
+    },
+    "dpi01": {
+      "bytes": 247195136,
+      "sha256": "eccebe41ed16bdec71d4f7911d704ec224bb91967a15196b4e8e46d03361d056"
+    }
+  },
+  "bundle_dpi01": {
+    "bytes": 247123246,
+    "sha256": "373a2e2d8e5ea4bec57c1b0a2a234b6fb5ee6982b826f25eff25062ec9f714f9"
+  },
+  "WizardKeys.exe": {
+    "bytes": 19456,
+    "sha256": "a39b0d5f0baf509094bcf147f63a3e46013bbf208f1a5f756c5267d2422711b5"
+  },
+  "clean_os": {
+    "completed": 0,
+    "total": 6,
+    "status": "NOT RUN"
+  },
+  "home_dpi": [
+    96,
+    96
+  ],
+  "simulated_dpi": [
+    96,
+    120,
+    144
+  ],
+  "dpi01": {
+    "sets_pass_total_exit": {
+      "legacy": [
+        33,
+        38,
+        1
+      ],
+      "deferred": [
+        13,
+        14,
+        1
+      ],
+      "manual2": [
+        7,
+        7,
+        0
+      ],
+      "installed": [
+        0,
+        2,
+        1
+      ],
+      "client": [
+        1,
+        1,
+        0
+      ],
+      "wizard": [
+        1,
+        1,
+        0
+      ],
+      "apply": [
+        1,
+        1,
+        0
+      ],
+      "faults": [
+        1,
+        1,
+        0
+      ],
+      "reverse": [
+        0,
+        1,
+        1
+      ],
+      "rollback": [
+        0,
+        1,
+        1
+      ],
+      "nodes": [
+        0,
+        1,
+        1
+      ],
+      "stream": [
+        0,
+        1,
+        1
+      ],
+      "validation": [
+        1,
+        1,
+        0
+      ],
+      "client2": [
+        1,
+        1,
+        0
+      ],
+      "single": [
+        1,
+        2,
+        1
+      ],
+      "combos": [
+        1,
+        4,
+        1
+      ],
+      "recover": [
+        1,
+        1,
+        0
+      ],
+      "edges": [
+        2,
+        3,
+        1
+      ],
+      "review": [
+        7,
+        7,
+        0
+      ],
+      "keys": [
+        1,
+        1,
+        0
+      ]
+    },
+    "h61": [
+      65,
+      77
+    ],
+    "h102": [
+      7,
+      12
+    ],
+    "jobs": 41,
+    "home_release": "A",
+    "home_restarts": 0,
+    "pending": false,
+    "visible_install_files": 8268,
+    "keyboard_exit": [
+      0,
+      0,
+      0
+    ],
+    "focus_pass_total": [
+      48,
+      48
+    ],
+    "redraws": 200,
+    "visible_installs": [
+      7,
+      7
+    ],
+    "visible_open_cmd": [
+      3,
+      7
+    ],
+    "gui_manager": "electron_exited 0x80000003",
+    "core": "listener_inventory_unavailable",
+    "browser_confirmation": false
+  },
+  "physical": {
+    "home": "Manager 1.0.0-test.A + Client 225-test / HTTPS snapshot_only",
+    "clientpc": "BLOCKED BEFORE AUTH / NOT INSTALLED BY TASK",
+    "lan": "isolated_profile_required",
+    "dual_pc": "NOT RUN",
+    "local_dual_client": "PASS online/approved only",
+    "physical_A_to_B": "NOT RUN",
+    "stand": "_ultra_agent_test/DPI1241/repo/physical/HOME"
+  },
+  "winrm": {
+    "role": "ClientPC",
+    "tcp5985_code": 10013,
+    "wsman_identified": false,
+    "stage": "HOME Get-NetIPAddress",
+    "native": "AccessDenied",
+    "hr": "0x80131500",
+    "reference": "issues/ENV-01/WinRM-HOME.md",
+    "restricted_run_at": "2027-01-01T02:07:12.9129523+05:00",
+    "one_time_request": {
+      "at": "2027-01-01T02:33:19.6318984+05:00",
+      "target": "ClientPC",
+      "mode": "require_escalated",
+      "result": "REJECTED_BEFORE_EXECUTION",
+      "sandbox_approval": false,
+      "request_permissions": false,
+      "user_prompt_shown": false,
+      "exit_code": null,
+      "checks": {
+        "Get-NetIPAddress": "NOT RUN",
+        "TCP 192.168.0.17:5985": "NOT RUN",
+        "Test-WSMan": "NOT RUN",
+        "22 ClientPC": "NOT RUN"
+      },
+      "remote_session_started": false,
+      "settings_changed": false,
+      "amendment": "issues/ENV-01/owner-12.md"
+    },
+    "retry": {
+      "at": "2027-01-01T02:38:37.6612630+05:00",
+      "target": "ClientPC",
+      "mode": "require_escalated",
+      "result": "REJECTED_BEFORE_EXECUTION",
+      "sandbox_approval": false,
+      "request_permissions": false,
+      "user_prompt_shown": false,
+      "exit_code": null,
+      "checks": {
+        "Get-NetIPAddress": "NOT RUN",
+        "TCP 192.168.0.17:5985": "NOT RUN",
+        "Test-WSMan": "NOT RUN",
+        "22 ClientPC": "NOT RUN"
+      },
+      "remote_session_started": false,
+      "settings_changed": false,
+      "amendment": "issues/ENV-01/owner-12.md",
+      "same_policy_response": true
+    }
+  },
+  "local_index": {
+    "path": "_ultra_agent_test/DPI1241/repo/reports/_local/SOL-WUA-WINDOWS-SETUP-DPI-20261231-001/j01/index.json",
+    "sha256": "18b76ab11a71de56f004dafa88fd8afb557e911018945bed08fd5ee27324e321",
+    "files": 369,
+    "screenshots": 117
+  },
+  "chat_amendments": [
+    "issues/ENV-01/owner-01.md",
+    "issues/ENV-01/owner-02.md",
+    "issues/ENV-01/owner-03.md",
+    "issues/ENV-01/owner-04.md",
+    "issues/ENV-01/owner-05.md",
+    "issues/ENV-01/owner-06.md",
+    "issues/ENV-01/owner-07.md",
+    "issues/ENV-01/owner-08.md",
+    "issues/ENV-01/owner-09.md",
+    "issues/ENV-01/owner-10.md",
+    "issues/ENV-01/owner-11.md",
+    "issues/ENV-01/owner-12.md",
+    "issues/ENV-01/owner-13.md",
+    "issues/ENV-01/owner-14.md"
+  ],
+  "report_files_sha256": {
+    ".gitattributes": "ec2ed5f643c328d87bb0412e636426aa4eaaf4e7100a83ad1394f14abe3193d2",
+    "finish.json": "ce11913bf53ec399a1f4443dd759dc9542d6f34fee0d9310f8d5913a1b2af53b",
+    "issues/DPI-OS/steps.md": "e3fa28070fa3562372fac2681daa57d6fcb833a3dc7261a222fe208162c3c58a",
+    "issues/DPI-UI-01/evidence.md": "a9ec87403dc9a6c5789dfc8d771affe881e68fec7420171aa9cdf2b950a8f382",
+    "issues/DPI-UI-01/port-after.png": "f829fecfc727ab041b0a8e0e173d3e5710b163fa3337decb06aaae1cc7041b95",
+    "issues/DPI-UI-01/port-before.png": "7fccde4cd9ccf1a56360d4b20f822c42009564a22a72a1aecef04478a65073ed",
+    "issues/ENV-01/owner-01.md": "15543888704bc22bd1a45906f7fad33bd9a00509bf9c377efe01a5d76444135d",
+    "issues/ENV-01/owner-02.md": "7ea25196f01fb5636a2d21514c5c64d09bef773890b2c2a97a84ad8468795e76",
+    "issues/ENV-01/owner-03.md": "209805e960abd26cd445e85c54e4a2ca61ccaf2a658712b1e35c33569c370a18",
+    "issues/ENV-01/owner-04.md": "68c65ccdb75fcb6762f531cd2b4e155f7751dcf11a9abc0d33476b7205887596",
+    "issues/ENV-01/owner-05.md": "98e99ce148d203443310fa0424c6f0fd24100262bedd3410c8153e8d8d5dd154",
+    "issues/ENV-01/owner-06.md": "80f1068f8807ae5d474c4e165e6f4119a26391f66e4df61f166c87601cf0fe78",
+    "issues/ENV-01/owner-07.md": "46a1e17d6994b41e494ed49e827e75b881bcfc87e01325c058f2c975ed5ee169",
+    "issues/ENV-01/owner-08.md": "121be63b804b4d3e1b55d940a81dbbee42b0c946d8a4f85dad98f82c82d3d272",
+    "issues/ENV-01/owner-09.md": "5b86e7749b3564fce5df10ecb906fe3a8c516bd34989c2d0e1316bbf5d43e700",
+    "issues/ENV-01/owner-10.md": "aad2b1817c1159a6e09099dd4ffdcb7a2aa747f24c9cb693780a9d3a00b0f0de",
+    "issues/ENV-01/owner-11.md": "7d90dda73451c71bed2da50e6852a1ce358ef717ff3d23b7df655c1d20e66277",
+    "issues/ENV-01/owner-12.md": "d225689c68bab5dc869466bce394039dfdfe67397d8dfd65c5cd8c35ab31b7f0",
+    "issues/ENV-01/owner-13.md": "80024741c558c125e1b2e2dfbf077dbed8fb427cb17a12f1beecffbcbf78bd44",
+    "issues/ENV-01/owner-14.md": "1f78d17db8e81c40a677292847b209d2ac2111885819214b0c7f316cea6bfd1a",
+    "issues/ENV-01/WinRM-HOME.md": "cda60c6f52575f2488226e25f6b45b70fe5ccfe50d6e5b25adb7d2e30dd7d6e6",
+    "issues/KEYS-01/evidence.md": "e25d996c1819c118a109d246a8688e2c64fcac5537352b27ddeda1a501194b3b",
+    "issues/LAN-01/evidence.md": "2fbc737b9b058f42899e78f5d7a1a9109a2d99f4ecd23c57ef7876dd9c3e163a",
+    "report.md": "c886ef4450bb796f4ed15233eb966c5ed0cd77f6d9fc097c524c5afd0571c90f",
+    "issues/ENV-01/finish-j02.json": "1fd37467c9734505300f88a6e0aa1b543075febebdb6f7de624eb05b5fffb3c0"
+  },
+  "finish": {
+    "result": "REFUSED",
+    "exit_code": 3,
+    "check": "OK",
+    "dry_run": "DRY RUN OK",
+    "amendments": 11,
+    "apply_requested": true,
+    "problems": [
+      {
+        "code": "ARCHIVE_CREATE_FAILED",
+        "detail": "handoff_task.md: PermissionError"
+      }
+    ],
+    "workflow_readback": false,
+    "independent_check_after": "OK",
+    "card_unchanged": true,
+    "post_check_card_sha256": "3bae76a1f6c63f57b7b57539009b31ad5a77525c8a71fb8c112924c390b82659",
+    "block1": "TASK",
+    "block1_1_prior_history": "H-CODEX-000102",
+    "codex_counter": 102,
+    "registered": false,
+    "probe_separate_M": {
+      "fsync": "PASS",
+      "os.link": "PermissionError",
+      "errno": 13,
+      "winerror": 5
+    },
+    "manual_rotation": false,
+    "protocol": "finish.json"
+  },
+  "publication": "SUSPENDED",
+  "history_id": null,
+  "scope_check_exit": 0,
+  "j02": {
+    "local_index": {
+      "path": "_ultra_agent_test/DPI1241/repo/reports/_local/SOL-WUA-WINDOWS-SETUP-DPI-20261231-001/j02/index.json",
+      "sha256": "03ffc196f29b833bc45a9dceb07e58ae6e8933d6e47b4ec4a8a6eb1de4e3f883",
+      "files": 161
+    },
+    "reviewed_j01": true,
+    "build": "dpi01",
+    "winrm": {
+      "time": "2027-01-01T02:46:31.9221173+05:00",
+      "localPID": 16688,
+      "ps": "5.1.26100.10248",
+      "role": "ClientPC",
+      "host": "DESKTOP-SC96D3U",
+      "redirected": true,
+      "home": {
+        "type": "CimException",
+        "native": "AccessDenied",
+        "hr": "0x80131500",
+        "command": null,
+        "category": "NotSpecified",
+        "line": 620,
+        "socket": "",
+        "op": "Get-NetIPAddress"
+      },
+      "tcp": {
+        "type": "SocketException",
+        "native": "10013",
+        "hr": "0x80004005",
+        "command": null,
+        "category": "NotSpecified",
+        "line": 19,
+        "socket": "AccessDenied",
+        "op": "TcpClient.ConnectAsync"
+      },
+      "wsman": {
+        "count": 0,
+        "identified": false
+      },
+      "control": {
+        "type": "CimException",
+        "native": "AccessDenied",
+        "hr": "0x80131500",
+        "command": null,
+        "category": "NotSpecified",
+        "line": 620,
+        "socket": "",
+        "op": "Get-NetIPAddress"
+      },
+      "escalation": {
+        "attempted_at": "2027-01-01T02:46:38.8672627+05:00",
+        "request": "require_escalated",
+        "policy_rejected": true,
+        "sandbox_approval": false,
+        "request_permissions": false,
+        "executed": false,
+        "dialog": false
+      }
+    },
+    "file_check": {
+      "time": "2027-01-01T02:53:30.287884+05:00",
+      "target": "M:/.../DPI1241/repo/reports/_local/<TASK>/j02",
+      "stage": "os.link",
+      "type": "PermissionError",
+      "errno": 13,
+      "winerror": 5,
+      "file_written": true,
+      "link_written": false
+    },
+    "results": {
+      "at": "2027-01-01T02:54:18.733623+05:00",
+      "jobs": {
+        "dpi01/client2": 0,
+        "dpi01/HOME-listener": 0,
+        "dpi01/HOME-retake": 0,
+        "dpi01/installed": 1,
+        "dpi01/keys1": 0,
+        "dpi01/keys2": 0,
+        "dpi01/keys3": 0,
+        "dpi01/peer-check": 0,
+        "dpi01/two-local": 1,
+        "dpi01/two-precise": 0,
+        "dpi01/two-reopen": 1,
+        "dpi01/validation": 0,
+        "ux04/negative": 1,
+        "web05/negative": 1
+      },
+      "screenshots": 91,
+      "setup": {
+        "bytes": 247195136,
+        "sha256": "eccebe41ed16bdec71d4f7911d704ec224bb91967a15196b4e8e46d03361d056"
+      },
+      "previous_index": "18b76ab11a71de56f004dafa88fd8afb557e911018945bed08fd5ee27324e321",
+      "physical_pair": "A",
+      "restarts": 0,
+      "pending": false,
+      "install_files_reverified": 204,
+      "visible_files_reverified": 8268,
+      "local_clients": 2,
+      "physical_computers": 1,
+      "overlap_ms": [
+        13.465,
+        11.064
+      ],
+      "same_IDs": true,
+      "control_ready": false,
+      "browser": {
+        "browser": "iab",
+        "page": "HOME-retake Client",
+        "error": "net::ERR_CONNECTION_TIMED_OUT",
+        "studio_http": 200,
+        "client_http": 200,
+        "visual_confirmation": false,
+        "separate_studio_request": "TimeoutError, 5s",
+        "same_client_comparison": "dpi01/peer-check"
+      },
+      "update_performed": false,
+      "commands": {
+        "j02check.py": "602ca7c84252d12c5ece1dc67313412627c5159087071da031f5678e7405cf9d",
+        "j02lab.py": "d9aa668babe3d5883f08b8c3d4e25ea0b94c2ba8badad3ae2b1c6f9cf8b269c3",
+        "j02pair.py": "9b6542393da44b31eb519871198b7b1f4015365d1ebfa8f1372a58adc72ef80a",
+        "j02precise.py": "77069abfd84e689538a627e3a3f3039b8a6f41ca0cd288c6eba978f9693eb398",
+        "j02reopen.py": "176af21835e7d06c9a71fdc055120dfb3f5448705dd8b5b29c78c98c1a3109ab",
+        "j02view.py": "94a645751341b5f362c6fbbecddd7d330f6cbbe3d27be6fee186c577f94ae2b3"
+      }
+    },
+    "separate_request": "TimeoutError",
+    "client_recheck": [
+      200,
+      200
+    ],
+    "same_client_pid": true,
+    "finish": {
+      "result": "REFUSED",
+      "exit_code": 3,
+      "check": "OK",
+      "dry_run": "DRY RUN OK",
+      "amendments": 14,
+      "apply_requested": true,
+      "problems": [
+        {
+          "code": "ARCHIVE_CREATE_FAILED",
+          "detail": "handoff_task.md: PermissionError"
+        }
+      ],
+      "workflow_readback": false,
+      "independent_check_after": "OK",
+      "card_unchanged": true,
+      "post_check_card_sha256": "3bae76a1f6c63f57b7b57539009b31ad5a77525c8a71fb8c112924c390b82659",
+      "block1": "TASK",
+      "block1_1_prior_history": "H-CODEX-000102",
+      "codex_counter": 102,
+      "registered": false,
+      "probe_separate_M": {
+        "fsync": "PASS",
+        "os.link": "PermissionError",
+        "errno": 13,
+        "winerror": 5
+      },
+      "manual_rotation": false,
+      "protocol": "issues/ENV-01/finish-j02.json",
+      "attempted_at": "2027-01-01T02:55:47+05:00"
+    }
+  },
+  "latest_finish_protocol": "issues/ENV-01/finish-j02.json"
+}

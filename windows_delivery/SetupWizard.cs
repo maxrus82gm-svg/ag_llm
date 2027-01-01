@@ -179,6 +179,10 @@ internal static partial class Wrapper {
             sheet.SetBounds(0,0,w,h);
             sheet.ResumeLayout(false);
             ResumeLayout(true);
+            // After a short page grows, WinForms can leave WS_HSCROLL on the
+            // borderless panel although the sheet fits and HScroll is false.
+            if (IsHandleCreated && !HScroll && ClientSize.Height < Height)
+                UpdateStyles();
             AutoScrollPosition = new Point(0,scroll);
             sheet.Invalidate(true);
         }
@@ -381,8 +385,15 @@ internal static partial class Wrapper {
         void ReturnFromHelp() {
             var origin=helpOrigin;
             helpOrigin=null;
-            if (origin!=null && !origin.IsDisposed && origin.FindForm()==this && origin.CanSelect)
+            if (origin!=null && !origin.IsDisposed && origin.FindForm()==this && origin.CanSelect) {
                 origin.Select();
+                // Select scrolls only the editor into view. Keep the validation
+                // message immediately below it visible as on the original error.
+                var box=origin as TextBox;
+                Copy error;
+                if (box!=null && errors.TryGetValue(box,out error) && error.Visible && error.Text.Length>0)
+                    main.ScrollControlIntoView(error);
+            }
             else if (info.CanSelect) info.Select();
             else if (next.CanSelect) next.Select();
         }

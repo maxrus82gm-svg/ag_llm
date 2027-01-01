@@ -13,6 +13,31 @@ internal static class WizardKeys {
     const BindingFlags Internal = BindingFlags.Instance | BindingFlags.NonPublic;
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hwnd,int message,IntPtr wp,IntPtr lp);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint pid);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr hwnd);
+    [DllImport("user32.dll",EntryPoint="GetWindowLongW")] static extern int GetWindowStyle(IntPtr hwnd,int index);
+    [DllImport("user32.dll")] static extern bool GetKeyboardState([Out] byte[] state);
+    [DllImport("user32.dll")] static extern bool SetKeyboardState(byte[] state);
+    static readonly uint HostPid=(uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+
+    // Report interference separately from a wrong focus target within the wizard.
+    sealed class InputError : Exception {
+        internal InputError(string reason) : base(reason) {}
+    }
+    static void CheckInput(Form form, Control target) {
+        Require(form!=null && form.IsHandleCreated && form.Visible,"missing test window");
+        if (!form.ContainsFocus && GetForegroundWindow()!=form.Handle)
+            throw new InputError("test window inactive; input not delivered");
+        Require(form.ContainsFocus,"active wizard lost focus");
+        Require(target!=null && target.FindForm()==form && target.IsHandleCreated,"wrong input target");
+        foreach (var c in new Control[]{form,target}) {
+            uint pid;
+            if (GetWindowThreadProcessId(c.Handle,out pid)!=GetCurrentThreadId() || pid!=HostPid)
+                throw new InputError("window outside the test process or UI thread");
+        }
+    }
 
     static void Require(bool ok, string description) {
         if (!ok) throw new InvalidOperationException(description);
@@ -30,22 +55,71 @@ internal static class WizardKeys {
         return control;
     }
     static void Key(Form form, Keys key) {
+        CheckInput(form,form.ActiveControl);
         MethodInfo dialog = form.GetType().GetMethod("ProcessDialogKey", Internal);
         Require((bool)dialog.Invoke(form,new object[]{key}),"unhandled "+key);
         Application.DoEvents();
+        if (form.Visible) CheckInput(form,form.ActiveControl);
     }
     static void HelpKey(Form form) {
+        CheckInput(form,form.ActiveControl);
         var command=form.GetType().GetMethod("ProcessCmdKey",Internal);
         var msg=Message.Create(form.Handle,0x100,(IntPtr)Keys.F1,IntPtr.Zero);
         Require((bool)command.Invoke(form,new object[]{msg,Keys.F1}),"unhandled F1");
         Application.DoEvents();
+        CheckInput(form,form.ActiveControl);
         Require(Find<Button>(form,"Закрыть").Focused,"help did not open from field");
     }
     static void Space(CheckBox c) {
-        c.Select();
+        var form=c.FindForm();
+        CheckInput(form,c);
         Require(c.Focused,"checkbox focus");
-        foreach (var msg in new[]{0x100,0x101}) SendMessage(c.Handle,msg,(IntPtr)Keys.Space,IntPtr.Zero);
+        // WM_KEYDOWN looks up modifiers in the calling thread's queue. Leave
+        // system input alone and restore this thread before pumping messages.
+        var saved=new byte[256];
+        if (!GetKeyboardState(saved)) throw new InputError("cannot read test queue");
+        var modifiers=Control.ModifierKeys;
+        try {
+            if (modifiers!=Keys.None) {
+                var neutral=(byte[])saved.Clone();
+                foreach (var key in new[]{Keys.ShiftKey,Keys.LShiftKey,Keys.RShiftKey,
+                    Keys.ControlKey,Keys.LControlKey,Keys.RControlKey,Keys.Menu,Keys.LMenu,Keys.RMenu})
+                    neutral[(int)key]=0;
+                if (!SetKeyboardState(neutral) || Control.ModifierKeys!=Keys.None)
+                    throw new InputError("cannot isolate Space");
+                Console.WriteLine("Isolated Space from {0} on test thread",modifiers);
+            }
+            foreach (var msg in new[]{0x100,0x101}) {
+                CheckInput(form,c);
+                Require(c.Focused,"Space target lost focus");
+                SendMessage(c.Handle,msg,(IntPtr)Keys.Space,IntPtr.Zero);
+            }
+        } finally {
+            if (modifiers!=Keys.None && (!SetKeyboardState(saved) || Control.ModifierKeys!=modifiers))
+                throw new InputError("cannot restore test queue");
+        }
         Application.DoEvents();
+        CheckInput(form,form.ActiveControl);
+    }
+    static void Screens(Form form, CheckBox manager) {
+        var origin=Screen.FromControl(form);
+        var other=Screen.AllScreens.FirstOrDefault(s=>s.DeviceName!=origin.DeviceName);
+        Console.WriteLine("HOST PID={0}, hwnd={1}, DPI={2}, monitor={3}",HostPid,form.Handle,
+            GetDpiForWindow(form.Handle),origin.Bounds);
+        if (other==null) { Console.WriteLine("NOT RUN monitor transfer: one display"); return; }
+        var initial=form.Bounds;
+        foreach (var screen in new[]{other,origin}) {
+            CheckInput(form,manager);
+            var area=screen.WorkingArea;
+            form.Bounds=screen==origin ? initial : new Rectangle(area.Left,area.Top,
+                Math.Min(form.Width,area.Width),Math.Min(form.Height,area.Height));
+            Application.DoEvents();
+            CheckInput(form,manager);
+            Require(Screen.FromControl(form).DeviceName==screen.DeviceName,"wrong display after move");
+            Require(manager.Focused && manager.Checked,"selection or focus lost on monitor transfer");
+            Console.WriteLine("MOVE {0} window={1} DPI={2}",screen.Bounds,form.Bounds,GetDpiForWindow(form.Handle));
+            Shot(form,screen==origin ? "monitor-return" : "monitor-other");
+        }
     }
     static void Shot(Form form, string name) {
         var folder=Environment.GetEnvironmentVariable("W61D_TEST_REPORT_DIR");
@@ -54,6 +128,21 @@ internal static class WizardKeys {
             form.DrawToBitmap(image,new Rectangle(Point.Empty,form.Size));
             image.Save(Path.Combine(folder,name+".png"),ImageFormat.Png);
         }
+    }
+    static void CheckColumn(Panel panel) {
+        // A stale native scrollbar can coexist with HorizontalScroll.Visible == false.
+        const int GWL_STYLE=-16, WS_HSCROLL=0x00100000;
+        Require(!panel.HorizontalScroll.Visible && (GetWindowStyle(panel.Handle,GWL_STYLE)&WS_HSCROLL)==0,
+            "horizontal scrollbar: "+panel.AccessibleName);
+    }
+    static void CheckError(Form form, TextBox port) {
+        var view=Find<Panel>(form,"Параметры установки");
+        var error=Descendants(view).Single(c=>c.Text==port.AccessibleDescription);
+        foreach (var c in new Control[]{port,error}) {
+            var rect=view.RectangleToClient(c.RectangleToScreen(c.ClientRectangle));
+            Require(view.ClientRectangle.Contains(rect),"invalid port or error outside viewport: "+rect);
+        }
+        CheckColumn(view);
     }
     static void Layout(Form form,int dpi,Size size) {
         var bounds=new Rectangle(form.Location,new Size(size.Width*dpi/96,size.Height*dpi/96));
@@ -65,7 +154,7 @@ internal static class WizardKeys {
         Require((guide!=null)==(size.Width>=780),"unexpected help layout");
         foreach (var c in Descendants(form)) {
             var panel=c as Panel;
-            if (panel!=null) Require(!panel.HorizontalScroll.Visible,"horizontal scrollbar");
+            if (panel!=null) CheckColumn(panel);
             if (c is ButtonBase || c is TextBox) {
                 Require(!String.IsNullOrWhiteSpace(c.AccessibleName),"unnamed control");
                 Require(c.Left>=0 && c.Right<=c.Parent.ClientSize.Width,"clipped "+c.AccessibleName);
@@ -81,21 +170,26 @@ internal static class WizardKeys {
     [STAThread] static int Main(string[] args) {
         SetProcessDPIAware();
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
-        try { return Run(args); }
+        try {
+            string folder=Path.GetFullPath(args[0]);
+            return Run(folder,Assembly.LoadFrom(Path.Combine(folder,"Setup.exe")));
+        }
+        catch (InputError ex) { Console.WriteLine("INPUT ERROR: "+ex.Message); return 2; }
         catch (Exception ex) { Console.WriteLine(ex.ToString()); return 1; }
     }
 
-    static int Run(string[] args) {
-        string folder=Path.GetFullPath(args[0]);
-        string target=Path.Combine(folder,"keys-"+Guid.NewGuid().ToString("N"));
+    static int Run(string folder, Assembly setup) {
+        string target=Path.Combine(folder,"Проверка клавиш "+Guid.NewGuid().ToString("N"));
         Application.EnableVisualStyles();
-        Type wizard=Assembly.LoadFrom(Path.Combine(folder,"Setup.exe")).GetType("Wrapper+SetupWizard",true);
+        Type wizard=setup.GetType("Wrapper+SetupWizard",true);
         using (Form form=(Form)Activator.CreateInstance(wizard,true)) {
             form.Show();
             Application.DoEvents();
             var manager=Find<CheckBox>(form,"Менеджер");
             var client=Find<CheckBox>(form,"Клиент");
+            CheckInput(form,manager);
             Require(manager.Focused && manager.Checked,"initial focus");
+            Screens(form,manager);
             Key(form,Keys.Tab);
             Require(client.Focused,"Tab order");
             Key(form,Keys.Shift | Keys.Tab);
@@ -134,11 +228,14 @@ internal static class WizardKeys {
             HelpKey(form);
             Key(form,Keys.Escape);
             Require(dest.Focused && dest.Text==target,"F1/Esc must restore folder focus");
+            Shot(form,"folder-after-esc");
             HelpKey(form);
             form.GetType().GetMethod("SetDpi",Internal).Invoke(form,new object[]{
                 96,new Rectangle(form.Location,new Size(780,570))});
             Application.DoEvents();
+            CheckInput(form,dest);
             Require(dest.Focused && dest.Text==target,"widening help must restore folder focus");
+            Shot(form,"folder-after-widen");
             form.Size=new Size(620,430);
             Application.DoEvents();
             Key(form,Keys.Enter);
@@ -155,6 +252,18 @@ internal static class WizardKeys {
             HelpKey(form);
             Key(form,Keys.Escape);
             Require(port.Focused && port.Text=="70000","F1/Esc must restore invalid port focus");
+            Shot(form,"port-after-esc");
+            CheckError(form,port);
+            HelpKey(form);
+            form.Width=1080;
+            Application.DoEvents();
+            CheckInput(form,port);
+            Require(port.Focused && port.Text=="70000" && port.AccessibleDescription.Contains("65535"),
+                "widening help must restore invalid port focus, text and error");
+            Shot(form,"port-after-widen");
+            CheckError(form,port);
+            Console.WriteLine("PASS F1: folder and invalid port, Esc and widening (4/4)");
+            defer.Select();
             Space(defer);
             Require(!Descendants(form).Contains(port) && port.FindForm()==null && !port.CanFocus && defer.Checked,
                 "deferred fields still attached");
